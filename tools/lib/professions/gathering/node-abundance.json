@@ -1,5 +1,5 @@
 {
-	"about": "Gathering nodes a zone holds at once, per node kind (up), and their spawn points (spawns), from the spawn pools of the Forever TrinityCore world database; keyed by the zone map of objects.json. Written by `node tools/polestar.js profession gathering abundance` (tools/lib/professions/gathering/abundance.js); read by the gathering guides to weigh node spawns.",
+	"about": "Gathering nodes a zone holds at once, per node kind (up), and their spawn points (spawns), from the spawn pools of the Forever TrinityCore world database; keyed by the zone map of objects.json. Written by `node tools/hophopquest.js profession gathering abundance` (tools/lib/professions/gathering/abundance.js); read by the gathering guides to weigh node spawns.",
 	"maps": {
 		"1411": {
 			"Copper Vein": {"spawns":165,"up":48.2},

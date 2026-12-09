@@ -8,7 +8,7 @@ const ERA_NOTE = [
 	"and prices from Forever's sniffed trainer lists; recipes and their skill colours",
 	'from the Forever client tables (`forge data professions`).',
 	"ASSUMED: past level 30 (the beta's cap) Forever's spawns are Classic's; nothing",
-	'confirms them yet. In-game check: refine with Polestar_Recorder sessions.',
+	'confirms them yet. In-game check: refine with HopHopQuest_Recorder sessions.',
 	"Rank level gates: Journeyman Fishing asks level 10 (Forever's sniffed trainer",
 	"list); Cooking's and First Aid's Journeyman ask none (their sniffed lists, and",
 	"players' recordings train them at 6 and 7). In-game check: reading an Expert",

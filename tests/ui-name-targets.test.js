@@ -28,7 +28,7 @@ end
 for _, name in ipairs({ "SetSize", "SetWidth", "SetHeight", "SetParent", "SetFrameStrata", "SetFrameLevel", "EnableMouse" }) do
 	local original = M[name]
 	M[name] = function(self, ...)
-		local nt = Polestar and Polestar.UI and Polestar.UI.NameTargets
+		local nt = HopHopQuest and HopHopQuest.UI and HopHopQuest.UI.NameTargets
 		local owned = nt and nt.holder and (self == nt.holder or self:GetParent() == nt.holder)
 		if owned and self.secure and stub.inCombat then error("protected call in combat: " .. name, 2) end
 		if original then return original(self, ...) end
@@ -61,8 +61,8 @@ end
 `;
 
 const HELPERS = `
-local GF, NT, q = Polestar.UI.GuideFrame, Polestar.UI.NameTargets, stub.qol
-local F = PolestarGuideFrame
+local GF, NT, q = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.NameTargets, stub.qol
+local F = HopHopQuestGuideFrame
 local function settle() stub.advance(0.1) end
 local function rowFor(subject)
 	for _, row in ipairs(GF.rows) do if row:IsShown() and row.psGoal and row.psGoal.subject == subject then return row end end
@@ -90,16 +90,16 @@ local function postClick(button, mouse, down)
 end
 local function menuItems()
 	local items = {}
-	if PolestarMenu and PolestarMenu:IsShown() then
-		for _, row in ipairs(PolestarMenu.rows) do
+	if HopHopQuestMenu and HopHopQuestMenu:IsShown() then
+		for _, row in ipairs(HopHopQuestMenu.rows) do
 			if row:IsShown() then items[#items + 1] = row.Text:GetText() end
 		end
 	end
 	return items
 end
 local function pickMenu(text)
-	assert(PolestarMenu and PolestarMenu:IsShown(), "missing context menu")
-	for _, row in ipairs(PolestarMenu.rows) do
+	assert(HopHopQuestMenu and HopHopQuestMenu:IsShown(), "missing context menu")
+	for _, row in ipairs(HopHopQuestMenu.rows) do
 		if row:IsShown() and row.Text:GetText() == text then row:Click(); return end
 	end
 	error("missing menu item: " .. text)
@@ -131,8 +131,8 @@ function run(script, { before = '', enabled = true } = {}) {
 	return runAddon({
 		stubs: ['stub_ui.lua', 'stub_qol.lua'],
 		before: `${SECURE_VISIBILITY}\n${before}`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml', 'QoL/QoL.xml'] }],
-		script: `uistub.install()\nstub.login()\n${enabled ? 'Polestar.Set("qol.guideNameTarget", true)' : ''}\n${HELPERS}\n${script}`,
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml', 'QoL/QoL.xml'] }],
+		script: `uistub.install()\nstub.login()\n${enabled ? 'HopHopQuest.Set("qol.guideNameTarget", true)' : ''}\n${HELPERS}\n${script}`,
 	}).emitted;
 }
 
@@ -142,10 +142,10 @@ test('each enabled mob or item-source objective uses the shared target macro wit
 		settle()
 		local kill = targetFor(rowFor("Kobold Vermin"))
 		local collect = targetFor(rowFor("Tough Wolf Meat"))
-		emit({ enabled = Polestar.GetDefault("qol.guideNameTarget"), marking = Polestar.GetDefault("qol.markTarget"),
+		emit({ enabled = HopHopQuest.GetDefault("qol.guideNameTarget"), marking = HopHopQuest.GetDefault("qol.markTarget"),
 			kill = kill and { name = kill.psName, kind = kill.psKind, macro = kill:GetAttribute("macrotext1"), type = kill:GetAttribute("type1") },
 			collect = collect and { name = collect.psName, kind = collect.psKind, macro = collect:GetAttribute("macrotext1") },
-			expected = Polestar.QoL.Buttons.TargetMacro({ "Kobold Vermin" }, 1, Polestar.QoL.Buttons.MarkLine("mob")),
+			expected = HopHopQuest.QoL.Buttons.TargetMacro({ "Kobold Vermin" }, 1, HopHopQuest.QoL.Buttons.MarkLine("mob")),
 			header = targetFor(GF.parts.person) ~= nil })`);
 	assert.equal(out.enabled, false);
 	assert.equal(out.marking, true);
@@ -192,22 +192,22 @@ test('the NPC header follows the focused giver and ordinary guide frames stay un
 test('shared mob and NPC mark settings update overlays and their hovered tooltip', () => {
 	const [out] = run(`
 		-- Starts unmarked: Mark target is on by default.
-		Polestar.Set("qol.markTarget", false)
+		HopHopQuest.Set("qol.markTarget", false)
 		uistub.setGuide(uistub.elwynn, 3)
 		settle()
 		local b = assert(targetFor(rowFor("Kobold Vermin")))
 		stub.RunScript(b, "OnEnter")
 		local unmarked = GameTooltip.lines[#GameTooltip.lines]
-		Polestar.Set("qol.markTarget", true)
-		Polestar.Set("qol.markMob", "7")
+		HopHopQuest.Set("qol.markTarget", true)
+		HopHopQuest.Set("qol.markMob", "7")
 		local marked = { macro = b.psMacro, hint = GameTooltip.lines[#GameTooltip.lines], hover = b.psOwner.Hover:IsShown() }
 		uistub.setStep(4)
 		settle()
-		Polestar.Set("qol.markNpc", "6")
+		HopHopQuest.Set("qol.markNpc", "6")
 		local npc = assert(targetFor(GF.parts.person))
 		local header = { kind = npc.psKind, macro = npc.psMacro }
 		stub.RunScript(npc, "OnEnter")
-		Polestar.Set("qol.markTarget", false)
+		HopHopQuest.Set("qol.markTarget", false)
 		emit({ unmarked = unmarked, marked = marked, header = header,
 			off = { macro = npc.psMacro, hint = GameTooltip.lines[#GameTooltip.lines], hover = GF.parts.person.Hover:IsShown() } })`);
 	assert.match(out.unmarked, /target Kobold Vermin/);
@@ -225,8 +225,8 @@ test('shared mob and NPC mark settings update overlays and their hovered tooltip
 
 test('the NPC header wash responds to delegated hover, survives cycle refresh, and clears on every exit', () => {
 	const [out] = run(`
-		Polestar.Set("qol.markTarget", true)
-		Polestar.Set("qol.markNpc", "cycle")
+		HopHopQuest.Set("qol.markTarget", true)
+		HopHopQuest.Set("qol.markNpc", "cycle")
 		uistub.setGuide(uistub.elwynn, 4)
 		settle()
 		local header = GF.parts.person
@@ -248,14 +248,14 @@ test('the NPC header wash responds to delegated hover, survives cycle refresh, a
 		local combat = not wash:IsShown()
 		q.combat(false)
 		stub.RunScript(assert(targetFor(header)), "OnEnter")
-		Polestar.Set("qol.guideNameTarget", false)
+		HopHopQuest.Set("qol.guideNameTarget", false)
 		local disabled = not wash:IsShown()
 		-- Native header hover still works with the opt-in feature disabled.
 		stub.RunScript(header, "OnEnter")
 		local ordinary = wash:IsShown()
 		stub.RunScript(header, "OnLeave")
 		local ordinaryLeft = not wash:IsShown()
-		Polestar.Set("qol.guideNameTarget", true)
+		HopHopQuest.Set("qol.guideNameTarget", true)
 		stub.RunScript(assert(targetFor(header)), "OnEnter")
 		uistub.goal(4, 1).status, uistub.goal(4, 2).status = "done", "done"
 		uistub.update()
@@ -272,15 +272,15 @@ test('the NPC header wash responds to delegated hover, survives cycle refresh, a
 
 test('left release advances the clicked kind after navigation even when navigation reuses its overlay', () => {
 	const [out] = run(`
-		Polestar.Set("qol.markTarget", true)
-		Polestar.Set("qol.markMob", "cycle")
-		Polestar.Set("qol.markNpc", "4")
+		HopHopQuest.Set("qol.markTarget", true)
+		HopHopQuest.Set("qol.markMob", "cycle")
+		HopHopQuest.Set("qol.markNpc", "4")
 		uistub.setGuide(uistub.elwynn, 3)
 		settle()
 		local row = rowFor("Kobold Vermin")
 		local b = assert(targetFor(row))
 		local events = {}
-		Polestar.On("QOL_TARGET_MARK_CHANGED", function(kind) events[#events + 1] = { kind, callCount("AimGoal") } end)
+		HopHopQuest.On("QOL_TARGET_MARK_CHANGED", function(kind) events[#events + 1] = { kind, callCount("AimGoal") } end)
 		local click = row:GetScript("OnClick")
 		row:SetScript("OnClick", function(self, mouse)
 			click(self, mouse)
@@ -296,8 +296,8 @@ test('left release advances the clicked kind after navigation even when navigati
 		-- line), so the clicked overlay is the first; on step 4 the first is the
 		-- header's, Marshal McBride.
 		emit({ pressed = pressed, released = released, events = events, aimed = aimed,
-			reused = b.psOwner == Polestar.UI.GuideFrame.parts.person, kind = b.psKind, name = b.psName,
-			macro = b.psMacro, nextMob = Polestar.QoL.Buttons.MarkLine("mob") })`);
+			reused = b.psOwner == HopHopQuest.UI.GuideFrame.parts.person, kind = b.psKind, name = b.psName,
+			macro = b.psMacro, nextMob = HopHopQuest.QoL.Buttons.MarkLine("mob") })`);
 	assert.equal(out.pressed, 0);
 	assert.equal(out.released, 1);
 	assert.equal(out.events.length, 1, 'right release does not advance marking');
@@ -334,7 +334,7 @@ test('targeting is off by default and ordinary row actions remain available with
 		row:Click("RightButton")
 		local items, beforePick = menuItems(), callCount("ToggleGoal")
 		pickMenu("Tick it done")
-		emit({ enabled = Polestar.Get("qol.guideNameTarget"), count = #NT.buttons, holder = NT.holder ~= nil,
+		emit({ enabled = HopHopQuest.Get("qol.guideNameTarget"), count = #NT.buttons, holder = NT.holder ~= nil,
 			items = items, beforePick = beforePick, aim = lastCall("AimGoal"), tick = lastCall("ToggleGoal") })`, { enabled: false });
 	assert.equal(out.enabled, false);
 	assert.equal(out.count, 0);
@@ -348,7 +348,7 @@ test('targeting is off by default and ordinary row actions remain available with
 test('icon, text, subline and whitespace target the row while checkbox, Skip and next-spot win hit testing', () => {
 	const [out] = run(`
 		-- The plain hint: Mark target (on by default) is not what this tests.
-		Polestar.Set("qol.markTarget", false)
+		HopHopQuest.Set("qol.markTarget", false)
 		local goal = uistub.guides[uistub.elwynn].steps[3].goals[3]
 		goal.optional, goal.spots, goal.note = true, 2, "Stay near the mine entrance."
 		uistub.setGuide(uistub.elwynn, 3)
@@ -400,9 +400,9 @@ test('icon, text, subline and whitespace target the row while checkbox, Skip and
 
 test('the real gear-reward link remains above the objective overlay and keeps its item click', () => {
 	const [out] = run(`
-		Polestar.Gear = { IsEnabled = function() return true end,
+		HopHopQuest.Gear = { IsEnabled = function() return true end,
 			QuestPick = function() return { entry = { id = 750 }, upgrade = false } end }
-		Polestar.Set("gear.rewards", true)
+		HopHopQuest.Set("gear.rewards", true)
 		uistub.setGuide(uistub.elwynn, 4)
 		local row = assert(rowFor("Kobold Camp Cleanup"))
 		local gear = assert(row.psGearPick, "real GearPick frame missing")
@@ -414,7 +414,7 @@ test('the real gear-reward link remains above the objective overlay and keeps it
 		local b = assert(targetFor(row))
 		local hit = rowHit(row, 160, 223)
 		local clicked
-		Polestar.Widgets.ItemClick = function(id) clicked = id end
+		HopHopQuest.Widgets.ItemClick = function(id) clicked = id end
 		local before = callCount("AimGoal")
 		hit:Click("LeftButton")
 		emit({ gear = hit == gear, above = gear:GetFrameLevel() > b:GetFrameLevel(), clicked = clicked,
@@ -429,10 +429,10 @@ test('the real gear-reward link remains above the objective overlay and keeps it
 test('an accept goal shows a muted reward line when its quest pick is an upgrade', () => {
 	const [out] = run(`
 		local asked = {}
-		Polestar.Gear = { IsEnabled = function() return true end,
+		HopHopQuest.Gear = { IsEnabled = function() return true end,
 			GainText = function() return "+12%" end,
 			QuestPick = function(q) asked[#asked + 1] = q; return { entry = { id = 750, pct = 12 }, upgrade = true } end }
-		Polestar.Set("gear.rewards", true)
+		HopHopQuest.Set("gear.rewards", true)
 		uistub.setGuide(uistub.elwynn, 4)
 		local row = assert(rowFor("Investigate Echo Ridge"))
 		local gear = row.psGearPick
@@ -449,13 +449,13 @@ test('an accept goal shows a muted reward line when its quest pick is an upgrade
 test('an accept goal shows no reward line when the pick is no upgrade, and none with gear advice off', () => {
 	const [out] = run(`
 		local asked = 0
-		Polestar.Gear = { IsEnabled = function() return true end,
+		HopHopQuest.Gear = { IsEnabled = function() return true end,
 			QuestPick = function() asked = asked + 1; return { entry = { id = 750 }, upgrade = false } end }
-		Polestar.Set("gear.rewards", true)
+		HopHopQuest.Set("gear.rewards", true)
 		uistub.setGuide(uistub.elwynn, 4)
 		local row = assert(rowFor("Investigate Echo Ridge"))
 		local noUpgrade = not (row.psGearPick and row.psGearPick:IsShown())
-		Polestar.Gear.IsEnabled = function() return false end
+		HopHopQuest.Gear.IsEnabled = function() return false end
 		asked = 0
 		uistub.setGuide(uistub.elwynn, 3)
 		uistub.setGuide(uistub.elwynn, 4)
@@ -556,7 +556,7 @@ test('a non-quest objective still toggles completion directly through the overla
 		local row = assert(rowFor("Kobold Vermin"))
 		assert(not row.psGoal.quest, "fixture should have no quest")
 		postClick(assert(targetFor(row)), "RightButton", false)
-		emit({ tick = lastCall("ToggleGoal"), menu = PolestarMenu and PolestarMenu:IsShown() or false })`);
+		emit({ tick = lastCall("ToggleGoal"), menu = HopHopQuestMenu and HopHopQuestMenu:IsShown() or false })`);
 	assert.deepEqual(out.tick, ['ToggleGoal', 3, 3]);
 	assert.equal(out.menu, false);
 });
@@ -626,14 +626,14 @@ test('a failed name click reports the NPC once; successful clicks, right clicks 
 
 test('a Shift-, Ctrl- or Alt-click runs no macro: it navigates like a row click, with no "not found" and no mark advance', () => {
 	const [out] = run(`
-		Polestar.Set("qol.markTarget", true)
-		Polestar.Set("qol.markMob", "cycle")
+		HopHopQuest.Set("qol.markTarget", true)
+		HopHopQuest.Set("qol.markMob", "cycle")
 		uistub.setGuide(uistub.elwynn, 3)
 		settle()
 		local button = assert(targetFor(rowFor("Kobold Vermin")), "missing mob overlay")
 		local messages, marks = {}, 0
 		UIErrorsFrame.AddMessage = function(_, text) messages[#messages + 1] = text end
-		Polestar.On("QOL_TARGET_MARK_CHANGED", function() marks = marks + 1 end)
+		HopHopQuest.On("QOL_TARGET_MARK_CHANGED", function() marks = marks + 1 end)
 		local before = callCount("AimGoal")
 		q.target = false
 		for _, key in ipairs({ "shift", "ctrl", "alt" }) do
@@ -654,7 +654,7 @@ test('a failed name click falls back to chat when the error display is unavailab
 		settle()
 		local button = assert(targetFor(rowFor("Kobold Vermin")), "missing mob overlay")
 		local messages = {}
-		Polestar.Print = function(text) messages[#messages + 1] = text end
+		HopHopQuest.Print = function(text) messages[#messages + 1] = text end
 		UIErrorsFrame = nil
 		q.target = false
 		postClick(button, "LeftButton", false)
@@ -671,10 +671,10 @@ test('combat hides secure overlays while the unprotected guide updates, then use
 		for i, button in ipairs(NT.buttons) do old[i] = button:GetAttribute("macrotext1") end
 		q.combat(true)
 		uistub.setStep(4)
-		Polestar.Set("ui.width", 420)
-		Polestar.Set("ui.scale", 1.2)
-		Polestar.Set("qol.markTarget", true)
-		Polestar.Set("qol.markNpc", "6")
+		HopHopQuest.Set("ui.width", 420)
+		HopHopQuest.Set("ui.scale", 1.2)
+		HopHopQuest.Set("qol.markTarget", true)
+		HopHopQuest.Set("qol.markNpc", "6")
 		uistub.update()
 		settle()
 		rowFor("Kobold Camp Cleanup"):Click("LeftButton")
@@ -710,14 +710,14 @@ test('disabling clickable names leaves normal row actions and prevents overlays 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		settle()
-		Polestar.Set("qol.guideNameTarget", false)
+		HopHopQuest.Set("qol.guideNameTarget", false)
 		local hidden = #targets()
 		rowFor("Kobold Vermin"):Click("LeftButton")
 		local aim = lastCall("AimGoal")
-		Polestar.Set("qol.guideNameTarget", true)
+		HopHopQuest.Set("qol.guideNameTarget", true)
 		local enabled = #targets()
 		q.combat(true)
-		Polestar.Set("qol.guideNameTarget", false)
+		HopHopQuest.Set("qol.guideNameTarget", false)
 		uistub.setStep(4)
 		q.combat(false)
 		settle()
@@ -730,14 +730,14 @@ test('disabling clickable names leaves normal row actions and prevents overlays 
 
 test('a While you\'re here row targets its NPC or mob, then points the arrow there; right-click still dismisses it', () => {
 	const [out] = run(`
-		local E, shown, calls = Polestar.Engine, {}, {}
+		local E, shown, calls = HopHopQuest.Engine, {}, {}
 		E.GetWhileHereList = function() return shown end
 		E.AlongGoal = function() return nil end
 		E.AimWhileHere = function(i) calls[#calls + 1] = { "aim", i } end
 		E.DismissWhileHere = function(i) calls[#calls + 1] = { "dismiss", i } end
 		uistub.setGuide(uistub.elwynn, 3)
 		shown = { { t = "accept", npcName = "Demar Brant", quest = 9, step = 30, index = 2, status = "active", here = "take", hereText = "Take a quest" } }
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		settle()
 		local row = GF.here.Rows[1]
 		local npc = targetFor(row)
@@ -746,14 +746,14 @@ test('a While you\'re here row targets its NPC or mob, then points the arrow the
 		postClick(npc, "RightButton", false)
 		-- The same row, now a mob's: the overlay follows what it says.
 		shown = { { t = "kill", subject = "Roosting Duskbat", step = 31, index = 1, status = "active", hereText = "Kill" } }
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		settle()
 		local mob = targetFor(row)
 		local seen = mob and { name = mob.psName, kind = mob.psKind }
 		local close = mob ~= nil and row.Close:GetFrameLevel() > mob:GetFrameLevel()
 		-- A middle-click still shows the quest in the quest log.
 		local shownQuest
-		Polestar.QuestRowClick = function(q, button)
+		HopHopQuest.QuestRowClick = function(q, button)
 			if button == "MiddleButton" then shownQuest = q; return true end
 			return false
 		end
@@ -780,18 +780,18 @@ test('a While you\'re here row targets its NPC or mob, then points the arrow the
 
 test('a While you\'re here row refreshes its secure target when the panel keeps its height', () => {
 	const [out] = run(`
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local shown = { { t = "kill", subject = "Wolf", step = 30, index = 2, status = "active", hereText = "Kill" } }
 		E.GetWhileHereList = function() return shown end
 		E.AlongGoal = function() return nil end
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		stub.advance(1)
 		local row = GF.here.Rows[1]
 		local height = GF.here:GetHeight()
 		local before = targetFor(row):GetAttribute("macrotext1")
 		shown[1].subject = "Boar"
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		local after = targetFor(row):GetAttribute("macrotext1")
 		emit({ before = before, after = after, sameHeight = height == GF.here:GetHeight() })`);
 	assert.match(out.before, /\/targetexact Wolf(?:\n|$)/);

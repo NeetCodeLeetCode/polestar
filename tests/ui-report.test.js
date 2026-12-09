@@ -1,11 +1,11 @@
 'use strict';
-// Reporting a problem (addon/Polestar/UI/Report.lua): the guide window's bug
-// button, its menu entry and /polestar report open a window that sets the
+// Reporting a problem (addon/HopHopQuest/UI/Report.lua): the guide window's bug
+// button, its menu entry and /hophopquest report open a window that sets the
 // player's words above the details a fix needs, as one report: to copy for
 // the Polestar Discord's #bugs, or in a link that opens a filled-in GitHub
 // issue for a player with an account;
 // the sidebars of the hub and the settings, and
-// /polestar discord, give the invite with Discord's mark. Against the real
+// /hophopquest discord, give the invite with Discord's mark. Against the real
 // Core, Theme and UI and the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -19,8 +19,8 @@ function run(script, before = '') {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
 		before,
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, UI = Polestar.UI.GuideFrame, Polestar.UI\n${script}`,
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.UI\n${script}`,
 	}).emitted;
 }
 
@@ -28,13 +28,13 @@ const lineWith = (text, needle) => text.split('\n').find((l) => l.includes(needl
 
 test('the bug in the navigator reports the step on screen: the player\'s words, then the guide, the step, each goal\'s state, ids and position, the arrow and the versions', () => {
 	const [out] = run(`
-		Polestar.Engine.SetGuide(nil)
+		HopHopQuest.Engine.SetGuide(nil)
 		local noGuide = GF.parts.nav.Report:IsShown()
 		uistub.setGuide(uistub.elwynn, 3)
 		local nav = GF.parts.nav
 		local shown = nav.Report:IsShown()
 		nav.Report:Click()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		local opened = { shown = F:IsShown(), typing = stub.focus == F.Desc, context = F.Context:GetText() }
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
@@ -50,7 +50,7 @@ test('the bug in the navigator reports the step on screen: the player\'s words, 
 		local openH = F:GetHeight()
 		F.Invite:Click()
 		emit({ noGuide = noGuide, shown = shown, opened = opened, text = text, hidden = hidden, selected = selected, grown = grown, openH = openH, note = note,
-			invite = { shown = PolestarCopy:IsShown(), text = PolestarCopy.Box:GetText(), focus = stub.focus == PolestarCopy.Box }, boxH = boxH })`);
+			invite = { shown = HopHopQuestCopy:IsShown(), text = HopHopQuestCopy.Box:GetText(), focus = stub.focus == HopHopQuestCopy.Box }, boxH = boxH })`);
 	assert.equal(out.noGuide, false, 'no guide, no step to report: the bug is not there');
 	assert.equal(out.shown, true);
 	assert.deepEqual(out.opened, { shown: true, typing: true, context: 'Step 3 of 8  \u00b7  Kobold Camp  \u00b7  Elwynn Forest' });
@@ -91,18 +91,18 @@ test('the report says how the arrow routes: the route style, then only the routi
 		uistub.setGuide(uistub.elwynn, 3)
 		local function routes()
 			UI.ShowReport()
-			for line in PolestarReport.Box:GetText():gmatch("[^\\n]+") do
+			for line in HopHopQuestReport.Box:GetText():gmatch("[^\\n]+") do
 				if line:find("^Routes: ") then return line end
 			end
 		end
 		local r = {}
-		Polestar.Set("nav.routeStyle", "roads")
+		HopHopQuest.Set("nav.routeStyle", "roads")
 		r.roads = routes()
-		Polestar.Set("nav.routeStyle", "fastest")
-		Polestar.Set("nav.navRouting", false)
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.routeStyle", "fastest")
+		HopHopQuest.Set("nav.navRouting", false)
+		HopHopQuest.Set("nav.travel", false)
 		r.off = routes()
-		Polestar.Set("nav.routeStyle", "something old")
+		HopHopQuest.Set("nav.routeStyle", "something old")
 		r.unknown = routes()
 		emit(r)`);
 	assert.equal(out.roads, 'Routes: roads');
@@ -115,12 +115,12 @@ test('the report lists the travel plan from the current leg: each caption and ti
 		uistub.setGuide(uistub.elwynn, 3)
 		local function travel()
 			UI.ShowReport()
-			for line in PolestarReport.Box:GetText():gmatch("[^\\n]+") do
+			for line in HopHopQuestReport.Box:GetText():gmatch("[^\\n]+") do
 				if line:find("^Travel: ") then return line end
 			end
 		end
 		local r = { none = travel() }
-		Polestar.Nav.GetRoute = function()
+		HopHopQuest.Nav.GetRoute = function()
 			return {
 				{ kind = "walk", label = "Walked already", seconds = 5 },
 				{ kind = "walk", label = "Walk to the flight master", seconds = 83 },
@@ -134,22 +134,22 @@ test('the report lists the travel plan from the current leg: each caption and ti
 	assert.equal(out.plan, 'Travel: Walk to the flight master 1:23 · Fly to Astranaar 3:05 (assumed) · Delgren the Purifier 0:40');
 });
 
-test('the report names the flight paths Polestar takes the character to know on this continent, and whether a flight map opened here (#3290)', () => {
+test('the report names the flight paths HopHopQuest takes the character to know on this continent, and whether a flight map opened here (#3290)', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local function flights()
 			UI.ShowReport()
-			for line in PolestarReport.Box:GetText():gmatch("[^\\n]+") do
+			for line in HopHopQuestReport.Box:GetText():gmatch("[^\\n]+") do
 				if line:find("^Flight paths: ") then return line end
 			end
 		end
 		local r = { none = flights() }
 		local nodes = { [1] = { name = "Ratchet", c = 1 }, [2] = { name = "Auberdine", c = 1 }, [3] = { name = "Stormwind", c = 0 } }
 		local known, seen = { [1] = true, [2] = true, [3] = true }, {}
-		Polestar.Nav.GetKnownTaxiNodes = function() return known end
-		Polestar.Nav.GetTaxiNode = function(id) return nodes[id] end
-		Polestar.Nav.GetTaxiSeen = function() return seen end
-		Polestar.Compat.GetPlayerWorldPosition = function() return 1, 100, 200 end
+		HopHopQuest.Nav.GetKnownTaxiNodes = function() return known end
+		HopHopQuest.Nav.GetTaxiNode = function(id) return nodes[id] end
+		HopHopQuest.Nav.GetTaxiSeen = function() return seen end
+		HopHopQuest.Compat.GetPlayerWorldPosition = function() return 1, 100, 200 end
 		r.unseen = flights()
 		seen[1] = true
 		r.seen = flights()
@@ -159,20 +159,20 @@ test('the report names the flight paths Polestar takes the character to know on 
 	assert.equal(out.seen, 'Flight paths: 2 known here · flight map opened here · Auberdine, Ratchet');
 });
 
-test('the Where line gives the height of the floor Polestar takes the player to stand on, when it knows one (#2215)', () => {
+test('the Where line gives the height of the floor HopHopQuest takes the player to stand on, when it knows one (#2215)', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local function whereLine()
 			UI.ShowReport()
-			for line in PolestarReport.Box:GetText():gmatch("[^\\n]+") do
+			for line in HopHopQuestReport.Box:GetText():gmatch("[^\\n]+") do
 				if line:find("^Where: ") then return line end
 			end
 		end
-		Polestar.Compat.GetPlayerWorldPosition = function() return 0, -9200, 100 end
-		Polestar.Nav.walk = Polestar.Nav.walk or {}
-		Polestar.Nav.walk.Floor = function() return nil end
+		HopHopQuest.Compat.GetPlayerWorldPosition = function() return 0, -9200, 100 end
+		HopHopQuest.Nav.walk = HopHopQuest.Nav.walk or {}
+		HopHopQuest.Nav.walk.Floor = function() return nil end
 		local r = { none = whereLine() }
-		Polestar.Nav.walk.Floor = function() return 15.6 end
+		HopHopQuest.Nav.walk.Floor = function() return 15.6 end
 		r.floor = whereLine()
 		emit(r)`);
 	assert.doesNotMatch(out.none, / · z /, 'no floor known: none said');
@@ -194,29 +194,29 @@ function longest(locale, word, letter, opts = {}) {
 		end
 		local id = "test/a-long-guide"
 		uistub.guides[id] = { id = id, pack = "guides", title = word, faction = "Alliance", minLevel = 1, maxLevel = 60, steps = { { title = long, goals = goals } } }
-		for i = 1, 6 do Polestar.NoteError("Interface/AddOns/Polestar/UI/" .. string.rep("Long", 12) .. i .. ".lua:1: " .. long) end
+		for i = 1, 6 do HopHopQuest.NoteError("Interface/AddOns/HopHopQuest/UI/" .. string.rep("Long", 12) .. i .. ".lua:1: " .. long) end
 		for i = 1, 40 do
 			local name = ("QuestAndMapHelperWithALongName%02d"):format(i)
 			stub.addons[#stub.addons + 1] = { name = name, loaded = true }
 			stub.addonMeta[name] = { Version = "v12.34.56-" .. word }
 		end
 		uistub.player = { level = 59, xp = 1, xpMax = 3, race = long, class = "WARRIOR", faction = word }
-		Polestar.Compat.GetZoneText = function() return word, "Goldshire Inn" end
-		Polestar.Guides.Pack = function() return { title = long, version = word } end
-		Polestar.Guides.Packs = function() return { { title = long, version = word, status = "on" }, { title = long, status = "on" } } end
-		Polestar.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
-		stub.addonMeta["Polestar_" .. string.rep("Long", 10)] = { Author = "Polestar" }
-		for i = 1, 4 do stub.fire("ADDON_ACTION_BLOCKED", "Polestar_" .. string.rep("Long", 10), string.rep("Protected", 8) .. i .. "()") end
+		HopHopQuest.Compat.GetZoneText = function() return word, "Goldshire Inn" end
+		HopHopQuest.Guides.Pack = function() return { title = long, version = word } end
+		HopHopQuest.Guides.Packs = function() return { { title = long, version = word, status = "on" }, { title = long, status = "on" } } end
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
+		stub.addonMeta["HopHopQuest_" .. string.rep("Long", 10)] = { Author = "HopHopQuest" }
+		for i = 1, 4 do stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest_" .. string.rep("Long", 10), string.rep("Protected", 8) .. i .. "()") end
 		uistub.setGuide(id, 1)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText(string.rep(letter, ${opts.descLen || 'UI.Report.DESC_MAX'}))
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		${opts.unmarked ? '' : `F.Mark:Click()
-		PolestarMark.Here:Click()`}
+		HopHopQuestMark.Here:Click()`}
 		${opts.linkMax ? `UI.Report.LINK_MAX = ${opts.linkMax}` : ''}
 		F.GitHub:Click()
-		local url = PolestarCopy.Box:GetText()
+		local url = HopHopQuestCopy.Box:GetText()
 		F.Copy:Click()
 		emit({ text = F.Box:GetText(), url = url, max = UI.Report.LINK_MAX, details = F.details.lines, height = F:GetHeight() })`, `function GetLocale() return "${locale}" end`)[0];
 }
@@ -280,7 +280,7 @@ test('with a short description the long report only gives up its log and shorten
 	assert.equal(english.text.split('\n')[2], '```', 'English gives the Addons line up before any detail');
 	assert.match(english.text, /^\.\.\. 3 more goals$/m, 'goals past the sixth are counted, not listed');
 	assert.equal((english.text.match(/^ {2}1x /gm) || []).length, 3, 'the newest three of the errors and blocked calls together');
-	assert.equal((english.text.match(/^ {2}1x blocked in Polestar_Long/gm) || []).length, 3, 'the blocked calls came last');
+	assert.equal((english.text.match(/^ {2}1x blocked in HopHopQuest_Long/gm) || []).length, 3, 'the blocked calls came last');
 });
 
 // A report's details by kind, made by hand, for R.Text to trim with
@@ -292,7 +292,7 @@ function trimmedAt(textMax, opts = {}) {
 		local function line(s) return s .. string.rep(".", 90 - #s) end
 		local d = { lines = {}, kinds = {}, names = { "Questie", "TomTom" }, tail = { "log one", "log two" } }
 		local function add(kind, s) d.lines[#d.lines + 1] = s; d.kinds[#d.lines] = kind end
-		add("versions", "Polestar 0.3.7 · client 1.60.1 (70532) · enUS")
+		add("versions", "HopHopQuest 0.3.7 · client 1.60.1 (70532) · enUS")
 		add("character", "Human Warrior · level 4 · Alliance")
 		add("guide", "Guide: Elwynn Forest (forever/alliance/human/01-elwynn-forest)")
 		add("step", "Step 3 of 8 (guide step 3): Kobold Camp")
@@ -323,7 +323,7 @@ function trimmedAt(textMax, opts = {}) {
 
 test('a report over one Discord message gives up, in order: the log, the Addons line, the packed settings, goals past the current one and the next two, the looks line, the settings list from its last line (counted in "+N more"), Packs, the quest log, then the older errors; never the description, the guide and step, the current goal, Arrow, Where or the Errors header', () => {
 	const order = [/^> log/, /^\*\*Addons:/, /^!PSR1!/, /^\[ \] goal 7/, /^\[ \] goal 6/, /^\[ \] goal 1/, /^\[ \] goal 2/, /^looks: /, /^gear\.minUpgrade/, /^behavior\.autoAccept/, /^Packs:/, /^Quest log/, /^ {2}1x error 1/, /^ {2}1x error 2/];
-	const never = [/^Polestar 0\.3\.7/, /^Human Warrior/, /^Guide: /, /^Step 3 of 8/, /^\[>\] goal 3/, /^\[ \] goal 4/, /^\[ \] goal 5/, /^Arrow: /, /^Where: /, /^Errors:$/];
+	const never = [/^HopHopQuest 0\.3\.7/, /^Human Warrior/, /^Guide: /, /^Step 3 of 8/, /^\[>\] goal 3/, /^\[ \] goal 4/, /^\[ \] goal 5/, /^Arrow: /, /^Where: /, /^Errors:$/];
 	const untrimmed = trimmedAt(4000);
 	assert.doesNotMatch(untrimmed.text, /trimmed/, 'room for all: nothing goes, no note');
 	for (const re of [...order, ...never]) assert.match(untrimmed.text, new RegExp(re.source, 'm'));
@@ -353,106 +353,106 @@ test('a report over one Discord message gives up, in order: the log, the Addons 
 	assert.deepEqual(goals.map((l) => l.slice(0, 12)), ['[>] goal 3..', '[ ] goal 4..', '[ ] goal 5..', '... 6 more g'], `the four goals left out, with the two never listed: ${counted}`);
 });
 
-test('errors Polestar caught come with the report, counted, by their path from the AddOns folder; !BugGrabber adds the session\'s errors in Polestar\'s files', () => {
+test('errors HopHopQuest caught come with the report, counted, by their path from the AddOns folder; !BugGrabber adds the session\'s errors in HopHopQuest\'s files', () => {
 	const [out] = run(`
-		Polestar.On("TEST_FAIL", function() error("Interface/AddOns/Polestar/UI/GuideFrame.lua:12: attempt to index a nil value", 0) end)
-		pcall(Polestar.Fire, "TEST_FAIL")
-		pcall(Polestar.Fire, "TEST_FAIL")
+		HopHopQuest.On("TEST_FAIL", function() error("Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:12: attempt to index a nil value", 0) end)
+		pcall(HopHopQuest.Fire, "TEST_FAIL")
+		pcall(HopHopQuest.Fire, "TEST_FAIL")
 		BugGrabber = {
 			GetSessionId = function() return 7 end,
 			GetDB = function() return {
-				{ message = "Interface/AddOns/Polestar/Nav/Arrow.lua:40: bad argument", counter = 3, session = 7 },
+				{ message = "Interface/AddOns/HopHopQuest/Nav/Arrow.lua:40: bad argument", counter = 3, session = 7 },
 				{ message = "Interface/AddOns/OtherAddon/Main.lua:1: not ours", counter = 1, session = 7 },
-				{ message = "Interface/AddOns/Polestar/Old.lua:1: an earlier session", counter = 1, session = 6 },
-				{ message = "Interface/AddOns/Polestar/UI/GuideFrame.lua:12: attempt to index a nil value", counter = 2, session = 7 },
+				{ message = "Interface/AddOns/HopHopQuest/Old.lua:1: an earlier session", counter = 1, session = 6 },
+				{ message = "Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:12: attempt to index a nil value", counter = 2, session = 7 },
 			} end,
 		}
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ text = PolestarReport.Box:GetText() })`);
+		emit({ text = HopHopQuestReport.Box:GetText() })`);
 	const errors = out.text.split('\n').filter((l) => l.startsWith('  '));
 	assert.deepEqual(errors, [
-		'  2x Polestar/UI/GuideFrame.lua:12: attempt to index a nil value',
-		'  3x Polestar/Nav/Arrow.lua:40: bad argument',
+		'  2x HopHopQuest/UI/GuideFrame.lua:12: attempt to index a nil value',
+		'  3x HopHopQuest/Nav/Arrow.lua:40: bad argument',
 	]);
 });
 
-test('actions the game blocked from Polestar (taint, no Lua error) come with the report: by the addon blamed, counted, newest time, sharing the newest three with the errors; other addons\' are left out', () => {
+test('actions the game blocked from HopHopQuest (taint, no Lua error) come with the report: by the addon blamed, counted, newest time, sharing the newest three with the errors; other addons\' are left out', () => {
 	const [out] = run(`
-		stub.addonMeta.Polestar_Gamepad = { Author = "Polestar" }
-		stub.addonMeta.Polestar_Mob_Markers = { Author = "Someone else" }
-		Polestar.NoteError("Interface/AddOns/Polestar/UI/GuideFrame.lua:1: oldest")
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UseAction()")
+		stub.addonMeta.HopHopQuest_Gamepad = { Author = "HopHopQuest" }
+		stub.addonMeta.HopHopQuest_Mob_Markers = { Author = "Someone else" }
+		HopHopQuest.NoteError("Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:1: oldest")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UseAction()")
 		stub.advance(5)
 		stub.fire("ADDON_ACTION_FORBIDDEN", "OtherAddon", "CastSpellByName()")
-		stub.fire("ADDON_ACTION_FORBIDDEN", "Polestar_Gamepad", "ClearOverrideBindings()")
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar_Mob_Markers", "UNKNOWN()")
-		Polestar.NoteError("Interface/AddOns/Polestar/Nav/Arrow.lua:2: between")
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UseAction()")
+		stub.fire("ADDON_ACTION_FORBIDDEN", "HopHopQuest_Gamepad", "ClearOverrideBindings()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest_Mob_Markers", "UNKNOWN()")
+		HopHopQuest.NoteError("Interface/AddOns/HopHopQuest/Nav/Arrow.lua:2: between")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UseAction()")
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ text = PolestarReport.Box:GetText(), at = date("%H:%M:%S") })`);
+		emit({ text = HopHopQuestReport.Box:GetText(), at = date("%H:%M:%S") })`);
 	const lines = out.text.split('\n');
 	assert.ok(!lines.includes('Errors: none'), out.text);
 	assert.ok(lines.includes('Errors:'), out.text);
 	assert.deepEqual(lines.filter((l) => l.startsWith('  ')), [
-		`  1x blocked in Polestar_Gamepad: ClearOverrideBindings() (${out.at})`,
-		'  1x Polestar/Nav/Arrow.lua:2: between',
-		`  2x blocked in Polestar: UseAction() (${out.at})`,
-	], 'another author\'s Polestar_Mob_Markers (#1123) is not ours');
+		`  1x blocked in HopHopQuest_Gamepad: ClearOverrideBindings() (${out.at})`,
+		'  1x HopHopQuest/Nav/Arrow.lua:2: between',
+		`  2x blocked in HopHopQuest: UseAction() (${out.at})`,
+	], 'another author\'s HopHopQuest_Mob_Markers (#1123) is not ours');
 });
 
-// Fyurie (#1113, #1116, #1118) and soockee (#1051) had "blocked in Polestar: UNKNOWN()": the game names a
+// Fyurie (#1113, #1116, #1118) and soockee (#1051) had "blocked in HopHopQuest: UNKNOWN()": the game names a
 // namespaced function (C_Item.IsItemInRange) or an anonymous frame's only so. The event fires inside the blocked
 // call, so the stack names the line of ours under it: the report says where.
 test('a blocked call says which line of ours made it, so "UNKNOWN()" can be traced', () => {
 	const [out] = run(`
 		local stacks = {
-			'[string "@Interface/AddOns/Polestar/Core/Init.lua"]:587: in function <Interface/AddOns/Polestar/Core/Init.lua:587>\\n' ..
+			'[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:587: in function <Interface/AddOns/HopHopQuest/Core/Init.lua:587>\\n' ..
 			'[C]: in function \\'IsItemInRange\\'\\n' ..
-			'[string "@Interface/AddOns/Polestar/QoL/QoL.lua"]:394: in function \\'ItemInRange\\'\\n' ..
-			'[string "@Interface/AddOns/Polestar/QoL/Buttons.lua"]:420: in function <...>\\n',
-			'Interface\\\\AddOns\\\\Polestar\\\\Core\\\\Init.lua:587: in function <Init.lua:587>\\n' ..
-			'Interface\\\\AddOns\\\\Polestar_Nav\\\\Router.lua:12: in function \\'Go\\'\\n',
+			'[string "@Interface/AddOns/HopHopQuest/QoL/QoL.lua"]:394: in function \\'ItemInRange\\'\\n' ..
+			'[string "@Interface/AddOns/HopHopQuest/QoL/Buttons.lua"]:420: in function <...>\\n',
+			'Interface\\\\AddOns\\\\HopHopQuest\\\\Core\\\\Init.lua:587: in function <Init.lua:587>\\n' ..
+			'Interface\\\\AddOns\\\\HopHopQuest_Nav\\\\Router.lua:12: in function \\'Go\\'\\n',
 		}
 		local n = 0
 		debugstack = function() return stacks[n] end
 		n = 1
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UNKNOWN()")
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UNKNOWN()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UNKNOWN()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UNKNOWN()")
 		n = 2
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UNKNOWN()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UNKNOWN()")
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ text = PolestarReport.Box:GetText(), at = date("%H:%M:%S") })`);
+		emit({ text = HopHopQuestReport.Box:GetText(), at = date("%H:%M:%S") })`);
 	assert.deepEqual(out.text.split('\n').filter((l) => l.startsWith('  ')), [
-		`  2x blocked in Polestar: UNKNOWN() Polestar/QoL/QoL.lua:394 (${out.at})`,
-		`  1x blocked in Polestar: UNKNOWN() Polestar_Nav/Router.lua:12 (${out.at})`,
+		`  2x blocked in HopHopQuest: UNKNOWN() HopHopQuest/QoL/QoL.lua:394 (${out.at})`,
+		`  1x blocked in HopHopQuest: UNKNOWN() HopHopQuest_Nav/Router.lua:12 (${out.at})`,
 	]);
 });
 
-// Xaden Ryan's report (#1883, 0.3.7) had "1x blocked in Polestar: UNKNOWN()" with no line of ours: the game's own
+// Xaden Ryan's report (#1883, 0.3.7) had "1x blocked in HopHopQuest: UNKNOWN()" with no line of ours: the game's own
 // code made the call, tainted by ours earlier. The report then names the blocked function and the game's line that
 // called it, so it can still be traced; with nothing to name it stays as before.
 test('a blocked call with none of our lines under it names the game\'s function and line instead', () => {
 	const [out] = run(`
 		debugstack = function() return
-			'[string "@Interface/AddOns/Polestar/Core/Init.lua"]:768: in function <Interface/AddOns/Polestar/Core/Init.lua:768>\\n' ..
+			'[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:768: in function <Interface/AddOns/HopHopQuest/Core/Init.lua:768>\\n' ..
 			'[C]: in function \\'xpcall\\'\\n' ..
-			'[string "@Interface/AddOns/Polestar/Core/Init.lua"]:120: in function <Interface/AddOns/Polestar/Core/Init.lua:110>\\n' ..
+			'[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:120: in function <Interface/AddOns/HopHopQuest/Core/Init.lua:110>\\n' ..
 			'[C]: in function \\'Show\\'\\n' ..
-			'[string "@Interface/AddOns/Blizzard_UIParent/Shared/UIParent.lua"]:2125: in function \\'ShowUIPanel\\'\\n' ..
+			'[string "@Interface/AddOns/Blizzard_UIParent/UIParent.lua"]:2125: in function \\'ShowUIPanel\\'\\n' ..
 			'[string "@Interface/AddOns/Blizzard_QuestLog/QuestLogFrame.lua"]:88: in function <...>\\n'
 		end
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UNKNOWN()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UNKNOWN()")
 		debugstack = function() return '[C]: ?\\n' end
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UNKNOWN()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UNKNOWN()")
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ text = PolestarReport.Box:GetText(), at = date("%H:%M:%S") })`);
+		emit({ text = HopHopQuestReport.Box:GetText(), at = date("%H:%M:%S") })`);
 	assert.deepEqual(out.text.split('\n').filter((l) => l.startsWith('  ')), [
-		`  1x blocked in Polestar: UNKNOWN() via Show Blizzard_UIParent/Shared/UIParent.lua:2125 (${out.at})`,
-		`  1x blocked in Polestar: UNKNOWN() (${out.at})`,
+		`  1x blocked in HopHopQuest: UNKNOWN() via Show Blizzard_UIParent/UIParent.lua:2125 (${out.at})`,
+		`  1x blocked in HopHopQuest: UNKNOWN() (${out.at})`,
 	]);
 });
 
@@ -460,7 +460,7 @@ test('what the player typed stays while it is the same step; a report on another
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("Half typed")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		F:Hide()
@@ -474,20 +474,20 @@ test('what the player typed stays while it is the same step; a report on another
 	assert.deepEqual(out.other, { text: '', placeholder: true, report: '**What went wrong:** (not described)' });
 });
 
-test('the guide window\'s menu (with the header\'s bug off) and /polestar report open it too; Escape closes it', () => {
+test('the guide window\'s menu (with the header\'s bug off) and /hophopquest report open it too; Escape closes it', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps the row under Tools
+		HopHopQuest.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps the row under Tools
 		-- The menu lists Report a problem while the header has no bug to click.
 		GF.parts.nav.Report:Hide()
 		GF.menuButton:Click()
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Report a problem" then r:Click() end end
-		local fromMenu = PolestarReport:IsShown()
-		PolestarReport:Hide()
-		SlashCmdList.POLESTAR("report")
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() == "Report a problem" then r:Click() end end
+		local fromMenu = HopHopQuestReport:IsShown()
+		HopHopQuestReport:Hide()
+		SlashCmdList.HOPHOPQUEST("report")
 		local special = false
-		for _, name in ipairs(UISpecialFrames) do if name == "PolestarReport" then special = true end end
-		emit({ fromMenu = fromMenu, fromCommand = PolestarReport:IsShown(), special = special })`);
+		for _, name in ipairs(UISpecialFrames) do if name == "HopHopQuestReport" then special = true end end
+		emit({ fromMenu = fromMenu, fromCommand = HopHopQuestReport:IsShown(), special = special })`);
 	assert.deepEqual(out, { fromMenu: true, fromCommand: true, special: true });
 });
 
@@ -497,7 +497,7 @@ test('Copy report selects the report and says over it how to copy it: Ctrl+C, or
 	const script = `
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		local before = F.CopyHint:IsShown()
@@ -513,7 +513,7 @@ test('Copy report selects the report and says over it how to copy it: Ctrl+C, or
 
 test('the hub and the settings carry the Polestar Discord at the foot of the sidebar: Discord\'s mark in its own colour, the invite selected on a click', () => {
 	const [out] = run(`
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local function mark(f)
 			local b = f.Discord
 			stub.RunScript(b, "OnEnter")
@@ -522,23 +522,23 @@ test('the hub and the settings carry the Polestar Discord at the foot of the sid
 			return { texture = b.Icon:GetTexture():match("([%w-]+)$"), color = { r, g, bl }, shown = b:IsShown() }
 		end
 		local function invite()
-			return { shown = PolestarCopy:IsShown(), text = PolestarCopy.Box:GetText(), focus = stub.focus == PolestarCopy.Box,
-				icon = PolestarCopy.Icon:IsShown() and PolestarCopy.Icon:GetTexture():match("([%w-]+)$") or false }
+			return { shown = HopHopQuestCopy:IsShown(), text = HopHopQuestCopy.Box:GetText(), focus = stub.focus == HopHopQuestCopy.Box,
+				icon = HopHopQuestCopy.Icon:IsShown() and HopHopQuestCopy.Icon:GetTexture():match("([%w-]+)$") or false }
 		end
 		UI.ShowPicker()
-		local hub = mark(PolestarPicker)
-		PolestarPicker.Discord:Click()
+		local hub = mark(HopHopQuestPicker)
+		HopHopQuestPicker.Discord:Click()
 		local fromHub = invite()
-		PolestarCopy:Hide()
+		HopHopQuestCopy:Hide()
 		UI.ShowOptions()
-		local settings = mark(PolestarOptions)
-		PolestarCopy:Hide()
-		SlashCmdList.POLESTAR("discord")
+		local settings = mark(HopHopQuestOptions)
+		HopHopQuestCopy:Hide()
+		SlashCmdList.HOPHOPQUEST("discord")
 		local fromCommand = invite()
 		UI.ShowCopy("Your position", "zone map 1429")
 		local r, g, b = T.Color("discord")
 		emit({ hub = hub, settings = settings, fromHub = fromHub, fromCommand = fromCommand, discord = { r, g, b },
-			after = { icon = PolestarCopy.Icon:IsShown(), text = PolestarCopy.Box:GetText() } })`);
+			after = { icon = HopHopQuestCopy.Icon:IsShown(), text = HopHopQuestCopy.Box:GetText() } })`);
 	const mark = { texture: 'discord', color: out.discord, shown: true };
 	assert.deepEqual(out.hub, mark, 'the mark keeps Discord\'s colour, under the cursor too');
 	assert.deepEqual(out.settings, mark);
@@ -557,7 +557,7 @@ test('an everyday report names every other addon: the Addons line is only shorte
 		end
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("If you use yellow accent colour, text is sometimes very hard to read.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		emit({ report = F.Box:GetText() })`);
@@ -577,15 +577,15 @@ test('the report names the other addons that are loaded; "Open on GitHub" gives 
 		stub.addonMeta.Questie = { Version = "9.1.0" }
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		local report = F.Box:GetText()
 		F.GitHub:Click()
-		local step = { shown = PolestarCopy:IsShown(), url = PolestarCopy.Box:GetText(), focus = stub.focus == PolestarCopy.Box, title = PolestarCopy.Title:GetText() }
+		local step = { shown = HopHopQuestCopy:IsShown(), url = HopHopQuestCopy.Box:GetText(), focus = stub.focus == HopHopQuestCopy.Box, title = HopHopQuestCopy.Title:GetText() }
 		local spot = { "zone map 1429", "goto 51.23,40.50 live" }
 		local marked = UI.Report.IssueURL(F.Desc:GetText(), F.details, spot)
-		Polestar.Engine.SetGuide(nil)
+		HopHopQuest.Engine.SetGuide(nil)
 		emit({ report = report, step = step, marked = marked, markedReport = UI.Report.Text(F.Desc:GetText(), F.details),
 			noGuide = UI.Report.IssueURL("Lua error on login\\nthen again", UI.Report.Details(), spot) })`);
 	assert.equal(out.report.split('\n')[1], '**Addons:** Questie, TomTom, Bagnon, Details', `under what went wrong, quest and map addons first, then A to Z: ${out.report}`);
@@ -624,7 +624,7 @@ test('with more addons than the link holds, the issue counts them all and lists 
 		stub.addons[#stub.addons + 1] = { name = "Questie", loaded = true }
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ url = UI.Report.IssueURL("The vermin were all by the tents.", PolestarReport.details), max = UI.Report.LINK_MAX })`);
+		emit({ url = UI.Report.IssueURL("The vermin were all by the tents.", HopHopQuestReport.details), max = UI.Report.LINK_MAX })`);
 	assert.ok(out.url.length <= out.max, `${out.url.length} characters`);
 	const lines = new URL(out.url).searchParams.get('addons').split('\n');
 	assert.equal(lines[0], 'The player has 401 other addons on. The ones that fit in the link, quest, map and guide addons first:');
@@ -637,18 +637,18 @@ test('"Mark the right spot" steps the window aside while the player walks; "Mark
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		local before = F.Box:GetText()
 		F.Mark:Click()
-		local walking = { report = F:IsShown(), bar = PolestarMark:IsShown() }
-		Polestar.Compat.GetPlayerMapPosition = function() return nil end
-		PolestarMark.Here:Click()
-		local nowhere = { bar = PolestarMark:IsShown(), report = F:IsShown() }
-		Polestar.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
-		PolestarMark.Here:Click()
-		local back = { report = F:IsShown(), bar = PolestarMark:IsShown(), note = F.SpotNote:GetText(), button = F.Mark.Label:GetText() }
+		local walking = { report = F:IsShown(), bar = HopHopQuestMark:IsShown() }
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return nil end
+		HopHopQuestMark.Here:Click()
+		local nowhere = { bar = HopHopQuestMark:IsShown(), report = F:IsShown() }
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
+		HopHopQuestMark.Here:Click()
+		local back = { report = F:IsShown(), bar = HopHopQuestMark:IsShown(), note = F.SpotNote:GetText(), button = F.Mark.Label:GetText() }
 		local after = F.Box:GetText()
 		local url = UI.Report.IssueURL(F.Desc:GetText(), F.details, F.spot)
 		F:Hide()
@@ -663,7 +663,7 @@ test('"Mark the right spot" steps the window aside while the player walks; "Mark
 	assert.deepEqual(out.back, { report: true, bar: false, note: 'Right spot marked: zone map 1429 · goto 51.23,40.50 live', button: 'Mark again' });
 	const added = out.after.split('\n').filter((l) => !out.before.split('\n').includes(l));
 	assert.deepEqual(added, ['**Right spot:** zone map 1429 · goto 51.23,40.50 live'], 'the spot is the one line added: the report taken at the open is kept');
-	assert.equal(new URL(out.url).searchParams.get('where'), 'zone map 1429\ngoto 51.23,40.50 live', 'the right spot field holds what /polestar where prints');
+	assert.equal(new URL(out.url).searchParams.get('where'), 'zone map 1429\ngoto 51.23,40.50 live', 'the right spot field holds what /hophopquest where prints');
 	assert.equal(new URL(out.url).searchParams.get('wrong'), out.before, 'the issue gives the spot once, in its own field');
 	assert.equal(out.reopened, out.back.note, 'the spot stays while it is the same step');
 	assert.match(out.otherStep, /^Optional:/, 'another step starts unmarked');
@@ -674,18 +674,18 @@ test('the issue link holds the report taken when the window opened: the step on 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		F.Mark:Click()
 		uistub.setStep(4)
-		Polestar.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
-		PolestarMark.Here:Click()
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
+		HopHopQuestMark.Here:Click()
 		F.GitHub:Click()
-		local moved = PolestarCopy.Box:GetText()
+		local moved = HopHopQuestCopy.Box:GetText()
 		uistub.complete()
 		F.GitHub:Click()
-		emit({ moved = moved, done = PolestarCopy.Box:GetText(), report = F.Box:GetText() })`);
+		emit({ moved = moved, done = HopHopQuestCopy.Box:GetText(), report = F.Box:GetText() })`);
 	for (const url of [out.moved, out.done]) {
 		const q = Object.fromEntries(new URL(url).searchParams);
 		assert.equal(q.template, 'wrong-step.yml', 'a step was on screen when the window opened');
@@ -731,7 +731,7 @@ test('Open on GitHub carries a 1,000-character description of several lines whol
 		for i = 1, 40 do stub.addons[#stub.addons + 1] = { name = ("QuestAndMapHelperWithALongName%02d"):format(i), loaded = true } end
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText(desc)
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		emit({ desc = F.Desc:GetText(), url = UI.Report.IssueURL(F.Desc:GetText(), F.details), report = UI.Report.Text(F.Desc:GetText(), F.details), max = UI.Report.LINK_MAX })`);
@@ -750,7 +750,7 @@ test('Open on GitHub carries a 1,000-character description of several lines whol
 	const long = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ url = UI.Report.IssueURL(string.rep("w", 120) .. "\\nmore", PolestarReport.details) })`)[0];
+		emit({ url = UI.Report.IssueURL(string.rep("w", 120) .. "\\nmore", HopHopQuestReport.details) })`)[0];
 	assert.equal(new URL(long.url).searchParams.get('title'), `Bug: ${'w'.repeat(77)}...`);
 });
 
@@ -758,7 +758,7 @@ test('the description box takes 1,000 letters: it grows with the text from three
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		local function state()
 			return { well = F.DescWell:GetHeight(), box = F.Desc:GetHeight(), content = F.DescScroll.psContent, window = F:GetHeight() }
 		end
@@ -783,7 +783,7 @@ test('report scrolling survives repeated cursor notifications, while real cursor
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText(string.rep("A line of the report.\\n", 30))
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		local sf, e = F.DescScroll, F.Desc
@@ -831,7 +831,7 @@ for (const cursorFirst of [true, false]) {
 		const [out] = run(`
 			uistub.setGuide(uistub.elwynn, 3)
 			UI.ShowReport()
-			local F = PolestarReport
+			local F = HopHopQuestReport
 			local sf, e = F.DescScroll, F.Desc
 			e:SetText(string.rep("A line of the report.\\n", 30))
 			stub.RunScript(e, "OnTextChanged", false)
@@ -865,7 +865,7 @@ for (const cursorFirst of [true, false]) {
 		const [out] = run(`
 			uistub.setGuide(uistub.elwynn, 3)
 			UI.ShowReport()
-			local F = PolestarReport
+			local F = HopHopQuestReport
 			local sf, e = F.DescScroll, F.Desc
 			e:SetText(string.rep("A line.\\n", 10))
 			stub.RunScript(e, "OnTextChanged", false)
@@ -896,10 +896,10 @@ test('the foreground report description forwards mouse-wheel scrolling to its vi
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText(string.rep("A line of the report.\\n", 30))
 		stub.RunScript(F.Desc, "OnTextChanged", true)
-		Polestar.Widgets.ScrollTo(F.DescScroll, F.DescScroll.psContent)
+		HopHopQuest.Widgets.ScrollTo(F.DescScroll, F.DescScroll.psContent)
 		local bottom = F.DescScroll:GetVerticalScroll()
 		stub.RunScript(F.Desc, "OnMouseWheel", 1)
 		emit({ enabled = rawget(F.Desc, "mouseWheel") or false, bottom = bottom, after = F.DescScroll:GetVerticalScroll() })`);
@@ -911,7 +911,7 @@ test('the report description pads its viewport instead of its multiline text, ke
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		stub.RunScript(F.Desc, "OnTextChanged", false)
 		local function size()
 			return { well = F.DescWell:GetHeight(), view = F.DescScroll.psView, window = F:GetHeight() }
@@ -952,16 +952,16 @@ test('the report description pads its viewport instead of its multiline text, ke
 function crowded({ desc = 'Guide is throwing lua errors and the report a problem page is broken', addons = 28, errors = 63, outdated = false } = {}) {
 	return run(`
 		for i = 1, ${addons} do stub.addons[#stub.addons + 1] = { name = ("Details_SomeLongModuleName%02d"):format(i), loaded = true } end
-		for i = 1, ${errors} do Polestar.NoteError("Interface/AddOns/Polestar/Core/Engine.lua:2311: attempt to compare nil with number") end
+		for i = 1, ${errors} do HopHopQuest.NoteError("Interface/AddOns/HopHopQuest/Core/Engine.lua:2311: attempt to compare nil with number") end
 		local log = {}
 		for i = 1, 23 do log[i] = 1000 + i * 37 end
-		Polestar.Compat.GetLogQuests = function() return log end
-		Polestar.Compat.GetQuestObjectives = function() return { { finished = true }, { finished = false } } end
-		Polestar.Set("behavior.deathskips", true)
+		HopHopQuest.Compat.GetLogQuests = function() return log end
+		HopHopQuest.Compat.GetQuestObjectives = function() return { { finished = true }, { finished = false } } end
+		HopHopQuest.Set("behavior.deathskips", true)
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
-		${outdated ? 'F.Outdated:SetText("Polestar 9.9.9 is out: update first, it may fix this."); F.Outdated:Show()' : ''}
+		local F = HopHopQuestReport
+		${outdated ? 'F.Outdated:SetText("HopHopQuest 9.9.9 is out: update first, it may fix this."); F.Outdated:Show()' : ''}
 		F.Desc:SetText(${JSON.stringify(desc)})
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		F.Copy:Click()
@@ -996,14 +996,14 @@ function crowded({ desc = 'Guide is throwing lua errors and the report a problem
 		-- for the description's box, not a theme repaint, not another click on
 		-- the well, not the frames after (0.3.7-rc2 in game: the selection
 		-- flashed, then the cursor sat at the start).
-		Polestar.Widgets.SelectCopy(F.Box)
+		HopHopQuest.Widgets.SelectCopy(F.Box)
 		stub.advance(0.1)
 		local sets = {}
 		local setText, setCursor = F.Box.SetText, F.Box.SetCursorPosition
 		F.Box.SetText = function(self, t) sets[#sets + 1] = "SetText"; return setText(self, t) end
 		F.Box.SetCursorPosition = function(self, p) sets[#sets + 1] = "SetCursorPosition"; return setCursor(self, p) end
 		stub.RunScript(F.Desc, "OnTextChanged", false)
-		Polestar.Theme.Refresh()
+		HopHopQuest.Theme.Refresh()
 		stub.RunScript(F.BoxWell, "OnMouseUp", "LeftButton")
 		stub.advance(0.1)
 		local kept = sel()
@@ -1075,7 +1075,7 @@ test('a link too short for the report even without its goals cuts the report, it
 		const wrong = new URL(out.url).searchParams.get('wrong');
 		assert.ok(wrong.endsWith('...\n```'), `${locale}: cut, then the code block closed: ${wrong.slice(-40)}`);
 		assert.ok(!wrong.includes('\ufffd'), `${locale}: no character cut in half`);
-		assert.doesNotMatch(wrong, /Polestar\/UI\/Long/, `${locale}: the report's last lines went`);
+		assert.doesNotMatch(wrong, /HopHopQuest\/UI\/Long/, `${locale}: the report's last lines went`);
 	}
 });
 
@@ -1083,7 +1083,7 @@ test('a bug report with nothing typed is titled as its report reads: "Bug: (not 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ url = UI.Report.IssueURL("  \\n  ", PolestarReport.details) })`);
+		emit({ url = UI.Report.IssueURL("  \\n  ", HopHopQuestReport.details) })`);
 	assert.equal(new URL(out.url).searchParams.get('title'), 'Bug: (not described)');
 });
 
@@ -1091,14 +1091,14 @@ test('the bug button while the player walks to mark the right spot brings back t
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		local before = F.Box:GetText()
 		F.Mark:Click()
 		uistub.setStep(4)
 		GF.parts.nav.Report:Click()
-		emit({ desc = F.Desc:GetText(), bar = PolestarMark:IsShown(), shown = F:IsShown(), context = F.Context:GetText(), same = F.Box:GetText() == before })`);
+		emit({ desc = F.Desc:GetText(), bar = HopHopQuestMark:IsShown(), shown = F:IsShown(), context = F.Context:GetText(), same = F.Box:GetText() == before })`);
 	assert.deepEqual(out, { desc: 'The vermin were all by the tents.', bar: false, shown: true, context: 'Step 3 of 8  \u00b7  Kobold Camp  \u00b7  Elwynn Forest', same: true });
 });
 
@@ -1107,7 +1107,7 @@ test('the issue body leaves out the Addons line: the addons have their own field
 		stub.addons[#stub.addons + 1] = { name = "Questie", loaded = true }
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ url = UI.Report.IssueURL("x", PolestarReport.details), report = UI.Report.Text("x", PolestarReport.details) })`);
+		emit({ url = UI.Report.IssueURL("x", HopHopQuestReport.details), report = UI.Report.Text("x", HopHopQuestReport.details) })`);
 	const q = new URL(out.url).searchParams;
 	assert.match(out.report, /^\*\*Addons:\*\* Questie$/m, 'the Discord report keeps it');
 	assert.doesNotMatch(q.get('steps'), /Addons:/);
@@ -1118,7 +1118,7 @@ test('with no other addons the report has no Addons line', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ report = UI.Report.Text("x", PolestarReport.details) })`);
+		emit({ report = UI.Report.Text("x", HopHopQuestReport.details) })`);
 	assert.doesNotMatch(out.report, /Addons/);
 	assert.equal(out.report.split('\n')[1], '```');
 });
@@ -1129,15 +1129,15 @@ function pasted(locale) {
 	return run(`
 		stub.addons[#stub.addons + 1] = { name = "TomTom", loaded = true }
 		stub.addons[#stub.addons + 1] = { name = "Questie", loaded = true }
-		Polestar.NoteError("Interface/AddOns/Polestar/Nav/Arrow.lua:40: bad argument")
+		HopHopQuest.NoteError("Interface/AddOns/HopHopQuest/Nav/Arrow.lua:40: bad argument")
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		F.Mark:Click()
-		Polestar.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
-		PolestarMark.Here:Click()
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
+		HopHopQuestMark.Here:Click()
 		F.Copy:Click()
 		emit({ text = F.Box:GetText() })`, `function GetLocale() return "${locale}" end`)[0].text;
 }
@@ -1158,7 +1158,7 @@ test('the Discord bot reads the report the window gives: the details from the co
 	assert.equal(d.stepCount, 8);
 	assert.match(d.arrow, /^Arrow: .* · 42 yd$/);
 	assert.match(d.where, /^Where: Elwynn Forest/);
-	assert.deepEqual(d.errors, [{ count: 1, message: 'Polestar/Nav/Arrow.lua:40: bad argument' }]);
+	assert.deepEqual(d.errors, [{ count: 1, message: 'HopHopQuest/Nav/Arrow.lua:40: bad argument' }]);
 	assert.equal(r.block, block(text).join('\n'), 'the block is the details alone');
 	const body = issueBody({ report: r, reporter: 'Tom', guild: '1', thread: '2' });
 	const [open, folded] = body.split('<details><summary>Full report</summary>');
@@ -1184,7 +1184,7 @@ test('the Discord bot unfolds the report\'s settings on the issue, folded: the l
 	const { parseReport } = require('../tools/discord-bot/lib/report');
 	const { issueBody } = require('../tools/discord-bot/lib/issue');
 	const [few, many] = run(`
-		local s = Polestar.DB().settings
+		local s = HopHopQuest.DB().settings
 		s.behavior = { autoAccept = false, whileHereRadius = 400 }
 		s.ui = { scheme = "night", pos = { 100, 200 } }
 		uistub.setGuide(uistub.elwynn, 3)
@@ -1201,7 +1201,7 @@ test('the Discord bot unfolds the report\'s settings on the issue, folded: the l
 		end
 		for _, sec in ipairs({ "behavior", "update", "routePlan", "ui", "guideWindow" }) do
 			s[sec] = {}
-			turn(Polestar.GetDefault(sec), s[sec])
+			turn(HopHopQuest.GetDefault(sec), s[sec])
 		end
 		UI.Report.TEXT_MAX = 100000
 		emit({ text = UI.Report.Text("The vermin were all by the tents.", UI.Report.Details()), n = n })`);
@@ -1230,7 +1230,7 @@ test('the Discord steps say to press Ctrl+C after Copy report: the button select
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ note = PolestarReport.DiscordNote:GetText() })`);
+		emit({ note = HopHopQuestReport.DiscordNote:GetText() })`);
 	assert.match(out.note, /^1\. Press Copy report, then Ctrl\+C \(Cmd\+C on a Mac\)\./);
 });
 
@@ -1238,7 +1238,7 @@ test('Copy report and Open on GitHub wait until the player says what went wrong 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		local function state()
 			return { copy = F.Copy:IsEnabled(), github = F.GitHub:IsEnabled(), tip = F.Copy.psTip or false }
 		end
@@ -1269,13 +1269,13 @@ test('Clear mark, beside Mark again, takes the right spot back out of the report
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The vermin were all by the tents.")
 		stub.RunScript(F.Desc, "OnTextChanged", true)
 		local before = { clear = F.Clear:IsShown(), report = F.Box:GetText() }
-		Polestar.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
 		F.Mark:Click()
-		PolestarMark.Here:Click()
+		HopHopQuestMark.Here:Click()
 		local marked = { clear = F.Clear:IsShown(), spot = F.Box:GetText():find("51.23,40.50", 1, true) ~= nil }
 		F.Clear:Click()
 		emit({ before = before, marked = marked, after = { clear = F.Clear:IsShown(), button = F.Mark.Label:GetText(), report = F.Box:GetText(),
@@ -1289,7 +1289,7 @@ test('the 5 letters are letters: spaces a Chinese or Japanese input method types
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		local res = {}
 		for _, t in ipairs({ string.rep("\\227\\128\\128", 5), string.rep("\\194\\160", 5), "\\227\\128\\128a\\227\\128\\128b\\227\\128\\128",
 				string.rep("\\240\\159\\152\\128", 3), string.rep("\\240\\159\\152\\128", 5), "\\230\\151\\165\\230\\156\\172\\232\\170\\158\\227\\131\\134\\227\\130\\185" }) do
@@ -1303,14 +1303,14 @@ test('the 5 letters are letters: spaces a Chinese or Japanese input method types
 
 test('the report carries the quest log, the settings turned away from their defaults and the rolling log\'s last lines', () => {
 	const [out] = run(`
-		Polestar.Compat.GetLogQuests = function() return { 783, 7 } end
-		Polestar.Compat.IsQuestReadyForTurnIn = function(q) return q == 7 end
-		Polestar.Compat.GetQuestObjectives = function() return { { finished = true }, { finished = false } } end
-		Polestar.Set("behavior.deathskips", true)
-		Polestar.Debug("picked the inn at Goldshire")
+		HopHopQuest.Compat.GetLogQuests = function() return { 783, 7 } end
+		HopHopQuest.Compat.IsQuestReadyForTurnIn = function(q) return q == 7 end
+		HopHopQuest.Compat.GetQuestObjectives = function() return { { finished = true }, { finished = false } } end
+		HopHopQuest.Set("behavior.deathskips", true)
+		HopHopQuest.Debug("picked the inn at Goldshire")
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowReport()
-		emit({ text = PolestarReport.Box:GetText() })`);
+		emit({ text = HopHopQuestReport.Box:GetText() })`);
 	const lines = out.text.split('\n');
 	assert.ok(lines.includes('Quest log 2/40: 783 1/2, 7 done'), out.text);
 	const settings = lines.indexOf('Settings: profile Default (account) \u00b7 1 changed');
@@ -1334,7 +1334,7 @@ test('at UI scale 0.64 on 1080p, "Step 106 of 112 · Stormwind · Riverglades": 
 		uistub.guides[id] = { id = id, pack = "guides", title = "Riverglades", faction = "Alliance", minLevel = 38, maxLevel = 47, steps = steps }
 		uistub.setGuide(id, 106)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		F.Desc:SetText("The window shakes up and down.")
 		-- typed: each pass a new text, of the same length (the event repeated
 		-- with nothing changed lays nothing out: the next test).
@@ -1357,10 +1357,10 @@ test('at UI scale 0.64 on 1080p, "Step 106 of 112 · Stormwind · Riverglades": 
 		F.DiscordNote.GetStringHeight = function(self) n = n + 1; return real(self) + (n % 2 == 0 and 6 or 0) end
 		local flipping = passes(true)
 		local noted = 0
-		for _, line in ipairs(Polestar.DebugLog()) do if line:find("Report window: a layout pass undid", 1, true) then noted = noted + 1 end end
+		for _, line in ipairs(HopHopQuest.DebugLog()) do if line:find("Report window: a layout pass undid", 1, true) then noted = noted + 1 end end
 		local _, _, _, x, y = F:GetPoint(1)
 		emit({ context = F.Context:GetText(), hidden = hidden, shown = shown, flipping = flipping, noted = noted,
-			px = Polestar.Theme.PixelsPerUnit(F), x = x, y = y, screen = UIParent:GetHeight() })`, 'UIParent:SetScale(0.64); UIParent.width, UIParent.height = 1200 * 16 / 9, 1200');
+			px = HopHopQuest.Theme.PixelsPerUnit(F), x = x, y = y, screen = UIParent:GetHeight() })`, 'UIParent:SetScale(0.64); UIParent.width, UIParent.height = 1200 * 16 / 9, 1200');
 	assert.equal(out.context, 'Step 106 of 112  \u00b7  Stormwind  \u00b7  Riverglades');
 	for (const name of ['hidden', 'shown']) {
 		const list = out[name];
@@ -1393,7 +1393,7 @@ test('the description\'s OnTextChanged repeated every frame with nothing typed l
 		uistub.guides[id] = { id = id, pack = "guides", title = "Riverglades", faction = "Alliance", minLevel = 38, maxLevel = 47, steps = steps }
 		uistub.setGuide(id, 106)
 		UI.ShowReport()
-		local F = PolestarReport
+		local F = HopHopQuestReport
 		local real, n = F.GitHubNote.GetStringHeight, 0
 		F.GitHubNote.GetStringHeight = function(self) n = n + 1; return real(self) + (n % 2 == 0 and self:GetLineHeight() or 0) end
 		local setHeight, layouts = F.SetHeight, 0

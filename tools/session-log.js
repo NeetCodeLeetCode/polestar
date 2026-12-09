@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Unpacks the session log's saved file (WTF/Account/<account>/SavedVariables/Polestar_SessionLog.lua, written by
-// addon/Polestar_SessionLog) into text files to read: for each session its timeline, each routing report it kept, and
+// Unpacks the session log's saved file (WTF/Account/<account>/SavedVariables/HopHopQuest_SessionLog.lua, written by
+// addon/HopHopQuest_SessionLog) into text files to read: for each session its timeline, each routing report it kept, and
 // one report built from the whole session that tools/score-report.js scores. Offline: it reads the file, never runs it.
 //
-//   node tools/session-log.js Polestar_SessionLog.lua                 # one summary line for each session
-//   node tools/session-log.js Polestar_SessionLog.lua --out <folder>  # and the files, in <folder>/session-<n>/
-//   node tools/session-log.js Polestar_SessionLog.lua --session 2 --out <folder>
+//   node tools/session-log.js HopHopQuest_SessionLog.lua                 # one summary line for each session
+//   node tools/session-log.js HopHopQuest_SessionLog.lua --out <folder>  # and the files, in <folder>/session-<n>/
+//   node tools/session-log.js HopHopQuest_SessionLog.lua --session 2 --out <folder>
 //
 // In each session folder: timeline.txt, whole-session-report.txt, and report-<nn>-<HHMMSS>.txt for each snapshot.
 'use strict';
@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { readSessions, sessionReport, timelineText } = require('./lib/session-log');
 
-const USAGE = 'usage: node tools/session-log.js <Polestar_SessionLog.lua> [--out <folder>] [--session <n>]';
+const USAGE = 'usage: node tools/session-log.js <HopHopQuest_SessionLog.lua> [--out <folder>] [--session <n>]';
 
 function parseArgs(argv) {
 	const opts = { files: [] };

@@ -1,5 +1,5 @@
 //! forge writer apply-route: a route written into the guides (the output tree and summary line
-//! of `polestar apply-route`); apply-routes: every start of a build's routes, as the guides stage
+//! of `hophopquest apply-route`); apply-routes: every start of a build's routes, as the guides stage
 //! writes them; gate-diff: the writer gate's comparison (crate::gate).
 
 use std::collections::BTreeMap;
@@ -23,7 +23,7 @@ Westfall on) are written once, from the shared order of every route of the facti
   --world          the simulator world the route's points index (world-horde.json, world-alliance.json)
   --walks          the walk file for walking yards (default walks-<faction>.bin beside --world)
   --data           the game data (default <root>/data/forever)
-  --root           the Polestar checkout (default: the nearest folder above here with data/forever)
+  --root           the HopHopQuest checkout (default: the nearest folder above here with data/forever)
   --checkout       the checkout whose data/places.json and data/guide-fixes.json are applied to the
                    written guides, last (default: --root); each record's state is printed
   --no-route-legs  keep the guides' own travel lines, checked by playing them (--no-repair: unchecked)
@@ -40,7 +40,7 @@ Westfall on) are written once, from the shared order of every route of the facti
                    it has one, `off` skips the check
   --no-groups      the route's elite and group quests unasked: no `when group`, no elite tip or group
                    size on them, no solo grind for a player who skips them
-  --format-0-3     also `when group`, `task`/`cast`, `abandon`, `skipto` (guide pack format 5, Polestar 0.3.0)
+  --format-0-3     also `when group`, `task`/`cast`, `abandon`, `skipto` (guide pack format 5, HopHopQuest 0.3.0)
   --no-pass-by     quests stay on the visits the route takes them on: none is taken on an earlier walk
                    that passes its giver (`pass-by: …` in the log, docs/forge/writer.md \"Pass-by pickups\")
   --no-nearby-fp   no flight path learnt at a stop near its flight master for the route's later flights

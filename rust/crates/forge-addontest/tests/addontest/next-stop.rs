@@ -1,4 +1,4 @@
-//! ns.NextStop (addon/Polestar/Core/NextStop.lua): ranks hubs, zones and dungeons by XP for each minute, trip and work
+//! ns.NextStop (addon/HopHopQuest/Core/NextStop.lua): ranks hubs, zones and dungeons by XP for each minute, trip and work
 //! together. Plain numbers: finish the hub before leaving it (the next place must be 1.5 times as good), a dungeon only
 //! for a group of 3 or a route that takes dungeons, the Hardcore filter forced. Real Core manifest, stub world.
 
@@ -6,7 +6,7 @@ use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
 const HELPERS: &str = r#"
-NS = Polestar.NextStop
+NS = HopHopQuest.NextStop
 -- A place of one quest worth `xp` percent of a level for `secs` seconds of work, `trip` seconds away.
 function place(id, kind, trip, xp, secs, extra)
 	local q = { xp = xp, secs = secs, level = 20 }
@@ -23,7 +23,7 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, HELPERS, "stub.login()", script].join("\n"),
 		..Default::default()
 	})

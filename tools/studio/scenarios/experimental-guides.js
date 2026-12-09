@@ -1,7 +1,7 @@
 'use strict';
-// Polestar's experimental guides listed with ours (Core/Guides.lua, Guides.OWN_EXTRA; UI/Picker.lua): the
+// HopHopQuest's experimental guides listed with ours (Core/Guides.lua, Guides.OWN_EXTRA; UI/Picker.lua): the
 // guide menu's Leveling bands with the zones' guides among ours at their levels, each row with the small
-// Forever mark (its tooltip in the -tip shots), and the selected one's details ("By Polestar ·
+// Forever mark (its tooltip in the -tip shots), and the selected one's details ("By HopHopQuest ·
 // Experimental", the purple Experimental chip beside its levels); and "Choose your path"
 // (UI/RouteChoice.lua) where a guide of ours offers one, from the real guides and their experimental index
 // (Engine.GetRouteChoice). Every look at UI scale 1.0, the default look at 0.64 and 1.5 too. No faction has an
@@ -9,11 +9,11 @@
 // 40-50/shendralas), so a Horde Orc Hunter here sees them in Leveling 40-50 as route guides, without the mark
 // or the chip, and no card offers them; the Alliance's Mount Hyjal (50-60/mount-hyjal) is experimental-guides-alliance.js. Render
 // with the compiled packs (`forge guide compile` and `forge guide compile experimental` into a checkout given
-// with --checkout): each shot returns what it showed, which polestar studio prints.
+// with --checkout): each shot returns what it showed, which hophopquest studio prints.
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], hearth: ['hearth', null], forever: ['forever', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], hearth: ['hearth', null], forever: ['forever', null] };
 // The guide window's place (ui.pos).
 const WINDOW = [1440, 760];
 
@@ -32,17 +32,17 @@ const TIP = (select) => `local function find(f)
 		if hit then return hit end
 	end
 end
-local mark = find(PolestarPicker)
+local mark = find(HopHopQuestPicker)
 if not mark then error("no Forever mark on " .. ${JSON.stringify(select)} .. "'s row") end
 studio.hover(mark)
 return GameTooltip and GameTooltip:IsShown() and "tooltip shown" or "NO tooltip"`;
 
 // The guide menu on Leveling, every folder folded but `open` (folder ids, P.FolderOf's; after the menu opens,
 // which unfolds the open guide's), `select` selected; the guide window and the arrow out of its frame.
-const MENU = (open, select) => `local P = Polestar.UI.Picker
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-Polestar.UI.ShowPicker()
+const MENU = (open, select) => `local P = HopHopQuest.UI.Picker
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+HopHopQuest.UI.ShowPicker()
 stub.advance(0.5)
 P.SetView("browse")
 P.SetCategory("Leveling")
@@ -59,19 +59,19 @@ for _, e in ipairs(P.Entries("", "Leveling")) do
 	if e.kind == "folder" then folder = e.id end
 	if e.kind == "guide" and keep[folder] then
 		local g = e.guide
-		out[#out + 1] = folder .. ": " .. e.title .. " (" .. tostring(g.minLevel) .. "-" .. tostring(g.maxLevel) .. ")" .. (Polestar.Guides.IsExperimental(g) and " [Experimental]" or "")
+		out[#out + 1] = folder .. ": " .. e.title .. " (" .. tostring(g.minLevel) .. "-" .. tostring(g.maxLevel) .. ")" .. (HopHopQuest.Guides.IsExperimental(g) and " [Experimental]" or "")
 	end
 end
-local credits = P.Credits(Polestar.Guides.Get(${JSON.stringify(select)}))
+local credits = P.Credits(HopHopQuest.Guides.Get(${JSON.stringify(select)}))
 return table.concat(out, " | ") .. " || details: " .. tostring(credits)`;
 
 // "Choose your path" at the end of guide `from`, at level `level`, as the Engine builds it.
-const CHOICE = (from, level) => `local E = Polestar.Engine
+const CHOICE = (from, level) => `local E = HopHopQuest.Engine
 stub.world.level = ${level}
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
 E.PendingRouteChoice = function() return ${JSON.stringify(from)} end
-Polestar.UI.ShowRouteChoice(${JSON.stringify(from)})
+HopHopQuest.UI.ShowRouteChoice(${JSON.stringify(from)})
 stub.advance(0.5)
 local c = E.GetRouteChoice(${JSON.stringify(from)})
 local out = {}
@@ -79,7 +79,7 @@ for _, o in ipairs(c and c.options or {}) do
 	out[#out + 1] = o.id .. " " .. tostring(o.minLevel) .. "-" .. tostring(o.maxLevel) .. (o.recommended and " recommended" or "")
 		.. (o.experimental and " experimental" or "") .. " quests " .. tostring(o.quests) .. " then " .. tostring(o.thenId)
 end
-return (PolestarRouteChoice and PolestarRouteChoice:IsShown() and "shown" or "NOT shown") .. ": " .. table.concat(out, " | ")`;
+return (HopHopQuestRouteChoice and HopHopQuestRouteChoice:IsShown() and "shown" or "NOT shown") .. ": " .. table.concat(out, " | ")`;
 
 // faction: its character and place, its menu shots (name -> { open, select, title, tip? }) with the
 // Forever mark's tooltip on the selected row (tip: false for a row without the mark), and its choices
@@ -91,22 +91,22 @@ function make({ title, character, place, menus, choices }) {
 		const base = skins.pick(id, folder, variant);
 		for (const [name, m] of Object.entries(menus)) {
 			const menu = MENU(m.open, m.select);
-			shots[`${name}-${look}`] = { title: `${look}: ${m.title}`, lua: `${base}\n${menu}`, capture: ['PolestarPicker'] };
+			shots[`${name}-${look}`] = { title: `${look}: ${m.title}`, lua: `${base}\n${menu}`, capture: ['HopHopQuestPicker'] };
 			// The menu's script ends in its return: the tooltip's runs in its place.
 			const opened = menu.slice(0, menu.lastIndexOf('local out, folder'));
 			if (m.tip !== false) {
-				shots[`${name}-tip-${look}`] = { title: `${look}: ${m.title}; the Forever mark's tooltip on its row`, lua: `${base}\n${opened}\n${TIP(m.select)}`, capture: ['PolestarPicker', 'GameTooltip'] };
+				shots[`${name}-tip-${look}`] = { title: `${look}: ${m.title}; the Forever mark's tooltip on its row`, lua: `${base}\n${opened}\n${TIP(m.select)}`, capture: ['HopHopQuestPicker', 'GameTooltip'] };
 			}
-			if (look !== 'polestar') continue;
+			if (look !== 'hophopquest') continue;
 			for (const s of ['0.64', '1.5']) {
-				shots[`${name}-${look}-${s}`] = { title: `${look} at UI scale ${s}: ${m.title}`, lua: `${base}\n${SCALE(s)}\n${menu}`, capture: ['PolestarPicker'] };
+				shots[`${name}-${look}-${s}`] = { title: `${look} at UI scale ${s}: ${m.title}`, lua: `${base}\n${SCALE(s)}\n${menu}`, capture: ['HopHopQuestPicker'] };
 			}
 		}
 		for (const [name, c] of Object.entries(choices)) {
-			shots[`${name}-${look}`] = { title: `${look}: ${c.title}`, lua: `${base}\n${CHOICE(c.from, c.level)}`, capture: ['PolestarRouteChoice'] };
-			if (look !== 'polestar') continue;
+			shots[`${name}-${look}`] = { title: `${look}: ${c.title}`, lua: `${base}\n${CHOICE(c.from, c.level)}`, capture: ['HopHopQuestRouteChoice'] };
+			if (look !== 'hophopquest') continue;
 			for (const s of ['0.64', '1.5']) {
-				shots[`${name}-${look}-${s}`] = { title: `${look} at UI scale ${s}: ${c.title}`, lua: `${base}\n${SCALE(s)}\n${CHOICE(c.from, c.level)}`, capture: ['PolestarRouteChoice'] };
+				shots[`${name}-${look}-${s}`] = { title: `${look} at UI scale ${s}: ${c.title}`, lua: `${base}\n${SCALE(s)}\n${CHOICE(c.from, c.level)}`, capture: ['HopHopQuestRouteChoice'] };
 			}
 		}
 	}
@@ -117,7 +117,7 @@ function make({ title, character, place, menus, choices }) {
 		settings: { 'behavior.offerClassQuests': false, 'dungeons.headsUp': false, 'nav.arrow': false },
 		window: WINDOW,
 		art: skins.art,
-		capture: ['PolestarPicker', 'PolestarRouteChoice'],
+		capture: ['HopHopQuestPicker', 'HopHopQuestRouteChoice'],
 		LOOKS,
 		shots,
 	};

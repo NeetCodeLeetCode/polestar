@@ -1,11 +1,11 @@
-//! Install (addon/Polestar/UI/Welcome.lua, the welcome it grew out of) against the real Core + Theme + UI
-//! manifests and the fake Engine of tests/lua/stub_ui.lua: once per new character (PolestarCharDB.welcomeSeen =
-//! 1), every page while the account has not had it (PolestarDB.welcomeSeen = 1), the character's own choices
+//! Install (addon/HopHopQuest/UI/Welcome.lua, the welcome it grew out of) against the real Core + Theme + UI
+//! manifests and the fake Engine of tests/lua/stub_ui.lua: once per new character (HopHopQuestCharDB.welcomeSeen =
+//! 1), every page while the account has not had it (HopHopQuestDB.welcomeSeen = 1), the character's own choices
 //! after that; never in combat (a fight sends it aside), never during a cinematic, never over the route choice;
 //! the welcome, Questing, Groups and dungeons, Your route, Your look and the last page, with "Install · Step 2
 //! of 6", the step dots, Skip install, Back, Next and Finish; each choice writing its real setting at once, its
 //! default picked on a fresh account; Enter, Backspace and Escape; scaled down to fit a small screen; opened by
-//! /polestar install (and /polestar welcome), About's Install tile and the settings window's search.
+//! /hophopquest install (and /hophopquest welcome), About's Install tile and the settings window's search.
 
 use std::collections::HashSet;
 
@@ -16,28 +16,28 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 // Saved variables: an account that has had its Install, a character HopHopQuest knew before Install had a flag,
 // one that has seen it, one still due.
-const ACCOUNT_SEEN: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
-const ACCOUNT_NEW: &str = "PolestarDB = { schema = 1, settings = {} }";
-const CHAR_KNOWN: &str = "PolestarCharDB = { schema = 1 }";
-const CHAR_SEEN: &str = "PolestarCharDB = { schema = 1, welcomeSeen = 1 }";
-const CHAR_DUE: &str = "PolestarCharDB = { schema = 1, welcomeSeen = 0 }";
+const ACCOUNT_SEEN: &str = "HopHopQuestDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
+const ACCOUNT_NEW: &str = "HopHopQuestDB = { schema = 1, settings = {} }";
+const CHAR_KNOWN: &str = "HopHopQuestCharDB = { schema = 1 }";
+const CHAR_SEEN: &str = "HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }";
+const CHAR_DUE: &str = "HopHopQuestCharDB = { schema = 1, welcomeSeen = 0 }";
 
-const HEAD: &str = r#"local savedSeen = PolestarDB and PolestarDB.welcomeSeen
-local savedChar = PolestarCharDB and PolestarCharDB.welcomeSeen
+const HEAD: &str = r#"local savedSeen = HopHopQuestDB and HopHopQuestDB.welcomeSeen
+local savedChar = HopHopQuestCharDB and HopHopQuestCharDB.welcomeSeen
 uistub.install()
-Polestar.DB().welcomeSeen = savedSeen
-Polestar.CharState().welcomeSeen = savedChar"#;
+HopHopQuest.DB().welcomeSeen = savedSeen
+HopHopQuest.CharState().welcomeSeen = savedChar"#;
 
 // The fork's two setup pages and its Skip install with the best settings (ui-welcome-setup.rs) are out here: these tests
 // are of the pages Install has without them.
-const TAIL: &str = r#"local pages = Polestar.UI.Welcome.Kit.Pages
+const TAIL: &str = r#"local pages = HopHopQuest.UI.Welcome.Kit.Pages
 for i = #pages, 1, -1 do
 	if pages[i].key == "setup" or pages[i].key == "setup-rows" then table.remove(pages, i) end
 end
-Polestar.UI.Welcome.Kit.SkipBest = nil
+HopHopQuest.UI.Welcome.Kit.SkipBest = nil
 stub.login()
-local Wel = Polestar.UI.Welcome
-function shown() return PolestarWelcome ~= nil and PolestarWelcome:IsShown() end
+local Wel = HopHopQuest.UI.Welcome
+function shown() return HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown() end
 function title() return (select(4, Wel.Page())) end
 function key() return (Wel.Page()) end
 -- "2 of 5": the page's place, as the footer says it.
@@ -46,7 +46,7 @@ function step() local _, at, n = Wel.Page(); return at .. " of " .. n end
 -- grown: the width it is going to).
 function dots()
 	local n, on, widest, ties = 0, nil, 0, 0
-	for i, d in ipairs(PolestarWelcome.Dots.list) do
+	for i, d in ipairs(HopHopQuestWelcome.Dots.list) do
 		if d:IsShown() then
 			n = n + 1
 			local w = d.psW or d:GetWidth()
@@ -60,8 +60,8 @@ function titles()
 	local out = {}
 	repeat
 		out[#out + 1] = title()
-		if not PolestarWelcome.Next:IsShown() then break end
-		PolestarWelcome.Next:Click()
+		if not HopHopQuestWelcome.Next:IsShown() then break end
+		HopHopQuestWelcome.Next:Click()
 	until not shown() or #out > 8
 	return out
 end
@@ -82,10 +82,10 @@ function card(g, name)
 end
 -- The stat weights of a Warrior, as Gear/Weights.lua has them, without the rest of Gear.
 function warrior()
-	Polestar.Gear = { CLASSES = { WARRIOR = { specs = { { key = "arms", label = "Arms" }, { key = "fury", label = "Fury" },
+	HopHopQuest.Gear = { CLASSES = { WARRIOR = { specs = { { key = "arms", label = "Arms" }, { key = "fury", label = "Fury" },
 		{ key = "protection", label = "Protection (tank)" } } } }, Client = { PlayerClass = function() return "WARRIOR" end },
 		Scales = { List = function() return { { id = 7, name = "Mine" } } end } }
-	Polestar.RegisterDefaults("gear", { enabled = true, spec = { WARRIOR = "auto", MAGE = "auto" } })
+	HopHopQuest.RegisterDefaults("gear", { enabled = true, spec = { WARRIOR = "auto", MAGE = "auto" } })
 end"#;
 
 // uistub.install marks Install seen for every other UI test; here the account and the character keep what
@@ -93,8 +93,8 @@ end"#;
 fn run_with(script: &str, saved: Option<String>, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		script: format!("{HEAD}\n{before}\n{TAIL}\n{script}"),
 		..Default::default()
 	})
@@ -112,11 +112,11 @@ fn a_new_character_sees_install_once_shortly_after_login_opening_it_marks_the_ch
 		stub.advance(3)
 		local after = shown()
 		local first = title()
-		local at = { step = step(), dots = dots(), text = PolestarWelcome.Step:GetText() }
-		local open = { char = PolestarCharDB.welcomeSeen, account = PolestarDB.welcomeSeen or false }
-		PolestarWelcome.Skip:Click()
+		local at = { step = step(), dots = dots(), text = HopHopQuestWelcome.Step:GetText() }
+		local open = { char = HopHopQuestCharDB.welcomeSeen, account = HopHopQuestDB.welcomeSeen or false }
+		HopHopQuestWelcome.Skip:Click()
 		emit({ atLogin = atLogin, after = after, first = first, at = at, open = open, closed = not shown(),
-			char = PolestarCharDB.welcomeSeen, account = PolestarDB.welcomeSeen, skip = PolestarWelcome.Skip.Label:GetText() })"#);
+			char = HopHopQuestCharDB.welcomeSeen, account = HopHopQuestDB.welcomeSeen, skip = HopHopQuestWelcome.Skip.Label:GetText() })"#);
 	assert_eq!(
 		out,
 		json!({ "atLogin": false, "after": true, "first": "Hello, Testchar",
@@ -128,7 +128,8 @@ fn a_new_character_sees_install_once_shortly_after_login_opening_it_marks_the_ch
 
 #[test]
 fn a_character_with_saved_data_and_no_flag_never_gets_it_unasked_even_on_an_account_that_never_saw_it() {
-	let out = run_with("stub.advance(10)\nemit({ shown = shown(), char = PolestarCharDB.welcomeSeen, account = PolestarDB.welcomeSeen or false })", Some(format!("{ACCOUNT_NEW}\n{CHAR_KNOWN}")), "");
+	let out =
+		run_with("stub.advance(10)\nemit({ shown = shown(), char = HopHopQuestCharDB.welcomeSeen, account = HopHopQuestDB.welcomeSeen or false })", Some(format!("{ACCOUNT_NEW}\n{CHAR_KNOWN}")), "");
 	assert_eq!(out, json!({ "shown": false, "char": 1, "account": false }));
 }
 
@@ -139,19 +140,19 @@ fn a_later_login_of_a_character_that_has_seen_it_does_not_show_it() {
 }
 
 #[test]
-fn a_later_character_gets_its_own_choices_alone_the_stat_weights_of_its_class_polestar_install_shows_every_page() {
+fn a_later_character_gets_its_own_choices_alone_the_stat_weights_of_its_class_hophopquest_install_shows_every_page() {
 	let out = run_with(
 		r#"
 		warrior()
 		stub.advance(3)
 		local login = titles()
 		local loginDots = dots()
-		SlashCmdList.POLESTAR("welcome")
-		PolestarWelcome.Next:Click()
-		local rows = { quest = PolestarWelcome.AutoQuest:IsShown(), gear = cards(PolestarWelcome.Gear).names }
-		PolestarWelcome:Hide()
-		emit({ login = login, loginDots = loginDots, rows = rows, char = PolestarCharDB.welcomeSeen,
-			ahead = plain(PolestarWelcome.pages.welcome.Body.Ahead:GetText()) })"#,
+		SlashCmdList.HOPHOPQUEST("welcome")
+		HopHopQuestWelcome.Next:Click()
+		local rows = { quest = HopHopQuestWelcome.AutoQuest:IsShown(), gear = cards(HopHopQuestWelcome.Gear).names }
+		HopHopQuestWelcome:Hide()
+		emit({ login = login, loginDots = loginDots, rows = rows, char = HopHopQuestCharDB.welcomeSeen,
+			ahead = plain(HopHopQuestWelcome.pages.welcome.Body.Ahead:GetText()) })"#,
 		Some(ACCOUNT_SEEN.to_string()),
 		"",
 	);
@@ -161,7 +162,7 @@ fn a_later_character_gets_its_own_choices_alone_the_stat_weights_of_its_class_po
 	assert_eq!(out["char"], 1);
 
 	// Without a choice of its own (no Gear here): the welcome and the last page, as before.
-	let none = run_with("stub.advance(3)\nlocal login = titles()\nemit({ login = login, ahead = plain(PolestarWelcome.pages.welcome.Body.Ahead:GetText()) })", Some(ACCOUNT_SEEN.to_string()), "");
+	let none = run_with("stub.advance(3)\nlocal login = titles()\nemit({ login = login, ahead = plain(HopHopQuestWelcome.pages.welcome.Body.Ahead:GetText()) })", Some(ACCOUNT_SEEN.to_string()), "");
 	assert_eq!(none["login"], json!(["Hello, Testchar", "Elwynn Forest"]));
 	assert_eq!(none["ahead"], "Your settings come with you from your other characters.");
 }
@@ -172,9 +173,9 @@ fn a_later_characters_questing_page_holds_its_stat_weights_alone_the_accounts_sw
 		r#"
 		warrior()
 		stub.advance(3)
-		local ahead = plain(PolestarWelcome.pages.welcome.Body.Ahead:GetText())
-		PolestarWelcome.Next:Click()
-		local F = PolestarWelcome
+		local ahead = plain(HopHopQuestWelcome.pages.welcome.Body.Ahead:GetText())
+		HopHopQuestWelcome.Next:Click()
+		local F = HopHopQuestWelcome
 		emit({ ahead = ahead, title = title(), rows = { F.AutoQuest:IsShown(), F.SkipGrey:IsShown(), F.AutoGuide:IsShown() },
 			gear = cards(F.Gear), keep = F.pages.questing.Body.Keep:IsShown() })"#,
 		Some(ACCOUNT_SEEN.to_string()),
@@ -195,16 +196,19 @@ fn a_due_install_that_never_opened_shows_at_the_next_login() {
 
 #[test]
 fn an_account_that_saw_the_old_beta_notice_still_gets_install_on_a_new_character_and_the_old_flag_goes() {
-	let out =
-		run_with("stub.advance(3)\nemit({ shown = shown(), old = PolestarDB.betaNoticeSeen or false })", Some("PolestarDB = { schema = 1, settings = {}, betaNoticeSeen = true }".to_string()), "");
+	let out = run_with(
+		"stub.advance(3)\nemit({ shown = shown(), old = HopHopQuestDB.betaNoticeSeen or false })",
+		Some("HopHopQuestDB = { schema = 1, settings = {}, betaNoticeSeen = true }".to_string()),
+		"",
+	);
 	assert_eq!(out, json!({ "shown": true, "old": false }));
 }
 
 #[test]
-fn the_first_page_greets_the_character_by_name_says_what_polestar_does_shows_its_three_parts_and_what_the_next_pages_do() {
+fn the_first_page_greets_the_character_by_name_says_what_hophopquest_does_shows_its_three_parts_and_what_the_next_pages_do() {
 	let out = run(r#"
 		Wel.Show()
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local named = title()
 		local body = F.pages.welcome.Body
 		local function said(fs) return fs ~= nil and fs:IsShown() and (fs:GetText() or "") ~= "" end
@@ -236,23 +240,23 @@ fn the_first_page_greets_the_character_by_name_says_what_polestar_does_shows_its
 fn the_last_page_names_the_suggested_guide_on_its_painting_for_this_character_leaving_out_what_is_unknown() {
 	let out = run(r#"
 		local g = uistub.guides[uistub.suggest]
-		local function facts() return plain(PolestarWelcome.pages.finish.Hero.For:GetText()) end
-		local function again() PolestarWelcome:Hide(); Wel.Show("finish"); return facts() end
+		local function facts() return plain(HopHopQuestWelcome.pages.finish.Hero.For:GetText()) end
+		local function again() HopHopQuestWelcome:Hide(); Wel.Show("finish"); return facts() end
 		Wel.Show("finish")
-		local h = PolestarWelcome.pages.finish.Hero
+		local h = HopHopQuestWelcome.pages.finish.Hero
 		local first = { title = title(), chip = h.Chip:IsShown() and h.Chip.Text:GetText(), facts = facts(),
-			start = PolestarWelcome.Start.Label:GetText() }
+			start = HopHopQuestWelcome.Start.Label:GetText() }
 		g.title = "First Steps"
 		local other = again()
 		uistub.player = { name = "Testchar", level = 7 }
 		local levelOnly = again()
 		uistub.player = {}
-		Polestar.Compat.GetZoneText = function() return nil end
+		HopHopQuest.Compat.GetZoneText = function() return nil end
 		local nothing = again()
 		uistub.suggest = nil
 		local none = again()
 		emit({ first = first, other = other, levelOnly = levelOnly, nothing = nothing,
-			none = { title = title(), facts = none, chip = h.Chip:IsShown(), start = PolestarWelcome.Start.Label:GetText() } })"#);
+			none = { title = title(), facts = none, chip = h.Chip:IsShown(), start = HopHopQuestWelcome.Start.Label:GetText() } })"#);
 	assert_eq!(
 		out["first"],
 		json!({ "title": "Elwynn Forest", "chip": "Levels 1\u{2013}13",
@@ -273,14 +277,14 @@ fn the_last_page_names_the_suggested_guide_on_its_painting_for_this_character_le
 fn the_close_button_and_escape_close_it_and_mark_it_seen_too() {
 	let out = run(r#"
 		stub.advance(3)
-		PolestarWelcome.Close:Click()
-		local x = { closed = not shown(), seen = PolestarCharDB.welcomeSeen }
-		PolestarCharDB.welcomeSeen = 0
+		HopHopQuestWelcome.Close:Click()
+		local x = { closed = not shown(), seen = HopHopQuestCharDB.welcomeSeen }
+		HopHopQuestCharDB.welcomeSeen = 0
 		Wel.Show()
 		local special = false
-		for _, n in ipairs(UISpecialFrames) do if n == "PolestarWelcome" then special = true end end
-		PolestarWelcome:Hide()
-		emit({ x = x, special = special, seen = PolestarCharDB.welcomeSeen })"#);
+		for _, n in ipairs(UISpecialFrames) do if n == "HopHopQuestWelcome" then special = true end end
+		HopHopQuestWelcome:Hide()
+		emit({ x = x, special = special, seen = HopHopQuestCharDB.welcomeSeen })"#);
 	assert_eq!(out, json!({ "x": { "closed": true, "seen": 1 }, "special": true, "seen": 1 }));
 }
 
@@ -289,10 +293,10 @@ fn in_combat_it_waits_for_the_fight_to_end() {
 	let out = run_with(
 		r#"
 		stub.advance(3)
-		local during = { shown = shown(), char = PolestarCharDB.welcomeSeen }
+		local during = { shown = shown(), char = HopHopQuestCharDB.welcomeSeen }
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
-		emit({ during = during, after = shown(), seen = PolestarDB.welcomeSeen or false })"#,
+		emit({ during = during, after = shown(), seen = HopHopQuestDB.welcomeSeen or false })"#,
 		None,
 		"stub.inCombat = true",
 	);
@@ -303,16 +307,16 @@ fn in_combat_it_waits_for_the_fight_to_end() {
 fn a_fight_that_starts_with_it_up_sends_it_aside_unmarked_and_it_comes_back_on_the_same_page_after() {
 	let out = run(r#"
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local before = { key = key(), step = step() }
 		stub.fire("PLAYER_REGEN_DISABLED")
 		stub.inCombat = true
-		local during = { shown = shown(), account = PolestarDB.welcomeSeen or false }
+		local during = { shown = shown(), account = HopHopQuestDB.welcomeSeen or false }
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
 		emit({ before = before, during = during, after = { shown = shown(), key = key(), step = step() },
-			account = PolestarDB.welcomeSeen or false })"#);
+			account = HopHopQuestDB.welcomeSeen or false })"#);
 	assert_eq!(
 		out,
 		json!({ "before": { "key": "route", "step": "3 of 5" }, "during": { "shown": false, "account": false },
@@ -341,15 +345,15 @@ fn the_intro_cinematic_does_not_use_it_up_closed_as_the_cinematic_starts_it_come
 	let out = run_with(
 		r#"
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local before = { shown = shown(), step = step() }
 		cinematic(true)
 		stub.advance(5)
-		local during = { shown = shown(), account = PolestarDB.welcomeSeen or false }
+		local during = { shown = shown(), account = HopHopQuestDB.welcomeSeen or false }
 		cinematic(false)
 		stub.advance(2)
 		emit({ before = before, during = during, after = shown(), step = step(), key = key(),
-			account = PolestarDB.welcomeSeen or false })"#,
+			account = HopHopQuestDB.welcomeSeen or false })"#,
 		None,
 		CINEMATIC,
 	);
@@ -369,10 +373,10 @@ fn a_cinematic_playing_when_install_is_due_holds_it_until_the_cinematic_ends() {
 		r#"
 		cinematic(true)
 		stub.advance(3)
-		local during = { shown = shown(), char = PolestarCharDB.welcomeSeen }
+		local during = { shown = shown(), char = HopHopQuestCharDB.welcomeSeen }
 		cinematic(false)
 		stub.advance(2)
-		emit({ during = during, after = shown(), first = title(), char = PolestarCharDB.welcomeSeen })"#,
+		emit({ during = during, after = shown(), first = title(), char = HopHopQuestCharDB.welcomeSeen })"#,
 		None,
 		CINEMATIC,
 	);
@@ -383,20 +387,20 @@ fn a_cinematic_playing_when_install_is_due_holds_it_until_the_cinematic_ends() {
 fn it_never_opens_over_the_route_choice_it_waits_for_that_window_to_close_and_steps_aside_if_one_opens() {
 	let out = run_with(
 		r#"
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		E.GetRouteChoice = function(id)
 			return { from = id, options = { { id = "a", title = "A", recommended = true }, { id = "b", title = "B" } } }
 		end
 		E.PendingRouteChoice = function() return "x" end
-		local RC = Polestar.UI.RouteChoice
-		Polestar.Fire("ROUTE_CHOICE", "x")
+		local RC = HopHopQuest.UI.RouteChoice
+		HopHopQuest.Fire("ROUTE_CHOICE", "x")
 		stub.advance(3)
 		local underChoice = shown()
 		RC.Hide()
 		local afterChoice = shown()
-		PolestarWelcome.Next:Click()
-		Polestar.Fire("ROUTE_CHOICE", "x")
-		local overWelcome = { welcome = shown(), choice = RC.IsShown(), char = PolestarCharDB.welcomeSeen }
+		HopHopQuestWelcome.Next:Click()
+		HopHopQuest.Fire("ROUTE_CHOICE", "x")
+		local overWelcome = { welcome = shown(), choice = RC.IsShown(), char = HopHopQuestCharDB.welcomeSeen }
 		RC.Hide()
 		emit({ underChoice = underChoice, afterChoice = afterChoice, overWelcome = overWelcome, back = shown(), key = key(),
 			step = step() })"#,
@@ -415,7 +419,7 @@ fn it_never_opens_over_the_route_choice_it_waits_for_that_window_to_close_and_st
 fn the_pages_with_install_step_n_of_m_the_step_dots_skip_install_back_and_next_the_last_page_finishes() {
 	let out = run(r#"
 		Wel.Show()
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local keys, steps, texts, marks, buttons = {}, {}, {}, {}, {}
 		for i = 1, 5 do
 			keys[i], steps[i], marks[i], texts[i] = key(), step(), dots(), F.Step:GetText()
@@ -432,7 +436,7 @@ fn the_pages_with_install_step_n_of_m_the_step_dots_skip_install_back_and_next_t
 		local first = key()
 		stub.advance(1)
 		emit({ keys = keys, steps = steps, texts = texts, marks = marks, buttons = buttons, height = height, back = back, first = first,
-			fits = math.abs(height - (math.ceil(tallest) + 56 + 2)) < 0.01, idle = Polestar.Anim.Active() })"#);
+			fits = math.abs(height - (math.ceil(tallest) + 56 + 2)) < 0.01, idle = HopHopQuest.Anim.Active() })"#);
 	assert_eq!(out["keys"], json!(["welcome", "questing", "route", "look", "finish"]));
 	assert_eq!(out["steps"], json!(["1 of 5", "2 of 5", "3 of 5", "4 of 5", "5 of 5"]));
 	assert_eq!(out["texts"][2], "Install  \u{b7}  Step 3 of 5", "the footer names the flow and the step");
@@ -455,21 +459,21 @@ fn the_pages_with_install_step_n_of_m_the_step_dots_skip_install_back_and_next_t
 #[test]
 fn every_choice_page_says_skip_install_keeps_its_settings_and_skipping_keeps_them_as_they_are() {
 	let out = run(r#"
-		Polestar.RegisterDefaults("nav", { routeStyle = "balanced" })
+		HopHopQuest.RegisterDefaults("nav", { routeStyle = "balanced" })
 		stub.advance(3)
 		local keep = {}
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		for _ = 1, 3 do
 			F.Next:Click()
 			local b = F.pages[key()].Body
 			keep[#keep + 1] = b.Keep:IsShown() and b.Keep:GetText() or false
 		end
-		local get = Polestar.Get
+		local get = HopHopQuest.Get
 		local function now() return { get("behavior.autoAccept"), get("behavior.autoTurnin"), get("behavior.skipGrey"),
 			get("behavior.autoSelectGuide"), get("ui.scheme"), get("nav.routeStyle") } end
 		local before = now()
 		F.Skip:Click()
-		local skipped = { now = now(), closed = not shown(), stored = next(PolestarDB.settings) == nil }
+		local skipped = { now = now(), closed = not shown(), stored = next(HopHopQuestDB.settings) == nil }
 		-- A choice made before Skip install stays made: each works at once.
 		Wel.Show("questing")
 		F.SkipGrey:Click()
@@ -487,8 +491,8 @@ fn the_questing_page_writes_quest_automation_both_ways_grey_quests_the_login_gui
 	let out = run(r#"
 		warrior()
 		Wel.Show("questing")
-		local get = Polestar.Get
-		local F = PolestarWelcome
+		local get = HopHopQuest.Get
+		local F = HopHopQuestWelcome
 		local start = { title = title(), on = F.AutoQuest.checked, grey = F.SkipGrey.checked, guide = F.AutoGuide.checked,
 			desc = uistub.findText(F, "Never picks between rewards") ~= nil, login = uistub.findText(F, "when no tab is open") ~= nil,
 			greyDesc = uistub.findText(F, "costs more time than they give") ~= nil }
@@ -496,7 +500,7 @@ fn the_questing_page_writes_quest_automation_both_ways_grey_quests_the_login_gui
 		local off = { get("behavior.autoAccept"), get("behavior.autoTurnin"), F.AutoQuest.checked }
 		F.AutoQuest:Click()
 		local on = { get("behavior.autoAccept"), get("behavior.autoTurnin"), F.AutoQuest.checked }
-		Polestar.Set("behavior.autoTurnin", false)
+		HopHopQuest.Set("behavior.autoTurnin", false)
 		local partly = F.AutoQuest.checked
 		F.SkipGrey:Click()
 		F.AutoGuide:Click()
@@ -505,7 +509,7 @@ fn the_questing_page_writes_quest_automation_both_ways_grey_quests_the_login_gui
 		local fury = { get("gear.spec.WARRIOR"), cards(F.Gear).picked, get("gear.spec.MAGE") }
 		card(F.Gear, "Fury"):Click("RightButton")
 		local reset = { get("gear.spec.WARRIOR"), cards(F.Gear).picked }
-		Polestar.Set("gear.spec.WARRIOR", "custom:7")
+		HopHopQuest.Set("gear.spec.WARRIOR", "custom:7")
 		Wel.Show("questing")
 		local custom = cards(F.Gear)
 		emit({ start = start, off = off, on = on, partly = partly, grey = get("behavior.skipGrey"), guide = get("behavior.autoSelectGuide"),
@@ -526,8 +530,8 @@ fn the_questing_page_writes_quest_automation_both_ways_grey_quests_the_login_gui
 fn right_clicking_the_quest_automation_switch_puts_accepting_and_turning_in_back_to_their_defaults() {
 	let out = run(r#"
 		Wel.Show("questing")
-		local get = Polestar.Get
-		local F = PolestarWelcome
+		local get = HopHopQuest.Get
+		local F = HopHopQuestWelcome
 		F.AutoQuest:Click()
 		local off = { get("behavior.autoAccept"), get("behavior.autoTurnin") }
 		F.AutoQuest:Click("RightButton")
@@ -543,14 +547,14 @@ fn right_clicking_the_quest_automation_switch_puts_accepting_and_turning_in_back
 #[test]
 fn the_groups_page_shows_once_the_guides_have_dungeons_or_group_quests_and_writes_each_choice() {
 	let out = run(r#"
-		Polestar.dungeonRoute = true
+		HopHopQuest.dungeonRoute = true
 		Wel.Show()
 		local without = titles()
-		PolestarWelcome:Hide()
+		HopHopQuestWelcome:Hide()
 		uistub.groupQuests = { { quest = 101, title = "Elite" } }
 		Wel.Show("groups")
-		local F = PolestarWelcome
-		local get = Polestar.Get
+		local F = HopHopQuestWelcome
+		local get = HopHopQuest.Get
 		local quests = { title = title(), dungeons = cards(F.Dungeons).shown, quests = cards(F.GroupQuests),
 			target = F.MarkTarget:IsVisible() }
 		card(F.GroupQuests, "Do them with a group"):Click()
@@ -560,7 +564,7 @@ fn the_groups_page_shows_once_the_guides_have_dungeons_or_group_quests_and_write
 		card(F.GroupQuests, "Skip them"):Click("RightButton")
 		local reset = { get("behavior.groupQuests"), cards(F.GroupQuests).picked }
 		-- "Dungeons in my route": once the setting exists and the guides have dungeons.
-		Polestar.RegisterDefaults("behavior", { dungeons = "skip" })
+		HopHopQuest.RegisterDefaults("behavior", { dungeons = "skip" })
 		uistub.guideDungeons = { [1581] = true }
 		Wel.Show("groups")
 		local dungeons = cards(F.Dungeons)
@@ -591,12 +595,12 @@ fn the_groups_page_shows_once_the_guides_have_dungeons_or_group_quests_and_write
 #[test]
 fn held_back_the_groups_page_asks_about_group_quests_only_and_names_no_dungeon() {
 	let out = run(r#"
-		Polestar.RegisterDefaults("behavior", { dungeons = "skip" })
-		Polestar.Set("behavior.dungeons", "run")
+		HopHopQuest.RegisterDefaults("behavior", { dungeons = "skip" })
+		HopHopQuest.Set("behavior.dungeons", "run")
 		uistub.guideDungeons = { [1581] = true }
 		uistub.groupQuests = { { quest = 101, title = "Elite" } }
 		Wel.Show("groups")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local texts = {}
 		local function walk(f)
 			for _, r in ipairs({ f:GetRegions() }) do
@@ -608,7 +612,7 @@ fn held_back_the_groups_page_asks_about_group_quests_only_and_names_no_dungeon()
 		local dungeonWords = {}
 		for _, t in ipairs(texts) do if t:lower():find("dungeon") then dungeonWords[#dungeonWords + 1] = t end end
 		emit({ title = title(), dungeons = cards(F.Dungeons).shown, quests = cards(F.GroupQuests).shown, words = table.concat(dungeonWords, " | "),
-			route = Polestar.Get("behavior.dungeons") })"#);
+			route = HopHopQuest.Get("behavior.dungeons") })"#);
 	assert_eq!(out, json!({ "title": "Groups", "dungeons": false, "quests": true, "words": "", "route": "run" }));
 }
 
@@ -621,30 +625,30 @@ fn the_targeting_page_offers_the_target_button_who_it_targets_its_mark_and_ping_
 	let out = run(r#"
 		Wel.Show()
 		local without = titles()
-		PolestarWelcome:Hide()
-		Polestar.RegisterDefaults("qol", { targetButton = true, targetSimple = false, targetPlate = true, markTarget = true, pingTarget = false })
+		HopHopQuestWelcome:Hide()
+		HopHopQuest.RegisterDefaults("qol", { targetButton = true, targetSimple = false, targetPlate = true, markTarget = true, pingTarget = false })
 		Wel.Show("targeting")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local body = F.pages.targeting.Body
 		local function on(row) return row:IsShown() and row.checked or false end
 		local start = { title = title(), button = on(F.TargetButton), plate = on(F.TargetPlate), mark = on(F.MarkTarget),
 			ping = on(F.PingTarget), note = body.StepKey:GetText(), stage = body.Stage:IsShown(), simple = on(F.TargetSimple),
 			plateEnabled = F.TargetPlate:IsEnabled() }
 		F.TargetSimple:Click()
-		local simple = { Polestar.Get("qol.targetSimple"), F.TargetPlate:IsEnabled() }
+		local simple = { HopHopQuest.Get("qol.targetSimple"), F.TargetPlate:IsEnabled() }
 		F.TargetPlate:Click()
-		local plate = Polestar.Get("qol.targetPlate")
+		local plate = HopHopQuest.Get("qol.targetPlate")
 		F.TargetPlate:Click("RightButton")
 		F.TargetButton:Click()
-		local off = Polestar.Get("qol.targetButton")
+		local off = HopHopQuest.Get("qol.targetButton")
 		F.TargetPlate:Click()
-		local plateWhileOff = Polestar.Get("qol.targetPlate")
+		local plateWhileOff = HopHopQuest.Get("qol.targetPlate")
 		F.TargetButton:Click("RightButton")
 		F.MarkTarget:Click()
 		F.PingTarget:Click()
 		Wel.Show()
 		emit({ without = without, start = start, simple = simple, plate = plate, off = off, plateWhileOff = plateWhileOff,
-			after = { Polestar.Get("qol.markTarget"), Polestar.Get("qol.pingTarget"), Polestar.Get("qol.targetButton") }, pages = titles() })"#);
+			after = { HopHopQuest.Get("qol.markTarget"), HopHopQuest.Get("qol.pingTarget"), HopHopQuest.Get("qol.targetButton") }, pages = titles() })"#);
 	assert!(!out["without"].as_array().unwrap().contains(&json!("Targeting")), "no QoL, no page: {}", out["without"]);
 	assert_eq!(
 		out["start"],
@@ -666,8 +670,8 @@ fn the_targeting_page_offers_the_target_button_who_it_targets_its_mark_and_ping_
 #[test]
 fn the_targeting_page_gives_its_preview_a_refresh_before_binding_it_to_its_settings_2592() {
 	let out = run(r#"
-		Polestar.RegisterDefaults("qol", { targetButton = true, targetSimple = false, targetPlate = true, markTarget = true, pingTarget = false })
-		local W = Polestar.Widgets
+		HopHopQuest.RegisterDefaults("qol", { targetButton = true, targetSimple = false, targetPlate = true, markTarget = true, pingTarget = false })
+		local W = HopHopQuest.Widgets
 		local bind, unpainted = W.Bind, {}
 		W.Bind = function(control, path, ...)
 			if rawget(control, "Refresh") == nil then unpainted[#unpainted + 1] = tostring(path) end
@@ -683,8 +687,8 @@ fn the_targeting_page_gives_its_preview_a_refresh_before_binding_it_to_its_setti
 fn the_route_page_three_styles_with_what_each_does_balanced_picked_on_a_fresh_account_a_click_sets_nav_routestyle_right_click_puts_balanced_back_options_moves_the_pick() {
 	let out = run(r#"
 		Wel.Show("route")
-		local get = Polestar.Get
-		local F = PolestarWelcome
+		local get = HopHopQuest.Get
+		local F = HopHopQuestWelcome
 		local function pick()
 			local on
 			for _, c in ipairs(F.Styles) do if c.psSelected then on = c.Name:GetText() end end
@@ -699,7 +703,7 @@ fn the_route_page_three_styles_with_what_each_does_balanced_picked_on_a_fresh_ac
 		local roads = { get("nav.routeStyle"), pick() }
 		F.Styles[3]:Click("RightButton")
 		local reset = { get("nav.routeStyle") or "balanced", pick() }
-		Polestar.Set("nav.routeStyle", "fastest")
+		HopHopQuest.Set("nav.routeStyle", "fastest")
 		local options = pick()
 		local route = F.pages.route
 		local function said(w) return w ~= nil and w:IsShown() and (w:GetText() or "") ~= "" end
@@ -728,7 +732,7 @@ fn the_route_page_map_is_the_websites_demo_each_style_its_own_walk_a_switch_leav
 		-- Whatever the character's zone: the site's one example.
 		uistub.guides[uistub.suggest].zone = 1412
 		Wel.Show("route")
-		local m = PolestarWelcome.RouteMap
+		local m = HopHopQuestWelcome.RouteMap
 		-- A set's shown lines' ends, in px on the map.
 		local function drawn(set)
 			local pts = {}
@@ -749,9 +753,9 @@ fn the_route_page_map_is_the_websites_demo_each_style_its_own_walk_a_switch_leav
 			ghost = shown(m.GhostLines), note = plain(m.Note:GetText()) }
 		local seen = {}
 		for _, s in ipairs({ "fastest", "roads", "balanced" }) do
-			local before = Polestar.Get("nav.routeStyle") or "balanced"
-			PolestarWelcome.Styles[s == "fastest" and 1 or s == "balanced" and 2 or 3]:Click()
-			local just = { running = Polestar.Anim.IsRunning(m, "value"), share = m.psShare, ghost = m.psGhost,
+			local before = HopHopQuest.Get("nav.routeStyle") or "balanced"
+			HopHopQuestWelcome.Styles[s == "fastest" and 1 or s == "balanced" and 2 or 3]:Click()
+			local just = { running = HopHopQuest.Anim.IsRunning(m, "value"), share = m.psShare, ghost = m.psGhost,
 				ghostLines = shown(m.GhostLines) }
 			stub.advance(0.2)
 			local mid = { share = m.psShare, trail = shown(m.TrailCore) }
@@ -759,12 +763,12 @@ fn the_route_page_map_is_the_websites_demo_each_style_its_own_walk_a_switch_leav
 			seen[s] = { before = before, just = just, mid = mid, trail = drawn(m.TrailCore), after = m.psShare,
 				ghostAlpha = m.Ghost:GetAlpha(), note = plain(m.Note:GetText()) }
 		end
-		Polestar.Set("ui.reduceMotion", true)
-		Polestar.Set("nav.routeStyle", "roads")
-		local reduced = { running = Polestar.Anim.IsRunning(m, "value"), share = m.psShare, trail = drawn(m.TrailCore),
+		HopHopQuest.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("nav.routeStyle", "roads")
+		local reduced = { running = HopHopQuest.Anim.IsRunning(m, "value"), share = m.psShare, trail = drawn(m.TrailCore),
 			ghost = m.psGhost, ghostAlpha = m.Ghost:GetAlpha() }
 		-- The route line's look: Dots draws the walk as marks, no line.
-		Polestar.Set("nav.lineStyle", "dots")
+		HopHopQuest.Set("nav.lineStyle", "dots")
 		local dots = { marks = shown(m.TrailMarks), lines = shown(m.TrailCore) }
 		emit({ first = first, seen = seen, reduced = reduced, dots = dots })"#);
 	assert_eq!(out["first"]["place"], "Elwynn Forest", "the site's zone, whatever the character's");
@@ -821,11 +825,11 @@ fn the_route_page_map_is_the_websites_demo_each_style_its_own_walk_a_switch_leav
 #[test]
 fn the_route_page_offers_the_route_line_as_line_dots_or_sparkles_each_previewed_a_click_applies_it() {
 	let out = run(r#"
-		Polestar.RegisterDefaults("nav", { lineStyle = "line" })
-		Polestar.RouteLines = { DOT_COLORS = {}, STYLE_CHOICES = {
+		HopHopQuest.RegisterDefaults("nav", { lineStyle = "line" })
+		HopHopQuest.RouteLines = { DOT_COLORS = {}, STYLE_CHOICES = {
 			{ value = "line", label = "Line" }, { value = "dots", label = "Dots" }, { value = "sparkle", label = "Sparkles" } } }
 		Wel.Show("route")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local function names()
 			local out, on = {}, nil
 			for _, c in ipairs(F.Lines) do
@@ -840,14 +844,14 @@ fn the_route_page_offers_the_route_line_as_line_dots_or_sparkles_each_previewed_
 		local a = at()
 		stub.advance(0.3)
 		local moved = at() ~= a
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		stub.advance(0.1)
 		local b = at()
 		stub.advance(0.3)
 		local still = at() == b
 		F.Lines[2]:Click()
 		local _, now = names()
-		local set = Polestar.Get("nav.lineStyle")
+		local set = HopHopQuest.Get("nav.lineStyle")
 		F.Lines[2]:Click("RightButton")
 		local _, reset = names()
 		emit({ cards = cards, selected = selected, lines = #F.Lines[1].Marks, dots = #F.Lines[2].Marks > 10, moved = moved, still = still,
@@ -869,10 +873,10 @@ fn the_route_page_offers_the_route_line_as_line_dots_or_sparkles_each_previewed_
 fn the_look_page_lists_the_looks_beside_a_preview_loads_them_only_once_shown_and_a_click_puts_a_look_on_live() {
 	let out = run(r#"
 		Wel.Show()
-		local before = Polestar.UI.Options ~= nil
-		PolestarWelcome:Hide()
+		local before = HopHopQuest.UI.Options ~= nil
+		HopHopQuestWelcome:Hide()
 		Wel.Show("look")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local p = F.pages.look.Body
 		local names, picked = {}, nil
 		for _, r in ipairs(F.Skins) do
@@ -882,21 +886,21 @@ fn the_look_page_lists_the_looks_beside_a_preview_loads_them_only_once_shown_and
 			end
 		end
 		local function find(name) for _, r in ipairs(F.Skins) do if r.Name:GetText() == name then return r end end end
-		local loaded = { options = Polestar.UI.Options ~= nil, card = Polestar.Theme.DrawSkinCard ~= nil, art = p.Preview.Art:IsShown() }
+		local loaded = { options = HopHopQuest.UI.Options ~= nil, card = HopHopQuest.Theme.DrawSkinCard ~= nil, art = p.Preview.Art:IsShown() }
 		local fresh = { picked = picked, preview = p.PreviewName:GetText(), scheme = p.SchemeTitle:IsShown(), cards = #F.Schemes }
 		-- The pointer previews a look without putting it on.
 		stub.RunScript(find("Blizzard"), "OnEnter")
-		local hover = { preview = p.PreviewName:GetText(), line = p.PreviewLine:GetText() ~= "", skin = Polestar.Get("ui.skin") }
+		local hover = { preview = p.PreviewName:GetText(), line = p.PreviewLine:GetText() ~= "", skin = HopHopQuest.Get("ui.skin") }
 		stub.RunScript(find("Blizzard"), "OnLeave")
 		-- A moment later (the gap to the next card is crossed without the preview flashing back).
 		stub.advance(0.2)
 		local left = p.PreviewName:GetText()
 		find("Blizzard"):Click()
-		local now = { skin = Polestar.Get("ui.skin"), live = Polestar.Theme.SkinId(), picked = find("Blizzard").psSelected,
+		local now = { skin = HopHopQuest.Get("ui.skin"), live = HopHopQuest.Theme.SkinId(), picked = find("Blizzard").psSelected,
 			preview = p.PreviewName:GetText(), scheme = p.SchemeTitle:IsShown(), shown = shown() }
 		find("Blizzard"):Click("RightButton")
 		emit({ before = before, names = names, loaded = loaded, fresh = fresh, hover = hover, left = left, now = now,
-			reset = { Polestar.Get("ui.skin"), p.SchemeTitle:IsShown() }, title = title() })"#);
+			reset = { HopHopQuest.Get("ui.skin"), p.SchemeTitle:IsShown() }, title = title() })"#);
 	assert_eq!(out["before"], false, "nothing of the settings' addon before the page shows");
 	assert_eq!(out["title"], "Your look");
 	let names = out["names"].as_array().unwrap();
@@ -905,22 +909,22 @@ fn the_look_page_lists_the_looks_beside_a_preview_loads_them_only_once_shown_and
 	}
 	assert_eq!(out["loaded"], json!({ "options": true, "card": true, "art": true }), "the settings' skin picker draws the preview");
 	assert_eq!(out["fresh"], json!({ "picked": "HopHopQuest", "preview": "HopHopQuest", "scheme": true, "cards": 3 }), "the house look picked, its schemes offered");
-	assert_eq!(out["hover"], json!({ "preview": "Blizzard", "line": true, "skin": "polestar" }), "previewed, not put on");
+	assert_eq!(out["hover"], json!({ "preview": "Blizzard", "line": true, "skin": "hophopquest" }), "previewed, not put on");
 	assert_eq!(out["left"], "HopHopQuest", "back to the look in use");
 	assert_eq!(
 		out["now"],
 		json!({ "skin": "blizzard", "live": "blizzard", "picked": true, "preview": "Blizzard", "scheme": false, "shown": true }),
 		"put on at once; the house look's schemes go with it"
 	);
-	assert_eq!(out["reset"], json!(["polestar", true]), "right-click puts the house look back");
+	assert_eq!(out["reset"], json!(["hophopquest", true]), "right-click puts the house look back");
 }
 
 #[test]
 fn the_look_page_offers_the_colour_scheme_from_its_cards_live_and_the_gamepads_button_names_while_a_gamepad_is_in_use() {
 	let out = run(r#"
 		Wel.Show("look")
-		local get = Polestar.Get
-		local F = PolestarWelcome
+		local get = HopHopQuest.Get
+		local F = HopHopQuestWelcome
 		local schemes, selected = {}, nil
 		for _, c in ipairs(F.Schemes) do
 			if c:IsShown() then
@@ -928,14 +932,14 @@ fn the_look_page_offers_the_colour_scheme_from_its_cards_live_and_the_gamepads_b
 				if c.psSelected then selected = c.Name:GetText() end
 			end
 		end
-		local before = { Polestar.Theme.Color("bg") }
+		local before = { HopHopQuest.Theme.Color("bg") }
 		F.Schemes[3]:Click()
-		local after = { Polestar.Theme.Color("bg") }
+		local after = { HopHopQuest.Theme.Color("bg") }
 		local now
 		for _, c in ipairs(F.Schemes) do if c.psSelected then now = c.Name:GetText() end end
 		F.Schemes[3]:Click("RightButton")
 		local mouse = cards(F.Glyphs).shown
-		Polestar.Gamepad.IsActive = function() return true end
+		HopHopQuest.Gamepad.IsActive = function() return true end
 		Wel.Show("look")
 		local pad = cards(F.Glyphs)
 		card(F.Glyphs, "PlayStation (shapes)"):Click()
@@ -957,14 +961,14 @@ fn the_look_page_offers_the_colour_scheme_from_its_cards_live_and_the_gamepads_b
 #[test]
 fn the_look_page_leaves_the_colour_scheme_out_under_a_skin_that_brings_its_own_grounds() {
 	let out = run(r#"
-		local T = Polestar.Theme
-		local function n() local k = 0 for _, c in ipairs(PolestarWelcome.Schemes) do if c:IsShown() then k = k + 1 end end return k end
+		local T = HopHopQuest.Theme
+		local function n() local k = 0 for _, c in ipairs(HopHopQuestWelcome.Schemes) do if c:IsShown() then k = k + 1 end end return k end
 		Wel.Show("look")
 		local house = n()
 		local own = T.SkinToken
 		T.SkinToken = function(name) if name == "bg" then return 0.91, 0.86, 0.75, 1 end end
 		Wel.Show("look")
-		local paper = { n = n(), title = PolestarWelcome.pages.look.Body.SchemeTitle:IsShown() }
+		local paper = { n = n(), title = HopHopQuestWelcome.pages.look.Body.SchemeTitle:IsShown() }
 		T.SkinToken = function(name) if name == "glow" then return 1, 0.5, 0, 1 end end
 		Wel.Show("look")
 		local trim = n()
@@ -979,12 +983,12 @@ fn the_look_page_leaves_the_colour_scheme_out_under_a_skin_that_brings_its_own_g
 fn the_last_page_says_all_is_set_with_no_reload_finish_closes_it_and_start_guide_shows_while_the_guide_is_not_open() {
 	let out = run(r#"
 		Wel.Show("finish")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local p = F.pages.finish.Body
 		local first = { start = F.Start:IsShown(), finish = F.Finish:IsShown(), head = p.Next.Head:GetText(),
 			text = plain(p.Next.Text:GetText()) }
 		F.Finish:Click()
-		local finished = { closed = not shown(), seen = PolestarDB.welcomeSeen, char = PolestarCharDB.welcomeSeen }
+		local finished = { closed = not shown(), seen = HopHopQuestDB.welcomeSeen, char = HopHopQuestCharDB.welcomeSeen }
 		uistub.setGuide(uistub.suggest)
 		Wel.Show("finish")
 		emit({ first = first, finished = finished, open = { start = F.Start:IsShown(), finish = F.Finish:IsShown(),
@@ -1007,20 +1011,20 @@ fn the_last_page_says_all_is_set_with_no_reload_finish_closes_it_and_start_guide
 fn the_last_page_says_where_to_change_it_all_later_and_points_to_the_recorder_each_link_opening_its_settings() {
 	let out = run(r#"
 		Wel.Show("finish")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local p = F.pages.finish.Body
 		local function note(n) return { head = n.Head:IsShown() and n.Head:GetText(), text = n.Text:IsShown() and plain(n.Text:GetText()), link = n.Link:IsVisible() and n.Link.Label:GetText() } end
 		local later, recorder = note(p.Later), note(p.Recorder)
 		F.Settings:Click()
-		local settings = { closed = not shown(), page = Polestar.UI.Options and Polestar.UI.Options.page and Polestar.UI.Options.page.key }
+		local settings = { closed = not shown(), page = HopHopQuest.UI.Options and HopHopQuest.UI.Options.page and HopHopQuest.UI.Options.page.key }
 		Wel.Show("finish")
 		F.Recorder:Click()
 		emit({ later = later, recorder = recorder, settings = settings,
-			rec = { closed = not shown(), page = Polestar.UI.Options.page.key, enabled = PolestarRecorderDB == nil } })"#);
+			rec = { closed = not shown(), page = HopHopQuest.UI.Options.page.key, enabled = HopHopQuestRecorderDB == nil } })"#);
 	assert_eq!(
 		out["later"],
 		json!({ "head": "Change it later", "link": "Settings",
-			"text": "Every choice here is in Settings, and its search finds any setting by name. Install opens again from there, or with /polestar install." })
+			"text": "Every choice here is in Settings, and its search finds any setting by name. Install opens again from there, or with /hophopquest install." })
 	);
 	assert_eq!(out["recorder"]["head"], "Help improve the routes");
 	assert_eq!(out["recorder"]["link"], "Recorder");
@@ -1036,12 +1040,12 @@ fn the_last_page_says_where_to_change_it_all_later_and_points_to_the_recorder_ea
 fn the_beta_callout_on_the_last_page_follows_ns_routesbeta() {
 	let out = run(r#"
 		Wel.Show("finish")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local n = F.pages.finish.Body.Beta
 		local function note() return { chip = n.Chip:IsShown(), head = n.Head:IsShown(), text = n.Text:IsShown() and (n.Text:GetText() or "") ~= "" } end
 		local proven = note()
 		F:Hide()
-		Polestar.routesBeta = true
+		HopHopQuest.routesBeta = true
 		Wel.Show("finish")
 		emit({ proven = proven, beta = note() })"#);
 	assert_eq!(out["proven"], json!({ "chip": false, "head": false, "text": false }), "no beta note by default");
@@ -1052,19 +1056,19 @@ fn the_beta_callout_on_the_last_page_follows_ns_routesbeta() {
 fn the_last_page_invites_the_player_to_the_discord_community_its_mark_and_the_invite_as_a_link_that_opens_the_copy_window() {
 	let out = run(r#"
 		Wel.Show("finish")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local n = F.pages.finish.Body.Discord
 		local mark = n.Glyph
 		local r, g, b = mark:GetVertexColor()
-		local dr, dg, db = Polestar.Theme.Color("discord")
+		local dr, dg, db = HopHopQuest.Theme.Color("discord")
 		local link = F.Discord
 		local seen = { link = link:IsVisible() and link.Label:GetText(),
 			head = n.Head:IsShown() and (n.Head:GetText() or "") ~= "", line = n.Text:IsShown() and (n.Text:GetText() or "") ~= "",
 			mark = mark:IsVisible() and tostring(mark:GetTexture()):find("discord", 1, true) ~= nil,
 			own = r == dr and g == dg and b == db, kind = link:GetObjectType() }
 		link:Click()
-		emit({ seen = seen, copy = PolestarCopy ~= nil and PolestarCopy:IsShown() and PolestarCopy.Box:GetText(),
-			shared = Polestar.DiscordURL })"#);
+		emit({ seen = seen, copy = HopHopQuestCopy ~= nil and HopHopQuestCopy:IsShown() and HopHopQuestCopy.Box:GetText(),
+			shared = HopHopQuest.DiscordURL })"#);
 	assert_eq!(out["seen"], json!({ "link": "discord.gg/polestar", "head": true, "line": true, "mark": true, "own": true, "kind": "Button" }), "the address reads as a link, not a field");
 	assert!(truthy(&out["shared"]) && out["copy"] == out["shared"], "the copy window holds the shared invite: {}", out["copy"]);
 }
@@ -1073,7 +1077,7 @@ fn the_last_page_invites_the_player_to_the_discord_community_its_mark_and_the_in
 fn the_last_page_says_what_community_guides_are_with_a_link_to_browse_them() {
 	let out = run(r#"
 		Wel.Show("finish")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local n = F.pages.finish.Body.Packs
 		emit({ head = n.Head:IsShown() and (n.Head:GetText() or "") ~= "", line = n.Text:IsShown() and (n.Text:GetText() or "") ~= "",
 			link = n.Link == F.Browse and F.Browse:IsVisible() })"#);
@@ -1084,7 +1088,7 @@ fn the_last_page_says_what_community_guides_are_with_a_link_to_browse_them() {
 fn the_last_page_start_guide_opens_the_suggested_guide_browse_guides_opens_the_picker_both_close_it() {
 	let out = run(r#"
 		Wel.Show("finish")
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		F.Start:Click()
 		local opened
 		for _, c in ipairs(uistub.calls) do if c[1] == "OpenTab" or c[1] == "SetGuide" then opened = c[2] end end
@@ -1092,7 +1096,7 @@ fn the_last_page_start_guide_opens_the_suggested_guide_browse_guides_opens_the_p
 		Wel.Show("finish")
 		F.Browse:Click()
 		emit({ opened = opened, suggest = uistub.suggest, closed = closed,
-			picker = PolestarPicker ~= nil and PolestarPicker:IsShown(), browseClosed = not shown(), seen = PolestarDB.welcomeSeen })"#);
+			picker = HopHopQuestPicker ~= nil and HopHopQuestPicker:IsShown(), browseClosed = not shown(), seen = HopHopQuestDB.welcomeSeen })"#);
 	assert_eq!(out["opened"], out["suggest"]);
 	assert_eq!(out["closed"], true);
 	assert_eq!(out["picker"], true);
@@ -1102,8 +1106,8 @@ fn the_last_page_start_guide_opens_the_suggested_guide_browse_guides_opens_the_p
 	let none = run(r#"
 		uistub.suggest = nil
 		Wel.Show("finish")
-		PolestarWelcome.Start:Click()
-		emit({ picker = PolestarPicker ~= nil and PolestarPicker:IsShown(), closed = not shown() })"#);
+		HopHopQuestWelcome.Start:Click()
+		emit({ picker = HopHopQuestPicker ~= nil and HopHopQuestPicker:IsShown(), closed = not shown() })"#);
 	assert_eq!(none, json!({ "picker": true, "closed": true }));
 }
 
@@ -1111,7 +1115,7 @@ fn the_last_page_start_guide_opens_the_suggested_guide_browse_guides_opens_the_p
 fn enter_takes_next_and_finish_backspace_goes_back_every_other_key_goes_on_to_the_game() {
 	let out = run(r#"
 		Wel.Show()
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local passed = {}
 		F.SetPropagateKeyboardInput = function(_, on) passed[#passed + 1] = on end
 		local function press(k) passed = {}; stub.RunScript(F, "OnKeyDown", k); return passed[1] end
@@ -1126,7 +1130,7 @@ fn enter_takes_next_and_finish_backspace_goes_back_every_other_key_goes_on_to_th
 		local last = key()
 		press("ENTER")
 		emit({ enter = enter, afterEnter = afterEnter, back = back, afterBack = afterBack, w = w, esc = esc, unmoved = unmoved,
-			last = last, finished = not shown(), seen = PolestarDB.welcomeSeen })"#);
+			last = last, finished = not shown(), seen = HopHopQuestDB.welcomeSeen })"#);
 	assert_eq!(
 		out,
 		json!({ "enter": false, "afterEnter": "questing", "back": false, "afterBack": "welcome", "w": true, "esc": true,
@@ -1139,7 +1143,7 @@ fn enter_takes_next_and_finish_backspace_goes_back_every_other_key_goes_on_to_th
 fn taller_than_the_screen_it_scales_itself_down_to_fit_and_back_up_on_a_screen_with_room() {
 	let out = run(r#"
 		Wel.Show()
-		local F = PolestarWelcome
+		local F = HopHopQuestWelcome
 		local roomy = F:GetScale()
 		F:Hide()
 		-- A large UI scale: 1080 screen pixels at 2 are 540 UI units.
@@ -1170,21 +1174,21 @@ fn show_takes_a_page_by_key_or_by_number_among_the_pages_shown() {
 }
 
 #[test]
-fn polestar_install_its_welcome_alias_and_abouts_install_tile_reopen_it_on_its_first_page_with_every_page() {
+fn hophopquest_install_its_welcome_alias_and_abouts_install_tile_reopen_it_on_its_first_page_with_every_page() {
 	let out = run(r#"
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
-		PolestarWelcome.Skip:Click()
-		Polestar.UI.ShowOptions("about")
-		local tile = Polestar.UI.Options.view.Install
+		HopHopQuestWelcome.Next:Click()
+		HopHopQuestWelcome.Skip:Click()
+		HopHopQuest.UI.ShowOptions("about")
+		local tile = HopHopQuest.UI.Options.view.Install
 		local about = { label = tile.Title:GetText() }
 		tile:Click()
 		about.shown, about.title, about.step = shown(), title(), step()
-		PolestarWelcome:Hide()
-		SlashCmdList.POLESTAR("install")
+		HopHopQuestWelcome:Hide()
+		SlashCmdList.HOPHOPQUEST("install")
 		local install = { shown = shown(), title = title(), step = step() }
-		PolestarWelcome:Hide()
-		SlashCmdList.POLESTAR("welcome")
+		HopHopQuestWelcome:Hide()
+		SlashCmdList.HOPHOPQUEST("welcome")
 		emit({ about = about, install = install, welcome = { shown = shown(), title = title(), step = step() } })"#);
 	let first = json!({ "shown": true, "title": "Hello, Testchar", "step": "1 of 5" });
 	assert_eq!(out["about"], json!({ "label": "Install", "shown": true, "title": "Hello, Testchar", "step": "1 of 5" }));
@@ -1197,14 +1201,14 @@ fn polestar_install_its_welcome_alias_and_abouts_install_tile_reopen_it_on_its_f
 // search have it.
 fn the_settings_windows_header_has_no_install_button_and_its_search_finds_install_by_install_setup_wizard_and_first_run() {
 	let out = run(r#"
-		Polestar.UI.ShowOptions("guide")
-		local win = PolestarOptions
+		HopHopQuest.UI.ShowOptions("guide")
+		local win = HopHopQuestOptions
 		local inHeader = false
 		for _, f in ipairs({ win.Header:GetChildren() }) do
 			if rawget(f, "Label") and f.Label.GetText and f.Label:GetText() == "Install" and f:IsShown() then inHeader = true end
 		end
 		local header = { button = rawget(win, "Install") ~= nil, inHeader = inHeader }
-		local O = Polestar.UI.Options
+		local O = HopHopQuest.UI.Options
 		local found = {}
 		for _, q in ipairs({ "install", "setup", "wizard", "first run" }) do
 			local groups = O.Search(q)

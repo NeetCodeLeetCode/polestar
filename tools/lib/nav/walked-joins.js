@@ -1,6 +1,6 @@
 'use strict';
 // `nav walked joins`: where players walk and the walking maps don't (the walked ground, tools/lib/nav/walked.js,
-// against a Polestar_Nav folder's maps through the router: nav eval's harness `walkcheck`), as candidate grid joins
+// against a HopHopQuest_Nav folder's maps through the router: nav eval's harness `walkcheck`), as candidate grid joins
 // (rust/crates/forge-nav/src/pack/joins.json's format) for review. PRIVATE input (the walked ground); the output names
 // places on our maps and counts of people only, as joins.json does.
 //

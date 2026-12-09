@@ -1,4 +1,4 @@
-//! The route's own cast (addon/Polestar/QoL/Buttons.lua Buttons.RouteCast, Nav/Travel.lua LegIcon, LegLabel and
+//! The route's own cast (addon/HopHopQuest/QoL/Buttons.lua Buttons.RouteCast, Nav/Travel.lua LegIcon, LegLabel and
 //! WaitText): a teleport leg (a Mage's Teleport: Undercity, a Druid's Teleport: Moonglade, a Shaman's Astral Recall)
 //! or a hearth leg shows its own icon in the Journey, and the Hearthstone's slot offers it as a secure button the step
 //! key casts too. A hearth or teleport still on its cooldown counts it down in the Journey and on the arrow, and the
@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 /// What every trial reads: the Hearthstone's slot, the step key, the Journey's rows, and every call the game forbids
 /// an addon (#4503's rule: a protected function, or a secure frame changed in combat).
 const PRELUDE: &str = r#"
-B, J, A = Polestar.QoL.Buttons, Polestar.UI.JourneyPanel, N.arrow
-H, KEY = PolestarHearthButton, PolestarStepButton
+B, J, A = HopHopQuest.QoL.Buttons, HopHopQuest.UI.JourneyPanel, N.arrow
+H, KEY = HopHopQuestHearthButton, HopHopQuestStepButton
 ORG, UNDERCITY, TANARIS, RAZOR, NIGHTHAVEN = { 1454, 50, 60 }, { 1458, 66, 38 }, { 1446, 52, 28 }, { 1411, 51, 41 }, { 1450, 50, 60 }
 MAGE = { 3563, 3566, 3567 }
 NAMES = { [3563] = "Teleport: Undercity", [3566] = "Teleport: Thunder Bluff", [3567] = "Teleport: Orgrimmar", [18960] = "Teleport: Moonglade", [556] = "Astral Recall" }
@@ -85,7 +85,7 @@ function journeyWait()
 	s.legs = left
 	s.Layout(320)
 	local r = s.rows[1]
-	local wr, wg, wb = Polestar.Theme.Color("warning")
+	local wr, wg, wb = HopHopQuest.Theme.Color("warning")
 	local tr, tg, tb = r.Time:GetTextColor()
 	local warn = math.abs(tr - wr) < 0.01 and math.abs(tg - wg) < 0.01 and math.abs(tb - wb) < 0.01
 	local tip = N.travel.WaitText and N.travel.WaitText(left[1]) or false
@@ -116,7 +116,7 @@ fn run(race: &str, class: &str, level: u32, guides: &str, script: &str) -> Optio
 		class
 	);
 	let script = format!("{TEST_PACK}\n{TEST_SOURCE}\n{guides}\nstub.login()\nstub.fire(\"QUEST_LOG_UPDATE\")\n{HELPERS}\n{PRELUDE}\n{script}");
-	let addons = vec![Addon::name("Polestar"), Addon::files("Polestar_Guides", &["MapFrames.lua"])];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])];
 	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons, script, ..Default::default() }).remove(0))
 }
 
@@ -147,8 +147,8 @@ fn a_mage_with_a_rune_gets_teleport_undercity_in_the_hearthstone_slot_and_on_the
 		local ran = {}
 		stub.mouseClick(H, ran)
 		r.click = ran[1] or false
-		local travel = PolestarTravelButton
-		r.travelButton = { Polestar.Nav.arrow.GetMode() or false, travel ~= nil and travel:IsShown() or false,
+		local travel = HopHopQuestTravelButton
+		r.travelButton = { HopHopQuest.Nav.arrow.GetMode() or false, travel ~= nil and travel:IsShown() or false,
 			travel ~= nil and travel:GetAttribute("type1") or false, travel ~= nil and travel:GetAttribute("spell") or false }
 		-- A flight: no button, the key passes over the cast; back on landing.
 		stub.world.onTaxi = true
@@ -250,7 +250,7 @@ fn a_guide_hearth_goal_still_wins_the_slot_and_the_key_over_the_route_s_teleport
 		"Orc",
 		"Mage",
 		50,
-		r#"Polestar.RegisterGuide({ id = "test/hearth", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 60, steps = {
+		r#"HopHopQuest.RegisterGuide({ id = "test/hearth", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 60, steps = {
 			{ title = "Hearth to Thunder Bluff", goals = { { t = "hearth", location = "Thunder Bluff" }, { t = "talk", npc = 6929, npcName = "Innkeeper Pala" } } },
 		} })"#,
 		r#"

@@ -7,7 +7,7 @@ zone The Barrens
 next forever/horde/02-the-barrens
 
 # v1 improved: order from the simulator's search (Orc Horde, 20000 tries, seeded with v1's order;
-# 178.5 h -> 177.9 h to 60 in the model), written by polestar apply-route.
+# 178.5 h -> 177.9 h to 60 in the model), written by hophopquest apply-route.
 # The notes above describe v1's order; the steps below are the improved one.
 
 # Route: the simulator's consensus Orc route (data/sim/export/consensus-horde-orc,

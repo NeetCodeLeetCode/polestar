@@ -15,7 +15,7 @@ zone The Barrens
 # PlayerCondition 163220 "Requires Durotar Supply and Logistics - Exalted"
 # (client); Forever client 1.60.1.70532 via wago.tools (ItemSparse 262766: level
 # 60; MountCapability: Riding 150, any race). Merchant's Favor is a currency
-# Polestar cannot count. The Supply Factions Reputation guide has the road to
+# HopHopQuest cannot count. The Supply Factions Reputation guide has the road to
 # Exalted.
 
 step Durotar Supply and Logistics

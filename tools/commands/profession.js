@@ -1,5 +1,5 @@
 'use strict';
-// node tools/polestar.js profession draft|gathering ... (profession build was retired: forge data professions)
+// node tools/hophopquest.js profession draft|gathering ... (profession build was retired: forge data professions)
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,8 +7,8 @@ const { parseArgs } = require('node:util');
 
 const { ROOT, DATA } = require('../lib/paths');
 
-const usage = `usage: node tools/polestar.js profession draft <Profession> [options]
-       node tools/polestar.js profession gathering build|check|abundance|import|nodes|spots|spawns|waters [options]
+const usage = `usage: node tools/hophopquest.js profession draft <Profession> [options]
+       node tools/hophopquest.js profession gathering build|check|abundance|import|nodes|spots|spawns|waters [options]
 
 (profession build was retired: forge data professions [--data DIR] [--sources DIR] [--build V] [--out FILE])
 
@@ -50,10 +50,10 @@ what a node or a skinned beast gives from players' gathers in the recordings
 archive's session files (--recordings): the gathering areas of the Herbalism,
 Mining and Skinning guides and the node spawn markers. --report <file> writes
 the points per kind and zone by source (Markdown).
-gathering spots: rewrites addon/Polestar/Core/GatherData.lua, where each herb,
+gathering spots: rewrites addon/HopHopQuest/Core/GatherData.lua, where each herb,
 ore and fishing pool can spawn and the skill it asks, for While you're here's
 gathering spots (--check: exit 1 when it differs, writes nothing).
-gathering spawns: rewrites addon/Polestar/Core/NodeData.lua, every herb, ore and
+gathering spawns: rewrites addon/HopHopQuest/Core/NodeData.lua, every herb, ore and
 fishing pool spawn point of gathering-nodes.json and every spawn of the beasts
 Skinning hunts, for the node spawn markers of the gathering guides (--check: exit
 1 when it differs, writes nothing).
@@ -257,9 +257,9 @@ function writeWaters(ctx, tdb, recordingsDir) {
 	if (!fs.existsSync(tdb)) return fail(`${path.relative(process.cwd(), tdb)} missing`);
 	if (!fs.existsSync(recordingsDir)) return fail(`${recordingsDir} missing`);
 	const Wt = require('../lib/professions/gathering/waters');
-	// The walking grid (POLESTAR_GRID or data/local/nav4): the fishing stands at each water's shore (shores.js).
+	// The walking grid (HOPHOPQUEST_GRID or data/local/nav4): the fishing stands at each water's shore (shores.js).
 	const R = require('../lib/nav/router');
-	if (!fs.existsSync(path.join(R.GRID_DIR, 'index.json'))) return fail(`the fishing stands need the walking grid: none at ${R.GRID_DIR} (set POLESTAR_GRID)`);
+	if (!fs.existsSync(path.join(R.GRID_DIR, 'index.json'))) return fail(`the fishing stands need the walking grid: none at ${R.GRID_DIR} (set HOPHOPQUEST_GRID)`);
 	const nav = R.open(R.GRID_DIR, { fingerprint: false }).nav;
 	const table = Wt.derive({ tdbFile: tdb, recordingsDir, zones: ctx.data.zones, project: ctx.project, areas: ctx.data.areas, objects: ctx.data.objects, nav });
 	fs.writeFileSync(Wt.FILE, Wt.render(table));
@@ -292,7 +292,7 @@ function runStations(rest) {
 async function run(argv) {
 	const [sub, ...rest] = argv;
 	if (sub === 'build') {
-		console.error('polestar profession build was retired: forge data professions [--data DIR] [--sources DIR] [--build V] [--out FILE]');
+		console.error('hophopquest profession build was retired: forge data professions [--data DIR] [--sources DIR] [--build V] [--out FILE]');
 		return 2;
 	}
 	if (sub === 'draft') return runDraft(rest);

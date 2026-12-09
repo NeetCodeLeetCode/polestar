@@ -46,7 +46,7 @@ export function reviewMode({ map, layers, onAdvanced }) {
 	let seq = 0;
 	// Only the screens with a problem (the default): a ready mark walked past or left, or the walk
 	// more than OVER over the ideal loop; the current screen is always listed.
-	let all = localStorage.getItem('polestar.review.all') === '1';
+	let all = localStorage.getItem('hophopquest.review.all') === '1';
 	const OVER = 0.15;
 	const bad = (x) => x.problems && (x.problems.walked > 0 || x.problems.left > 0 || (x.problems.over != null && x.problems.over > OVER));
 	const visible = () => screens.filter((x) => all || bad(x) || x.i === cur);
@@ -58,7 +58,7 @@ export function reviewMode({ map, layers, onAdvanced }) {
 	};
 	const toggleAll = () => {
 		all = !all;
-		localStorage.setItem('polestar.review.all', all ? '1' : '0');
+		localStorage.setItem('hophopquest.review.all', all ? '1' : '0');
 		render();
 	};
 

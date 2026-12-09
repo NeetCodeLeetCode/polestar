@@ -21,7 +21,7 @@ w.zone, w.subzone = "Elwynn Forest", ""
 // Walks to what the arrow leads to, 3.5 yd every 0.5 s; at its place the quest's work is done. -> { yards, seconds,
 // quests done, reversals }.
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function walk(limit)
 	local secs, yards, done, reversals = 0, 0, 0, 0
@@ -115,14 +115,14 @@ pub(crate) fn scene(seed: u64, zone: usize, style: Guide) -> (String, String) {
 		log += &format!("w.onQuest({i}, {{ {{ required = 10, fulfilled = 8 }} }}, \"Quest {i}\")\n");
 		xp += &format!("[{i}] = {xp_of}, ");
 	}
-	let guide = format!("Polestar.RegisterGuide({{ id = \"test/speed\", pack = \"test\", title = \"Speed\", minLevel = 1, maxLevel = 10, steps = {{\n{steps}}} }})\nQUEST = {{ {quest} }}\n");
+	let guide = format!("HopHopQuest.RegisterGuide({{ id = \"test/speed\", pack = \"test\", title = \"Speed\", minLevel = 1, maxLevel = 10, steps = {{\n{steps}}} }})\nQUEST = {{ {quest} }}\n");
 	let setup = format!("{log}w.moveTo(1429, {sx:.1}, {sy:.1})\nXP = {{ {xp} }}; GetQuestLogRewardXP = function(id) return XP[id] end\n");
 	(guide, setup)
 }
 
 // The settings that are switched on: a list of keys.
 fn walk(guide: &str, setup: &str, on: &[&str]) -> Vec<f64> {
-	let flip: String = on.iter().map(|k| format!("Polestar.Set(\"{k}\", true); stub.advance(0.6)\n")).collect();
+	let flip: String = on.iter().map(|k| format!("HopHopQuest.Set(\"{k}\", true); stub.advance(0.6)\n")).collect();
 	walk_script(guide, setup, &flip)
 }
 
@@ -131,8 +131,8 @@ pub(crate) fn walk_script(guide: &str, setup: &str, flip: &str) -> Vec<f64> {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/speed" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/speed" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, setup, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, flip, "emit(walk(4000))"].join("\n"),
 		..Default::default()
 	});
@@ -287,19 +287,19 @@ fn xp_scene(seed: u64, zone: usize) -> (String, String) {
 		xp += &format!("[{q}] = {pays}, ");
 	}
 	let guide = format!(
-		"Polestar.RegisterGuide({{ id = \"test/speed\", pack = \"test\", title = \"Speed\", minLevel = 1, maxLevel = 10, steps = {{\n{steps}}} }})\nQUEST = {{ {quest} }}\nHAND = {{ {hand} }}\n"
+		"HopHopQuest.RegisterGuide({{ id = \"test/speed\", pack = \"test\", title = \"Speed\", minLevel = 1, maxLevel = 10, steps = {{\n{steps}}} }})\nQUEST = {{ {quest} }}\nHAND = {{ {hand} }}\n"
 	);
 	let setup = format!("{log}w.moveTo(1429, {sx:.1}, {sy:.1})\nXP = {{ {xp} }}; GetQuestLogRewardXP = function(id) return XP[id] end\n");
 	(guide, setup)
 }
 
 fn walk_xp(guide: &str, setup: &str, on: &[&str]) -> Vec<f64> {
-	let flip: String = on.iter().map(|k| format!("Polestar.Set(\"{k}\", true); stub.advance(0.6)\n")).collect();
+	let flip: String = on.iter().map(|k| format!("HopHopQuest.Set(\"{k}\", true); stub.advance(0.6)\n")).collect();
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/speed" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/speed" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, HAND_IN, setup, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, &flip, "emit(walkx(6000))"].join("\n"),
 		..Default::default()
 	});

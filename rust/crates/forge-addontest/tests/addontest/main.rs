@@ -487,6 +487,8 @@ mod nav_transit;
 mod new_in_forever;
 #[path = "next-stop.rs"]
 mod next_stop;
+#[path = "old-name.rs"]
+mod old_name;
 #[path = "options-memory.rs"]
 mod options_memory;
 #[path = "options-search.rs"]

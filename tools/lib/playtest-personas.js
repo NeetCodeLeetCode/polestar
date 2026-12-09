@@ -1,5 +1,5 @@
 'use strict';
-// Imperfect players for `polestar playtest --persona` (tools/lib/playtest.js
+// Imperfect players for `hophopquest playtest --persona` (tools/lib/playtest.js
 // plays them; SIMULATE's PERSONA table carries what each went without). The
 // perfect follower does every step in order; players don't, and a guide that
 // only works for the perfect follower holds real players on a step they can
@@ -291,7 +291,7 @@ function SNAPSHOT(k)
 	if w.map and w.x and w.y then lines[#lines + 1] = ("w.moveTo(%d, %s, %s, %s)"):format(w.map, tostring(w.x), tostring(w.y), tostring(w.z)) end
 	if w.bindLocation then lines[#lines + 1] = "w.bindLocation = " .. __ser(w.bindLocation) end
 	stub.fire("PLAYER_LOGOUT")
-	emit({ snapshot = k, step = Polestar.Engine.GetStepIndex(), world = table.concat(lines, "\\n"), save = "PolestarCharDB = " .. __ser(PolestarCharDB) })
+	emit({ snapshot = k, step = HopHopQuest.Engine.GetStepIndex(), world = table.concat(lines, "\\n"), save = "HopHopQuestCharDB = " .. __ser(HopHopQuestCharDB) })
 end
 `;
 

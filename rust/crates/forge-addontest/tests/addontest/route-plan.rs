@@ -2,7 +2,7 @@ use forge_addontest::{emitted, is_match, text, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const SETUP: &str = r#"
-local P = Polestar
+local P = HopHopQuest
 local guideA = { id = "route/a", title = "Starter", next = "route/b", steps = {
  { goals = {{ t="turnin", quest=1 }} },
  { goals = {{ t="turnin", quest=2 }} },
@@ -23,7 +23,7 @@ local R = P.RoutePlan
 
 fn run(script: &str, ui: bool) -> Value {
 	let files: &[&str] = if ui { &["Core/Core.xml", "UI/QuestieTurnIns.lua"] } else { &["Core/Core.xml"] };
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("Polestar", files)], login: true, script: format!("{SETUP}{script}"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("HopHopQuest", files)], login: true, script: format!("{SETUP}{script}"), ..Default::default() }).remove(0)
 }
 
 fn num(v: &Value) -> f64 {

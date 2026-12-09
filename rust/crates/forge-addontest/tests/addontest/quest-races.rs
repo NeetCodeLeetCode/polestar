@@ -10,7 +10,7 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 fn run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec!["Polestar".into()], script: [ADD_RECORDS_LUA, script].join("\n"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec!["HopHopQuest".into()], script: [ADD_RECORDS_LUA, script].join("\n"), ..Default::default() }).remove(0)
 }
 
 // A record's fields, as the quest database lays them out: title, level, minLevel, races (the mask's low 32 bits),
@@ -29,8 +29,8 @@ AddRecords("quests", {
 	[8008] = rec("Whole Alliance without Skyborne", 77, 1, 0),
 	[8009] = { "Anyone", 10, 1, nil, 1024 },
 })
-Polestar.QuestDB.SetMeta({})
-local Q = Polestar.QuestDB
+HopHopQuest.QuestDB.SetMeta({})
+local Q = HopHopQuest.QuestDB
 local who = {
 	skyA = { race = "Skyborne", faction = "Alliance" }, skyH = { race = "Skyborne", faction = "Horde" },
 	nightElf = { race = "NightElf", faction = "Alliance" }, tauren = { race = "Tauren", faction = "Horde" },
@@ -68,7 +68,7 @@ fn the_quest_database_reads_skyborne_by_the_high_bits_of_the_race_mask() {
 	assert_eq!(out["8009"], row(true, true, true, true, true));
 }
 
-// The start guides as shipped (addon/Polestar_Guides*, no reference data needed), with the quest database's
+// The start guides as shipped (addon/HopHopQuest_Guides*, no reference data needed), with the quest database's
 // records of their druid chains as the data builds them (quests.json's masks; every one has Forever's own store,
 // so `raceHigh` is the mask's high bits, none here): a druid of the guide's own race keeps Body and Heart and its
 // Moonkin Stone, a Skyborne druid of the same side, who may follow the start from the guide menu, is shown none
@@ -82,7 +82,7 @@ AddRecords("quests", {
 	[6343] = rec("Return to Nessa", 8), [6361] = rec("A Bundle of Hides", 32), [6362] = rec("Ride to Thunder Bluff", 32),
 	[6363] = rec("Tal the Wind Rider Master", 32), [6364] = rec("Return to Jahan", 32),
 })
-Polestar.QuestDB.SetMeta({})
+HopHopQuest.QuestDB.SetMeta({})
 "#;
 
 fn part_files(name: &str) -> String {
@@ -94,17 +94,17 @@ fn part_files(name: &str) -> String {
 
 /// The live goals (not "na", not skipped) of the open start guide, as { quest, item, t } rows by step title.
 fn live_goals(race: &str, faction: &str, guide: &str) -> Value {
-	let main = dir_files(&addons_dir().join("Polestar_Guides")).unwrap_or_else(|e| panic!("{e}"));
+	let main = dir_files(&addons_dir().join("HopHopQuest_Guides")).unwrap_or_else(|e| panic!("{e}"));
 	let files: Vec<String> = main.iter().map(|f| lua_string(&f.to_string_lossy())).collect();
 	let script = format!(
 		r#"
 local ns = {{}}
-for _, f in ipairs({{ {files} }}) do assert(loadfile(f))("Polestar_Guides", ns) end
-stub.addonLoaded("Polestar_Guides")
+for _, f in ipairs({{ {files} }}) do assert(loadfile(f))("HopHopQuest_Guides", ns) end
+stub.addonLoaded("HopHopQuest_Guides")
 stub.login()
 {ADD_RECORDS_LUA}
 {CHAINS}
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide({guide}); stub.advance(0.6)
 local G = E.GetGuide()
 local live = {{}}
@@ -121,13 +121,13 @@ emit({{ guide = G.id, steps = #G.steps, live = live }})"#,
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: format!(
 			"{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName, w.class, w.className, w.level = {}, {}, {}, \"DRUID\", \"Druid\", 10",
-			part_files("Polestar_Guides_Alliance"),
-			part_files("Polestar_Guides_Horde"),
+			part_files("HopHopQuest_Guides_Alliance"),
+			part_files("HopHopQuest_Guides_Horde"),
 			lua_string(faction),
 			lua_string(race),
 			lua_string(race)
 		),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script,
 		..Default::default()
 	})

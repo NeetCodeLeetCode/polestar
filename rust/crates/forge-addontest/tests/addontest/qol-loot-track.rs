@@ -1,5 +1,5 @@
-//! Quest-starting loot on the quest item button (addon/Polestar/QoL/QuestLoot.lua, qol.questLoot) and dungeon-only
-//! quest tracking (addon/Polestar/QoL/InstanceTrack.lua, qol.instanceTrack), over tests/lua/stub_qol.lua with a fake
+//! Quest-starting loot on the quest item button (addon/HopHopQuest/QoL/QuestLoot.lua, qol.questLoot) and dungeon-only
+//! quest tracking (addon/HopHopQuest/QoL/InstanceTrack.lua, qol.instanceTrack), over tests/lua/stub_qol.lua with a fake
 //! quest database and a fake Dungeons journal.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -10,11 +10,11 @@ const FILES: [&str; 4] = ["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml",
 fn run_with(script: &str, before: &str, saved: Option<&str>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		before: before.into(),
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
-		script: format!("local q = stub.qol\nlocal QoL = Polestar.QoL\n{script}"),
+		script: format!("local q = stub.qol\nlocal QoL = HopHopQuest.QoL\n{script}"),
 	})
 }
 
@@ -27,14 +27,14 @@ fn run_with(script: &str, before: &str, saved: Option<&str>) -> Vec<Value> {
 // 7703 but is a level 20 item; 900 is the step's torch. The fake database
 // answers CheckAvailable as QuestDB does: eligibility, done, in the log.
 const LOOT: &str = r#"
-local b = PolestarQuestItemButton
+local b = HopHopQuestQuestItemButton
 q.items[700] = { name = "A Dusty Letter", classID = 12, questID = 7700 }
 q.items[701] = { name = "Torn Page", classID = 12 }
 q.items[702] = { name = "Carved Totem", classID = 12, questID = 7702 }
 q.items[703] = { name = "Sealed Orders", classID = 12, questID = 7703, minLevel = 20 }
 q.items[900] = { name = "Torch", classID = 12, spell = 11 }
 local eligible = { [7700] = true, [7701] = true, [7703] = true }
-Polestar.QuestDB = {
+HopHopQuest.QuestDB = {
 	IsLoaded = function() return true end,
 	PlayerContext = function(_, ctx) ctx = ctx or {}; ctx.level = q.level; return ctx end,
 	StartedBy = function(id) if id == 701 then return { 7701 } end end,
@@ -98,7 +98,7 @@ fn quest_loot_a_looted_starter_the_character_can_take_goes_on_the_item_button_gl
 
 		-- the setting off: never, even for a new starter
 		q.log[7701] = nil
-		Polestar.Set("qol.questLoot", false)
+		HopHopQuest.Set("qol.questLoot", false)
 		stub.runTimers()
 		emit(shown())
 	"#
@@ -126,7 +126,7 @@ fn quest_loot_a_starter_looted_in_a_fight_goes_on_the_button_once_it_ends_and_le
 		q.combat(true)
 		q.addItem(0, 1, 700, 1)
 		bags()
-		emit({ b:GetAttribute("item") or "nil", QoL.HasQueued("item:PolestarQuestItemButton") })
+		emit({ b:GetAttribute("item") or "nil", QoL.HasQueued("item:HopHopQuestQuestItemButton") })
 		q.combat(false)
 		emit(shown())
 		-- the item leaves the bags (handed to the quest giver, destroyed): gone, and forgotten
@@ -152,7 +152,7 @@ fn quest_loot_without_the_quest_database_nothing_is_offered_race_and_class_are_u
 		q.addItem(0, 1, 700, 1)
 		stub.fire("BAG_UPDATE_DELAYED")
 		stub.runTimers()
-		emit({ PolestarQuestItemButton:GetAttribute("item") or "nil", PolestarQuestItemButton:IsShown() and true or false })
+		emit({ HopHopQuestQuestItemButton:GetAttribute("item") or "nil", HopHopQuestQuestItemButton:IsShown() and true or false })
 	"#,
 		"",
 		None,
@@ -176,7 +176,7 @@ local fake = {
 }
 local loaded = stub.addonLoaded
 function stub.addonLoaded(name)
-	if name == "Polestar" and Polestar then Polestar.Dungeons = fake end
+	if name == "HopHopQuest" and HopHopQuest then HopHopQuest.Dungeons = fake end
 	return loaded(name)
 end
 for _, id in ipairs({ 100, 5722, 101, 5723, 102, 103, 5728, 104, 105 }) do q.log[id] = true end
@@ -230,7 +230,7 @@ fn instance_track_inside_ragefire_only_its_quests_are_watched_leaving_brings_bac
 
 #[test]
 fn instance_track_after_a_reload_inside_the_kept_list_still_comes_back_on_leaving() {
-	let saved = format!(r#"PolestarCharDB = {{ qol = {{ instanceTrack = {{ key = "ragefire-chasm", watched = {} }} }} }}"#, watched_before());
+	let saved = format!(r#"HopHopQuestCharDB = {{ qol = {{ instanceTrack = {{ key = "ragefire-chasm", watched = {} }} }} }}"#, watched_before());
 	let out = run_with(
 		r#"
 		emit(q.watches)
@@ -257,7 +257,7 @@ fn instance_track_turned_off_inside_gives_the_list_back_at_once_and_off_it_never
 		q.watches = {watched}
 		q.enterInstance(389)
 		emit(#q.watches)
-		Polestar.Set("qol.instanceTrack", false)
+		HopHopQuest.Set("qol.instanceTrack", false)
 		stub.runTimers()
 		emit(q.watches)
 		q.leaveInstance()

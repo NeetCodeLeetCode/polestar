@@ -252,7 +252,7 @@ step WANTED: Blademaster Kaijo
   tip Blademaster Kaijo is an elite (level 42) at the Horde's training grounds north of Rog'mar, where this guide goes later: grouping up is advised.
   accept 95912                          -- the Wanted poster
 
-# Polestar Experimental, Riverglades for the Alliance, part 2 of 4 (2026-11-12). Hand-written from players'
+# HopHopQuest Experimental, Riverglades for the Alliance, part 2 of 4 (2026-11-12). Hand-written from players'
 # recordings of the zone and Forever's quest data for titles, levels, objectives and places.
 # Order: Sunnyglade (the Twilight cult's farm town, levels 37-41) in one visit, Fuzzle's escort to the west edge and
 # Farmer Elbrim's farm last; the Horde's training grounds north of Rog'mar for Watcher Cornelius; Sleebo's workshop
@@ -474,7 +474,7 @@ step Wharfmaster Whizzbuzz
   when complete 95120
   turnin 95120
 
-# Polestar Experimental, Riverglades for the Alliance, part 3 of 4 (2026-11-12). Hand-written from players'
+# HopHopQuest Experimental, Riverglades for the Alliance, part 3 of 4 (2026-11-12). Hand-written from players'
 # recordings of the zone and Forever's quest data for titles, levels, objectives and places.
 # Order: from Powderfuse Port, the Eastsea pirates' second wave (levels 43-45) and Captain Bentcoin's camp; the port;
 # the pirates' ships and Admiral Lamora on the north-eastern cliffs; Argo's mushrooms on the ridge west of them;
@@ -620,7 +620,7 @@ step Wheatley
   when complete 95991
   turnin 95991
 
-# Polestar Experimental, Riverglades for the Alliance, part 4 of 4 (2026-11-12). Hand-written from players'
+# HopHopQuest Experimental, Riverglades for the Alliance, part 4 of 4 (2026-11-12). Hand-written from players'
 # recordings of the zone and Forever's quest data for titles, levels, objectives and places.
 # Order: Farholde Keep's errands for the west; Terral's Watch (with Sister Rowland's phial on the way for players who
 # took Brother Lowley's jobs); Turner's Logging Camp; Gelinda Coppergleam's Cinderscale hollow south-west of Southern

@@ -1,4 +1,4 @@
-//! Reset guide progress (Engine.ResetProgress, addon/Polestar/Core/Engine.lua) mid-guide (#1764): the reset
+//! Reset guide progress (Engine.ResetProgress, addon/HopHopQuest/Core/Engine.lua) mid-guide (#1764): the reset
 //! clears the player's check-offs and skips from where the game shows them to be (the last step with quest
 //! progress, anchorStep) on, and keeps the ones behind it. Before, it cleared them all and placed the guide
 //! again: a step skipped long ago, its quest never taken and still open to take, became the guide's start and
@@ -17,7 +17,7 @@ w.level = 19
 // 1 accept 7 · 2 accept 33 (skipped, never taken) · 3 walk (ticked) · 4 kill 10 vermin for 7 · 5 hand in 7 ·
 // 6 accept 15 (skipped, never taken) · 7 walk (ticked) · 8 accept 783
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/reset", pack = "test", title = "Reset", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "McBride", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
@@ -33,11 +33,11 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The live step, the saved step skips and check-offs.
 function state()
-	local st = Polestar.CharState()
+	local st = HopHopQuest.CharState()
 	local sk, m = {}, {}
 	for k in pairs(st.skipped["test/reset"] or {}) do sk[#sk + 1] = tostring(k) end
 	for k in pairs(st.manual["test/reset"] or {}) do m[#m + 1] = tostring(k) end
@@ -50,8 +50,8 @@ fn run(script: &str) -> Value {
 	json!(emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/reset" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/reset" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	}))
@@ -124,7 +124,7 @@ fn issue_4111_reset_from_here_stays_as_it_was_beside_reset_everything() {
 fn issue_4111_reset_everything_forgets_the_saved_view_and_the_held_quest_of_the_guide_only() {
 	let out = run(&format!(
 		r#"{PLAYED}
-		local st = Polestar.CharState()
+		local st = HopHopQuest.CharState()
 		st.pins = {{ ["test/reset"] = {{ step = 3, done = false }}, other = {{ step = 4, done = false }} }}
 		st.lostQuests = {{ ["test/reset"] = {{ [33] = 5 }}, other = {{ [9] = 2 }} }}
 		E.ResetProgress(true); flush()
@@ -142,7 +142,7 @@ fn issue_4111_reset_everything_forgets_the_saved_view_and_the_held_quest_of_the_
 fn a_reset_gives_the_step_log_its_reason() {
 	let out = run(&format!(
 		r#"{PLAYED}
-		local GL = Polestar.GuideLog
+		local GL = HopHopQuest.GuideLog
 		GL.Clear()
 		E.ResetProgress(true); flush(); stub.advance(11)
 		local first = GL.StepEntries()[1]
@@ -159,10 +159,10 @@ fn a_reset_gives_the_step_log_its_reason() {
 fn issue_4111_the_reset_command_clears_everything_and_resetfrom_keeps_what_is_behind_the_progress() {
 	let out = run(&format!(
 		r#"{PLAYED}
-		Polestar.RunCommand("resetfrom"); flush(); stub.advance(11)
+		HopHopQuest.RunCommand("resetfrom"); flush(); stub.advance(11)
 		emit(state())
 		E.Skip(); E.ToggleGoal(3, 1); flush()
-		Polestar.RunCommand("reset"); flush(); stub.advance(11)
+		HopHopQuest.RunCommand("reset"); flush(); stub.advance(11)
 		emit(state())"#
 	));
 	assert_eq!(out[0], json!({ "live": 6, "skipped": "2", "manual": "3:1" }));

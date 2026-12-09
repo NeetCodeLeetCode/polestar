@@ -135,7 +135,7 @@ fn changelog_link(version: &str) -> String {
 }
 
 fn beta() -> String {
-	format!("Polestar is still a beta. If something's off, tell us on [Discord]({DISCORD}) or [GitHub Issues]({REPO}/issues).")
+	format!("HopHopQuest is still a beta. If something's off, tell us on [Discord]({DISCORD}) or [GitHub Issues]({REPO}/issues).")
 }
 
 /// The `## Contributors` section that ends the GitHub release's notes: every login tagged, so GitHub
@@ -160,11 +160,11 @@ pub fn github(rel: &Release, contributors: &[String]) -> String {
 		String::new(),
 		"## Install or update".into(),
 		String::new(),
-		format!("- **With the CurseForge app:** update [Polestar Guides]({CURSEFORGE})."),
-		format!("- **By hand:** download `Polestar-{v}.zip` below (not \"Source code\"). Delete every old `Polestar` folder from `World of Warcraft/_classic_beta_/Interface/AddOns/` (`_forever_` from launch), then unzip this one there."),
+		format!("- **With the CurseForge app:** update [HopHopQuest Guides]({CURSEFORGE})."),
+		format!("- **By hand:** download `HopHopQuest-{v}.zip` below (not \"Source code\"). Delete every old `HopHopQuest` folder from `World of Warcraft/_classic_beta_/Interface/AddOns/` (`_forever_` from launch), then unzip this one there."),
 		"- **Then quit the game completely and start it again** if the release adds an addon folder: a `/reload` doesn't load new addon folders.".into(),
 		String::new(),
-		format!("`Polestar_Recorder-{v}.zip` is optional. `SHA256SUMS` holds the checksums."),
+		format!("`HopHopQuest_Recorder-{v}.zip` is optional. `SHA256SUMS` holds the checksums."),
 	];
 	for (text, heading) in [(&rel.players, "## For players"), (&rel.authors, "## For guide authors")] {
 		if !text.is_empty() {
@@ -183,7 +183,7 @@ pub fn github(rel: &Release, contributors: &[String]) -> String {
 pub fn curseforge(rel: &Release) -> String {
 	let v = &rel.version;
 	let mut out = vec![
-		format!("# Polestar {v}"),
+		format!("# HopHopQuest {v}"),
 		String::new(),
 		intro(v),
 		String::new(),
@@ -278,14 +278,14 @@ pub fn discord_posts(rel: &Release) -> Vec<String> {
 	let v = &rel.version;
 	let tag = format!("{REPO}/releases/tag/v{v}");
 	let first = [
-		format!("# Polestar {v} Patch Notes"),
+		format!("# HopHopQuest {v} Patch Notes"),
 		format!("-# {}", long_date(&rel.date)),
 		String::new(),
 		intro(v),
 		String::new(),
 		"## How to update".into(),
-		format!("- **CurseForge app:** update [Polestar Guides](<{CURSEFORGE}>)."),
-		format!("- **By hand:** download `Polestar-{v}.zip` from the [GitHub release](<{tag}>) (not \"Source code\"). Delete every old `Polestar` folder from your AddOns folder, then unzip the new one there."),
+		format!("- **CurseForge app:** update [HopHopQuest Guides](<{CURSEFORGE}>)."),
+		format!("- **By hand:** download `HopHopQuest-{v}.zip` from the [GitHub release](<{tag}>) (not \"Source code\"). Delete every old `HopHopQuest` folder from your AddOns folder, then unzip the new one there."),
 		"- **Restart the game fully** if the release adds an addon folder: a `/reload` won't load it.".into(),
 		String::new(),
 		"Full patch notes below.".into(),
@@ -318,7 +318,7 @@ pub fn discord(rel: &Release) -> String {
 	let n = posts.len();
 	let bar = "====================";
 	let mut out = vec![
-		format!("Polestar {} - Discord announcement, {n} post{}", rel.version, if n == 1 { "" } else { "s" }),
+		format!("HopHopQuest {} - Discord announcement, {n} post{}", rel.version, if n == 1 { "" } else { "s" }),
 		"Post them in order, one message each. Copy only the text between the START and END lines.".into(),
 		format!("Every post is under the {}-character limit for accounts without Nitro.", grouped(DISCORD_LIMIT)),
 	];

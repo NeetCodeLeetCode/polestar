@@ -26,12 +26,12 @@ function EUI_Bags.RegisterItemOverlayIcon(name, fn)
  EUI_Bags.registrations = EUI_Bags.registrations + 1
  EUI_Bags.itemOverlayIcons[name] = fn
  -- Register before the modules so a failure must not stop any of their marks.
- if throwingPainter then Polestar.BagSlots.Painter("test-throw", throwingPainter) end
+ if throwingPainter then HopHopQuest.BagSlots.Painter("test-throw", throwingPainter) end
 end
 "#;
 
 const VERDICTS: &str = r#"
-local G, Q = Polestar.Gear, Polestar.QuestDB
+local G, Q = HopHopQuest.Gear, HopHopQuest.QuestDB
 G.IsUpgrade = function(link) return link == "item:9002" end
 G.FillsEmptySlot = function() return false end
 Q.IsRunning = function() return true end
@@ -53,9 +53,9 @@ end
 "#;
 
 const STEP_ITEMS: &str = r#"
-local QoL = Polestar.QoL
+local QoL = HopHopQuest.QoL
 QoL.CurrentStep = function() return { goals = { { t = "use", item = 9003, status = "active" } } }, {} end
-Polestar.Engine.KeptItems = function() return { [9002] = 2, [9003] = 3 } end
+HopHopQuest.Engine.KeptItems = function() return { [9002] = 2, [9003] = 3 } end
 QoL.Client.SellPrice = function() return 10 end
 QoL.BagGlow.Refresh()
 local function textureOn(host, path)
@@ -67,7 +67,7 @@ local function overlaySlot(id)
  local button = CreateFrame("Button", nil, UIParent)
  button:SetSize(37, 37)
  button._textOverlay = CreateFrame("Frame", nil, button)
- EUI_Bags.itemOverlayIcons.Polestar(button, { itemLink = "item:" .. id })
+ EUI_Bags.itemOverlayIcons.HopHopQuest(button, { itemLink = "item:" .. id })
  return button
 end
 local glowPath = "Interface\\Buttons\\UI-ActionButton-Border"
@@ -78,7 +78,7 @@ fn run(before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "QoL/QoL.xml", "Quests/Quests.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "QoL/QoL.xml", "Quests/Quests.xml"])],
 		script: script.into(),
 		..Default::default()
 	})
@@ -90,9 +90,9 @@ fn one_update_hook_per_frame_after_every_modules_redraw_and_login() {
 		HOOKS,
 		r#"
 emit(hookCounts())
-Polestar.Gear.Bags.Redraw()
-Polestar.QuestDB.RedrawBagMarks()
-Polestar.QoL.BagGlow.Redraw()
+HopHopQuest.Gear.Bags.Redraw()
+HopHopQuest.QuestDB.RedrawBagMarks()
+HopHopQuest.QoL.BagGlow.Redraw()
 emit(hookCounts())
 stub.login()
 emit(hookCounts())
@@ -142,13 +142,13 @@ table.sort(keys)
 emit({ keys = keys, registrations = EUI_Bags.registrations })
 local button = CreateFrame("Button", nil, UIParent)
 button._textOverlay = CreateFrame("Frame", nil, button)
-EUI_Bags.itemOverlayIcons.Polestar(button, { itemLink = "item:9002" })
+EUI_Bags.itemOverlayIcons.HopHopQuest(button, { itemLink = "item:9002" })
 emit(markLook(button._textOverlay))
 "#,
 		]
 		.concat(),
 	);
-	assert_eq!(out[0], json!({ "keys": ["Polestar"], "registrations": 1 }));
+	assert_eq!(out[0], json!({ "keys": ["HopHopQuest"], "registrations": 1 }));
 	assert_eq!(out[1]["arrow"], json!({ "shown": true, "point": "BOTTOMLEFT", "onHost": true, "layer": "OVERLAY", "sublayer": 3, "size": [20, 20] }));
 	assert_eq!(out[1]["quest"], json!({ "shown": true, "point": "TOPRIGHT", "onHost": true, "layer": "OVERLAY", "sublayer": 3, "size": [16, 16] }));
 }
@@ -192,7 +192,7 @@ fn baganator_leaves_the_stack_count_s_corner_to_the_count() {
 	let out = run(
 		BAGANATOR_CORNERS,
 		r#"
-local ids = { "polestar_upgrade", "polestar_quest_needed", "polestar_step_glow", "polestar_keep_lock" }
+local ids = { "hophopquest_upgrade", "hophopquest_quest_needed", "hophopquest_step_glow", "hophopquest_keep_lock" }
 local corners = {}
 for _, id in ipairs(ids) do corners[#corners + 1] = bagCorners[id] or false end
 emit(corners)
@@ -253,7 +253,7 @@ end
 "#;
 
 const STACK_OF_THREE: &str = r#"
-local QoL = Polestar.QoL
+local QoL = HopHopQuest.QoL
 QoL.CurrentStep = function() return { goals = { { t = "collect", item = 9003, quest = 882, count = 5, status = "active" } } }, {} end
 QoL.BagGlow.Refresh()
 local stack = { itemID = 9003, itemLink = "item:9003", itemCount = 3 }
@@ -281,10 +281,10 @@ fn baganator_shows_the_stack_count_of_the_step_s_quest_item_with_its_glow() {
 fn baganator_shows_the_stack_count_for_a_layout_saved_with_the_old_step_widget() {
 	let saved = [
 		r#"
-savedCorners = { top_left = { "polestar_upgrade", "junk", "item_level" }, top_right = { "polestar_quest_needed" },
- bottom_left = { "polestar_keep_lock", "equipment_set" }, bottom_right = { "polestar_step_item", "quantity" } }
-savedApplied = { polestar_upgrade = true, polestar_quest_needed = true, polestar_quest_leftover = true,
- polestar_step_item = true, polestar_keep_lock = true }
+savedCorners = { top_left = { "hophopquest_upgrade", "junk", "item_level" }, top_right = { "hophopquest_quest_needed" },
+ bottom_left = { "hophopquest_keep_lock", "equipment_set" }, bottom_right = { "hophopquest_step_item", "quantity" } }
+savedApplied = { hophopquest_upgrade = true, hophopquest_quest_needed = true, hophopquest_quest_leftover = true,
+ hophopquest_step_item = true, hophopquest_keep_lock = true }
 "#,
 		BAGANATOR_SLOTS,
 	]
@@ -306,12 +306,12 @@ local _, button = baganatorSlot(stack)
 local frame = plugins[stepWidget()].onInit(button)
 local ring = frame:GetRegions()
 local point, relative = ring:GetPoint(1)
-local r, g, b = Polestar.Theme.Accent()
+local r, g, b = HopHopQuest.Theme.Accent()
 local vr, vg, vb = ring:GetVertexColor()
 emit({ texture = ring.texture, point = point, onButton = relative == button, blend = ring.blend,
  width = math.floor(ring:GetWidth() * 10 + 0.5) / 10, accent = r == vr and g == vg and b == vb })
 refreshes = 0
-Polestar.Set("qol.bagGlow", false); stub.advance(0.1)
+HopHopQuest.Set("qol.bagGlow", false); stub.advance(0.1)
 emit({ refreshed = refreshes > 0, look = look() })
 "#,
 		]
@@ -332,11 +332,11 @@ assert(not textureOn(step._textOverlay, lockPath))
 local centre, glowHost = glow:GetPoint(1)
 assert(centre == "CENTER" and glowHost == step._textOverlay and glow.sublayer == 2)
 assert(math.abs(glow:GetWidth() - 37 * 1.9) < 0.001)
-Polestar.Set("ui.skin", "halo")
-local r, g, b = Polestar.Theme.Accent()
+HopHopQuest.Set("ui.skin", "halo")
+local r, g, b = HopHopQuest.Theme.Accent()
 local gr, gg, gb = glow:GetVertexColor()
 emit(r == gr and g == gg and b == gb)
-Polestar.Set("qol.bagGlow", false)
+HopHopQuest.Set("qol.bagGlow", false)
 emit({ glow:IsShown(), lock:IsShown() })
 "#;
 
@@ -360,7 +360,7 @@ client.pulse.Play, overlay.pulse.Play = FakeLoopingPulse.Play, FakeLoopingPulse.
 local states = {}
 local function motionState(reduce)
  client:SetAlpha(0.35); overlay:SetAlpha(0.35)
- Polestar.Set("ui.reduceMotion", reduce)
+ HopHopQuest.Set("ui.reduceMotion", reduce)
  assert(client.pulse:IsPlaying() == (not reduce) and overlay.pulse:IsPlaying() == (not reduce))
  assert(client:IsShown() and overlay:IsShown())
  if reduce then assert(client:GetAlpha() == 1 and overlay:GetAlpha() == 1) end
@@ -381,11 +381,11 @@ fn reduce_motion_stops_and_restarts_client_and_ellesmere_pulses_twice() {
 // The vial a later step keeps has no quest icon: its lock sits in the corner, not 17 px in. A quest needing it
 // (or the quest marks' setting) moves the lock aside for the icon and back, on the quest marks' redraw alone.
 const ELLESMERE_LOCK_ASIDE: &str = r#"
-Polestar.Engine.KeptItems = function() return { [9002] = 2, [9005] = 4 } end
+HopHopQuest.Engine.KeptItems = function() return { [9002] = 2, [9005] = 4 } end
 QoL.BagGlow.Refresh()
 local vial = overlaySlot(9005)
 local lock = textureOn(vial._textOverlay, lockPath)
-local Q, needed = Polestar.QuestDB, false
+local Q, needed = HopHopQuest.QuestDB, false
 Q.IsItemNeeded = function(id) return id == 9002 or (id == 9005 and needed) end
 local function lockX()
  local point, _, _, x = lock:GetPoint(1)
@@ -395,8 +395,8 @@ end
 local xs = { lockX() }
 for _ = 1, 2 do
  needed = true; Q.RedrawBagMarks(); xs[#xs + 1] = lockX()
- Polestar.Set("qol.questBagMarks", false); xs[#xs + 1] = lockX()
- Polestar.Set("qol.questBagMarks", true); xs[#xs + 1] = lockX()
+ HopHopQuest.Set("qol.questBagMarks", false); xs[#xs + 1] = lockX()
+ HopHopQuest.Set("qol.questBagMarks", true); xs[#xs + 1] = lockX()
  needed = false; Q.RedrawBagMarks(); xs[#xs + 1] = lockX()
 end
 emit(xs)

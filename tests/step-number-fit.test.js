@@ -11,19 +11,19 @@ const GUIDE = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
 local steps = {}
 for i = 1, 130 do steps[i] = { goals = { { t = "note", text = "Step note " .. i } } } end
-Polestar.RegisterGuide({ id = "test/long", pack = "test", title = "Long", minLevel = 1, maxLevel = 20, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/long", pack = "test", title = "Long", minLevel = 1, maxLevel = 20, steps = steps })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local GF = Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.upcoming", 1)
-Polestar.Set("ui.upcomingOpen", true)
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.upcoming", 1)
+HopHopQuest.Set("ui.upcomingOpen", true)
 local function goto(step)
-	Polestar.Engine.Goto(step)
+	HopHopQuest.Engine.Goto(step)
 	stub.advance(1)
 	GF.Render()
 	GF.Layout()
@@ -34,9 +34,9 @@ end`;
 function read(size) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `${GUIDE}
-Polestar.Set("guideWindow.upSize", ${size})
+HopHopQuest.Set("guideWindow.upSize", ${size})
 local function read(step)
 	local r = goto(step)
 	local _, size = r.Num:GetFont()
@@ -72,9 +72,9 @@ test('at the large Up next sizes the smaller size is the same on every render, a
 	for (const size of [1.75, 1.8]) {
 		const out = runAddon({
 			stubs: ['stub_world.lua'],
-			addons: ['Polestar'],
+			addons: ['HopHopQuest'],
 			script: `${GUIDE}
-Polestar.Set("guideWindow.upSize", ${size})
+HopHopQuest.Set("guideWindow.upSize", ${size})
 local r = goto(119)
 local sizes, fits = {}, true
 for i = 1, 6 do
@@ -96,9 +96,9 @@ emit({ sizes = sizes, fits = fits, stray = stray })`,
 test('a new font face or outline measures the number again; a plain redraw does not', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `${GUIDE}
-Polestar.Set("guideWindow.upSize", 1.8)
+HopHopQuest.Set("guideWindow.upSize", 1.8)
 local r = goto(119)
 local n, count = r.Num, 0
 local measure = n.GetUnboundedStringWidth
@@ -106,7 +106,7 @@ n.GetUnboundedStringWidth = function(self) count = count + 1; return measure(sel
 -- The measures a change brings (its own repaint, then a redraw).
 local function after(key, value)
 	count = 0
-	if key then Polestar.Set(key, value) end
+	if key then HopHopQuest.Set(key, value) end
 	GF.Render(); GF.Layout(); stub.advance(0.2)
 	return count
 end

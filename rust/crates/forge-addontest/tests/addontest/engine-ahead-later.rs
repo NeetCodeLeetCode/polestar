@@ -1,4 +1,4 @@
-//! Accepts ahead in the guides after the loaded one (addon/Polestar/Core/Engine.lua: Own.laterGuides,
+//! Accepts ahead in the guides after the loaded one (addon/HopHopQuest/Core/Engine.lua: Own.laterGuides,
 //! Own.laterWants, Own.hereNext): at a giver whose quest the next guide of the route takes, auto-accept takes it
 //! and While you're here shows it as a pick-up line, under the rules a later step's accept has, while that guide
 //! starts at most HERE_ABOVE (2) levels over the player; once the route gets there, its accept reads done and
@@ -25,14 +25,14 @@ w.titles[106] = "Young Lovers"
 // from Dughan, after Gryan Stoutmantle's accept in step 1; it goes on to Redridge Mountains (15-20), which takes
 // Young Lovers (106) from Dughan: 15 is more than 2 over the player's 5.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/elwynn", pack = "test", title = "Elwynn Forest", minLevel = 1, maxLevel = 10, next = "test/westfall",
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
 		{ title = "Dughan", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 240, npcName = "Marshal Dughan", map = 1429, x = 48.5, y = 42 } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/westfall", pack = "test", title = "Westfall", minLevel = 6, maxLevel = 14, next = "test/redridge",
 	steps = {
 		{ title = "Gryan", goals = { { t = "accept", quest = 12, title = "The People's Militia", npc = 234, npcName = "Gryan Stoutmantle", map = 1436, x = 56, y = 47 } } },
@@ -43,14 +43,14 @@ Polestar.RegisterGuide({
 		{ title = "Saldean", goals = { { t = "turnin", quest = 9, title = "The Killing Fields", npc = 233, npcName = "Farmer Saldean", map = 1436, x = 50, y = 50 } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/redridge", pack = "test", title = "Redridge Mountains", minLevel = 15, maxLevel = 20,
 	steps = { { title = "Dughan", goals = { { t = "accept", quest = 106, title = "Young Lovers", npc = 240, npcName = "Marshal Dughan", map = 1429, x = 48.5, y = 42 } } } },
 })
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.25) end
 function accepted()
@@ -78,8 +78,8 @@ fn run_files(guides: &str, script: &str, files: &[&str]) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", files)],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/elwynn" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", files)],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/elwynn" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guides, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -106,7 +106,7 @@ fn talking_to_a_giver_whose_quest_the_next_guide_takes_auto_accept_takes_it_and_
 #[test]
 fn walking_past_that_giver_shows_the_next_guides_quest_as_a_pick_up_line_naming_the_guide() {
 	let out = run(r#"
-		Polestar.Set("behavior.autoAccept", false)
+		HopHopQuest.Set("behavior.autoAccept", false)
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
 		emit(lines())
 	"#);
@@ -127,10 +127,10 @@ fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_sta
 	let out = run_files(
 		GUIDES,
 		r#"
-		Polestar.Set("behavior.autoAccept", false)
-		Polestar.Codex = Polestar.Codex or {}
-		local CQ = Polestar.Codex.Quest
-		Polestar.Codex.Quest = function(id)
+		HopHopQuest.Set("behavior.autoAccept", false)
+		HopHopQuest.Codex = HopHopQuest.Codex or {}
+		local CQ = HopHopQuest.Codex.Quest
+		HopHopQuest.Codex.Quest = function(id)
 			if id == 9 or id == 7 then return { id = id, title = "Shut", minLevel = 1, pre = { 77 } } end
 			return CQ and CQ(id) or nil
 		end
@@ -153,7 +153,7 @@ fn a_pick_up_the_route_takes_right_there_next_claims_no_trip_saved_3652() {
 	let out = run_with(
 		&GUIDES.replace("map = 1429, x = 60, y = 60", "map = 1429, x = 48.0, y = 42.6"),
 		r#"
-		Polestar.Set("behavior.autoAccept", false)
+		HopHopQuest.Set("behavior.autoAccept", false)
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
 		emit(lines())
 	"#,
@@ -173,7 +173,7 @@ fn a_quest_of_a_guide_starting_more_than_two_levels_up_is_neither_taken_nor_show
 		for _, l in ipairs(lines()) do if l:find("Young Lovers", 1, true) or l:find("Shipment", 1, true) then shown[#shown + 1] = l end end
 		w.gossip(240, { available = { { questID = 106 }, { questID = 61 } } }); flush()
 		local found = {}
-		for _, line in ipairs(Polestar.DebugLog()) do if line:find("auto-accept left", 1, true) then found[#found + 1] = line:sub(10) end end
+		for _, line in ipairs(HopHopQuest.DebugLog()) do if line:find("auto-accept left", 1, true) then found[#found + 1] = line:sub(10) end end
 		emit({ shown = table.concat(shown, "; "), lines = found, calls = accepted() })
 	"#);
 	assert_eq!(
@@ -193,11 +193,11 @@ fn a_quest_of_a_guide_starting_more_than_two_levels_up_is_neither_taken_nor_show
 fn once_the_route_reaches_the_next_guide_its_accept_taken_ahead_reads_done_and_nothing_is_passed_over() {
 	let out = run(r#"
 		w.questDetail(240, 9); flush(); w.close()
-		local plan = Polestar.RoutePlan.GetTurnIn(9).status
+		local plan = HopHopQuest.RoutePlan.GetTurnIn(9).status
 		local off = {}
-		for _, o in ipairs(Polestar.RoutePlan.OffRoute() or {}) do off[#off + 1] = o.quest end
+		for _, o in ipairs(HopHopQuest.RoutePlan.OffRoute() or {}) do off[#off + 1] = o.quest end
 		local skipped = {}
-		Polestar.On("STEP_SKIPPED", function(_, _, list) for _, s in ipairs(list or {}) do skipped[#skipped + 1] = s.quest end end)
+		HopHopQuest.On("STEP_SKIPPED", function(_, _, list) for _, s in ipairs(list or {}) do skipped[#skipped + 1] = s.quest end end)
 		local started = E.StartNext("test/elwynn"); stub.advance(0.6); stub.advance(0.6)
 		emit({ started = started, guide = E.GetGuide().id, live = E.GetLiveStep(), done = E.GoalDone(2, 1), timed = E.GoalDone(2, 2),
 			plan = plan, off = table.concat(off, " "), skipped = table.concat(skipped, " "), onQuest = w.log[9] ~= nil })

@@ -1,5 +1,5 @@
 'use strict';
-// The new settings page's Essentials tabs (addon/Polestar_Options/UI/
+// The new settings page's Essentials tabs (addon/HopHopQuest_Options/UI/
 // Essentials.lua, drawn by UI/Grouped.lua): Guide, Questing, Quality of Life,
 // Guide window and Alerts & toasts open on an Essentials tab, first in the
 // bar with the star, holding the settings players reach for first as live
@@ -35,15 +35,15 @@ const OPTIONAL = { guide: ['behavior.dungeons'] };
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
 			local K = O.Kit
-			local L = Polestar.L
+			local L = HopHopQuest.L
 			-- The folder tabs on screen: their labels and icons.
 			local function bar()
 				local out = { labels = {}, icons = {} }
@@ -71,7 +71,7 @@ function run(script, saved) {
 
 test('the five pages open on Essentials, the review\'s picks, each a registered setting', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local pages = {}
 		for page, keys in pairs(G.ESSENTIALS) do
 			O.Select(page)
@@ -133,16 +133,16 @@ test('the five pages open on Essentials, the review\'s picks, each a registered 
 
 test('an Essentials row is a live reference to its home row, with a muted tab name that links home', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local row = essentialsRow("ui.scale")
 		row.Slider.value = 1.3
 		stub.RunScript(row.Slider, "OnValueChanged", 1.3, true)
 		stub.RunScript(row.Slider, "OnMouseUp")
-		local value = Polestar.Get("ui.scale")
+		local value = HopHopQuest.Get("ui.scale")
 		local link = rawget(row, "psAfter")
 		local tabLink = link and link.Label:GetText()
-		local r, g, b = Polestar.Theme.Color("textMuted")
+		local r, g, b = HopHopQuest.Theme.Color("textMuted")
 		local lr, lg, lb = 0, 0, 0
 		if link then lr, lg, lb = link.Label:GetTextColor() end
 		local muted = math.abs(lr - r) < 0.01 and math.abs(lg - g) < 0.01 and math.abs(lb - b) < 0.01
@@ -176,7 +176,7 @@ test('an Essentials row is a live reference to its home row, with a muted tab na
 
 test('LB / RB step on from Essentials after the tab is built again', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local _, before = G.Current()
 		G.Invalidate()
@@ -190,7 +190,7 @@ test('LB / RB step on from Essentials after the tab is built again', () => {
 
 test('the page opens on the tab the player picked last', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing", "Rewards & gear")
 		O.Select("guide")
 		O.Select("questing")
@@ -201,7 +201,7 @@ test('the page opens on the tab the player picked last', () => {
 
 test('the current page shows no Essentials tab on Questing, and keeps its own Essentials sets', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local tabs = {}
 		for _, t in ipairs(K.shownTabs(K.pageByKey("questing"))) do tabs[#tabs + 1] = t.name end
@@ -216,7 +216,7 @@ test('the current page shows no Essentials tab on Questing, and keeps its own Es
 		end
 		emit({ classicTabs = tabs, folder = rawget(O.frame, "FolderTabs") ~= nil and O.frame.FolderTabs:IsShown(),
 			guidewindow = keysOf("guidewindow"), alerts = keysOf("alerts"), essentials = G.EssentialsTab(K.pageByKey("questing")) ~= nil })`,
-	'PolestarDB = { settings = {} }');
+	'HopHopQuestDB = { settings = {} }');
 	assert.equal(out.classicTabs.includes('Essentials'), false);
 	assert.equal(out.essentials, false, 'no Essentials tab while the new page is off');
 	assert.ok(out.guidewindow.includes('guideWindow.idleAlpha'), 'the current guide window set as it was');

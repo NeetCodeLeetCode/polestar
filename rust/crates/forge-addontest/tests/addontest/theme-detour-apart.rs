@@ -1,4 +1,4 @@
-//! The On the way colour never wears the route's colour (addon/Polestar/Theme/Theme.lua, Theme.DetourFor; the user's
+//! The On the way colour never wears the route's colour (addon/HopHopQuest/Theme/Theme.lua, Theme.DetourFor; the user's
 //! rule of 2026-12-03: the route colour is the main route, the On the way colour is On the way work). It is pink where
 //! pink is at least Theme.DETOUR_CHOOSE degrees of hue from the route colour, else cyan. A route colour near the pink
 //! would make an On the way area look like the guide's goal, which is the report that started the rule. Every scheme,
@@ -18,7 +18,7 @@ const MIN_FROM_WARNING: f64 = 50.0;
 const MIN_FROM_DUNGEON: f64 = 40.0;
 
 const HELPERS: &str = r#"
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 -- One case: what the pink and the route colour are, and the hue gap between them.
 local function case(label)
 	local pink, route = { T.Color("detour") }, { T.Color("arrow") }
@@ -34,7 +34,7 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: "stub.world.race, stub.world.raceName, stub.world.class, stub.world.className, stub.world.faction = 'Human', 'Human', 'HUNTER', 'Hunter', 'Alliance'\nstub.world.level = 18".into(),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")],
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")],
 		login: true,
 		script: format!("{HELPERS}\n{script}"),
 		..Default::default()
@@ -68,15 +68,15 @@ fn every_skin_mood_and_scheme_keeps_the_pink_apart_from_the_route_colour() {
 	let out = run(r#"
 local cases = {}
 for _, s in ipairs(T.SchemeChoices()) do
-	Polestar.Set("ui.scheme", s.value); stub.advance(0.5)
+	HopHopQuest.Set("ui.scheme", s.value); stub.advance(0.5)
 	cases[#cases + 1] = case("scheme " .. tostring(s.value))
 end
 for _, s in ipairs(T.SkinChoices()) do
 	local variants = T.SkinVariants(s.value)
 	local runs = variants and #variants > 0 and variants or { false }
 	for _, v in ipairs(runs) do
-		if v then Polestar.Set("ui.skinVariants." .. s.value, v.id) end
-		Polestar.Set("ui.skin", s.value); stub.advance(0.5)
+		if v then HopHopQuest.Set("ui.skinVariants." .. s.value, v.id) end
+		HopHopQuest.Set("ui.skin", s.value); stub.advance(0.5)
 		cases[#cases + 1] = case("skin " .. tostring(s.value) .. " " .. tostring(v and v.id or ""))
 	end
 end
@@ -98,15 +98,15 @@ fn a_class_colour_or_a_pink_the_player_picked_keeps_the_pink_apart() {
 local cases = {}
 for _, file in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
 	local r, g, b = T.ClassColor(file)
-	Polestar.Set("ui.accent", { r, g, b }); stub.advance(0.5)
+	HopHopQuest.Set("ui.accent", { r, g, b }); stub.advance(0.5)
 	cases[#cases + 1] = case("class accent " .. file)
 end
-Polestar.Set("ui.accent", false); stub.advance(0.5)
+HopHopQuest.Set("ui.accent", false); stub.advance(0.5)
 for i, c in ipairs({ { 0.96, 0.55, 0.73 }, { 1, 0.4, 0.7 }, { 0.9, 0.3, 0.6 }, { 0.8, 0.2, 0.9 } }) do
-	Polestar.Set("nav.arrowColor", c); stub.advance(0.5)
+	HopHopQuest.Set("nav.arrowColor", c); stub.advance(0.5)
 	cases[#cases + 1] = case("own arrow colour " .. i)
 end
-Polestar.Set("nav.arrowColor", false); stub.advance(0.5)
+HopHopQuest.Set("nav.arrowColor", false); stub.advance(0.5)
 cases[#cases + 1] = case("default")
 emit(cases)"#);
 	let cases = out[0].as_array().unwrap();

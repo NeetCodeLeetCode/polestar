@@ -91,7 +91,7 @@ test('a `buff` goal: the aura to have, or with `off` to be rid of; its name is r
 	assert.ok(compile(guideText(['step One', '  kill 6 off'])).errors.some((e) => e.includes('`off` does not apply to `kill`')));
 });
 
-test('format 11: a guide with any of them, read by Polestar 0.4.1 and later', () => {
+test('format 11: a guide with any of them, read by HopHopQuest 0.4.1 and later', () => {
 	assert.equal(BUFF_REP_FORMAT, 11);
 	assert.equal(NEEDS[BUFF_REP_FORMAT], '0.4.1');
 	const step = (extra) => [{ steps: [{ goals: [{ t: 'task', text: 'x' }], ...extra }] }];

@@ -8,12 +8,12 @@
 --   h  every frame so far (h[#h] is f)
 --   S  the scenario: S.now, S.closed[quest] and S.skipped[quest] (the second the quest's work ended or was skipped)
 -- A frame holds only what a player could see or what the route decided, so a rule reads like the promise it keeps.
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 
 -- How near the player is to the ground of what a planner holds for "at it" to hold, in yards. Every planner hands it back
 -- when the player is Reach.DEVIATE (60) yd farther from it than the nearest they came (Course/Reach.lua), so 5 yd inside
 -- that is not a walk away.
-SCN.AT = ((Polestar.Course and Polestar.Course.Reach and Polestar.Course.Reach.DEVIATE) or 60) - 5
+SCN.AT = ((HopHopQuest.Course and HopHopQuest.Course.Reach and HopHopQuest.Course.Reach.DEVIATE) or 60) - 5
 -- Seconds in which an arrow that goes A, B, A counts as flipping.
 SCN.FLIP_SECS = 30
 
@@ -117,7 +117,7 @@ SCN.rule("picked-step-holds",
 			S.picked = nil
 			-- Who moved the view, from the Course's own log: the newest moves of the reorder and the placement.
 			local why = {}
-			for _, e in ipairs(Polestar.Course and Polestar.Course.Log and Polestar.Course.Log() or {}) do
+			for _, e in ipairs(HopHopQuest.Course and HopHopQuest.Course.Log and HopHopQuest.Course.Log() or {}) do
 				if e.who ~= "player" and (e.what == "view" or e.what == "aim") and e.result == "done" then why[#why + 1] = ("%s %s: %s"):format(tostring(e.who), tostring(e.what), tostring(e.why)) end
 			end
 			why[#why + 1] = "reorder says: " .. tostring(f.reorder and f.reorder.why) .. (f.reorder and f.reorder.released and (" · released: " .. tostring(f.reorder.released)) or "")
@@ -163,7 +163,7 @@ SCN.REFUSAL_SECS = 10
 SCN.rule("no-refusal-storm",
 	"a planner does not ask the Course again and again while another planner holds the arrow",
 	function(_, _, S)
-		local C = Polestar.Course
+		local C = HopHopQuest.Course
 		if not (C and C.Log) then return end
 		local now, count = GetTime(), {}
 		S.storms = S.storms or {}
@@ -215,7 +215,7 @@ SCN.rule("arrow-target-visible",
 	"whenever the arrow leads to a line it took, the guide window says where: the strip, or the On the way list's first row",
 	function(f, h)
 		if not f.held then return end
-		if not (Polestar.Fork and Polestar.Fork.On("onTheWayToast")) then return end
+		if not (HopHopQuest.Fork and HopHopQuest.Fork.On("onTheWayToast")) then return end
 		-- The window draws a moment after the arrow moves: a second (two frames) of grace.
 		for i = 0, 1 do
 			local x = prev(h, i)
@@ -669,7 +669,7 @@ SCN.rule("hardcore-no-high-quests",
 		end
 	end)
 
--- Free mode: the character's own quest log as a guide (Polestar_FreeMode).
+-- Free mode: the character's own quest log as a guide (HopHopQuest_FreeMode).
 SCN.rule("free-leaves-out-quests",
 	"Free mode's arrow never leads to a quest the player left out",
 	function(f)

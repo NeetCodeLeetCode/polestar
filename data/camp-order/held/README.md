@@ -3,7 +3,7 @@
 These picks passed the camp sim. They wait for proof from the level sim before they ship.
 `node tools/camp-order.js` reads only the files one folder up, so it leaves these out.
 
-The level sim with the camp model (addon/Polestar/Core/Course/CampModel.lua) played 8 starts from level 1 to 60.
+The level sim with the camp model (addon/HopHopQuest/Core/Course/CampModel.lua) played 8 starts from level 1 to 60.
 It counted the seconds of each guide with and without the picks.
 
 ## Slower with the picks in the level sim

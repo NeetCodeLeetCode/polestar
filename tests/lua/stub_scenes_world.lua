@@ -13,7 +13,7 @@ local world = stub.world
 local S = { took = {}, guid = 0, loot = 0, looted = 0 }
 stub.scenes = S
 
--- The client's flight map: TaxiFrame and a TaxiButton per node, shown while the map is open (Polestar marks the
+-- The client's flight map: TaxiFrame and a TaxiButton per node, shown while the map is open (HopHopQuest marks the
 -- route's node on it, QoL/Flight.lua; without it the route says "Route: fly to ..." in chat instead).
 TaxiFrame = TaxiFrame or CreateFrame("Frame", "TaxiFrame", UIParent)
 TaxiFrame:Hide()

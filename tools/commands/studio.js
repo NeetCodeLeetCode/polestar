@@ -1,5 +1,5 @@
 'use strict';
-// `node tools/polestar.js studio`: the Feature Studio. Renders scripted
+// `node tools/hophopquest.js studio`: the Feature Studio. Renders scripted
 // scenarios (tools/studio/scenarios) with the real addons to PNG/SVG, serves
 // them on a local page that re-renders when the addon's Lua changes, and
 // manages the local client art cache. See tools/studio/studio.js.
@@ -9,9 +9,9 @@ const path = require('node:path');
 const { parseArgs } = require('../lib/cli');
 
 const usage = [
-	'usage: node tools/polestar.js studio [scenario[/shot] ...] [options]',
-	'       node tools/polestar.js studio list',
-	'       node tools/polestar.js studio art [status | pull <fileID|atlas|path> ... | import <dir> ...]',
+	'usage: node tools/hophopquest.js studio [scenario[/shot] ...] [options]',
+	'       node tools/hophopquest.js studio list',
+	'       node tools/hophopquest.js studio art [status | pull <fileID|atlas|path> ... | import <dir> ...]',
 	'',
 	'Renders each shot of the scenarios named (all when none) with the real',
 	'addons, the stub client and the local client art: <out>/<scenario>-<shot>.svg,',
@@ -34,15 +34,15 @@ const usage = [
 	'                    re-renders when the addon or a scenario changes',
 	'  --port <n>        the page\'s port (default 4848)',
 	'',
-	'The art cache ($POLESTAR_STUDIO_ART, else ~/.cache/polestar-art) holds client',
+	'The art cache ($HOPHOPQUEST_STUDIO_ART, else ~/.cache/hophopquest-art) holds client',
 	'textures, atlases, fonts and tables for local renders only; `studio art import`',
-	'merges an older cache (tools/preview\'s POLESTAR_CLIENT_ART folder, a FRIZQT__.TTF).',
+	'merges an older cache (tools/preview\'s HOPHOPQUEST_CLIENT_ART folder, a FRIZQT__.TTF).',
 ].join('\n');
 
 function resolveCheckout(dir) {
 	const root = path.resolve(dir);
-	const addon = fs.existsSync(path.join(root, 'addon', 'Polestar')) ? path.join(root, 'addon') : fs.existsSync(path.join(root, 'Polestar')) ? root : null;
-	if (!addon) throw new Error(`--checkout ${dir}: no addon/Polestar there`);
+	const addon = fs.existsSync(path.join(root, 'addon', 'HopHopQuest')) ? path.join(root, 'addon') : fs.existsSync(path.join(root, 'HopHopQuest')) ? root : null;
+	if (!addon) throw new Error(`--checkout ${dir}: no addon/HopHopQuest there`);
 	return { root: addon === root ? path.dirname(root) : root, addon };
 }
 
@@ -84,13 +84,13 @@ async function run(argv) {
 	let stubsDir = null;
 	if (opts.checkout) {
 		const c = resolveCheckout(opts.checkout);
-		// tests/helpers/lua reads POLESTAR_ADDON_DIR when first loaded, which
-		// tools/polestar.js has done by now (other commands load it): run
+		// tests/helpers/lua reads HOPHOPQUEST_ADDON_DIR when first loaded, which
+		// tools/hophopquest.js has done by now (other commands load it): run
 		// again in a child process that starts with it set.
-		if (path.resolve(process.env.POLESTAR_ADDON_DIR || '') !== c.addon) {
+		if (path.resolve(process.env.HOPHOPQUEST_ADDON_DIR || '') !== c.addon) {
 			const { spawnSync } = require('node:child_process');
-			const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'polestar.js'), 'studio', ...argv], {
-				stdio: 'inherit', env: { ...process.env, POLESTAR_ADDON_DIR: c.addon },
+			const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'hophopquest.js'), 'studio', ...argv], {
+				stdio: 'inherit', env: { ...process.env, HOPHOPQUEST_ADDON_DIR: c.addon },
 			});
 			return r.status ?? 1;
 		}
@@ -123,7 +123,7 @@ async function run(argv) {
 		}
 		const { serve } = require('../studio/server');
 		const s = await serve({ ...run, port, only: positional });
-		console.log(`Polestar studio: ${s.url}  (renders in ${path.relative(process.cwd(), run.outDir) || '.'}; Ctrl-C to stop)`);
+		console.log(`HopHopQuest studio: ${s.url}  (renders in ${path.relative(process.cwd(), run.outDir) || '.'}; Ctrl-C to stop)`);
 		await new Promise((resolve) => {
 			process.once('SIGINT', resolve);
 			process.once('SIGTERM', resolve);

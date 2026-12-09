@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: a trip: Next stop to Festival Talespinner · started 0:35 ago
 Arrow target: Festival Talespinner · Orgrimmar (map 1454 @42.80,35.00) · 2804 yd straight, 280 s (4:40) by the travel planner · step 23 (guide step 34) (manual)
 Arrow state: taxi
@@ -242,9 +242,9 @@ Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.wh
   behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
   behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
   behavior.routeChoice=recommended nav.routeStyle=balanced nav.navRouting=on nav.travel=on
-Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
 Tauren Druid · level 29 (10%) · Horde
-Guide: The Barrens & Stonetalon Mountains (forever/horde/04-the-barrens) · pack Polestar Guides ...
+Guide: The Barrens & Stonetalon Mountains (forever/horde/04-the-barrens) · pack HopHopQuest Guides ...
 [planned: 0 feeder steps, ~0 min]
 Step 23 of 38 (guide step 34): Malaka'jin · Stonetalon Mountains
 [>] Accept “Jin'Zil's Forest Magic” · quest 1058 · npc 3995 · map 1442 @74.48,97.81 live

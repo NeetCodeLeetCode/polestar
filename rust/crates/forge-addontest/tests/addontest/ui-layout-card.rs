@@ -1,4 +1,4 @@
-//! The 0.4.3 layout choice (addon/Polestar/UI/LayoutCard.lua, #3629, #3876): a section of the What's new card, against
+//! The 0.4.3 layout choice (addon/HopHopQuest/UI/LayoutCard.lua, #3629, #3876): a section of the What's new card, against
 //! the real Core + Theme + UI manifests, the Atlas layout and the fake Engine of tests/lua/stub_ui.lua. One card at
 //! the first login after an update from before 0.4.3, never on a fresh install; Standard / Atlas ("(your current)"
 //! after the player's own) and the four tab styles switch the real window live; the guide window's setup is saved as
@@ -12,31 +12,31 @@ use serde_json::{json, Value};
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 // Ten window settings a player tuned, saved on 0.4.2 (and What's new's 0.4.0 notes seen: 0.4.3's are due).
-const TUNED: &str = r#"PolestarDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = "0.4.0",
+const TUNED: &str = r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = "0.4.0",
 	settings = { ui = { scale = 1.2, width = 380, skin = "hearth", pos = { 300, 700 } },
 		guideWindow = { tabStyle = "edge", padding = 10, rowSpacing = 4, titleSize = 1.1, goalSize = 1.15, bgOpacity = 0.6, idleAlpha = 0.5 } } }
-PolestarCharDB = { schema = 1, welcomeSeen = 1 }"#;
+HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"#;
 
 const TEN: &str = r#"local TEN = { "ui.scale", "ui.width", "ui.skin", "ui.pos", "guideWindow.tabStyle", "guideWindow.padding", "guideWindow.rowSpacing",
 	"guideWindow.titleSize", "guideWindow.goalSize", "guideWindow.bgOpacity", "guideWindow.idleAlpha" }
 local function tuned()
 	local out = {}
-	for i, k in ipairs(TEN) do out[i] = Polestar.GetStored(k) end
-	out[#out + 1] = Polestar.GetStored("ui.layout") or false
+	for i, k in ipairs(TEN) do out[i] = HopHopQuest.GetStored(k) end
+	out[#out + 1] = HopHopQuest.GetStored("ui.layout") or false
 	return out
 end
-local LC = Polestar.UI.LayoutCard
-local WN = Polestar.UI.WhatsNew
+local LC = HopHopQuest.UI.LayoutCard
+local WN = HopHopQuest.UI.WhatsNew
 -- What's new on screen with the layout section in it.
-local function card() return PolestarWhatsNew ~= nil and PolestarWhatsNew:IsShown() and LC.IsShown() end"#;
+local function card() return HopHopQuestWhatsNew ~= nil and HopHopQuestWhatsNew:IsShown() and LC.IsShown() end"#;
 
 // uistub.install marks the card and What's new's notes seen for every other UI test; here the account keeps what it saved.
 fn run_with(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES), Addon::files("Polestar_Skins", &["Layouts/Atlas/Atlas.lua"])],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
-		script: format!("local savedCard = PolestarDB and PolestarDB.layoutCardSeen\nlocal savedNew = PolestarDB and PolestarDB.whatsNewSeen\nuistub.install()\nPolestar.DB().layoutCardSeen = savedCard\nPolestar.DB().whatsNewSeen = savedNew\nstub.login()\n{TEN}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES), Addon::files("HopHopQuest_Skins", &["Layouts/Atlas/Atlas.lua"])],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
+		script: format!("local savedCard = HopHopQuestDB and HopHopQuestDB.layoutCardSeen\nlocal savedNew = HopHopQuestDB and HopHopQuestDB.whatsNewSeen\nuistub.install()\nHopHopQuest.DB().layoutCardSeen = savedCard\nHopHopQuest.DB().whatsNewSeen = savedNew\nstub.login()\n{TEN}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -53,16 +53,16 @@ fn after_an_update_it_shows_once_in_what_s_new_the_buttons_switch_the_real_windo
 		local before = tuned()
 		local snap = LC.Snapshots()[1]
 		LC.frame.Atlas:Click()
-		local atlas = { layout = Polestar.Theme.LayoutId(), tabStyle = Polestar.Get("guideWindow.tabStyle"), lit = LC.State().atlasOn, rest = tuned() }
+		local atlas = { layout = HopHopQuest.Theme.LayoutId(), tabStyle = HopHopQuest.Get("guideWindow.tabStyle"), lit = LC.State().atlasOn, rest = tuned() }
 		LC.frame.Styles[4]:Click()
-		local strip = { Polestar.Get("guideWindow.tabStyle"), LC.State().styles }
+		local strip = { HopHopQuest.Get("guideWindow.tabStyle"), LC.State().styles }
 		LC.frame.Standard:Click()
 		local back = { tuned(), LC.State().standardOn }
 		LC.frame.Atlas:Click()
 		WN.frame.GotIt:Click()
-		emit({ atLogin = atLogin, opened = opened, keepLabel = keepLabel, oldCard = PolestarLayoutCard ~= nil, before = before, snapName = snap.name,
+		emit({ atLogin = atLogin, opened = opened, keepLabel = keepLabel, oldCard = HopHopQuestLayoutCard ~= nil, before = before, snapName = snap.name,
 			snapLayout = snap.values["ui.layout"] or false, atlas = atlas, strip = strip, back = back,
-			kept = { Polestar.Theme.LayoutId(), card(), PolestarDB.layoutCardSeen, #LC.Snapshots() } })"#,
+			kept = { HopHopQuest.Theme.LayoutId(), card(), HopHopQuestDB.layoutCardSeen, #LC.Snapshots() } })"#,
 		Some(TUNED),
 	);
 	assert_eq!(out["atLogin"], false, "a few seconds after login");
@@ -92,27 +92,27 @@ fn after_an_update_it_shows_once_in_what_s_new_the_buttons_switch_the_real_windo
 	assert_eq!(out["kept"], json!(["atlas", false, "0.4.3", 1]), "Keep this: Atlas stays, the choice is seen, the snapshot stays in Presets");
 	// The next login, with what this one saved.
 	let again = run_with(
-		"stub.advance(10)\nemit({ shown = PolestarWhatsNew ~= nil and PolestarWhatsNew:IsShown() })",
-		Some("PolestarDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.4\", layoutCardSeen = \"0.4.3\", settings = {} }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"),
+		"stub.advance(10)\nemit({ shown = HopHopQuestWhatsNew ~= nil and HopHopQuestWhatsNew:IsShown() })",
+		Some("HopHopQuestDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.4\", layoutCardSeen = \"0.4.3\", settings = {} }\nHopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"),
 	);
 	assert_eq!(again["shown"], false, "once per account");
 }
 
 // #3876: a player already on Atlas sees a difference too: the buttons are Standard and Atlas, "(your current)" after
 // Atlas; Standard is HopHopQuest's own layout, Atlas puts their whole setup back. Made, the choice is done:
-// /polestar whatsnew shows the notes without the section and saves no second snapshot.
+// /hophopquest whatsnew shows the notes without the section and saves no second snapshot.
 #[test]
 fn a_player_already_on_atlas_gets_standard_and_atlas_marked_as_theirs() {
 	let out = run_with(
 		r#"
-		Polestar.Theme.SetLayout("atlas")
-		Polestar.Set("guideWindow.tabStyle", "strip")
+		HopHopQuest.Theme.SetLayout("atlas")
+		HopHopQuest.Set("guideWindow.tabStyle", "strip")
 		stub.advance(6)
 		local opened = LC.State()
 		LC.frame.Standard:Click()
-		local standard = { Polestar.Theme.LayoutId() or false, LC.State().standardOn, Polestar.Get("guideWindow.tabStyle") }
+		local standard = { HopHopQuest.Theme.LayoutId() or false, LC.State().standardOn, HopHopQuest.Get("guideWindow.tabStyle") }
 		LC.frame.Atlas:Click()
-		local atlas = { Polestar.Theme.LayoutId() or false, LC.State().atlasOn, Polestar.Get("guideWindow.tabStyle") }
+		local atlas = { HopHopQuest.Theme.LayoutId() or false, LC.State().atlasOn, HopHopQuest.Get("guideWindow.tabStyle") }
 		WN.frame.GotIt:Click()
 		local snaps = #LC.Snapshots()
 		WN.Show()
@@ -124,7 +124,7 @@ fn a_player_already_on_atlas_gets_standard_and_atlas_marked_as_theirs() {
 	assert_eq!(out["standard"][0], false, "Standard: HopHopQuest's own layout");
 	assert_eq!(out["standard"][1], true);
 	assert_eq!(out["atlas"], json!(["atlas", true, "strip"]), "Atlas, theirs: their setup back, the tab style with it");
-	assert_eq!(out["again"], json!([false, out["snaps"].clone()]), "/polestar whatsnew: the notes, not the choice made already, no second snapshot");
+	assert_eq!(out["again"], json!([false, out["snaps"].clone()]), "/hophopquest whatsnew: the notes, not the choice made already, no second snapshot");
 }
 
 // Fitz on 0.4.4-rc2.4: a 0.4.3.1 account that made the layout choice gets 0.4.4's What's new at login with the
@@ -134,9 +134,9 @@ fn an_account_that_already_chose_gets_the_newer_notes_without_the_section() {
 	let out = run_with(
 		r#"
 		stub.advance(6)
-		emit({ shown = PolestarWhatsNew ~= nil and PolestarWhatsNew:IsShown(), section = card(), title = WN.frame.Hero.Title:GetText(),
-			button = WN.frame.GotIt.Label:GetText(), snaps = #LC.Snapshots(), view = PolestarWhatsNew.Scroll:GetHeight() })"#,
-		Some("PolestarDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.3\", layoutCardSeen = \"0.4.3\", settings = {} }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"),
+		emit({ shown = HopHopQuestWhatsNew ~= nil and HopHopQuestWhatsNew:IsShown(), section = card(), title = WN.frame.Hero.Title:GetText(),
+			button = WN.frame.GotIt.Label:GetText(), snaps = #LC.Snapshots(), view = HopHopQuestWhatsNew.Scroll:GetHeight() })"#,
+		Some("HopHopQuestDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.3\", layoutCardSeen = \"0.4.3\", settings = {} }\nHopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"),
 	);
 	assert_eq!(
 		json!([out["shown"], out["section"], out["title"], out["button"], out["snaps"]]),
@@ -155,8 +155,8 @@ fn an_account_that_never_chose_gets_the_choice_once_under_the_newer_notes() {
 		local first = { card(), WN.frame.Hero.Title:GetText() }
 		WN.frame.GotIt:Click()
 		WN.Show()
-		emit({ first = first, seen = PolestarDB.layoutCardSeen, again = card() })"#,
-		Some("PolestarDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.3\", settings = {} }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"),
+		emit({ first = first, seen = HopHopQuestDB.layoutCardSeen, again = card() })"#,
+		Some("HopHopQuestDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.3\", settings = {} }\nHopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"),
 	);
 	assert_eq!(out["first"], json!([true, "What's new in HopHopQuest 0.4.4"]), "the choice, under the newer notes");
 	assert_eq!(out["seen"], "0.4.3", "made");
@@ -175,9 +175,9 @@ fn the_close_button_and_escape_put_the_setup_back_key_for_key() {
 				local before = tuned()
 				LC.frame.Atlas:Click()
 				LC.frame.Styles[2]:Click()
-				local tried = {{ Polestar.Theme.LayoutId(), Polestar.Get("guideWindow.tabStyle") }}
-				if "{how}" == "close" then WN.frame.Close:Click() else PolestarWhatsNew:Hide() end
-				emit({{ before = before, tried = tried, after = tuned(), shown = card(), seen = PolestarDB.layoutCardSeen, layout = Polestar.Theme.LayoutId() or false }})"#
+				local tried = {{ HopHopQuest.Theme.LayoutId(), HopHopQuest.Get("guideWindow.tabStyle") }}
+				if "{how}" == "close" then WN.frame.Close:Click() else HopHopQuestWhatsNew:Hide() end
+				emit({{ before = before, tried = tried, after = tuned(), shown = card(), seen = HopHopQuestDB.layoutCardSeen, layout = HopHopQuest.Theme.LayoutId() or false }})"#
 			),
 			Some(TUNED),
 		);
@@ -198,7 +198,7 @@ fn leaving_atlas_gives_the_window_back_every_part_it_showed() {
 				r#"
 				uistub.setGuide(uistub.elwynn, 3)
 				stub.advance(6)
-				local GF = Polestar.UI.GuideFrame
+				local GF = HopHopQuest.UI.GuideFrame
 				local function shown()
 					local out, seen = {{}}, {{}}
 					local function walk(f, path, depth)
@@ -222,7 +222,7 @@ fn leaving_atlas_gives_the_window_back_every_part_it_showed() {
 				local before = shown()
 				LC.frame.Atlas:Click()
 				stub.advance(0.5)
-				local atlas = Polestar.Theme.LayoutId()
+				local atlas = HopHopQuest.Theme.LayoutId()
 				if "{how}" == "standard" then LC.frame.Standard:Click() else WN.frame.Close:Click() end
 				stub.advance(0.5)
 				GF.Render()
@@ -232,7 +232,7 @@ fn leaving_atlas_gives_the_window_back_every_part_it_showed() {
 				end
 				table.sort(lost)
 				local nav = GF.parts.nav
-				emit({{ atlas = atlas, layout = Polestar.Theme.LayoutId() or false, lost = table.concat(lost, ", "), arrows = {{ nav.Prev:IsVisible(), nav.Next:IsVisible() }} }})"#
+				emit({{ atlas = atlas, layout = HopHopQuest.Theme.LayoutId() or false, lost = table.concat(lost, ", "), arrows = {{ nav.Prev:IsVisible(), nav.Next:IsVisible() }} }})"#
 			),
 			Some(TUNED),
 		);
@@ -244,7 +244,7 @@ fn leaving_atlas_gives_the_window_back_every_part_it_showed() {
 
 #[test]
 fn a_fresh_install_never_sees_it_install_s_look_step_offers_the_layout() {
-	let out = run_with("stub.advance(10)\nemit({ shown = card(), seen = PolestarDB.layoutCardSeen, snaps = #LC.Snapshots() })", None);
+	let out = run_with("stub.advance(10)\nemit({ shown = card(), seen = HopHopQuestDB.layoutCardSeen, snaps = #LC.Snapshots() })", None);
 	assert_eq!(out, json!({ "shown": false, "seen": "0.4.3", "snaps": 0 }));
 }
 
@@ -269,20 +269,20 @@ fn in_combat_it_waits_for_the_fight_to_end() {
 fn presets_list_the_saved_setup_and_picking_a_card_over_the_player_s_own_look_saves_it_first() {
 	let out = run_with(
 		r#"
-		Polestar.DB().layoutCardSeen = "0.4.3"
+		HopHopQuest.DB().layoutCardSeen = "0.4.3"
 		-- Atlas installed as the release ships it: in the AddOns list, our skins' folder's TOC naming its layout
 		-- and preset card (settings-essentials.rs).
-		stub.addons[#stub.addons + 1] = { name = "Polestar_Skins", title = "HopHopQuest Skins" }
-		stub.addonMeta["Polestar_Skins"] = { ["X-Polestar-Layout"] = "atlas", ["X-Polestar-Layout-Preset"] = "atlas = Atlas" }
-		Polestar.UI.LoadOptions()
-		local O = Polestar.UI.Options
+		stub.addons[#stub.addons + 1] = { name = "HopHopQuest_Skins", title = "HopHopQuest Skins" }
+		stub.addonMeta["HopHopQuest_Skins"] = { ["X-HopHopQuest-Layout"] = "atlas", ["X-HopHopQuest-Layout-Preset"] = "atlas = Atlas" }
+		HopHopQuest.UI.LoadOptions()
+		local O = HopHopQuest.UI.Options
 		local row
 		for _, c in ipairs(O.AllControls()) do
 			if c.kind == "cards" and c.presets and c.watch and c.watch["ui.layout"] then row = c end
 		end
 		local before = tuned()
 		row.set("layout:atlas")
-		local picked = { Polestar.Theme.LayoutId(), #LC.Snapshots() }
+		local picked = { HopHopQuest.Theme.LayoutId(), #LC.Snapshots() }
 		local saved
 		for _, ch in ipairs(row.choices()) do if ch.value:find("^snapshot:") then saved = ch end end
 		row.set("compact")

@@ -11,24 +11,24 @@ The session log keeps a whole play session for the offline tools. A pasted routi
   - ten seconds after the session starts, then every 10 minutes;
   - on a guide change, a Next stop card, a level and a death;
   - when the arrow turns back to a target that it left less than 120 seconds ago;
-  - right away on `/polestar mark`;
+  - right away on `/hophopquest mark`;
   - at logout and at `/reload`.
 
 An event snapshot waits until 120 seconds after the last snapshot. A snapshot never runs in combat. It waits for the end of the fight. The Planner cost section of the routing report shows the cost of each snapshot on the row "session log snapshot".
 
 ## Where the file is
 
-The log is the folder `addon/Polestar_SessionLog`. Polestar loads it on demand when the switch is on, so the log costs nothing when the switch is off. The folder has a saved file of its own:
+The log is the folder `addon/HopHopQuest_SessionLog`. HopHopQuest loads it on demand when the switch is on, so the log costs nothing when the switch is off. The folder has a saved file of its own:
 
 ```
-World of Warcraft\_forever_\WTF\Account\<account>\SavedVariables\Polestar_SessionLog.lua
+World of Warcraft\_forever_\WTF\Account\<account>\SavedVariables\HopHopQuest_SessionLog.lua
 ```
 
 The game writes the file when the player logs out or types `/reload`. A game crash loses the part since the last write.
 
 ## No names
 
-Polestar's own saved file holds the names of the account's characters. The session log does not share that file. Each line and each snapshot goes through `RoutingReport.Scrub` before the log keeps it. The file holds race, class, level, zones, ids and Polestar's own words. It holds no character name, realm, guild, party member, pet, alt or chat.
+HopHopQuest's own saved file holds the names of the account's characters. The session log does not share that file. Each line and each snapshot goes through `RoutingReport.Scrub` before the log keeps it. The file holds race, class, level, zones, ids and HopHopQuest's own words. It holds no character name, realm, guild, party member, pet, alt or chat.
 
 ## Limits
 
@@ -47,9 +47,9 @@ A `/reload` within 5 minutes by the same race and class, at the same level or hi
 2. Run the tools on it.
 
 ```sh
-node tools/session-log.js Polestar_SessionLog.lua --out session-files
-node tools/score-report.js Polestar_SessionLog.lua --log scorecards.jsonl
-node tools/check-report.js Polestar_SessionLog.lua
+node tools/session-log.js HopHopQuest_SessionLog.lua --out session-files
+node tools/score-report.js HopHopQuest_SessionLog.lua --log scorecards.jsonl
+node tools/check-report.js HopHopQuest_SessionLog.lua
 ```
 
 `tools/session-log.js` writes a folder for each session: `timeline.txt`, `whole-session-report.txt` and one `report-<n>-<time>.txt` for each snapshot. `tools/score-report.js` scores each session as one report that holds every change of the session. `--session <n>` scores only the n-th session, counted from 1, oldest first.

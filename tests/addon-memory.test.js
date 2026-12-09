@@ -1,9 +1,9 @@
 'use strict';
 // The client refuses a secure (Blizzard) addon's memory count with an error, and BugGrabber reports it as the caller's
-// taint (the 2026-12-05 report: 11 errors from Polestar_Diagnostics on Blizzard_PlayerChoice). Core/Compat.lua (Compat.AddonMemory) is
+// taint (the 2026-12-05 report: 11 errors from HopHopQuest_Diagnostics on Blizzard_PlayerChoice). Core/Compat.lua (Compat.AddonMemory) is
 // the one door to the count: it leaves secure addons out and catches a refusal. This test fails on a raw
 // GetAddOnMemoryUsage call (or a raw UpdateAddOnMemoryUsage call) in any other addon file. Read memory through
-// ns.Compat.AddonMemory (Polestar.Compat.AddonMemory outside Polestar's own addons) instead.
+// ns.Compat.AddonMemory (HopHopQuest.Compat.AddonMemory outside HopHopQuest's own addons) instead.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ADDON = path.join(__dirname, '..', 'addon');
-const DOOR = path.join('Polestar', 'Core', 'Compat.lua');
+const DOOR = path.join('HopHopQuest', 'Core', 'Compat.lua');
 
 function luaFiles(dir) {
 	const out = [];

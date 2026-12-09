@@ -2,7 +2,7 @@
 
 An item that the guide needs in the bags can sit in the bank. A `collect`, `use` or item-start `accept` goal counts the bags only. The bank never counts, because a hand-in takes the item from the bags. A banked item leaves the step open, and the arrow leads to a second farm.
 
-The switch "Warn about quest items left in the bank" (My features, `fork.bankWarn`, on by default) says so. The code is `addon/Polestar/Core/BankWarn.lua`.
+The switch "Warn about quest items left in the bank" (My features, `fork.bankWarn`, on by default) says so. The code is `addon/HopHopQuest/Core/BankWarn.lua`.
 
 ## What it checks
 

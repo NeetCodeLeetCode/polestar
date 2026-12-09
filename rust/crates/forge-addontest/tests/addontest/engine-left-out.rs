@@ -12,13 +12,13 @@ const ARATHI: &str = "forever/horde/30-40/05-arathi-highlands";
 
 // Guide `guide` for a Horde `race` `class` at `level`, "Skip grey quests" `grey`, the quests `done` handed in;
 // `at`: the title of the step the player is at (the steps before it skipped by them), or "" for where placement
-// puts them. `whole`: the whole Polestar addon (the bug report), else its Core. Then `script`, with OUT(i,
+// puts them. `whole`: the whole HopHopQuest addon (the bug report), else its Core. Then `script`, with OUT(i,
 // alone) (each quest left out as "quest kind: text [fix]") and STATUS(q) (an accept's status on its first step
 // for the character, "none" when it does not apply).
 #[allow(clippy::too_many_arguments)]
 fn shipped(race: &str, class: &str, level: u32, grey: bool, done: &str, guide: &str, at: &str, whole: bool, script: &str) -> Value {
 	let dir = forge_addontest::run::addons_dir();
-	let core = if whole { Addon::name("Polestar") } else { Addon::files("Polestar", &["Core/Core.xml"]) };
+	let core = if whole { Addon::name("HopHopQuest") } else { Addon::files("HopHopQuest", &["Core/Core.xml"]) };
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!(
@@ -26,14 +26,14 @@ fn shipped(race: &str, class: &str, level: u32, grey: bool, done: &str, guide: &
 w.race, w.faction, w.class, w.className, w.level = "{race}", "Horde", "{class}", "{class}", {level}
 w.complete({{ {done} }})"#
 		),
-		addons: vec![core, Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
-		saved: vec![("Polestar".into(), format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ skipGrey = {grey} }} }} }}"))],
+		addons: vec![core, Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		saved: vec![("HopHopQuest".into(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ skipGrey = {grey} }} }} }}"))],
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("{guide}"); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 g = E.GetGuide()
@@ -43,7 +43,7 @@ if at ~= "" then
 	for i, step in ipairs(g.steps) do if step.title == at and E.Applies(i) then k = i break end end
 	local sk = {{}}
 	for i = 1, k - 1 do sk[i] = true end
-	Polestar.CharState().skipped[g.id] = sk
+	HopHopQuest.CharState().skipped[g.id] = sk
 	stub.fire("QUEST_LOG_UPDATE"); stub.advance(1)
 end
 function OUT(i, alone)
@@ -107,7 +107,7 @@ emit({ title = g.steps[live].title, here = OUT(live), infiltration = STATUS(533)
 // The bug report carries the step's reasons, with the quest ids, as the window says them.
 #[test]
 fn the_bug_report_names_what_is_left_out_here_and_why() {
-	let out = shipped("Tauren", "WARRIOR", 37, false, "", ARATHI, "Tarren Mill", true, r#"emit({ text = table.concat(Polestar.UI.Report.Details().lines, "\n") })"#);
+	let out = shipped("Tauren", "WARRIOR", 37, false, "", ARATHI, "Tarren Mill", true, r#"emit({ text = table.concat(HopHopQuest.UI.Report.Details().lines, "\n") })"#);
 	let text = out["text"].as_str().unwrap_or("");
 	assert!(text.contains("Infiltration (533) \u{b7} Requires \u{201c}The Rescue\u{201d} first"), "{text}");
 	assert!(text.contains("Left out here:"), "{text}");

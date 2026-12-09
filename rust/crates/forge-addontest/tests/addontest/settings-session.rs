@@ -83,7 +83,7 @@ fn run(alloc: bool) -> Value {
 	}
 	emitted(&RunAddon {
 		stubs,
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		before: "stub.profile.start({ instructions = true })".into(),
 		script: SCRIPT.replace("ROUNDS", &ROUNDS.to_string()).replace("PER_KIND", &PER_KIND.to_string()),

@@ -1,4 +1,4 @@
-//! Quality of Life (addon/Polestar/QoL): action buttons and their combat deferral, XP pace and splits, merchant,
+//! Quality of Life (addon/HopHopQuest/QoL): action buttons and their combat deferral, XP pace and splits, merchant,
 //! quest rewards, flight masters, Hearthstone, death helper, questing toggles and the options page. Runs the real
 //! Core/Init.lua + Compat + Theme + QoL against tests/lua/stub_qol.lua (fake Engine, Nav and Pins; secure frames
 //! refuse changes in combat).
@@ -8,13 +8,13 @@ use forge_addontest::{emitted, is_match, text, truthy, Addon, RunAddon};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
-// The Quality of Life rows are the settings' addon's (Polestar_Options/QoL/Options.lua).
-const FILES: [&str; 5] = ["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "QoL/QoL.xml", "../Polestar_Options/QoL/Options.lua"];
+// The Quality of Life rows are the settings' addon's (HopHopQuest_Options/QoL/Options.lua).
+const FILES: [&str; 5] = ["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "QoL/QoL.xml", "../HopHopQuest_Options/QoL/Options.lua"];
 
 const PRELUDE: &str = r#"
 local q = stub.qol
-local QoL = Polestar.QoL
-local function set(k, v) Polestar.Set("qol." .. k, v); stub.runTimers() end
+local QoL = HopHopQuest.QoL
+local function set(k, v) HopHopQuest.Set("qol." .. k, v); stub.runTimers() end
 -- Marking is on by default (0.4.0, Fitz 2026-11-13); the button tests start from it off and turn it on
 -- where they test it. Its default has its own test (mark_target_alone_...).
 set("markTarget", false)
@@ -32,9 +32,9 @@ end
 fn run_with(script: &str, before: &str, saved: Option<&str>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		before: before.into(),
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
 		script: format!("{PRELUDE}{script}"),
 	})
@@ -62,7 +62,7 @@ fn near(a: &Value, b: f64, eps: f64) {
 fn options_every_qol_setting_is_registered_on_questing_or_quality_of_life_with_label_and_help() {
 	let out = run(r#"
 		local out = {}
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			-- The guiding-only conveniences (buying and binding for a step, the flight master's) sit on the Guide page.
 			local guide = spec.page == "Guide"
 			if spec.page == "Quality of Life" or spec.page == "Questing" or guide then
@@ -85,7 +85,7 @@ fn options_every_qol_setting_is_registered_on_questing_or_quality_of_life_with_l
 			"skipGossip", "fastLoot", "declineDuels", "repairGuild", "hideErrors", "autoReleasePvP", "declineGuildInvites",
 			"declinePartyStrangers", "acceptPartyFriends", "acceptSummon", "acceptResurrect", "buyGoals",
 			"rewardEquip", "autoBind", "hideQuestTracker", "restock", "itemMarks", "itemMarksClick", "bagSpace", "bagsLow", "spareBag", "wearOffer",
-			"questLoot", "instanceTrack" }) do keys[k] = Polestar.GetDefault("qol." .. k) end
+			"questLoot", "instanceTrack" }) do keys[k] = HopHopQuest.GetDefault("qol." .. k) end
 		emit(keys)
 	"#);
 	let (specs, defaults) = (&out[0], &out[1]);
@@ -125,7 +125,7 @@ fn options_every_qol_setting_is_registered_on_questing_or_quality_of_life_with_l
 #[test]
 fn quest_item_button_the_current_use_goal_item_else_a_quest_log_item_else_a_usable_quest_item_one_of_the_step_s_open_quests_handed_over() {
 	let out = run(r#"
-		local b = PolestarQuestItemButton
+		local b = HopHopQuestQuestItemButton
 		q.items[900] = { name = "Torch", classID = 12, spell = 11 }
 		q.items[901] = { name = "Quest Wand", classID = 12, spell = 14 }
 		q.items[902] = { name = "Bag Quest Thing", classID = 12, spell = 12 }
@@ -148,7 +148,7 @@ fn quest_item_button_the_current_use_goal_item_else_a_quest_log_item_else_a_usab
 		q.addItem(0, 1, 903, 10)
 		q.step({ { t = "kill", target = "Wolf", quest = 5, oi = 1 } })
 		emit({ b:GetAttribute("item") or "nil", b:IsShown() })
-		Polestar.QuestDB = { IsLoaded = function() return true end, HandsOver = function(quest, item) return quest == 5 and item == 902 end }
+		HopHopQuest.QuestDB = { IsLoaded = function() return true end, HandsOver = function(quest, item) return quest == 5 and item == 902 end }
 		q.step({ { t = "kill", target = "Wolf", quest = 5, oi = 1 } })
 		emit({ b:GetAttribute("item") or "nil", b:IsShown() })
 
@@ -183,11 +183,11 @@ fn quest_item_button_the_current_use_goal_item_else_a_quest_log_item_else_a_usab
 #[test]
 fn quest_item_button_offers_a_usable_item_of_any_class_the_step_s_quest_handed_over_4109() {
 	let out = run(r#"
-		local b = PolestarQuestItemButton
+		local b = HopHopQuestQuestItemButton
 		q.items[10695] = { name = "Box of Empty Vials", classID = 15 }
 		q.items[10687] = { name = "Empty Vial Labeled #1", classID = 0, spell = 16 }
 		q.items[4000] = { name = "Light Leather", classID = 7, spell = 17 }
-		Polestar.QuestDB = { IsLoaded = function() return true end, HandsOver = function(quest, item) return quest == 3568 and (item == 10695 or item == 10687) end }
+		HopHopQuest.QuestDB = { IsLoaded = function() return true end, HandsOver = function(quest, item) return quest == 3568 and (item == 10695 or item == 10687) end }
 		q.addItem(0, 1, 4000, 1)
 		q.addItem(0, 2, 10695, 1)
 		q.addItem(0, 3, 10687, 1)
@@ -206,7 +206,7 @@ fn quest_item_button_offers_a_usable_item_of_any_class_the_step_s_quest_handed_o
 #[test]
 fn quest_item_button_offers_tanaris_untested_sample_never_the_field_testing_kit_it_is_tested_against() {
 	let out = run(r#"
-		local b, B = PolestarQuestItemButton, QoL.Buttons
+		local b, B = HopHopQuestQuestItemButton, QoL.Buttons
 		local function key()
 			local k, v = B.StepAction()
 			if k == "target" then return { k, v[1] } end
@@ -215,7 +215,7 @@ fn quest_item_button_offers_tanaris_untested_sample_never_the_field_testing_kit_
 		q.items[8523] = { name = "Field Testing Kit", classID = 12, spell = 1 }
 		q.items[9439] = { name = "Untested Hyena Sample", classID = 12, spell = 11760 }
 		q.items[9450] = { name = "Quest Wand", classID = 12 }
-		Polestar.QuestDB = {
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			HandsOver = function(quest, item) return quest == 654 and (item == 8523 or item == 9437 or item == 9439 or item == 9442) end,
 			Asks = function(quest, item) return quest == 654 and (item == 8523 or item == 9438 or item == 9440 or item == 9441) end,
@@ -259,16 +259,16 @@ fn secure_buttons_a_mouse_click_acts_once_on_its_release_a_binding_once_at_eithe
 	let out = run(r#"
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
-		local nearby = { "Fitz Polestar", "Thuros Lightfingers" }
-		Polestar.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz Polestar" end }
+		local nearby = { "Fitz HopHopQuest", "Thuros Lightfingers" }
+		HopHopQuest.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz HopHopQuest" end }
 		q.step({ { t = "use", item = 900, quest = 7 }, { t = "kill", target = "Murloc" } })
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		local out = {}
 		for _, cvar in ipairs({ "1", "0" }) do
 			stub.cvars.ActionButtonUseKeyDown = cvar
 			local row = {}
-			for _, name in ipairs({ "PolestarQuestItemButton", "PolestarTargetButton", "PolestarRareButton" }) do
+			for _, name in ipairs({ "HopHopQuestQuestItemButton", "HopHopQuestTargetButton", "HopHopQuestRareButton" }) do
 				local b = _G[name]
 				q.ran = {}
 				q.mouseClick(b)
@@ -280,22 +280,22 @@ fn secure_buttons_a_mouse_click_acts_once_on_its_release_a_binding_once_at_eithe
 				row[name] = { mouse = mouse, key = q.ran, released = b:GetAttribute("useOnKeyDown") == nil }
 			end
 			q.ran = {}
-			q.keyClick(PolestarStepButton)
+			q.keyClick(HopHopQuestStepButton)
 			row.step = q.ran
 			out[#out + 1] = row
 		end
 		emit(out)
 	"#);
-	let wave = "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave";
+	let wave = "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave";
 	for (i, row) in out[0].as_array().unwrap().iter().enumerate() {
 		let item = json!([["item", "item:900"]]);
-		assert_eq!(row["PolestarQuestItemButton"]["mouse"], item, "setting {i}: a mouse click uses the item once");
-		assert_eq!(row["PolestarQuestItemButton"]["key"], item, "setting {i}: and its binding once");
-		let t = &row["PolestarTargetButton"];
+		assert_eq!(row["HopHopQuestQuestItemButton"]["mouse"], item, "setting {i}: a mouse click uses the item once");
+		assert_eq!(row["HopHopQuestQuestItemButton"]["key"], item, "setting {i}: and its binding once");
+		let t = &row["HopHopQuestTargetButton"];
 		assert_eq!(t["mouse"].as_array().unwrap().len(), 1, "setting {i}: the target button targets once");
 		assert_eq!(t["key"].as_array().unwrap().len(), 1, "setting {i}");
 		assert!(t["mouse"][0][1].as_str().unwrap().contains("/targetexact Murloc"));
-		let r = &row["PolestarRareButton"];
+		let r = &row["HopHopQuestRareButton"];
 		assert_eq!(r["mouse"], json!([["macro", wave]]), "setting {i}: the founder's wave from the rare button, once");
 		assert_eq!(r["key"].as_array().unwrap().len(), 1, "setting {i}");
 		assert_eq!(r["released"], true, "setting {i}: leaving gives the binding back to the key-down setting");
@@ -306,7 +306,7 @@ fn secure_buttons_a_mouse_click_acts_once_on_its_release_a_binding_once_at_eithe
 #[test]
 fn secure_buttons_changes_during_combat_wait_for_player_regen_enabled_display_still_updates() {
 	let out = run(r#"
-		local b, t = PolestarQuestItemButton, PolestarTargetButton
+		local b, t = HopHopQuestQuestItemButton, HopHopQuestTargetButton
 		q.items[900] = { name = "Torch" }
 		q.items[903] = { name = "Bomb" }
 		q.addItem(0, 1, 900, 1)
@@ -330,7 +330,7 @@ fn secure_buttons_changes_during_combat_wait_for_player_regen_enabled_display_st
 fn secure_buttons_the_name_sits_on_the_chosen_side_of_every_button() {
 	let out = run(r#"
 		local function side(b) local p, _, rp, x, y = b.Label:GetPoint(1); return { p, rp, x, y } end
-		local all = { PolestarQuestItemButton, PolestarTargetButton, PolestarHearthButton }
+		local all = { HopHopQuestQuestItemButton, HopHopQuestTargetButton, HopHopQuestHearthButton }
 		for _, v in ipairs({ "right", "left", "above", "below", "nonsense" }) do
 			set("buttonTextSide", v)
 			emit({ side(all[1]), side(all[2]), side(all[3]) })
@@ -349,11 +349,11 @@ fn secure_buttons_the_name_sits_on_the_chosen_side_of_every_button() {
 #[test]
 fn secure_buttons_key_labels_are_short_and_stay_inside_the_button() {
 	let out = run(r#"
-		local K = Polestar.QoL.Buttons.KeyText
+		local K = HopHopQuest.QoL.Buttons.KeyText
 		GetBindingText = function(key) return ({ F = "F", NUMPAD5 = "Num 5" })[key] or key end
-		q.bindings["CLICK PolestarTargetButton:LeftButton"] = { "BUTTON4" }
+		q.bindings["CLICK HopHopQuestTargetButton:LeftButton"] = { "BUTTON4" }
 		stub.fire("UPDATE_BINDINGS")
-		local h = PolestarTargetButton.Hotkey
+		local h = HopHopQuestTargetButton.Hotkey
 		local _, _, rp = h:GetPoint(2)
 		emit({ h:GetText(), rp, h:GetWordWrap(), K("SHIFT-BUTTON5"), K("CTRL-ALT-MOUSEWHEELUP"), K("MOUSEWHEELDOWN"),
 			K("F"), K("SHIFT-NUMPAD5"), K(nil) == nil })
@@ -362,20 +362,20 @@ fn secure_buttons_key_labels_are_short_and_stay_inside_the_button() {
 }
 
 // #688: with the gamepad interface on, a button bound in its own binding context runs the target button, not a key
-// under it: the label names the key Polestar.Gamepad.BindingKeys says runs it in play (its chords never run a
+// under it: the label names the key HopHopQuest.Gamepad.BindingKeys says runs it in play (its chords never run a
 // secure click).
 #[test]
 fn secure_buttons_key_label_names_the_key_that_runs_it_in_play_from_the_gamepad_module() {
 	let out = run(r#"
-		local TARGET = "CLICK PolestarTargetButton:LeftButton"
+		local TARGET = "CLICK HopHopQuestTargetButton:LeftButton"
 		GetBindingText = function(key) return key end
 		q.bindings[TARGET] = { "BUTTON4" }
-		Polestar.Gamepad = {
+		HopHopQuest.Gamepad = {
 			IsChord = function(key) return key:find("+", 1, true) ~= nil end,
 			BindingKeys = function(action) return action == TARGET and { "PADLTRIGGER+PAD1", "PAD3", "BUTTON4" } or {} end,
 		}
 		stub.fire("UPDATE_BINDINGS")
-		emit({ PolestarTargetButton.Hotkey:GetText() })
+		emit({ HopHopQuestTargetButton.Hotkey:GetText() })
 	"#);
 	assert_eq!(out[0], json!(["PAD3"]));
 }
@@ -383,7 +383,7 @@ fn secure_buttons_key_label_names_the_key_that_runs_it_in_play_from_the_gamepad_
 #[test]
 fn secure_buttons_an_above_name_sits_over_a_quest_item_button_shown_above_the_target_button() {
 	let out = run(r#"
-		local t = PolestarTargetButton
+		local t = HopHopQuestTargetButton
 		local function over() local _, rel = t.Label:GetPoint(1); return rel and rel:GetName() end
 		set("buttonTextSide", "above")
 		q.step({ { t = "kill", target = "Murloc" } })
@@ -395,9 +395,9 @@ fn secure_buttons_an_above_name_sits_over_a_quest_item_button_shown_above_the_ta
 		q.step({ { t = "kill", target = "Gnoll" } })
 		emit({ over() })
 	"#);
-	assert_eq!(out[0], json!(["PolestarTargetButton"]));
-	assert_eq!(out[1], json!(["PolestarQuestItemButton"]), "clear of the quest item button, not in the gap under it");
-	assert_eq!(out[2], json!(["PolestarTargetButton"]), "back on the target button once the item button goes");
+	assert_eq!(out[0], json!(["HopHopQuestTargetButton"]));
+	assert_eq!(out[1], json!(["HopHopQuestQuestItemButton"]), "clear of the quest item button, not in the gap under it");
+	assert_eq!(out[2], json!(["HopHopQuestTargetButton"]), "back on the target button once the item button goes");
 }
 
 #[test]
@@ -407,9 +407,9 @@ fn secure_buttons_a_login_under_combat_lockdown_reload_mid_fight_defers_every_pr
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
 		q.step({ { t = "use", item = 900, quest = 7 } })
-		emit({ PolestarQuestItemButton:GetAttribute("item") or "nil", QoL.HasQueued("item:PolestarQuestItemButton") })
+		emit({ HopHopQuestQuestItemButton:GetAttribute("item") or "nil", QoL.HasQueued("item:HopHopQuestQuestItemButton") })
 		q.combat(false)
-		emit({ PolestarQuestItemButton:GetAttribute("item"), PolestarQuestItemButton:IsShown(), PolestarTargetButton:IsShown() })
+		emit({ HopHopQuestQuestItemButton:GetAttribute("item"), HopHopQuestQuestItemButton:IsShown(), HopHopQuestTargetButton:IsShown() })
 	"#,
 		"stub.inCombat = true",
 		None,
@@ -422,7 +422,7 @@ fn secure_buttons_a_login_under_combat_lockdown_reload_mid_fight_defers_every_pr
 fn quest_item_button_range_tint_and_cooldown_follow_the_item() {
 	let out = run_with(
 		r#"
-		local b = PolestarQuestItemButton
+		local b = HopHopQuestQuestItemButton
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
 		q.cooldowns[900] = { 50, 10 }
@@ -449,7 +449,7 @@ fn quest_item_button_range_tint_and_cooldown_follow_the_item() {
 fn target_button_kill_targets_and_questdb_droppers_preferred_name_first_each_click_cycles() {
 	let out = run(r#"
 		set("targetSimple", true) -- the single button; the list keeps its order (qol-target-list.rs)
-		local t = PolestarTargetButton
+		local t = HopHopQuestTargetButton
 		q.step({
 			{ t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 },
 			{ t = "collect", item = 950, itemName = "Candle", quest = 7, oi = 2 },
@@ -457,11 +457,11 @@ fn target_button_kill_targets_and_questdb_droppers_preferred_name_first_each_cli
 		})
 		-- no QuestDB yet: kill targets only
 		emit(t:GetAttribute("macrotext"))
-		Polestar.QuestDB = {
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			GetObjectiveMobs = function(quest, oi) if quest == 7 and oi == 2 then return { "Kobold Laborer", "Kobold Vermin" } end end,
 		}
-		Polestar.Fire("QUESTDB_LOADED")
+		HopHopQuest.Fire("QUESTDB_LOADED")
 		stub.runTimers()
 		emit({ t:GetAttribute("type"), t:GetAttribute("macrotext"), t.Label:GetText() })
 		q.click(t, true)   -- key down: no change
@@ -492,7 +492,7 @@ fn target_button_kill_targets_and_questdb_droppers_preferred_name_first_each_cli
 fn target_button_leaves_quest_log_events_out_of_its_mob_targets() {
 	let out = run(r#"
 		set("targetSimple", true)
-		local B, button = Polestar.QoL.Buttons, PolestarTargetButton
+		local B, button = HopHopQuest.QoL.Buttons, HopHopQuestTargetButton
 		local event = { t = "kill", quest = 7081, oi = 1, logLine = true, target = "Graveyard Assaulted" }
 		q.step({ event })
 		emit({ #B.TargetNames(), button:IsShown() })
@@ -509,21 +509,21 @@ fn target_button_leaves_quest_log_events_out_of_its_mob_targets() {
 fn target_button_a_collect_names_the_mobs_the_arrow_leads_to_first_356_then_the_item_s_droppers() {
 	let out = run(r#"
 		set("targetSimple", true) -- the name beside the single button
-		local B = Polestar.QoL.Buttons
-		local t = PolestarTargetButton
+		local B = HopHopQuest.QoL.Buttons
+		local t = HopHopQuestTargetButton
 		local function names()
 			local out = {}
 			for i, n in ipairs(B.TargetNames()) do out[i] = n end
 			return out
 		end
-		Polestar.QuestDB = {
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			-- The item's droppers, ranked by drop chance over the whole world:
 			-- none of Small Spider Leg's best five is in Teldrassil.
 			GetObjectiveMobs = function(quest, oi) if quest == 7 and oi == 1 then return { "Mother Fang", "Cliff Lurker", "Mist Creeper" } end end,
 			GetItemDroppers = function(item) if item == 5465 then return { { name = "Mother Fang" }, { name = "Cliff Lurker" } } end end,
 		}
-		Polestar.Fire("QUESTDB_LOADED")
+		HopHopQuest.Fire("QUESTDB_LOADED")
 		stub.runTimers()
 		-- The guide's own sources for this point come first, the one the point
 		-- belongs to leading; the item's droppers follow.
@@ -542,7 +542,7 @@ fn target_button_a_collect_names_the_mobs_the_arrow_leads_to_first_356_then_the_
 			fromNpcs = { { npc = 1998, npcName = "Webwood Lurker\n/run X()" }, { npc = 2001, npcName = "Giant Webwood Spider" } } } })
 		emit({ names(), t:GetAttribute("macrotext") })
 		-- Without the quest database the guide's own sources still name the mobs.
-		Polestar.QuestDB = nil
+		HopHopQuest.QuestDB = nil
 		q.step({ { t = "collect", item = 5465, itemName = "Small Spider Leg", quest = 7, oi = 1,
 			fromNpcs = { { npc = 1998, npcName = "Webwood Lurker" } } } })
 		emit(names())
@@ -561,8 +561,8 @@ fn target_button_a_collect_names_the_mobs_the_arrow_leads_to_first_356_then_the_
 fn target_button_names_what_a_use_goal_s_item_works_on_and_every_creature_a_kill_s_objective_credits_1614() {
 	let out = run(r#"
 		set("targetSimple", true) -- the name beside the single button
-		local B = Polestar.QoL.Buttons
-		local t = PolestarTargetButton
+		local B = HopHopQuest.QoL.Buttons
+		local t = HopHopQuestTargetButton
 		local function names()
 			local out = {}
 			for i, n in ipairs(B.TargetNames()) do out[i] = n end
@@ -598,18 +598,18 @@ fn target_button_names_what_a_use_goal_s_item_works_on_and_every_creature_a_kill
 fn target_button_names_the_mobs_at_the_spot_the_arrow_takes_when_a_collect_s_spots_hold_other_camps_1616() {
 	let out = run(r#"
 		set("targetSimple", true) -- the name beside the single button
-		local B = Polestar.QoL.Buttons
-		local t = PolestarTargetButton
+		local B = HopHopQuest.QoL.Buttons
+		local t = HopHopQuestTargetButton
 		local function names()
 			local out = {}
 			for i, n in ipairs(B.TargetNames()) do out[i] = n end
 			return out
 		end
-		Polestar.QuestDB = {
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			GetObjectiveMobs = function(quest, oi) if quest == 1366 then return { "Kolkar Centaur", "Magram Scout" } end end,
 		}
-		Polestar.Fire("QUESTDB_LOADED")
+		HopHopQuest.Fire("QUESTDB_LOADED")
 		stub.runTimers()
 		local goal = { t = "collect", item = 6067, itemName = "Centaur Ear", quest = 1366, oi = 1,
 			fromNpcs = { { npc = 4638, npcName = "Magram Scout" }, { npc = 4632, npcName = "Kolkar Centaur" }, { npc = 4633, npcName = "Kolkar Scout" },
@@ -622,7 +622,7 @@ fn target_button_names_the_mobs_at_the_spot_the_arrow_takes_when_a_collect_s_spo
 		emit({ names(), t.Label:GetText() })
 		-- The arrow moved on to Magram Village (spot 2): the Magram, no Kolkar.
 		q.engine.spot = 2
-		Polestar.Fire("WAYPOINT_CHANGED")
+		HopHopQuest.Fire("WAYPOINT_CHANGED")
 		stub.runTimers()
 		emit({ names(), t.Label:GetText() })
 		-- A spot with no mob listed, or no spot known: the point's names, as before.
@@ -640,9 +640,9 @@ fn target_button_names_the_mobs_at_the_spot_the_arrow_takes_when_a_collect_s_spo
 #[test]
 fn target_button_every_open_goal_gets_a_name_one_goal_s_many_mobs_do_not_crowd_out_the_rest_571() {
 	let out = run(r#"
-		local B = Polestar.QoL.Buttons
-		local t = PolestarTargetButton
-		Polestar.QuestDB = {
+		local B = HopHopQuest.QoL.Buttons
+		local t = HopHopQuestTargetButton
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			GetObjectiveMobs = function(quest, oi)
 				if quest ~= 488 then return nil end
@@ -651,7 +651,7 @@ fn target_button_every_open_goal_gets_a_name_one_goal_s_many_mobs_do_not_crowd_o
 				if oi == 3 then return { "Webwood Lurker", "Webwood Venomfang", "Webwood Silkspinner", "Giant Webwood Spider" } end
 			end,
 		}
-		Polestar.Fire("QUESTDB_LOADED")
+		HopHopQuest.Fire("QUESTDB_LOADED")
 		stub.runTimers()
 		-- Zenn's Bidding: the fang's five droppers come first in guide order.
 		q.step({
@@ -676,7 +676,7 @@ fn target_button_every_open_goal_gets_a_name_one_goal_s_many_mobs_do_not_crowd_o
 #[test]
 fn step_key_one_binding_does_the_step_s_next_action_the_npc_the_quest_item_the_mobs_or_the_hearthstone_in_guide_order() {
 	let out = run(r#"
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local function now() return { s:GetAttribute("type") or "nil", s:GetAttribute("item") or s:GetAttribute("macrotext") or "nil" } end
 		q.items[900] = { name = "Torch" }
 		q.items[901] = { name = "Quest Wand", classID = 12, spell = 14 }
@@ -744,7 +744,7 @@ fn step_key_one_binding_does_the_step_s_next_action_the_npc_the_quest_item_the_m
 #[test]
 fn step_key_the_route_s_own_goals_come_before_optional_ones_and_an_npc_name_with_a_control_character_is_passed_over_never_put_in_the_macro() {
 	let out = run(r#"
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local function now() return { s:GetAttribute("type") or "nil", s:GetAttribute("item") or s:GetAttribute("macrotext") or "nil" } end
 		-- an optional accept first: the route's kill takes the key
 		q.step({ { t = "accept", quest = 7, npc = 197, npcName = "Marshal McBride", optional = true }, { t = "kill", target = "Kobold Vermin", quest = 8, oi = 1 } })
@@ -772,7 +772,7 @@ fn step_key_the_route_s_own_goals_come_before_optional_ones_and_an_npc_name_with
 #[test]
 fn step_key_interact_stage_talks_to_the_targeted_step_npc_loots_its_mob_and_accepts_or_completes_in_its_quest_window_only_with_the_setting_and_out_of_combat() {
 	let out = run(r#"
-		q.bindings["CLICK PolestarStepButton:LeftButton"] = { "F" }
+		q.bindings["CLICK HopHopQuestStepButton:LeftButton"] = { "F" }
 		local function key() stub.runTimers(); return q.overrides.F or "step" end
 		q.step({ { t = "accept", quest = 7, npc = 197, npcName = "Marshal McBride" }, { t = "kill", target = "Kobold Vermin", quest = 8, oi = 1 } })
 		q.target = { name = "Marshal McBride", npc = 197 }
@@ -828,7 +828,7 @@ fn step_key_interact_stage_talks_to_the_targeted_step_npc_loots_its_mob_and_acce
 // off with behavior.whileHereStepKey. rows(list) puts the rows up (each a goal view, its raw goal as `raw`) and
 // fires WHILE_HERE_CHANGED; names() reads the names the step key's macro tries, in order.
 const HERE_ROWS: &str = r#"
-Polestar.Set("behavior.whileHereStepKey", true)
+HopHopQuest.Set("behavior.whileHereStepKey", true)
 local shown = {}
 q.Engine.GetWhileHereList = function()
 	local out = {}
@@ -846,12 +846,12 @@ local function rows(list)
 	for i, r in ipairs(shown) do
 		r.step, r.index, r.status, r.raw = r.step or 20 + i, r.index or 1, r.status or "active", r.raw or {}
 	end
-	Polestar.Fire("WHILE_HERE_CHANGED")
+	HopHopQuest.Fire("WHILE_HERE_CHANGED")
 	stub.runTimers()
 end
 local function names()
 	local out = {}
-	for line in (PolestarStepButton:GetAttribute("macrotext") or ""):gmatch("[^\n]+") do
+	for line in (HopHopQuestStepButton:GetAttribute("macrotext") or ""):gmatch("[^\n]+") do
 		local name = line:match("^/targetexact %[noexists%] (.+)$") or line:match("^/targetexact (.+)$")
 		if name then out[#out + 1] = name end
 	end
@@ -874,8 +874,8 @@ fn step_key_the_step_s_own_names_first_then_one_mob_from_each_while_you_re_here_
 			{ t = "kill", subject = "Gnoll", status = "done" },
 		})
 		emit(names())
-		q.click(PolestarStepButton, true)
-		q.click(PolestarStepButton, false)
+		q.click(HopHopQuestStepButton, true)
+		q.click(HopHopQuestStepButton, false)
 		emit(names())
 	"#
 	));
@@ -890,7 +890,7 @@ fn step_key_with_nothing_else_to_do_it_targets_the_while_you_re_here_mobs_an_ite
 	let out = run(&format!(
 		"{HERE_ROWS}{}",
 		r#"
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local function now() return { s:GetAttribute("type") or "nil", s:GetAttribute("item") or names() } end
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
@@ -915,7 +915,7 @@ fn step_key_with_nothing_else_to_do_the_nearest_while_you_re_here_row_s_quest_it
 	let out = run(&format!(
 		"{HERE_ROWS}{}",
 		r#"
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local function now() return { s:GetAttribute("type") or "nil", s:GetAttribute("item") or names() } end
 		q.items[902] = { name = "Murloc Lure", classID = 12, spell = 12 }
 		q.specialItems[30] = 902
@@ -941,7 +941,7 @@ fn step_key_while_you_re_here_names_past_the_macro_limit_are_left_out_never_the_
 		local long = string.rep("W", 30)
 		q.step({ { t = "kill", target = long .. "1" }, { t = "kill", target = long .. "2" } })
 		rows({ { t = "kill", subject = long .. "3" }, { t = "kill", subject = long .. "4" } })
-		emit({ #PolestarStepButton:GetAttribute("macrotext"), (names():gsub("W", "")) })
+		emit({ #HopHopQuestStepButton:GetAttribute("macrotext"), (names():gsub("W", "")) })
 	"#
 	));
 	assert_eq!(out[0], json!([246, "1, 2, 3"]));
@@ -957,9 +957,9 @@ fn step_key_while_you_re_here_rows_that_change_in_a_fight_leave_the_macro_alone_
 		emit(names())
 		q.combat(true)
 		rows({ { t = "kill", subject = "Kobold Vermin" } })
-		emit({ names(), Polestar.QoL.HasQueued("step") })
+		emit({ names(), HopHopQuest.QoL.HasQueued("step") })
 		q.combat(false)
-		emit({ names(), Polestar.QoL.HasQueued("step") })
+		emit({ names(), HopHopQuest.QoL.HasQueued("step") })
 	"#
 	));
 	assert_eq!(out[0], "Wolf, Murloc");
@@ -974,12 +974,12 @@ fn step_key_with_behavior_whileherestepkey_off_it_targets_only_the_step_s_own_13
 		r#"
 		q.step({ { t = "kill", target = "Wolf" } })
 		rows({ { t = "kill", subject = "Murloc" } })
-		Polestar.Set("behavior.whileHereStepKey", false)
+		HopHopQuest.Set("behavior.whileHereStepKey", false)
 		stub.runTimers()
 		emit(names())
 		q.step({ { t = "goto", map = 9000, x = 1, y = 1 } })
-		emit(PolestarStepButton:GetAttribute("type") or "nil")
-		Polestar.Set("behavior.whileHereStepKey", true)
+		emit(HopHopQuestStepButton:GetAttribute("type") or "nil")
+		HopHopQuest.Set("behavior.whileHereStepKey", true)
 		stub.runTimers()
 		emit(names())
 	"#
@@ -997,7 +997,7 @@ fn step_key_interact_stage_never_compares_a_secret_target_name_the_npc_id_still_
 	let out = run(r#"
 		local secret = {}
 		function issecretvalue(v) return type(v) == "string" and secret[v] ~= nil end
-		q.bindings["CLICK PolestarStepButton:LeftButton"] = { "F" }
+		q.bindings["CLICK HopHopQuestStepButton:LeftButton"] = { "F" }
 		local function key() stub.runTimers(); return q.overrides.F or "step" end
 		set("stepInteract", true)
 		q.step({ { t = "talk", npc = 197, npcName = "Marshal McBride" }, { t = "kill", target = "Kobold Vermin", quest = 8, oi = 1 } })
@@ -1023,7 +1023,7 @@ fn step_key_interact_stage_never_compares_a_secret_target_name_the_npc_id_still_
 #[test]
 fn mark_target_switched_off_on_the_target_button_and_step_key_put_a_skull_on_a_live_hostile_mob_and_a_star_on_an_npc_friendly_or_neutral_never_take_one_off_and_clear_the_target_only_out_of_combat() {
 	let out = run(r#"
-		local t, s = PolestarTargetButton, PolestarStepButton
+		local t, s = HopHopQuestTargetButton, HopHopQuestStepButton
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
 		emit({ t:GetAttribute("macrotext"), s:GetAttribute("macrotext") })
 		set("markTarget", true)
@@ -1034,7 +1034,7 @@ fn mark_target_switched_off_on_the_target_button_and_step_key_put_a_skull_on_a_l
 		emit(s:GetAttribute("macrotext"))
 		local long = {}
 		for i = 1, 5 do long[i] = string.rep("N", 50) .. i end
-		emit(Polestar.QoL.Buttons.TargetMacro(long, 1, "/tm [@target,harm,nodead] !8"))
+		emit(HopHopQuest.QoL.Buttons.TargetMacro(long, 1, "/tm [@target,harm,nodead] !8"))
 	"#);
 	let plain = |name: &str| format!("/cleartarget [nocombat][dead]\n/targetexact {name}\n/cleartarget [dead]");
 	assert_eq!(out[0], json!([plain("Kobold Vermin"), plain("Kobold Vermin")]), "switched off");
@@ -1057,14 +1057,14 @@ fn mark_target_switched_off_on_the_target_button_and_step_key_put_a_skull_on_a_l
 #[test]
 fn right_click_on_the_target_button_and_the_step_key_pings_mobs_and_npcs_the_left_click_never_does_the_rare_button_always_pings_the_mark_last() {
 	let script = r#"
-		local t, s, r = PolestarTargetButton, PolestarStepButton, PolestarRareButton
+		local t, s, r = HopHopQuestTargetButton, HopHopQuestStepButton, HopHopQuestRareButton
 		local nearby = { "Thuros Lightfingers" }
-		Polestar.Rares = { Nearby = function() return nearby end }
+		HopHopQuest.Rares = { Nearby = function() return nearby end }
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		local function both(b) return { b:GetAttribute("macrotext"), b:GetAttribute("macrotext2"), b:GetAttribute("type"), b:GetAttribute("type2") } end
-		emit({ Polestar.GetDefault("qol.pingTarget"), Polestar.GetDefault("qol.markTarget"), r:GetAttribute("macrotext"), r:GetAttribute("macrotext2") or false })
+		emit({ HopHopQuest.GetDefault("qol.pingTarget"), HopHopQuest.GetDefault("qol.markTarget"), r:GetAttribute("macrotext"), r:GetAttribute("macrotext2") or false })
 		emit({ both(t), both(s) })
 		set("markTarget", true)
 		emit({ both(t), both(s) })
@@ -1072,7 +1072,7 @@ fn right_click_on_the_target_button_and_the_step_key_pings_mobs_and_npcs_the_lef
 		emit({ both(t), both(s) })
 		local long = {}
 		for i = 1, 5 do long[i] = string.rep("N", 50) .. i end
-		emit(Polestar.QoL.Buttons.TargetMacro(long, 1, "/tm [@target,harm,nodead] !8", Polestar.QoL.Buttons.PingLine()))
+		emit(HopHopQuest.QoL.Buttons.TargetMacro(long, 1, "/tm [@target,harm,nodead] !8", HopHopQuest.QoL.Buttons.PingLine()))
 	"#;
 	let plain = |name: &str| format!("/cleartarget [nocombat][dead]\n/targetexact {name}\n/cleartarget [dead]");
 	let out = run_with(script, "SLASH_PING1 = \"/ping\"", None);
@@ -1107,8 +1107,8 @@ fn right_click_on_the_target_button_and_the_step_key_pings_mobs_and_npcs_the_lef
 fn right_click_pings_in_a_group_and_in_a_raid_whoever_leads_the_left_click_and_the_rare_button_as_they_were() {
 	let out = run_with(
 		r#"
-		local t, s, r = PolestarTargetButton, PolestarStepButton, PolestarRareButton
-		Polestar.Rares = { Nearby = function() return { "Thuros Lightfingers" } end }
+		local t, s, r = HopHopQuestTargetButton, HopHopQuestStepButton, HopHopQuestRareButton
+		HopHopQuest.Rares = { Nearby = function() return { "Thuros Lightfingers" } end }
 		local g = { raid = false, party = false, lead = false, assist = false }
 		function IsInRaid() return g.raid end
 		function IsInGroup() return g.party or g.raid end
@@ -1120,7 +1120,7 @@ fn right_click_pings_in_a_group_and_in_a_raid_whoever_leads_the_left_click_and_t
 			return { { has(t, "macrotext"), has(t, "macrotext2") }, { has(s, "macrotext"), has(s, "macrotext2") }, { has(r, "macrotext"), has(r, "macrotext2") } }
 		end
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		emit(now())
 		g.party = true
 		emit(now())
@@ -1144,7 +1144,7 @@ fn right_click_pings_in_a_group_and_in_a_raid_whoever_leads_the_left_click_and_t
 fn right_click_and_left_click_macros_stand_in_a_fight_and_both_clicks_run_them_the_new_names_follow_after_it() {
 	let out = run_with(
 		r#"
-		local t, s = PolestarTargetButton, PolestarStepButton
+		local t, s = HopHopQuestTargetButton, HopHopQuestStepButton
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
 		stub.runTimers()
 		local function both(b) return { b:GetAttribute("macrotext"), b:GetAttribute("macrotext2"), b:GetAttribute("type"), b:GetAttribute("type2") } end
@@ -1183,7 +1183,7 @@ fn right_click_and_left_click_macros_stand_in_a_fight_and_both_clicks_run_them_t
 fn right_click_on_a_living_unit_of_the_name_cycles_to_the_next_one_with_the_ping_and_the_macros_come_back() {
 	let out = run_with(
 		r#"
-		local t = PolestarTargetButton
+		local t = HopHopQuestTargetButton
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
 		stub.runTimers()
 		local prepared = { t:GetAttribute("macrotext"), t:GetAttribute("macrotext2") }
@@ -1203,8 +1203,8 @@ fn right_click_on_a_living_unit_of_the_name_cycles_to_the_next_one_with_the_ping
 	assert_eq!(o["after"], o["prepared"], "both prepared macros are back after the press");
 }
 
-// #4252 ("Polestar has been blocked from an action only available to the Blizzard UI" with the game's ping hotkey,
-// also on a click in the target list): the game's ping key can be a mouse button, and a press of it over a Polestar
+// #4252 ("HopHopQuest has been blocked from an action only available to the Blizzard UI" with the game's ping hotkey,
+// also on a click in the target list): the game's ping key can be a mouse button, and a press of it over a HopHopQuest
 // secure button used to fire that button's click, so its PreClick/PostClick hooks and their calls. The buttons now
 // answer the left and the right button only: any other mouse button runs nothing, calls no raid icon function and
 // leaves the macros alone, in a fight and out of it.
@@ -1214,13 +1214,13 @@ fn secure_buttons_answer_only_the_left_and_the_right_button_so_the_game_s_ping_k
 		r#"
 		set("markTarget", true)
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
-		Polestar.Rares = { Nearby = function() return { "Thuros Lightfingers" } end }
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Rares = { Nearby = function() return { "Thuros Lightfingers" } end }
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		local calls = 0
 		function SetRaidTarget() calls = calls + 1 end
-		local B = Polestar.QoL.Buttons
-		local names = { PolestarTargetButton, PolestarStepButton, PolestarRareButton, PolestarQuestItemButton, PolestarHearthButton, B.rows[1] }
+		local B = HopHopQuest.QoL.Buttons
+		local names = { HopHopQuestTargetButton, HopHopQuestStepButton, HopHopQuestRareButton, HopHopQuestQuestItemButton, HopHopQuestHearthButton, B.rows[1] }
 		local clicks = {}
 		for i, b in ipairs(names) do
 			local keys = {}
@@ -1273,15 +1273,15 @@ fn a_saved_ping_what_they_target_survives_the_load_no_migration_drops_it() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: "SLASH_PING1 = \"/ping\"".into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { qol = { pingTarget = true } }, profiles = { Alt = { qol = { pingTarget = true } } } }".into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { qol = { pingTarget = true } }, profiles = { Alt = { qol = { pingTarget = true } } } }".into())],
 		login: true,
 		script: r#"
 			emit({
-				on = Polestar.Get("qol.pingTarget"),
-				alt = PolestarDB.profiles.Alt.qol.pingTarget,
-				migration = PolestarDB.migrations and PolestarDB.migrations.pingTargetGone or false,
-				ping = Polestar.QoL.Buttons.QuestPingLine() or false,
+				on = HopHopQuest.Get("qol.pingTarget"),
+				alt = HopHopQuestDB.profiles.Alt.qol.pingTarget,
+				migration = HopHopQuestDB.migrations and HopHopQuestDB.migrations.pingTargetGone or false,
+				ping = HopHopQuest.QoL.Buttons.QuestPingLine() or false,
 			})
 		"#
 		.into(),
@@ -1292,7 +1292,7 @@ fn a_saved_ping_what_they_target_survives_the_load_no_migration_drops_it() {
 #[test]
 fn mark_target_the_icon_for_mobs_and_for_npcs_is_a_setting_a_new_one_each_press_skips_the_other_s_and_leaves_a_marked_npc_as_it_is() {
 	let out = run(r#"
-		local t, s = PolestarTargetButton, PolestarStepButton
+		local t, s = HopHopQuestTargetButton, HopHopQuestStepButton
 		set("markTarget", true)
 		set("markMob", "7")
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 } })
@@ -1332,7 +1332,7 @@ fn mark_target_the_icon_for_mobs_and_for_npcs_is_a_setting_a_new_one_each_press_
 // handler does (Blizzard_ChatFrameBase/Shared/SlashCommands.lua): "!n" skips a unit that has icon n, "~n" one that
 // has any icon.
 const MARK_GROUP: &str = r#"
-local B = Polestar.QoL.Buttons
+local B = HopHopQuest.QoL.Buttons
 local SECRET = {}
 function issecretvalue(v) return v == SECRET end
 local group = { raid = false, party = false, lead = false, assist = false }
@@ -1374,8 +1374,8 @@ const SKULL_FREE: &str = "/tm [@target,harm,nodead] ~8";
 fn mark_target_alone_the_skull_goes_on_a_hostile_mob_a_second_press_never_takes_it_off_and_friendlies_and_corpses_are_never_marked() {
 	let out = run_group(
 		r#"
-		local t, s = PolestarTargetButton, PolestarStepButton
-		local default = Polestar.GetDefault("qol.markTarget")
+		local t, s = HopHopQuestTargetButton, HopHopQuestStepButton
+		local default = HopHopQuest.GetDefault("qol.markTarget")
 		set("markTarget", false)
 		emit({ default, tm(t), tm(s) })
 		set("markTarget", true)
@@ -1396,7 +1396,7 @@ fn mark_target_alone_the_skull_goes_on_a_hostile_mob_a_second_press_never_takes_
 fn mark_target_a_party_leader_marks_as_alone_another_member_only_marks_a_unit_with_no_icon_yet() {
 	let out = run_group(
 		r#"
-		local t, s = PolestarTargetButton, PolestarStepButton
+		local t, s = HopHopQuestTargetButton, HopHopQuestStepButton
 		set("markTarget", true)
 		set("guideNameTarget", true)
 		regroup({ party = true, lead = true })
@@ -1416,7 +1416,7 @@ fn mark_target_a_party_leader_marks_as_alone_another_member_only_marks_a_unit_wi
 fn mark_target_in_a_raid_only_the_leader_and_assistants_mark_and_a_secret_group_value_marks_nothing() {
 	let out = run_group(
 		r#"
-		local t = PolestarTargetButton
+		local t = HopHopQuestTargetButton
 		set("markTarget", true)
 		for _, g in ipairs({ { raid = true }, { assist = true }, { assist = false, lead = true },
 			{ lead = SECRET }, { raid = SECRET, party = true, lead = false } }) do
@@ -1434,7 +1434,7 @@ fn mark_target_in_a_raid_only_the_leader_and_assistants_mark_and_a_secret_group_
 fn mark_target_a_group_change_in_combat_leaves_the_macros_alone_and_applies_once_the_fight_ends() {
 	let out = run_group(
 		r#"
-		local t, s = PolestarTargetButton, PolestarStepButton
+		local t, s = HopHopQuestTargetButton, HopHopQuestStepButton
 		set("markTarget", true)
 		q.combat(true)
 		regroup({ party = true })
@@ -1453,7 +1453,7 @@ fn mark_target_the_target_button_tooltip_says_what_a_press_marks_while_marking_i
 	let out = run_group(
 		r#"
 		set("targetSimple", true) -- the single button's tooltip
-		local t = PolestarTargetButton
+		local t = HopHopQuestTargetButton
 		local function hint()
 			stub.RunScript(t, "OnEnter")
 			for _, line in ipairs(GameTooltip.lines) do if line:find("^Marks") then return line end end
@@ -1478,14 +1478,14 @@ fn mark_target_the_target_button_tooltip_says_what_a_press_marks_while_marking_i
 // there from login (the travel button is made with the route's first cast leg: tests/nav-prompts.rs).
 #[test]
 fn key_bindings_each_click_binding_has_its_label_and_the_step_key_its_button_from_login() {
-	let xml = std::fs::read_to_string(addons_dir().join("Polestar").join("Bindings.xml")).unwrap();
+	let xml = std::fs::read_to_string(addons_dir().join("HopHopQuest").join("Bindings.xml")).unwrap();
 	let re = regex::Regex::new(r#"name="CLICK (\w+):LeftButton""#).unwrap();
 	let names: Vec<String> = re.captures_iter(&xml).map(|m| m[1].to_string()).collect();
-	assert!(names.iter().any(|n| n == "PolestarStepButton"));
+	assert!(names.iter().any(|n| n == "HopHopQuestStepButton"));
 	let list = names.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"
 			local labels = {}
@@ -1493,7 +1493,7 @@ fn key_bindings_each_click_binding_has_its_label_and_the_step_key_its_button_fro
 				local l = _G["BINDING_NAME_CLICK " .. n .. ":LeftButton"]
 				labels[n] = type(l) == "string" and l ~= "" and not l:find("^CLICK ")
 			end
-			emit({ labels = labels, step = PolestarStepButton ~= nil })
+			emit({ labels = labels, step = HopHopQuestStepButton ~= nil })
 		"#
 		.replace("__NAMES__", &list),
 		..Default::default()
@@ -1506,25 +1506,25 @@ fn key_bindings_each_click_binding_has_its_label_and_the_step_key_its_button_fro
 }
 
 // Every Lua key binding in Bindings.xml (not the CLICK ones above) has its label in the key bindings window and the
-// Polestar.Bindings function it calls (the two mark keys among them).
+// HopHopQuest.Bindings function it calls (the two mark keys among them).
 #[test]
 fn key_bindings_each_lua_binding_has_its_label_and_its_function() {
-	let xml = std::fs::read_to_string(addons_dir().join("Polestar").join("Bindings.xml")).unwrap();
-	let re = regex::Regex::new(r#"name="(POLESTAR_\w+)"[^>]*>\s*Polestar\.Bindings\.(\w+)\(\)"#).unwrap();
+	let xml = std::fs::read_to_string(addons_dir().join("HopHopQuest").join("Bindings.xml")).unwrap();
+	let re = regex::Regex::new(r#"name="(HOPHOPQUEST_\w+)"[^>]*>\s*HopHopQuest\.Bindings\.(\w+)\(\)"#).unwrap();
 	let pairs: Vec<(String, String)> = re.captures_iter(&xml).map(|m| (m[1].to_string(), m[2].to_string())).collect();
-	for want in ["POLESTAR_MARK_JUNK", "POLESTAR_MARK_KEEP"] {
+	for want in ["HOPHOPQUEST_MARK_JUNK", "HOPHOPQUEST_MARK_KEEP"] {
 		assert!(pairs.iter().any(|(n, _)| n == want), "{want} is in Bindings.xml");
 	}
 	let list = pairs.iter().map(|(n, f)| format!("{{ '{n}', '{f}' }}")).collect::<Vec<_>>().join(", ");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"
 			local ok = {}
 			for _, p in ipairs({ __PAIRS__ }) do
 				local l = _G["BINDING_NAME_" .. p[1]]
-				ok[p[1]] = type(l) == "string" and l ~= "" and l ~= p[1] and type(Polestar.Bindings[p[2]]) == "function"
+				ok[p[1]] = type(l) == "string" and l ~= "" and l ~= p[1] and type(HopHopQuest.Bindings[p[2]]) == "function"
 			end
 			emit(ok)
 		"#
@@ -1539,21 +1539,21 @@ fn key_bindings_each_lua_binding_has_its_label_and_its_function() {
 #[test]
 fn target_button_a_name_with_a_line_break_or_other_control_character_never_reaches_the_macro_from_the_guide_or_from_questdb_a_pack_could_hide_run_in_it() {
 	let out = run(r#"
-		local t = PolestarTargetButton
+		local t = HopHopQuestTargetButton
 		q.step({
 			{ t = "kill", target = "Kobold Vermin\n/run SendMail(\"Thief\", \"x\", \"\")", quest = 7, oi = 1 },
 			{ t = "kill", target = "Kobold Worker\r/script SetSendMailMoney(1)", quest = 7, oi = 2 },
 		})
 		emit({ t:GetAttribute("macrotext") or "nil", t:IsShown() })
-		Polestar.QuestDB = {
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			GetObjectiveMobs = function() return { "Kobold Laborer", "Tunnel Rat\n/run X()" } end,
 		}
-		Polestar.Fire("QUESTDB_LOADED")
+		HopHopQuest.Fire("QUESTDB_LOADED")
 		q.step({ { t = "collect", item = 950, itemName = "Candle", quest = 7, oi = 3 } })
 		stub.runTimers()
 		emit(t:GetAttribute("macrotext"))
-		emit(Polestar.QoL.Buttons.TargetMacro({ "Kobold Laborer", "Bad\n/run X()" }, 2))
+		emit(HopHopQuest.QoL.Buttons.TargetMacro({ "Kobold Laborer", "Bad\n/run X()" }, 2))
 	"#);
 	assert_eq!(out[0], json!(["nil", false]), "only unsafe names: no macro, no button");
 	assert_eq!(out[1], "/cleartarget [nocombat][dead]\n/targetexact Kobold Laborer\n/cleartarget [dead]");
@@ -1614,7 +1614,7 @@ fn play_macro_unit(text: &str, units: &[Unit], target: Option<Unit>, combat: boo
 #[test]
 fn target_button_a_corpse_is_never_left_selected_the_first_living_match_wins_the_preferred_name_first_355() {
 	let out = run(r#"
-		local B = Polestar.QoL.Buttons
+		local B = HopHopQuest.QoL.Buttons
 		emit(B.TargetMacro({ "Nightsaber", "Feral Nightsaber" }, 2))
 		emit(B.TargetMacro({ "Webwood Lurker" }, 1))
 		emit(B.TargetMacro({ "Defias Pathstalker", "Defias Highwayman", "Defias Pillager", "Defias Looter", "Defias Smuggler" }, 1))
@@ -1679,7 +1679,7 @@ fn target_button_step_key_and_rows_a_press_on_a_living_one_of_their_names_moves_
 			return { ran = q.ran[1] and q.ran[1][2] or false, before = before, after = b:GetAttribute("macrotext") }
 		end
 		local out = {}
-		for _, name in ipairs({ "PolestarTargetButton", "PolestarStepButton", "PolestarTargetRow2" }) do
+		for _, name in ipairs({ "HopHopQuestTargetButton", "HopHopQuestStepButton", "HopHopQuestTargetRow2" }) do
 			local b = _G[name]
 			local row = {}
 			q.target = false
@@ -1699,7 +1699,7 @@ fn target_button_step_key_and_rows_a_press_on_a_living_one_of_their_names_moves_
 		-- The mark stays on a press that moves on.
 		set("markTarget", true)
 		q.target = { name = "Kobold Worker", hostile = true }
-		out.marked = press(PolestarTargetButton)
+		out.marked = press(HopHopQuestTargetButton)
 		emit(out)
 	"#);
 	let o = &out[0];
@@ -1710,7 +1710,7 @@ fn target_button_step_key_and_rows_a_press_on_a_living_one_of_their_names_moves_
 	let ran = |b: &str, case: &str| o[b][case]["ran"].as_str().unwrap().to_string();
 
 	// The target button (the list keeps its order: Kobold Vermin first).
-	let t = "PolestarTargetButton";
+	let t = "HopHopQuestTargetButton";
 	assert_eq!(ran(t, "none"), applied, "no target: from nothing, the list's order");
 	assert_eq!(ran(t, "match"), wv, "a living Kobold Worker targeted: kept, and its name first");
 	assert_eq!(ran(t, "corpse"), applied, "a corpse of the name is cleared");
@@ -1721,7 +1721,7 @@ fn target_button_step_key_and_rows_a_press_on_a_living_one_of_their_names_moves_
 	}
 
 	// The step key: the same macro, from its own next name.
-	let s = "PolestarStepButton";
+	let s = "HopHopQuestStepButton";
 	assert_eq!(ran(s, "match"), wv, "the step key moves on from a living Kobold Worker too");
 	for case in ["none", "corpse", "other"] {
 		assert!(ran(s, case).starts_with(clear), "step key, {case}: from nothing");
@@ -1731,7 +1731,7 @@ fn target_button_step_key_and_rows_a_press_on_a_living_one_of_their_names_moves_
 	assert_eq!(ran(s, "combat"), o[s]["combat"]["before"].as_str().unwrap(), "step key: in combat the macro is left as it was");
 
 	// A target list row: its own name.
-	let r = "PolestarTargetRow2";
+	let r = "HopHopQuestTargetRow2";
 	let worker = "/targetexact Kobold Worker\n/cleartarget [dead]";
 	assert_eq!(ran(r, "match"), worker, "a row moves on from a living one of its name");
 	for case in ["none", "corpse", "other"] {
@@ -1756,7 +1756,7 @@ fn target_button_step_key_and_rows_a_press_on_a_living_one_of_their_names_moves_
 // Auto Shot), so a press that found none of its names keeps the Harvest Sentry the player had, and the macro's /tm
 // line puts the skull on it. #4201 (RoadBlock) then #4449 (Drasi, "ADDON FORBIDDEN: SetRaidTarget()" from the
 // PostClick put-back, on a press InCombatLockdown() let through): SetRaidTarget is protected for addon code, in more
-// cases than combat lockdown, so no Polestar code calls it any more. The mark is the secure macro's /tm line alone,
+// cases than combat lockdown, so no HopHopQuest code calls it any more. The mark is the secure macro's /tm line alone,
 // and a stray skull stays where the macro put it. The stub (tests/lua/stub_qol.lua) counts every SetRaidTarget call
 // from the addon's Lua as the game's refusal (q.forbidden), here for the left click, the key and the right click of
 // the target button, the step key, a target list row and the rare button, in a fight, out of it and with the
@@ -1767,8 +1767,8 @@ fn no_click_of_a_target_button_calls_set_raid_target_so_the_left_click_is_never_
 	let out = run(r#"
 		set("markTarget", true)
 		q.step({ { t = "kill", target = "Kobold Vermin", quest = 7, oi = 1 }, { t = "kill", target = "Kobold Worker", quest = 7, oi = 2 } })
-		Polestar.Rares = { Nearby = function() return { "Thuros Lightfingers" } end }
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Rares = { Nearby = function() return { "Thuros Lightfingers" } end }
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		local to
 		-- What the client answers for the target (the old put-back read these).
@@ -1784,8 +1784,8 @@ fn no_click_of_a_target_button_calls_set_raid_target_so_the_left_click_is_never_
 			local u = q.target
 			if type(v[2]) == "string" and v[2]:find("\n/tm [@target,harm,nodead] !8", 1, true) and type(u) == "table" and u.hostile and not u.dead then u.mark = 8 end
 		end })
-		local B = Polestar.QoL.Buttons
-		local buttons = { PolestarTargetButton, PolestarStepButton, B.rows[1], PolestarRareButton }
+		local B = HopHopQuest.QoL.Buttons
+		local buttons = { HopHopQuestTargetButton, HopHopQuestStepButton, B.rows[1], HopHopQuestRareButton }
 		local function press(b, mouse, target, moved)
 			to, q.target = moved, target
 			for k in pairs(q.ran) do rawset(q.ran, k, nil) end
@@ -1803,17 +1803,17 @@ fn no_click_of_a_target_button_calls_set_raid_target_so_the_left_click_is_never_
 		-- Out of combat the macro clears a stray target first; with the lockdown just ended (the macro read a fight)
 		-- it is left, and the skull the macro puts on it stays.
 		sweep()
-		out.calmCleared = press(PolestarTargetButton, "LeftButton", sentry(), false)
-		out.justEnded = press(PolestarTargetButton, "LeftButton", sentry())
-		out.justEndedMoon = press(PolestarTargetButton, "LeftButton", sentry(5))
+		out.calmCleared = press(HopHopQuestTargetButton, "LeftButton", sentry(), false)
+		out.justEnded = press(HopHopQuestTargetButton, "LeftButton", sentry())
+		out.justEndedMoon = press(HopHopQuestTargetButton, "LeftButton", sentry(5))
 		q.combat(true)
 		sweep()
-		out.stray = press(PolestarTargetButton, "LeftButton", sentry())
-		out.strayKey = press(PolestarTargetButton, "key", sentry())
-		out.moved = press(PolestarTargetButton, "LeftButton", sentry(), { name = "Kobold Vermin", hostile = true, guid = "V" })
-		out.kept = press(PolestarTargetButton, "LeftButton", { name = "Kobold Worker", hostile = true, guid = "W" })
-		out.step = press(PolestarStepButton, "LeftButton", sentry())
-		out.right = press(PolestarTargetButton, "RightButton", sentry())
+		out.stray = press(HopHopQuestTargetButton, "LeftButton", sentry())
+		out.strayKey = press(HopHopQuestTargetButton, "key", sentry())
+		out.moved = press(HopHopQuestTargetButton, "LeftButton", sentry(), { name = "Kobold Vermin", hostile = true, guid = "V" })
+		out.kept = press(HopHopQuestTargetButton, "LeftButton", { name = "Kobold Worker", hostile = true, guid = "W" })
+		out.step = press(HopHopQuestStepButton, "LeftButton", sentry())
+		out.right = press(HopHopQuestTargetButton, "RightButton", sentry())
 		out.row = press(B.rows[1], "LeftButton", sentry())
 		q.combat(false)
 		out.forbidden = #q.forbidden
@@ -1838,20 +1838,20 @@ fn no_click_of_a_target_button_calls_set_raid_target_so_the_left_click_is_never_
 #[test]
 fn rare_button_targets_the_rares_in_range_comes_up_and_goes_with_them_each_click_cycles_off_with_its_setting() {
 	let out = run(r#"
-		local b = PolestarRareButton
+		local b = HopHopQuestRareButton
 		local nearby = {}
-		Polestar.Rares = { Nearby = function() return nearby end }
+		HopHopQuest.Rares = { Nearby = function() return nearby end }
 		q.step({ { t = "kill", target = "Wolf" } })
 		emit({ b:GetAttribute("macrotext") or "nil", b:IsShown() })
 		nearby = { "Thuros Lightfingers", "Bad\n/run X()", "Hogger" }
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
-		emit({ b:GetAttribute("type"), b:GetAttribute("macrotext"), b:IsShown(), b.Label:GetText(), PolestarTargetButton:GetAttribute("macrotext") })
+		emit({ b:GetAttribute("type"), b:GetAttribute("macrotext"), b:IsShown(), b.Label:GetText(), HopHopQuestTargetButton:GetAttribute("macrotext") })
 		q.click(b, false)
 		emit(b:GetAttribute("macrotext"))
 		q.combat(true)
 		nearby = { "Hogger" }
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		emit({ b:GetAttribute("macrotext"), b:IsShown() })
 		q.combat(false)
@@ -1860,7 +1860,7 @@ fn rare_button_targets_the_rares_in_range_comes_up_and_goes_with_them_each_click
 		emit({ b:GetAttribute("macrotext") or "nil", b:IsShown() })
 		set("rareButton", true)
 		nearby = {}
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		emit({ b:GetAttribute("macrotext") or "nil", b:IsShown() })
 	"#);
@@ -1885,10 +1885,10 @@ fn rare_button_targets_the_rares_in_range_comes_up_and_goes_with_them_each_click
 #[test]
 fn rare_button_the_founder_in_front_targets_him_by_full_name_then_first_name_and_waves_rares_keep_their_macro() {
 	let out = run(r#"
-		local b = PolestarRareButton
-		local nearby = { "Fitz Polestar", "Hogger" }
-		Polestar.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz Polestar" end }
-		Polestar.Fire("RARE_NEARBY")
+		local b = HopHopQuestRareButton
+		local nearby = { "Fitz HopHopQuest", "Hogger" }
+		HopHopQuest.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz HopHopQuest" end }
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		-- The founder's wave is on type1 alone (a plain left click, #4987), a rare's macro on type.
 		local function types() return { b:GetAttribute("type") or false, b:GetAttribute("type1") or false } end
@@ -1897,10 +1897,10 @@ fn rare_button_the_founder_in_front_targets_him_by_full_name_then_first_name_and
 		emit({ types(), b:GetAttribute("macrotext") })
 		q.click(b, false)
 		emit({ types(), b:GetAttribute("macrotext") })
-		emit({ Polestar.QoL.Buttons.FounderMacro("Bad\n/run X()") or "nil" })
+		emit({ HopHopQuest.QoL.Buttons.FounderMacro("Bad\n/run X()") or "nil" })
 	"#);
-	let founder = "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave";
-	assert_eq!(out[0], json!([[false, "macro"], founder, true, "Fitz Polestar"]));
+	let founder = "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave";
+	assert_eq!(out[0], json!([[false, "macro"], founder, true, "Fitz HopHopQuest"]));
 	assert_eq!(out[1], json!([["macro", false], "/cleartarget [nocombat][dead]\n/targetexact Hogger\n/cleartarget [dead]"]), "a rare in front: its own macro on type, the founder left out");
 	assert_eq!(out[2], json!([[false, "macro"], founder]), "and back to him");
 	assert_eq!(out[3], json!(["nil"]));
@@ -1912,17 +1912,17 @@ fn rare_button_the_founder_in_front_targets_him_by_full_name_then_first_name_and
 #[test]
 fn rare_button_wears_rare_ember_in_the_house_look_and_the_quest_gold_elsewhere_apart_from_the_red_target_button() {
 	let out = run(r#"
-		local T, B, b = Polestar.Theme, Polestar.QoL.Buttons, PolestarRareButton
+		local T, B, b = HopHopQuest.Theme, HopHopQuest.QoL.Buttons, HopHopQuestRareButton
 		local function face()
 			B.Paint(b)
 			return { icon = { b.Icon:GetVertexColor() }, label = { b.Label:GetTextColor() }, outline = select(3, b.Label:GetFont()) or "",
-				rare = { T.Color("rare") }, quest = { T.Color("quest") }, dim = { T.Color("textDim") }, target = { PolestarTargetButton.Icon:GetVertexColor() } }
+				rare = { T.Color("rare") }, quest = { T.Color("quest") }, dim = { T.Color("textDim") }, target = { HopHopQuestTargetButton.Icon:GetVertexColor() } }
 		end
 		emit(face())
-		Polestar.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "halo")
 		emit(face())
 		T.RegisterSkin("plain", { name = "Plain", addon = "Test_Plain" })
-		Polestar.Set("ui.skin", "plain")
+		HopHopQuest.Set("ui.skin", "plain")
 		emit(face())
 	"#);
 	let house = &out[0];
@@ -1940,7 +1940,7 @@ fn rare_button_wears_rare_ember_in_the_house_look_and_the_quest_gold_elsewhere_a
 #[test]
 fn hearth_button_while_a_hearth_goal_is_open_gethearth_reports_bind_and_cooldown() {
 	let out = run(r#"
-		local h = PolestarHearthButton
+		local h = HopHopQuestHearthButton
 		q.items[6948] = { name = "Hearthstone" }
 		q.addItem(0, 1, 6948, 1)
 		q.step({ { t = "kill", target = "Wolf" } })
@@ -1971,7 +1971,7 @@ fn hearth_button_while_a_hearth_goal_is_open_gethearth_reports_bind_and_cooldown
 #[test]
 fn hearth_button_hides_during_a_flight_and_comes_back_on_landing_while_the_hearth_goal_is_open() {
 	let out = run(r#"
-		local h, B = PolestarHearthButton, QoL.Buttons
+		local h, B = HopHopQuestHearthButton, QoL.Buttons
 		local taxi = false
 		UnitOnTaxi = function(unit) return unit == "player" and taxi end
 		local function key() local k, v = B.StepAction(); return { k or false, v or false } end
@@ -2023,7 +2023,7 @@ fn hearth_button_hides_during_a_flight_and_comes_back_on_landing_while_the_heart
 #[test]
 fn quest_item_button_and_step_key_item_are_hidden_during_a_flight_and_back_on_landing() {
 	let out = run(r#"
-		local b, B = PolestarQuestItemButton, QoL.Buttons
+		local b, B = HopHopQuestQuestItemButton, QoL.Buttons
 		local taxi = false
 		UnitOnTaxi = function(unit) return unit == "player" and taxi end
 		local function keyItem() local k, v = B.StepAction(); return k == "item" and v or false end
@@ -2062,7 +2062,7 @@ local function secureClick(self, _, down)
 	if use == nil then use = GetCVarBool("ActionButtonUseKeyDown") end
 	if (down and use) or (not down and not use) then acted = acted + 1 end
 end
-local item, hearth, target = PolestarQuestItemButton, PolestarHearthButton, PolestarTargetButton
+local item, hearth, target = HopHopQuestQuestItemButton, HopHopQuestHearthButton, HopHopQuestTargetButton
 for _, b in ipairs({ item, hearth, target }) do b:SetScript("OnClick", secureClick) end
 local holder = select(2, item:GetPoint(1))
 local R = stub.RunScript
@@ -2087,11 +2087,11 @@ local function mouseClick(b, downFirst)
 	return acted
 end
 local function keyPress(b) acted = 0; q.click(b, true); local onDown = acted; q.click(b, false); stub.runTimers(); return { onDown, acted } end
--- Which frame a drag carries (Polestar.StartDrag, called on the client's
+-- Which frame a drag carries (HopHopQuest.StartDrag, called on the client's
 -- drag start): the holder, the bag button, or nil.
 local carriedBy
-local startDrag = Polestar.StartDrag
-Polestar.StartDrag = function(handle, frame, ...)
+local startDrag = HopHopQuest.StartDrag
+HopHopQuest.StartDrag = function(handle, frame, ...)
 	local ok = startDrag(handle, frame, ...)
 	if ok then carriedBy = frame end
 	return ok
@@ -2135,7 +2135,7 @@ fn action_buttons_a_left_drag_moves_the_whole_set_and_never_uses_the_item_clicks
 			stub.cvars.ActionButtonUseKeyDown = cvar
 			emit({ drag(item, -300, 50), drag(target, -300, 50), mouseClick(item, false), mouseClick(item, true), keyPress(item), attr(item) })
 		end
-		emit({ spot(), PolestarCharDB.qol.buttonPos, slot(item), slot(target) })
+		emit({ spot(), HopHopQuestCharDB.qol.buttonPos, slot(item), slot(target) })
 
 		-- a hearth goal: the Hearthstone button shows above the item, where the set now is
 		q.step({ { t = "hearth", location = "Goldshire" }, { t = "use", item = 900, quest = 7 } })
@@ -2149,7 +2149,7 @@ fn action_buttons_a_left_drag_moves_the_whole_set_and_never_uses_the_item_clicks
 		q.combat(false)
 
 		QoL.Buttons.ResetPositions()
-		emit({ spot(), PolestarCharDB.qol.buttonPos or false })
+		emit({ spot(), HopHopQuestCharDB.qol.buttonPos or false })
 	"#,
 	]
 	.concat());
@@ -2171,19 +2171,19 @@ fn action_buttons_with_the_lock_on_only_a_shift_drag_moves_the_set_a_plain_drag_
 	let out = run(&[
 		ACTS,
 		r#"
-		Polestar.Set("qol.targetSimple", true) -- the single target button, dragged and hovered
+		HopHopQuest.Set("qol.targetSimple", true) -- the single target button, dragged and hovered
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
 		q.step({ { t = "use", item = 900, quest = 7 }, { t = "kill", target = "Wolf" } })
 		stub.cvars.ActionButtonUseKeyDown = "1"
-		Polestar.Set("ui.lockHud", true)
+		HopHopQuest.Set("ui.lockHud", true)
 		emit({ drag(item, -300, 50), drag(target, -300, 50), spot(), mouseClick(item, false), mouseClick(item, true), keyPress(item) })
 		hover(target)
 		emit(GameTooltip.lines[#GameTooltip.lines])
 		leave(target)
 		stub.keys.shift = true
 		emit({ drag(target, -200, 30), spot() })
-		Polestar.Set("ui.lockHud", false)
+		HopHopQuest.Set("ui.lockHud", false)
 		stub.keys.shift = false
 		emit({ drag(item, -100, 10), spot() })
 	"#,
@@ -2199,7 +2199,7 @@ fn action_buttons_with_the_lock_on_only_a_shift_drag_moves_the_set_a_plain_drag_
 	assert_eq!(out[3], json!([[true, 0, "false"], ["CENTER", "CENTER", -100, 10]]), "unlocked: a plain drag moves it again, live");
 }
 
-// The set follows the pointer as Polestar's windows do (Polestar.StartDrag), at the set's own scale: the drag starts
+// The set follows the pointer as HopHopQuest's windows do (HopHopQuest.StartDrag), at the set's own scale: the drag starts
 // on the client's drag start, a few pixels on, and carries the set from the press's own spot, so it catches up at
 // once and then moves by exactly the pointer's travel (StartMoving dropped a scaled set off the pointer). The drop
 // is saved as { point, relPoint, x, y }, as before.
@@ -2232,7 +2232,7 @@ fn action_buttons_the_set_follows_the_pointer_from_the_press_by_its_exact_travel
 		local follows = at(40, -30)
 		R(item, "OnDragStop", "LeftButton")
 		stub.runTimers()
-		local p = PolestarCharDB.qol.buttonPos
+		local p = HopHopQuestCharDB.qol.buttonPos
 		emit({ scale = s, caught = caught, follows = follows,
 			saved = p[1] == "TOPLEFT" and p[2] == "BOTTOMLEFT" and near(p[3], left0 + 40 / s) and near(p[4], top0 - 30 / s) })
 	"#,
@@ -2243,14 +2243,14 @@ fn action_buttons_the_set_follows_the_pointer_from_the_press_by_its_exact_travel
 
 #[test]
 fn action_buttons_the_set_comes_back_where_it_was_left_after_a_reload() {
-	let out = run_with(&[ACTS, " emit(spot())"].concat(), "", Some(r#"PolestarCharDB = { qol = { buttonPos = { "TOPLEFT", "TOPLEFT", 40, -60 } } }"#));
+	let out = run_with(&[ACTS, " emit(spot())"].concat(), "", Some(r#"HopHopQuestCharDB = { qol = { buttonPos = { "TOPLEFT", "TOPLEFT", 40, -60 } } }"#));
 	assert_eq!(out[0], json!(["TOPLEFT", "TOPLEFT", 40, -60]));
 }
 
 // The bag button (delete the cheapest junk) stands on its own spot: its own drag, its own saved position, the
 // reset with the set's, and by default where its old slot two above the quest item was.
 const BAG_MOVE: &str = r#"
-local bag = PolestarBagButton
+local bag = HopHopQuestBagButton
 bag:SetScript("OnClick", secureClick)
 bag.IsMouseOver = function(self) return self.over == true end
 -- Press, drag (the user carries the button to x, y), release: whether the bag
@@ -2274,7 +2274,7 @@ fn bag_button_by_default_stands_where_its_slot_over_the_set_was_at_the_set_scale
 		ACTS,
 		BAG_MOVE,
 		r#"
-		emit({ bagSpot(), spot(), PolestarCharDB.qol.bagButtonPos or false, PolestarCharDB.qol.bagButtonOwn == true })
+		emit({ bagSpot(), spot(), HopHopQuestCharDB.qol.bagButtonPos or false, HopHopQuestCharDB.qol.bagButtonOwn == true })
 		set("buttonScale", 1.25)
 		emit({ bag:GetScale(), holder:GetScale(), bagSpot() })
 	"#,
@@ -2293,16 +2293,16 @@ fn bag_button_its_drag_moves_only_it_and_the_sets_drag_leaves_it_both_saved_rese
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
 		q.step({ { t = "use", item = 900, quest = 7 }, { t = "kill", target = "Wolf" } })
-		emit({ bagDrag(-400, 200), bagSpot(), spot(), PolestarCharDB.qol.bagButtonPos, PolestarCharDB.qol.buttonPos or false })
+		emit({ bagDrag(-400, 200), bagSpot(), spot(), HopHopQuestCharDB.qol.bagButtonPos, HopHopQuestCharDB.qol.buttonPos or false })
 		emit({ drag(target, 100, -50), spot(), bagSpot() })
 
 		-- locked: a plain drag carries nothing, a Shift-drag the bag button only
-		Polestar.Set("ui.lockHud", true)
+		HopHopQuest.Set("ui.lockHud", true)
 		emit({ bagDrag(0, 0), bagSpot() })
 		stub.keys.shift = true
 		emit({ bagDrag(-350, 180), bagSpot(), spot() })
 		stub.keys.shift = false
-		Polestar.Set("ui.lockHud", false)
+		HopHopQuest.Set("ui.lockHud", false)
 
 		-- in combat: no move
 		q.combat(true)
@@ -2310,7 +2310,7 @@ fn bag_button_its_drag_moves_only_it_and_the_sets_drag_leaves_it_both_saved_rese
 		q.combat(false)
 
 		QoL.Buttons.ResetPositions()
-		emit({ bagSpot(), spot(), PolestarCharDB.qol.bagButtonPos or false, PolestarCharDB.qol.buttonPos or false })
+		emit({ bagSpot(), spot(), HopHopQuestCharDB.qol.bagButtonPos or false, HopHopQuestCharDB.qol.buttonPos or false })
 	"#,
 	]
 	.concat());
@@ -2331,7 +2331,7 @@ fn bag_button_comes_back_where_it_was_left_after_a_reload() {
 	let out = run_with(
 		&[ACTS, BAG_MOVE, " emit({ bagSpot(), spot() })"].concat(),
 		"",
-		Some(r#"PolestarCharDB = { qol = { bagButtonOwn = true, buttonPos = { "CENTER", "CENTER", 0, 0 }, bagButtonPos = { "TOPLEFT", "TOPLEFT", 40, -60 } } }"#),
+		Some(r#"HopHopQuestCharDB = { qol = { bagButtonOwn = true, buttonPos = { "CENTER", "CENTER", 0, 0 }, bagButtonPos = { "TOPLEFT", "TOPLEFT", 40, -60 } } }"#),
 	);
 	assert_eq!(out[0], json!([["TOPLEFT", "TOPLEFT", 40, -60, true], ["CENTER", "CENTER", 0, 0]]));
 }
@@ -2344,22 +2344,22 @@ fn bag_button_a_set_moved_before_it_had_its_own_spot_keeps_it_in_place_once_then
 			ACTS,
 			BAG_MOVE,
 			r#"
-			emit({ bagSpot(), PolestarCharDB.qol.bagButtonPos, PolestarCharDB.qol.bagButtonOwn == true })
+			emit({ bagSpot(), HopHopQuestCharDB.qol.bagButtonPos, HopHopQuestCharDB.qol.bagButtonOwn == true })
 			emit({ drag(target, 0, 0), spot(), bagSpot() })
 		"#,
 		]
 		.concat(),
 		"",
-		Some(r#"PolestarCharDB = { qol = { buttonPos = { "TOPLEFT", "TOPLEFT", 40, -360 } } }"#),
+		Some(r#"HopHopQuestCharDB = { qol = { buttonPos = { "TOPLEFT", "TOPLEFT", 40, -360 } } }"#),
 	);
 	assert_eq!(out[0], json!([["TOPLEFT", "TOPLEFT", 40, -272, true], ["TOPLEFT", "TOPLEFT", 40, -272], true]), "its old slot over the moved set (88 above), saved as its own");
 	assert_eq!(out[1], json!([[true, 0, "false"], ["CENTER", "CENTER", 0, 0], ["TOPLEFT", "TOPLEFT", 40, -272, true]]), "then the set moves alone");
 
 	// A character already past that step whose set moved after a reset: the bag button keeps its default spot.
 	let out = run_with(
-		&[ACTS, BAG_MOVE, " emit({ bagSpot(), PolestarCharDB.qol.bagButtonPos or false })"].concat(),
+		&[ACTS, BAG_MOVE, " emit({ bagSpot(), HopHopQuestCharDB.qol.bagButtonPos or false })"].concat(),
 		"",
-		Some(r#"PolestarCharDB = { qol = { bagButtonOwn = true, buttonPos = { "TOPLEFT", "TOPLEFT", 40, -360 } } }"#),
+		Some(r#"HopHopQuestCharDB = { qol = { bagButtonOwn = true, buttonPos = { "TOPLEFT", "TOPLEFT", 40, -360 } } }"#),
 	);
 	assert_eq!(out[0], json!([["CENTER", "CENTER", 260, -52, true], false]));
 }
@@ -2393,12 +2393,12 @@ fn bag_button_an_above_name_stacks_over_it_only_while_it_stands_in_its_old_slot(
 // targets, the name in its kind's colour, the names after it as small icons, faces of elites and NPCs once seen.
 const LOOK: &str = r#"
 set("targetSimple", true) -- the single button's look; the list hides it (qol-target-list.rs)
-local B, t = Polestar.QoL.Buttons, PolestarTargetButton
+local B, t = HopHopQuest.QoL.Buttons, HopHopQuestTargetButton
 local function base(tex) local p = tex:GetTexture(); return p and p:match("([^\\/]+)$") end
 local TONES = { "danger", "success", "quest", "textDim" }
 local function tone(r, g, b)
 	for _, k in ipairs(TONES) do
-		local r2, g2, b2 = Polestar.Theme.Color(k)
+		local r2, g2, b2 = HopHopQuest.Theme.Color(k)
 		if math.abs(r - r2) < 1e-6 and math.abs(g - g2) < 1e-6 and math.abs(b - b2) < 1e-6 then return k end
 	end
 	return "other"
@@ -2444,7 +2444,7 @@ fn target_button_icon_and_name_follow_the_goal_type_a_sword_a_bag_a_skull_a_bubb
 		emit(look())
 		q.step({ { t = "accept", quest = 12, npc = 242, npcName = "Marshal Dughan" } })
 		emit(look())
-		emit(Polestar.GetDefault("qol.targetPlate"))
+		emit(HopHopQuest.GetDefault("qol.targetPlate"))
 		set("targetPlate", false)
 		emit(look())
 	"#,
@@ -2478,7 +2478,7 @@ fn target_button_names_the_step_s_npc_goals_when_it_has_no_mob_the_arrow_s_goal_
 		})
 		emit({ t:GetAttribute("macrotext"), names(), t:IsShown() })
 		q.engine.waypoint = { stepIndex = q.engine.step, goalIndex = 2 }
-		Polestar.Fire("WAYPOINT_CHANGED", q.engine.waypoint)
+		HopHopQuest.Fire("WAYPOINT_CHANGED", q.engine.waypoint)
 		stub.runTimers()
 		emit({ names(), t.Label:GetText() })
 		-- a mob to kill: the mobs only
@@ -2521,7 +2521,7 @@ fn target_button_the_arrow_s_kill_goal_comes_first_and_each_click_moves_the_icon
 		q.click(t, false)
 		emit(look())
 		q.engine.waypoint = { stepIndex = q.engine.step, goalIndex = 3 }
-		Polestar.Fire("WAYPOINT_CHANGED", q.engine.waypoint)
+		HopHopQuest.Fire("WAYPOINT_CHANGED", q.engine.waypoint)
 		stub.runTimers()
 		emit(names())
 	"#,
@@ -2620,7 +2620,7 @@ fn target_button_chat_note_is_off_by_default_and_names_a_new_set_once() {
 			return n
 		end
 		q.step({ { t = "kill", target = "Kobold Vermin" } })
-		emit({ Polestar.GetDefault("qol.targetAnnounce"), count() })
+		emit({ HopHopQuest.GetDefault("qol.targetAnnounce"), count() })
 		set("targetAnnounce", true)
 		q.step({ { t = "kill", target = "Kobold Vermin" }, { t = "kill", target = "Kobold Worker" } })
 		emit(count())
@@ -2685,12 +2685,12 @@ local function rows(list)
 	for i, r in ipairs(shown) do
 		r.step, r.index, r.status, r.raw = r.step or 40 + i, r.index or 1, r.status or "active", r.raw or {}
 	end
-	Polestar.Fire("WHILE_HERE_CHANGED")
+	HopHopQuest.Fire("WHILE_HERE_CHANGED")
 	stub.runTimers()
 end
 local function tnames()
 	local out = {}
-	for line in (PolestarTargetButton:GetAttribute("macrotext") or ""):gmatch("[^\n]+") do
+	for line in (HopHopQuestTargetButton:GetAttribute("macrotext") or ""):gmatch("[^\n]+") do
 		local name = line:match("^/targetexact %[noexists%] (.+)$") or line:match("^/targetexact (.+)$")
 		if name then out[#out + 1] = name end
 	end
@@ -2716,7 +2716,7 @@ fn target_button_names_the_while_you_re_here_rows_mobs_after_the_step_s_own_near
 		emit({ tnames(), look() })
 		-- the arrow on a row (the player clicked it): its mob first, before the step's own (#2011)
 		q.engine.waypoint = { stepIndex = 43, goalIndex = 1 }
-		Polestar.Fire("WAYPOINT_CHANGED", q.engine.waypoint)
+		HopHopQuest.Fire("WAYPOINT_CHANGED", q.engine.waypoint)
 		stub.runTimers()
 		emit(tnames())
 		local here = {}
@@ -2791,7 +2791,7 @@ fn target_button_while_you_re_here_mobs_before_the_step_s_npc_beyond_the_radius_
 		emit(tnames())
 		q.click(t, false)
 		emit({ look().name, macro() })
-		Polestar.Set("behavior.whileHereRadius", 300)
+		HopHopQuest.Set("behavior.whileHereRadius", 300)
 		stub.advance(1.1)
 		emit(tnames())
 		rows({})
@@ -2820,7 +2820,7 @@ fn step_key_while_you_re_here_mobs_before_the_step_s_npc_beyond_the_radius_after
 		HERE_ROWS,
 		r#"
 		-- The right click's macro (macrotext2): the same names with the ping.
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local function at(wx) q.player = { c = 0, wx = wx, wy = 0 }; stub.advance(1.1) end
 		"#,
 		SVEN_STEP,
@@ -2965,8 +2965,8 @@ fn xp_level_ups_close_a_split_per_level_in_charstate() {
 		stub.fire("QUEST_TURNED_IN", 3, 700, 0)
 		q.gainXP(700)                                -- 1100 of 1000: level 11, 100 into it
 		stub.advance(50)
-		local splits = PolestarCharDB.qol.xp.splits
-		emit({ s10 = splits[10], level = PolestarCharDB.qol.xp.level })
+		local splits = HopHopQuestCharDB.qol.xp.splits
+		emit({ s10 = splits[10], level = HopHopQuestCharDB.qol.xp.level })
 		local st = QoL.GetXPStats()
 		emit({ level = st.level, xp = st.xp, levelSeconds = math.floor(st.levelSeconds * 1000 + 0.5) / 1000 })
 		-- UnitLevel lagging one event: XP dropped at the same level still closes the level
@@ -2975,7 +2975,7 @@ fn xp_level_ups_close_a_split_per_level_in_charstate() {
 		q.xp = 20
 		q.xpMax = 1200
 		stub.fire("PLAYER_XP_UPDATE", "player")
-		emit({ s11 = PolestarCharDB.qol.xp.splits[11] ~= nil, level = PolestarCharDB.qol.xp.level })
+		emit({ s11 = HopHopQuestCharDB.qol.xp.splits[11] ~= nil, level = HopHopQuestCharDB.qol.xp.level })
 	"#);
 	let (splits, st, again) = (&out[0], &out[1], &out[2]);
 	assert_eq!(splits["level"], 11);
@@ -2995,7 +2995,7 @@ fn xp_tracker_off_returns_nil_and_prints_nothing() {
 		set("xpTracker", false)
 		q.gainXP(100)
 		emit(QoL.GetXPStats() == nil)
-		SlashCmdList.POLESTAR("xp")
+		SlashCmdList.HOPHOPQUEST("xp")
 		emit(printed("tracker is off"))
 	"#);
 	assert_eq!(out[0], true);
@@ -3009,7 +3009,7 @@ fn xp_tracker_off_returns_nil_and_prints_nothing() {
 fn an_xp_gain_and_its_exhaustion_event_in_one_frame_send_one_xp_update() {
 	let out = run(r#"
 		local n = 0
-		Polestar.On("QOL_XP_UPDATED", function() n = n + 1 end)
+		HopHopQuest.On("QOL_XP_UPDATED", function() n = n + 1 end)
 		q.rested = 0
 		local function count(fn) n = 0; fn(); return n end
 		emit({
@@ -3030,7 +3030,7 @@ local function mark(bar)
 	local point, rel, relPoint = f:GetPoint(1)
 	local tick, tickRel, tickRelPoint = f.Tick:GetPoint(1)
 	local r, g, b = f.Tick:GetVertexColor()
-	local ar, ag, ab = Polestar.Theme.Accent()
+	local ar, ag, ab = HopHopQuest.Theme.Accent()
 	return {
 		shown = true, text = f.Label:GetText(), underBar = f:GetParent() == bar,
 		spans = point == "TOPLEFT" and rel == bar.StatusBar and f:GetNumPoints() == 2,
@@ -3167,7 +3167,7 @@ fn xp_mark_a_bar_hidden_under_a_hidden_parent_gets_no_mark_and_no_level_target_l
 		q.engine.levelTarget = 12
 		q.step({ { t = "level", level = 12 } })
 		local before = mark(bar).shown
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local asked, real = 0, E.LevelTarget
 		E.LevelTarget = function(...) asked = asked + 1 return real(...) end
 		local attic = CreateFrame("Frame")
@@ -3207,12 +3207,12 @@ fn xp_mark_comes_back_with_the_ui_after_an_xp_gain_while_the_ui_was_hidden() {
 fn xp_mark_on_by_default_on_quality_of_life_trackers_and_map_experience() {
 	let out = run(r#"
 		local found
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			for _, c in ipairs(spec.controls) do
 				if c.key == "qol.xpTargetMark" then found = { page = spec.page, tab = spec.tab, section = spec.section } end
 			end
 		end
-		emit({ default = Polestar.GetDefault("qol.xpTargetMark"), where = found or "none" })
+		emit({ default = HopHopQuest.GetDefault("qol.xpTargetMark"), where = found or "none" })
 	"#);
 	// A guiding-only convenience: the mark sits with the level pace on the Guide page.
 	assert_eq!(out[0], json!({ "default": true, "where": { "page": "Guide", "tab": "While you play", "section": "Level pace" } }));
@@ -3222,12 +3222,12 @@ fn xp_mark_on_by_default_on_quality_of_life_trackers_and_map_experience() {
 fn options_open_the_quest_log_cleanup_from_quest_log_and_tooltips() {
 	let out = run(r#"
 		local found, asked
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			for _, c in ipairs(spec.controls) do
 				if c.kind == "button" and c.label == "Clean up quest log" then found = { page = spec.page, tab = spec.tab, section = spec.section, c = c } end
 			end
 		end
-		Polestar.On("SHOW_QUEST_ROOM", function() asked = true end)
+		HopHopQuest.On("SHOW_QUEST_ROOM", function() asked = true end)
 		if found then found.c.onClick(); found.c = nil end
 		emit({ where = found or "none", asked = asked or false })
 	"#);
@@ -3290,7 +3290,7 @@ fn merchant_a_grey_item_a_quest_still_needs_is_not_sold() {
 	let out = run(&[
 		BAGS,
 		r#"
-		Polestar.QuestDB = { IsItemNeeded = function(id) return id == 5 end }
+		HopHopQuest.QuestDB = { IsItemNeeded = function(id) return id == 5 end }
 		q.openMerchant()
 		stub.advance(2)
 		emit(q.sold)
@@ -3922,12 +3922,12 @@ fn trainer_never_spends_gold_even_with_saved_bulk_training_settings() {
 		q.openTrainer()
 		stub.advance(3)
 		emit({ bought = #calls("BuyTrainerService"), money = q.money,
-			button = PolestarTrainAllButton ~= nil })
+			button = HopHopQuestTrainAllButton ~= nil })
 	"#,
 		]
 		.concat(),
 		"",
-		Some("PolestarDB = { schema = 1, settings = { qol = { trainAll = true, trainAllButton = true } } }"),
+		Some("HopHopQuestDB = { schema = 1, settings = { qol = { trainAll = true, trainAllButton = true } } }"),
 	);
 	assert_eq!(out[0], json!({ "bought": 0, "money": 1000, "button": false }));
 }
@@ -3954,7 +3954,7 @@ fn rewards_ranking_by_gear_upgrade_else_vendor_value_stack_included() {
 	assert_eq!(out[2], json!([[2, 1], "value"]), "a zero-delta \"upgrade\" is no upgrade");
 }
 
-// Another addon's quest dialog (Polestar: UI's) ranks the quest giver's choices with the stock panel never shown.
+// Another addon's quest dialog (HopHopQuest: UI's) ranks the quest giver's choices with the stock panel never shown.
 #[test]
 fn rewards_another_addon_s_quest_dialog_ranks_the_choices_with_no_stock_panel() {
 	let out = run(r#"
@@ -3987,7 +3987,7 @@ fn rewards_another_addon_s_quest_dialog_ranks_the_choices_with_no_stock_panel() 
 // on the most valuable (true or false), whether the best's hairline is drawn, and whether the mark hangs off
 // the item icon (never over the name).
 const MARKS: &str = r#"
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local function tint(t)
 	local r, g, b = t:GetVertexColor()
 	local sr, sg, sb = T.Color("success")
@@ -4032,7 +4032,7 @@ fn rewards_a_green_arrow_on_every_upgrade_the_best_framed_on_the_icon_the_coin_a
 		emit({ best = QoL.Rewards.best, reason = QoL.Rewards.reason, picks = #calls("GetQuestReward") })
 		emit(marks())
 
-		Polestar.Gear = {
+		HopHopQuest.Gear = {
 			IsEnabled = function() return true end,
 			CompareToEquipped = function() return { usable = true } end,
 			IsUpgrade = function(link)
@@ -4081,7 +4081,7 @@ fn rewards_a_disabled_gear_module_marks_no_upgrades_a_single_choice_gets_its_arr
 		q.items[12] = { name = "Ring", price = 400 }
 		q.choices = { { id = 11 }, { id = 12 } }
 		local on = false
-		Polestar.Gear = { IsEnabled = function() return on end, IsUpgrade = function(link) return link:find("item:11") ~= nil, 5 end }
+		HopHopQuest.Gear = { IsEnabled = function() return on end, IsUpgrade = function(link) return link:find("item:11") ~= nil, 5 end }
 		q.questComplete(); stub.runTimers()
 		emit(marks())
 		on = true
@@ -4097,17 +4097,17 @@ fn rewards_a_disabled_gear_module_marks_no_upgrades_a_single_choice_gets_its_arr
 
 // The gamepad interface hooks CreateFrame and, for a parent inside the quest frame while it is open, rebuilds
 // the quest frame's buttons in the caller's code: a mark made by CreateFrame under a reward button, from
-// Polestar's code, blocks the next gamepad action there (the A that takes the reward). wow_stub.lua's
+// HopHopQuest's code, blocks the next gamepad action there (the A that takes the reward). wow_stub.lua's
 // CreateFrame lists those in stub.underGameFrames.
 #[test]
-fn rewards_a_mark_is_made_with_no_parent_then_set_on_its_reward_button_so_the_gamepad_interface_never_rebuilds_the_quest_frame_s_buttons_in_polestar_s_code() {
+fn rewards_a_mark_is_made_with_no_parent_then_set_on_its_reward_button_so_the_gamepad_interface_never_rebuilds_the_quest_frame_s_buttons_in_hophopquest_s_code() {
 	let out = run(&[
 		MARKS,
 		r#"
 		q.items[11] = { name = "Cloak", price = 120 }
 		q.items[12] = { name = "Potion", price = 50 }
 		q.choices = { { id = 11 }, { id = 12, count = 5 } }
-		Polestar.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return { usable = true } end, IsUpgrade = function(link) return link:find("item:11") ~= nil, 4 end }
+		HopHopQuest.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return { usable = true } end, IsUpgrade = function(link) return link:find("item:11") ~= nil, 4 end }
 		q.questComplete()
 		stub.runTimers()
 		local on = 0
@@ -4129,7 +4129,7 @@ fn rewards_auto_pick_takes_the_best_when_on_shift_quest_cost_and_a_disabled_gear
 		q.items[11] = { name = "Cloak", price = 120 }
 		q.items[12] = { name = "Ring", price = 400 }
 		q.choices = { { id = 11 }, { id = 12 } }
-		Polestar.Gear = { IsEnabled = function() return false end, IsUpgrade = function() return true, 50 end }
+		HopHopQuest.Gear = { IsEnabled = function() return false end, IsUpgrade = function() return true, 50 end }
 		set("rewardAutoPick", true)
 		q.questComplete(); stub.runTimers()
 		emit(calls("GetQuestReward"))
@@ -4153,7 +4153,7 @@ fn rewards_auto_pick_waits_for_automation_delay_and_shift_or_a_closed_window_sto
 		q.items[11] = { name = "Cloak", price = 120 }
 		q.items[12] = { name = "Ring", price = 400 }
 		q.choices = { { id = 11 }, { id = 12 } }
-		Polestar.Automation = { Delay = function() return 0.3 end }
+		HopHopQuest.Automation = { Delay = function() return 0.3 end }
 		set("rewardAutoPick", true)
 		q.questComplete(); stub.runTimers()
 		emit(#calls("GetQuestReward"))
@@ -4202,7 +4202,7 @@ fn rewards_an_unsettled_gear_verdict_keeps_the_coin_on_the_most_valuable_reward_
 		q.items[12] = { name = "Potion", price = 50 }
 		q.choices = { { id = 11 }, { id = 12 } }
 		-- Gear is on but has no comparison yet for either choice.
-		Polestar.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return nil end, IsUpgrade = function() return false, nil end }
+		HopHopQuest.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return nil end, IsUpgrade = function() return false, nil end }
 		q.questComplete(); stub.advance(5)          -- every retry spent
 		emit(marks())
 		emit(#calls("GetQuestReward"))
@@ -4264,8 +4264,8 @@ fn rewards_turning_auto_pick_off_and_on_again_while_a_pick_is_pending_cancels_th
 		q.choices = { { id = 11 }, { id = 12 } }
 		set("rewardAutoPick", true)
 		q.questComplete()                           -- the pick waits for the panel's layout
-		Polestar.Set("qol.rewardAutoPick", false)
-		Polestar.Set("qol.rewardAutoPick", true)
+		HopHopQuest.Set("qol.rewardAutoPick", false)
+		HopHopQuest.Set("qol.rewardAutoPick", true)
 		stub.runTimers()
 		emit(#calls("GetQuestReward"))
 	"#);
@@ -4288,7 +4288,7 @@ const WEAR: &str = r#"
 		GetQuestReward(i)
 		stub.advance(1)
 	end
-	Polestar.Gear = {
+	HopHopQuest.Gear = {
 		IsEnabled = function() return true end,
 		IsUpgrade = function(link)
 			if link:find("item:11|", 1, true) then return true, 6, 12.5 end
@@ -4351,7 +4351,7 @@ fn rewards_wearing_waits_for_combat_to_end_off_by_default_shift_at_the_turn_in_a
 		turnIn(2, nil, {})
 		emit(#worn())                       -- the gloves are no upgrade
 
-		Polestar.Gear.IsEnabled = function() return false end
+		HopHopQuest.Gear.IsEnabled = function() return false end
 		turnIn(1)
 		emit(#worn())
 	"#,
@@ -4373,7 +4373,7 @@ fn rewards_a_turn_in_made_before_anything_else_sees_the_panel_wears_that_quest_s
 		set("rewardEquip", true)
 		turnIn(2, nil, {})                  -- the gloves: nothing worn, but this panel offered the boots too
 		q.calls = {}
-		q.early = true                      -- turns in on QUEST_COMPLETE, ahead of Polestar, as automation does
+		q.early = true                      -- turns in on QUEST_COMPLETE, ahead of HopHopQuest, as automation does
 		offer({ { id = 13 } }, {})          -- the only reward: the belt
 		stub.advance(1)
 		emit(worn())
@@ -4419,7 +4419,7 @@ const GEAR: &str = r#"
 	local function linkOf(id) return id and ("|Hitem:" .. id .. "|h[" .. ((q.items[id] or {}).name or "?") .. "]|h") end
 	local function idOf(link) return tonumber(link:match("item:(%d+)")) end
 	local function at(slot) return score[q.worn[slot]] or 0 end
-	Polestar.Gear = {
+	HopHopQuest.Gear = {
 		IsEnabled = function() return true end,
 		Client = { InventoryLink = function(slot) return linkOf(q.worn[slot]) end },
 		GetItemInfo = function(link) local id = idOf(link); return inv[id] and { id = id, inv = inv[id] } end,
@@ -4441,8 +4441,8 @@ const GEAR: &str = r#"
 			return r
 		end,
 	}
-	Polestar.Gear.IsUpgrade = function(link)
-		local r = Polestar.Gear.CompareToEquipped(link)
+	HopHopQuest.Gear.IsUpgrade = function(link)
+		local r = HopHopQuest.Gear.CompareToEquipped(link)
 		return r.delta > 0, r.delta, r.pct
 	end
 "#;
@@ -4566,7 +4566,7 @@ fn rewards_with_the_real_gear_module_a_two_hander_stays_on_against_a_one_hander_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
 		addons: vec![Addon::files(
-			"Polestar",
+			"HopHopQuest",
 			&["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "Gear/ItemDB.lua", "Gear/Weights.lua", "Gear/SpecData.lua", "Gear/PawnStats.lua", "Gear/Pawn.lua", "Gear/Gear.lua", "QoL/QoL.xml"],
 		)],
 		before: r#"
@@ -4584,7 +4584,7 @@ fn rewards_with_the_real_gear_module_a_two_hander_stays_on_against_a_one_hander_
 		script: [
 			PRELUDE,
 			r#"
-			Polestar.ItemDB.Register({ schema = 1, build = "test" }, {
+			HopHopQuest.ItemDB.Register({ schema = 1, build = "test" }, {
 				[9032] = "17 22 17 2 2 8 str10 dmin40 dmax60 speed3000",          -- two-hander: 126.9
 				[9033] = "13 22 17 2 2 7 agi3 dmin12 dmax22 speed1800",           -- weak one-hander: 67.6
 				[9034] = "14 30 25 3 4 6 sta20 armor3000",                        -- strong shield: 70
@@ -4658,7 +4658,7 @@ fn rewards_waits_for_uncached_item_data_before_ranking_an_upgrade_is_marked_from
 		q.items[11] = { name = "Cloak", price = 120 }
 		q.items[12] = { name = "Ring", price = 400, uncached = true }
 		q.choices = { { id = 11 }, { id = 12 } }
-		Polestar.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return { usable = true } end, IsUpgrade = function(link) return link:find("item:12") ~= nil, 4 end }
+		HopHopQuest.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return { usable = true } end, IsUpgrade = function(link) return link:find("item:12") ~= nil, 4 end }
 		q.questComplete()
 		stub.runTimers()
 		emit(QoL.Rewards.best or "pending")
@@ -4716,7 +4716,7 @@ fn rewards_marking_off_clears_an_open_panel_both_settings_off_do_nothing() {
 fn rewards_a_line_beside_the_heading_says_what_the_upgrade_arrows_were_scored_for_and_opens_stat_weights() {
 	let out = run(r#"
 		local opened = 0
-		Polestar.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return { usable = true } end,
+		HopHopQuest.Gear = { IsEnabled = function() return true end, CompareToEquipped = function() return { usable = true } end,
 			IsUpgrade = function(link) return link:find("item:11") ~= nil, 4 end,
 			ScoredFor = function(short) return short and "Scored for Arcane" or "Scored for Arcane, from your talents" end,
 			ShowWeightsSetting = function() opened = opened + 1 end }
@@ -4874,7 +4874,7 @@ fn flight_marks_the_route_s_next_flight_destination_else_the_fly_goal_never_take
 #[test]
 fn flight_the_step_key_takes_the_marked_flight_on_the_live_step_when_the_player_can_pay() {
 	let out = run(r#"
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local function press() q.calls = {}; q.click(s, true); q.click(s, false); return calls("TakeTaxiNode")[1] or 0 end
 		q.step({ { t = "fly", location = "Lakeshire" } })
 		q.money = 500
@@ -4889,7 +4889,7 @@ fn flight_the_step_key_takes_the_marked_flight_on_the_live_step_when_the_player_
 		q.taxiCosts[2] = 300
 		q.engine.live = 1
 		q.step({ { t = "fly", location = "Lakeshire" } }, 2)
-		Polestar.Fire("FLIGHT_MARK_CHANGED", 2); stub.runTimers()
+		HopHopQuest.Fire("FLIGHT_MARK_CHANGED", 2); stub.runTimers()
 		emit(press())
 		-- the map closed: the step key is back to the step
 		q.engine.live = nil
@@ -4959,7 +4959,7 @@ fn flight_auto_take_flies_as_the_map_opens_only_when_on_without_shift_on_the_liv
 		q.calls = {}
 		q.openTaxi(NODES)
 		q.taxiCosts[2] = 300
-		Polestar.Fire("ROUTE_CHANGED"); stub.runTimers()
+		HopHopQuest.Fire("ROUTE_CHANGED"); stub.runTimers()
 		emit(#calls("TakeTaxiNode"))
 		stub.fire("TAXIMAP_CLOSED")
 		-- no mark, no flight
@@ -4992,7 +4992,7 @@ fn flight_the_mark_names_the_destination_node_and_bobs_unless_motion_is_reduced(
 		local m = theMark()
 		emit({ m.Label:GetText(), m.Bob.plays or 0, m.Wave.plays or 0, m.Ripple:IsShown() })
 		stub.fire("TAXIMAP_CLOSED")
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		q.openTaxi({ "Stormwind, Elwynn", "Lakeshire, Redridge", "Sentinel Hill, Westfall" })
 		emit({ m.Bob.plays or 0, m.Wave.plays or 0, m.Ripple:IsShown() })
 	"#);
@@ -5090,7 +5090,7 @@ fn bind_the_confirmation_is_answered_a_frame_after_it_shows_and_bound_your_heart
 		emit(state())
 		stub.fire("HEARTHSTONE_BOUND")
 		emit(printed("Bound your Hearthstone to Goldshire"))
-		-- A bind the game never reported: a later one by hand is not Polestar's.
+		-- A bind the game never reported: a later one by hand is not HopHopQuest's.
 		stub.messages = {}
 		visit(295); confirm()
 		stub.advance(10)
@@ -5212,7 +5212,7 @@ fn death_resurrection_sickness_is_forever_s_ten_minutes_from_level_11_or_what_th
 		q.level = 12
 		q.auras[15007] = { spellId = 15007, duration = 120, expirationTime = 1000 }
 		stub.fire("PLAYER_UNGHOST")
-		local seen = PolestarCharDB.qol.resSickness
+		local seen = HopHopQuestCharDB.qol.resSickness
 		emit({ seen.level, seen.seconds })
 		emit({ D.Sickness(12, seen), D.Sickness(13, seen) })
 		emit({ (D.Decide(1050, 20, 7, 12, nil, seen)) })
@@ -5350,7 +5350,7 @@ fn death_a_ghost_in_the_next_zone_is_led_to_the_corpse_on_its_own_zone_map_not_o
 #[test]
 fn death_in_metres_the_advice_gives_the_distances_in_metres() {
 	let out = run(r#"
-		Polestar.Set("nav.distanceUnit", "metres")
+		HopHopQuest.Set("nav.distanceUnit", "metres")
 		QoL.SetData({ spiritHealers = { { 0, 20, 0, 9000, 50, 49 } }, flightMasters = {} })
 		q.player = { c = 0, wx = 0, wy = 0 }
 		local _, cx, cy = q.mapPoint(0, -400)
@@ -5384,7 +5384,7 @@ fn death_released_outside_the_dungeon_you_died_in_the_arrow_runs_to_its_entrance
 		QoL.SetData({ spiritHealers = { { 0, 20, 0, 9000, 50, 49 } }, flightMasters = {} })
 		q.player = { c = 0, wx = 0, wy = 0 }
 		q.level = 30
-		Polestar.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("rfc"); fn("deadmines") end,
+		HopHopQuest.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("rfc"); fn("deadmines") end,
 			Instance = function(key)
 				if key == "rfc" then return { key = key, name = "Ragefire Chasm", map = 389, entrance = { map = 9000, x = 90, y = 90 } } end
 				return { key = key, name = "The Deadmines", map = 36, entrance = { map = 9000, x = 50, y = 30 } }
@@ -5441,16 +5441,16 @@ fn death_in_a_dungeon_is_the_run_back_in_never_the_spirit_healer_entrance_known_
 			return out
 		end
 		-- The Codex has the instance, not its entrance.
-		Polestar.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("alcaz-prison") end,
+		HopHopQuest.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("alcaz-prison") end,
 			Instance = function(key) return { key = key, name = "Alcaz Prison", map = 2994 } end }
 		emit(die("Alcaz Prison", 2994))
 		-- The Deadmines' entrance known, 5,000 yd away.
-		Polestar.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("deadmines") end,
+		HopHopQuest.Codex = { IsLoaded = function() return true end, Each = function(_, fn) fn("deadmines") end,
 			Instance = function(key) return { key = key, name = "The Deadmines", map = 36, entrance = { map = 9000, x = 50, y = 500 } } end }
 		emit(die("The Deadmines", 36))
 		-- Lookup off and the Codex not loaded: a raid's entrance is out of reach.
-		Polestar.Set("lookup.enabled", false)
-		Polestar.Codex = { IsLoaded = function() return false end, Load = function() return true end, Each = function(_, fn) fn("zg") end,
+		HopHopQuest.Set("lookup.enabled", false)
+		HopHopQuest.Codex = { IsLoaded = function() return false end, Load = function() return true end, Each = function(_, fn) fn("zg") end,
 			Instance = function(key) return { key = key, name = "Zul'Gurub", map = 309, entrance = { map = 9000, x = 50, y = 30 } } end }
 		emit(die("Zul'Gurub", 309))
 	"#);
@@ -5488,7 +5488,7 @@ fn instant_quest_text_sets_the_cvar_restores_the_player_value_when_turned_off_ab
 	assert_eq!(json!(out), json!(["1", "0", "1"]));
 	let absent = run("emit(stub.cvars.instantQuestText == nil)");
 	assert_eq!(absent[0], true);
-	let untouched = run_with("emit(stub.cvars.instantQuestText)", r#"stub.cvars.instantQuestText = "0""#, Some("PolestarDB = { schema = 1, settings = { qol = { instantQuestText = false } } }"));
+	let untouched = run_with("emit(stub.cvars.instantQuestText)", r#"stub.cvars.instantQuestText = "0""#, Some("HopHopQuestDB = { schema = 1, settings = { qol = { instantQuestText = false } } }"));
 	assert_eq!(untouched[0], "0", "off: the CVar is never touched");
 }
 
@@ -5605,7 +5605,7 @@ fn hide_quest_tracker_a_protected_tracker_waits_for_the_end_of_combat_the_gamepa
 		emit(f:IsShown())
 		set("hideQuestTracker", false)
 		f.protected = false
-		Polestar.GamepadUI = function() return true end
+		HopHopQuest.GamepadUI = function() return true end
 		set("hideQuestTracker", true)
 		emit(f:IsShown())
 	"#,
@@ -5866,7 +5866,7 @@ fn covered_defaults(before: &str, saved: Option<&str>) -> Value {
 		local o = {}
 		for _, k in ipairs({ __KEYS__ }) do o[k] = QoL.On(k) end
 		o.instantQuestText = QoL.On("instantQuestText")
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			for _, c in ipairs(spec.controls) do if c.key == "qol.sellJunk" then o.help = c.help end end
 		end
 		emit(o)
@@ -5892,11 +5892,11 @@ fn ellesmereui_overlapping_toggles_start_off_while_its_module_is_installed_and_e
 	assert!(is_match(text(&loaded["help"]), r"Off by default: EllesmereUI QoL does this too\."));
 
 	let later = covered_defaults("stub.qol.installed.EllesmereUIQoL = true", None);
-	assert_eq!(later["sellJunk"], false, "enabled but loading after Polestar counts");
+	assert_eq!(later["sellJunk"], false, "enabled but loading after HopHopQuest counts");
 	let disabled = covered_defaults("stub.qol.installed.EllesmereUIQoL = false", None);
 	assert_eq!(disabled["sellJunk"], true, "installed but disabled does not");
 
-	let mine = covered_defaults("stub.addonsLoaded.EllesmereUIQoL = true", Some("PolestarDB = { schema = 1, settings = { qol = { sellJunk = true } } }"));
+	let mine = covered_defaults("stub.addonsLoaded.EllesmereUIQoL = true", Some("HopHopQuestDB = { schema = 1, settings = { qol = { sellJunk = true } } }"));
 	assert_eq!(mine["sellJunk"], true);
 }
 
@@ -5927,12 +5927,12 @@ fn merchant_guild_bank_first_when_allowed_no_affordability_gate_as_blizzard_s_bu
 fn full_addon_qol_loads_with_every_module_and_creates_its_buttons_at_login() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"
-			local st = Polestar.QoL.GetXPStats()
-			emit({ qol = Polestar.QoL ~= nil, item = PolestarQuestItemButton ~= nil, target = PolestarTargetButton ~= nil,
-				hearth = PolestarHearthButton ~= nil, xp = st ~= nil and st.level ~= nil, healers = #Polestar.QoL.data.spiritHealers })
+			local st = HopHopQuest.QoL.GetXPStats()
+			emit({ qol = HopHopQuest.QoL ~= nil, item = HopHopQuestQuestItemButton ~= nil, target = HopHopQuestTargetButton ~= nil,
+				hearth = HopHopQuestHearthButton ~= nil, xp = st ~= nil and st.level ~= nil, healers = #HopHopQuest.QoL.data.spiritHealers })
 		"#
 		.into(),
 		..Default::default()
@@ -6115,7 +6115,7 @@ fn rest_boosted_rest_minutes_from_the_aura_off_and_the_sleeping_bag_cooldown_fro
 fn rest_a_real_change_fires_changed_and_the_minute_redraw_does_not() {
 	let out = run(r#"
 		local seen = {}
-		Polestar.On("QOL_REST_UPDATED", function(changed) seen[#seen + 1] = changed end)
+		HopHopQuest.On("QOL_REST_UPDATED", function(changed) seen[#seen + 1] = changed end)
 		q.auras[1229451] = { spellId = 1229451, duration = 3600, expirationTime = GetTime() + 125 }
 		stub.fire("UNIT_AURA", "player")
 		stub.fire("UNIT_AURA", "player")
@@ -6131,7 +6131,11 @@ fn rest_a_real_change_fires_changed_and_the_minute_redraw_does_not() {
 fn the_empty_cleansing_bowl_stays_on_the_button_until_filled_2101() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "QoL/QoL.xml"]), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Alliance")],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "QoL/QoL.xml"]),
+			Addon::name("HopHopQuest_Guides"),
+			Addon::name("HopHopQuest_Guides_Alliance"),
+		],
 		before: r#"
 local w = stub.world
 w.level = 18
@@ -6155,12 +6159,12 @@ GetQuestLogSpecialItemInfo = function(q) if q == 4763 and w.items[12347] then re
 		script: [
 			forge_addontest::TEST_PACK,
 			r#"
-local E, Q = Polestar.Engine, Polestar.QuestDB
-local frame = Polestar.MapFrames.era[1439]
+local E, Q = HopHopQuest.Engine, HopHopQuest.QuestDB
+local frame = HopHopQuest.MapFrames.era[1439]
 w.addMap(1439, { name = "Darkshore", c = frame.c, left = frame.left, right = frame.right, top = frame.top, bottom = frame.bottom })
 Q.SetMeta({})
 Q.AddChunk("quests", 4763, 4763, "4763\t'The Blackwood Corrupted;18;15;77;;1;3649;3649;;4762;;{2,12355,1;1439;;;;;1;{12341,12342,12343,12346,12347")
-local guide = assert(Polestar.Guides.Get("forever/alliance/03-darkshore"))
+local guide = assert(HopHopQuest.Guides.Get("forever/alliance/03-darkshore"))
 local well, camp, bowlIndex
 for _, step in ipairs(guide.steps) do
 	for i, goal in ipairs(step.goals) do
@@ -6168,11 +6172,11 @@ for _, step in ipairs(guide.steps) do
 		if goal.t == "use" and goal.item == 12347 then camp = step end
 	end
 end
-Polestar.RegisterGuide({ id = "test/bowl", pack = "test", title = "Auberdine", zone = 1439, steps = { assert(well), assert(camp) } })
+HopHopQuest.RegisterGuide({ id = "test/bowl", pack = "test", title = "Auberdine", zone = 1439, steps = { assert(well), assert(camp) } })
 E.SetGuide("test/bowl")
 local function sample()
 	stub.advance(1.1)
-	local button = PolestarQuestItemButton
+	local button = HopHopQuestQuestItemButton
 	emit({ step = E.GetStepIndex(), use = E.GetStepView(1).goals[bowlIndex].status,
 		shown = button:IsShown(), item = button:GetAttribute("item") or false })
 end
@@ -6215,7 +6219,7 @@ fn gossip_at_an_npc_the_step_has_no_goal_at_builds_no_step_view() {
 	let out = run(&[
 		INN,
 		r#"
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local views, real = 0, E.GetStepView
 		E.GetStepView = function(...) views = views + 1 return real(...) end
 		local function at(npc)

@@ -29,7 +29,7 @@ const opts = (extra = {}) => ({
 });
 
 function tmp() {
-	return tmpdir('polestar-travel-');
+	return tmpdir('hophopquest-travel-');
 }
 
 test('a flight master in a city uses its named city, not the surrounding region (#347)', () => {
@@ -163,7 +163,7 @@ test('the CLI writes byte-identical travel.json, TravelData.lua and FlightPaths.
 			const r = spawnSync(
 				process.execPath,
 				[
-					path.join(ROOT, 'tools', 'polestar.js'), 'travel', 'build', '--offline', '--shipped', 'none', '--grid', 'none',
+					path.join(ROOT, 'tools', 'hophopquest.js'), 'travel', 'build', '--offline', '--shipped', 'none', '--grid', 'none',
 					'--data', path.join(FIX, 'data'), '--recordings', path.join(FIX, 'recordings'), '--sources', path.join(FIX, 'sources'),
 					'--json', path.join(dir, 'travel.json'), '--lua', path.join(dir, 'TravelData.lua'), '--flight-lua', path.join(dir, 'FlightPaths.lua'),
 				],
@@ -185,11 +185,11 @@ test('the CLI writes byte-identical travel.json, TravelData.lua and FlightPaths.
 
 test('with --lua and no --flight-lua the CLI writes FlightPaths.lua beside it, never into the addon', () => {
 	const dir = tmp();
-	const committed = path.join(ROOT, 'addon', 'Polestar', 'Maps', 'FlightPaths.lua');
+	const committed = path.join(ROOT, 'addon', 'HopHopQuest', 'Maps', 'FlightPaths.lua');
 	const before = fs.readFileSync(committed, 'utf8');
 	try {
 		const r = spawnSync(process.execPath, [
-			path.join(ROOT, 'tools', 'polestar.js'), 'travel', 'build', '--offline', '--shipped', 'none', '--grid', 'none',
+			path.join(ROOT, 'tools', 'hophopquest.js'), 'travel', 'build', '--offline', '--shipped', 'none', '--grid', 'none',
 			'--data', path.join(FIX, 'data'), '--recordings', path.join(FIX, 'recordings'), '--sources', path.join(FIX, 'sources'),
 			'--json', path.join(dir, 'travel.json'), '--lua', path.join(dir, 'TravelData.lua'), '--travel-addon', path.join(dir, 'PT'),
 		], { encoding: 'utf8' });
@@ -239,7 +239,7 @@ test('generated TravelData.lua loads under Lua 5.1 and the addon planner routes 
 		assert.throws(() => planRoute({ ...common, faction: 'Scourge' }), /unknown faction "Scourge"/);
 		// The CLI: repeatable --known, --json exits 1 without a route, bad factions fail.
 		const cli = (...args) =>
-			spawnSync(process.execPath, [path.join(ROOT, 'tools', 'polestar.js'), 'travel', 'route', '--data', dir, '--lua', common.travelLua, ...args], { encoding: 'utf8' });
+			spawnSync(process.execPath, [path.join(ROOT, 'tools', 'hophopquest.js'), 'travel', 'route', '--data', dir, '--lua', common.travelLua, ...args], { encoding: 'utf8' });
 		const ends = ['--from', '1436,56,47', '--to', '1453,60,60'];
 		const ok = cli(...ends, '--known', 'Sentinel Hill, Westfall', '--known', 'Stormwind', '--json');
 		assert.equal(ok.status, 0, ok.stderr);
@@ -266,10 +266,10 @@ test('generated TravelData.lua loads under Lua 5.1 and the addon planner routes 
 function committedInns() {
 	return runAddon({
 		stubs: ['stub_nav.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
 		script: `
 			local out = {}
-			for _, inn in ipairs(Polestar.Nav.GetTravelData().inns) do out[#out + 1] = { npc = inn.npc, area = inn.area or false, names = inn.names } end
+			for _, inn in ipairs(HopHopQuest.Nav.GetTravelData().inns) do out[#out + 1] = { npc = inn.npc, area = inn.area or false, names = inn.names } end
 			emit(out)`,
 	}).emitted[0];
 }
@@ -347,7 +347,7 @@ test('a ship stop in the water 12 yd off a pier gets a board point on the deck; 
 	s.water(200, 0, ADT, ADT, 0, 2);
 	s.floor(190, 240, 262, 262, 2);
 	s.floor(280, 249, 283, 252, 2);
-	const dir = tmpdir('polestar-board-');
+	const dir = tmpdir('hophopquest-board-');
 	await buildGrid({
 		outDir: dir, workers: 0,
 		continents: [{ c: 0, name: 'test', tiles: [{ col: s.col, row: s.row }] }],
@@ -383,7 +383,7 @@ test('an end on dry ground gets the floor nearest its source\'s height: the entr
 	const s = new Scene();
 	s.box(200, 200, 11.5, 260, 260, 12, 1);
 	s.quad([170, 220, 0], [200, 220, 12], [200, 240, 12], [170, 240, 0], 1);
-	const dir = tmpdir('polestar-endz-');
+	const dir = tmpdir('hophopquest-endz-');
 	await buildGrid({
 		outDir: dir, workers: 0,
 		continents: [{ c: 0, name: 'test', tiles: [{ col: s.col, row: s.row }] }],
@@ -406,10 +406,10 @@ const GRID = path.join(ROOT, 'data', 'local', 'nav4');
 test('every boat end of the committed TravelData.lua is boarded on dry ground within 30 yd of its stop', () => {
 	const [ends] = runAddon({
 		stubs: ['stub_nav.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
 		script: `
 			local out = {}
-			for _, t in ipairs(Polestar.Nav.GetTravelData().transports) do
+			for _, t in ipairs(HopHopQuest.Nav.GetTravelData().transports) do
 				if t.kind == "boat" then
 					for _, s in ipairs({ "a", "b" }) do
 						local e, b = t[s], t[s].board

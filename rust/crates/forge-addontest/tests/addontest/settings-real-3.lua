@@ -1,4 +1,4 @@
--- A player's real SavedVariables from Polestar 0.3.6 (one account, two characters), cut down to
+-- A player's real SavedVariables from HopHopQuest 0.3.6 (one account, two characters), cut down to
 -- the settings and the per-character settings state: no names, realms, quests, guides, rares or recordings.
 return {
 	account = {

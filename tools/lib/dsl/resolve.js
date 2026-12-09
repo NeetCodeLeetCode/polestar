@@ -10,7 +10,7 @@
 
 const SPAWN_CHECK_YARDS = 50;
 // The fix hint for an id that is not in the reference data.
-const FIND_ID_HINT = 'find the id with `polestar find <name>`, or give its name in quotes';
+const FIND_ID_HINT = 'find the id with `hophopquest find <name>`, or give its name in quotes';
 
 const { buildCandidates } = require('./candidates');
 const { farmSpots } = require('./farmspots');
@@ -1018,7 +1018,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 	setIf(guide, 'races', h.races);
 	setIf(guide, 'classes', h.classes);
 	// `levels <min>-<max> <Faction>` (parse.js): each faction's range in `factionLevels`, the plain one standing in for a
-	// faction without its own; minLevel/maxLevel span them all (what a Polestar that reads no `factionLevels` shows).
+	// faction without its own; minLevel/maxLevel span them all (what a HopHopQuest that reads no `factionLevels` shows).
 	const levels = guideLevels(h);
 	if (levels) [guide.minLevel, guide.maxLevel] = levels;
 	if (h.factionLevels) {
@@ -1124,7 +1124,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 	setIf(guide, 'cons', h.cons);
 	// A guide without `author` is its pack's author's (opts.author, from
 	// pack.json); ours when no pack author is given.
-	guide.author = h.author || opts.author || 'Polestar';
+	guide.author = h.author || opts.author || 'HopHopQuest';
 	guide.version = h.version !== undefined ? h.version : 1;
 	// `section <Profession> <from>-<to>`: { skill, skillLine, from, to } per heading (a step's `section`
 	// is its index, 1-based); the engine starts a profession guide at the section the player's skill is in.
@@ -1356,7 +1356,7 @@ function resolveGuide(ast, data, diag, opts = {}) {
 // and labels keep pointing where they did. `keep <kind> <reason>` keeps one as a step (its kind emitted as `keep`).
 // An `along` step is passed already. Other categories keep every step as written. A trailing run of them, with no
 // step of work after it in the guide, is where the guide goes, not a way to a step: it stays as written (a pack made
-// only of places, `polestar new`'s template, still ends and hands over).
+// only of places, `hophopquest new`'s template, still ends and hands over).
 const PLACE_VERBS = new Set(['goto', 'fly', 'enter']);
 function placesOnly(step) {
 	let any = false;
@@ -1418,7 +1418,7 @@ function checkLabels(steps, err) {
 	});
 }
 
-// Goals Polestar checks off only on the step the route is on: arrivals, NPC
+// Goals HopHopQuest checks off only on the step the route is on: arrivals, NPC
 // visits, flights, hearths, and tasks and kills, clicks and uses without a
 // quest (the player ticks those). In an along step they never check off.
 const ON_STEP_ONLY = new Set(['goto', 'talk', 'hearth', 'die', 'getfp', 'fly', 'vendor', 'task']);
@@ -1436,7 +1436,7 @@ function checkAlongGoals(steps, warn) {
 		for (const goal of step.goals) {
 			if (!onStepOnly(goal)) continue;
 			const what = goal.quest === undefined && ['kill', 'interact', 'use'].includes(goal.t) ? `\`${goal.t}\` without \`quest\`` : `\`${goal.t}\``;
-			warn(goal._line, `${what} in an \`along\` step never checks off: Polestar checks it only on the step the route is on, so it stays listed${typeof step.along === 'string' ? ` until the step labelled ${step.along}` : ''}`, 'put it in a step of its own, or track something the game counts (a quest objective, a bag count)');
+			warn(goal._line, `${what} in an \`along\` step never checks off: HopHopQuest checks it only on the step the route is on, so it stays listed${typeof step.along === 'string' ? ` until the step labelled ${step.along}` : ''}`, 'put it in a step of its own, or track something the game counts (a quest objective, a bag count)');
 		}
 	}
 }
@@ -1678,7 +1678,7 @@ function resolveWhen(list, zoneId, levels, data, warn, sides, err) {
 				// A flight point named as for `getfp`: its taxi node for the step's factions, else the name alone.
 				w.name = p.name;
 				const bad = checkLocation(data, 'getfp', p.name);
-				if (bad) warn(p.line, `taxi "${p.name}": no flight point has that name, so Polestar never counts its flight path as known`, bad.hint);
+				if (bad) warn(p.line, `taxi "${p.name}": no flight point has that name, so HopHopQuest never counts its flight path as known`, bad.hint);
 				const node = goalNode(data, { t: 'getfp', location: p.name }, sides ? sides() : []);
 				if (node !== undefined) w.node = node;
 				break;
@@ -2482,7 +2482,7 @@ function resolveGoal(g, zoneMap, prev, data, err, warn, ctx = { sides: ['Allianc
 				(q.objectives.length ? err : warn)(
 					ln,
 					`quest ${g.quest} has ${q.objectives.length} objective(s) in data, not ${oi}${q.objectives.length ? `: ${listed()}` : ''}`,
-					q.objectives.length ? `write \`quest ${g.quest}.<n>\` with one of these (\`polestar find ${g.quest}\` lists them)` : `drop the \`.${oi}\`: write \`quest ${g.quest}\``,
+					q.objectives.length ? `write \`quest ${g.quest}.<n>\` with one of these (\`hophopquest find ${g.quest}\` lists them)` : `drop the \`.${oi}\`: write \`quest ${g.quest}\``,
 				);
 			}
 			const kind = v === 'kill' ? 'kill' : v === 'collect' ? 'item' : v === 'interact' ? 'object' : v === 'talk' ? 'talk' : null;
@@ -2756,7 +2756,7 @@ function checkNear(data, kinds, map, x, y, frame, ln, warn) {
 	if (!any) return;
 	if (!onMap && otherFrame) return; // known spawns on this map are in the other frame: not comparable
 	const what = kinds.length === 1 ? `${kinds[0].kind} ${kinds[0].id}` : 'the target';
-	const look = kinds.length === 1 ? `\`polestar find ${kinds[0].id} --kind ${kinds[0].kind}\`` : '`polestar find <id>`';
+	const look = kinds.length === 1 ? `\`hophopquest find ${kinds[0].id} --kind ${kinds[0].kind}\`` : '`hophopquest find <id>`';
 	const hint = `${look} prints a known spawn: check the coordinates against it, or keep them when the target stands elsewhere in Forever`;
 	if (!onMap) warn(ln, `explicit coordinates ${x},${y}: ${what} has no known spawn on map ${map}`, hint);
 	else warn(ln, `explicit coordinates ${x},${y} are more than ${SPAWN_CHECK_YARDS} yards from every known spawn of ${what}`, hint);

@@ -1,5 +1,5 @@
 //! Timing budgets: a figure read off a clock (os.clock's CPU time, a wall clock) held to a budget set on a quiet
-//! machine. GitHub's shared runners are neither quiet nor alike, so CI sets `POLESTAR_TIMING_BUDGETS=warn`: there
+//! machine. GitHub's shared runners are neither quiet nor alike, so CI sets `HOPHOPQUEST_TIMING_BUDGETS=warn`: there
 //! a figure over its budget prints a warning annotation and the test goes on. Anywhere else (unset, or any other
 //! value) it fails the test as `assert!` does, and the release gate runs them that way, alone on a quiet machine
 //! (docs/RELEASING.md, step 3). Everything else a timing test checks (allocations, counts, what shows) stays a
@@ -13,15 +13,15 @@
 use std::io::Write;
 
 /// The variable CI sets to `warn`.
-pub const ENV: &str = "POLESTAR_TIMING_BUDGETS";
+pub const ENV: &str = "HOPHOPQUEST_TIMING_BUDGETS";
 
-/// Whether a figure over its budget only warns (`POLESTAR_TIMING_BUDGETS=warn`).
+/// Whether a figure over its budget only warns (`HOPHOPQUEST_TIMING_BUDGETS=warn`).
 pub fn warns() -> bool {
 	std::env::var(ENV).is_ok_and(|v| v == "warn")
 }
 
 /// [`assert_timing!`]'s body: nothing when `within`; otherwise a panic with the message, or with
-/// `POLESTAR_TIMING_BUDGETS=warn` a GitHub warning annotation at the caller's line.
+/// `HOPHOPQUEST_TIMING_BUDGETS=warn` a GitHub warning annotation at the caller's line.
 #[track_caller]
 pub fn budget(within: bool, message: impl FnOnce() -> String) {
 	if let Some(line) = over(within, warns(), message) {
@@ -61,7 +61,7 @@ fn escape(s: &str) -> String {
 }
 
 /// `assert!` for a timing budget: fails the test where budgets are enforced, warns where
-/// `POLESTAR_TIMING_BUDGETS=warn` (CI on GitHub's runners). The message is formatted only when over budget.
+/// `HOPHOPQUEST_TIMING_BUDGETS=warn` (CI on GitHub's runners). The message is formatted only when over budget.
 #[macro_export]
 macro_rules! assert_timing {
 	($within:expr, $($message:tt)+) => {
@@ -80,7 +80,7 @@ mod tests {
 		let enforced = std::panic::catch_unwind(|| over(false, false, || "a step took 3 ms, budget 2 ms".into()));
 		assert_eq!(enforced.unwrap_err().downcast_ref::<String>().map(String::as_str), Some("a step took 3 ms, budget 2 ms"));
 		let line = over(false, true, || "a step took 3 ms\nbudget 2 ms".into()).unwrap();
-		let want = format!("line={},title=Timing budget (POLESTAR_TIMING_BUDGETS=warn)::a step took 3 ms%0Abudget 2 ms\n", line!() - 1);
+		let want = format!("line={},title=Timing budget (HOPHOPQUEST_TIMING_BUDGETS=warn)::a step took 3 ms%0Abudget 2 ms\n", line!() - 1);
 		assert!(line.starts_with("::warning file=") && line.contains("timing.rs,") && line.ends_with(&want), "{line}");
 	}
 

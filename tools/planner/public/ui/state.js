@@ -56,7 +56,7 @@ export function emit(ev, data) {
 
 // ---------------------------------------------------------------- persistence
 
-const KEY = 'polestar.planner';
+const KEY = 'hophopquest.planner';
 export function loadPrefs() {
 	try {
 		return JSON.parse(localStorage.getItem(KEY) || '{}') || {};

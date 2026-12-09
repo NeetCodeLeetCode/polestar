@@ -10,19 +10,19 @@ const { runAddon } = require('./helpers/lua');
 
 const run = (script) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar'],
+	addons: ['HopHopQuest'],
 	script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/verdict", pack = "test", title = "Verdict", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/verdict", pack = "test", title = "Verdict", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "goto", map = 1429, x = 0.40, y = 0.30, text = "Go to the hill" } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local GF, E = Polestar.UI.GuideFrame, Polestar.Engine
+HopHopQuest.Set("ui.shown", true)
+local GF, E = HopHopQuest.UI.GuideFrame, HopHopQuest.Engine
 local function row(extra)
 	local v = { step = 1, index = 1, here = "goal", t = "kill", hereText = "Kill Razormane Geomancer", yards = 50 }
 	for k, x in pairs(extra) do v[k] = x end
@@ -66,9 +66,9 @@ emit(subs())`);
 test("the compact window keeps the line, and the switch turns the words off", () => {
 	const out = run(`
 rows = { row({ way = "now", waySecs = 3, waySub = "On your way" }), row({}) }
-Polestar.Set("ui.compact", true); draw()
+HopHopQuest.Set("ui.compact", true); draw()
 local out = { subs()[1], subs()[2] }
-Polestar.Set("fork.onTheWayList", false); draw()
+HopHopQuest.Set("fork.onTheWayList", false); draw()
 out[3] = subs()[1]
 emit(out)`);
 	assert.equal(out[0], 'If passing · +3 s');
@@ -78,7 +78,7 @@ emit(out)`);
 
 test("the verdict's tooltip sentence carries the planner's seconds", () => {
 	const out = run(`
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 local _, _, tip = UI.WayVerdict(row({ way = "now", waySecs = 120 }))
 local _, _, none = UI.WayVerdict(row({ way = "now", waySecs = 0.2 }))
 emit({ tip, none })`);

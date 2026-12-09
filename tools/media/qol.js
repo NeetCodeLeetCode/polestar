@@ -11,7 +11,7 @@
 //   qol-fly-arrow flight map destination: a bold down arrow with a heavy dark rim
 //   qol-fly-ring  flight map destination: the ring on the node, heavy dark rim
 //
-//   node tools/polestar.js media qol
+//   node tools/hophopquest.js media qol
 
 const path = require('node:path');
 const { Canvas, sdf } = require('../lib/tga');

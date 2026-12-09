@@ -75,15 +75,15 @@ w.moveTo(1429, 48.5, 42.5)"#;
 const MAGE: &str = r#"
 stub.world.class, stub.world.className, stub.world.classID = "MAGE", "Mage", 8"#;
 
-// Logged in on the guide, Ana (in the party, heard running Polestar) of class `ANA_CLASS`.
+// Logged in on the guide, Ana (in the party, heard running HopHopQuest) of class `ANA_CLASS`.
 const SETUP: &str = r#"
 stub.login()
 stub.advance(0.5)
-local w, p, P, E = stub.world, stub.party, Polestar.Party, Polestar.Engine
+local w, p, P, E = stub.world, stub.party, HopHopQuest.Party, HopHopQuest.Engine
 local G = "forever/alliance/human/01-northshire"
 E.SetGuide(G)
 stub.advance(0.5)
-local function at(i) return P.StepKey(Polestar.Guides.Get(G), i) .. "|" .. G end
+local function at(i) return P.StepKey(HopHopQuest.Guides.Get(G), i) .. "|" .. G end
 local function pos1(i, version)
 	local m = P.MyPos()
 	return "1P|" .. i .. "|0.3.5|" .. m.pack .. "|" .. (version or m.packVersion) .. "|" .. G
@@ -100,15 +100,15 @@ local function texts(all)
 end
 local function skipped()
 	local out = {}
-	for s in pairs(Polestar.CharState().skipped[G] or {}) do out[#out + 1] = s end
+	for s in pairs(HopHopQuest.CharState().skipped[G] or {}) do out[#out + 1] = s end
 	table.sort(out)
 	return out
 end
 local function prompt()
 	local last = stub.popups[#stub.popups]
-	return last and last.which == "POLESTAR_PARTY_SYNC" and last or nil
+	return last and last.which == "HOPHOPQUEST_PARTY_SYNC" and last or nil
 end
-local dialog = function() return StaticPopupDialogs.POLESTAR_PARTY_SYNC end
+local dialog = function() return StaticPopupDialogs.HOPHOPQUEST_PARTY_SYNC end
 p.join("Ana")
 p.set("Ana", { class = ANA_CLASS, classID = ANA_ID, race = "Human", raceID = 1 })
 stub.advance(1)
@@ -132,13 +132,13 @@ fn run(before: &str, ana: (&str, u32), script: &str) -> Vec<Value> {
 	let errors: Vec<String> = r.diag.errors().into_iter().map(forge_guide::diag::format).collect();
 	assert_eq!(errors, Vec::<String>::new());
 	let pack = write_our_test_pack(&r.guides);
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
 	let setup = SETUP.replace("ANA_CLASS", &format!("{:?}", ana.0)).replace("ANA_ID", &ana.1.to_string());
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
 		before: format!("{WORLD}\n{before}"),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!("{loads}\n{setup}\n{script}"),
 		..Default::default()
 	})
@@ -224,7 +224,7 @@ fn sync_a_member_on_another_guide_with_the_same_quest_work_is_with_you_2897() {
 local function on(guide, i)
 	local m = P.MyPos()
 	p.receive("Ana-TestRealm", "1P|" .. i .. "|0.3.5|" .. m.pack .. "|" .. m.packVersion .. "|" .. guide)
-	p.receive("Ana-TestRealm", "2P|" .. P.StepKey(Polestar.Guides.Get(guide), i) .. "|" .. guide)
+	p.receive("Ana-TestRealm", "2P|" .. P.StepKey(HopHopQuest.Guides.Get(guide), i) .. "|" .. guide)
 end
 emit(E.GetLiveStep())
 on("forever/alliance/human/01-along", 2)
@@ -246,7 +246,7 @@ fn sync_your_place_goes_out_by_number_for_old_clients_and_by_step_key_after_it()
 		&format!(
 			"{TO_KOBOLDS}{}",
 			r#"
-Polestar.Set("party.share", true)
+HopHopQuest.Set("party.share", true)
 p.sent = {}
 p.receive("Ana-TestRealm", "1H|0.3.5")
 stub.advance(8)
@@ -332,7 +332,7 @@ fn sync_with_the_gamepad_interface_shows_no_prompt_and_declines_saying_why() {
 p.sent = {}
 stub.messages = {}
 p.receive("Ana-TestRealm", "2G|" .. at(4))
-emit({ gamepad = Polestar.GamepadUI(), prompt = prompt() ~= nil, live = E.GetLiveStep(), sent = texts(), said = stub.messages[#stub.messages] or false })"#,
+emit({ gamepad = HopHopQuest.GamepadUI(), prompt = prompt() ~= nil, live = E.GetLiveStep(), sent = texts(), said = stub.messages[#stub.messages] or false })"#,
 	);
 	assert_eq!(out[0]["gamepad"], true);
 	assert_eq!(out[0]["prompt"], false, "its focus owns the game's dialogs");
@@ -418,13 +418,13 @@ emit(stub.messages)"#
 	assert_eq!(out[0][1], false, "a second ask within 30 s does not go out");
 	assert_eq!(out[0][2], json!([format!("2G|{}", out[0][3].as_str().unwrap())]));
 	let said: Vec<&str> = out[1].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
-	assert_eq!(said.len(), 3, "Ana's second answer and Ben's (he was not asked: not heard running Polestar then) say nothing: {said:?}");
+	assert_eq!(said.len(), 3, "Ana's second answer and Ben's (he was not asked: not heard running HopHopQuest then) say nothing: {said:?}");
 	assert!(said[0].contains("Asked your party to sync to your step."), "{said:?}");
 	assert!(said[1].contains("You asked a moment ago: wait 30 seconds."), "{said:?}");
 	assert!(said[2].contains("Ana synced to your guide."), "{said:?}");
 }
 
-// #4787: a guide Polestar builds for one character (a dungeon's pick-up run, a Lookup guide, Free mode:
+// #4787: a guide HopHopQuest builds for one character (a dungeon's pick-up run, a Lookup guide, Free mode:
 // "lookup/<kind>/<id>") is not in the others' copies, and theirs would hold other steps. Asking the party to
 // sync to it sends nothing and says why, instead of every member answering that they can't.
 #[test]
@@ -433,9 +433,9 @@ fn sync_asking_from_a_guide_built_for_your_character_sends_nothing_and_says_why_
 		"",
 		MAGE_ANA,
 		r#"
-local ok, err = Polestar.RegisterGuide({
+local ok, err = HopHopQuest.RegisterGuide({
 	id = "lookup/pickup/test-stronghold", pack = "lookup", title = "Test Stronghold", category = "Lookup",
-	author = "Polestar", version = 1, lookup = { kind = "pickup", id = "test-stronghold" },
+	author = "HopHopQuest", version = 1, lookup = { kind = "pickup", id = "test-stronghold" },
 	steps = { { title = "Somewhere", goals = { { t = "goto", text = "Somewhere", map = 1429, x = 40.0, y = 40.0 } } } },
 })
 emit({ ok, err or false })

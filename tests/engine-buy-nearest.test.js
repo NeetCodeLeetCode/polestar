@@ -37,7 +37,7 @@ w.zone, w.subzone = "Elwynn Forest", "Goldshire"
 
 // The compiled blacksmithing guide's sellers of the hammer on these maps.
 const GUIDE = `
-Polestar.RegisterGuide({ id = "test/hammer", pack = "test", title = "Blacksmithing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/hammer", pack = "test", title = "Blacksmithing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Buy a Blacksmith Hammer", goals = { { t = "buy", item = 5956, itemName = "Blacksmith Hammer", count = 1, candidates = {
 		{ npc = 3168, npcName = "Flakk", map = 1411, x = 52.89, y = 41.91, faction = "H" },
 		{ npc = 3187, npcName = "Tai'tasi", map = 1411, x = 56.33, y = 73.81, faction = "H" },
@@ -63,11 +63,11 @@ function run(world, script) {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua'],
 		before: world,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
 ${GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 stub.login()
 E.SetGuide("test/hammer")

@@ -1,4 +1,4 @@
-//! The settings window's live previews (addon/Polestar_Options/UI/Preview.lua): every Look tab's preview is a band,
+//! The settings window's live previews (addon/HopHopQuest_Options/UI/Preview.lua): every Look tab's preview is a band,
 //! the element the tab sets, alone, at its real size, only as tall as it, its one hint line and no chrome; laid out
 //! again at once on its settings while it shows and on its next show else, never cut off (smaller past its room, and
 //! saying so), its parts on whole pixels. A registered page's own frame keeps its contract: shown whole and smaller
@@ -8,8 +8,8 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const HELPERS: &str = r#"
-local UI = Polestar.UI
-Polestar.Fire("SHOW_OPTIONS")
+local UI = HopHopQuest.UI
+HopHopQuest.Fire("SHOW_OPTIONS")
 stub.advance(0.5)
 -- Both are the settings' addon's: there once the window has opened.
 local P, O = UI.Preview, UI.Options
@@ -33,7 +33,7 @@ end
 "#;
 
 fn run_script(script: String) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("Polestar")], login: true, script, ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("HopHopQuest")], login: true, script, ..Default::default() }).remove(0)
 }
 
 fn run(script: &str) -> Value {
@@ -69,11 +69,11 @@ fn every_look_tab_s_preview_is_a_band() {
 }
 
 // No chrome over a band: on no Look tab a "Preview" label, a Live mark or a backdrop chip. The old stage's backdrop
-// pick (PolestarDB.optionsBackdrop, never a setting) is cleared the first time the window opens.
+// pick (HopHopQuestDB.optionsBackdrop, never a setting) is cleared the first time the window opens.
 #[test]
 fn no_look_tab_has_a_preview_label_a_live_mark_or_a_backdrop_chip_and_the_old_backdrop_pick_is_cleared() {
 	let out = run_script(format!(
-		"PolestarDB.optionsBackdrop = \"sky\"\n{HELPERS}\n{}",
+		"HopHopQuestDB.optionsBackdrop = \"sky\"\n{HELPERS}\n{}",
 		r#"
 		local chrome, words = {}, {}
 		for _, at in ipairs(lookTabs()) do
@@ -88,7 +88,7 @@ fn no_look_tab_has_a_preview_label_a_live_mark_or_a_backdrop_chip_and_the_old_ba
 				end
 			end
 		end
-		emit({ chrome = table.concat(chrome, ", "), words = table.concat(words, ", "), backdrop = PolestarDB.optionsBackdrop == nil })"#
+		emit({ chrome = table.concat(chrome, ", "), words = table.concat(words, ", "), backdrop = HopHopQuestDB.optionsBackdrop == nil })"#
 	));
 	assert_eq!(out, json!({ "chrome": "", "words": "", "backdrop": true }));
 }
@@ -99,7 +99,7 @@ fn no_look_tab_has_a_preview_label_a_live_mark_or_a_backdrop_chip_and_the_old_ba
 #[test]
 fn the_guide_window_band_crops_a_window_taller_than_its_room_and_fades_it_out_at_its_foot() {
 	let out = run(r#"
-		Polestar.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcoming", 3)
 		local gw = shown("guidewindow")
 		gw:Focus("guideWindow.tabHeight")
 		local top = gw.Scene.Fade:IsShown()
@@ -118,10 +118,10 @@ fn every_band_is_as_tall_as_its_element_and_its_parts_and_never_over_55_percent(
 	let out = run(r#"
 		-- The window draws at 0.92 (W.SETTINGS_SCALE_BASE): 1141 tall is the most the 1080-pixel screen holds, room
 		-- for every band but Theme's at its real size.
-		Polestar.Set("ui.optionsSize", { 1680, 1141 })
+		HopHopQuest.Set("ui.optionsSize", { 1680, 1141 })
 		stub.advance(0.2)
 		O.Relayout()
-		local out, win = {}, PolestarOptions
+		local out, win = {}, HopHopQuestOptions
 		local room = win:GetHeight() - 112 - 40 - 56
 		for _, at in ipairs(lookTabs()) do
 			local f, host = shown(at[1], at[2])
@@ -188,7 +188,7 @@ fn a_band_holds_its_element_alone_at_its_real_size_centred_its_strings_12_px_or_
 				local c = f.Card
 				local _, _, _, x = c:GetPoint(1)
 				local g = c:GetScale()
-				o.scale = math.abs(g - Polestar.UI.Toasts.Scale(kind) * P.TrueScale(f)) < 1e-6
+				o.scale = math.abs(g - HopHopQuest.UI.Toasts.Scale(kind) * P.TrueScale(f)) < 1e-6
 				o.centred = math.abs(x * g * 2 + c:GetWidth() * g - f:GetWidth()) <= 2
 			end
 			out[where] = o
@@ -222,7 +222,7 @@ fn theme_s_three_fit_the_default_window_at_90_to_95_percent_without_a_fit_note_a
 		end
 		local f = shown("theme", "Essentials")
 		local default = { fit = f.psFit, hint = f.Hint:IsShown() and f.Hint:GetText() or false, whole = whole(f.Heads) and whole(f.Toast) }
-		Polestar.Set("ui.optionsSize", { 1800, 1141 })
+		HopHopQuest.Set("ui.optionsSize", { 1800, 1141 })
 		stub.advance(0.2)
 		O.Relayout()
 		f = shown("theme", "Essentials")
@@ -332,7 +332,7 @@ fn the_accent_row_lights_every_surface_the_accent_paints_in_the_scene_and_in_the
 				if made.psLit then lit[region] = true end
 			end
 		end
-		local C, heads, toast, win = f.Scene.Copy, f.Heads, f.Toast, PolestarOptions
+		local C, heads, toast, win = f.Scene.Copy, f.Heads, f.Toast, HopHopQuestOptions
 		-- The heads-up card's accent parts the look draws (the house look draws no stripe), every one lit.
 		local cardParts, cardLit = 0, true
 		for _, part in ipairs({ heads.Stripe, heads.Ring, heads.Head, heads.Badge }) do
@@ -365,7 +365,7 @@ fn the_accent_row_lights_every_surface_the_accent_paints_in_the_scene_and_in_the
 		fills = lit[win.HeaderTools.Fill] and 1 or 0
 		-- A switch turned on lights too.
 		stub.RunScript(rows["ui.accent"], "OnLeave")
-		Polestar.Set("ui.classAccent", true)
+		HopHopQuest.Set("ui.classAccent", true)
 		stub.advance(0.1)
 		stub.RunScript(rows["ui.accent"], "OnEnter")
 		for _, rec in ipairs(host.psByKey["ui.accent"] or {}) do
@@ -528,12 +528,12 @@ fn a_band_lays_itself_out_again_at_once_on_its_settings_while_shown_and_on_its_n
 		f:Show()
 		f:Layout(500)
 		local base = laid
-		Polestar.Set("nav.arrowScale", 1.4)
+		HopHopQuest.Set("nav.arrowScale", 1.4)
 		local shownLaid = laid - base
-		Polestar.Set("behavior.autoAccept", false)
+		HopHopQuest.Set("behavior.autoAccept", false)
 		local other = laid - base - shownLaid
 		f:Hide()
-		Polestar.Set("nav.arrowScale", 1.2)
+		HopHopQuest.Set("nav.arrowScale", 1.2)
 		local hiddenLaid = laid - base - shownLaid
 		f:Show()
 		emit({ shown = shownLaid, other = other, hidden = hiddenLaid, onShow = laid - base - shownLaid })"#);
@@ -562,12 +562,12 @@ fn a_registered_frame_taller_than_its_room_is_shown_whole_smaller_and_its_line_s
 			end
 		end
 		local function toggle() return { { kind = "toggle", key = "nav.arrow", label = "Arrow" } } end
-		Polestar.RegisterOptions({ page = "Preview test", key = "previewtest", order = 90, tab = "Tall", section = "S",
+		HopHopQuest.RegisterOptions({ page = "Preview test", key = "previewtest", order = 90, tab = "Tall", section = "S",
 			preview = preview(2000, "A tall scene"), controls = toggle() })
-		Polestar.RegisterOptions({ page = "Preview test", tab = "Short", section = "T",
+		HopHopQuest.RegisterOptions({ page = "Preview test", tab = "Short", section = "T",
 			preview = preview(120, function() return "A short scene" end), controls = toggle() })
 		local f, host = shown("previewtest", "Tall")
-		local room = PolestarOptions:GetHeight() - 112 - 40 - 56
+		local room = HopHopQuestOptions:GetHeight() - 112 - 40 - 56
 		local _, size = host.Line:GetFont()
 		local tall = { scale = f:GetScale(), slot = host:GetHeight(), cap = math.floor(room * 0.55), size = size,
 			line = host.Line:IsShown() and host.Line:GetText() or false, again = #laid >= 2 and laid[#laid] > laid[#laid - 1] }

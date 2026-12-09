@@ -1,4 +1,4 @@
-//! The Dungeons section of the hub (addon/Polestar/UI/Dungeons.lua) over the real Dungeons runtime and the
+//! The Dungeons section of the hub (addon/HopHopQuest/UI/Dungeons.lua) over the real Dungeons runtime and the
 //! synthetic Codex pack of tests/fixtures/codex/dungeons.json (Wailing Caverns with its quests and bosses, the
 //! Deadmines, a Forever dungeon with nothing known), against the fake Engine of tests/lua/stub_ui.lua. The
 //! character: a level 20 Tauren.
@@ -85,13 +85,13 @@ fn pack_of(codex: &Value, inputs: &Value) -> CodexPack {
 const SETUP: &str = r#"uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 20, "Tauren", "DRUID", "Horde"
 OpenWorldMap = function(map) uistub.worldMap = map end
 local done, log = { [1490] = true }, { [914] = true }
-Polestar.Compat.IsQuestCompleted = function(id) return done[id] or false end
-Polestar.Compat.IsOnQuest = function(id) return log[id] or false end
-Polestar.Compat.IsQuestReadyForTurnIn = function() return false end
-local DS, P = Polestar.UI.DungeonsSection, Polestar.UI.Picker
+HopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end
+HopHopQuest.Compat.IsOnQuest = function(id) return log[id] or false end
+HopHopQuest.Compat.IsQuestReadyForTurnIn = function() return false end
+local DS, P = HopHopQuest.UI.DungeonsSection, HopHopQuest.UI.Picker
 local function navs()
 	local out = {}
-	for _, b in ipairs(PolestarPicker.navButtons) do
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do
 		if b:IsShown() then out[#out + 1] = { b.psKey, b.Label:GetText(), b.Count:IsShown() and b.Count:GetText() or "" } end
 	end
 	return out
@@ -103,7 +103,7 @@ local function cardNames()
 end
 local function tabs()
 	local out = {}
-	for _, t in ipairs(PolestarPicker.tabButtons) do if t:IsShown() then out[#out + 1] = t.Label:GetText() end end
+	for _, t in ipairs(HopHopQuestPicker.tabButtons) do if t:IsShown() then out[#out + 1] = t.Label:GetText() end end
 	return out
 end
 local function segs()
@@ -144,7 +144,7 @@ fn run_pack(script: &str, pack: Option<CodexPack>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: pack.as_ref().map(|p| p.stub_lua.clone()).unwrap_or_default(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{SETUP}\n{script}"),
 		..Default::default()
 	})
@@ -161,9 +161,9 @@ fn strs(v: &Value) -> Vec<String> {
 #[test]
 fn show_dungeon_nil_opens_the_hub_at_home_level_bands_in_the_sidebar_the_dungeons_for_your_level_as_cards_the_faction_filter_yours_first() {
 	let out = run(r#"
-		Polestar.Dungeons.Open()
-		emit({ section = P.Section(), navs = navs(), cards = cardNames(), segs = segs(), title = PolestarPicker.Title:GetText(),
-			sub = PolestarPicker.Subtitle:GetText(), tabRow = PolestarPicker.TabRow:IsShown(), shown = DS.Shown(),
+		HopHopQuest.Dungeons.Open()
+		emit({ section = P.Section(), navs = navs(), cards = cardNames(), segs = segs(), title = HopHopQuestPicker.Title:GetText(),
+			sub = HopHopQuestPicker.Subtitle:GetText(), tabRow = HopHopQuestPicker.TabRow:IsShown(), shown = DS.Shown(),
 			stats = DS.cards[1].Stats:GetText(), chip = DS.cards[1].Yours:IsShown() })"#);
 	let out = &out[0];
 	assert_eq!(out["section"], "Dungeons");
@@ -206,7 +206,7 @@ fn for_your_level_starts_at_the_recommended_level_and_leaves_out_dungeons_inside
 		r#"
 		local function at(level, f)
 			uistub.player.level = level
-			Polestar.Dungeons.Open()
+			HopHopQuest.Dungeons.Open()
 			DS.SetFaction(f)
 			DS.SetBand("level")
 			local keep = { ["Ruins of Lordaeron"] = true, ["The Hall of Thanes"] = true, ["Ragefire Chasm"] = true }
@@ -237,13 +237,13 @@ fn for_your_level_starts_at_the_recommended_level_and_leaves_out_dungeons_inside
 #[test]
 fn for_your_level_sorts_by_closeness_to_best_at_and_marks_dungeons_4_levels_under_it_tough_uldaman_at_35_vs_42() {
 	let out = run(r#"
-		Polestar.Dungeons.Load()
+		HopHopQuest.Dungeons.Load()
 		local function bosses(list)
 			local t = {}
 			for i, l in ipairs(list) do t[i] = string.format("{order=%d,name=%q,level=%d}", i, "Boss " .. i, l) end
 			return "return {bosses={" .. table.concat(t, ",") .. "}}"
 		end
-		Polestar.Dungeons.Register("dungeon", {
+		HopHopQuest.Dungeons.Register("dungeon", {
 			uldaman = { name = "Uldaman", kind = "dungeon", minLevel = 35, maxLevel = 47, players = 10, zoneName = "Badlands" },
 			["scarlet-monastery"] = { name = "Scarlet Monastery", kind = "dungeon", minLevel = 30, maxLevel = 42, players = 10, zoneName = "Tirisfal Glades" },
 			["razorfen-downs"] = { name = "Razorfen Downs", kind = "dungeon", minLevel = 35, maxLevel = 41, players = 10, zoneName = "The Barrens" },
@@ -254,7 +254,7 @@ fn for_your_level_sorts_by_closeness_to_best_at_and_marks_dungeons_4_levels_unde
 		})
 		local function at(level)
 			uistub.player.level = level
-			Polestar.Dungeons.Open()
+			HopHopQuest.Dungeons.Open()
 			DS.SetFaction("All")
 			DS.SetBand("level")
 			local out = {}
@@ -277,7 +277,7 @@ fn for_your_level_sorts_by_closeness_to_best_at_and_marks_dungeons_4_levels_unde
 		for _, c in ipairs(DS.cards) do
 			if c:IsShown() and c.Name:GetText() == "Uldaman" then tough = { c.Yours:IsShown(), c.Yours.Text:GetText() } end
 		end
-		Polestar.Dungeons.Open("uldaman")
+		HopHopQuest.Dungeons.Open("uldaman")
 		local _, _, pg = DS.Frames()
 		emit({ at35 = at35, at42 = at42, chips = chips, tough = tough, sub = pg.Sub:GetText() })"#);
 	let out = &out[0];
@@ -298,18 +298,18 @@ fn for_your_level_sorts_by_closeness_to_best_at_and_marks_dungeons_4_levels_unde
 #[test]
 fn home_all_dungeons_groups_by_band_the_faction_filter_changes_the_counts_search_narrows_and_enter_opens_the_first() {
 	let out = run(r#"
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		DS.SetBand("all")
 		local deadmines = DS.cards[1].Stats:GetText()
-		local all = { cards = cardNames(), heads = DS.Shown().heads, title = PolestarPicker.Title:GetText(), yours = DS.cards[2].Yours:IsShown(),
+		local all = { cards = cardNames(), heads = DS.Shown().heads, title = HopHopQuestPicker.Title:GetText(), yours = DS.cards[2].Yours:IsShown(),
 			forever = DS.cards[3].Forever:IsShown() }
 		DS.SetFaction("All")
 		local both = DS.cards[2].Stats:GetText()
 		DS.SetFaction("Alliance")
 		local alliance = { DS.cards[1].Stats:GetText(), segs() }
-		local box = Polestar.UI.Picker.search
+		local box = HopHopQuest.UI.Picker.search
 		box:SetText("wail"); stub.RunScript(box, "OnTextChanged", true)
-		local found = { cards = cardNames(), title = PolestarPicker.Title:GetText(), sub = PolestarPicker.Subtitle:GetText() }
+		local found = { cards = cardNames(), title = HopHopQuestPicker.Title:GetText(), sub = HopHopQuestPicker.Subtitle:GetText() }
 		DS.Enter()
 		emit({ deadmines = deadmines, all = all, both = both, alliance = alliance, found = found, page = DS.Page(), tab = DS.Tab() })"#);
 	let out = &out[0];
@@ -334,15 +334,15 @@ fn home_all_dungeons_groups_by_band_the_faction_filter_changes_the_counts_search
 #[test]
 fn a_search_left_for_another_section_is_gone_when_dungeons_shows_again_and_the_bands_work() {
 	let out = run(r#"
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		local box = P.search
 		box:SetText("test"); stub.RunScript(box, "OnTextChanged", true)
-		local searched = PolestarPicker.Title:GetText()
+		local searched = HopHopQuestPicker.Title:GetText()
 		P.ShowSection("Lookup")
 		P.ShowSection("Dungeons")
-		local back = { box = box:GetText(), title = PolestarPicker.Title:GetText(), band = DS.Shown().band }
+		local back = { box = box:GetText(), title = HopHopQuestPicker.Title:GetText(), band = DS.Shown().band }
 		DS.SetBand("all")
-		emit({ searched = searched, back = back, all = { title = PolestarPicker.Title:GetText(), cards = cardNames() } })"#);
+		emit({ searched = searched, back = back, all = { title = HopHopQuestPicker.Title:GetText(), cards = cardNames() } })"#);
 	let out = &out[0];
 	assert_eq!(out["searched"], "Search");
 	assert_eq!(out["back"]["box"], "");
@@ -358,16 +358,16 @@ fn a_search_left_for_another_section_is_gone_when_dungeons_shows_again_and_the_b
 #[test]
 fn while_searching_the_bands_count_the_matches_and_a_band_narrows_the_results() {
 	let out = run(r#"
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		local box = P.search
 		box:SetText("caverns"); stub.RunScript(box, "OnTextChanged", true)
 		local found = { navs = navs(), cards = cardNames() }
 		DS.SetBand("50")
-		local fifty = { cards = #cardNames(), title = PolestarPicker.Title:GetText() }
+		local fifty = { cards = #cardNames(), title = HopHopQuestPicker.Title:GetText() }
 		DS.SetBand("10")
 		local ten = { cards = cardNames(), band = DS.Shown().band }
 		box:SetText(""); stub.RunScript(box, "OnTextChanged", true)
-		emit({ found = found, fifty = fifty, ten = ten, cleared = { title = PolestarPicker.Title:GetText(), cards = cardNames() } })"#);
+		emit({ found = found, fifty = fifty, ten = ten, cleared = { title = HopHopQuestPicker.Title:GetText(), cards = cardNames() } })"#);
 	let out = &out[0];
 	assert_eq!(
 		out["found"]["navs"],
@@ -394,11 +394,11 @@ fn while_searching_the_bands_count_the_matches_and_a_band_narrows_the_results() 
 #[test]
 fn home_a_names_pack_landing_late_renames_the_cards() {
 	let out = run(r#"
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		DS.SetBand("all")
 		local before = cardNames()
-		local list = Polestar.Dungeons.List
-		Polestar.Dungeons.List = function(...)
+		local list = HopHopQuest.Dungeons.List
+		HopHopQuest.Dungeons.List = function(...)
 			local out = {}
 			for i, d in ipairs(list(...)) do
 				local c = {}
@@ -408,7 +408,7 @@ fn home_a_names_pack_landing_late_renames_the_cards() {
 			end
 			return out
 		end
-		Polestar.Fire("NAMES_LOADED")
+		HopHopQuest.Fire("NAMES_LOADED")
 		emit({ before = before, after = cardNames() })"#);
 	assert!(strs(&out[0]["before"]).contains(&"Wailing Caverns".to_string()));
 	assert!(strs(&out[0]["after"]).contains(&"Cavernes des Lamentations".to_string()));
@@ -419,17 +419,17 @@ fn a_page_the_painting_header_with_the_name_facts_and_actions_tabs_with_counts_g
 	let out = run(r#"
 		-- Nothing in the log: the hand-in stays away, so "Show on map" keeps its place among three actions.
 		log[914] = nil
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		local head = { pg.Title:GetText(), pg.Sub:GetText(), pg.GoQuiet:IsShown(), pg.MapBtn:IsShown(), pg.Back:IsShown(), pg.Forever:IsShown(),
-			PolestarPicker.Title:GetText(), PolestarPicker.Title:GetAlpha(), PolestarPicker.Band:IsShown(), pg.Art:IsShown() }
+			HopHopQuestPicker.Title:GetText(), HopHopQuestPicker.Title:GetAlpha(), HopHopQuestPicker.Band:IsShown(), pg.Art:IsShown() }
 		local nav = {}
-		Polestar.Nav.SetTarget = function(map, x, y, label) nav = { map, x, y, label } return true end
+		HopHopQuest.Nav.SetTarget = function(map, x, y, label) nav = { map, x, y, label } return true end
 		pg.GoQuiet:Click()
 		pg.MapBtn:Click()
 		pg.Back:Click()
 		emit({ head = head, tabs = (function() DS.Open("wailing-caverns") return tabs() end)(), nav = nav, map = uistub.worldMap,
-			back = (function() DS.Home() return { DS.Page() or false, PolestarPicker.Title:GetAlpha(), PolestarPicker.Band:IsShown(), pg:IsShown() } end)() })"#);
+			back = (function() DS.Home() return { DS.Page() or false, HopHopQuestPicker.Title:GetAlpha(), HopHopQuestPicker.Band:IsShown(), pg:IsShown() } end)() })"#);
 	let out = &out[0];
 	// The facts break between two facts where the actions leave too little room.
 	assert_eq!(
@@ -448,12 +448,12 @@ fn a_page_the_painting_header_with_the_name_facts_and_actions_tabs_with_counts_g
 #[test]
 fn a_page_s_veiled_hub_title_stays_veiled_through_a_theme_repaint() {
 	let out = run(r#"
-		Polestar.Dungeons.Open("wailing-caverns")
-		Polestar.Theme.Refresh()
-		local t, s = PolestarPicker.Title, PolestarPicker.Subtitle
+		HopHopQuest.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Theme.Refresh()
+		local t, s = HopHopQuestPicker.Title, HopHopQuestPicker.Subtitle
 		local open = { t:GetAlpha(), t.textColor[4], s.textColor[4] }
 		DS.Home()
-		Polestar.Theme.Refresh()
+		HopHopQuest.Theme.Refresh()
 		emit({ open = open, back = { t:GetAlpha(), t.textColor[4] > 0 } })"#);
 	assert_eq!(out[0]["open"], json!([0, 0, 0]), "veiled by alpha and by colour, through the repaint");
 	assert_eq!(out[0]["back"], json!([1, true]));
@@ -466,7 +466,7 @@ fn a_page_s_veiled_hub_title_stays_veiled_through_a_theme_repaint() {
 fn the_levels_panel_breaks_the_number_down_ready_level_chain_and_names_what_was_left_out() {
 	let out = run(r#"
 		uistub.player.level, uistub.player.xp, uistub.player.xpMax = 20, 0, 23200
-		local D, C = Polestar.Dungeons, Polestar.Compat
+		local D, C = HopHopQuest.Dungeons, HopHopQuest.Compat
 		local function q(id, xp, t)
 			t = t or {}
 			t.id, t.level, t.rewards = id, 22, { xp = xp }
@@ -493,16 +493,16 @@ fn the_levels_panel_breaks_the_number_down_ready_level_chain_and_names_what_was_
 		C.IsOnQuest = function(id) return id == 91 end
 		local s = D.QuestXP("wailing-caverns", { level = 20, xp = 0, xpMax = 23200, class = "DRUID", faction = "Horde" })
 		local rows = {}
-		for _, r in ipairs(Polestar.UI.LevelTip.Shares(s)) do rows[#rows + 1] = { r.group, r.n, r.need, r.text } end
+		for _, r in ipairs(HopHopQuest.UI.LevelTip.Shares(s)) do rows[#rows + 1] = { r.group, r.n, r.need, r.text } end
 		-- The panel: beside other rows, the ready row says where those quests alone leave you.
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
-		Polestar.UI.LevelTip.Set(pg.XP, s, {})
+		HopHopQuest.UI.LevelTip.Set(pg.XP, s, {})
 		pg.XP:GetScript("OnEnter")(pg.XP)
-		local t = Polestar.UI.LevelTip.Frame()
+		local t = HopHopQuest.UI.LevelTip.Frame()
 		local sub = t.ReadyNow:IsShown() and { t.ReadyNow:GetText(), t.ReadyThen:GetText() } or false
 		emit({ xp = s.xp, groups = { s.groups.ready.xp, s.groups.level.xp, s.groups.chain.xp }, left = s.left,
-			head = Polestar.UI.LevelTip.Text(s.levels), rows = rows,
+			head = HopHopQuest.UI.LevelTip.Text(s.levels), rows = rows,
 			ready = { s.ready.from.level, s.ready.from.xp, s.ready.to.level, s.ready.to.xp }, sub = sub })"#);
 	let out = &out[0];
 	assert_eq!(out["xp"], 5500);
@@ -519,11 +519,11 @@ fn the_levels_chip_what_the_quests_still_to_do_are_worth_hovering_it_shows_the_x
 	let out = run(r#"
 		-- 19,800 of 23,200 into 20; the page's quests with XP known: 1,600 + 2,350 + 1,900.
 		uistub.player.xp, uistub.player.xpMax = 19800, 23200
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		local chip = { pg.XP:IsShown(), pg.XP.Text:GetText() }
 		pg.XP:GetScript("OnEnter")(pg.XP)
-		local t = Polestar.UI.LevelTip.Frame()
+		local t = HopHopQuest.UI.LevelTip.Frame()
 		local cells, marks = 0, {}
 		for _, c in ipairs(t.Cells) do if c:IsShown() then cells = cells + 1 end end
 		for _, m in ipairs(t.Marks) do if m:IsShown() then marks[#marks + 1] = m:GetText() end end
@@ -564,10 +564,10 @@ fn the_levels_chip_what_the_quests_still_to_do_are_worth_hovering_it_shows_the_x
 fn the_levels_chip_below_the_quests_level_it_says_the_recommended_level_the_panel_says_so_first_and_sums_from_there_quests_only() {
 	let out = run(r#"
 		uistub.player.level = 10
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		pg.XP:GetScript("OnEnter")(pg.XP)
-		local t = Polestar.UI.LevelTip.Frame()
+		local t = HopHopQuest.UI.LevelTip.Frame()
 		emit({ chip = pg.XP.Text:GetText(), need = t.Need:GetText(), now = t.Now:GetText(), first = t.Marks[1]:GetText(), notes = t.Notes:GetText() })"#);
 	let out = &out[0];
 	// Deviate Hides opens at 13, the lowest of the page's quests.
@@ -583,11 +583,11 @@ fn a_quest_with_a_chain_still_to_do_a_chip_after_its_rewards_says_what_the_quest
 	let out = run(r#"
 		-- Nara Wildmane (650 XP) comes before Leaders of the Fang (2,350 XP).
 		done[1490] = nil
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local b = block(914)
 		local c = b.ChainXP
 		c:GetScript("OnEnter")(c)
-		local t = Polestar.UI.LevelTip.Frame()
+		local t = HopHopQuest.UI.LevelTip.Frame()
 		emit({ shown = c:IsShown(), text = c.Text:GetText(), head = t.Head:GetText(), xp = t.XP:GetText(), notes = t.Notes:GetText(),
 			after = select(4, c:GetPoint(1)) > select(4, b.Chips[1]:GetPoint(1)), own = b.Chips[1].Text:GetText(),
 			plain = block(1486).ChainXP:IsShown() })
@@ -617,7 +617,7 @@ fn hovering_a_quest_in_a_chain_shows_its_levels_state_objective_start_and_end_re
 			for i, l in ipairs(GameTooltip.lines) do lines[i] = plain(l) end
 			return { owner = GameTooltip:GetOwner() == r, lines = lines }
 		end
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		emit(hover())
 		uistub.player.level = 27
 		DS.Open("deadmines"); DS.Open("wailing-caverns")
@@ -639,8 +639,8 @@ fn hovering_a_quest_in_a_chain_shows_its_levels_state_objective_start_and_end_re
 fn a_page_with_quests_to_pick_up_pick_up_the_quests_is_the_primary_action_the_entrance_second_with_none_left_nothing_to_pick_up_says_why() {
 	let out = run(r#"
 		local printed = {}
-		Polestar.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		local function shown(b) return b:IsShown() and b.Label:GetText() or false end
 		-- Right to left: the first shown button holds the band's corner.
@@ -656,7 +656,7 @@ fn a_page_with_quests_to_pick_up_pick_up_the_quests_is_the_primary_action_the_en
 		DS.Render()
 		pg.PickupNone:Click()
 		emit({ pickup = shown(pg.Pickup), go = shown(pg.Go), none = shown(pg.PickupNone), corner = corner(), tip = pg.PickupNone.psTipLines, printed = printed,
-			tabs = #Polestar.Engine.GetTabs() })"#);
+			tabs = #HopHopQuest.Engine.GetTabs() })"#);
 	let (open, none) = (&out[0], &out[1]);
 	assert_eq!(json!([open["pickup"], open["go"], open["quiet"], open["none"], open["corner"]]), json!(["Pick up the quests", false, "Guide me to the entrance", false, "Pick up the quests"]));
 	assert_eq!(open["tip"][0], "Pick up the quests");
@@ -684,7 +684,7 @@ fn pick_up_the_quests_says_how_many_now_and_how_many_wait_for_a_level_the_tip_li
 		local _, _, pg = DS.Frames()
 		local function page(level)
 			uistub.player.level = level
-			Polestar.Dungeons.Open("wailing-caverns")
+			HopHopQuest.Dungeons.Open("wailing-caverns")
 			local _, _, p = DS.Frames()
 			local b = p.Pickup:IsShown() and p.Pickup or p.PickupNone
 			return { label = b.Label:GetText(), tip = b.psTipLines, width = b:GetWidth() > b.Label:GetStringWidth() }
@@ -721,8 +721,8 @@ fn pick_up_the_quests_says_how_many_now_and_how_many_wait_for_a_level_the_tip_li
 fn hand_in_the_quests_shows_only_while_one_of_the_pages_quests_is_in_the_log_leads_once_one_is_finished_and_opens_the_hand_in_guide_nothing_finished_says_what_is_open() {
 	let out = run(r#"
 		local printed = {}
-		Polestar.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		local function shown(b) return b:IsShown() and b.Label:GetText() or false end
 		local function corner() for _, b in ipairs({ pg.HandIn, pg.HandInQuiet, pg.Pickup, pg.PickupQuiet, pg.Go, pg.PickupNone, pg.GoQuiet, pg.MapBtn }) do
@@ -730,22 +730,22 @@ fn hand_in_the_quests_shows_only_while_one_of_the_pages_quests_is_in_the_log_lea
 		-- Leaders of the Fang is in the log, its gems still to get.
 		pg.HandInQuiet:Click()
 		emit({ lead = shown(pg.HandIn), quiet = shown(pg.HandInQuiet), corner = corner(), tip = pg.HandInQuiet.psTipLines, printed = printed,
-			tabs = #Polestar.Engine.GetTabs(), fits = pg.Sub:GetWidth() > 0, map = pg.MapBtn:IsShown(), go = shown(pg.GoQuiet) })
+			tabs = #HopHopQuest.Engine.GetTabs(), fits = pg.Sub:GetWidth() > 0, map = pg.MapBtn:IsShown(), go = shown(pg.GoQuiet) })
 		log[914] = nil
 		stub.fire("QUEST_REMOVED", 914)
 		DS.Render()
 		emit({ lead = shown(pg.HandIn), quiet = shown(pg.HandInQuiet) })
 		log[914] = true
-		Polestar.Compat.IsQuestReadyForTurnIn = function(id) return id == 914 end
+		HopHopQuest.Compat.IsQuestReadyForTurnIn = function(id) return id == 914 end
 		stub.fire("QUEST_ACCEPTED", 914)
 		stub.fire("QUEST_LOG_UPDATE")
 		local asked = {}
-		Polestar.Dungeons.HandIn = function(key) asked[#asked + 1] = key return "lookup/handin/" .. key end
+		HopHopQuest.Dungeons.HandIn = function(key) asked[#asked + 1] = key return "lookup/handin/" .. key end
 		DS.Render()
 		emit({ lead = shown(pg.HandIn), quiet = shown(pg.HandInQuiet), pickup = shown(pg.Pickup), pickupQuiet = shown(pg.PickupQuiet),
 			corner = corner(), tip = pg.HandIn.psTipLines, fits = pg.Sub:GetWidth() > 0 })
 		pg.HandIn:Click()
-		emit({ asked = asked, hub = PolestarPicker:IsShown() })"#);
+		emit({ asked = asked, hub = HopHopQuestPicker:IsShown() })"#);
 	let (open, gone, ready, done2) = (&out[0], &out[1], &out[2], &out[3]);
 	assert_eq!(json!([open["lead"], open["quiet"], open["corner"]]), json!([false, "Hand in the quests", "Pick up the quests"]), "beside \"Pick up the quests\", which leads");
 	assert_eq!(open["tip"], json!(["Not finished yet: “Leaders of the Fang”."]));
@@ -763,12 +763,12 @@ fn hand_in_the_quests_shows_only_while_one_of_the_pages_quests_is_in_the_log_lea
 #[test]
 fn a_finished_pick_up_guide_offers_the_hand_in_while_the_dungeons_quests_are_in_the_log() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		local id = "lookup/pickup/wailing-caverns"
 		uistub.guides[id] = { id = id, pack = "lookup", title = "Wailing Caverns: pick up the quests", category = "Lookup",
 			lookup = { kind = "pickup", id = "wailing-caverns" }, steps = { { title = "Wailing Caverns", goals = { { t = "note", text = "n" } } } } }
 		local asked = {}
-		Polestar.Dungeons.HandIn = function(key) asked[#asked + 1] = key return "lookup/handin/" .. key end
+		HopHopQuest.Dungeons.HandIn = function(key) asked[#asked + 1] = key return "lookup/handin/" .. key end
 		uistub.setGuide(id)
 		uistub.complete()
 		local e = GF.parts.empty
@@ -798,9 +798,9 @@ fn a_finished_pick_up_guide_offers_the_hand_in_while_the_dungeons_quests_are_in_
 fn quests_the_giver_line_is_a_link_with_a_prerequisite_still_to_do_it_points_at_that_one() {
 	let out = run(r#"
 		done[1490], log[914] = nil, nil
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local pins = {}
-		Polestar.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label } return true end
+		HopHopQuest.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label } return true end
 		local fang, hides = block(914), block(1486)
 		fang.StartLink:Click()
 		hides.StartLink:Click()
@@ -815,12 +815,12 @@ fn quests_the_giver_line_is_a_link_with_a_prerequisite_still_to_do_it_points_at_
 #[test]
 fn quests_one_block_per_quest_with_state_level_flags_objective_start_and_end_pins_the_chain_choice_tiles_and_reward_chips() {
 	let out = run(r#"
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local fang = block(914)
 		local hides = block(1486)
 		local shard = block(6981)
 		local pins = {}
-		Polestar.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label } return true end
+		HopHopQuest.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label } return true end
 		fang.StartPin:Click()
 		for _, r in ipairs(kids("Chains")) do r.Pin:Click() end
 		local tile
@@ -902,9 +902,9 @@ fn a_quest_an_item_starts_names_the_mobs_that_drop_it_inside_or_outside_the_dung
 	inputs["forever"]["quests"]["90045"] = json!({ "area": 718 });
 	let out = run_pack(
 		r#"
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local pins = {}
-		Polestar.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label } return true end
+		HopHopQuest.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label } return true end
 		local note, scale = block(90044), block(90045)
 		note.StartPin:Click()
 		emit({ note = { note.Meta:GetText(), plain(note.Start:GetText()), note.StartPin:IsEnabled() },
@@ -928,13 +928,13 @@ fn a_reward_tile_takes_its_colour_from_the_games_tooltip_and_is_painted_again_wh
 	let out = run(r#"
 		local loaded, asked = false, {}
 		ITEM_QUALITY_COLORS = { [3] = { r = 0, g = 0.44, b = 0.87 } }
-		Polestar.Compat.ItemTipColor = function() if loaded then return 0.12, 1, 0 end end
-		Polestar.Compat.RequestItem = function(id) asked[#asked + 1] = id return loaded end
+		HopHopQuest.Compat.ItemTipColor = function() if loaded then return 0.12, 1, 0 end end
+		HopHopQuest.Compat.RequestItem = function(id) asked[#asked + 1] = id return loaded end
 		local function border(t)
 			local r, g, b = t.Well.psBorder[1]:GetVertexColor()
 			return string.format("%.2f %.2f %.2f", r, g, b)
 		end
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local tile
 		for _, b in ipairs(DS.blocks) do
 			for _, t in ipairs(b.Tiles or {}) do if t.psID == 6505 and t:IsShown() then tile = t end end
@@ -957,11 +957,11 @@ fn a_reward_tile_takes_its_colour_from_the_games_tooltip_and_is_painted_again_wh
 fn quest_cards_group_the_details_and_mark_the_next_unfinished_chain_step_names_keep_their_difficulty_colour() {
 	let out = run(r#"
 		done[1490] = nil
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local fang = block(914)
 		local step = fang.Chains[1]
 		local function rgb(r, g, b) return string.format("%.3f %.3f %.3f", r, g, b) end
-		local text, accent = rgb(Polestar.Theme.Color("text")), rgb(Polestar.Theme.Color("accent"))
+		local text, accent = rgb(HopHopQuest.Theme.Color("text")), rgb(HopHopQuest.Theme.Color("accent"))
 		emit({ panel = fang.psSkin ~= nil, rule = fang.HeadRule:IsShown(), rewards = fang.MoreLabel:IsShown(), objective = fang.Obj:GetText(),
 			step = { step.Number:GetText(), step.Number:IsShown(), step.Highlight:IsShown(), step.Glyph:IsShown() },
 			plain = { rgb(fang.Title:GetTextColor()) == text, rgb(step.Title:GetTextColor()) == text, rgb(step.Title:GetTextColor()) == accent } })"#);
@@ -978,10 +978,10 @@ fn quest_cards_group_the_details_and_mark_the_next_unfinished_chain_step_names_k
 fn quests_too_low_shows_the_level_it_opens_at_the_other_faction_is_counted_when_none_are_left() {
 	let out = run(r#"
 		uistub.player.level = 12
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local fang = block(914)
 		DS.SetFaction("Alliance")
-		Polestar.Dungeons.Open("deadmines")
+		HopHopQuest.Dungeons.Open("deadmines")
 		local _, _, pg = DS.Frames()
 		local dm = { DS.Shown().quests, pg.EmptyTitle:IsShown() }
 		DS.SetFaction("Horde")
@@ -998,7 +998,7 @@ fn quests_too_low_shows_the_level_it_opens_at_the_other_faction_is_counted_when_
 #[test]
 fn bosses_kill_order_level_and_the_quests_each_serves_a_quest_line_opens_the_quests_tab_at_it() {
 	let out = run(r#"
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		DS.SetTab("bosses")
 		local names = shownTexts(DS.bossRows, "Name")
 		local levels = shownTexts(DS.bossRows, "Level")
@@ -1023,10 +1023,10 @@ fn bosses_kill_order_level_and_the_quests_each_serves_a_quest_line_opens_the_que
 #[test]
 fn boss_drops_expand_one_boss_at_a_time_and_reuse_item_tiles() {
 	let out = run(r#"
-		local bosses = Polestar.Dungeons.Bosses("wailing-caverns")
+		local bosses = HopHopQuest.Dungeons.Bosses("wailing-caverns")
 		bosses[1].loot = { 5187, 2041 }
 		bosses[3].loot = { 5180 }
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		DS.SetTab("bosses")
 		local empty = DS.bossRows[2].NoLoot:IsShown()
 		DS.bossRows[1].Loot:Click()
@@ -1055,7 +1055,7 @@ fn map_the_entrance_on_its_zone_with_the_quest_givers_there() {
 		C_Map = C_Map or {}
 		C_Map.GetMapArtLayers = function(id) if id == 1413 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end return {} end
 		C_Map.GetMapArtLayerTextures = function(id) if id == 1413 then local t = {} for i = 1, 12 do t[i] = 100 + i end return t end return {} end
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		DS.SetTab("map")
 		local _, _, pg = DS.Frames()
 		local art = pg.MapArt
@@ -1080,7 +1080,7 @@ fn the_cards_and_the_page_header_wear_the_loading_screen_and_the_zone_art_where_
 		C_Map.GetMapArtLayerTextures = function(id) if id == 1413 then local t = {} for i = 1, 12 do t[i] = 100 + i end return t end return {} end
 		local function head(art) return { pic = art.psPic ~= nil and art.psPic:IsShown(), file = art.psPic and art.psPic.texture, band = art.Band:IsShown() } end
 		local function card(key)
-			Polestar.Dungeons.Open()
+			HopHopQuest.Dungeons.Open()
 			DS.SetFaction("All")
 			DS.SetBand("all")
 			for _, c in ipairs(DS.cards) do c.psPainted = nil end
@@ -1088,13 +1088,13 @@ fn the_cards_and_the_page_header_wear_the_loading_screen_and_the_zone_art_where_
 			for _, c in ipairs(DS.cards) do if c:IsShown() and c.psKey == key then return { art = c.psArt, pic = c.Art.psPic ~= nil and c.Art.psPic:IsShown(), file = c.Art.psPic and c.Art.psPic.texture } end end
 		end
 		local out = {}
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		out.wcHead, out.wcMarker = head(pg.Art), pg.Art.Entrance:IsShown()
 		out.wcCard = card("wailing-caverns")
-		Polestar.Dungeons.ArtFiles.narrow[43] = nil
-		Polestar.Dungeons.Art = function() return nil end
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.ArtFiles.narrow[43] = nil
+		HopHopQuest.Dungeons.Art = function() return nil end
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		out.zoneHead, out.zoneMarker = head(pg.Art), pg.Art.Entrance:IsShown()
 		out.zoneCard = card("wailing-caverns")
 		emit(out)"#);
@@ -1130,7 +1130,7 @@ fn a_dungeon_without_a_known_door_paints_its_zone_and_names_it_else_its_loading_
 		C_Map = C_Map or {}
 		C_Map.GetMapArtLayers = function(id) if id == 1447 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end return {} end
 		C_Map.GetMapArtLayerTextures = function(id) if id == 1447 then local t = {} for i = 1, 12 do t[i] = 200 + i end return t end return {} end
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		DS.SetFaction("All")
 		DS.SetBand("all")
 		local function card(name)
@@ -1139,12 +1139,12 @@ fn a_dungeon_without_a_known_door_paints_its_zone_and_names_it_else_its_loading_
 		local bm, ap = card("Blackmaw Hold"), card("Alcaz Prison")
 		local out = { bmArt = bm.psArt, bmBand = bm.Art.Band:IsShown(), bmStats = bm.Stats:GetText(),
 			apArt = ap.psArt, apBand = ap.Art.Band:IsShown(), apPic = ap.Art.psPic ~= nil and ap.Art.psPic:IsShown() }
-		Polestar.Dungeons.Open("blackmaw-hold")
+		HopHopQuest.Dungeons.Open("blackmaw-hold")
 		local _, _, pg = DS.Frames()
 		out.bmSub, out.bmHeadBand = pg.Sub:GetText(), pg.Art.Band:IsShown()
 		DS.SetTab("map")
 		out.bmMap, out.bmNote = DS.Shown().map, pg.MapNote:GetText()
-		Polestar.Dungeons.Open("alcaz-prison")
+		HopHopQuest.Dungeons.Open("alcaz-prison")
 		DS.SetTab("map")
 		out.apMap, out.apNote, out.apHeadBand = DS.Shown().map, pg.MapNote:GetText(), pg.Art.Band:IsShown()
 		emit(out)"#,
@@ -1168,12 +1168,12 @@ fn speed_pages_reuse_pooled_frames_only_cards_in_view_are_painted_open_and_tab_s
 		-- Thirty more dungeons, so Home scrolls.
 		local extra = {}
 		for i = 1, 30 do extra["extra-" .. i] = { name = "Extra " .. i, kind = "dungeon", minLevel = 10 + i, maxLevel = 14 + i, zone = 1413, entrance = { map = 1413, x = 40, y = 40 }, quests = { A = 1, H = 1 }, bosses = 1 } end
-		Polestar.Dungeons.Load()
-		Polestar.Dungeons.Register("dungeon", extra, {})
-		Polestar.Fire("CODEX_LOADED")
+		HopHopQuest.Dungeons.Load()
+		HopHopQuest.Dungeons.Register("dungeon", extra, {})
+		HopHopQuest.Fire("CODEX_LOADED")
 		local clock = os.clock
 		local t0 = clock()
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		local tHome = clock() - t0
 		DS.SetBand("all")
 		local cards, painted = DS.Shown().cards, DS.Shown().painted
@@ -1191,7 +1191,7 @@ fn speed_pages_reuse_pooled_frames_only_cards_in_view_are_painted_open_and_tab_s
 		for i = 1, 40 do
 			qs[i] = string.format('{id=%d,title="Errand %d",level=%d,minLevel=%d,objectives={{k="item",id=1,n=8,name="Things"}},start={kind="npc",id=1,name="Giver",map=1413,x=50,y=50},finish={kind="npc",id=1,name="Giver",map=1413,x=50,y=50},chain={},rewards={items={},xp=900,rep={}}}', 90000 + i, i, 20 + i % 5, 15)
 		end
-		Polestar.Dungeons.Register("dungeon", { big = { name = "Big Hold", kind = "dungeon", minLevel = 20, maxLevel = 25, quests = { A = 40, H = 40 }, bosses = 0 } },
+		HopHopQuest.Dungeons.Register("dungeon", { big = { name = "Big Hold", kind = "dungeon", minLevel = 20, maxLevel = 25, quests = { A = 40, H = 40 }, bosses = 0 } },
 			{ big = "return {quests={" .. table.concat(qs, ",") .. "},chain={},bosses={}}" })
 		t0 = clock()
 		DS.Open("big")
@@ -1220,11 +1220,11 @@ fn speed_pages_reuse_pooled_frames_only_cards_in_view_are_painted_open_and_tab_s
 fn without_the_codex_pack_an_empty_state_that_says_where_to_get_the_release_leaving_the_section_restores_the_header() {
 	let out = run_with(
 		r#"
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, home = DS.Frames()
 		local empty = { DS.Shown().empty, home.EmptyTitle:GetText(), home.EmptyNote:GetText(), home.Watermark:IsVisible() }
 		P.ShowSection("Guides")
-		emit({ empty = empty, title = PolestarPicker.Title:GetAlpha(), band = PolestarPicker.Band:IsShown(), segs = segs() })"#,
+		emit({ empty = empty, title = HopHopQuestPicker.Title:GetAlpha(), band = HopHopQuestPicker.Band:IsShown(), segs = segs() })"#,
 		false,
 	);
 	let out = &out[0];
@@ -1240,7 +1240,7 @@ fn without_the_codex_pack_an_empty_state_that_says_where_to_get_the_release_leav
 fn leaving_dungeons_removes_its_faction_buttons_and_restores_the_guide_list() {
 	let out = run(r#"
 		stub.cascadeVisibility = true
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, _, buttons = DS.Frames()
 		local function visible()
 			local n = 0
@@ -1248,16 +1248,16 @@ fn leaving_dungeons_removes_its_faction_buttons_and_restores_the_guide_list() {
 			return n
 		end
 		local r = { opened = visible() }
-		PolestarPicker:Hide()
+		HopHopQuestPicker:Hide()
 		r.closed = visible()
-		Polestar.UI.ShowPicker()
+		HopHopQuest.UI.ShowPicker()
 		r.reopened = visible()
 		P.ShowSection("Guides")
 		P.SetCategory("All")
 		r.left = visible()
-		r.title = PolestarPicker.Title:GetAlpha()
+		r.title = HopHopQuestPicker.Title:GetAlpha()
 		-- The guide list, back: the character's side only (no faction filter of its own, #2462).
-		local count, valid, mine = 0, true, Polestar.UI.PlayerFaction()
+		local count, valid, mine = 0, true, HopHopQuest.UI.PlayerFaction()
 		for _, entry in ipairs((P.Entries("", "All"))) do
 			if entry.kind == "guide" then
 				count = count + 1
@@ -1265,7 +1265,7 @@ fn leaving_dungeons_removes_its_faction_buttons_and_restores_the_guide_list() {
 				if f and f ~= mine then valid = false end
 			end
 		end
-		r.guides = { count > 0, valid, PolestarPicker.factionButtons == nil }
+		r.guides = { count > 0, valid, HopHopQuestPicker.factionButtons == nil }
 		P.ShowSection("Dungeons")
 		r.returned = visible()
 		P.ShowSection("Guides")
@@ -1286,9 +1286,9 @@ fn leaving_dungeons_removes_its_faction_buttons_and_restores_the_guide_list() {
 fn review_p3_13_show_on_map_in_combat_says_in_chat_why_the_map_stays_shut_and_opens_it_once_combat_is_over() {
 	let out = run(r#"
 		local printed = {}
-		Polestar.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
+		HopHopQuest.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
 		uistub.worldMap = nil
-		Polestar.Dungeons.Open("wailing-caverns")
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local _, _, pg = DS.Frames()
 		stub.inCombat = true
 		pg.MapBtn:Click()
@@ -1303,7 +1303,7 @@ fn review_p3_13_show_on_map_in_combat_says_in_chat_why_the_map_stays_shut_and_op
 	assert_eq!(out["lines"], 1, "the out-of-combat click prints nothing");
 }
 
-/// A language folder Polestar_<locale> of a few names as `forge data names` writes it, loaded when Polestar
+/// A language folder HopHopQuest_<locale> of a few names as `forge data names` writes it, loaded when HopHopQuest
 /// asks for it (C_AddOns.LoadAddOn) -> (its folder, Lua stub).
 fn names_pack(locale: &str, names: &[(&str, &[(i64, &str)])]) -> (TempDir, String) {
 	let pack = forge_addontest::names::names_pack(locale, names);
@@ -1329,21 +1329,21 @@ fn a_french_client_a_dungeon_page_and_the_codex_name_quests_npcs_and_items_in_fr
 {}"#,
 			pack.stub_lua
 		),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: r#"uistub.install()
 stub.login()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 local q = D.Quest("wailing-caverns", 1486)
 local b = D.Bosses("wailing-caverns")
 emit({ q.title, q.start.name, q.rewards.items[1].name, q.rewards.items[2].name, b[1].name, b[1].quests[1].itemName, b[2].name })
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 emit({ C.Npc(234).name, C.Name("npc", 234), C.Name("npc", 639) })
 local guids = { target = "Creature-0-1-0-1-5767-0000AB", mouseover = "Creature-0-1-0-1-639-0000CD" }
 local named = { target = "Nalpak (client)", mouseover = "Edwin VanCleef (client)" }
 UnitGUID = function(u) return guids[u] end
 UnitName = function(u) return named[u] end
 UnitPlayerControlled = function() return false end
-Polestar.Compat.Readable = function(v) return v end
+HopHopQuest.Compat.Readable = function(v) return v end
 stub.fire("PLAYER_TARGET_CHANGED"); stub.fire("UPDATE_MOUSEOVER_UNIT")
 emit({ D.Quest("wailing-caverns", 1486).start.name, C.Npc(639).name })"#
 			.into(),
@@ -1361,13 +1361,13 @@ emit({ D.Quest("wailing-caverns", 1486).start.name, C.Npc(639).name })"#
 // The level 20 Tauren: Wailing Caverns (17-24) has its two Horde quests to take now and none for later
 // levels; the Deadmines has none for the Horde; Blackmaw Hold is 55-60.
 const HEADS_UP: &str = r#"
-local DT, CT = Polestar.UI.DungeonToast, Polestar.UI.ClassToast
-Polestar.Set("fork.dungeonOffer", false) -- the heads-up as the maintainer has it; ui-dungeon-offer.rs has the fork's
+local DT, CT = HopHopQuest.UI.DungeonToast, HopHopQuest.UI.ClassToast
+HopHopQuest.Set("fork.dungeonOffer", false) -- the heads-up as the maintainer has it; ui-dungeon-offer.rs has the fork's
 -- The Druid's own class quest heads-up (Cat Form at 20) stays out of these; the card waiting for
 -- one is tested with a card shown by hand.
 CT.Check = function() return false end
-local asked, pickUp = {}, Polestar.Dungeons.PickUp
-Polestar.Dungeons.PickUp = function(key) asked[#asked + 1] = key return "lookup/pickup/" .. key end
+local asked, pickUp = {}, HopHopQuest.Dungeons.PickUp
+HopHopQuest.Dungeons.PickUp = function(key) asked[#asked + 1] = key return "lookup/pickup/" .. key end
 local function card()
 	local f = CT.frame
 	local on = f ~= nil and f:IsShown()
@@ -1392,15 +1392,15 @@ fn a_level_up_tells_once_that_wailing_caverns_is_open_and_its_button_picks_up_th
 		emit({{ before = card().shown }})
 		stub.advance(2)
 		emit(card())
-		emit({{ sounds = #stub.sounds, seen = Polestar.CharState().dungeonToastSeen }})
+		emit({{ sounds = #stub.sounds, seen = HopHopQuest.CharState().dungeonToastSeen }})
 		CT.frame.Later:Click()
 		levelUp(20)
 		emit({{ again = card().shown }})
 		-- Shown again by the command, the button opens the pick-up guide and the card goes.
-		Polestar.RunCommand("dungeontoast wailing caverns")
+		HopHopQuest.RunCommand("dungeontoast wailing caverns")
 		local shown = card().shown
 		CT.frame.Act:Click()
-		emit({{ shown = shown, asked = asked, after = card().shown, ui = Polestar.Get("ui.shown") }})"#
+		emit({{ shown = shown, asked = asked, after = card().shown, ui = HopHopQuest.Get("ui.shown") }})"#
 	));
 	assert_eq!(out[0], json!({ "before": false }), "it waits for the class quest heads-up's turn (DELAY)");
 	assert_eq!(
@@ -1435,27 +1435,27 @@ fn the_heads_up_waits_while_the_player_is_busy_or_on_a_flight_and_shows_once_fre
 	let out = run(&format!(
 		r#"{HEADS_UP}
 		local why, aloft = nil, false
-		Polestar.Engine.Blocked = function() return why end
-		Polestar.Compat.IsOnTaxi = function() return aloft end
+		HopHopQuest.Engine.Blocked = function() return why end
+		HopHopQuest.Compat.IsOnTaxi = function() return aloft end
 		local r = {{}}
 		for _, reason in ipairs({{ "dead", "instance", "timed quest" }}) do
 			why = reason
 			CT.Hide()
-			Polestar.CharState().dungeonToastSeen = nil
+			HopHopQuest.CharState().dungeonToastSeen = nil
 			levelUp(20)
 			r[reason] = card().shown
 			why = nil
-			stub.advance(Polestar.Busy.RETRY + 3)
+			stub.advance(HopHopQuest.Busy.RETRY + 3)
 			r[reason .. " free"] = card().shown
 		end
 		CT.Hide()
-		Polestar.CharState().dungeonToastSeen = nil
+		HopHopQuest.CharState().dungeonToastSeen = nil
 		aloft = true
 		levelUp(20)
 		r.flight = card().shown
 		aloft = false
 		stub.fire("FLIGHT_ENDED")
-		stub.advance(Polestar.FlightHold.SETTLE + 3)
+		stub.advance(HopHopQuest.FlightHold.SETTLE + 3)
 		r.landed = card().shown
 		emit(r)"#
 	));
@@ -1474,8 +1474,8 @@ fn the_heads_up_waits_while_the_player_is_busy_or_on_a_flight_and_shows_once_fre
 fn with_the_busy_switch_off_the_heads_up_shows_while_dead() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		Polestar.Set("fork.holdWhenBusy", false)
-		Polestar.Engine.Blocked = function() return "dead" end
+		HopHopQuest.Set("fork.holdWhenBusy", false)
+		HopHopQuest.Engine.Blocked = function() return "dead" end
 		levelUp(20)
 		emit({{ shown = card().shown }})"#
 	));
@@ -1498,26 +1498,26 @@ fn a_level_up_check_makes_at_most_two_route_plans_a_frame_and_shows_the_same_car
 			local f = from and (from.map .. ":" .. from.x .. ":" .. from.y) or "player"
 			return f .. ">" .. tostring(to.map) .. ":" .. tostring(to.x) .. ":" .. tostring(to.y)
 		end
-		Polestar.Nav = {{
+		HopHopQuest.Nav = {{
 			EstimateKnown = function(from, to) return cache[key(from, to)] ~= nil end,
 			EstimateTravel = function(from, to)
 				local k = key(from, to)
 				if cache[k] == nil then
 					plans = plans + 1
 					byFrame[stub.now] = (byFrame[stub.now] or 0) + 1
-					cache[k] = Polestar.DirectTravelCost(from, to) or false
+					cache[k] = HopHopQuest.DirectTravelCost(from, to) or false
 				end
 				return cache[k] or nil
 			end,
 		}}
 		-- The player at the Crossroads, on a flat world.
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		C.GetPlayerMapPosition = function() return 1413, 51.5, 30.3 end
 		C.MapToWorld = function(map, x, y) return 1, x * 10, y * 10 end
-		local pickup = Polestar.Dungeons.PickupPlan
-		Polestar.Dungeons.PickupPlan = function(key, offer)
-			local from = Polestar.PlayerPoint()
-			for i = 1, 6 do Polestar.TravelCost(from, {{ map = 1413, x = 40 + i, y = 30 }}) end
+		local pickup = HopHopQuest.Dungeons.PickupPlan
+		HopHopQuest.Dungeons.PickupPlan = function(key, offer)
+			local from = HopHopQuest.PlayerPoint()
+			for i = 1, 6 do HopHopQuest.TravelCost(from, {{ map = 1413, x = 40 + i, y = 30 }}) end
 			return pickup(key, offer)
 		end
 		stub.fire("PLAYER_LEVEL_UP", 20)
@@ -1553,12 +1553,12 @@ fn the_dungeon_heads_up_wears_the_dungeons_own_picture_and_the_dungeon_glyph_wit
 					masked = l.mask == f.Mask }} or false }}
 		end
 		levelUp(20)
-		local art = Polestar.Dungeons.Art("wailing-caverns")
-		emit({{ dungeon = CT.current.dungeon, ring = ring(), art = {{ art.l, art.r, art.t, art.b }}, lift = art.lift, none = Polestar.Dungeons.Art("blackmaw-hold") or false }})
+		local art = HopHopQuest.Dungeons.Art("wailing-caverns")
+		emit({{ dungeon = CT.current.dungeon, ring = ring(), art = {{ art.l, art.r, art.t, art.b }}, lift = art.lift, none = HopHopQuest.Dungeons.Art("blackmaw-hold") or false }})
 		CT.Hide()
 		DT.Show({{ key = "blackmaw-hold", name = "Blackmaw Hold", minLevel = 55, maxLevel = 60, take = 1, level = 55 }})
-		local r, g, b = Polestar.Theme.Color("dungeon")
-		emit({{ dungeon = CT.current.dungeon, ring = ring(), violet = {{ r, g, b, 1 }}, glyph = Polestar.Theme.Media("icon-dungeon") }})"#
+		local r, g, b = HopHopQuest.Theme.Color("dungeon")
+		emit({{ dungeon = CT.current.dungeon, ring = ring(), violet = {{ r, g, b, 1 }}, glyph = HopHopQuest.Theme.Media("icon-dungeon") }})"#
 	));
 	let (art, glyph) = (&out[0], &out[1]);
 	assert_eq!(art["dungeon"], "wailing-caverns");
@@ -1588,7 +1588,7 @@ fn turn_these_off_stops_the_heads_ups_and_it_waits_for_combat_and_for_a_class_qu
 	let out = run(&format!(
 		r#"{HEADS_UP}
 		local combat = true
-		Polestar.Compat.InCombat = function() return combat end
+		HopHopQuest.Compat.InCombat = function() return combat end
 		levelUp(20)
 		emit({{ inCombat = card().shown }})
 		combat = false
@@ -1596,7 +1596,7 @@ fn turn_these_off_stops_the_heads_ups_and_it_waits_for_combat_and_for_a_class_qu
 		stub.advance(1)
 		emit({{ afterCombat = card().dungeon or false }})
 		-- A class quest card first: the dungeon one waits until it is dismissed.
-		Polestar.CharState().dungeonToastSeen = nil
+		HopHopQuest.CharState().dungeonToastSeen = nil
 		CT.ShowCard({{ head = "LEVEL 20 · DRUID", title = "Cat Form ready", class = "DRUID", guideId = "x" }})
 		levelUp(20)
 		local class = card()
@@ -1604,9 +1604,9 @@ fn turn_these_off_stops_the_heads_ups_and_it_waits_for_combat_and_for_a_class_qu
 		stub.advance(1)
 		emit({{ waited = class.title, open = class.open, act = class.act, thenShown = card().dungeon or false }})
 		CT.frame.Off:Click()
-		Polestar.CharState().dungeonToastSeen = nil
+		HopHopQuest.CharState().dungeonToastSeen = nil
 		levelUp(20)
-		emit({{ setting = Polestar.Get("dungeons.headsUp"), shown = card().shown, candidates = #DT.Candidates(20, "levelup") }})"#
+		emit({{ setting = HopHopQuest.Get("dungeons.headsUp"), shown = card().shown, candidates = #DT.Candidates(20, "levelup") }})"#
 	));
 	assert_eq!(out[0], json!({ "inCombat": false }));
 	assert_eq!(out[1], json!({ "afterCombat": "wailing-caverns" }), "shown once combat ends");
@@ -1646,7 +1646,7 @@ fn the_dungeon_card_waits_for_the_dungeons_best_at_level_not_the_start_of_its_ra
 			local c = card()
 			seen[#seen + 1] = c.shown and c.head or false
 		end
-		emit({{ best = Polestar.Dungeons.BestAt("wailing-caverns"), seen = seen }})"#
+		emit({{ best = HopHopQuest.Dungeons.BestAt("wailing-caverns"), seen = seen }})"#
 	));
 	assert_eq!(out[0], json!({ "best": 19, "seen": [false, false, "Level 19 · Dungeon"] }));
 }
@@ -1659,16 +1659,16 @@ fn no_dungeon_card_for_quests_worth_under_a_tenth_of_a_level_and_one_from_a_tent
 	let out = run(&format!(
 		r#"{HEADS_UP}
 		log[959] = true
-		Polestar.Dungeons.Load()
-		local q = Polestar.Dungeons.Quest("wailing-caverns", 1486)
+		HopHopQuest.Dungeons.Load()
+		local q = HopHopQuest.Dungeons.Quest("wailing-caverns", 1486)
 		local entry = {{ {{ id = 1486, level = q.level, xp = q.rewards.xp }} }}
-		local xp = Polestar.Levels.Run(entry).questXP
+		local xp = HopHopQuest.Levels.Run(entry).questXP
 		uistub.player.xp = 0
 		local out = {{}}
 		for i, need in ipairs({{ math.ceil(xp / 0.099), xp * 10 }}) do
 			uistub.player.xpMax = need
 			local c = DT.Candidates(20, "levelup")[1]
-			out[i] = {{ worth = math.floor(Polestar.Levels.Run(entry).levels * 1000 + 0.5) / 10, card = c and c.key or false, take = c and c.take or false }}
+			out[i] = {{ worth = math.floor(HopHopQuest.Levels.Run(entry).levels * 1000 + 0.5) / 10, card = c and c.key or false, take = c and c.take or false }}
 		end
 		emit(out)"#
 	));
@@ -1681,9 +1681,9 @@ fn no_dungeon_card_for_quests_worth_under_a_tenth_of_a_level_and_one_from_a_tent
 fn a_dungeon_card_put_off_with_later_below_best_at_comes_back_once_at_best_at_then_never() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		local function told() return (Polestar.CharState().dungeonToastSeen or {{}})["wailing-caverns"] or false end
+		local function told() return (HopHopQuest.CharState().dungeonToastSeen or {{}})["wailing-caverns"] or false end
 		uistub.player.level = 18
-		Polestar.RunCommand("dungeontoast wailing caverns")
+		HopHopQuest.RunCommand("dungeontoast wailing caverns")
 		local early = card().head or false
 		CT.frame.Later:Click()
 		emit({{ early = early, told = told() }})
@@ -1713,8 +1713,8 @@ fn a_dungeon_card_put_off_with_later_below_best_at_comes_back_once_at_best_at_th
 fn a_dungeon_told_by_an_older_version_below_best_at_comes_back_once_at_best_at_and_one_past_it_stays_told() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		local function told() return (Polestar.CharState().dungeonToastSeen or {{}})["wailing-caverns"] or false end
-		local st = Polestar.CharState()
+		local function told() return (HopHopQuest.CharState().dungeonToastSeen or {{}})["wailing-caverns"] or false end
+		local st = HopHopQuest.CharState()
 		st.dungeonToastSeen, st.dungeonToastBestAt = {{ ["wailing-caverns"] = true }}, nil
 		uistub.player.level = 18
 		levelUp(18)
@@ -1740,8 +1740,8 @@ fn a_dungeon_told_by_an_older_version_below_best_at_comes_back_once_at_best_at_a
 fn handing_in_a_quest_of_the_dungeons_page_tells_it_once_its_follow_ups_open() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		local plan = Polestar.Dungeons.PickupPlan
-		Polestar.Dungeons.PickupPlan = function(key)
+		local plan = HopHopQuest.Dungeons.PickupPlan
+		HopHopQuest.Dungeons.PickupPlan = function(key)
 			local p = plan(key)
 			if p and key == "wailing-caverns" then
 				if done[914] then p.take[#p.take + 1] = {{ quest = {{ id = 90099 }} }} else p.later = 1 end
@@ -1780,12 +1780,12 @@ fn the_command_says_so_for_a_dungeon_with_nothing_to_pick_up_or_a_character_with
 	let out = run(&format!(
 		r#"{HEADS_UP}
 		local printed = {{}}
-		Polestar.Print = function(...) printed[#printed + 1] = table.concat({{ ... }}, " ") end
-		Polestar.RunCommand("dungeontoast deadmines")
+		HopHopQuest.Print = function(...) printed[#printed + 1] = table.concat({{ ... }}, " ") end
+		HopHopQuest.RunCommand("dungeontoast deadmines")
 		emit({{ shown = card().shown, printed = printed }})
 		printed = {{}}
-		Polestar.Levels.Player = function() return {{ faction = "Horde" }} end
-		Polestar.RunCommand("dungeontoast wailing caverns")
+		HopHopQuest.Levels.Player = function() return {{ faction = "Horde" }} end
+		HopHopQuest.RunCommand("dungeontoast wailing caverns")
 		emit({{ shown = card().shown, printed = printed }})"#
 	));
 	assert_eq!(out[0], json!({ "shown": false, "printed": ["Nothing to pick up"] }), "the Deadmines has no Horde quests");
@@ -1801,11 +1801,11 @@ fn the_command_says_so_for_a_dungeon_with_nothing_to_pick_up_or_a_character_with
 fn on_a_narrow_window_the_chip_goes_under_the_header_and_the_buttons_wrap_inside_the_card() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		local w, f = Polestar.UI.GuideFrame.frame, nil
+		local w, f = HopHopQuest.UI.GuideFrame.frame, nil
 		levelUp(20)
 		f = CT.frame
 		local names = {{ [f.Act] = "act", [f.More] = "more", [f.Later] = "later", [f.Off] = "off" }}
-		for _, width in ipairs({{ Polestar.UI.MAX_WIDTH, Polestar.UI.MIN_WIDTH }}) do
+		for _, width in ipairs({{ HopHopQuest.UI.MAX_WIDTH, HopHopQuest.UI.MIN_WIDTH }}) do
 			w:SetWidth(width)
 			CT.Place(false)
 			local rows, sums, fits = {{ {{}} }}, {{}}, true
@@ -1834,9 +1834,9 @@ fn on_a_narrow_window_the_chip_goes_under_the_header_and_the_buttons_wrap_inside
 fn the_heads_up_keeps_the_complete_pickup_count_button_inside_the_card() {
 	let out = run_with(
 		r#"
-		local CT = Polestar.UI.ClassToast
-		Polestar.Set("ui.textSize", 1.15)
-		Polestar.UI.GuideFrame.frame:SetWidth(280)
+		local CT = HopHopQuest.UI.ClassToast
+		HopHopQuest.Set("ui.textSize", 1.15)
+		HopHopQuest.UI.GuideFrame.frame:SetWidth(280)
 		local label = "Pick up the quests (5 now · 2 from level 20)"
 		CT.ShowCard({ head = "LEVEL 17 · DUNGEON", title = "Wailing Caverns is open to you",
 			giver = "5 quests to pick up · Levels 17–22 · The Barrens", badge = "+1.4 LEVELS",
@@ -1859,7 +1859,7 @@ fn the_heads_up_keeps_the_complete_pickup_count_button_inside_the_card() {
 // button/label rectangles relative to the card so the tests check their actual
 // occupied space, including centered labels and buttons beside a preceding row item.
 const TOAST_BOUNDS: &str = r#"
-local CT, T = Polestar.UI.ClassToast, Polestar.Theme
+local CT, T = HopHopQuest.UI.ClassToast, HopHopQuest.Theme
 local function buttonBounds()
 	local f, errors, rects, shown = CT.frame, {}, {}, {}
 	local fractions = { TOPLEFT = {0, 0}, TOP = {.5, 0}, TOPRIGHT = {1, 0}, LEFT = {0, .5}, CENTER = {.5, .5},
@@ -1908,14 +1908,14 @@ fn heads_up_action_and_secondary_buttons_keep_complete_labels_in_every_look_and_
 	let out = run_with(
 		&format!(
 			r#"{TOAST_BOUNDS}
-			local w, cases, failures = Polestar.UI.GuideFrame.frame, 0, {{}}
+			local w, cases, failures = HopHopQuest.UI.GuideFrame.frame, 0, {{}}
 			-- Longer translations also have to fit the class quest's built-in actions.
-			Polestar.L["Open in a new tab"] = "Open this class quest guide in a new tab"
-			Polestar.L["Show me"] = "Show me the way to this class quest giver"
-			for _, skin in ipairs({{ "polestar", "halo", "hearth", "forever", "blizzard", "classic" }}) do
-				Polestar.Set("ui.skin", skin)
+			HopHopQuest.L["Open in a new tab"] = "Open this class quest guide in a new tab"
+			HopHopQuest.L["Show me"] = "Show me the way to this class quest giver"
+			for _, skin in ipairs({{ "hophopquest", "halo", "hearth", "forever", "blizzard", "classic" }}) do
+				HopHopQuest.Set("ui.skin", skin)
 				for _, scale in ipairs({{ .8, 1.15, 1.4 }}) do
-					Polestar.Set("ui.textSize", scale)
+					HopHopQuest.Set("ui.textSize", scale)
 					for _, width in ipairs({{ 260, 620 }}) do
 						w:SetWidth(width)
 						for _, kind in ipairs({{ "dungeon", "class-guide", "class-giver", "no-action" }}) do
@@ -1948,9 +1948,9 @@ fn heads_up_buttons_reflow_on_resize_and_reset_when_the_card_is_reused() {
 	let out = run_with(
 		&format!(
 			r#"{TOAST_BOUNDS}
-			local w = Polestar.UI.GuideFrame.frame
+			local w = HopHopQuest.UI.GuideFrame.frame
 			local label = "Pick up the quests (5 now · 2 from level 20)"
-			Polestar.Set("ui.textSize", 1.4)
+			HopHopQuest.Set("ui.textSize", 1.4)
 			w:SetWidth(260)
 			CT.ShowCard({{ head = "DUNGEON", title = "Wailing Caverns", act = {{ label = label }}, more = {{ label = "Open in Dungeons" }} }})
 			local f, states = CT.frame, {{}}
@@ -1986,9 +1986,9 @@ fn heads_up_buttons_reflow_on_resize_and_reset_when_the_card_is_reused() {
 fn wrapped_heads_up_buttons_keep_their_actions_and_dismissal_semantics() {
 	let out = run_with(
 		r#"
-		local CT, calls = Polestar.UI.ClassToast, {}
-		Polestar.UI.GuideFrame.frame:SetWidth(260)
-		Polestar.Set("ui.textSize", 1.4)
+		local CT, calls = HopHopQuest.UI.ClassToast, {}
+		HopHopQuest.UI.GuideFrame.frame:SetWidth(260)
+		HopHopQuest.Set("ui.textSize", 1.4)
 		local m = { head = "DUNGEON", title = "Wailing Caverns" }
 		for _, key in ipairs({ "act", "more", "off", "later" }) do
 			local action = key
@@ -2037,7 +2037,7 @@ fn the_heads_up_s_pick_up_plan_waits_for_one_level_below_a_quest_s_level_the_pag
 	let out = run(&format!(
 		r#"{HEADS_UP}
 		log[914] = nil
-		local D = Polestar.Dungeons
+		local D = HopHopQuest.Dungeons
 		local function ids(list) local t = {{}} for _, x in ipairs(list) do t[#t + 1] = (x.quest or x).id end table.sort(t) return t end
 		local offer, page = D.PickupPlan("wailing-caverns", true), D.PickupPlan("wailing-caverns")
 		local w = offer.waiting[1]
@@ -2121,20 +2121,20 @@ fn the_dungeon_heads_up_never_tells_the_other_faction_about_a_city_dungeon() {
 fn pick_up_the_quests_opens_the_dungeons_pick_up_guide_in_a_new_tab() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		Polestar.Dungeons.PickUp = pickUp
+		HopHopQuest.Dungeons.PickUp = pickUp
 		-- The fake Engine opens only its sample guides: let it open the registered pick-up guide too.
 		setmetatable(uistub.guides, {{ __index = function(_, k) return uistub.realGuides.Get(k) end }})
 		uistub.openTabs({{ {{ uistub.elwynn, 1 }} }}, 1)
 		levelUp(20)
 		CT.frame.Act:Click()
-		local g = Polestar.Engine.GetGuide()
+		local g = HopHopQuest.Engine.GetGuide()
 		local tabs, accepts = {{}}, {{}}
-		for i, t in ipairs(Polestar.Engine.GetTabs()) do tabs[i] = t.guideId end
+		for i, t in ipairs(HopHopQuest.Engine.GetTabs()) do tabs[i] = t.guideId end
 		for _, st in ipairs(g and g.steps or {{}}) do
 			for _, goal in ipairs(st.goals or {{}}) do if goal.t == "accept" then accepts[#accepts + 1] = goal.quest end end
 		end
 		table.sort(accepts)
-		emit({{ active = g and g.id or false, tabs = tabs, accepts = accepts, card = card().shown, ui = Polestar.Get("ui.shown") }})"#
+		emit({{ active = g and g.id or false, tabs = tabs, accepts = accepts, card = card().shown, ui = HopHopQuest.Get("ui.shown") }})"#
 	));
 	assert_eq!(
 		out[0],
@@ -2149,7 +2149,7 @@ fn open_in_dungeons_shows_the_dungeons_page_in_the_hub() {
 		r#"{HEADS_UP}
 		levelUp(20)
 		CT.frame.More:Click()
-		emit({{ section = P.Section(), page = DS.Page() or false, card = card().shown, seen = Polestar.CharState().dungeonToastSeen }})"#
+		emit({{ section = P.Section(), page = DS.Page() or false, card = card().shown, seen = HopHopQuest.CharState().dungeonToastSeen }})"#
 	));
 	assert_eq!(out[0], json!({ "section": "Dungeons", "page": "wailing-caverns", "card": false, "seen": { "wailing-caverns": true } }));
 }
@@ -2160,8 +2160,8 @@ fn open_in_dungeons_shows_the_dungeons_page_in_the_hub() {
 fn with_the_guide_window_hidden_the_card_waits_for_it_and_the_dungeon_is_told_once_shown() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		local w = Polestar.UI.GuideFrame.frame
-		local function told() return (Polestar.CharState().dungeonToastSeen or {{}})["wailing-caverns"] or false end
+		local w = HopHopQuest.UI.GuideFrame.frame
+		local function told() return (HopHopQuest.CharState().dungeonToastSeen or {{}})["wailing-caverns"] or false end
 		w:Hide()
 		levelUp(20)
 		emit({{ shown = card().shown, told = told() }})
@@ -2179,7 +2179,7 @@ fn with_the_guide_window_hidden_the_card_waits_for_it_and_the_dungeon_is_told_on
 fn the_login_and_hand_in_checks_never_load_the_codex_the_login_one_runs_once_it_is_loaded() {
 	let out = run(&format!(
 		r#"{HEADS_UP}
-		local X = Polestar.Codex
+		local X = HopHopQuest.Codex
 		uistub.player.level = 19
 		local start = X.IsLoaded()
 		stub.fire("QUEST_TURNED_IN", 914)
@@ -2233,9 +2233,9 @@ fn a_quest_only_some_classes_or_races_may_take_says_who_it_is_for_and_one_not_fo
 			return { meta = b.Meta:GetText(), plain = plain(b.Meta:GetText()), state = b.State:IsShown() and b.State.Text:GetText() or false,
 				title = { b.Title:GetTextColor() } }
 		end
-		local Lk = Polestar.Lookup
-		local function lookup(id) local _, text = Lk.QuestBlock(Polestar.Codex.Quest(id), Lk.PlayerInfo()) return text or false end
-		Polestar.Dungeons.Open("wailing-caverns")
+		local Lk = HopHopQuest.Lookup
+		local function lookup(id) local _, text = Lk.QuestBlock(HopHopQuest.Codex.Quest(id), Lk.PlayerInfo()) return text or false end
+		HopHopQuest.Dungeons.Open("wailing-caverns")
 		local druid = { hides = card(1486), docks = card(959), lookup = lookup(1486) }
 		uistub.player.class = "WARLOCK"
 		DS.Render()
@@ -2267,26 +2267,26 @@ fn a_quest_only_some_classes_or_races_may_take_says_who_it_is_for_and_one_not_fo
 #[test]
 fn for_your_level_starts_at_the_floor_and_the_page_shows_the_group_finders_size() {
 	let out = run(r#"
-		Polestar.Dungeons.Load()
-		Polestar.Dungeons.Register("dungeon", {
+		HopHopQuest.Dungeons.Load()
+		HopHopQuest.Dungeons.Register("dungeon", {
 			deadmines = { name = "Deadmines", kind = "dungeon", minLevel = 17, maxLevel = 26, floor = 19.6, players = 5, zoneName = "Westfall" },
 			["sunken-temple"] = { name = "Sunken Temple", kind = "dungeon", minLevel = 50, maxLevel = 60, floor = 50, players = 5, zoneName = "Swamp of Sorrows" },
 			["blackrock-spire"] = { name = "Blackrock Spire", kind = "dungeon", minLevel = 55, maxLevel = 60, floor = 55, players = 5, playersMax = 10, zoneName = "Searing Gorge" },
 		}, { deadmines = "return {}", ["sunken-temple"] = "return {}", ["blackrock-spire"] = "return {}" })
 		local function at(level)
 			uistub.player.level = level
-			Polestar.Dungeons.Open()
+			HopHopQuest.Dungeons.Open()
 			DS.SetFaction("All")
 			DS.SetBand("level")
 			return cardNames()
 		end
 		local function sub(key)
-			Polestar.Dungeons.Open(key)
+			HopHopQuest.Dungeons.Open(key)
 			local _, _, pg = DS.Frames()
 			return pg.Sub:GetText()
 		end
 		emit({ at19 = at(19), at20 = at(20), dm = sub("deadmines"), st = sub("sunken-temple"), brs = sub("blackrock-spire"),
-			floor = Polestar.Dungeons.Get("deadmines").floor, best = Polestar.Dungeons.BestAt("deadmines") })"#);
+			floor = HopHopQuest.Dungeons.Get("deadmines").floor, best = HopHopQuest.Dungeons.BestAt("deadmines") })"#);
 	let out = &out[0];
 	assert!(!strs(&out["at19"]).iter().any(|n| n == "Deadmines"), "19 is in the Deadmines' 17-26 but under its floor 19.6: {}", out["at19"]);
 	assert!(strs(&out["at20"]).iter().any(|n| n == "Deadmines"), "from the floor up: {}", out["at20"]);
@@ -2310,13 +2310,13 @@ fn between_the_range_and_the_floor_players_recorded_entries_set_neither_the_hub_
 		&format!(
 			r#"{HEADS_UP}
 		local function keys(list) local t = {{}} for _, c in ipairs(list) do t[#t + 1] = c.key end return t end
-		Polestar.Dungeons.Load()
-		local best = Polestar.Dungeons.BestAt("wailing-caverns")
+		HopHopQuest.Dungeons.Load()
+		local best = HopHopQuest.Dungeons.BestAt("wailing-caverns")
 		uistub.player.level = 20
-		Polestar.Dungeons.Open()
+		HopHopQuest.Dungeons.Open()
 		DS.SetFaction("All")
 		DS.SetBand("level")
-		emit({{ floor = Polestar.Dungeons.Get("wailing-caverns").floor, best = best, hub20 = cardNames(),
+		emit({{ floor = HopHopQuest.Dungeons.Get("wailing-caverns").floor, best = best, hub20 = cardNames(),
 			card20 = keys(DT.Candidates(20, "any")), cardBest = keys(DT.Candidates(best, "any")) }})"#
 		),
 		Some(pack_of(&f["codex"], &inputs)),
@@ -2338,7 +2338,7 @@ fn between_the_range_and_the_floor_players_recorded_entries_set_neither_the_hub_
 // (17-24, best at 19, four Horde quests) fits; the Deadmines' one quest is the Alliance's. grindGuide(id, o):
 // o.faction, o.category, o.note (the step's tip), o.only (the step's), o.status (the level goal's).
 const GRIND: &str = r#"
-local DT, GF = Polestar.UI.DungeonToast, Polestar.UI.GuideFrame
+local DT, GF = HopHopQuest.UI.DungeonToast, HopHopQuest.UI.GuideFrame
 UnitLevel = function() return uistub.player.level end
 UnitFactionGroup = function() return uistub.player.faction, uistub.player.faction end
 done[90003], done[90004] = true, true
@@ -2346,7 +2346,7 @@ local function G(t, f) f.t = t; return f end
 local function grindGuide(id, o)
 	o = o or {}
 	uistub.guides[id] = { id = id, pack = "guides", title = "The Barrens", faction = o.faction or "Horde", minLevel = 17, maxLevel = 23,
-		category = o.category or "Leveling", zone = 1413, zoneName = "The Barrens", author = "Polestar", version = 1, steps = {
+		category = o.category or "Leveling", zone = 1413, zoneName = "The Barrens", author = "HopHopQuest", version = 1, steps = {
 		{ title = "Level 21", note = o.note, only = o.only, goals = {
 			G("goto", { verb = "Go to", subject = "the Stagnant Oasis", subjectKind = "place", map = 1413, x = 55, y = 42, status = "done" }),
 			G("level", { verb = "Reach level", subject = "21", subjectKind = "level", level = 21, map = 1413, x = 55, y = 42, status = o.status or "active", xpLeft = 4200 }),
@@ -2366,7 +2366,7 @@ local function said()
 end
 local function show(id, step)
 	uistub.openTabs({ { id, step or 1 } }, 1)
-	Polestar.Set("ui.shown", true)
+	HopHopQuest.Set("ui.shown", true)
 	stub.advance(0.5)
 	GF.Render()
 end
@@ -2386,20 +2386,20 @@ fn a_grind_step_offers_a_dungeon_at_your_level_under_its_level_goal_and_a_click_
 		grindGuide("t/grind")
 		show("t/grind")
 		local before = said()
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		local l = dungeonLine()
 		local _, under = l:GetPoint(1)
-		emit({{ before = before, codex = Polestar.Codex.IsLoaded(), text = l.Text:GetText(), under = under and under.psGoal and under.psGoal.t or false,
-			icon = l.Icon:GetTexture() == Polestar.Theme.Media("icon-dungeon"), chevron = l.Chevron:GetTexture() == Polestar.Theme.Media("chevron-right") }})
+		emit({{ before = before, codex = HopHopQuest.Codex.IsLoaded(), text = l.Text:GetText(), under = under and under.psGoal and under.psGoal.t or false,
+			icon = l.Icon:GetTexture() == HopHopQuest.Theme.Media("icon-dungeon"), chevron = l.Chevron:GetTexture() == HopHopQuest.Theme.Media("chevron-right") }})
 		stub.RunScript(l, "OnEnter")
 		local tip, shown = GameTooltip.lines, GameTooltip:IsShown()
 		stub.RunScript(l, "OnLeave")
 		emit({{ tip = tip, shown = shown, left = GameTooltip:IsShown() }})
-		local opened, open = {{}}, Polestar.Dungeons.Open
-		Polestar.Dungeons.Open = function(k) opened[#opened + 1] = k return true end
+		local opened, open = {{}}, HopHopQuest.Dungeons.Open
+		HopHopQuest.Dungeons.Open = function(k) opened[#opened + 1] = k return true end
 		local calls = #uistub.calls
 		l:Click()
-		emit({{ opened = opened, engine = #uistub.calls - calls, step = Polestar.Engine.GetStepIndex(), still = said() }})"#
+		emit({{ opened = opened, engine = #uistub.calls - calls, step = HopHopQuest.Engine.GetStepIndex(), still = said() }})"#
 	));
 	assert_eq!(out[0], json!({ "before": false, "codex": true, "text": WC_LINE, "under": "level", "icon": true, "chevron": true }));
 	assert_eq!(out[1], json!({ "tip": ["Wailing Caverns", "Levels 17–24  ·  The Barrens", "Click to see its quests in Dungeons"], "shown": true, "left": false }));
@@ -2412,7 +2412,7 @@ fn a_grind_step_offers_a_dungeon_at_your_level_under_its_level_goal_and_a_click_
 fn no_dungeon_line_on_other_steps_a_reached_level_a_class_step_or_outside_leveling_guides() {
 	let out = run(&format!(
 		r#"{GRIND}
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		grindGuide("t/grind")
 		grindGuide("t/done", {{ status = "done" }})
 		grindGuide("t/class", {{ only = {{ classes = {{ "DRUID" }} }} }})
@@ -2424,7 +2424,7 @@ fn no_dungeon_line_on_other_steps_a_reached_level_a_class_step_or_outside_leveli
 		show("t/class"); out.classStep = said()
 		show("t/rep"); out.reputation = said()
 		show("t/grind"); out.back = said()
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local v = E.GetStepView(1)
 		v.goals[2].handInFirst = true
 		out.covered = DT.GrindLine(E.GetGuide(), v, v.goals[2]) or false
@@ -2440,7 +2440,7 @@ fn no_dungeon_line_on_other_steps_a_reached_level_a_class_step_or_outside_leveli
 fn no_dungeon_line_when_none_fits_the_level_one_cannot_be_entered_or_the_dungeon_heads_ups_are_off() {
 	let out = run(&format!(
 		r#"{GRIND}
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		grindGuide("t/grind")
 		show("t/grind")
 		local function at(n) local p = DT.GrindPick(n, "H", nil, nil) return p and p.key or false end
@@ -2450,10 +2450,10 @@ fn no_dungeon_line_when_none_fits_the_level_one_cannot_be_entered_or_the_dungeon
 		done[90003], done[90004] = nil, nil
 		out.noAttune = at(20)
 		done[90003], done[90004] = true, true
-		Polestar.Set("dungeons.headsUp", false); out.off = said()
-		Polestar.Set("dungeons.headsUp", true); out.on = said()
-		Polestar.Set("dungeons.enabled", false); out.dungeonsOff = said()
-		Polestar.Set("dungeons.enabled", true); out.dungeonsOn = said()
+		HopHopQuest.Set("dungeons.headsUp", false); out.off = said()
+		HopHopQuest.Set("dungeons.headsUp", true); out.on = said()
+		HopHopQuest.Set("dungeons.enabled", false); out.dungeonsOff = said()
+		HopHopQuest.Set("dungeons.enabled", true); out.dungeonsOn = said()
 		uistub.player.level = 25
 		stub.fire("PLAYER_LEVEL_UP", 25)
 		out.past = said()
@@ -2474,7 +2474,7 @@ fn no_dungeon_line_when_none_fits_the_level_one_cannot_be_entered_or_the_dungeon
 fn the_dungeon_line_is_faction_correct_and_prefers_the_dungeon_the_steps_tip_names() {
 	let out = run(&format!(
 		r#"{GRIND}
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		local function at(n, side, note) local p = DT.GrindPick(n, side, nil, note) return p and p.key or false end
 		local horde = {{ at(17, "H"), at(20, "H"), at(26, "H") }}
 		-- The pick-up plan reads the character: an Alliance one for the Alliance's picks.
@@ -2497,9 +2497,9 @@ fn the_dungeon_line_is_faction_correct_and_prefers_the_dungeon_the_steps_tip_nam
 fn the_dungeon_line_is_worked_out_once_per_step_and_level_not_at_each_repaint() {
 	let out = run(&format!(
 		r#"{GRIND}
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		grindGuide("t/grind")
-		local Dg = Polestar.Dungeons
+		local Dg = HopHopQuest.Dungeons
 		local list, plan = Dg.List, Dg.PickupPlan
 		local n = {{ list = 0, plan = 0 }}
 		Dg.List = function(...) n.list = n.list + 1 return list(...) end
@@ -2509,7 +2509,7 @@ fn the_dungeon_line_is_worked_out_once_per_step_and_level_not_at_each_repaint() 
 		for _ = 1, 50 do GF.Update(); GF.Refill() end
 		stub.advance(5)
 		local after = {{ list = n.list, plan = n.plan }}
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local v, g = E.GetStepView(1), E.GetGuide()
 		DT.GrindLine(g, v, v.goals[2])
 		collectgarbage("collect")
@@ -2531,11 +2531,11 @@ fn the_dungeon_line_is_worked_out_once_per_step_and_level_not_at_each_repaint() 
 fn of_the_dungeons_with_quests_the_line_prefers_the_one_whose_quest_givers_are_nearest_the_grind() {
 	let out = run(&format!(
 		r#"{GRIND}
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		uistub.player.race, uistub.player.faction = "Human", "Alliance"
-		Polestar.Compat.MapToWorld = function(map, x, y) return 1, x, y end
+		HopHopQuest.Compat.MapToWorld = function(map, x, y) return 1, x, y end
 		local givers = {{}}
-		Polestar.Dungeons.PickupPlan = function(key)
+		HopHopQuest.Dungeons.PickupPlan = function(key)
 			local take = {{}}
 			for _, g in ipairs(givers[key] or {{}}) do take[#take + 1] = {{ giver = {{ map = 1440, x = g[1], y = g[2] }} }} end
 			return {{ take = take }}
@@ -2567,16 +2567,16 @@ fn t_4948_a_grind_of_over_an_hour_leads_with_the_dungeon_and_the_grind_follows_w
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: pack().stub_lua,
-		addons: vec![Addon::files("Polestar", &files)],
+		addons: vec![Addon::files("HopHopQuest", &files)],
 		script: format!(
 			r#"uistub.install()
 stub.login()
 {SETUP}
 {GRIND}
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 grindGuide("t/grind")
 local rate = 3000
-Polestar.QoL.GetXPStats = function() return rate and {{ rate = rate }} or nil end
+HopHopQuest.QoL.GetXPStats = function() return rate and {{ rate = rate }} or nil end
 -- The level goal's row: what it reads under it, and whether the dungeon line sits above it (the row hangs under it).
 local function card()
 	show("t/grind")
@@ -2626,7 +2626,7 @@ fn the_heads_up_s_button_picks_up_every_quest_the_game_gives_now_not_one_held_ba
 	let out = run_pack(
 		&format!(
 			r#"{HEADS_UP}
-		local Dg = Polestar.Dungeons
+		local Dg = HopHopQuest.Dungeons
 		Dg.PickUp = pickUp
 		uistub.player.level = 20
 		Dg.Load()

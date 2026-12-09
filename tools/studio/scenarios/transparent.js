@@ -7,7 +7,7 @@
 // Style transparent, backing soft (the default). Meant over a bright world
 // (--world <your screenshot>): the shade behind each line should stay light.
 
-const STEP = `local E = Polestar.Engine
+const STEP = `local E = HopHopQuest.Engine
 local w = stub.world
 -- Played up to Hillsbrad Fields as the live step (While you're here shows
 -- only on the live step).
@@ -29,9 +29,9 @@ w.moveTo(1424, 54.0, 40.0); play.syncZone()
 stub.advance(3)
 studio.clearHeadsUps()
 -- The step's tip opened.
-local p = Polestar.UI.GuideFrame.parts
+local p = HopHopQuest.UI.GuideFrame.parts
 if p and p.tip and p.tip.shown then p.tip:Click() end
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)`;
 
 module.exports = {
@@ -42,7 +42,7 @@ module.exports = {
 	guide: { id: 'forever/horde/06-hillsbrad-foothills' },
 	settings: { 'behavior.offerClassQuests': false, 'ui.style': 'transparent', 'ui.backing': 'soft' },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots: {
 		fields: {
 			title: 'Hillsbrad Fields at the default width: the kill counts, the tip, While you\'re here',
@@ -50,19 +50,19 @@ module.exports = {
 		},
 		'fields-270': {
 			title: 'Width 270, "Kill Hillsbrad Farmhand 0/6" ends its line (on next: "0/" then "6")',
-			lua: `Polestar.Set("ui.width", 270)\n${STEP}`,
+			lua: `HopHopQuest.Set("ui.width", 270)\n${STEP}`,
 		},
 		'fields-325': {
 			title: 'Width 325, "Collect Mountain Lion Blood 3/10" ends its line (on next: "3/" then "10")',
-			lua: `Polestar.Set("ui.width", 325)\n${STEP}`,
+			lua: `HopHopQuest.Set("ui.width", 325)\n${STEP}`,
 		},
 		'fields-285-text120': {
 			title: 'Width 285, text size 120 %: "Kill Hillsbrad Farmer 0/6" ends its line',
-			lua: `Polestar.Set("ui.width", 285)\nPolestar.Set("ui.textSize", 1.2)\n${STEP}`,
+			lua: `HopHopQuest.Set("ui.width", 285)\nHopHopQuest.Set("ui.textSize", 1.2)\n${STEP}`,
 		},
 		'fields-305-text120': {
 			title: 'Width 305, text size 120 %: "Kill Hillsbrad Farmhand 0/6" ends its line',
-			lua: `Polestar.Set("ui.width", 305)\nPolestar.Set("ui.textSize", 1.2)\n${STEP}`,
+			lua: `HopHopQuest.Set("ui.width", 305)\nHopHopQuest.Set("ui.textSize", 1.2)\n${STEP}`,
 		},
 	},
 };

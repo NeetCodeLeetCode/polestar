@@ -1,21 +1,21 @@
 //! The settings preview's guide window is the window itself: a copy the live window's own code draws
-//! (addon/Polestar/UI/GuideFrame.lua, GF.Copy; the scene of the Guide window and Theme pages, UI/Looks/GuideWindow.lua),
+//! (addon/HopHopQuest/UI/GuideFrame.lua, GF.Copy; the scene of the Guide window and Theme pages, UI/Looks/GuideWindow.lua),
 //! fed the preview's sample step through the window's content interface (GF.CONTENT, what the live window reads from
 //! the Engine and the modules that work its lines out). Its parts, and which of them show, never differ from the live
 //! window's under the same settings and the same content, in every look the picker lists: the live window is handed the
 //! sample (GF.UseContent) and both are drawn anew; every shown frame and region of each, by kind, draw layer, texture
 //! or atlas, text and colour, under frames of the same kinds, must match. A copy hears nothing (no event, message,
 //! setting, login, init or theme hook of its own, no global function hooked) and takes no click, wheel or tooltip: only
-//! its frame sees the pointer's hover. The whole addon and every bundled skin (Polestar_Skins) over
+//! its frame sees the pointer's hover. The whole addon and every bundled skin (HopHopQuest_Skins) over
 //! stub_world.lua.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
-// The skins in the download (Polestar_Skins/Skins since 0.4.3, #3507), each a look of its own.
+// The skins in the download (HopHopQuest_Skins/Skins since 0.4.3, #3507), each a look of its own.
 const SKINS: &[&str] = &["vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "tokyonight"];
-// The six built in: Polestar's own, Halo, Hearth, and the game's looks.
-const BUILT_IN: [&str; 6] = ["polestar", "halo", "hearth", "forever", "blizzard", "classic"];
+// The six built in: HopHopQuest's own, Halo, Hearth, and the game's looks.
+const BUILT_IN: [&str; 6] = ["hophopquest", "halo", "hearth", "forever", "blizzard", "classic"];
 
 // The client's atlases for the game looks' art (C_Texture), so their pieces draw.
 const BEFORE: &str = r#"C_Texture = C_Texture or {}
@@ -30,11 +30,11 @@ do
 end"#;
 
 const HELPERS: &str = r#"
-local GF = Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-Polestar.UI.LoadOptions()
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.UI.LoadOptions()
 -- The Guide window page's preview, as the settings window builds it.
-local f = Polestar.UI.GuideWindowPreview(UIParent)
+local f = HopHopQuest.UI.GuideWindowPreview(UIParent)
 f:Show()
 stub.advance(0.5)
 local copy = f.Scene.Copy
@@ -88,9 +88,9 @@ local function minus(a, b)
 end
 "#;
 
-// Polestar and our skins' folder (UI.LoadOptions in HELPERS loads Polestar_Options, as the client does).
+// HopHopQuest and our skins' folder (UI.LoadOptions in HELPERS loads HopHopQuest_Options, as the client does).
 fn run(script: &str) -> Value {
-	let addons = vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")];
 	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: BEFORE.into(), addons, login: true, script: format!("{HELPERS}\n{script}"), ..Default::default() }).remove(0)
 }
 
@@ -118,7 +118,7 @@ local STATES = {{
 GF.UseContent(copy.content)
 -- The copy draws a sample Journey (UI/JourneyPanel.lua JP.Sample) while nav.journeySteps is on, so the Journey
 -- style can be previewed; the live window draws one only for a route, which this world has none of.
-Polestar.Set("nav.journeySteps", false)
+HopHopQuest.Set("nav.journeySteps", false)
 -- Both drawn anew, twice, a second apart: a paint a look makes a frame after a window shows, and the done line's
 -- glow, have landed.
 local function draw()
@@ -131,17 +131,17 @@ local function draw()
 end
 local out = {{}}
 for _, look in ipairs(LOOKS) do
-	Polestar.Set("ui.skin", look)
+	HopHopQuest.Set("ui.skin", look)
 	for _, st in ipairs(STATES) do
-		for k, v in pairs(st.set) do Polestar.Set(k, v) end
+		for k, v in pairs(st.set) do HopHopQuest.Set(k, v) end
 		draw()
 		local live, mine = parts(GF.frame), parts(copy.frame)
 		local missing, extra = minus(live, mine), minus(mine, live)
-		out[#out + 1] = {{ at = look .. "/" .. st.name, skin = Polestar.Theme.SkinId(), parts = #live,
+		out[#out + 1] = {{ at = look .. "/" .. st.name, skin = HopHopQuest.Theme.SkinId(), parts = #live,
 			-- What the session raises in the live window alone (a copy shows none): never here.
 			session = GF.parts.banner:IsShown() or GF.party:IsShown(),
 			missing = table.concat(missing, "\n"), extra = table.concat(extra, "\n") }}
-		for k in pairs(st.set) do Polestar.Set(k, nil) end
+		for k in pairs(st.set) do HopHopQuest.Set(k, nil) end
 	end
 end
 GF.UseContent(nil)
@@ -180,7 +180,7 @@ fn the_preview_s_window_has_the_tab_plus_the_search_the_then_line_and_the_xp_lin
 		end
 		emit({ plus = P.strip:IsShown() and P.strip.Add:IsShown(), search = P.nav.Lookup:IsShown(), thenLine = thenLine,
 			xp = copy.xp:IsShown() and copy.xp.Text:GetText() or false, interface = #GF.CONTENT, missing = table.concat(missing, ", "),
-			straight = GF.Engine() == Polestar.Engine and GF.content == nil, copyReads = copy.Engine() == copy.content,
+			straight = GF.Engine() == HopHopQuest.Engine and GF.content == nil, copyReads = copy.Engine() == copy.content,
 			count = P.nav.Steps.Count:GetText(), tab = copy.tabs[1] and copy.tabs[1].Range:GetText() or false })"#);
 	assert_eq!(out["plus"], true, "the + that opens a guide in a new tab");
 	assert_eq!(out["search"], true, "the search (Lookup)");
@@ -210,8 +210,8 @@ fn a_copy_hears_nothing_and_takes_no_click() {
 				return real[key](...)
 			end
 		end
-		count(Polestar, "On", "message"); count(Polestar, "RegisterEvent", "event"); count(Polestar, "OnLogin", "login")
-		count(Polestar, "OnInit", "init"); count(Polestar.Theme, "OnChanged", "theme")
+		count(HopHopQuest, "On", "message"); count(HopHopQuest, "RegisterEvent", "event"); count(HopHopQuest, "OnLogin", "login")
+		count(HopHopQuest, "OnInit", "init"); count(HopHopQuest.Theme, "OnChanged", "theme")
 		local hook = hooksecurefunc
 		hooksecurefunc = function(a, ...)
 			if type(a) == "string" then counts.global = (counts.global or 0) + 1 end
@@ -221,14 +221,14 @@ fn a_copy_hears_nothing_and_takes_no_click() {
 		mine.Draw()
 		mine.Draw()
 		hooksecurefunc = hook
-		Polestar.On, Polestar.RegisterEvent, Polestar.OnLogin, Polestar.OnInit, Polestar.Theme.OnChanged = real.message, real.event, real.login, real.init, real.theme
+		HopHopQuest.On, HopHopQuest.RegisterEvent, HopHopQuest.OnLogin, HopHopQuest.OnInit, HopHopQuest.Theme.OnChanged = real.message, real.event, real.login, real.init, real.theme
 		-- What the session sends the live window never draws the copy: it stays as its host drew it.
 		local before = mine.frame:GetHeight()
-		Polestar.Fire("STEP_CHANGED", 1)
-		Polestar.Fire("TABS_CHANGED")
-		Polestar.Set("ui.compact", true)
+		HopHopQuest.Fire("STEP_CHANGED", 1)
+		HopHopQuest.Fire("TABS_CHANGED")
+		HopHopQuest.Set("ui.compact", true)
 		local still = mine.frame:GetHeight() == before
-		Polestar.Set("ui.compact", nil)
+		HopHopQuest.Set("ui.compact", nil)
 		-- The mouse: every part of the copy, and the preview's (a control takes it unless told not to, as in the client).
 		local CONTROL = { Button = true, CheckButton = true, EditBox = true, Slider = true }
 		local takers = {}
@@ -251,5 +251,5 @@ fn a_copy_hears_nothing_and_takes_no_click() {
 	assert_eq!(out["takers"], "", "no part of a copy takes the mouse or the wheel");
 	assert_eq!(out["name"], false, "a copy is unnamed");
 	assert_eq!(out["root"], true, "its frame sees the pointer's hover");
-	assert_eq!(out["live"], "PolestarGuideFrame", "the live window keeps its name");
+	assert_eq!(out["live"], "HopHopQuestGuideFrame", "the live window keeps its name");
 }

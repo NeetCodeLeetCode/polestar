@@ -1,6 +1,6 @@
-//! End to end: the arrow on Shortest Path Forever's real walking engine and Polestar's packed maps (maps 0 and 1,
-//! `forge nav pack`). The real Polestar (with TravelData, the guides' Era map frames, and the local crossings when
-//! built) loads the real Polestar_Nav on demand at login, its maps decoded by tests/lua/stub_encoding.lua the way
+//! End to end: the arrow on Shortest Path Forever's real walking engine and HopHopQuest's packed maps (maps 0 and 1,
+//! `forge nav pack`). The real HopHopQuest (with TravelData, the guides' Era map frames, and the local crossings when
+//! built) loads the real HopHopQuest_Nav on demand at login, its maps decoded by tests/lua/stub_encoding.lua the way
 //! the client decodes them; the stub world's maps are data/forever/map-frames.json's, and UnitPosition answers from
 //! the same place (x north, y west, z, the instance map id). A character in Goldshire is guided to the Fargodeep
 //! Mine and into the Jasperlode Mine; the engine's path must come back through Nav/Walk.lua, Nav/Travel.lua and Nav.Sample to the arrow. Every
@@ -23,11 +23,11 @@ fn skip_reason() -> Option<String> {
 	if let Some(why) = forge_addontest::locale::needs(&["map-frames.json", "zones.json"]) {
 		return Some(why);
 	}
-	if !addons_dir().join("Polestar_Nav/Nav/Nav.xml").exists() {
-		return Some("addon/Polestar_Nav has no walking maps (forge nav pack)".into());
+	if !addons_dir().join("HopHopQuest_Nav/Nav/Nav.xml").exists() {
+		return Some("addon/HopHopQuest_Nav has no walking maps (forge nav pack)".into());
 	}
-	if !addons_dir().join("Polestar_Guides/MapFrames.lua").exists() {
-		return Some("addon/Polestar_Guides/MapFrames.lua not built (forge compile)".into());
+	if !addons_dir().join("HopHopQuest_Guides/MapFrames.lua").exists() {
+		return Some("addon/HopHopQuest_Guides/MapFrames.lua not built (forge compile)".into());
 	}
 	None
 }
@@ -92,16 +92,16 @@ fn maps_lua() -> String {
 		.join("\n")
 }
 
-/// Appended to Polestar_Nav's files: keeps its namespace, for the snapped-node check.
+/// Appended to HopHopQuest_Nav's files: keeps its namespace, for the snapped-node check.
 fn ns_file() -> (TempDir, PathBuf) {
-	let tmp = TempDir::new("polestar-nav-e2e-");
+	let tmp = TempDir::new("hophopquest-nav-e2e-");
 	let p = tmp.path().join("keep-ns.lua");
 	std::fs::write(&p, "local _, ns = ...\nstub.navNs = ns\n").unwrap();
 	(tmp, p)
 }
 
 fn nav_files(ns: &Path) -> Vec<PathBuf> {
-	let mut files = toc_files("Polestar_Nav").unwrap();
+	let mut files = toc_files("HopHopQuest_Nav").unwrap();
 	files.push(ns.to_path_buf());
 	files
 }
@@ -112,7 +112,7 @@ fn before(files: &[PathBuf]) -> String {
 		r#"local w = stub.world
 stub.clientBuild = "70532" -- same client as the packaged navigation fixtures
 {}
-stub.packs.Polestar_Nav = {{ {list} }}
+stub.packs.HopHopQuest_Nav = {{ {list} }}
 -- UnitPosition: the world position the live map frame gives, z as set, the instance map id.
 function UnitPosition(unit)
 	if unit ~= "player" or not w.map or w.inInstance then return nil end
@@ -125,13 +125,13 @@ end"#,
 }
 
 const PRELUDE: &str = r#"
-local w, N, C = stub.world, Polestar.Nav, Polestar.Compat
-local E = Polestar_NavEngine
+local w, N, C = stub.world, HopHopQuest.Nav, HopHopQuest.Compat
+local E = HopHopQuest_NavEngine
 local floor, sqrt = math.floor, math.sqrt
 local function r1(v) return v and floor(v * 10 + 0.5) / 10 end
 -- Every search the arrow asks for, with what it was asked (style: its opts.style; opts: the whole) and what came back.
 local finds = {}
-if E then -- nil when Polestar_Nav was not loaded (routing off)
+if E then -- nil when HopHopQuest_Nav was not loaded (routing off)
 	local realFind = E.Find
 	E.Find = function(map, from, to, callback, water)
 		local rec = { map = map, from = { from.x, from.y, from.z }, to = { to.x, to.y, to.z }, at = GetTime(), combat = InCombatLockdown() and true or false,
@@ -210,14 +210,14 @@ local function guide(map, x, y, label)
 end
 "#;
 
-fn polestar_addons() -> Vec<Addon> {
-	vec![Addon::name("Polestar"), Addon::files("Polestar_Guides", &["MapFrames.lua"])]
+fn hophopquest_addons() -> Vec<Addon> {
+	vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])]
 }
 
 fn run_files(files: &[PathBuf], script: &str, shipped: bool, saved: Vec<(String, String)>) -> Value {
-	let mut addons = polestar_addons();
-	if !shipped && addons_dir().join("Polestar_Travel/Polestar_Travel.toc").exists() {
-		addons.push(Addon::name("Polestar_Travel"));
+	let mut addons = hophopquest_addons();
+	if !shipped && addons_dir().join("HopHopQuest_Travel/HopHopQuest_Travel.toc").exists() {
+		addons.push(Addon::name("HopHopQuest_Travel"));
 	}
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_encoding.lua", "stub_packs.lua"], before: before(files), addons, saved, login: true, script: format!("{PRELUDE}\n{script}") })
 		.remove(0);
@@ -226,7 +226,7 @@ fn run_files(files: &[PathBuf], script: &str, shipped: bool, saved: Vec<(String,
 }
 
 // Runs the scenario; its emitted record goes to stderr (the numbers behind each check).
-// shipped: only what the release zip carries (no local Polestar_Travel crossing data).
+// shipped: only what the release zip carries (no local HopHopQuest_Travel crossing data).
 fn run(script: &str, shipped: bool) -> Value {
 	let (_tmp, ns) = ns_file();
 	run_files(&nav_files(&ns), script, shipped, vec![])
@@ -413,7 +413,7 @@ fn an_ironforge_trainer_on_another_floor_needs_more_than_a_walk_to_the_spot_unde
 }
 
 // A goto with a height is done only when the client's position is on its floor (Nav.AllowGuideArrival). At the
-// guides' gotos on raised floors, in a cellar and beside NPCs on decks (the steps `polestar playtest` held after
+// guides' gotos on raised floors, in a cellar and beside NPCs on decks (the steps `hophopquest playtest` held after
 // #3210, while its simulated player had no height), a player standing on the walking map's floor at the point
 // completes the step; one twelve yards off on the same floor does not. Telf Joolam's goto carries his height,
 // 2.2 yd above the slope at its point: the step completes beside him.
@@ -439,8 +439,8 @@ fn a_goto_with_a_height_is_reached_on_its_floor_in_the_cellar_on_the_rises_and_b
 		local steps = {{}}
 		for i, p in ipairs(points) do steps[i] = {{ title = p[1], goals = {{ {{ t = "goto", text = p[1], map = p[2], x = p[3], y = p[4], f = "e", z = p[5] }} }} }} end
 		steps[#steps + 1] = {{ title = "End", goals = {{ {{ t = "goto", text = "End", map = 1454, x = 50, y = 50, f = "e" }} }} }}
-		assert(Polestar.RegisterGuide({{ id = "test/floors", pack = "test", title = "Floors", category = "Leveling", minLevel = 1, maxLevel = 60, steps = steps }}))
-		local G = Polestar.Engine
+		assert(HopHopQuest.RegisterGuide({{ id = "test/floors", pack = "test", title = "Floors", category = "Leveling", minLevel = 1, maxLevel = 60, steps = steps }}))
+		local G = HopHopQuest.Engine
 		G.SetGuide("test/floors")
 		local out = {{}}
 		for i, p in ipairs(points) do
@@ -500,11 +500,11 @@ fn a_goto_with_a_height_is_reached_on_its_floor_in_the_cellar_on_the_rises_and_b
 }
 
 #[test]
-fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coordinates_land_on_the_engines_nodes_at_their_height_on_instance_map_0() {
+fn a_hophopquests_world_frame_is_the_engines_known_unitposition_spots_and_guide_coordinates_land_on_the_engines_nodes_at_their_height_on_instance_map_0() {
 	skip_unless_ready!();
 	let out = run(
 		r#"
-		local r = { loads = stub.packLoads.Polestar_Nav, engine = N.Path == E }
+		local r = { loads = stub.packLoads.HopHopQuest_Nav, engine = N.Path == E }
 		r.cs = stub.navNs.PathGrid.State(0).cs
 		local ns = stub.navNs
 		local G = ns.PathGrid
@@ -521,7 +521,7 @@ fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coo
 			return { d = dist(cx, cy, x, y), z = G.zOf(G.grid(st, k), n) }
 		end
 		local function spot(map, ux, uy, uz)
-			-- UnitPosition -> Polestar's map coordinates -> Polestar's world point -> the engine's node there.
+			-- UnitPosition -> HopHopQuest's map coordinates -> HopHopQuest's world point -> the engine's node there.
 			local x, y = C.WorldToMap(0, ux, uy, map)
 			local c, wx, wy = C.MapToWorld(map, x, y, "e")
 			local n = node(wx, wy, uz)
@@ -532,7 +532,7 @@ fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coo
 		local c, mx, my = C.MapToWorld(1429, 39.5, 82.4, "e")
 		r.mine = { c = c, node = node(mx, my).d }
 		r.available = { E.Available(c), E.Available(1429), E.Available(1415) }
-		-- What the arrow asks: the player's UnitPosition (with its height) on instance 0, to Polestar's target point.
+		-- What the arrow asks: the player's UnitPosition (with its height) on instance 0, to HopHopQuest's target point.
 		place(1429, GOLDSHIRE[1], GOLDSHIRE[2], GOLDSHIRE[3])
 		local pc, px, py = C.GetPlayerWorldPosition()
 		r.player = { pc, dist(px, py, GOLDSHIRE[1], GOLDSHIRE[2]) }
@@ -543,7 +543,7 @@ fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coo
 		emit(r)"#,
 		false,
 	);
-	assert_eq!(out["loads"], 1, "Data.Pack loaded Polestar_Nav once at login");
+	assert_eq!(out["loads"], 1, "Data.Pack loaded HopHopQuest_Nav once at login");
 	assert_eq!(out["engine"], true);
 	// Goldshire: Elwynn 42.0,65.0; the mine's lower mouth 39.5,80.0.
 	assert_eq!(out["goldshire"]["map"], serde_json::json!([42, 65]));
@@ -551,9 +551,9 @@ fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coo
 	let cs = f(&out["cs"]);
 	for name in ["goldshire", "lowerMouth"] {
 		let s = &out[name];
-		assert_eq!(s["c"], 0, "{name}: Polestar's continent is UnitPosition's instance map id");
+		assert_eq!(s["c"], 0, "{name}: HopHopQuest's continent is UnitPosition's instance map id");
 		assert!(f(&s["back"]) < 0.01, "{name}: map -> world gives the UnitPosition back ({})", s["back"]);
-		assert!(f(&s["node"]) < cs, "{name}: the engine's node is {:.2} yd from Polestar's point (cells are {cs:.2} yd)", f(&s["node"]));
+		assert!(f(&s["node"]) < cs, "{name}: the engine's node is {:.2} yd from HopHopQuest's point (cells are {cs:.2} yd)", f(&s["node"]));
 		assert!(f(&s["dz"]) < 3.0, "{name}: and at the height UnitPosition reads there (off by {:.2})", f(&s["dz"]));
 		assert_eq!(s["swapped"], true, "{name}: north and west swapped would be off the engine's map");
 	}
@@ -571,7 +571,7 @@ fn a_polestars_world_frame_is_the_engines_known_unitposition_spots_and_guide_coo
 	assert!(points >= 3.0 && (second_z - 57.0).abs() < 15.0, "a {points}-point path on the ground (z {second_z})");
 }
 
-// The Jasperlode Mine's lower mouth in Polestar_Nav's Chokepoints.lua (a doorway: its indoor floor with outdoor
+// The Jasperlode Mine's lower mouth in HopHopQuest_Nav's Chokepoints.lua (a doorway: its indoor floor with outdoor
 // ground at its height beside it): the walk from Goldshire into the mine (the Kobold Geomancer chain's last stop,
 // Era 61.13,49.28) is split there (a named cave step), the walk to the mouth first, then the mine itself (Ruling 26
 // of pathing v2: the format 2 path passes within the mouth's radius). This was the Fargodeep Mine's walk until maps
@@ -599,7 +599,7 @@ fn b_e_f_the_arrow_aims_along_the_engine_path_ahead_of_the_player_the_route_line
 		r.aim = { state = a.state, along = at, n = #pts, measured = a.measured, dist = a.dist, off = off, ahead = dist(a.x, a.y, GOLDSHIRE[1], GOLDSHIRE[2]), toTarget = dist(a.x, a.y, tx, ty) }
 		r.path = { length = length(pts), straight = dist(GOLDSHIRE[1], GOLDSHIRE[2], tx, ty), endGap = dist(pts[#pts].x, pts[#pts].y, tx, ty) }
 		r.left = { walk = N.walk.Left(0, tx, ty), along = length(pts) }
-		r.shown = { text = N.arrow.distText:GetText(), want = Polestar.FormatDistance(floor(a.dist + 0.5)), visible = PolestarNavArrow:IsShown() }
+		r.shown = { text = N.arrow.distText:GetText(), want = HopHopQuest.FormatDistance(floor(a.dist + 0.5)), visible = HopHopQuestNavArrow:IsShown() }
 		-- e: the route lines' walk legs are the arrow's walk: the engine's path points as Follow.Smooth kept them (it
 		-- drops only corners a straight walkable line skips, and adds none), in order, the player first and the mine's
 		-- mouth between the pieces.
@@ -708,7 +708,7 @@ fn second_review_after_the_path_arrives_the_arrow_the_panels_step_times_and_the_
 		local a = aim()
 		local legs, ci = N.GetRoute()
 		local T = N.travel
-		local view = Polestar.UI.JourneyPanel.Compute(legs, ci)
+		local view = HopHopQuest.UI.JourneyPanel.Compute(legs, ci)
 		local steps = 0
 		for i = 1, view.n do steps = steps + view.secs[i] end
 		emit({ arrow = T.Remaining(a.dist, true), n = view.n, leg = view.secs[1], rest = legs[ci].rest, steps = steps, header = view.total, planned = legs[ci].seconds + legs[ci].rest })"#
@@ -821,16 +821,16 @@ fn the_route_line_draws_the_walks_sketch_while_its_search_is_still_out() {
 
 // One continent's walking maps at a time (Fitz, 2026-10-25: 137 MB in the AddOn Memory readout with both of Leffe's
 // continents): a journey to the other continent searches and measures only the walks on the player's own, so only its
-// part of Polestar_Nav loads (Polestar_Nav_EK in Brill, its regions inside it, unpacked as its walks touch them); the
+// part of HopHopQuest_Nav loads (HopHopQuest_Nav_EK in Brill, its regions inside it, unpacked as its walks touch them); the
 // walk at the far end keeps the planner's straight estimate. The other part loads once the player is there
 // (Nav/Walk.lua canSearch, Path.Resident). No other walking-map addon loads: 0.4.2's region addons are gone (#3396).
-// Only Polestar_Nav's parts are counted: the level-up to 20 runs the dungeon card's check (UI/DungeonToast.lua), which
+// Only HopHopQuest_Nav's parts are counted: the level-up to 20 runs the dungeon card's check (UI/DungeonToast.lua), which
 // loads the Codex by design once no class quest card holds the level-up (#3940 made the Warrior's level-20 chain
 // optional, so nothing does any more).
 #[test]
 fn a_journey_to_the_other_continent_loads_only_the_players_continents_walking_maps_the_other_part_on_arrival() {
 	skip_unless_ready!();
-	if !addons_dir().join("Polestar_Nav_Kalimdor").is_dir() {
+	if !addons_dir().join("HopHopQuest_Nav_Kalimdor").is_dir() {
 		eprintln!("skipped: no continent parts (the walking maps are not Leffe's)");
 		return;
 	}
@@ -840,7 +840,7 @@ fn a_journey_to_the_other_continent_loads_only_the_players_continents_walking_ma
 		w.faction = "Horde"
 		local loads, asked = {}, {}
 		local load = C_AddOns.LoadAddOn
-		C_AddOns.LoadAddOn = function(name) if name:find("^Polestar_Nav") then loads[#loads + 1] = name end return load(name) end
+		C_AddOns.LoadAddOn = function(name) if name:find("^HopHopQuest_Nav") then loads[#loads + 1] = name end return load(name) end
 		for _, name in ipairs({ "FindMany", "FindCoarse", "FindCost" }) do
 			local real = E[name]
 			E[name] = function(map, ...) asked[map] = (asked[map] or 0) + 1 return real(map, ...) end
@@ -867,12 +867,12 @@ fn a_journey_to_the_other_continent_loads_only_the_players_continents_walking_ma
 		false,
 	);
 	let loads = out["loads"].as_str().unwrap_or_default();
-	assert_eq!(loads, "Polestar_Nav_EK", "in Brill only the Eastern Kingdoms' part loads");
+	assert_eq!(loads, "HopHopQuest_Nav_EK", "in Brill only the Eastern Kingdoms' part loads");
 	assert_eq!(out["resident1"], false);
 	assert_eq!((f(&out["finds1"]), f(&out["asked1"])), (0.0, 0.0), "nothing is searched or measured on Kalimdor from Brill");
 	assert!(f(&out["asked0"]) > 0.0, "the walks on the Eastern Kingdoms are");
 	assert!(f(&out["far"]) >= 1.0 && out["finite"] == true, "the walk on Kalimdor stays in the journey, timed by its estimate");
-	assert_eq!(out["arrived"]["loads"], "Polestar_Nav_EK,Polestar_Nav_Kalimdor", "Kalimdor's part loads on arrival");
+	assert_eq!(out["arrived"]["loads"], "HopHopQuest_Nav_EK,HopHopQuest_Nav_Kalimdor", "Kalimdor's part loads on arrival");
 	assert_eq!(out["arrived"]["resident1"], true);
 }
 
@@ -975,7 +975,7 @@ fn the_walk_from_the_suspicious_barrel_to_hinderweir_keeps_the_dams_height_off_i
 	skip_unless_ready!();
 	let out = run(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		local _, bx, by = C.MapToWorld(1432, 56.05, 13.24, "e")
 		local _, sx, sy = C.MapToWorld(1432, 57.5, 13, "e")
 		place(1432, bx, by, 0)
@@ -1173,7 +1173,7 @@ fn a_walk_refused_after_a_fight_off_the_walking_map_points_straight_and_is_asked
 		r#"
 		local r = {}
 		-- The arrow's own walk to the target (the planner's re-plans aside: a new plan is a new walk, asked at once).
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		place(1429, GOLDSHIRE[1], GOLDSHIRE[2], GOLDSHIRE[3])
 		local walk = guide()
 		local _, tx, ty = N.GetTargetWorld()
@@ -1231,7 +1231,7 @@ fn z1_a_guide_goal_at_andron_gant_is_walked_to_his_floor_with_his_height_without
 		w.faction = "Horde"
 		-- The walk itself, from Brill: without route planning the arrow searches player to target
 		-- (with it, Undercity's entrance chain takes the last stretch straight).
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		place(1420, 2269, 260, 34)
 		-- The last search for Andron's point, once it is in: what it was asked and the
 		-- engine's last point before the goal itself (the floor the walk ends on).
@@ -1249,7 +1249,7 @@ fn z1_a_guide_goal_at_andron_gant_is_walked_to_his_floor_with_his_height_without
 			local pts = f and f.points or {}
 			return { z = f and f.to[3], endZ = #pts >= 3 and r1(pts[#pts - 1].z) or nil, asked = #finds, aim = aim().state }
 		end
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1458, x = 54.81, y = 76.33, f = "e", z = ANDRON[3], label = "Andron Gant", kind = "turnin", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1458, x = 54.81, y = 76.33, f = "e", z = ANDRON[3], label = "Andron Gant", kind = "turnin", r = 5 })
 		r.withZ = toAndron()
 		r.targetZ = select(4, N.GetTargetWorld())
 		N.SetTarget(1458, 54.81, 76.33, "Andron Gant", "e")
@@ -1279,7 +1279,7 @@ fn z1_a_guide_goal_at_andron_gant_is_walked_to_his_floor_with_his_height_without
 fn z1_a_walk_to_apothecary_zamah_with_her_height_ends_in_the_pools_of_vision_without_it_on_spirit_rise_above_1024() {
 	skip_unless_ready!();
 	let script = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local ZAMAH = { -995.4, 278.6, 112 } -- her CMaNGOS spawn (the Forever server's agrees)
 local FLIGHT = { -1196.8, 29.1 }     -- Thunder Bluff's flight master, on the mesa
 local s, a, n = {}, {}, nil
@@ -1291,7 +1291,7 @@ local function lastZ(z)
 	return pts and #pts >= 3 and pts[#pts - 1].z or false
 end
 emit({ surfaces = surfaces, withZ = lastZ(ZAMAH[3]), withoutZ = lastZ(nil) })"#;
-	let out = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script: script.into(), ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script: script.into(), ..Default::default() }).remove(0);
 	eprintln!("{out}");
 	let pools: Vec<f64> = out["surfaces"].as_array().unwrap().iter().filter(|s| s["area"] == "The Pools of Vision").map(|s| f(&s["z"])).collect();
 	assert!(pools.iter().any(|z| (z - 112.0).abs() <= 4.0), "her point has the Pools of Vision's floor at her height: {}", out["surfaces"]);
@@ -1301,14 +1301,14 @@ emit({ surfaces = surfaces, withZ = lastZ(ZAMAH[3]), withoutZ = lastZ(nil) })"#;
 }
 
 #[test]
-fn k1_a_walk_into_a_cave_is_split_at_its_mouth_from_polestar_navs_chokepoints_lua_the_step_named_by_the_cave() {
+fn k1_a_walk_into_a_cave_is_split_at_its_mouth_from_hophopquest_navs_chokepoints_lua_the_step_named_by_the_cave() {
 	skip_unless_ready!();
 	let out = run(
 		r#"
 		local c, sx, sy = C.MapToWorld(1426, 46.7, 53.0, "e")
 		place(1426, sx, sy, 401.5)
 		-- A goal inside the cave with its height (a guide's spawn point): the engine walks in, not over the hill above.
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1426, x = 41.18, y = 50.28, f = "e", z = 355, label = "Grizzled Den", kind = "turnin", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1426, x = 41.18, y = 50.28, f = "e", z = 355, label = "Grizzled Den", kind = "turnin", r = 5 })
 		aim()
 		local n = 0
 		while not (finds[#finds] and finds[#finds].done) and n < 200 do stub.advance(0.05); aim(); n = n + 1 end
@@ -1320,11 +1320,11 @@ fn k1_a_walk_into_a_cave_is_split_at_its_mouth_from_polestar_navs_chokepoints_lu
 			list[#list + 1] = { kind = l.kind, label = l.label, step = l.step, choke = l.choke and l.choke.name, seconds = l.seconds }
 		end
 		local caves = 0
-		for _, e in ipairs(PolestarNavChokepoints and PolestarNavChokepoints[0] or {}) do if e.kind == "cave" then caves = caves + 1 end end
+		for _, e in ipairs(HopHopQuestNavChokepoints and HopHopQuestNavChokepoints[0] or {}) do if e.kind == "cave" then caves = caves + 1 end end
 		emit({ legs = list, caves = caves, points = finds[#finds] and finds[#finds].points and #finds[#finds].points })"#,
 		false,
 	);
-	assert!(f(&out["caves"]) > 50.0, "Chokepoints.lua loads with Polestar_Nav ({} caves on map 0)", out["caves"]);
+	assert!(f(&out["caves"]) > 50.0, "Chokepoints.lua loads with HopHopQuest_Nav ({} caves on map 0)", out["caves"]);
 	let legs = out["legs"].as_array().unwrap();
 	let cave = legs.iter().find(|l| l["step"] == "cave").unwrap_or_else(|| panic!("a cave step: {}", out["legs"]));
 	assert_eq!(cave["choke"], "The Grizzled Den");
@@ -1334,21 +1334,21 @@ fn k1_a_walk_into_a_cave_is_split_at_its_mouth_from_polestar_navs_chokepoints_lu
 
 // Missing or damaged map bytes must not turn a pending walking route into a direct bearing.
 fn nav_dir() -> PathBuf {
-	addons_dir().join("Polestar_Nav/Nav")
+	addons_dir().join("HopHopQuest_Nav/Nav")
 }
 
 #[test]
-fn the_walking_maps_load_on_demand_only_with_walk_real_paths_on_nav_navrouting_off_polestar_nav_is_never_loaded() {
+fn the_walking_maps_load_on_demand_only_with_walk_real_paths_on_nav_navrouting_off_hophopquest_nav_is_never_loaded() {
 	skip_unless_ready!();
 	let (_tmp, ns) = ns_file();
 	let files = nav_files(&ns);
 	let run1 = |routing: bool, level: u8| {
-		let addons = polestar_addons();
+		let addons = hophopquest_addons();
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_encoding.lua", "stub_packs.lua"],
 			before: format!("{}\nstub.world.level = {level}", before(&files)),
 			addons,
-			saved: vec![("Polestar".into(), format!("PolestarDB = {{ schema = 1, settings = {{ nav = {{ navRouting = {routing} }} }} }}"))],
+			saved: vec![("HopHopQuest".into(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ nav = {{ navRouting = {routing} }} }} }}"))],
 			login: true,
 			script: format!(
 				"{PRELUDE}{}",
@@ -1356,7 +1356,7 @@ fn the_walking_maps_load_on_demand_only_with_walk_real_paths_on_nav_navrouting_o
 			place(1429, GOLDSHIRE[1], GOLDSHIRE[2], GOLDSHIRE[3])
 			N.SetTarget(1429, 39.5, 82.4, "Fargodeep Mine", "e")
 			for _ = 1, 40 do stub.advance(0.05); aim() end
-			emit({ loads = stub.packLoads.Polestar_Nav or 0, data = PolestarPathData ~= nil, chokepoints = PolestarNavChokepoints ~= nil, finds = #finds, state = aim().state })"#
+			emit({ loads = stub.packLoads.HopHopQuest_Nav or 0, data = HopHopQuestPathData ~= nil, chokepoints = HopHopQuestNavChokepoints ~= nil, finds = #finds, state = aim().state })"#
 			),
 		})
 		.remove(0)
@@ -1372,7 +1372,7 @@ fn the_walking_maps_load_on_demand_only_with_walk_real_paths_on_nav_navrouting_o
 	assert!(f(&on["finds"]) >= 1.0);
 }
 
-// Map 0's part files: in its part addon (maps format 5: Polestar_Nav_EK) or in Polestar_Nav/Nav.
+// Map 0's part files: in its part addon (maps format 5: HopHopQuest_Nav_EK) or in HopHopQuest_Nav/Nav.
 fn parts_dir() -> PathBuf {
 	forge_nav::pack::part_of(0).map(|p| addons_dir().join(p)).filter(|d| d.is_dir()).unwrap_or_else(nav_dir)
 }
@@ -1402,7 +1402,7 @@ const WALK_COMPASS: &str = r#"
 		tracked = value
 		if value then published = published + 1 end
 	end
-	Polestar.Set("nav.blizzardWaypoint", true)
+	HopHopQuest.Set("nav.blizzardWaypoint", true)
 	-- straight: no walk can be found there, so the arrow points straight at the goal and says why (#3409, Fitz's
 	-- ruling: as before 0.4.2): -> "<state>|<Nav.noWalk>" once settled.
 	local function checkWalk(named, straight)
@@ -1448,7 +1448,7 @@ fn with_maps_and(files: &[PathBuf], extra: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_encoding.lua", "stub_packs.lua"],
 		before: format!("{}\n{extra}", before(files)),
-		addons: polestar_addons(),
+		addons: hophopquest_addons(),
 		login: true,
 		script: format!("{PRELUDE}\n{WALK_COMPASS}\n{script}"),
 		..Default::default()
@@ -1459,7 +1459,7 @@ fn with_maps_and(files: &[PathBuf], extra: &str, script: &str) -> Value {
 #[test]
 fn missing_walking_engine_points_straight_and_says_why() {
 	skip_unless_ready!();
-	let out = with_maps_and(&[], "stub.packs.Polestar_Nav = nil", "emit(checkWalk(false, true))");
+	let out = with_maps_and(&[], "stub.packs.HopHopQuest_Nav = nil", "emit(checkWalk(false, true))");
 	// #3409, Fitz's ruling: wherever no walk is found the arrow points straight and says why, as before 0.4.2.
 	assert_eq!(out, "travel|unmapped");
 }
@@ -1472,7 +1472,7 @@ fn combat_login_waits_for_the_named_walk_then_follows_it() {
 		&nav_files(&ns),
 		"stub.inCombat = true",
 		r#"local cold = checkWalk(true)
-		assert(not stub.packLoads.Polestar_Nav, "do not load walking data in combat")
+		assert(not stub.packLoads.HopHopQuest_Nav, "do not load walking data in combat")
 		stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED")
 		for _ = 1, 120 do stub.advance(.05); aim() end
 		local a = aim()
@@ -1509,7 +1509,7 @@ fn a_corrupted_grid_block_finds_no_path_through_it_and_the_arrow_points_straight
 	skip_unless_ready!();
 	let (k, file) = cluster_file(-9444.062, 77.667);
 	let file = file.expect("Goldshire's cluster is in one part file");
-	let tmp = TempDir::new("polestar-nav-bad-");
+	let tmp = TempDir::new("hophopquest-nav-bad-");
 	let bad = tmp.path().join(&file);
 	let bytes = std::fs::read(parts_dir().join(&file)).unwrap();
 	// A block that is not zlib: as the metadata's literals carry blocks (zlib bytes, or base64).
@@ -1547,7 +1547,7 @@ fn to_world(frames: &Value, map: i64, x: f64, y: f64, era: bool) -> Option<(i64,
 fn every_one_of_the_49_zones_the_guides_walk_in_routes_on_the_shipped_maps_and_zephras_isle_too() {
 	skip_unless_ready!();
 	let frames = json_file("map-frames.json");
-	let src = std::fs::read_to_string(addons_dir().join("Polestar_Guides/Guides.lua")).unwrap();
+	let src = std::fs::read_to_string(addons_dir().join("HopHopQuest_Guides/Guides.lua")).unwrap();
 	// A goal's coordinates are in the Era frame with f = "e", else the live (Forever) frame (Compat.MapToWorld); its
 	// height, when the guide carries one (an NPC's or object's spawn), goes with it, as the arrow sends it
 	// (Nav.GetTargetWorld), and a walk with them that finds nothing is asked once more without them, as the arrow does
@@ -1602,7 +1602,7 @@ fn every_one_of_the_49_zones_the_guides_walk_in_routes_on_the_shipped_maps_and_z
 	let zeph = to_world(&frames, 2521, 50.0, 50.0, false).unwrap();
 	let zeph2 = to_world(&frames, 2521, 45.0, 60.0, false).unwrap();
 	let script = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local out = { failed = {}, n = 0 }
 for _, z in ipairs({ @ZONES }) do
 	out.n = out.n + 1
@@ -1623,7 +1623,7 @@ emit(out)"#
 		.replace("@Z2Y", &js(zeph2.2))
 		.replace("@ZX", &js(zeph.1))
 		.replace("@ZY", &js(zeph.2));
-	let out = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script, ..Default::default() }).remove(0);
 	// The 49 zones of Eastern Kingdoms and Kalimdor the guides walk in (uiMapIDs), pinned so none drops out unseen.
 	const ZONES: [i64; 49] = [
 		1411, 1412, 1413, 1416, 1417, 1418, 1419, 1420, 1421, 1422, 1423, 1424, 1425, 1426, 1427, 1428, 1429, 1430, 1431, 1432, 1433, 1434, 1435, 1436, 1437, 1438, 1439, 1440, 1441, 1442, 1443, 1444,
@@ -1650,7 +1650,7 @@ fn ashenvale_40_70_from_the_crossroads_the_route_lands_where_the_engines_walk_is
 		r#"
 		w.faction = "Horde"
 		w.setLevel(30)
-		Polestar.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [29] = true, [58] = true, [61] = true, [77] = true }
+		HopHopQuest.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [29] = true, [58] = true, [61] = true, [77] = true }
 		local by = {}
 		for _, n in ipairs(N.GetTravelData().taxi) do by[n.id] = n end
 		local xr, sun, splinter = by[25], by[29], by[61]
@@ -1727,8 +1727,8 @@ fn ashenvale_west_of_astranaar_prices_safe_walks_before_suggesting_a_flight() {
 		w.faction = "Horde"
 		w.setLevel(1)
 		w.setMoney(530)
-		Polestar.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [58] = true, [61] = true, [77] = true }
-		Polestar.CharState().flags.taxiSeen = { [1] = true }
+		HopHopQuest.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [58] = true, [61] = true, [77] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [1] = true }
 		local data = N.GetTravelData()
 		local by, flights = data.taxiById, data.flights[25]
 		local xr = by[25]
@@ -1859,8 +1859,8 @@ fn route_styles_goldshire_to_sentinel_hill_keeps_to_the_road_with_roads_and_cuts
 		r#"
 		-- The whole walk is the arrow's (the corpus route): the planner, which walks
 		-- the Elwynn-Westfall crossing by hand, is off.
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.routeStyle", "balanced")
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("nav.routeStyle", "balanced")
 		w.moveTo(1429, 42, 65)
 		w.z = nil
 		N.SetTarget(1436, 56.5, 47.5, "Sentinel Hill")
@@ -1890,7 +1890,7 @@ fn route_styles_goldshire_to_sentinel_hill_keeps_to_the_road_with_roads_and_cuts
 		assert(bal, "the Balanced walk is never in")
 		r.balanced = { style = bal.style or false, map = bal.map, pts = line(bal), drawn = drawn() }
 		local before = #finds
-		Polestar.Set("nav.routeStyle", "roads")
+		HopHopQuest.Set("nav.routeStyle", "roads")
 		aim()
 		r.switched = { drawn = drawn(), sameTarget = N.GetTarget() == target }
 		local road = settle(before)
@@ -1933,7 +1933,7 @@ fn zone_danger_195_tirisfal_to_the_spring_well_at_level_20_as_horde_walks_no_yar
 	skip_unless_ready!();
 	let out = run(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.setLevel(20)
 		w.faction = "Horde"
 		w.moveTo(1420, 75.92, 68.39)
@@ -2043,8 +2043,8 @@ fn floor_den(style: &str) {
 	skip_unless_ready!();
 	// DEN: the reporter's spot at the Den's camp (ground z 39.2, the rock top 73 within a cell); HANAZUA: the goal.
 	let script = r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.routeStyle", "@STYLE")
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("nav.routeStyle", "@STYLE")
 		w.setLevel(3)
 		w.faction = "Horde"
 		local DEN, HANAZUA = { -574.567, -4230.838 }, { -397.8, -4109, 50.3 }
@@ -2091,7 +2091,7 @@ fn t_234_floor_balanced_at_the_dens_camp_walked_in_from_the_valley_floor_the_wal
 fn t_1784_floor_walked_onto_silverpines_covered_bridge_from_the_south_bank_the_walk_north_starts_on_the_deck_not_the_roof() {
 	skip_unless_ready!();
 	let script = r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.setLevel(17)
 		w.faction = "Horde"
 		local r = {}
@@ -2121,7 +2121,7 @@ fn t_1784_floor_walked_onto_silverpines_covered_bridge_from_the_south_bank_the_w
 // the minimap drew that loop. Out of the water (IsSwimming false) the sea is no floor where the deck lies over it.
 fn floor_pier(swimming: bool) -> Value {
 	let script = r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.setLevel(30)
 		w.faction = "Alliance"
 		IsSwimming = function() return @SWIM end
@@ -2158,7 +2158,7 @@ fn t_234_floor_off_the_undercitys_south_lift_indoors_the_walk_to_the_plundering_
 		&format!(
 			"{FLOOR_WALK}{}",
 			r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.setLevel(16)
 		w.faction = "Horde"
 		IsIndoors = function() return 1 end
@@ -2203,7 +2203,7 @@ fn t_234_floor_off_the_undercitys_south_lift_indoors_the_walk_to_the_plundering_
 }
 
 // Lifts (Fitz, 2026-10-23): the walking grid has no link between a lift's landings, so from the Undercity's lower
-// floor to Brill the walk went out through the sewers. The router joins the landings of Polestar_Nav's lift
+// floor to Brill the walk went out through the sewers. The router joins the landings of HopHopQuest_Nav's lift
 // chokepoints; the way in and out is one fixed chain (crossings.json, undercity-south-lift: Fitz's own walk), from the
 // south lift's bottom landing up through the entrance hall and out of the front, both ways (its three nodes over the
 // Ruins' courtyard and gate since 2026-10-25: three more legs out).
@@ -2608,7 +2608,7 @@ fn undercity_starts(locale: &str, names: &[(&str, &str)]) -> Value {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_encoding.lua", "stub_packs.lua"],
 		before: b,
-		addons: polestar_addons(),
+		addons: hophopquest_addons(),
 		login: true,
 		script: format!("{PRELUDE}\n{script}"),
 		..Default::default()
@@ -2733,7 +2733,7 @@ fn far_waypoints_from_mulgore_below_thunder_bluff_to_stonetalon_every_walk_leg_f
 		w.setLevel(20)
 		w.faction = "Horde"
 		-- A flight map has opened in Kalimdor and listed none: every leg walks (no flight it may have, #1795).
-		Polestar.CharState().flags.taxiSeen = { [1] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [1] = true }
 		place(1412, -975, -107, nil)
 		N.SetTarget(1442, 47.5, 61.5, "Stonetalon", "e")
 		emit(shapes())"#
@@ -2838,7 +2838,7 @@ fn a_turn_in_set_in_the_barrens_walked_to_from_thunder_bluffs_flight_master_arri
 		local _, bx, by = C.MapToWorld(1413, 52.3, 31.9, "e")
 		place(1413, bx, by, 0)
 		for _ = 1, 40 do stub.advance(0.05); aim() end
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1456, x = 78.6, y = 28.6, f = "e", label = "Hamuul Runetotem", kind = "turnin", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1456, x = 78.6, y = 28.6, f = "e", label = "Hamuul Runetotem", kind = "turnin", r = 5 })
 		for _ = 1, 600 do aim(); stub.advance(0.05) end
 		local tc, tx, ty, tz = N.GetTargetWorld()
 		local r = { measured = N.walk.Measured(tc, tx, ty, false, tz) ~= nil }
@@ -3007,7 +3007,7 @@ fn t_234_floor_alliance_in_stormwinds_trade_district_outdoors_the_walk_out_start
 // Cannon (Stormwind 49.56,85.80 live, her spawn height 29.7) for a turn-in: "Hearthstone to Stormwind: saves 62 min",
 // a few minutes' walk away. Jennea and the other mage trainers stand in the Wizard's Sanctum's chamber, 76 yd under
 // its ground floor, reached only by the tower's portals (classic-db areatrigger_teleport 704 from the top room down,
-// 702 back up). No walking map (nor Polestar's walking grid) has the chamber's floor: her goal landed on the terrain
+// 702 back up). No walking map (nor HopHopQuest's walking grid) has the chamber's floor: her goal landed on the terrain
 // buried under the Mage Quarter, which the maps join to the inn's (225 yd) and to Elwynn only by a way round of 26 km,
 // so the plan hearthed. The chamber is a place only portals reach now (crossings.json `wizards-sanctum-chamber`: its
 // box and height range), so the plan walks: up the tower (the chain `wizards-sanctum-tower`, from the stairs' top to
@@ -3025,7 +3025,7 @@ fn issue_1970_a_mage_in_elwynn_bound_in_stormwind_walks_to_jennea_cannon_in_the_
 		local _, sx, sy = C.MapToWorld(1429, 38.79, 55.71)
 		place(1429, sx, sy, nil)
 		for _ = 1, 30 do aim(); stub.advance(0.05) end
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1453, x = 49.56, y = 85.80, z = 29.7, label = "Jennea Cannon", kind = "turnin", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1453, x = 49.56, y = 85.80, z = 29.7, label = "Jennea Cannon", kind = "turnin", r = 5 })
 		for _ = 1, 600 do aim(); stub.advance(0.05) end
 		local legs, ci = N.GetRoute()
 		local route = {}
@@ -3053,7 +3053,7 @@ fn sanctum_route(start: &str) -> Vec<String> {
 		start,
 		r#"
 		for _ = 1, 30 do aim(); stub.advance(0.05) end
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1453, x = 49.56, y = 85.80, z = 29.7, label = "Jennea Cannon", kind = "turnin", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1453, x = 49.56, y = 85.80, z = 29.7, label = "Jennea Cannon", kind = "turnin", r = 5 })
 		for _ = 1, 600 do aim(); stub.advance(0.05) end
 		local legs, ci = N.GetRoute()
 		local route = {}
@@ -3110,7 +3110,7 @@ fn issue_1970_the_arrow_stays_on_the_sanctums_portal_until_the_player_is_through
 		local function ticks(n) for _ = 1, n do aim(); stub.advance(0.05) end end
 		place(1453, -8990, 820, 105)
 		ticks(30)
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1453, x = 49.56, y = 85.80, z = 29.7, label = "Jennea Cannon", kind = "turnin", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1453, x = 49.56, y = 85.80, z = 29.7, label = "Jennea Cannon", kind = "turnin", r = 5 })
 		ticks(200)
 		local r = { street = route() }
 		place(1453, -9009.4, 867.7, 147.1) -- the stairs' top
@@ -3129,7 +3129,7 @@ fn issue_1970_the_arrow_stays_on_the_sanctums_portal_until_the_player_is_through
 		r.replanned = route()
 		-- a goal outside: back up through the portal there
 		local sx, sy = C.WorldToMap(0, -8990, 820, 1453)
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1453, x = sx, y = sy, z = 105, label = "Out", kind = "goto", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1453, x = sx, y = sy, z = 105, label = "Out", kind = "goto", r = 5 })
 		ticks(100)
 		r.out = route()
 		r.up = at(UP)
@@ -3409,16 +3409,16 @@ fn tarren_mill_walk(level: u32, to: (u32, f64, f64, &str), p10: bool, travel: Op
 		&format!(
 			r#"
 		if {p10} then
-			local get = Polestar.Maps.GetZoneLevels
-			Polestar.Maps.GetZoneLevels = function(id) local lo, hi = get(id) return lo, hi, lo end
+			local get = HopHopQuest.Maps.GetZoneLevels
+			HopHopQuest.Maps.GetZoneLevels = function(id) local lo, hi = get(id) return lo, hi, lo end
 		end
 		w.faction = "Horde"
 		w.setLevel({level})
 		local c, wx, wy = C.MapToWorld(1424, 60.79, 19.92, "e")
 		place(1424, wx, wy)
-		Polestar.CharState().flags.taxi = {{}}
-		Polestar.CharState().flags.taxiSeen = {{ [0] = true }}
-		if not {travel} then Polestar.Set("nav.travel", false) end
+		HopHopQuest.CharState().flags.taxi = {{}}
+		HopHopQuest.CharState().flags.taxiSeen = {{ [0] = true }}
+		if not {travel} then HopHopQuest.Set("nav.travel", false) end
 		N.SetTarget({}, {}, {}, "{}", "e")
 		for _ = 1, 600 do stub.advance(0.05); aim() end
 		local legs, ci = N.GetRoute()
@@ -3470,7 +3470,7 @@ fn tarren_mill_walk(level: u32, to: (u32, f64, f64, &str), p10: bool, travel: Op
 }
 
 /// #566 (dogoku), Horde, level 24: from Tarren Mill (Hillsbrad 60.79,19.92) to Nurse Neela in Brill (Tirisfal
-/// 61.82,52.83) with no flight path known to Polestar, the route walked 1471 yd through Western Plaguelands (levels
+/// 61.82,52.83) with no flight path known to HopHopQuest, the route walked 1471 yd through Western Plaguelands (levels
 /// 51-57) and 1399 yd through Alterac Mountains: the planner's straight walks between zone crossings never counted
 /// the zones of their own two ends (Danger.Along), so a walk from one Plaguelands crossing to the next was safe ground.
 #[test]
@@ -3495,7 +3495,7 @@ fn camp_taurajo_does_not_sell_a_flight_on_an_unchecked_walk_to_feegly_1728() {
 		r#"
 		w.faction = "Horde"
 		w.setLevel(27)
-		Polestar.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [77] = true }
+		HopHopQuest.CharState().flags.taxi = { [22] = true, [23] = true, [25] = true, [77] = true }
 		place(1413, -2380.7, -1882.7, 95.8)
 		function GetTaxiMapID() return 1414 end
 		C_TaxiMap = C_TaxiMap or {}
@@ -3526,7 +3526,7 @@ fn camp_taurajo_uses_its_checked_road_instead_of_flying_back_to_a_more_distant_l
 		r#"
 		w.faction = "Horde"
 		w.setLevel(27)
-		Polestar.CharState().flags.taxi = { [22]=true, [23]=true, [25]=true, [77]=true }
+		HopHopQuest.CharState().flags.taxi = { [22]=true, [23]=true, [25]=true, [77]=true }
 		local _, px, py = C.MapToWorld(1413,44.64,58.88,"e")
 		place(1413,px,py,95.9006)
 		-- Same southern road, on the open side of the Bael guards.
@@ -3638,12 +3638,12 @@ fn enemy_ground_3447_hillsbrad_fields_is_walked_into_and_out_of() {
 		r#"
 		w.faction = "Horde"
 		w.setLevel(30)
-		Polestar.CharState().flags.taxi = {}
-		Polestar.CharState().flags.taxiSeen = { [0] = true }
+		HopHopQuest.CharState().flags.taxi = {}
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true }
 		local c, mx, my = C.MapToWorld(1424, 60.79, 19.92, "e")
 		place(1424, mx, my)
 		local function go(x, y, label)
-			Polestar.Fire("WAYPOINT_CHANGED", { map = 1424, x = x, y = y, f = "e", label = label, kind = "kill", r = 5 })
+			HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1424, x = x, y = y, f = "e", label = label, kind = "kill", r = 5 })
 			local a, n = aim(), 0
 			while not a.measured and n < 400 do stub.advance(0.05); n = n + 1; a = aim() end
 			local legs, ci = N.GetRoute()
@@ -3686,8 +3686,8 @@ fn a_horde_walk_past_southshore_is_a_route_with_its_warning() {
 		r#"
 		w.faction = "Horde"
 		w.setLevel(30)
-		Polestar.CharState().flags.taxi = {}
-		Polestar.CharState().flags.taxiSeen = { [0] = true }
+		HopHopQuest.CharState().flags.taxi = {}
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true }
 		place(1424, -416, -533)
 		local x, y = C.WorldToMap(0, -1216, -533, 1424)
 		N.SetTarget(1424, x, y, "South of Southshore")
@@ -3717,8 +3717,8 @@ fn a_pin_set_by_hand_in_dalaran_is_a_route_with_its_warning() {
 		r#"
 		w.faction = "Horde"
 		w.setLevel(30)
-		Polestar.CharState().flags.taxi = {}
-		Polestar.CharState().flags.taxiSeen = { [0] = true }
+		HopHopQuest.CharState().flags.taxi = {}
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true }
 		local c, px, py = C.MapToWorld(1416, 17.26, 64.29, "e")
 		place(1416, px, py)
 		N.SetTarget(1416, 20.83, 78.21, "Dalaran pin", "e")
@@ -3752,7 +3752,7 @@ fn near_target_3450_coriella_is_a_walk_not_a_portal() {
 		local c, rx, ry = C.MapToWorld(2521, 44.96, 46.29)
 		place(2521, rx, ry)
 		for _ = 1, 20 do stub.advance(0.05); aim() end
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 2521, x = 43.05, y = 43.30, label = "Coriella Calmbreeze", kind = "talk", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 2521, x = 43.05, y = 43.30, label = "Coriella Calmbreeze", kind = "talk", r = 5 })
 		local a, n = aim(), 0
 		while not a.measured and n < 400 do stub.advance(0.05); n = n + 1; a = aim() end
 		local legs, ci = N.GetRoute()
@@ -3781,7 +3781,7 @@ fn t_1972_from_darkshire_watcher_biggs_is_the_walk_through_deadwind_pass_not_a_f
 		w.setLevel(37)
 		w.faction = "Alliance"
 		w.race, w.raceName = "Dwarf", "Dwarf"
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi = { [2] = true, [4] = true, [5] = true, [6] = true, [12] = true }
 		flags.taxiSeen = { [0] = true, [1] = true }
 		local function route()
@@ -3829,7 +3829,7 @@ fn t_1972_from_darkshire_watcher_biggs_is_the_walk_through_deadwind_pass_not_a_f
 
 /// #1834 (Konky88, Troll Shaman 35, 0.3.6): in Booty Bay (Stranglethorn 27.11,76.93) on the Stranglethorn Vale step
 /// "Grom'gol", bound for Commander Aggro'gosh (32.17,28.90) with Grom'gol's flight path known and "Use TomTom's arrow"
-/// on, he walked up the coast: Polestar's plan flew from Booty Bay's flight master, but TomTom's arrow, which guides
+/// on, he walked up the coast: HopHopQuest's plan flew from Booty Bay's flight master, but TomTom's arrow, which guides
 /// in its place, was handed only the far target. While TomTom's arrow guides a route, its waypoint is the current
 /// leg's stop: Booty Bay's flight master, then the target once the last walk begins (in Grom'gol).
 #[test]
@@ -3840,14 +3840,14 @@ fn t_1834_with_tomtom_s_arrow_tomtom_is_handed_booty_bays_flight_master_for_the_
 		w.faction = "Horde"
 		w.race, w.raceName = "Troll", "Troll"
 		w.setLevel(35)
-		Polestar.CharState().flags.taxi = { [18] = true, [20] = true } -- Booty Bay and Grom'gol (Horde)
+		HopHopQuest.CharState().flags.taxi = { [18] = true, [20] = true } -- Booty Bay and Grom'gol (Horde)
 		local adds = {}
 		stub.addonsLoaded.TomTom = true -- TomTom itself, loaded (only TomTom gets the mirror)
 		TomTom = {}
 		function TomTom:AddWaypoint(m, x, y, opts) adds[#adds + 1] = { map = m, x = x * 100, y = y * 100, title = opts.title, crazy = opts.crazy }; return #adds end
 		function TomTom:RemoveWaypoint() end
-		Polestar.Set("nav.tomtom", true)
-		Polestar.Set("nav.useTomTomArrow", true)
+		HopHopQuest.Set("nav.tomtom", true)
+		HopHopQuest.Set("nav.useTomTomArrow", true)
 		local _, bx, by = C.MapToWorld(1434, 27.11, 76.93)
 		place(1434, bx, by, 0)
 		N.SetTarget(1434, 32.17, 28.90, "Accept The Defense of Grom'gol")
@@ -3886,8 +3886,8 @@ fn gnomeregan_from_booty_bay(transponder: bool) -> Vec<String> {
 		w.faction = "Horde"
 		w.race, w.raceName = "Troll", "Troll"
 		w.setLevel(34)
-		Polestar.CharState().flags.taxi = {{ [17] = true, [18] = true, [20] = true, [23] = true }}
-		Polestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}
+		HopHopQuest.CharState().flags.taxi = {{ [17] = true, [18] = true, [20] = true, [23] = true }}
+		HopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}
 		{}
 		local _, bx, by = C.MapToWorld(1434, 27.60, 77.44)
 		place(1434, bx, by, nil)
@@ -3920,8 +3920,8 @@ fn horde_journey(level: u32, taxi: &str, from: (u32, f64, f64), to: (u32, f64, f
 		w.faction = "Horde"
 		w.race, w.raceName = "Troll", "Troll"
 		w.setLevel({level})
-		Polestar.CharState().flags.taxi = {{ {taxi} }}
-		Polestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}
+		HopHopQuest.CharState().flags.taxi = {{ {taxi} }}
+		HopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}
 		{tp}
 		local _, bx, by = C.MapToWorld({fm}, {fx}, {fy})
 		place({fm}, bx, by, nil)
@@ -4190,7 +4190,7 @@ fn a_near_target_over_a_closed_zone_border_with_a_long_walk_or_none_keeps_the_cr
 		w.setLevel(30)
 		w.faction = "Horde"
 		-- Flight maps opened on both continents, none listing a flight path: these starts walk (no flight it may have, #1795).
-		Polestar.CharState().flags.taxiSeen = { [0] = true, [1] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true, [1] = true }
 		local function legs()
 			local out = {}
 			local L, ci = N.GetRoute()
@@ -4415,7 +4415,7 @@ fn t_2081_following_the_arrow_from_the_maker_s_terrace_to_uldaman_s_ancient_ches
 
 /// #1919 (Jaesais, Skyborne Druid 20, 0.3.7, Cat Form, "The relics of the Barrow Dens"): leaving the Stormrage Barrow
 /// Dens (Moonglade), the arrow pointed through the den's wall at the next goal outside until he was out. The walking
-/// maps join the den to the world nowhere. An approach chain (crossings.json `stormrage-barrow-dens`: Polestar's walking
+/// maps join the den to the world nowhere. An approach chain (crossings.json `stormrage-barrow-dens`: HopHopQuest's walking
 /// grid's way from the mouth down the ramp and the tunnel, which players' recorded walks take) leads out: from the
 /// Relic of the Claw, on the den's floor, the route's legs follow the chain back to the mouth before the walk on.
 #[test]
@@ -4449,7 +4449,7 @@ fn t_1919_from_the_relic_of_the_claw_the_route_leaves_the_stormrage_barrow_dens_
 }
 
 /// #1341 (Ban'ethil Barrow Den, Teldrassil): inside the den the arrow pointed through the rock at the next goal, and
-/// from outside it sent players round the hills; no walk of the walking maps (nor of Polestar's walking grid) joins the
+/// from outside it sent players round the hills; no walk of the walking maps (nor of HopHopQuest's walking grid) joins the
 /// den to the hollow. An approach chain (crossings.json `banethil-barrow-den`: players' recorded way in at the mouth,
 /// then the grid's way through the den) leads out: from Oben Rageclaw the route's legs follow the chain back to the
 /// mouth before the walk to Dolanaar.
@@ -4704,11 +4704,11 @@ fn t_2454_from_the_redridge_canyons_the_walk_to_the_summoners_camp_ends_on_the_c
 		&format!(
 			"{FLOOR_WALK}{HEIGHT_WALK}{}",
 			r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.faction = "Alliance"
 		w.race, w.raceName = "Human", "Human"
 		w.setLevel(36)
-		-- The compiled collect (addon/Polestar_Guides_Alliance, cloak-of-the-divine-storm): 1433 23.5,12 live, z 163.9.
+		-- The compiled collect (addon/HopHopQuest_Guides_Alliance, cloak-of-the-divine-storm): 1433 23.5,12 live, z 163.9.
 		local GOAL = { 1433, 23.5, 12.0, 163.9 }
 		emit({
 			fromSpot = heightWalk(nil, 1433, 28.44, 23.44, GOAL[1], GOAL[2], GOAL[3], GOAL[4], "Summoner's Salt"),
@@ -4738,7 +4738,7 @@ fn t_2451_from_the_southern_barrens_the_walk_to_the_ancient_brazier_ends_in_spli
 		&format!(
 			"{FLOOR_WALK}{HEIGHT_WALK}{}",
 			r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.faction = "Horde"
 		w.race, w.raceName = "Scourge", "Undead"
 		w.setLevel(28)
@@ -4765,7 +4765,7 @@ fn t_2470_from_the_windbreak_graveyard_the_walk_to_a_corpse_in_the_screeching_ca
 		&format!(
 			"{FLOOR_WALK}{HEIGHT_WALK}{}",
 			r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		w.faction = "Horde"
 		w.race, w.raceName = "Orc", "Orc"
 		w.setLevel(29)
@@ -4798,7 +4798,7 @@ fn following_the_arrow_from_the_riverglades_along_the_zone_line_to_a_redridge_go
 		w.faction = "Alliance"
 		w.race, w.raceName = "Human", "Human"
 		w.setLevel(24)
-		Polestar.CharState().flags.taxiSeen = { [0] = true, [1] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true, [1] = true }
 		local x, y = -8877.1, -2668.8
 		local z = ground(0, x, y, 190) or 0
 		place(N.danger.ZoneAt(0, x, y), x, y, z)
@@ -4832,7 +4832,7 @@ fn border_sweep() {
 	let threads: usize = std::env::var("NAV_SWEEP_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(4);
 	let limit: usize = std::env::var("NAV_SWEEP_LIMIT").ok().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX);
 	let goals: Value = serde_json::from_str(&std::fs::read_to_string(&goals).unwrap()).unwrap();
-	let tmp = TempDir::new("polestar-border-sweep-");
+	let tmp = TempDir::new("hophopquest-border-sweep-");
 	let lua_file = |name: &str, v: &Value| {
 		let p = tmp.path().join(name);
 		std::fs::write(&p, format!("return {}", forge_addontest::run::lua_value(v))).unwrap();
@@ -4853,8 +4853,8 @@ fn border_sweep() {
 			return n and G.zOf(G.grid(st, k), n) or nil
 		end
 		-- Both continents' parts loaded (the client loads a part where the player stands).
-		C_AddOns.LoadAddOn("Polestar_Nav_EK")
-		C_AddOns.LoadAddOn("Polestar_Nav_Kalimdor")
+		C_AddOns.LoadAddOn("HopHopQuest_Nav_EK")
+		C_AddOns.LoadAddOn("HopHopQuest_Nav_Kalimdor")
 		stub.advance(1)
 		local out, seen = {{}}, {{ goals = 0, zoned = 0 }}
 		for _, g in ipairs(dofile({gfile})) do
@@ -4900,7 +4900,7 @@ fn border_sweep() {
 			w.faction = s.faction
 			if s.faction == "Horde" then w.race, w.raceName = "Orc", "Orc" else w.race, w.raceName = "Human", "Human" end
 			w.setLevel(s.level)
-			Polestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}
+			HopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}
 			place(s.zone, s.x, s.y, s.z)
 			stub.advance(1)
 			N.Sample()
@@ -4939,11 +4939,11 @@ fn southshore_menethil_and_back(back: bool) -> Value {
 			r#"
 		w.faction = "Alliance"
 		w.setLevel(47)
-		Polestar.Set("nav.routeStyle", "fastest")
+		HopHopQuest.Set("nav.routeStyle", "fastest")
 		local known = {{}}
 		for _, id in ipairs({{ 2, 4, 5, 6, 7, 8, 12, 14, 16, 19, 43, 45, 66, 71, 3276 }}) do known[id] = true end
-		Polestar.CharState().flags.taxi = known
-		Polestar.CharState().flags.taxiSeen = {{ [0] = true }}
+		HopHopQuest.CharState().flags.taxi = known
+		HopHopQuest.CharState().flags.taxiSeen = {{ [0] = true }}
 		local T = N.travel
 		local southshore, menethil = N.GetTaxiNode(14), N.GetTaxiNode(7)
 		local function settle()
@@ -5020,8 +5020,8 @@ fn travel_4413_a_flight_master_left_behind_is_still_flown_over_talrendis_point_f
 		w.learnSkill(762, "Riding", 75, 75)
 		local known = {}
 		for _, id in ipairs({ 26, 27, 28, 31, 32, 33, 37, 39, 41, 49, 64, 79, 80 }) do known[id] = true end
-		Polestar.CharState().flags.taxi = known
-		Polestar.CharState().flags.taxiSeen = { [1] = true }
+		HopHopQuest.CharState().flags.taxi = known
+		HopHopQuest.CharState().flags.taxiSeen = { [1] = true }
 		local T = N.travel
 		local gadgetzan, talrendis = N.GetTaxiNode(39), N.GetTaxiNode(64)
 		local function settle()
@@ -5116,7 +5116,7 @@ fn t_4186_walking_timbermaw_hold_s_tunnel_to_winterspring_the_route_never_leads_
 		local _, a = C_Map.GetWorldPosFromMapPos(1448, CreateVector2D(0.6300, 0.0900))
 		local _, b = C_Map.GetWorldPosFromMapPos(1448, CreateVector2D(0.6813, 0.0539))
 		local pts
-		Polestar_NavEngine.Find(1, { x = a.x, y = a.y }, { x = b.x, y = b.y, z = 590 }, function(p) pts = p end, { profile = "Horde" })
+		HopHopQuest_NavEngine.Find(1, { x = a.x, y = a.y }, { x = b.x, y = b.y, z = 590 }, function(p) pts = p end, { profile = "Horde" })
 		for _ = 1, 400 do if pts then break end stub.advance(0.05) end
 		place(1448, a.x, a.y, 0)
 		stub.fire("ZONE_CHANGED_NEW_AREA")
@@ -5177,8 +5177,8 @@ fn sapphires_of_aku_mai_from_the_zoram_strand_the_route_goes_down_the_sunken_rui
 			{ goals = { { t = "goto", map = 1440, x = 14.5, y = 14.2, f = "e" } } },
 			{ goals = { { t = "collect", map = 1440, x = 13.59, y = 13.14, z = -16.1, f = "e" } } },
 		} }
-		Polestar.Engine.GetGuide = function() return guide end
-		Polestar.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end
+		HopHopQuest.Engine.GetGuide = function() return guide end
+		HopHopQuest.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end
 		local function world(x, y) local _, v = C_Map.GetWorldPosFromMapPos(1440, CreateVector2D(x / 100, y / 100)); return v.x, v.y end
 		local function route()
 			local legs, ci = N.GetRoute()
@@ -5194,7 +5194,7 @@ fn sapphires_of_aku_mai_from_the_zoram_strand_the_route_goes_down_the_sunken_rui
 			return r
 		end
 		local function from(tx, ty, tz)
-			Polestar.Fire("WAYPOINT_CHANGED", nil)
+			HopHopQuest.Fire("WAYPOINT_CHANGED", nil)
 			N.ClearTarget()
 			stub.advance(0.1)
 			local x, y = world(13.26, 32.10) -- where Fitz stood, south on the strand
@@ -5202,7 +5202,7 @@ fn sapphires_of_aku_mai_from_the_zoram_strand_the_route_goes_down_the_sunken_rui
 			stub.fire("ZONE_CHANGED_NEW_AREA")
 			stub.advance(1)
 			N.Sample()
-			Polestar.Fire("WAYPOINT_CHANGED", { map = 1440, x = tx, y = ty, z = tz, f = "e", label = "Collect Sapphire of Aku'Mai",
+			HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1440, x = tx, y = ty, z = tz, f = "e", label = "Collect Sapphire of Aku'Mai",
 				stepIndex = 2, goalIndex = 1, kind = "collect", r = 5 })
 			for _ = 1, 300 do N.Sample(); stub.advance(0.05) end
 			return route()
@@ -5215,7 +5215,7 @@ fn sapphires_of_aku_mai_from_the_zoram_strand_the_route_goes_down_the_sunken_rui
 		place(1440, x, y, 0)
 		stub.advance(1)
 		N.Sample()
-		Polestar.Fire("WAYPOINT_CHANGED", { map = 1440, x = 13.84, y = 11.79, f = "e", label = "Collect Sapphire of Aku'Mai", stepIndex = 2, goalIndex = 1, kind = "collect", r = 5 })
+		HopHopQuest.Fire("WAYPOINT_CHANGED", { map = 1440, x = 13.84, y = 11.79, f = "e", label = "Collect Sapphire of Aku'Mai", stepIndex = 2, goalIndex = 1, kind = "collect", r = 5 })
 		for _ = 1, 100 do N.Sample(); stub.advance(0.05) end
 		for i = 2, #path do
 			local nx, ny = world(path[i][1], path[i][2])
@@ -5249,7 +5249,7 @@ fn sapphires_of_aku_mai_from_the_zoram_strand_the_route_goes_down_the_sunken_rui
 #[test]
 fn azshara_from_archmage_xylem_s_tower_the_route_down_to_jediga_asks_nyrill_for_the_return_trip_not_the_cliffs_4457() {
 	skip_unless_ready!();
-	if !addons_dir().join("Polestar_Nav_Kalimdor").is_dir() {
+	if !addons_dir().join("HopHopQuest_Nav_Kalimdor").is_dir() {
 		eprintln!("skipped: no continent parts (the walking maps are not Leffe's)");
 		return;
 	}
@@ -5258,7 +5258,7 @@ fn azshara_from_archmage_xylem_s_tower_the_route_down_to_jediga_asks_nyrill_for_
 		w.faction = "Horde"
 		w.race, w.raceName = "Tauren", "Tauren"
 		w.setLevel(57)
-		Polestar.CharState().flags.taxiSeen = { [0] = true, [1] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true, [1] = true }
 		place(1447, 3980.4, -4761.3, 304.8) -- Archmage Xylem's door, the report's first spot
 		stub.fire("ZONE_CHANGED_NEW_AREA")
 		stub.advance(1)
@@ -5292,7 +5292,7 @@ fn azshara_from_archmage_xylem_s_tower_the_route_down_to_jediga_asks_nyrill_for_
 /// line's height), indoors when that surface is of an indoor class outside the open-sky capitals (Stormwind, Orgrimmar,
 /// Thunder Bluff, Darnassus: IsIndoors is false on their streets). The player stands on the target's guide spot's
 /// way: placed at each sample 0.25 s apart on the smallest zone map holding it, the target set at the route's end with
-/// its height (a guide goal at an NPC). Each step records the floor Polestar tracks (Walk.Floor), the arrow's state
+/// its height (a guide goal at an NPC). Each step records the floor HopHopQuest tracks (Walk.Floor), the arrow's state
 /// and aim, and the aim's height on the arrow's last path. Emits { line, steps = [{ x, y, z, indoors, fz, state, ax,
 /// ay, az }], finds, final }.
 const FLOORWALK: &str = r#"
@@ -5397,12 +5397,12 @@ fn floorwalk_counts(steps: &[Value]) -> (usize, usize, usize) {
 }
 
 /// Every `walk` route of tools/lib/nav/eval/pathing.json walked with no height from the game (FLOORWALK). The floor
-/// Polestar tracks may only get better: per route, no fewer steps on the right floor, no more on a wrong one, and a walk
+/// HopHopQuest tracks may only get better: per route, no fewer steps on the right floor, no more on a wrong one, and a walk
 /// that arrived still arrives, against tools/lib/nav/eval/floorwalk-known.json (that list only improves: lower it in the
-/// pull request that makes a walk better). POLESTAR_FLOORWALK_OUT=<file> also writes every step, for
+/// pull request that makes a walk better). HOPHOPQUEST_FLOORWALK_OUT=<file> also writes every step, for
 /// tools/lib/nav/eval/floorwalk.js to judge the arrow's legs on our grid.
 #[test]
-fn floorwalk_the_floor_polestar_tracks_while_a_player_walks_in_and_out_of_buildings_never_gets_worse_4953() {
+fn floorwalk_the_floor_hophopquest_tracks_while_a_player_walks_in_and_out_of_buildings_never_gets_worse_4953() {
 	skip_unless_ready!();
 	let root = addons_dir().parent().unwrap().to_path_buf();
 	let eval = root.join("tools/lib/nav/eval");
@@ -5435,7 +5435,7 @@ fn floorwalk_the_floor_polestar_tracks_while_a_player_walks_in_and_out_of_buildi
 		}
 		report.insert(id.into(), out);
 	}
-	if let Some(file) = std::env::var("POLESTAR_FLOORWALK_OUT").ok().filter(|f| !f.is_empty()) {
+	if let Some(file) = std::env::var("HOPHOPQUEST_FLOORWALK_OUT").ok().filter(|f| !f.is_empty()) {
 		std::fs::write(file, serde_json::to_string(&report).unwrap()).unwrap();
 	}
 	if !better.is_empty() {

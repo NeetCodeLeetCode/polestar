@@ -7,12 +7,12 @@ const { runAddon } = require('./helpers/lua');
 function alongRows(along, after = '') {
 	const { emitted } = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `
 			uistub.install()
 			stub.login()
 			uistub.setGuide(uistub.elwynn, 3)
-			local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+			local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 			E.GetAlong = function() return ${along} end
 			GF.Update()
 			local rows = {}

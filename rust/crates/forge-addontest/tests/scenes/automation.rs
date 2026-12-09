@@ -10,7 +10,7 @@ use crate::common::{play, release_or_skip};
 use crate::questlog::goldshire;
 use serde_json::{json, Value};
 
-/// Every setting that makes Polestar act for the player (accept, hand in, pick a gossip line or a reward, sell,
+/// Every setting that makes HopHopQuest act for the player (accept, hand in, pick a gossip line or a reward, sell,
 /// repair, buy, fly, bind, loot, release, answer invitations, summons, resurrections and duels, share quests,
 /// speak in party chat). Each one this release has is turned off.
 const AUTOMATION: &[&str] = &[
@@ -50,7 +50,7 @@ if not at then error("no guide loaded, or none that hands in a quest to Marshal 
 local applied = {{}}
 if {turn_off} then
 	for _, p in ipairs({{ {list} }}) do
-		if Polestar.GetDefault(p) ~= nil then Polestar.Set(p, false); applied[#applied + 1] = p end
+		if HopHopQuest.GetDefault(p) ~= nil then HopHopQuest.Set(p, false); applied[#applied + 1] = p end
 	end
 end
 w.money = 500000
@@ -61,7 +61,7 @@ ScenesQ.bag[2] = {{ id = 3300, count = 2 }}; w.items[3300] = 2
 ScenesQ.repairCost = 1234
 stub.advance(2)
 -- The live step's quests: those it takes (not in the log yet) and those it hands in (in the log, finished).
-local g = Polestar.Engine.GetGuide()
+local g = HopHopQuest.Engine.GetGuide()
 local takes, hands = {{}}, {{}}
 for _, goal in ipairs(g.steps[at.step].goals) do
 	local q = goal.quest

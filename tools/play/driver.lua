@@ -19,7 +19,7 @@
 --     commands;
 --   - errors: a script, timer or message handler that raises is reported (as
 --     the client's error frame does) and the caller carries on;
---   - a world map canvas (the Blizzard_MapCanvas shape Polestar reads) for Nav
+--   - a world map canvas (the Blizzard_MapCanvas shape HopHopQuest reads) for Nav
 --     pins, Maps' fog reveal and labels, with the zone's art when the local
 --     art cache has it;
 --   - SavedVariables and the character's world, serialized for the session.
@@ -606,7 +606,7 @@ function play.key(key, text)
 end
 function M.SetMaxLetters(self, n) self.maxLetters = n end
 
--- "/polestar options", "/run code", or any registered slash command.
+-- "/hophopquest options", "/run code", or any registered slash command.
 function play.slash(line)
 	line = tostring(line or ""):gsub("^%s+", "")
 	local cmd, rest = line:match("^/(%S+)%s*(.-)%s*$")
@@ -646,10 +646,10 @@ end
 
 ---------------------------------------------------------------------------
 -- The world map: tests/lua/wow_stub.lua's map canvas (the Blizzard_MapCanvas
--- shape Polestar reads), drawn as the client draws it
+-- shape HopHopQuest reads), drawn as the client draws it
 ---------------------------------------------------------------------------
 
-local NAV = "Interface\\AddOns\\Polestar\\Media\\Nav\\"
+local NAV = "Interface\\AddOns\\HopHopQuest\\Media\\Nav\\"
 local MAP_W, MAP_H = 1002, 668
 
 local map = WorldMapFrame
@@ -755,7 +755,7 @@ function play.openMap(id)
 	paintArt(id)
 	placeMe()
 	map:Show()
-	-- The map's next frame: what Polestar draws there shows at once.
+	-- The map's next frame: what HopHopQuest draws there shows at once.
 	guard(stub.runMapFrame)(map, 0)
 end
 function play.toggleMap()
@@ -826,7 +826,7 @@ end
 -- Complete the current step's first open goal the way the simulator does.
 -- -> what happened: "done" | "advanced" | "stuck" | "noguide"
 function play.doGoal()
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	local G, i = E.GetGuide(), E.GetStepIndex()
 	if not (G and i) then return "noguide" end
 	local view = E.GetStepView(i)
@@ -851,7 +851,7 @@ end
 
 -- Play goals until the step changes (or the guide ends, or a goal sticks).
 function play.playStep()
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	local i = E.GetStepIndex()
 	for _ = 1, 80 do
 		local r = play.doGoal()
@@ -862,7 +862,7 @@ end
 
 -- Play the active guide to its end. -> result, steps played
 function play.playGuide(limit)
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	local G = E.GetGuide()
 	local n = 0
 	for _ = 1, limit or 4000 do
@@ -977,7 +977,7 @@ local function enc(v)
 	elseif t == "table" then
 		local len = #v
 		if len > 0 or next(v) == nil then
-			-- An array (Polestar's arrays have no holes); {} is an empty one.
+			-- An array (HopHopQuest's arrays have no holes); {} is an empty one.
 			buf[n] = "["
 			for i = 1, len do
 				if i > 1 then n = n + 1; buf[n] = "," end
@@ -1037,7 +1037,7 @@ local LOOK = { "ui.style", "ui.compact", "ui.scale", "ui.width", "ui.bgOpacity",
 
 -- Stored overrides as { "path.to.key", value } pairs. An empty table holds no
 -- override (a section reset to its defaults), so it is not reported: pasting
--- Polestar.Set("ui", {}) in game would wipe the whole section.
+-- HopHopQuest.Set("ui", {}) in game would wipe the whole section.
 local function flatten(t, prefix, out)
 	for k, v in pairs(t) do
 		local key = prefix == "" and tostring(k) or (prefix .. "." .. tostring(k))
@@ -1051,7 +1051,7 @@ local function flatten(t, prefix, out)
 end
 
 local function guideState()
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	local G = E and E.GetGuide and E.GetGuide()
 	if not G then return nil end
 	local i = E.GetStepIndex()
@@ -1060,7 +1060,7 @@ local function guideState()
 	local goals = {}
 	local view = i and E.GetStepView(i)
 	if view then
-		local UI = Polestar.UI
+		local UI = HopHopQuest.UI
 		for gi, g in ipairs(view.goals) do
 			local ok, text = pcall(UI.PlainGoalText, g)
 			goals[gi] = { text = ok and text or tostring(g.t), status = g.status, t = g.t }
@@ -1070,7 +1070,7 @@ local function guideState()
 	local tabs, active = E.GetTabs()
 	local tabList = {}
 	for ti, t in ipairs(tabs or {}) do tabList[ti] = { id = t.guideId, title = t.title } end
-	local GF = Polestar.UI and Polestar.UI.GuideFrame
+	local GF = HopHopQuest.UI and HopHopQuest.UI.GuideFrame
 	return {
 		id = G.id, title = G.title, step = i, count = #G.steps, steps = steps, goals = goals,
 		done = done, total = total, pending = E.PendingRouteChoice and E.PendingRouteChoice() or nil,
@@ -1082,7 +1082,7 @@ end
 
 function play.state()
 	local w = stub.world
-	local ns = Polestar
+	local ns = HopHopQuest
 	local look = {}
 	for _, k in ipairs(LOOK) do look[k] = ns.Get(k) end
 	local changed = flatten(ns.DB().settings, "", {})
@@ -1117,7 +1117,7 @@ function play.state()
 		waypoint = ns.Engine and ns.Engine.GetWaypoint and ns.Engine.GetWaypoint() or nil,
 		look = look, changed = changed, schemes = schemes, eui = stub.addonsLoaded.EllesmereUI == true,
 		quests = quests, sections = sections, section = P and P.Section and P.Section() or nil,
-		hub = ns.UI and ns.UI.Picker and PolestarPicker and PolestarPicker.shown and true or false,
+		hub = ns.UI and ns.UI.Picker and HopHopQuestPicker and HopHopQuestPicker.shown and true or false,
 		worldMap = map.shown, worldMapID = stub.worldMapID,
 		focus = focus and play.ids[focus] or nil,
 		chat = chat, popups = popups, errorSeq = errorSeq,

@@ -1,5 +1,5 @@
-//! The settings window's Theme page (addon/Polestar_Options/UI/Looks/Theme.lua) and the theme-wide looks it sets in
-//! Polestar.Theme: text outline and shadow, the heading face and size nudges, the player's own text and name
+//! The settings window's Theme page (addon/HopHopQuest_Options/UI/Looks/Theme.lua) and the theme-wide looks it sets in
+//! HopHopQuest.Theme: text outline and shadow, the heading face and size nudges, the player's own text and name
 //! colours (held legible), the panel and sidebar grounds, hairlines, shadow, stars, haze, rim and animation speed.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -10,7 +10,7 @@ const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 fn run_with_rares(script: &str) -> Value {
 	run_files(&["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "Rares/Rares.xml"], script)
 }
-const INTER_SEMIBOLD: &str = "Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-SemiBold.ttf";
+const INTER_SEMIBOLD: &str = "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-SemiBold.ttf";
 const GAME_FONT: &str = "Fonts\\FRIZQT__.TTF";
 
 fn run(script: &str) -> Value {
@@ -20,8 +20,8 @@ fn run(script: &str) -> Value {
 fn run_files(files: &[&str], script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", files)],
-		script: format!("uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nlocal T, W = Polestar.Theme, Polestar.Widgets\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", files)],
+		script: format!("uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal T, W = HopHopQuest.Theme, HopHopQuest.Widgets\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -66,28 +66,28 @@ fn outline_shadow_heading_face_and_size_nudges_reach_every_w_text_live_and_reset
 		local function font(fs) local p, s, f = fs:GetFont() return { p, s, f or "" } end
 		local function shadow(fs) return select(4, fs:GetShadowColor()) end
 		local out = { before = font(body), beforeShadow = shadow(body), beforeHeading = font(heading), beforeSmall = font(small) }
-		Polestar.Set("ui.fontOutline", "outline")
+		HopHopQuest.Set("ui.fontOutline", "outline")
 		out.outline = font(body)
-		Polestar.Set("ui.fontOutline", "thick")
+		HopHopQuest.Set("ui.fontOutline", "thick")
 		out.thick, out.thickOnWorld = font(body), font(onWorld)
-		Polestar.Set("ui.textShadow", "none")
+		HopHopQuest.Set("ui.textShadow", "none")
 		out.noShadow = shadow(body)
-		Polestar.Set("ui.textShadow", "hard")
+		HopHopQuest.Set("ui.textShadow", "hard")
 		out.hard = shadow(body)
-		Polestar.Set("ui.headingFont", "inter")
+		HopHopQuest.Set("ui.headingFont", "inter")
 		out.headingFace, out.bodyFace = font(heading), font(body)
-		Polestar.Set("ui.headingSize", 1.4)
-		Polestar.Set("ui.smallSize", 1.2)
+		HopHopQuest.Set("ui.headingSize", 1.4)
+		HopHopQuest.Set("ui.smallSize", 1.2)
 		out.headingSize, out.smallSize, out.bodySize = font(heading)[2], font(small)[2], font(body)[2]
 		-- A surface's own size for one string (a toast's title) survives a repaint.
 		T.SetFontScale(body, 1.5)
-		Polestar.Set("ui.font", "inter")
+		HopHopQuest.Set("ui.font", "inter")
 		out.scaled = font(body)
 		T.SetFontScale(body, nil)
-		Polestar.Set("ui.font", nil)
-		for _, k in ipairs({ "ui.fontOutline", "ui.textShadow", "ui.headingFont", "ui.headingSize", "ui.smallSize" }) do Polestar.Set(k, nil) end
+		HopHopQuest.Set("ui.font", nil)
+		for _, k in ipairs({ "ui.fontOutline", "ui.textShadow", "ui.headingFont", "ui.headingSize", "ui.smallSize" }) do HopHopQuest.Set(k, nil) end
 		out.after, out.afterShadow, out.afterHeading, out.afterSmall = font(body), shadow(body), font(heading), font(small)
-		out.stored = Polestar.DB().settings.ui and Polestar.DB().settings.ui.fontOutline or "none stored"
+		out.stored = HopHopQuest.DB().settings.ui and HopHopQuest.DB().settings.ui.fontOutline or "none stored"
 		emit(out)"#);
 	assert_eq!(out["before"], json!([GAME_FONT, 13, ""]), "no outline by default");
 	assert_eq!(out["outline"][2], "OUTLINE", "ui.fontOutline = outline re-fonts every string at once");
@@ -115,23 +115,23 @@ fn own_text_and_name_colours_repaint_live_in_any_skin_a_dark_pick_is_lifted_unti
 		local function rgb(fs) local r, g, b = fs:GetTextColor() return { r, g, b } end
 		local function pal() local p = T.Palette() local o = {} for k, v in pairs(p) do if type(v) == "table" then o[k] = { v[1], v[2], v[3], v[4] } end end return o end
 		local out = { default = rgb(npc), defaultHex = T.Hex("npc") }
-		Polestar.Set("ui.colors.npc", { 1, 0.6, 1 })
+		HopHopQuest.Set("ui.colors.npc", { 1, 0.6, 1 })
 		out.light, out.lightHex = rgb(npc), T.Hex("npc")
-		Polestar.Set("ui.colors.npc", { 0.1, 0, 0.1 })
-		Polestar.Set("ui.textColor", { 0.2, 0.2, 0.2 })
-		Polestar.Set("ui.textMutedColor", { 0.9, 0.5, 0.5 })
+		HopHopQuest.Set("ui.colors.npc", { 0.1, 0, 0.1 })
+		HopHopQuest.Set("ui.textColor", { 0.2, 0.2, 0.2 })
+		HopHopQuest.Set("ui.textMutedColor", { 0.9, 0.5, 0.5 })
 		out.dark = pal()
-		Polestar.Set("ui.skin", "halo")
-		Polestar.Set("ui.colors.npc", { 1, 0.6, 1 })
+		HopHopQuest.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.colors.npc", { 1, 0.6, 1 })
 		out.halo, out.haloPerson = rgb(npc), { T.Color("personName") }
-		Polestar.Set("ui.skin", nil)
-		Polestar.Set("ui.panelColor", { 0.3, 0.1, 0.1, 0.5 })
+		HopHopQuest.Set("ui.skin", nil)
+		HopHopQuest.Set("ui.panelColor", { 0.3, 0.1, 0.1, 0.5 })
 		local panel = T.Skin(CreateFrame("Frame", nil, UIParent), "panel")
 		out.panel = { panel.psSkin.bg:GetVertexColor() }
 		-- A section's Reset sets each of its keys back; the colour follows.
-		Polestar.Set("ui.colors.quest", { 1, 1, 0.8 })
-		for _, name in ipairs(T.SUBJECTS) do Polestar.Set("ui.colors." .. name, nil) end
-		out.afterReset, out.questStored = rgb(npc), Polestar.Get("ui.colors.quest")
+		HopHopQuest.Set("ui.colors.quest", { 1, 1, 0.8 })
+		for _, name in ipairs(T.SUBJECTS) do HopHopQuest.Set("ui.colors." .. name, nil) end
+		out.afterReset, out.questStored = rgb(npc), HopHopQuest.Get("ui.colors.quest")
 		emit(out)"#);
 	assert_eq!(rounded(&out["light"]), vec![1.0, 0.6, 1.0], "a legible pick is drawn as picked, at once");
 	assert_eq!(out["lightHex"], "ffff99ff", "|c escapes follow it");
@@ -158,24 +158,24 @@ fn hairlines_shadow_stars_haze_rim_and_animation_speed_follow_their_settings() {
 	let out = run(r#"
 		local out = { border = select(4, T.Wash("border")), shadow = select(4, T.Color("shadow")) }
 		local sky = T.Band(UIParent, "BACKGROUND")
-		Polestar.UI.ShowOptions("theme")
-		local rim = PolestarOptions.Rim
-		Polestar.Set("ui.hairlineOpacity", 2)
-		Polestar.Set("ui.shadowStrength", 0.5)
-		Polestar.Set("ui.starAlpha", 0)
-		Polestar.Set("ui.haze", false)
-		Polestar.Set("ui.rim", false)
+		HopHopQuest.UI.ShowOptions("theme")
+		local rim = HopHopQuestOptions.Rim
+		HopHopQuest.Set("ui.hairlineOpacity", 2)
+		HopHopQuest.Set("ui.shadowStrength", 0.5)
+		HopHopQuest.Set("ui.starAlpha", 0)
+		HopHopQuest.Set("ui.haze", false)
+		HopHopQuest.Set("ui.rim", false)
 		out.border2, out.shadowHalf = select(4, T.Wash("border")), select(4, T.Color("shadow"))
 		out.stars, out.sky = select(4, sky.psStars:GetVertexColor()), select(4, sky:GetVertexColor())
 		out.haze, out.rim, out.rimShown = select(4, T.Color("haze")), T.ShowsRim(), rim:IsShown()
 		local o = CreateFrame("Frame", nil, UIParent)
-		Polestar.Set("ui.animSpeed", 2)
-		Polestar.Anim.To(o, "alpha", 0, 1, 0.2)
+		HopHopQuest.Set("ui.animSpeed", 2)
+		HopHopQuest.Anim.To(o, "alpha", 0, 1, 0.2)
 		out.fast = o.psTweens.alpha.dur
-		Polestar.Set("ui.animSpeed", 0.5)
-		Polestar.Anim.To(o, "alpha", 0, 1, 0.2)
+		HopHopQuest.Set("ui.animSpeed", 0.5)
+		HopHopQuest.Anim.To(o, "alpha", 0, 1, 0.2)
 		out.slow = o.psTweens.alpha.dur
-		for _, k in ipairs({ "ui.hairlineOpacity", "ui.shadowStrength", "ui.starAlpha", "ui.haze", "ui.rim", "ui.animSpeed" }) do Polestar.Set(k, nil) end
+		for _, k in ipairs({ "ui.hairlineOpacity", "ui.shadowStrength", "ui.starAlpha", "ui.haze", "ui.rim", "ui.animSpeed" }) do HopHopQuest.Set(k, nil) end
 		out.borderBack, out.starsBack, out.rimBack = select(4, T.Wash("border")), select(4, sky.psStars:GetVertexColor()), rim:IsShown()
 		emit(out)"#);
 	assert!((n(&out["border2"]) - 2.0 * n(&out["border"])).abs() < 1e-9, "hairlines at twice the skin's opacity");
@@ -199,7 +199,7 @@ fn the_theme_page_lays_its_settings_out_by_element_in_full_rows_short_labels_too
 		local function check(c)
 			if c.key then
 				keys[#keys + 1] = c.key
-				if Polestar.GetDefault(c.key) == nil then bad[#bad + 1] = c.key .. ": no default" end
+				if HopHopQuest.GetDefault(c.key) == nil then bad[#bad + 1] = c.key .. ": no default" end
 			end
 			local name = c.key or c.label
 			if type(c.help) ~= "string" or c.help == "" or type(c.search) ~= "string" or c.search == "" then bad[#bad + 1] = name .. ": no help or search" end
@@ -306,7 +306,7 @@ fn the_theme_page_lays_its_settings_out_by_element_in_full_rows_short_labels_too
 fn the_preview_paints_from_the_theme_on_one_stage_and_follows_a_change_live() {
 	let out = run_with_rares(
 		r#"
-		local f = Polestar.UI.ThemePreview(UIParent)
+		local f = HopHopQuest.UI.ThemePreview(UIParent)
 		local h = f:Layout(1600)
 		local hots = 0
 		for _ in pairs(rawget(f, "Hots") or {}) do hots = hots + 1 end
@@ -344,11 +344,11 @@ fn the_preview_paints_from_the_theme_on_one_stage_and_follows_a_change_live() {
 		local labels = {}
 		for i, p in ipairs(f.Parts) do labels[i] = p.label:GetText() end
 		local out = { toast = f.Toast ~= nil and f.Toast:IsShown(), heads = f.Heads ~= nil and f.Heads:IsShown(),
-			guide = f.Guide ~= nil and f.Guide ~= PolestarGuideFrame, buttons = rawget(f, "Buttons") == nil, hots = hots,
+			guide = f.Guide ~= nil and f.Guide ~= HopHopQuestGuideFrame, buttons = rawget(f, "Buttons") == nil, hots = hots,
 			fit = f.psFit, hint = f.Hint:IsShown(), labels = labels, stage = f.Stage:IsShown(), inside = inside, overlap = overlap,
 			rows = f.psRows, mids = mids, gaps = gaps, caps = caps, arrow = rawget(f, "Arrow") == nil, tall = h < 400 }
-		Polestar.Set("ui.colors.item", { 0.6, 1, 0.6 })
-		Polestar.Set("ui.fontOutline", "outline")
+		HopHopQuest.Set("ui.colors.item", { 0.6, 1, 0.6 })
+		HopHopQuest.Set("ui.fontOutline", "outline")
 		out.item = f.Scene.Copy.rows[2].Text:GetText()
 		out.titleFlags = select(3, f.StepTitle:GetFont())
 		f:Layout(420)
@@ -395,16 +395,16 @@ fn the_preview_paints_from_the_theme_on_one_stage_and_follows_a_change_live() {
 // size, so the three stand on rows of their own, and each row is drawn as large as the stage's width holds it, never
 // over its real size. The rare alert, the widest, shrinks its own row only: the guide window and the heads-up card
 // span the stage too (all three were drawn at the rare alert's 64%, the pane half empty: Fitz's 0.4.3-rc2 Theme
-// page). In a Polestar look and in a game look alike.
+// page). In a HopHopQuest look and in a game look alike.
 #[test]
 fn the_preview_in_the_narrow_preview_panel_draws_each_part_as_wide_as_the_stage() {
 	let out = run_with_rares(
 		r#"
 		local out = {}
-		for _, skin in ipairs({ "polestar", "classic" }) do
-			Polestar.Set("ui.skin", skin)
-			Polestar.Theme.Refresh()
-			local f = Polestar.UI.ThemePreview(UIParent)
+		for _, skin in ipairs({ "hophopquest", "classic" }) do
+			HopHopQuest.Set("ui.skin", skin)
+			HopHopQuest.Theme.Refresh()
+			local f = HopHopQuest.UI.ThemePreview(UIParent)
 			f:Layout(376, 1300)
 			local _, _, _, sx = f.Stage:GetPoint(1)
 			local inner = { sx + 20, sx + f.Stage:GetWidth() - 20 }
@@ -422,7 +422,7 @@ fn the_preview_in_the_narrow_preview_panel_draws_each_part_as_wide_as_the_stage(
 		end
 		emit(out)"#,
 	);
-	for skin in ["polestar", "classic"] {
+	for skin in ["hophopquest", "classic"] {
 		let o = &out[skin];
 		assert_eq!(o["rows"], 3, "{skin}: each on a row of its own");
 		assert_eq!(o["fit"], 1, "{skin}: the panel's height holds them");
@@ -442,8 +442,8 @@ fn the_preview_in_the_narrow_preview_panel_draws_each_part_as_wide_as_the_stage(
 #[test]
 fn a_font_list_shows_each_name_once_in_its_own_face_in_the_list_and_in_the_box() {
 	let out = run(r#"
-		local O = Polestar.UI.Options
-		Polestar.UI.ShowOptions("theme")
+		local O = HopHopQuest.UI.Options
+		HopHopQuest.UI.ShowOptions("theme")
 		O.Select("theme", "Text")
 		local function shown(fs)
 			return fs:IsShown() and (fs:GetText() or "") ~= "" and (fs:GetAlpha() or 1) > 0 and select(4, fs:GetTextColor()) > 0
@@ -461,14 +461,14 @@ fn a_font_list_shows_each_name_once_in_its_own_face_in_the_list_and_in_the_box()
 		local out = {}
 		for _, key in ipairs({ "ui.font", "ui.headingFont" }) do
 			local row = O.Controls("theme", "Text")[key]
-			Polestar.Set(key, "opensans")
-			Polestar.Theme.Refresh()
+			HopHopQuest.Set(key, "opensans")
+			HopHopQuest.Theme.Refresh()
 			local list = {}
 			row.Button:Click()
-			for _, r in ipairs(PolestarMenu.rows) do
+			for _, r in ipairs(HopHopQuestMenu.rows) do
 				if r:IsShown() then list[#list + 1] = labels(r) end
 			end
-			Polestar.Widgets.HideMenu()
+			HopHopQuest.Widgets.HideMenu()
 			out[key] = { list = list, box = labels(row.Button) }
 		end
 		emit(out)"#);
@@ -494,7 +494,7 @@ fn in_every_game_look_the_preview_s_guide_window_wears_the_guide_window_s_paint_
 	let out = run(r#"
 		local function titled(frame)
 			for _, r in ipairs({ frame:GetRegions() }) do
-				if r.GetText and r:IsShown() and r:GetText() == "Polestar" then return true end
+				if r.GetText and r:IsShown() and r:GetText() == "HopHopQuest" then return true end
 			end
 			for _, c in ipairs({ frame:GetChildren() }) do
 				if c:IsShown() and titled(c) then return true end
@@ -502,14 +502,14 @@ fn in_every_game_look_the_preview_s_guide_window_wears_the_guide_window_s_paint_
 			return false
 		end
 		local out = {}
-		for _, skin in ipairs({ "polestar", "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", skin)
-			local f = Polestar.UI.ThemePreview(UIParent)
+		for _, skin in ipairs({ "hophopquest", "forever", "blizzard", "classic" }) do
+			HopHopQuest.Set("ui.skin", skin)
+			local f = HopHopQuest.UI.ThemePreview(UIParent)
 			f:Layout(900)
 			out[skin] = { skin = T.SkinKey(), titled = titled(f.Guide) }
 		end
 		emit(out)"#);
-	for skin in ["polestar", "forever", "blizzard", "classic"] {
+	for skin in ["hophopquest", "forever", "blizzard", "classic"] {
 		assert_eq!(out[skin], json!({ "skin": skin, "titled": false }), "{skin}: the preview's guide window carries no window title");
 	}
 }
@@ -534,14 +534,14 @@ fn a_skin_with_a_preset_offers_apply_and_undo_under_the_skin_cards_which_set_and
 		local ok, why = T.RegisterSkin("dawn", { name = "Dawn", addon = "Test_Dawn",
 			preset = { ["ui.fontOutline"] = "thick", ["ui.headingSize"] = 1.3 } })
 		out.registered = ok or why
-		Polestar.Set("ui.skin", "dawn")
+		HopHopQuest.Set("ui.skin", "dawn")
 		out.offered, out.label = state(), apply.label()
 		apply.onClick()
-		out.applied = { state = state(), outline = Polestar.Get("ui.fontOutline"), heading = Polestar.Get("ui.headingSize") }
+		out.applied = { state = state(), outline = HopHopQuest.Get("ui.fontOutline"), heading = HopHopQuest.Get("ui.headingSize") }
 		undo.onClick()
-		out.undone = { state = state(), outline = Polestar.Get("ui.fontOutline"), heading = Polestar.Get("ui.headingSize") }
+		out.undone = { state = state(), outline = HopHopQuest.Get("ui.fontOutline"), heading = HopHopQuest.Get("ui.headingSize") }
 		emit(out)"#);
-	assert_eq!(out["house"], json!([false, false]), "Polestar's own skin has no preset: no buttons");
+	assert_eq!(out["house"], json!([false, false]), "HopHopQuest's own skin has no preset: no buttons");
 	assert_eq!(out["registered"], true);
 	assert_eq!(out["offered"], json!({ "shown": true, "apply": true, "undo": false }), "the pair shows; Undo waits for an apply");
 	assert_eq!(out["label"], "Apply Dawn's layout");
@@ -556,14 +556,14 @@ fn a_skin_with_a_preset_offers_apply_and_undo_under_the_skin_cards_which_set_and
 #[test]
 fn a_skin_addon_s_card_shows_its_name_alone_and_its_folder_in_the_tooltip() {
 	let out = run(r#"
-		assert(T.RegisterSkin("umbra", { name = "Umbra", addon = "Polestar_Skin_Umbra", desc = "Deep shade, soft light." }))
-		local O = Polestar.UI.Options
-		Polestar.UI.ShowOptions("theme")
+		assert(T.RegisterSkin("umbra", { name = "Umbra", addon = "HopHopQuest_Skin_Umbra", desc = "Deep shade, soft light." }))
+		local O = HopHopQuest.UI.Options
+		HopHopQuest.UI.ShowOptions("theme")
 		O.Select("theme", "Colour")
 		local row = O.Controls("theme", "Colour")["ui.skin"]
 		local card = row.psCardBy.umbra
 		emit({ name = card.Name:GetText(), note = card.Note:GetText(), tip = card.psTipLines and card.psTipLines[1] or false })"#);
 	assert_eq!(out["name"], "Umbra");
 	assert_eq!(out["note"], "", "nothing beside the name");
-	assert_eq!(out["tip"], "Deep shade, soft light.\nFrom the addon Polestar_Skin_Umbra", "the folder in the tooltip");
+	assert_eq!(out["tip"], "Deep shade, soft light.\nFrom the addon HopHopQuest_Skin_Umbra", "the folder in the tooltip");
 }

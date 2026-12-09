@@ -49,7 +49,7 @@ fn allowlist_matches_the_js() {
 	let (src, tables, listfile, allow) = inputs();
 	let reviewed: Vec<String> = allow["reviewed"].as_array().unwrap().iter().map(|r| r["texture"].as_str().unwrap().to_string()).collect();
 	let a = road_allowlist(&src, &tables, &[0, 1], &listfile, &reviewed, &|_| {}).unwrap();
-	let doc = allowlist_doc(&a, BUILD, &[0, 1], &allow["reviewed"], "node tools/polestar.js nav layers roads --allowlist");
+	let doc = allowlist_doc(&a, BUILD, &[0, 1], &allow["reviewed"], "node tools/hophopquest.js nav layers roads --allowlist");
 	let got = format!("{}\n", js_json(&doc, Some("\t")));
 	assert_eq!(got, std::fs::read_to_string(golden().join("roads-out/road-textures.json")).unwrap());
 }

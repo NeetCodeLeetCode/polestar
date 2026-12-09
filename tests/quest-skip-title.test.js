@@ -11,20 +11,20 @@ test('skipping a quest uses its localised title and keeps the guide title as a f
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua', 'stub_packs.lua'],
 		before: `function GetLocale() return "zhTW" end\n${names.stubLua}`,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
 ${TEST_PACK}
-Polestar.RegisterGuide({ id = "test/quest-skip", pack = "test", title = "Test guide", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterGuide({ id = "test/quest-skip", pack = "test", title = "Test guide", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ goals = { { t = "accept", quest = 543, title = "The Perenolde Tiara" } } },
 		{ goals = { { t = "accept", quest = 7, title = "Guide fallback" } } },
 	},
 })
 stub.login()
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide("test/quest-skip")
 assert(E.GetGuide().id == "test/quest-skip")
-Polestar.On("PLAYER_SKIPPED_QUEST", function(id, title) emit({ id, title }) end)
+HopHopQuest.On("PLAYER_SKIPPED_QUEST", function(id, title) emit({ id, title }) end)
 E.SkipQuest(543, true)
 E.SkipQuest(7, true)
 `,

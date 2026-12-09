@@ -1,4 +1,4 @@
-//! The step's item in the bags (addon/Polestar/QoL/BagGlow.lua): the bag slot holding the current step's `use`
+//! The step's item in the bags (addon/HopHopQuest/QoL/BagGlow.lua): the bag slot holding the current step's `use`
 //! item, or a quest item it collects, glows (the action button border, pulsing, in the theme accent), in the
 //! client's bags; the glow moves with the step and goes with qol.bagGlow off.
 
@@ -6,7 +6,7 @@ use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/glow", pack = "test", title = "Glow", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Use the carcass", goals = {
@@ -44,8 +44,8 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before: BEFORE.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/glow" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/glow" }"#.into())],
 		login: false,
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 	})
@@ -65,9 +65,9 @@ fn the_step_s_use_item_glows_in_the_bags_the_next_step_s_quest_item_takes_over_o
 		g.bag(0, 2, "item:10338"); g.bag(0, 5, "item:5101"); g.bag(0, 7, "item:2589")
 		g.openBag(0); stub.advance(0.1)
 		emit(glowing(0))
-		Polestar.Engine.Goto(2); stub.advance(0.1); g.openBag(0)
+		HopHopQuest.Engine.Goto(2); stub.advance(0.1); g.openBag(0)
 		emit(glowing(0))
-		Polestar.Set("qol.bagGlow", false); stub.advance(0.1); g.openBag(0)
+		HopHopQuest.Set("qol.bagGlow", false); stub.advance(0.1); g.openBag(0)
 		emit(glowing(0))
 	"#);
 	assert_eq!(out[0], json!([2]), "the carcass, not the fang or the cloth");
@@ -80,7 +80,7 @@ fn the_step_s_use_item_glows_in_the_bags_the_next_step_s_quest_item_takes_over_o
 #[test]
 fn the_game_s_bags_ring_the_step_s_quest_item_and_leave_its_stack_count_alone() {
 	let out = run(r#"
-		Polestar.Engine.Goto(2); stub.advance(0.1)
+		HopHopQuest.Engine.Goto(2); stub.advance(0.1)
 		local b = g.bagButton(0, 5)
 		b:SetSize(37, 37)
 		b.Count = b:CreateFontString(nil, "ARTWORK")
@@ -100,9 +100,9 @@ fn the_game_s_bags_ring_the_step_s_quest_item_and_leave_its_stack_count_alone() 
 #[test]
 fn inactive_highlights_skip_guide_reads_and_resume_on_the_current_item() {
 	let out = run(r#"
-		local Q = Polestar.QoL
+		local Q = HopHopQuest.QoL
 		g.bag(0, 2, "item:10338"); g.bag(0, 5, "item:5101"); g.openBag(0)
-		Polestar.Set("qol.bagGlow", false); stub.advance(0.1)
+		HopHopQuest.Set("qol.bagGlow", false); stub.advance(0.1)
 		local current, reads = Q.CurrentStep, 0
 		Q.CurrentStep = function(...) reads = reads + 1; return current(...) end
 		local function inactive()
@@ -112,11 +112,11 @@ fn inactive_highlights_skip_guide_reads_and_resume_on_the_current_item() {
 			return { n, #glowing(0) }
 		end
 		emit(inactive())
-		Polestar.SetHidden(true)
-		Polestar.Set("qol.bagGlow", true)
-		Polestar.Engine.Goto(2); stub.advance(0.1)
+		HopHopQuest.SetHidden(true)
+		HopHopQuest.Set("qol.bagGlow", true)
+		HopHopQuest.Engine.Goto(2); stub.advance(0.1)
 		emit(inactive())
-		Polestar.SetHidden(false); stub.advance(0.1)
+		HopHopQuest.SetHidden(false); stub.advance(0.1)
 		emit(glowing(0))
 	"#);
 	assert_eq!(out[0], json!([0, 0]), "disabled");
@@ -134,8 +134,8 @@ fn a_quest_log_update_that_changes_nothing_the_step_reads_refreshes_no_step_item
 		w.onQuest(882, { { required = 3 } }); w.onQuest(999, { { required = 5 } })
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 		local n = 0
-		local current = Polestar.QoL.CurrentStep
-		Polestar.QoL.CurrentStep = function(...) n = n + 1; return current(...) end
+		local current = HopHopQuest.QoL.CurrentStep
+		HopHopQuest.QoL.CurrentStep = function(...) n = n + 1; return current(...) end
 		-- Each phase from rest (the Engine's evaluation of the phase before and its STEP_UPDATED behind it), counted
 		-- over the frame after it.
 		local function after(fn) stub.advance(0.6); n = 0; fn(); stub.advance(0.05); return n end

@@ -1,9 +1,9 @@
 'use strict';
-// node tools/polestar.js classrewards build
+// node tools/hophopquest.js classrewards build
 //
 // The guide window's class-quest card (UI/ClassCard.lua) names what a class
 // quest chain gives: the spell it teaches, else the item it hands over. This
-// writes addon/Polestar/UI/ClassRewards.lua from:
+// writes addon/HopHopQuest/UI/ClassRewards.lua from:
 //
 //   data/forever/quests.json        which quests a class may take (classes),
 //                                   their links (next, pre, preAll, preAny) and
@@ -37,12 +37,12 @@ const { parseCsv } = require('../lib/data/csv');
 const { parseGuide } = require('../lib/dsl/parse');
 const { ROOT, DATA, SOURCES } = require('../lib/paths');
 
-const usage = `usage: node tools/polestar.js classrewards build [--data <dir>] [--sources <dir>] [--guides <dir>] [--lua <file>] [--check]
+const usage = `usage: node tools/hophopquest.js classrewards build [--data <dir>] [--sources <dir>] [--guides <dir>] [--lua <file>] [--check]
 
   --data <dir>     data/forever (quests.json)
   --sources <dir>  data/sources (forever-tdb/extract.json, client-tables/, wago/)
   --guides <dir>   the guides (default: guides/)
-  --lua <file>     output (default: addon/Polestar/UI/ClassRewards.lua)
+  --lua <file>     output (default: addon/HopHopQuest/UI/ClassRewards.lua)
   --check          compare instead of writing: exit 1 when the file is out of date`;
 
 const CLASS_BITS = { WARRIOR: 1, PALADIN: 2, HUNTER: 4, ROGUE: 8, PRIEST: 16, SHAMAN: 64, MAGE: 128, WARLOCK: 256, DRUID: 1024 };
@@ -613,7 +613,7 @@ module.exports = {
 		const guides = classGuides(path.resolve(values.guides || path.join(ROOT, 'guides')));
 		const frames = JSON.parse(fs.readFileSync(path.join(dataDir, 'map-frames.json'), 'utf8'));
 		const data = { ...buildClassRewards({ quests, tdb, table: tableFinder(sources), guides, npcs, objects, races, recorded, frames }) };
-		const out = path.resolve(values.lua || path.join(ROOT, 'addon', 'Polestar', 'UI', 'ClassRewards.lua'));
+		const out = path.resolve(values.lua || path.join(ROOT, 'addon', 'HopHopQuest', 'UI', 'ClassRewards.lua'));
 		if (values.check) return reportSync({ [path.basename(out)]: toLua(data) }, path.dirname(out), { check: true, command: 'classrewards build' });
 		fs.mkdirSync(path.dirname(out), { recursive: true });
 		fs.writeFileSync(out, toLua(data));

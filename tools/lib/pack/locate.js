@@ -33,7 +33,7 @@ function samePath(a, b) {
 	return real(a) === real(b);
 }
 
-// One of Polestar's own extra packs (format.js OWN_EXTRAS: experimental/
+// One of HopHopQuest's own extra packs (format.js OWN_EXTRAS: experimental/
 // beside guides/) when dir is its folder in this checkout, else null: read as
 // another pack's, it may give the id reserved for it.
 function ownExtra(dir) {

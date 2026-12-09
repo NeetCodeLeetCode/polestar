@@ -87,7 +87,7 @@ test('known issues are grouped by guide, then engine, navigation and addon; newe
 	const order = ['**Addon**', '**Arrow and travel**', '**Westfall**', '**Guide engine**'].map((h) => msg.indexOf(h));
 	assert.ok(order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])), msg);
 	assert.ok(msg.indexOf('Westfall new') < msg.indexOf('Westfall old'));
-	assert.match(msg, /^\*\*Known issues in Polestar 0\.3\.6\*\*\n-# Last updated <t:\d+:f>\n/);
+	assert.match(msg, /^\*\*Known issues in HopHopQuest 0\.3\.6\*\*\n-# Last updated <t:\d+:f>\n/);
 	assert.match(msg, /Report it in <#900>\./);
 	assert.match(msg, /^- \[#3\]\(<https:\/\/github\.com\/fitzforge\/polestar\/issues\/3>\) Westfall new$/m);
 });
@@ -97,7 +97,7 @@ test('a workaround follows its entry after an arrow', () => {
 	const [msg] = K.renderBoard({ repo: REPO, entries, now: NOW });
 	assert.match(msg, /^- \[#7\]\(<https:\/\/github\.com\/fitzforge\/polestar\/issues\/7>\) Window resets \u2192 Type \/ps reset$/m);
 	assert.match(msg, /Report it in #bugs\./);
-	assert.match(msg, /^\*\*Known issues in Polestar\*\*/);
+	assert.match(msg, /^\*\*Known issues in HopHopQuest\*\*/);
 });
 
 test('fixed issues move to "next update", then "fixed in X" for a week after X ships, then drop off; other closes drop off at once', async () => {

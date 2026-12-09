@@ -1,5 +1,5 @@
 'use strict';
-// polestar playtest: a pack's guides played to the end for every class they
+// hophopquest playtest: a pack's guides played to the end for every class they
 // branch on plus one they never name, with our guides loaded beside them.
 //
 // Needs data/forever and Lua 5.1; skips without them.
@@ -8,7 +8,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { quiet, polestar } = require('./helpers/cli');
+const { quiet, hophopquest } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
 const { needs } = require('./helpers/data');
 const { DATA_DIR } = require('./helpers/dsl');
@@ -36,7 +36,7 @@ test('looting a quest item puts it in bags and credits every held quest asking f
 		{ goals: [collect(2581, 2)] },
 		{ when: [{ k: 'level', op: '>=', n: 10 }], goals: [collect(2583, 3)] },
 	] };
-	const pack = { maps: 'w.addMap(1429, { c=0, left=100, right=0, top=100, bottom=0 })', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(guide)}))` };
+	const pack = { maps: 'w.addMap(1429, { c=0, left=100, right=0, top=100, bottom=0 })', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(HopHopQuest.RegisterGuide(${luaValue(guide)}))` };
 	const [play, state] = playGuide(pack, guide, {
 		race: 'Human', faction: 'Alliance', cls: 'WARRIOR',
 		before: 'w.onQuest(2581, {{type="item",required=2}}); w.onQuest(2583, {{type="item",required=3}})',
@@ -56,7 +56,7 @@ test('the simulated player reaches a goto with a height on its floor: the Gallow
 		{ title: 'The cellar stairs', goals: [{ t: 'goto', map: 1420, x: 61.66, y: 51.5, z: 34.3, text: 'The cellar stairs' }] },
 		{ title: 'Outside', goals: [{ t: 'goto', map: 1420, x: 40, y: 40, text: 'Outside' }] },
 	] };
-	const pack = { maps: 'w.addMap(1420, { c=0, left=100, right=0, top=100, bottom=0 })', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(guide)}))` };
+	const pack = { maps: 'w.addMap(1420, { c=0, left=100, right=0, top=100, bottom=0 })', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(HopHopQuest.RegisterGuide(${luaValue(guide)}))` };
 	const below = 'local moveTo = stub.world.moveTo\nstub.world.moveTo = function(map, x, y, z) moveTo(map, x, y, z and z - 6) end';
 	for (const [runner, script] of [['playtest', SIMULATE], ['addon tests', fs.readFileSync(path.join(__dirname, 'lua', 'simulate.lua'), 'utf8')]]) {
 		await t.test(runner, () => {
@@ -75,31 +75,31 @@ test('invalid explicit worker counts fail before loading reference data', async 
 	}
 });
 
-test('invalid POLESTAR_PLAY_WORKERS fails the command instead of silently skipping plays', { skip: !hasLua && 'no Lua 5.1' }, () => {
+test('invalid HOPHOPQUEST_PLAY_WORKERS fails the command instead of silently skipping plays', { skip: !hasLua && 'no Lua 5.1' }, () => {
 	for (const value of ['-1', '0', '1.5', 'Infinity', 'NaN', 'nope', '', ' ']) {
-		const r = polestar(['playtest', '--pack', path.join(PACKS, 'plays')], { env: { POLESTAR_PLAY_WORKERS: value } });
+		const r = hophopquest(['playtest', '--pack', path.join(PACKS, 'plays')], { env: { HOPHOPQUEST_PLAY_WORKERS: value } });
 		assert.equal(r.status, 1, `${JSON.stringify(value)}: ${r.stdout}\n${r.stderr}`);
 		assert.match(r.stderr, /worker count must be a positive integer/, value);
 	}
 });
 
 test('valid worker settings reach the data checks; an explicit count wins and honest play needs no workers', async () => {
-	const saved = process.env.POLESTAR_PLAY_WORKERS;
+	const saved = process.env.HOPHOPQUEST_PLAY_WORKERS;
 	const dataDir = tmpdir();
 	const check = async (options = {}) => assert.equal((await playtest({ dataDir, ...options })).dataMissing, true);
 	try {
-		delete process.env.POLESTAR_PLAY_WORKERS;
+		delete process.env.HOPHOPQUEST_PLAY_WORKERS;
 		await check();
 		for (const value of ['1', '2']) {
-			process.env.POLESTAR_PLAY_WORKERS = value;
+			process.env.HOPHOPQUEST_PLAY_WORKERS = value;
 			await check();
 		}
-		process.env.POLESTAR_PLAY_WORKERS = '-1';
+		process.env.HOPHOPQUEST_PLAY_WORKERS = '-1';
 		await check({ workers: 1 });
 		await check({ honest: true });
 	} finally {
-		if (saved === undefined) delete process.env.POLESTAR_PLAY_WORKERS;
-		else process.env.POLESTAR_PLAY_WORKERS = saved;
+		if (saved === undefined) delete process.env.HOPHOPQUEST_PLAY_WORKERS;
+		else process.env.HOPHOPQUEST_PLAY_WORKERS = saved;
 	}
 });
 
@@ -206,7 +206,7 @@ test('a skipped quest collect does not block the active collect beside it', { sk
 		{ goals: [{ t: 'collect', quest: 2, oi: 1, item: 102, itemName: 'Gem', count: 1 }, { t: 'collect', quest: 1, oi: 1, item: 101, itemName: 'Sceptre', count: 1 }] },
 		{ goals: [{ t: 'turnin', quest: 1, title: 'The Sceptre' }] },
 	] };
-	const pack = { maps: '', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(Polestar.RegisterGuide(${luaValue(guide)}))` };
+	const pack = { maps: '', loads: `${TEST_PACK}\n${TEST_SOURCE}\nassert(HopHopQuest.RegisterGuide(${luaValue(guide)}))` };
 	for (const [runner, script] of [['playtest', SIMULATE], ['addon tests', fs.readFileSync(path.join(__dirname, 'lua', 'simulate.lua'), 'utf8')]]) {
 		await t.test(runner, () => {
 			const [play, paid] = playGuide(pack, guide, { race: 'Human', faction: 'Alliance', cls: 'WARRIOR', script: `${script}\nemit(w.completed[1] == true)` });
@@ -260,7 +260,7 @@ test('a hand-over to one of ours that does not land is stuck at the hand-over; e
 	const { result, out } = await quiet(() => cmd.run(['--pack', path.join(PACKS, 'plays')]));
 	assert.equal(result, 1, out);
 	assert.deepEqual(lines(out).filter((l) => l.startsWith('stuck ')), [
-		'stuck plays/done-on-arrival (Human Warrior) at hand-over to forever/alliance/human/01-elwynn-forest: Polestar did not open it (plays/done-on-arrival stayed open)',
+		'stuck plays/done-on-arrival (Human Warrior) at hand-over to forever/alliance/human/01-elwynn-forest: HopHopQuest did not open it (plays/done-on-arrival stayed open)',
 	]);
 	assert.match(out, /playtest failed: 2 guides, 3 plays: 1 stuck, 0 failed/);
 });
@@ -300,7 +300,7 @@ test('a guide starts at its first goal for the character, and a play prices a jo
 	try {
 		const g = pack.guides.find((x) => x.id === 'forever/horde/03-silverpine-forest');
 		const script = `
-			local P = Polestar
+			local P = HopHopQuest
 			local G = P.Guides
 			local here = P.PlayerPoint()
 			local sp, bar = G.Get("forever/horde/03-silverpine-forest"), G.Get("forever/horde/02-the-barrens")
@@ -346,7 +346,7 @@ test('--class plays only that class; a filter matching nothing exits 1; a class 
 // Honest mode needs no Lua or private reference data. Leave out the kill to
 // prove that a matching character really plays the guide and finds its error.
 function honestMageArgs(broken = false, otherClassGuide = false) {
-	const dir = tmpdir('polestar-honest-class-');
+	const dir = tmpdir('hophopquest-honest-class-');
 	fs.writeFileSync(path.join(dir, 'mage.guide'), [
 		'guide test/mage', 'title Mage fixture', 'faction Alliance', 'class Mage',
 		'race Human', 'levels 1-10', 'zone Elwynn Forest', 'step Kobolds',
@@ -424,9 +424,9 @@ test('missing reference data is an error naming data build, not a stuck or empty
 
 test('without Lua 5.1 playtest says so and points to doctor, without a stack trace; exit 1', () => {
 	const bin = tmpdir();
-	const r = polestar(['playtest', path.join(PACKS, 'plays')], { env: { PATH: bin, LUA: path.join(bin, 'no-lua') } });
+	const r = hophopquest(['playtest', path.join(PACKS, 'plays')], { env: { PATH: bin, LUA: path.join(bin, 'no-lua') } });
 	assert.equal(r.status, 1, r.stderr);
-	assert.match(r.stderr, /playtest failed: No Lua 5\.1 interpreter found .* Run `polestar doctor` for the install steps\./);
+	assert.match(r.stderr, /playtest failed: No Lua 5\.1 interpreter found .* Run `hophopquest doctor` for the install steps\./);
 	assert.doesNotMatch(r.stderr, /\n\s+at /, 'no stack trace');
 });
 

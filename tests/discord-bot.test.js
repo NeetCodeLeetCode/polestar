@@ -47,16 +47,16 @@ test('a translated report parses by shape, not by its words', () => {
 	const de = [
 		'**Was ist schiefgelaufen:** Der Pfeil zeigt ins Wasser.',
 		'```',
-		'Polestar 0.2.4 Beta · Client 1.60.1 (70425) · deDE',
+		'HopHopQuest 0.2.4 Beta · Client 1.60.1 (70425) · deDE',
 		'Zwerg Jäger · Stufe 9 (12%) · Allianz',
-		'Leitfaden: Dun Morogh (forever/alliance/dwarf/01-dun-morogh) · Paket Polestar Guides 0.2.4',
+		'Leitfaden: Dun Morogh (forever/alliance/dwarf/01-dun-morogh) · Paket HopHopQuest Guides 0.2.4',
 		'Schritt 7 von 40: Kharanos',
 		'[>] Sprich mit Rybrad · quest 400 · npc 1690 · map 1426 @46.82,52.36',
 		'Pfeil: Rybrad · 120 yd',
 		'Ort: Dun Morogh, Kharanos · map 1426 @46.00,52.00 live',
 		'Routen: roads · travel planner off',
 		'Fehler:',
-		'  3x Polestar/Nav/Arrow.lua:88: attempt to index nil',
+		'  3x HopHopQuest/Nav/Arrow.lua:88: attempt to index nil',
 		'```',
 	].join('\n');
 	const r = parseReport(de);
@@ -65,7 +65,7 @@ test('a translated report parses by shape, not by its words', () => {
 	assert.equal(r.details.guideId, 'forever/alliance/dwarf/01-dun-morogh');
 	assert.deepEqual([r.details.step, r.details.stepCount, r.details.liveStep], [7, 40, undefined]);
 	assert.equal(r.details.zone, 'Dun Morogh, Kharanos');
-	assert.deepEqual(r.details.errors, [{ count: 3, message: 'Polestar/Nav/Arrow.lua:88: attempt to index nil' }]);
+	assert.deepEqual(r.details.errors, [{ count: 3, message: 'HopHopQuest/Nav/Arrow.lua:88: attempt to index nil' }]);
 	assert.equal(r.details.routes, 'roads · travel planner off', 'the route settings, found by their words under a translated label');
 	assert.match(I.issueBody({ report: r, reporter: 'x', guild: '1', thread: '2' }), /^\| Routes \| roads · travel planner off \|$/m);
 	assert.ok(I.labelsFor(r).includes('lua-error'));
@@ -75,7 +75,7 @@ test('a Chinese report, its labels in full-width colons and brackets, reads like
 	const zh = [
 		'**出了什么问题：** 箭头指向水里',
 		'```',
-		'Polestar 0.2.4 Beta · 客户端 1.60.1（70338） · zhCN',
+		'HopHopQuest 0.2.4 Beta · 客户端 1.60.1（70338） · zhCN',
 		'Human Warrior · 4级 · Alliance',
 		'指南：Elwynn Forest（forever/alliance/human/01-elwynn-forest）',
 		'步骤 3/8：Kobold Camp',
@@ -85,7 +85,7 @@ test('a Chinese report, its labels in full-width colons and brackets, reads like
 		'位置：Elwynn Forest · map 1429 @47.00,35.00 live',
 		'路线：balanced',
 		'错误：',
-		'  1x Polestar/Nav/Arrow.lua:40: bad argument',
+		'  1x HopHopQuest/Nav/Arrow.lua:40: bad argument',
 		'```',
 	].join('\n');
 	const r = parseReport(zh);
@@ -98,11 +98,11 @@ test('a Chinese report, its labels in full-width colons and brackets, reads like
 	assert.equal(d.arrow, '箭头：Kill Kobold Vermin · 42 yd', 'the goals are passed over, not read as the arrow or the place');
 	assert.deepEqual([d.zone, d.map, d.routes], ['Elwynn Forest', 1429, 'balanced']);
 	assert.ok(I.labelsFor(r).includes('guide:01-elwynn-forest'));
-	assert.equal(I.issueTitle('**出了什么问题：** 箭头指向水里 ``` Polestar'), '箭头指向水里');
+	assert.equal(I.issueTitle('**出了什么问题：** 箭头指向水里 ``` HopHopQuest'), '箭头指向水里');
 });
 
 test('a report with no guide open still finds the arrow and position lines', () => {
-	const r = parseReport('```\nPolestar dev · client 1.60.1 (70425) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n```');
+	const r = parseReport('```\nHopHopQuest dev · client 1.60.1 (70425) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n```');
 	assert.equal(r.details.version, 'dev');
 	assert.equal(r.details.character, undefined);
 	assert.equal(r.details.arrow, 'Arrow: none');
@@ -111,11 +111,11 @@ test('a report with no guide open still finds the arrow and position lines', () 
 	assert.equal(r.details.routes, undefined, 'a report from before the Routes line has none');
 });
 
-test('a report from an old Polestar keeps its version, and the issue says it is outdated', () => {
-	const r = parseReport('```\nPolestar 0.3.5 Beta (outdated: latest 0.3.7) · client 1.60.1 (70425) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n```');
+test('a report from an old HopHopQuest keeps its version, and the issue says it is outdated', () => {
+	const r = parseReport('```\nHopHopQuest 0.3.5 Beta (outdated: latest 0.3.7) · client 1.60.1 (70425) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n```');
 	assert.equal(r.details.version, '0.3.5');
 	assert.equal(r.details.locale, 'enUS');
-	assert.match(I.issueBody({ report: r, reporter: 'x', guild: '1', thread: '2' }), /^\| Polestar \| 0\.3\.5 Beta \(outdated: latest 0\.3\.7\) \|$/m);
+	assert.match(I.issueBody({ report: r, reporter: 'x', guild: '1', thread: '2' }), /^\| HopHopQuest \| 0\.3\.5 Beta \(outdated: latest 0\.3\.7\) \|$/m);
 });
 
 test('a post without a report is all description, other code blocks included', () => {
@@ -127,7 +127,7 @@ test('a post without a report is all description, other code blocks included', (
 test('a report pasted with trailing NULs, or into the title, still reads', () => {
 	const r = parseReport(POST + '\u0000\u0000\u0000');
 	assert.equal(r.details.version, '0.2.3');
-	assert.equal(I.issueTitle('**What went wrong:** Watcher Dodds not here! ``` Polestar 0.2.3 Beta · client'), 'Watcher Dodds not here!');
+	assert.equal(I.issueTitle('**What went wrong:** Watcher Dodds not here! ``` HopHopQuest 0.2.3 Beta · client'), 'Watcher Dodds not here!');
 });
 
 test('a 1,000-character description of several lines reads whole, inside the bold line and after it; the issue title is its whole first line', () => {
@@ -139,7 +139,7 @@ test('a 1,000-character description of several lines reads whole, inside the bol
 		`**What went wrong:** ${desc}`,
 		'**Addons:** Questie',
 		'```',
-		'Polestar 0.3.7 · client 1.60.1 (70532) · enUS',
+		'HopHopQuest 0.3.7 · client 1.60.1 (70532) · enUS',
 		'Human Warrior · level 4 · Alliance',
 		'Guide: Elwynn Forest (forever/alliance/human/01-elwynn-forest)',
 		'Step 3 of 8 (guide step 3): Kobold Camp',
@@ -148,7 +148,7 @@ test('a 1,000-character description of several lines reads whole, inside the bol
 		'Arrow: Kill Kobold Vermin · 42 yd',
 		'Where: Elwynn Forest · map 1429 @47.00,35.00 live',
 		'Errors:',
-		'  2x Polestar/Nav/Arrow.lua:40: bad argument',
+		'  2x HopHopQuest/Nav/Arrow.lua:40: bad argument',
 		'(trimmed to fit Discord)',
 		'```',
 	].join('\n');
@@ -156,15 +156,15 @@ test('a 1,000-character description of several lines reads whole, inside the bol
 	assert.equal(r.description, `${desc}\n**Addons:** Questie`);
 	assert.deepEqual([r.details.guideId, r.details.step, r.details.map], ['forever/alliance/human/01-elwynn-forest', 3, 1429]);
 	assert.equal(r.details.arrow, 'Arrow: Kill Kobold Vermin · 42 yd', 'the trimmed goals\' count line is passed over');
-	assert.deepEqual(r.details.errors, [{ count: 2, message: 'Polestar/Nav/Arrow.lua:40: bad argument' }]);
+	assert.deepEqual(r.details.errors, [{ count: 2, message: 'HopHopQuest/Nav/Arrow.lua:40: bad argument' }]);
 	assert.ok(I.issueBody({ report: r, reporter: 'x', guild: '1', thread: '2' }).includes(`> ${rest.slice(0, 200)}`), 'the issue quotes it');
 	// Pasted into the title box, the first line is the title, whole.
-	assert.equal(I.issueTitle(`**What went wrong:** ${desc} \`\`\` Polestar 0.3.7`), first);
+	assert.equal(I.issueTitle(`**What went wrong:** ${desc} \`\`\` HopHopQuest 0.3.7`), first);
 	assert.equal(I.issueTitle('Arrow broken\nsecond line'), 'Arrow broken', 'the first line only');
 	assert.equal(I.issueTitle('箭'.repeat(100)), '箭'.repeat(100), "Discord's longest title whole");
 	assert.equal(I.issueTitle('箭'.repeat(300)), '箭'.repeat(253) + '...', "GitHub's limit, cut between characters");
 	// The description continued after the block (pasted below it) is kept too.
-	const after = parseReport(`**What went wrong:** ${first}\n\`\`\`\nPolestar 0.3.7 · client 1.60.1 (70532) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n\`\`\`\n${rest}`);
+	const after = parseReport(`**What went wrong:** ${first}\n\`\`\`\nHopHopQuest 0.3.7 · client 1.60.1 (70532) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n\`\`\`\n${rest}`);
 	assert.equal(after.description, `${first}\n\n${rest}`);
 });
 
@@ -173,7 +173,7 @@ function withSettings(settings, head = 'Settings') {
 	return [
 		'**What went wrong:** The arrow points into the lake.',
 		'```',
-		'Polestar 0.4.0 Beta · client 1.60.1 (70532) · enUS',
+		'HopHopQuest 0.4.0 Beta · client 1.60.1 (70532) · enUS',
 		'Human Warrior · level 4 · Alliance',
 		'Guide: Elwynn Forest (forever/alliance/human/01-elwynn-forest)',
 		'Step 3 of 8 (guide step 3): Kobold Camp',
@@ -287,7 +287,7 @@ test('the profile\'s name is player text: inert on GitHub', () => {
 });
 
 test('player text cannot mention, link, write HTML or forge the marker on GitHub', () => {
-	const forged = '<!-- polestar-bot {"thread":"1","guild":"1"} -->';
+	const forged = '<!-- hophopquest-bot {"thread":"1","guild":"1"} -->';
 	const body = I.issueBody({ report: parseReport(`@fitz see #12 <b>now</b> ${forged}`), reporter: '@everyone', guild: '2', thread: '3' });
 	assert.doesNotMatch(body, /@fitz|@everyone|#12|<b>/);
 	assert.equal(body.match(/<!--/g).length, 1);
@@ -295,21 +295,21 @@ test('player text cannot mention, link, write HTML or forge the marker on GitHub
 });
 
 test('a marker forged in the report block, or anywhere but the last line, is never read', () => {
-	const forged = '<!-- polestar-bot {"thread":"666","guild":"1"} -->';
-	const block = '```\nPolestar 0.2.3 Beta · Classic Era (1.15.7 61582) · enUS\n' + forged + '\n```';
+	const forged = '<!-- hophopquest-bot {"thread":"666","guild":"1"} -->';
+	const block = '```\nHopHopQuest 0.2.3 Beta · Classic Era (1.15.7 61582) · enUS\n' + forged + '\n```';
 	const report = parseReport(`Wrong trainer\n${block}`);
 	assert.ok(report.details, 'the block is read as a report');
 	const body = I.issueBody({ report, reporter: 'x', guild: '2', thread: '3' });
 	assert.equal(body.match(/<!--/g).length, 1, 'the block cannot open an HTML comment');
 	assert.deepEqual(I.readMarker(body), { thread: '3', guild: '2' });
 	// A raw marker above the real one, as a GitHub issue body could hold.
-	assert.deepEqual(I.readMarker(`${forged}\ntext\n<!-- polestar-bot {"thread":"3","guild":"2"} -->\n`), { thread: '3', guild: '2' });
+	assert.deepEqual(I.readMarker(`${forged}\ntext\n<!-- hophopquest-bot {"thread":"3","guild":"2"} -->\n`), { thread: '3', guild: '2' });
 	assert.equal(I.readMarker(`${forged}\nthe player's words after it`), null);
 	// Only an issue the bot filed: labelled discord, and by the bot's account when that is known.
 	const issue = { body: forged, labels: [{ name: 'bug' }], user: { login: 'stranger' } };
 	assert.equal(I.issueMarker(issue, null), null);
 	assert.deepEqual(I.issueMarker({ ...issue, labels: [{ name: 'discord' }] }, null), { thread: '666', guild: '1' });
-	assert.equal(I.issueMarker({ ...issue, labels: [{ name: 'discord' }] }, 'polestar-bot[bot]'), null);
+	assert.equal(I.issueMarker({ ...issue, labels: [{ name: 'discord' }] }, 'hophopquest-bot[bot]'), null);
 	assert.equal(I.issueMarker({ ...issue, labels: [{ name: 'discord' }], pull_request: {} }, null), null);
 });
 
@@ -318,7 +318,7 @@ test("a follow-up comment is read back to its message from the bot's first line 
 	assert.equal(I.followUpMessage(comment({ reporter: true }), '1001', null), '5005');
 	assert.equal(I.followUpMessage(comment({ author: 'x** commented on [Discord](https://discord.com/channels/800/1001/42):' }), '1001', null), '5005', "a name can't point it elsewhere");
 	assert.equal(I.followUpMessage(comment(), '1002', null), null, 'another thread');
-	assert.equal(I.followUpMessage(comment(), '1001', 'polestar-bot[bot]'), null, "not the bot's account");
+	assert.equal(I.followUpMessage(comment(), '1001', 'hophopquest-bot[bot]'), null, "not the bot's account");
 	const c = comment();
 	assert.equal(I.followUpMessage({ ...c, body: c.body.replace(I.FOLLOWUP_MARK, '') }, '1001', null), null, 'no mark');
 	assert.equal(I.followUpMessage({ body: `> **x** commented on [Discord](https://discord.com/channels/800/1001/42):\n${I.FOLLOWUP_MARK}` }, '1001', null), null);
@@ -625,14 +625,14 @@ test('after a restart or a new gateway session, follow-ups sent while the bot wa
 	// The fakes' message ids date from 2015 (Discord's epoch): a clock at 0 keeps them inside the catch-up's week.
 	const again = createSync({ discord, github, media: fakeMedia(), config: { forumId: FORUM, botId: BOT }, log: quietLog, now: () => 0 });
 	await again.loadIndex();
-	await again.dispatch('READY', { user: { id: BOT, username: 'Polestar Bot' } });
+	await again.dispatch('READY', { user: { id: BOT, username: 'HopHopQuest Bot' } });
 	assert.equal(bodies().length, 3);
 	assert.match(bodies()[0], /seen live/);
 	assert.match(bodies()[1], /\(the reporter\) added[\s\S]*still broken after a reload/);
 	assert.match(bodies()[2], /!\[c\.png\]\(https:\/\/raw\.githubusercontent\.com\/[^)]*\/discord\/1001\/a7-c\.png\)/, 'another player\'s image is copied too');
 
 	// The session lost again (READY, not RESUMED), and another restart: nothing twice.
-	await again.dispatch('READY', { user: { id: BOT, username: 'Polestar Bot' } });
+	await again.dispatch('READY', { user: { id: BOT, username: 'HopHopQuest Bot' } });
 	const third = createSync({ discord, github, media: fakeMedia(), config: { forumId: FORUM, botId: BOT }, log: quietLog, now: () => 0 });
 	await third.loadIndex();
 	await third.backfill();
@@ -739,7 +739,7 @@ test('closing as completed tells the reporter, tags Fixed and locks the thread',
 	const issue = { ...github.issues[0], state_reason: 'completed' };
 	await onIssue({ discord, github, event: { action: 'closed', issue }, forumId: FORUM, log: quietLog });
 	const last = discord.sent.at(-1);
-	assert.match(last.content, /^<@u1> This is fixed and will ship in the next Polestar update/);
+	assert.match(last.content, /^<@u1> This is fixed and will ship in the next HopHopQuest update/);
 	assert.deepEqual(last.users, ['u1']);
 	const t = discord.channels.get('1001');
 	assert.deepEqual(t.applied_tags, ['t-questing', 't-fixed']);
@@ -805,7 +805,7 @@ test("a maintainer's reply on GitHub is posted in the thread once, edited there 
 		await remark(github, 1, 'contributor note', { association: 'CONTRIBUTOR' }),
 		await remark(github, 1, 'automated', { type: 'Bot' }),
 		{ ...structuredClone(copied), author_association: 'OWNER', user: { login: 'fitzforge', type: 'User' } },
-		await remark(github, 1, '<!-- polestar:pr-links -->\n**Pull requests for this issue**'),
+		await remark(github, 1, '<!-- hophopquest:pr-links -->\n**Pull requests for this issue**'),
 		await remark(github, 1, 'Duplicate of #7'),
 	]) assert.equal(await reply(comment), false, comment.body);
 	assert.equal(await onComment({ discord, github, event: { action: 'created', issue: { ...issue(), pull_request: {} }, comment: c }, forumId: FORUM, log: quietLog }), false);
@@ -871,7 +871,7 @@ test('a fix closed when its release is already out says so, and is labelled so t
 		discord.post(id, { content: 'bug ' + id });
 		await sync.newPost(id);
 	}
-	const v036 = { id: 1, tag_name: 'v0.3.6', name: 'Polestar 0.3.6', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.6', published_at: '2026-11-10T12:47:02Z' };
+	const v036 = { id: 1, tag_name: 'v0.3.6', name: 'HopHopQuest 0.3.6', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.6', published_at: '2026-11-10T12:47:02Z' };
 	github.releasesList.push(v036);
 	const close = async (n, fields) => {
 		Object.assign(github.issues[n - 1], { state: 'closed', state_reason: 'completed', ...fields });
@@ -881,17 +881,17 @@ test('a fix closed when its release is already out says so, and is labelled so t
 	const labelled = (n) => github.issues[n - 1].labels.map((l) => l.name).filter((l) => l.startsWith('released:'));
 	// A sweep labelled it released:v0.3.6 before closing it.
 	github.issues[0].labels.push({ name: 'released:v0.3.6' });
-	assert.match(await close(1, { closed_at: '2026-11-10T12:51:29Z' }), /^<@u1> This is fixed, and the fix is out in \*\*Polestar 0\.3\.6\*\*: update Polestar to get it\. Thanks for the report! \(\[release notes\]\(<https:\/\/github\.com\/fitzforge\/polestar\/releases\/tag\/v0\.3\.6>\)/);
+	assert.match(await close(1, { closed_at: '2026-11-10T12:51:29Z' }), /^<@u1> This is fixed, and the fix is out in \*\*HopHopQuest 0\.3\.6\*\*: update HopHopQuest to get it\. Thanks for the report! \(\[release notes\]\(<https:\/\/github\.com\/fitzforge\/polestar\/releases\/tag\/v0\.3\.6>\)/);
 	assert.deepEqual(labelled(1), ['released:v0.3.6']);
 	// Milestone 0.3.6, closed by hand a few minutes after 0.3.6 was published.
-	assert.match(await close(2, { closed_at: '2026-11-10T12:52:33Z', milestone: { title: '0.3.6' } }), /the fix is out in \*\*Polestar 0\.3\.6\*\*/);
+	assert.match(await close(2, { closed_at: '2026-11-10T12:52:33Z', milestone: { title: '0.3.6' } }), /the fix is out in \*\*HopHopQuest 0\.3\.6\*\*/);
 	assert.deepEqual(labelled(2), ['released:v0.3.6']);
 	// Closed before the release (the release run tells it), or for an update not out yet.
-	assert.match(await close(3, { closed_at: '2026-11-10T12:00:00Z', milestone: { title: '0.3.6' } }), /will ship in the next Polestar update/);
-	assert.match(await close(4, { closed_at: '2026-11-10T13:00:00Z', milestone: { title: '0.3.7' } }), /will ship in the next Polestar update/);
+	assert.match(await close(3, { closed_at: '2026-11-10T12:00:00Z', milestone: { title: '0.3.6' } }), /will ship in the next HopHopQuest update/);
+	assert.match(await close(4, { closed_at: '2026-11-10T13:00:00Z', milestone: { title: '0.3.7' } }), /will ship in the next HopHopQuest update/);
 	assert.deepEqual([labelled(3), labelled(4)], [[], []]);
 
-	const v037 = { id: 2, tag_name: 'v0.3.7', name: 'Polestar 0.3.7', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.7', published_at: '2026-11-14T00:00:00Z' };
+	const v037 = { id: 2, tag_name: 'v0.3.7', name: 'HopHopQuest 0.3.7', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.7', published_at: '2026-11-14T00:00:00Z' };
 	github.releasesList.push(v037);
 	const before = discord.sent.length;
 	await onRelease({ discord, github, event: { release: v037 }, log: quietLog });
@@ -946,7 +946,7 @@ test('closed as not planned with a "Duplicate of #M" comment is a duplicate, quo
 	await github.comment(1, 'Duplicate of #2.');
 	await onIssue({ discord, github, event: { action: 'closed', issue: { ...github.issues[0], state_reason: 'not_planned' } }, log: quietLog });
 	const last = discord.sent.at(-1).content;
-	assert.match(last, /^<@u1> It's the same bug as \[fitzforge\/polestar#2\]\(<[^>]+>\), and that's already fixed: it ships in the next Polestar update\.\n> Thanks! This is the same bug as #2: the arrow points at the wrong spot\.\nThanks for the report!/);
+	assert.match(last, /^<@u1> It's the same bug as \[fitzforge\/polestar#2\]\(<[^>]+>\), and that's already fixed: it ships in the next HopHopQuest update\.\n> Thanks! This is the same bug as #2: the arrow points at the wrong spot\.\nThanks for the report!/);
 	assert.doesNotMatch(last, /not to change|> Duplicate of/);
 	const t = discord.channels.get('1001');
 	assert.deepEqual(t.applied_tags, ['t-questing', 't-dup']);
@@ -956,8 +956,8 @@ test('closed as not planned with a "Duplicate of #M" comment is a duplicate, quo
 test("a duplicate's message says where the issue it duplicates stands", async () => {
 	const long = 'x'.repeat(400);
 	const cases = [
-		[{ state: 'closed', state_reason: 'completed' }, [], null, /It's the same bug as \[fitzforge\/polestar#2\]\S+, and that's already fixed: it ships in the next Polestar update\./],
-		[{ state: 'closed', state_reason: 'completed' }, ['released:v0.2.6'], null, /It's the same bug as \[fitzforge\/polestar#2\]\S+, and the fix is out in Polestar 0\.2\.6: update Polestar to get it\./],
+		[{ state: 'closed', state_reason: 'completed' }, [], null, /It's the same bug as \[fitzforge\/polestar#2\]\S+, and that's already fixed: it ships in the next HopHopQuest update\./],
+		[{ state: 'closed', state_reason: 'completed' }, ['released:v0.2.6'], null, /It's the same bug as \[fitzforge\/polestar#2\]\S+, and the fix is out in HopHopQuest 0\.2\.6: update HopHopQuest to get it\./],
 		[{ state: 'closed', state_reason: 'not_planned' }, [], 'Works as designed: the arrow points at the giver.', /It's the same as \[fitzforge\/polestar#2\]\S+, and we've decided not to change it:\n> Works as designed: the arrow points at the giver\.\n\n> Same arrow\./],
 		[{ state: 'closed', state_reason: 'not_planned' }, ['resolution:cannot-reproduce'], long, /It's the same as \[fitzforge\/polestar#2\]\S+, and we couldn't reproduce that one\.\n> Same arrow\./],
 		[{ state: 'open' }, [], null, /This was already reported, so we're tracking it in \[fitzforge\/polestar#2\]\S+\.\n> Same arrow\./],
@@ -988,14 +988,14 @@ test('a release tells the threads of duplicates of what it ships, once, wherever
 	close(4, { state_reason: 'not_planned' });
 	await github.comment(4, 'Duplicate of #9'); // not in this release
 	github.releasesList.push({ id: 1, tag_name: 'v0.2.5', published_at: '2026-10-14T00:00:00Z' });
-	const release = { id: 2, tag_name: 'v0.2.6', name: 'Polestar 0.2.6', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.6', published_at: '2026-10-16T00:00:00Z' };
+	const release = { id: 2, tag_name: 'v0.2.6', name: 'HopHopQuest 0.2.6', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.6', published_at: '2026-10-16T00:00:00Z' };
 	github.releasesList.push(release);
 
 	const before = discord.sent.length;
 	assert.deepEqual(await onRelease({ discord, github, event: { release }, log: quietLog }), { told: 3, failed: 0 });
 	const told = discord.sent.slice(before);
 	assert.deepEqual(told.map((s) => s.channel), ['1', '2', '3']);
-	assert.match(told[1].content, /^<@u1> The fix for \[fitzforge\/polestar#1\]\S+, the same bug as yours, is out in \*\*Polestar 0\.2\.6\*\*/);
+	assert.match(told[1].content, /^<@u1> The fix for \[fitzforge\/polestar#1\]\S+, the same bug as yours, is out in \*\*HopHopQuest 0\.2\.6\*\*/);
 	assert.match(told[2].content, /The fix for \[fitzforge\/polestar#5\]/);
 	for (const n of [2, 3]) assert.ok(github.issues[n - 1].labels.some((l) => l.name === 'released:v0.2.6'));
 
@@ -1014,7 +1014,7 @@ test('a release tells the threads of fixes closed since the last release, once',
 	close(3, 'not_planned', '2026-10-15T00:00:00Z');
 	close(4, 'completed', '2026-10-15T01:00:00Z');
 	github.releasesList.push({ id: 1, tag_name: 'v0.2.3', published_at: '2026-10-14T16:50:15Z' });
-	const release = { id: 2, tag_name: 'v0.2.5', name: 'Polestar 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-16T00:00:00Z' };
+	const release = { id: 2, tag_name: 'v0.2.5', name: 'HopHopQuest 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-16T00:00:00Z' };
 	github.releasesList.push(release);
 	discord.channels.get('4').thread_metadata = { archived: true, locked: true };
 
@@ -1022,7 +1022,7 @@ test('a release tells the threads of fixes closed since the last release, once',
 	assert.deepEqual(await onRelease({ discord, github, event: { release }, log: quietLog }), { told: 2, failed: 0 });
 	const told = discord.sent.slice(before);
 	assert.deepEqual(told.map((s) => s.channel), ['4', '2']);
-	assert.match(told[0].content, /^<@u1> The fix is out in \*\*Polestar 0\.2\.5\*\*/);
+	assert.match(told[0].content, /^<@u1> The fix is out in \*\*HopHopQuest 0\.2\.5\*\*/);
 	assert.ok(discord.edits.some((e) => e.id === '4' && e.archived === false));
 	assert.ok(github.issues[1].labels.some((l) => l.name === 'released:v0.2.5'));
 
@@ -1037,7 +1037,7 @@ test('a manual release run told which issues it ships tells exactly those and th
 	}
 	const close = (n, fields) => Object.assign(github.issues[n - 1], { state: 'closed', state_reason: 'completed', ...fields });
 	github.releasesList.push({ id: 1, tag_name: 'v0.3.5', published_at: '2026-11-08T00:00:00Z' });
-	const release = { id: 2, tag_name: 'v0.3.6', name: 'Polestar 0.3.6', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.6', published_at: '2026-11-10T12:47:02Z' };
+	const release = { id: 2, tag_name: 'v0.3.6', name: 'HopHopQuest 0.3.6', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.6', published_at: '2026-11-10T12:47:02Z' };
 	github.releasesList.push(release);
 	close(1, { closed_at: '2026-11-10T12:51:29Z' }); // closed by hand during the run
 	close(2, { closed_at: '2026-11-10T12:52:33Z' }); // the same, not listed
@@ -1052,8 +1052,8 @@ test('a manual release run told which issues it ships tells exactly those and th
 	assert.deepEqual(await onRelease({ discord, github, event: { release }, issues: [1, 4, 5, 99], log: quietLog }), { told: 2, failed: 0 });
 	const told = discord.sent.slice(before);
 	assert.deepEqual(told.map((s) => s.channel), ['1', '3']);
-	assert.match(told[0].content, /^<@u1> The fix is out in \*\*Polestar 0\.3\.6\*\*/);
-	assert.match(told[1].content, /The fix for \[fitzforge\/polestar#1\]\S+, the same bug as yours, is out in \*\*Polestar 0\.3\.6\*\*/);
+	assert.match(told[0].content, /^<@u1> The fix is out in \*\*HopHopQuest 0\.3\.6\*\*/);
+	assert.match(told[1].content, /The fix for \[fitzforge\/polestar#1\]\S+, the same bug as yours, is out in \*\*HopHopQuest 0\.3\.6\*\*/);
 	for (const n of [1, 3]) assert.ok(github.issues[n - 1].labels.some((l) => l.name === 'released:v0.3.6'));
 	for (const n of [2, 4, 5]) assert.ok(!github.issues[n - 1].labels.some((l) => l.name.startsWith('released:')));
 	before = discord.sent.length;
@@ -1080,7 +1080,7 @@ test('a Forge, data, library or data pack release tells no thread and is never t
 	assert.equal(discord.sent.length, before);
 	assert.ok(github.issues.every((i) => !(i.labels || []).some((l) => /^released:/.test(l.name))));
 	// The addon release after them counts from v0.2.3: both fixes ship in it.
-	const release = { id: 6, tag_name: 'v0.2.5', name: 'Polestar 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-18T00:00:00Z' };
+	const release = { id: 6, tag_name: 'v0.2.5', name: 'HopHopQuest 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-18T00:00:00Z' };
 	github.releasesList.push(release);
 	assert.deepEqual(await onRelease({ discord, github, event: { release }, log: quietLog }), { told: 2, failed: 0 });
 });
@@ -1095,7 +1095,7 @@ test('a pre-release (a test build) tells no thread, and the next full release st
 	close(1, '2026-10-15T00:00:00Z'); // before the test build
 	close(2, '2026-10-16T12:00:00Z'); // after it
 	github.releasesList.push({ id: 1, tag_name: 'v0.2.4', published_at: '2026-10-14T00:00:00Z' });
-	const test = { id: 2, tag_name: 'v0.2.5-test.1', name: 'Polestar 0.2.5 test build', prerelease: true, published_at: '2026-10-16T00:00:00Z' };
+	const test = { id: 2, tag_name: 'v0.2.5-test.1', name: 'HopHopQuest 0.2.5 test build', prerelease: true, published_at: '2026-10-16T00:00:00Z' };
 	github.releasesList.push(test);
 
 	const before = discord.sent.length;
@@ -1103,7 +1103,7 @@ test('a pre-release (a test build) tells no thread, and the next full release st
 	assert.equal(discord.sent.length, before);
 	assert.ok(github.issues.every((i) => !i.labels.some((l) => String(l.name || l).startsWith('released:'))));
 
-	const release = { id: 3, tag_name: 'v0.2.5', name: 'Polestar 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-20T00:00:00Z' };
+	const release = { id: 3, tag_name: 'v0.2.5', name: 'HopHopQuest 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-20T00:00:00Z' };
 	github.releasesList.push(release);
 	assert.deepEqual(await onRelease({ discord, github, event: { release }, log: quietLog }), { told: 2, failed: 0 });
 });
@@ -1134,7 +1134,7 @@ test('a prerelease tells no thread and pings the testers once, with the player e
 	github.files.set(`${tag}:changes/README.md`, '# Changelog fragments\n');
 	github.files.set(`${tag}:changes/b-arrow.md`, '---\nsection: players\n---\n- The arrow walks\n  real paths.\n');
 	github.files.set(`${tag}:changes/a-tooling.md`, '---\nsection: contributors\n---\n- A new command.\n');
-	github.files.set(`${tag}:changes/c-french.md`, '---\nsection: players\n---\n- Polestar is in French.\n');
+	github.files.set(`${tag}:changes/c-french.md`, '---\nsection: players\n---\n- HopHopQuest is in French.\n');
 	// A tester asking about it first is not the bot's ping.
 	discord.messages.set(TESTERS.channel, []);
 	discord.say(TESTERS.channel, { author: 'u9', content: `is **${tag}** out yet?` });
@@ -1151,7 +1151,7 @@ test('a prerelease tells no thread and pings the testers once, with the player e
 	assert.ok(sent[0].content.includes(`<#${FORUM}>`));
 	assert.ok(sent[0].content.includes(release.html_url));
 	const arrow = sent[0].content.indexOf('- The arrow walks real paths.');
-	assert.ok(arrow > 0 && arrow < sent[0].content.indexOf('- Polestar is in French.'));
+	assert.ok(arrow > 0 && arrow < sent[0].content.indexOf('- HopHopQuest is in French.'));
 	assert.doesNotMatch(sent[0].content, /A new command/);
 	assert.equal(discord.edits.length, edits);
 	assert.ok(github.issues.every((i) => !i.labels.some((l) => l.name.startsWith('released:'))));
@@ -1169,7 +1169,7 @@ test('a full release counts its fixes from the full release before it, never fro
 	);
 	const rc = github.releasesList[2];
 	await onRelease({ discord, github, event: { release: rc }, forumId: FORUM, testers: null, log: quietLog });
-	const release = { id: 4, tag_name: 'v0.3.0', name: 'Polestar 0.3.0', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.0', published_at: '2026-10-16T00:00:00Z' };
+	const release = { id: 4, tag_name: 'v0.3.0', name: 'HopHopQuest 0.3.0', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.0', published_at: '2026-10-16T00:00:00Z' };
 	github.releasesList.push(release);
 
 	const before = discord.sent.length;
@@ -1191,7 +1191,7 @@ test('a patch tells the fixes closed by hand, not those closed by a commit only 
 	github.tagCommits.set('v0.2.5', new Set(['c-old', 'c-patch']));
 	github.tagCommits.set('v0.3.0', new Set(['c-old', 'c-patch', 'c-next', 'c-pr']));
 	github.releasesList.push({ id: 1, tag_name: 'v0.2.4', published_at: '2026-10-10T00:00:00Z' });
-	const patch = { id: 2, tag_name: 'v0.2.5', name: 'Polestar 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-14T00:00:00Z' };
+	const patch = { id: 2, tag_name: 'v0.2.5', name: 'HopHopQuest 0.2.5', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.5', published_at: '2026-10-14T00:00:00Z' };
 	github.releasesList.push(patch);
 
 	let before = discord.sent.length;
@@ -1199,7 +1199,7 @@ test('a patch tells the fixes closed by hand, not those closed by a commit only 
 	assert.deepEqual(discord.sent.slice(before).map((s) => s.channel), ['2']);
 	assert.ok(github.issues[0].labels.every((l) => l.name !== 'released:v0.2.5'));
 
-	const feature = { id: 3, tag_name: 'v0.3.0', name: 'Polestar 0.3.0', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.0', published_at: '2026-10-16T00:00:00Z' };
+	const feature = { id: 3, tag_name: 'v0.3.0', name: 'HopHopQuest 0.3.0', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.3.0', published_at: '2026-10-16T00:00:00Z' };
 	github.releasesList.push(feature);
 	before = discord.sent.length;
 	assert.deepEqual(await onRelease({ discord, github, event: { release: feature }, forumId: FORUM, log: quietLog }), { told: 2, failed: 0 });
@@ -1330,13 +1330,13 @@ test('/close and /reopen with an issue number act only on issues filed from Disc
 });
 
 
-// The update reply (lib/update.js): a report from an older Polestar than the
+// The update reply (lib/update.js): a report from an older HopHopQuest than the
 // latest full release is asked, once, to update first.
 const U = require('../tools/discord-bot/lib/update');
 const { maintainerNote } = require('../tools/discord-bot/lib/notify');
 
 const full = (tag, published_at, extra = {}) => ({ tag_name: tag, html_url: `https://github.com/fitzforge/polestar/releases/tag/${tag}`, published_at, ...extra });
-const reportOn = (version) => `It broke.\n\`\`\`\nPolestar ${version} Beta · client 1.60.1 (70888) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n\`\`\``;
+const reportOn = (version) => `It broke.\n\`\`\`\nHopHopQuest ${version} Beta · client 1.60.1 (70888) · enUS\nGuide: none open\nArrow: none\nWhere: Stormwind City · no position\nErrors: none\n\`\`\``;
 const UPDATE_037 = "You're on 0.3.6, 0.3.7 is out. Please update and tell us if it still happens.";
 
 test('a title with a link is filed whole, the link kept as text (#1817)', () => {
@@ -1393,7 +1393,7 @@ test('the bot asks GitHub for the latest release at most once in ten minutes, an
 	assert.equal(calls, 2);
 });
 
-test('a post from an older Polestar is told at once, in its thread and on the issue, once; a current or dev one is not', async () => {
+test('a post from an older HopHopQuest is told at once, in its thread and on the issue, once; a current or dev one is not', async () => {
 	const { discord, github, sync } = setup();
 	github.releasesList.push(full('v0.3.7', '2026-11-11T17:00:00Z'));
 	discord.post('1001', { content: reportOn('0.3.6') });
@@ -1443,7 +1443,7 @@ test('a GitHub failure reading the release or writing the reply never stops the 
 test("an issue opened with a bug form on an old version is told on GitHub once; a Discord one, a current one or a dev build is not", async () => {
 	const github = fakeGitHub();
 	github.releasesList.push(full('v0.3.7', '2026-11-11T17:00:00Z'));
-	const form = (version) => `### What went wrong\n\nThe arrow spins.\n\n### Polestar version\n\n${version}\n\n### Other addons\n\n_No response_`;
+	const form = (version) => `### What went wrong\n\nThe arrow spins.\n\n### HopHopQuest version\n\n${version}\n\n### Other addons\n\n_No response_`;
 	github.issues.push({ number: 1, title: 'Arrow spins', body: form('0.3.6 Beta'), labels: [{ name: 'bug' }], state: 'open' });
 	const event = { action: 'opened', issue: github.issues[0] };
 	assert.equal(await U.onOpened({ github, event, log: quietLog }), true);
@@ -1452,7 +1452,7 @@ test("an issue opened with a bug form on an old version is told on GitHub once; 
 	assert.equal(github.commentsByIssue.get(1).length, 1);
 
 	assert.equal(U.formVersion(form('v0.3.6')), 'v0.3.6');
-	assert.equal(U.formVersion(form('Polestar 0.3.5 (from CurseForge)')), '0.3.5');
+	assert.equal(U.formVersion(form('HopHopQuest 0.3.5 (from CurseForge)')), '0.3.5');
 	for (const v of ['dev', '_No response_', 'latest']) assert.equal(U.formVersion(form(v)), null, v);
 	for (const [n, issue] of [
 		[2, { body: form('0.3.7'), labels: [] }],

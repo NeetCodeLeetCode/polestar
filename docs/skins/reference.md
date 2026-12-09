@@ -1,8 +1,8 @@
 # Skin API reference
 
-Everything on `Polestar.Theme` a skin addon may use, with every argument,
+Everything on `HopHopQuest.Theme` a skin addon may use, with every argument,
 return value, token, surface, hook, capability and error. The behaviour
-described here is what Polestar 0.3.8 does (Skin API version 2); the examples
+described here is what HopHopQuest 0.3.8 does (Skin API version 2); the examples
 were run against it. Concepts are in the [overview](README.md); a build from
 zero is in [getting started](getting-started.md).
 
@@ -44,26 +44,26 @@ zero is in [getting started](getting-started.md).
 ### `RegisterScheme(id, spec)`
 
 Adds a colour scheme the player can pick under Settings > Look > Theme, and
-that a skin built on Polestar's own look may wear.
+that a skin built on HopHopQuest's own look may wear.
 
 - `id`: string, see [Ids](#ids).
 - `spec`: table, see [Scheme spec](#scheme-spec).
 - Returns `ok, message`:
   - `true, nil`: accepted as given.
-  - `true, "<note>"`: accepted, but Polestar moved the grounds so the text
+  - `true, "<note>"`: accepted, but HopHopQuest moved the grounds so the text
     reads; the note says which text on which ground fell short and by how
     much the grounds moved ([Legibility rules](#legibility-rules)).
   - `false, "<reason>"`: refused; nothing was registered. Reasons are listed
     under [Validation](#validation-and-error-messages).
 - Registering a scheme that a saved `ui.scheme` (or the skin in use) is
-  waiting for repaints Polestar in it at once.
-- The checks a spec goes through come with Polestar itself
+  waiting for repaints HopHopQuest in it at once.
+- The checks a spec goes through come with HopHopQuest itself
   (`Theme/SkinCheck.lua`; until 0.4.3 a folder of their own,
-  `Polestar_SkinAPI`, loaded on demand).
+  `HopHopQuest_SkinAPI`, loaded on demand).
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local ok, message = Theme.RegisterScheme("ref-ember", {
 	api = 2, name = "Ember", addon = ADDON,
 	tokens = {
@@ -78,7 +78,7 @@ assert(ok, message)
 
 ### `RegisterSkin(id, spec)`
 
-Adds a skin: one of Polestar's six looks as its base, with the palette,
+Adds a skin: one of HopHopQuest's six looks as its base, with the palette,
 fonts, media, art choices, painters and hooks the spec names changed.
 
 - `id`: string, see [Ids](#ids).
@@ -88,16 +88,16 @@ fonts, media, art choices, painters and hooks the spec names changed.
   once (its `onApply` runs, every frame repaints).
 - A refused skin the player has chosen (their saved `ui.skin` names it) also
   says so once in chat, naming your addon, so the report reaches you: *The
-  skin `<id>` (from `<addon>`) could not be added: `<reason>`. Polestar's own
+  skin `<id>` (from `<addon>`) could not be added: `<reason>`. HopHopQuest's own
   look stands in.* A refused skin nobody chose stays silent; the reason is
   in the return value and the debug log.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local ok, message = Theme.RegisterSkin("ref-ember", {
 	api = 2, name = "Ember", addon = ADDON,
-	base = "polestar", scheme = "ref-ember", font = "inter",
+	base = "hophopquest", scheme = "ref-ember", font = "inter",
 })
 assert(ok, message)
 ```
@@ -112,13 +112,13 @@ player changes a setting.
 | Function | Returns | Notes |
 |---|---|---|
 | `Color(token)` | `r, g, b, a` (0-1) | The token's colour in use. An unknown token answers the `text` colour, so a typo shows up as white text rather than an error. |
-| `Accent()` | `r, g, b` | The accent in use: the player's own, their class colour, the skin's or scheme's `accent`, or Polestar gold. |
+| `Accent()` | `r, g, b` | The accent in use: the player's own, their class colour, the skin's or scheme's `accent`, or HopHopQuest gold. |
 | `Wash(name)` | `r, g, b, a` | One of the ink washes ([washes](#washes-skins-only)); an unknown name answers `border`. |
 | `Hex(token)` | `"ffrrggbb"` | For `\|c` colour escapes in text. |
 | `Palette()` | table | The whole resolved palette, token -> `{ r, g, b, a }`. Read-only: do not change it. |
 | `PaletteFor(id)` | table or nil | The palette skin `id` would give, with the player's own colours over it; nil for an unknown id. What the picker's cards are drawn from. |
-| `SkinToken(name)` | `r, g, b, a` or nil | A token the skin in use gives **itself** (in its `tokens`, its variant's or its resolver's), as resolved; nil when it leaves the token to Polestar. Polestar's modules read their skin-only colours this way (the pins' `pinRing` and `pinFill`, the arrow's `glow`) and keep their own default otherwise. |
-| `Media(name)` | path | `"Interface\\AddOns\\Polestar\\Media\\UI\\<name>"` for one of Polestar's own textures (the files in `addon/Polestar/Media/UI`, without `.tga`); a string that already holds `\` or `/` comes back as given. `Media("white")` is the plain white texture every fill is tinted from. |
+| `SkinToken(name)` | `r, g, b, a` or nil | A token the skin in use gives **itself** (in its `tokens`, its variant's or its resolver's), as resolved; nil when it leaves the token to HopHopQuest. HopHopQuest's modules read their skin-only colours this way (the pins' `pinRing` and `pinFill`, the arrow's `glow`) and keep their own default otherwise. |
+| `Media(name)` | path | `"Interface\\AddOns\\HopHopQuest\\Media\\UI\\<name>"` for one of HopHopQuest's own textures (the files in `addon/HopHopQuest/Media/UI`, without `.tga`); a string that already holds `\` or `/` comes back as given. `Media("white")` is the plain white texture every fill is tinted from. |
 | `SkinMedia(name)` | path or nil | The live skin's own `media.<name>` (its variant's first), nil when it has none. |
 | `Icon(name)` | name or path | A glyph name as the live skin maps it (`icons` in its spec), else `name` itself. Pass the result to `Media`. |
 | `GroundAlpha()` | number | The player's window opacity (`ui.bgOpacity`, default 0.94). |
@@ -131,21 +131,21 @@ player changes a setting.
 | `IsLightPalette(palette)` | boolean | Whether the palette's text is darker than its window ground (a light scheme, [Legibility](#legibility-rules)). |
 
 ```lua
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local r, g, b = Theme.Color("panel")
 local ar, ag, ab = Theme.Accent()
 local br, bg, bb, ba = Theme.Wash("border")
 local white = Theme.Media("white")           -- the texture every fill tints
 local own = Theme.Media("Interface\\AddOns\\MySkin\\art.tga") -- comes back unchanged
-assert(white:find("Polestar") and own:find("MySkin"))
-assert(Theme.SkinToken("pinFill") == nil)    -- Polestar's own look gives no pin fill of its own
+assert(white:find("HopHopQuest") and own:find("MySkin"))
+assert(Theme.SkinToken("pinFill") == nil)    -- HopHopQuest's own look gives no pin fill of its own
 ```
 
 ### Asking about skins and schemes
 
 | Function | Returns |
 |---|---|
-| `SkinId()` | The id of the skin **in use as drawn**: the saved `ui.skin` when that skin is registered and has not failed this session, else `"polestar"`. |
+| `SkinId()` | The id of the skin **in use as drawn**: the saved `ui.skin` when that skin is registered and has not failed this session, else `"hophopquest"`. |
 | `SkinKey()` | The **built-in look** the skin in use is drawn from: a registered skin's `base` (or its variant's); a built-in skin's own id. Modules that keep art per look read this, so a skin on `halo` is treated as Halo by them. |
 | `SkinScheme()` | The scheme the skin in use brings (`spec.scheme`, or its variant's), or nil. While it is not nil the player's scheme setting has no effect. |
 | `SkinArrowStyle()` | The skin in use's `arrow` choice (or its variant's), or nil for its base look's. |
@@ -160,7 +160,7 @@ assert(Theme.SkinToken("pinFill") == nil)    -- Polestar's own look gives no pin
 | `SchemeInfo(id)` | `{ id, name, addon, author, version, desc, builtin, api }` or nil. |
 
 ```lua
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local info = Theme.SkinInfo("halo")
 assert(info.builtin == true and info.addon == nil and info.api == Theme.API_VERSION)
 assert(Theme.SkinInfo("no-such-skin") == nil)
@@ -177,13 +177,13 @@ A skin addon may name the skins and schemes it registers in its TOC, the
 way a guide pack names itself:
 
 ```
-## X-Polestar-Skin: ember, ember-dark
+## X-HopHopQuest-Skin: ember, ember-dark
 ## LoadOnDemand: 1
 ```
 
-With that line Polestar knows the addon before it is loaded, so it may load
+With that line HopHopQuest knows the addon before it is loaded, so it may load
 on demand and cost the player nothing until one of its skins is wanted.
-Polestar loads it (out of combat; in a fight, once the fight ends):
+HopHopQuest loads it (out of combat; in a fight, once the fight ends):
 
 - at login, when the saved `ui.skin` or `ui.scheme` is one of its ids;
 - when the player picks one of its ids;
@@ -197,18 +197,18 @@ loaded by the game at login as usual, and is listed all the same.
 | Function | Returns |
 |---|---|
 | `InstalledSkins()` | Every installed addon that declares skins, loaded or not: `{ { addon, title, notes, ids = { id, ... }, loaded, reason }, ... }`. `reason` is the client's (`"DISABLED"`, `"INTERFACE_VERSION"`, `"DEP_MISSING"`...) when the addon cannot load, nil when it is loaded or can load. |
-| `LoadSkinAddon(id)` | `ok, why`: loads the installed addon that declares skin or scheme `id` when it is not loaded and can be, and builds that skin when it waits on `SkinBuilder`. `true` once `id` is registered (also when it already was); else `false` and why: the client's reason (`"DISABLED"`...), `"in combat: it loads once the fight ends"`, `"its addon <addon> is loaded but did not register it"`, `"its addon <addon> loaded but did not register it"`, `"its build did not register it"`, or `"no installed addon declares it (## X-Polestar-Skin)"`. |
+| `LoadSkinAddon(id)` | `ok, why`: loads the installed addon that declares skin or scheme `id` when it is not loaded and can be, and builds that skin when it waits on `SkinBuilder`. `true` once `id` is registered (also when it already was); else `false` and why: the client's reason (`"DISABLED"`...), `"in combat: it loads once the fight ends"`, `"its addon <addon> is loaded but did not register it"`, `"its addon <addon> loaded but did not register it"`, `"its build did not register it"`, or `"no installed addon declares it (## X-HopHopQuest-Skin)"`. |
 | `LoadInstalledSkins()` | How many it loaded: every installed skin addon that can load, once a session, out of combat; then every skin waiting on `SkinBuilder` is built. `SkinChoices()` calls it. |
-| `SkinBuilder(id, build)` | Nothing. For an addon that holds several skins: registers skin `id` as `build`, a function that registers it (`RegisterSkin`) and makes its textures, run the first time the skin is wanted (`LoadSkinAddon`: the saved skin at login, the player's pick) or when the settings list every skin. Loading the addon then builds none of its skins (Polestar_Skins: applying Atlas builds Atlas alone). |
+| `SkinBuilder(id, build)` | Nothing. For an addon that holds several skins: registers skin `id` as `build`, a function that registers it (`RegisterSkin`) and makes its textures, run the first time the skin is wanted (`LoadSkinAddon`: the saved skin at login, the player's pick) or when the settings list every skin. Loading the addon then builds none of its skins (HopHopQuest_Skins: applying Atlas builds Atlas alone). |
 | `SkinWaits(id)` | Whether skin `id` is registered with `SkinBuilder` and not built yet. |
 
 ```lua
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 for _, rec in ipairs(Theme.InstalledSkins()) do
 	assert(type(rec.addon) == "string" and #rec.ids > 0)
 end
 local ok, why = Theme.LoadSkinAddon("no-such-skin")
-assert(ok == false and why:find("X-Polestar-Skin", 1, true), why)
+assert(ok == false and why:find("X-HopHopQuest-Skin", 1, true), why)
 assert(Theme.LoadSkinAddon("halo") == true) -- registered already
 ```
 
@@ -225,8 +225,8 @@ A layout is the guide window's structure apart from its look (capability
 |---|---|---|
 | `hooks` | table | Structure hooks only: `guideLayout`, `guideRender`, `guidePlace`, `guideAnchor`, `guideTakes`, `guidePerson`, `guideInset`, `guideUpRow`, `guideShows`, `guideSpace`, and `guideTitle` (which title bar parts show), `guideRow` (a goal row's lines and columns) and `guideProgress` (where the progress shows), and the guide kinds' `guideKindRow` and `guideMeter` ([The guide window](#the-guide-window)). Same arguments and answers as a skin's. A colour a layout's hook sets is a token of the skin in use (`Theme.Color`, `Theme.Accent`). |
 | `onApply`, `onLeave` | function(id), function(id, parts, live) | `onApply` runs when the layout comes into use. `onLeave` runs when it leaves, once for each guide window it dressed: the live window's parts with `live` true, then each copy's that draws with the layout in use (the settings preview) with `live` false; once with no parts before the window is built. Each call gives that window back its own look; the live window's also takes back what the layout made outside any guide window. A guide window's frame carries `psGuideWindow = true`. |
-| `preset` | table | Its card in the guide window's Presets (capability `layouts.preset`): `{ label, help, set }`. `label` (1-40 characters, the layout's `name` when unset) and `help` (at most 200) are text; `set` holds look settings as a skin's `preset` does, and may name the skin the layout is drawn for (`ui.skin`), never `ui.layout`. Picking the card chooses the layout (`Polestar.Theme.SetLayout(id)`, loading its addon), then writes `set`; picking one of Polestar's own cards goes back to Polestar's own layout, `set`'s values still in place back to their defaults. The card is checked while the layout is in use. |
-| `defaults` | table | The layout's defaults for Polestar's settings: `{ ["guideWindow.tabs"] = false, ["ui.upcomingOpen"] = true, ... }`. Each key is a setting Polestar has, except `ui.layout` and `ui.skin`, which stay the player's; each value has the type of Polestar's default (a boolean for a switch, a number for a size, a string for a choice). A setting whose default is `false` takes `false`, a colour (`guideWindow.targetBarColor`, `progressColor`, `bgColor`), `true` (a switch off by default: `guideWindow.hideTaxi`) or a number (`guideWindow.bgOpacity`). |
+| `preset` | table | Its card in the guide window's Presets (capability `layouts.preset`): `{ label, help, set }`. `label` (1-40 characters, the layout's `name` when unset) and `help` (at most 200) are text; `set` holds look settings as a skin's `preset` does, and may name the skin the layout is drawn for (`ui.skin`), never `ui.layout`. Picking the card chooses the layout (`HopHopQuest.Theme.SetLayout(id)`, loading its addon), then writes `set`; picking one of HopHopQuest's own cards goes back to HopHopQuest's own layout, `set`'s values still in place back to their defaults. The card is checked while the layout is in use. |
+| `defaults` | table | The layout's defaults for HopHopQuest's settings: `{ ["guideWindow.tabs"] = false, ["ui.upcomingOpen"] = true, ... }`. Each key is a setting HopHopQuest has, except `ui.layout` and `ui.skin`, which stay the player's; each value has the type of HopHopQuest's default (a boolean for a switch, a number for a size, a string for a choice). A setting whose default is `false` takes `false`, a colour (`guideWindow.targetBarColor`, `progressColor`, `bgColor`), `true` (a switch off by default: `guideWindow.hideTaxi`) or a number (`guideWindow.bgOpacity`). |
 
 The player changes the guide window's parts in its settings (the tabs,
 the step count, the skip and report buttons, the target bar beside the
@@ -236,32 +236,32 @@ by hiding a part from a hook. A setting reads, in order:
 
 1. the player's saved value;
 2. the layout in use's default;
-3. Polestar's default.
+3. HopHopQuest's default.
 
 Switching layout changes only the settings the player never set; each
 setting whose value changes is announced (`SETTING_CHANGED`) so the window
 and the settings window follow. A player's own value survives a switch,
-even one equal to Polestar's default. A reset (`Polestar.Set(path, nil)`)
-goes back to the layout's default. `Polestar.GetDefault(path)` is the
-default in use (the layout's, else Polestar's);
-`Polestar.GetBaseDefault(path)` is Polestar's own.
+even one equal to HopHopQuest's default. A reset (`HopHopQuest.Set(path, nil)`)
+goes back to the layout's default. `HopHopQuest.GetDefault(path)` is the
+default in use (the layout's, else HopHopQuest's);
+`HopHopQuest.GetBaseDefault(path)` is HopHopQuest's own.
 
 The Presets card's picture is a copy of the guide window drawn with the
 layout's hooks, whatever layout is in use: a guide window says which
 layout it draws with, and `Theme.SkinHookFor(choice, surface, ...)` and
 `Theme.SkinHookValueFor(choice, surface, ...)` run that layout's hooks
-(`choice` nil: the layout in use; false: Polestar's own; an id: that
-layout's) with the skin's, handing over that window's parts. Polestar's
+(`choice` nil: the layout in use; false: HopHopQuest's own; an id: that
+layout's) with the skin's, handing over that window's parts. HopHopQuest's
 own cards and their pictures never run a layout's hook. A layout addon
 that loads on demand names its card in its TOC, so it shows before the
 addon loads (its picture is then the label; drawing it loads nothing):
 
 ```
-## X-Polestar-Layout-Preset: ledger = Ledger; ledger-wide = Ledger wide
+## X-HopHopQuest-Layout-Preset: ledger = Ledger; ledger-wide = Ledger wide
 ```
 
 A bare id takes the id as its label, and the card's help is the TOC's
-`Notes`. `Polestar.Theme.LayoutPresets()` lists the cards:
+`Notes`. `HopHopQuest.Theme.LayoutPresets()` lists the cards:
 `{ { id, label, help, set, loaded, addon }, ... }`.
 
 The refusals, beside the common ones: `a layout carries no tokens or
@@ -270,7 +270,7 @@ hooks the guide window's structure only)`, `unknown hooks "<name>"`,
 `hooks.<name> has the wrong type`, `onApply must be a function`,
 `defaults must be a table of setting = value`, `defaults key "<path>" is
 not a setting a layout can default (group.name, not ui.layout or ui.skin)`, `defaults["<path>"] must
-be a <type>, like Polestar's default`, `defaults["<path>"] must be false or
+be a <type>, like HopHopQuest's default`, `defaults["<path>"] must be false or
 a colour`, `defaults["<path>"] must be false, true or a number`, `preset must be
 a table { label, help, set }`, `unknown field preset.<name>`,
 `preset.label must be a string of 1-40 characters`, `preset.set must be a
@@ -279,10 +279,10 @@ chooses the layout`, `preset.set["ui.skin"] must be a skin id`, and a
 skin preset's refusals for `set`'s other settings.
 
 A hook answers in this order: the layout's, else the skin's, else
-Polestar's own. With no layout chosen (`ui.layout` unset), every hook is
+HopHopQuest's own. With no layout chosen (`ui.layout` unset), every hook is
 the skin's, as before. The skin's tokens, painters and other hooks stay
 in use whatever the layout. A layout's hook, `onApply` or `onLeave` runs
-under `pcall`: the first error is noted (`/polestar debug`) and the
+under `pcall`: the first error is noted (`/hophopquest debug`) and the
 layout is off for the session, the player's choice kept.
 
 Five hooks run both: `guideTitle`, `guideRow`, `guideRender`,
@@ -301,30 +301,30 @@ A layout hook that fails turns the layout off; the skin's hook still
 runs that time and after.
 
 A layout addon declares its ids in its TOC and may load on demand. Its
-folder is `Polestar_Layout_<Name>`, which the install check leaves alone
-as it does `Polestar_Skin_*` ([publishing](publishing.md#naming)):
+folder is `HopHopQuest_Layout_<Name>`, which the install check leaves alone
+as it does `HopHopQuest_Skin_*` ([publishing](publishing.md#naming)):
 
 ```
-## X-Polestar-Layout: ledger, ledger-wide
+## X-HopHopQuest-Layout: ledger, ledger-wide
 ## LoadOnDemand: 1
 ```
 
-Polestar loads it (out of combat) at login when the saved `ui.layout` is
+HopHopQuest loads it (out of combat) at login when the saved `ui.layout` is
 one of its ids, and when the player picks one.
 
 | Function | Returns |
 |---|---|
-| `SetLayout(id)` | `ok, why`: saves `ui.layout`, loading the addon that declares `id` when it is installed and not loaded. `SetLayout()` goes back to Polestar's own layout. `why` as `LoadLayoutAddon`'s. |
-| `LayoutId()` | The layout in use, or nil for Polestar's own. |
+| `SetLayout(id)` | `ok, why`: saves `ui.layout`, loading the addon that declares `id` when it is installed and not loaded. `SetLayout()` goes back to HopHopQuest's own layout. `why` as `LoadLayoutAddon`'s. |
+| `LayoutId()` | The layout in use, or nil for HopHopQuest's own. |
 | `Layouts()` | The registered layouts' ids, sorted. |
 | `LayoutInfo(id)` | `{ id, name, addon, author, version, desc, api, hooks = { name, ... }, defaults, failed }` or nil. `defaults` is a copy of the layout's. `failed` is the error that turned it off. |
 | `InstalledLayouts()` | Every installed addon that declares layouts, as `InstalledSkins()`. |
-| `LoadLayoutAddon(id)` | `ok, why`, as `LoadSkinAddon`; the last reason is `"no installed addon declares it (## X-Polestar-Layout)"`. |
+| `LoadLayoutAddon(id)` | `ok, why`, as `LoadSkinAddon`; the last reason is `"no installed addon declares it (## X-HopHopQuest-Layout)"`. |
 
 ```lua
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.HasCapability("layouts"))
-assert(Theme.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "Polestar_Layout_Ledger",
+assert(Theme.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "HopHopQuest_Layout_Ledger",
 	hooks = { guideInset = function(name) return name == "upnext" and 12 or 0 end } }))
 assert(Theme.SetLayout("ledger") and Theme.LayoutId() == "ledger")
 Theme.SetLayout()
@@ -335,13 +335,13 @@ Theme.SetLayout()
 | | |
 |---|---|
 | `API_VERSION` | `2`. The number a spec's `api` field is compared with ([versioning](versioning.md)). |
-| `HasCapability(name)` | `true` when this Polestar offers capability `name` ([Capabilities](#capabilities)); `false` for anything else, including nil. |
+| `HasCapability(name)` | `true` when this HopHopQuest offers capability `name` ([Capabilities](#capabilities)); `false` for anything else, including nil. |
 | `Capabilities()` | Every capability name, sorted, as a new table. |
 | `SkinSurfaces()` | The surfaces a skin can reach, sorted: `{ paint = { kind, ... }, hooks = { name, ... } }` (the [painter kinds](#surfaces-painters) and the [hooks](#surfaces-hooks)). |
 | `SkinHooks(surface)` | Whether the layout or the skin in use hooks `surface` (and has not failed). |
 
 ```lua
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.API_VERSION >= 2)
 assert(Theme.HasCapability("skins") and Theme.HasCapability("surfaces.window"))
 assert(Theme.HasCapability("surfaces.guideRow") and Theme.HasCapability("variants"))
@@ -355,7 +355,7 @@ assert(#Theme.SkinSurfaces().hooks == 14 and #Theme.SkinSurfaces().paint == 14)
 | | |
 |---|---|
 | `DrawSkinCard(frame, id, variant?, fit?)` | Draws a miniature of skin `id` on `frame` as it draws itself, whatever skin is in use: its guide window cut down to what tells one look from another (its window paint and band, a tab, the person to talk to, the goal the arrow is on with its tick box, and a foot with the progress, the accent dots and an accent button), painted by the skin's own painters, sizes, palette, fonts and media (the game's looks draw the client's own art there), the player's own colours over them, in the middle of `frame` at one scale with even margins. The foot's dots are the accent, then the skin's own `accent2` and `glow` when it gives them, so variants that differ only there tell apart on their cards. `variant`: one of the skin's [variants](#variants), else the one in use. Builds its frames on `frame` on the first call (`frame.psSkinCard`; `frame` is your own frame, best 200 by 116 or larger) and draws the card again by itself after every repaint and when `frame` changes size; the live look is left alone. On a smaller frame the miniature keeps a legible scale and `frame` crops it; with `fit` true it is the whole window shrunk to `frame` instead, a picture. Nothing happens for an unknown id. |
-| `DrawSchemeCard(frame, id)` | The same for a scheme: Polestar's own look in it. |
+| `DrawSchemeCard(frame, id)` | The same for a scheme: HopHopQuest's own look in it. |
 
 Your [painters](#surfaces-painters) run on the cards too: a card's guide
 window is a `window` marked `psGuide` like the guide window, its tick boxes
@@ -364,14 +364,14 @@ for any frame. A painter that raises on a card leaves that card in the base
 look's paint and your skin on; your [hooks](#surfaces-hooks) are for the
 live surfaces and do not run there.
 
-Polestar's settings use these, and they load with the settings window (its
-folder `Polestar_Options`, loaded the first time the settings open), not at
+HopHopQuest's settings use these, and they load with the settings window (its
+folder `HopHopQuest_Options`, loaded the first time the settings open), not at
 login. A skin addon with a picker of its own checks they exist, or loads
-that folder first, out of combat: `C_AddOns.LoadAddOn("Polestar_Options")`.
+that folder first, out of combat: `C_AddOns.LoadAddOn("HopHopQuest_Options")`.
 
 ```lua
-local Theme = Polestar.Theme
-if not Theme.DrawSkinCard and not InCombatLockdown() then C_AddOns.LoadAddOn("Polestar_Options") end
+local Theme = HopHopQuest.Theme
+if not Theme.DrawSkinCard and not InCombatLockdown() then C_AddOns.LoadAddOn("HopHopQuest_Options") end
 if Theme.DrawSkinCard then
 	local card = CreateFrame("Frame")
 	card:SetSize(220, 124)
@@ -383,12 +383,12 @@ end
 
 A skin may recommend settings to go with it (roomier rows, an outline on
 the text, its own panel colour): `preset = { [setting] = value }` in its
-spec, keyed by the setting's path as Polestar stores it (`"ui.fontOutline"`,
+spec, keyed by the setting's path as HopHopQuest stores it (`"ui.fontOutline"`,
 `"ui.headingSize"`). A variant may carry its own preset, laid over the
 skin's. Each value is checked when the skin registers: the setting exists
-(Polestar registers all of its settings as it loads, before your addon), the
+(HopHopQuest registers all of its settings as it loads, before your addon), the
 value has its default's type (a colour setting, default `false`, takes a
-colour), and it is a look setting: the sections that decide what Polestar
+colour), and it is a look setting: the sections that decide what HopHopQuest
 does (`behavior`, `gear`, `talents`, `alts`, `party`, `lookup`, `routePlan`,
 `gamepad`, `dungeons`) and `ui.skin` itself are refused.
 
@@ -399,13 +399,13 @@ settings window, like the preview cards:
 | | |
 |---|---|
 | `SkinPreset(id)` | A copy of skin `id`'s preset (its variant's over it), or nil. |
-| `ApplySkinPreset(id)` | Sets each value through Polestar's settings (a value equal to its default is not stored), repaints once, and remembers what each setting was, including a colour source it turned off (your own accent turns the class accent off). `true`, or `false, "this skin has no preset"`. |
+| `ApplySkinPreset(id)` | Sets each value through HopHopQuest's settings (a value equal to its default is not stored), repaints once, and remembers what each setting was, including a colour source it turned off (your own accent turns the class accent off). `true`, or `false, "this skin has no preset"`. |
 | `UndoSkinPreset()` | Puts every setting back; `true`, or `false` with nothing to undo. Applying a second preset before undoing keeps the first one's "before", so Undo always returns to where the player was. The undo lasts for the session. |
 | `SkinPresetApplied()` | The skin whose preset Undo would take back, or nil. |
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("ref-preset", {
 	api = 2, name = "Preset", addon = ADDON,
 	preset = { ["ui.fontOutline"] = "outline", ["ui.headingSize"] = 1.2 },
@@ -420,7 +420,7 @@ assert(ok == false and why:find("not a look setting"), why)
 
 ### Other Theme functions a skin may use
 
-Polestar's own functions a skin with frames of its own needs. Under the
+HopHopQuest's own functions a skin with frames of its own needs. Under the
 capability `theme.functions` these are part of the Skin API's version
 promise ([versioning](versioning.md)): they keep their arguments and meaning
 within an `API_VERSION`.
@@ -429,16 +429,16 @@ within an `API_VERSION`.
 |---|---|
 | `Refresh()` | Repaints every skinned frame and string and tells the listeners. Call it when something **your skin** reads changed (its own saved variable), never on a timer. |
 | `OnChanged(fn)` | Registers `fn` to run after every `Refresh` (a theme or skin change, a colour setting, a UI scale change). For frames of your own that are not painted through `Theme.Skin`. |
-| `Skin(frame, kind)` | Paints one of **your own** frames as a Polestar surface of `kind` ([surfaces](#surfaces-painters)) in the skin in use, and keeps it repainted. Returns the frame. |
+| `Skin(frame, kind)` | Paints one of **your own** frames as a HopHopQuest surface of `kind` ([surfaces](#surfaces-painters)) in the skin in use, and keeps it repainted. Returns the frame. |
 | `Repaint(frame)` | Paints a skinned frame again (after changing its `psBare` or `psBgAlpha`). |
 | `Font(fontString, role)` | Sets a font string to a [role](#font-roles) in the skin in use and keeps it in step with font and skin changes. |
 | `Border(frame, r, g, b, a, layer?, size?)` | A pixel-exact border around `frame` (what `kit.border` calls). |
 | `Band(parent, layer?, sub?)` | The starlit header band on `parent`: a sky texture (tinted `sky`) with the stars over it, both following the skin's `media`. Returns the sky texture; size and place it. |
-| `TintArt(texture, r, g, b, a)` | Colours a piece of game art `r, g, b, a` (white when nil) with the skin in use's [`artTint`](#shadow-and-art-tint) over it. Polestar's game looks draw every piece of their art through it, so a skin's tint reaches all of it and goes when the skin does; a painter that draws game art of its own may do the same. |
+| `TintArt(texture, r, g, b, a)` | Colours a piece of game art `r, g, b, a` (white when nil) with the skin in use's [`artTint`](#shadow-and-art-tint) over it. HopHopQuest's game looks draw every piece of their art through it, so a skin's tint reaches all of it and goes when the skin does; a painter that draws game art of its own may do the same. |
 
-Polestar has other public `Theme` functions (`Metric`, `FontSpec`,
+HopHopQuest has other public `Theme` functions (`Metric`, `FontSpec`,
 `SetFontScale`...). A skin may call them, but they are not part of the
-promise: check they exist and expect them to move with Polestar's needs.
+promise: check they exist and expect them to move with HopHopQuest's needs.
 
 ## Ids
 
@@ -454,7 +454,7 @@ An id is what a player's settings store (`ui.skin`, `ui.scheme`). Rules:
   `/reload`.
 - Skin ids and scheme ids are separate namespaces: the example registers a
   scheme `moonlit` and a skin `moonlit`.
-- Taken: Polestar's skins `polestar`, `halo`, `hearth`, `forever`,
+- Taken: HopHopQuest's skins `hophopquest`, `halo`, `hearth`, `forever`,
   `blizzard`, `classic`; its schemes `dusk`, `night`, `graphite`; and
   `ellesmere` (a scheme another addon provides through its own integration).
 - Pick ids unlikely to collide with other skin authors: your addon's name or
@@ -495,9 +495,9 @@ Both specs take these. Any field not listed for the spec is refused as
 |---|---|---|---|
 | `name` | yes | string, 1-40 characters | Shown in the picker as given. Translate it yourself if you like (`GetLocale()`). |
 | `addon` | yes | string, 1-40 characters | Your addon's folder name: the first vararg of your file (`local ADDON = ...`). Shown beside the name in the picker and in every error note, so a player knows whose skin it is. |
-| `api` | no | whole number >= 1 | The Skin API version you wrote for; omitted counts as `1`. Larger than this Polestar's `API_VERSION` is refused: `needs Skin API 3; this Polestar has 2 (update Polestar)`. A spec for an older version is accepted and means what it meant ([versioning](versioning.md)). |
+| `api` | no | whole number >= 1 | The Skin API version you wrote for; omitted counts as `1`. Larger than this HopHopQuest's `API_VERSION` is refused: `needs Skin API 3; this HopHopQuest has 2 (update HopHopQuest)`. A spec for an older version is accepted and means what it meant ([versioning](versioning.md)). |
 | `author` | no | string, 1-40 characters | Shown in the picker's details. |
-| `version` | no | string, 1-40 characters | Your skin's version. Polestar does not compare it with anything. |
+| `version` | no | string, 1-40 characters | Your skin's version. HopHopQuest does not compare it with anything. |
 | `desc` | no | string, 1-200 characters | One sentence, shown as the card's tooltip. |
 | `strict` | no | boolean | `true`: refuse a spec whose text would not read, instead of moving its grounds ([Legibility](#legibility-rules)). |
 
@@ -507,11 +507,11 @@ Both specs take these. Any field not listed for the spec is refused as
 
 | Field | Required | Meaning |
 |---|---|---|
-| `tokens` | yes | A table of token -> colour. **Must** give the six grounds and the text ladder: `bg`, `panel`, `panelAlt`, `sidebar`, `footer`, `sky`, `text`, `textDim`, `textMuted`; a missing one is refused as `tokens.<name> is missing (a scheme gives bg, panel, ...)`. **May** give `ink`, `star`, `shade`, `scrim`, `onAccent`, `shadow` (left out, Dusk's stand in) and the [status and subject colours](#status-and-subject-colours) (`success`, `quest`, `npc`...; left out, Polestar's stand in). Any other token (a wash, a role, the game looks' own: `border`, `title`, `accent`, `windowBorder`, `bgBottom`...) is refused: `tokens.<name> belongs to a skin, not a scheme (a scheme gives the grounds, the text ladder and the subject colours)`. |
-| `accent` | no | A colour that stands in for Polestar gold while the player has no accent of their own and no class accent. |
+| `tokens` | yes | A table of token -> colour. **Must** give the six grounds and the text ladder: `bg`, `panel`, `panelAlt`, `sidebar`, `footer`, `sky`, `text`, `textDim`, `textMuted`; a missing one is refused as `tokens.<name> is missing (a scheme gives bg, panel, ...)`. **May** give `ink`, `star`, `shade`, `scrim`, `onAccent`, `shadow` (left out, Dusk's stand in) and the [status and subject colours](#status-and-subject-colours) (`success`, `quest`, `npc`...; left out, HopHopQuest's stand in). Any other token (a wash, a role, the game looks' own: `border`, `title`, `accent`, `windowBorder`, `bgBottom`...) is refused: `tokens.<name> belongs to a skin, not a scheme (a scheme gives the grounds, the text ladder and the subject colours)`. |
+| `accent` | no | A colour that stands in for HopHopQuest gold while the player has no accent of their own and no class accent. |
 | `washes` | no | Table of wash name -> alpha (0-1): how strong the white ink is for that wash in this scheme. Names: `border`, `divider`, `hover`, `selected`, `progress`, `track`, `toggle`, `box`, `thumb`, `swatch`, `chip`, `watermark`, `mover`. An unknown name is refused (`unknown wash "<name>"`), a value out of range too (`washes.<name> must be an alpha from 0 to 1`). |
 
-A scheme gives grounds and text. Polestar's status and subject colours are
+A scheme gives grounds and text. HopHopQuest's status and subject colours are
 drawn for night grounds and are the same in every dark scheme, so a quest
 reads the same gold everywhere; a **light** scheme (dark text on parchment)
 gives its own, dark enough for its grounds. The player's own ground colour,
@@ -520,7 +520,7 @@ on top.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 -- A full scheme spec. Dusk's values stand in for the optional tokens left out.
 local ok, message = Theme.RegisterScheme("ref-tide", {
 	api = 2, name = "Tide", addon = ADDON, author = "You", version = "1.0",
@@ -545,16 +545,16 @@ assert(ok, message)
 
 | Field | Type | Meaning |
 |---|---|---|
-| `base` | `"polestar"` (default), `"halo"`, `"hearth"`, `"forever"`, `"blizzard"`, `"classic"` | The look everything you leave out comes from: palette, painters, sizes (rows, buttons, the guide window's layout), the game art of the three game looks, arrow and map icon designs, font, text shadow. Only a built-in may be a base (`base must be one of Polestar's skins: ...`); a registered skin cannot be extended. |
-| `scheme` | a registered or built-in scheme id | With `base = "polestar"` only (`scheme goes with base "polestar" (the other looks bring their own grounds)`): the scheme this skin wears, which then overrides the player's scheme (the Theme page greys the scheme control). Must already be registered (`scheme "<id>" is not registered (register it first)`). Without it a `polestar`-based skin wears the player's scheme. |
-| `tokens` | table of token -> colour | Any [token](#tokens), laid over the base's palette (over the scheme, on `polestar`). Unknown names are refused. |
-| `font` | `"game"`, `"inter"`, `"fira"`, `"opensans"`, or `{ regular =, medium? =, semibold? = }` | The face every Polestar string takes while the player's font setting is "The skin's font" (the default). The table form takes full paths (`"Interface\\AddOns\\MySkin\\Fonts\\X.ttf"`); `medium` defaults to `regular`, `semibold` to `medium`. Chinese and Korean clients always use the game's font. Default: the base's (`fira` on Halo, `game` elsewhere). |
+| `base` | `"hophopquest"` (default), `"halo"`, `"hearth"`, `"forever"`, `"blizzard"`, `"classic"` | The look everything you leave out comes from: palette, painters, sizes (rows, buttons, the guide window's layout), the game art of the three game looks, arrow and map icon designs, font, text shadow. Only a built-in may be a base (`base must be one of HopHopQuest's skins: ...`); a registered skin cannot be extended. |
+| `scheme` | a registered or built-in scheme id | With `base = "hophopquest"` only (`scheme goes with base "hophopquest" (the other looks bring their own grounds)`): the scheme this skin wears, which then overrides the player's scheme (the Theme page greys the scheme control). Must already be registered (`scheme "<id>" is not registered (register it first)`). Without it a `hophopquest`-based skin wears the player's scheme. |
+| `tokens` | table of token -> colour | Any [token](#tokens), laid over the base's palette (over the scheme, on `hophopquest`). Unknown names are refused. |
+| `font` | `"game"`, `"inter"`, `"fira"`, `"opensans"`, or `{ regular =, medium? =, semibold? = }` | The face every HopHopQuest string takes while the player's font setting is "The skin's font" (the default). The table form takes full paths (`"Interface\\AddOns\\MySkin\\Fonts\\X.ttf"`); `medium` defaults to `regular`, `semibold` to `medium`. Chinese and Korean clients always use the game's font. Default: the base's (`fira` on Halo, `game` elsewhere). |
 | `fontSizes` | table of role -> number (6-40) | A [font role](#font-roles)'s size in points, before the player's text size scales it. Unknown role: `unknown fontSizes "<role>"`; out of range: `fontSizes.<role> must be a number from 6 to 40`. |
-| `textShadow` | `{ x, y, alpha }` or `false` | The shadow under every string: offset in units, black at `alpha`. `false` means none. All three numbers are required. The player's own text-shadow setting (soft, hard, none) wins. Default: the base's (Halo `{ 0, -1, 0.9 }`, the game looks `{ 1, -1, 1 }`, Polestar a soft `shade`-coloured 1,-1). |
-| `icons` | table of glyph name -> glyph name or path | Polestar's glyphs by name (the files in `addon/Polestar/Media/UI`: `bug`, `close`, `gear`, `search`, `icon-goto`, `icon-accept`, `icon-turnin`, `icon-kill`, `chevron-down`...) drawn as another glyph or your own texture (a path holding `\` or `/`). Values must be non-empty strings. Applies to glyphs drawn after the change; Polestar redraws its windows' glyphs when the skin changes. The game looks map `bug -> flag` and `icon-goto -> house` already. |
-| `media` | `{ band?, bandStars?, medallion?, dart?, dartEdge?, pinFill?, pinRim? }` | Paths to your own textures. `band`: the header band's sky mask, `bandStars`: its stars, both 1024x128, drawn at 1:1 from the top left and tinted with `sky` and `star`. `medallion`: the disc under map pin glyphs, used while the player's map icons follow the skin. `dart`, `dartEdge`: the arrow's dart and its edge on the `halo` and `hearth` arrow designs (128x128, pointing up; the dart is tinted with the arrow's colour). `pinFill`, `pinRim`: the disc and the rim of Polestar's own map pin (64x64 masks, white where they show, tinted with the pin's fill and rim colours). Unknown keys are refused. Paths are not checked: a wrong one shows as a blank or green texture in game. |
-| `arrow` | `"3d"`, `"flat"`, `"halo"`, `"hearth"` | Which of Polestar's arrow designs a player gets while their arrow style is "Skin" (the default). Default: the base's (`3d` for Polestar, `halo` for Halo, `hearth` for the rest). |
-| `mapIcons` | `"polestar"`, `"halo"`, `"hearth"` | Which map icon design those players get. Same defaults. |
+| `textShadow` | `{ x, y, alpha }` or `false` | The shadow under every string: offset in units, black at `alpha`. `false` means none. All three numbers are required. The player's own text-shadow setting (soft, hard, none) wins. Default: the base's (Halo `{ 0, -1, 0.9 }`, the game looks `{ 1, -1, 1 }`, HopHopQuest a soft `shade`-coloured 1,-1). |
+| `icons` | table of glyph name -> glyph name or path | HopHopQuest's glyphs by name (the files in `addon/HopHopQuest/Media/UI`: `bug`, `close`, `gear`, `search`, `icon-goto`, `icon-accept`, `icon-turnin`, `icon-kill`, `chevron-down`...) drawn as another glyph or your own texture (a path holding `\` or `/`). Values must be non-empty strings. Applies to glyphs drawn after the change; HopHopQuest redraws its windows' glyphs when the skin changes. The game looks map `bug -> flag` and `icon-goto -> house` already. |
+| `media` | `{ band?, bandStars?, medallion?, dart?, dartEdge?, pinFill?, pinRim? }` | Paths to your own textures. `band`: the header band's sky mask, `bandStars`: its stars, both 1024x128, drawn at 1:1 from the top left and tinted with `sky` and `star`. `medallion`: the disc under map pin glyphs, used while the player's map icons follow the skin. `dart`, `dartEdge`: the arrow's dart and its edge on the `halo` and `hearth` arrow designs (128x128, pointing up; the dart is tinted with the arrow's colour). `pinFill`, `pinRim`: the disc and the rim of HopHopQuest's own map pin (64x64 masks, white where they show, tinted with the pin's fill and rim colours). Unknown keys are refused. Paths are not checked: a wrong one shows as a blank or green texture in game. |
+| `arrow` | `"3d"`, `"flat"`, `"halo"`, `"hearth"` | Which of HopHopQuest's arrow designs a player gets while their arrow style is "Skin" (the default). Default: the base's (`3d` for HopHopQuest, `halo` for Halo, `hearth` for the rest). |
+| `mapIcons` | `"hophopquest"`, `"halo"`, `"hearth"` | Which map icon design those players get. Same defaults. |
 | `shadow` | `{ size?, drop?, alpha?, color? }` or `false` | The drop shadow under your windows ([Shadow and art tint](#shadow-and-art-tint)). |
 | `artTint` | `{ tint?, brightness?, desaturate? }` | A tint over the game art of a game look ([Shadow and art tint](#shadow-and-art-tint)). |
 | `variants`, `defaultVariant` | a list of variants, a variant id | One design in several versions, picked under the skin's card ([Variants](#variants)). |
@@ -565,17 +565,17 @@ assert(ok, message)
 | `onApply`, `onLeave` | functions | [Events](#events). |
 
 Everything is optional except `name` and `addon`: `RegisterSkin("x", { name
-= "X", addon = ADDON })` is a valid skin identical to Polestar's own look.
+= "X", addon = ADDON })` is a valid skin identical to HopHopQuest's own look.
 
-Polestar's game looks (WoW Forever, Blizzard, Classic) bring the same arrow
+HopHopQuest's game looks (WoW Forever, Blizzard, Classic) bring the same arrow
 and pin parts, from the client's own art: each its own `dart` (shown in its
 art's colours while far, without an edge) and `medallion`. A skin built on
-one of them (`base`) still draws its own `media`, or Polestar's where it gives
+one of them (`base`) still draws its own `media`, or HopHopQuest's where it gives
 none, never the look's.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 -- Every skin field at once, on the Halo look.
 local ok, message = Theme.RegisterSkin("ref-everything", {
 	api = 2, name = "Everything", addon = ADDON, author = "You", version = "1.0",
@@ -588,7 +588,7 @@ local ok, message = Theme.RegisterSkin("ref-everything", {
 	icons = { bug = "flag" },
 	media = { medallion = "Interface\\AddOns\\" .. ADDON .. "\\medallion.tga" },
 	arrow = "flat",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	shadow = { size = 16, alpha = 0.5 },
 	artTint = { desaturate = 0.3 },          -- nothing to tint on Halo; a variant on a game look uses it
 	variants = {
@@ -637,7 +637,7 @@ A variant changes what it names and keeps the rest of the skin:
 - `tokens` and `media` are laid **over** the skin's own;
 - `base`, `scheme`, `arrow`, `preset`, `artTint` and `shadow` **replace**
   the skin's (a variant may be drawn from another base: `scheme` then goes
-  with `base = "polestar"` as for a skin).
+  with `base = "hophopquest"` as for a skin).
 
 Each variant that changes the base, scheme or tokens is held to the
 [legibility rules](#legibility-rules) on the look it is drawn from; a
@@ -649,7 +649,7 @@ draws one, and the resolver hears it as `ctx.variant`.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("ref-dusk-dawn", {
 	api = 2, name = "Dusk and dawn", addon = ADDON,
 	tokens = { accent = "#ffb36b" },
@@ -661,11 +661,11 @@ assert(Theme.RegisterSkin("ref-dusk-dawn", {
 	defaultVariant = "dusk",
 }))
 assert(#Theme.SkinVariants("ref-dusk-dawn") == 3)
-Polestar.Set("ui.skin", "ref-dusk-dawn")
-assert(Theme.SkinVariant("ref-dusk-dawn") == "dusk" and Theme.SkinKey() == "polestar")
-Polestar.Set("ui.skinVariants.ref-dusk-dawn", "game")
+HopHopQuest.Set("ui.skin", "ref-dusk-dawn")
+assert(Theme.SkinVariant("ref-dusk-dawn") == "dusk" and Theme.SkinKey() == "hophopquest")
+HopHopQuest.Set("ui.skinVariants.ref-dusk-dawn", "game")
 assert(Theme.SkinKey() == "classic" and Theme.GameSkin())
-Polestar.Set("ui.skin", "polestar")
+HopHopQuest.Set("ui.skin", "hophopquest")
 ```
 
 ## The resolver
@@ -676,7 +676,7 @@ function(ctx) return tokens, font end`.
 
 - **When it is asked**: every time the palette is built (each repaint: a
   setting, the skin or its variant changed), and again on a loading screen
-  or a new zone, when Polestar repaints only if the answer changed (a skin
+  or a new zone, when HopHopQuest repaints only if the answer changed (a skin
   keyed to the continent repaints on a new continent, not at every zone
   border).
 - **`ctx`**: `zone` and `continent` (the game's map ids, `uiMapID`, of the
@@ -694,14 +694,14 @@ function(ctx) return tokens, font end`.
   turns the skin off for the session like a painter's error
   ([Run-time errors](#run-time-errors)); the error reads `resolve: <why>`.
 - Its answer is not known at registration, so it is not measured there:
-  give grounds and text that read. On the `polestar` base the run-time
+  give grounds and text that read. On the `hophopquest` base the run-time
   guard still moves the grounds when the text would not read.
 
 Keep it cheap and answer from `ctx` alone: it runs on every repaint.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("ref-waymark", {
 	api = 2, name = "Waymark", addon = ADDON,
 	desc = "A cooler accent in the Eastern Kingdoms, your class colour on the arrow's light.",
@@ -740,13 +740,13 @@ plates and red buttons of `hearth`, `forever`, `blizzard` and `classic`).
 | `desaturate` | 0 (as drawn) to 1 (grey) | 0 |
 
 It applies while the skin is drawn from a game look (its base, or its
-variant's); on `polestar` and `halo` there is no game art and it does
+variant's); on `hophopquest` and `halo` there is no game art and it does
 nothing. It reaches the art the base's painters draw and every piece the
 game looks draw through `Theme.TintArt`, and goes with the skin.
 
 ## Tokens
 
-The palette is a set of named colours every Polestar frame reads through
+The palette is a set of named colours every HopHopQuest frame reads through
 `Theme.Color(token)`. A skin may set any token below (an unknown name is
 refused: `unknown token "<name>" in tokens`). Defaults are the resolved value
 in each base, as hex with `@alpha` where it is under 1; the player's own
@@ -754,7 +754,7 @@ colours (accent, grounds, border, arrow) sit on top of all of them.
 
 ### Grounds (a scheme must give these)
 
-| Token | Stands for | Polestar (Dusk) | Halo | Hearth | Forever / Blizzard / Classic |
+| Token | Stands for | HopHopQuest (Dusk) | Halo | Hearth | Forever / Blizzard / Classic |
 |---|---|---|---|---|---|
 | `bg` | the window ground | `#181d2d@0.97` | `#080604@0.84` | `#1e170d@0.95` | `#000000@0.96` / same / `#101010@0.85` |
 | `panel` | raised panels and toasts (menus and popups over other frames draw on `menuBg`) | `#1c2234@0.98` | `#120e0a@0.97` | `#000000@0.92` | `#000000@0.92` |
@@ -763,7 +763,7 @@ colours (accent, grounds, border, arrow) sit on top of all of them.
 | `footer` | window footers | `#141927` | `#080604@0` | `#000000@0` | `#000000@0` |
 | `sky` | the top of the starlit header band | `#283254` | `#080604@0` | `#2c200c` | `#2c200c` |
 
-On the Polestar base the player's own background, panel and sidebar colours
+On the HopHopQuest base the player's own background, panel and sidebar colours
 and brightness replace these at run time; on the other bases those controls
 are off.
 
@@ -812,7 +812,7 @@ skin may recolour them, and a light scheme gives its own.
 
 ### Washes (skins only)
 
-Translucent ink laid over a ground. On the Polestar base they are `ink` at
+Translucent ink laid over a ground. On the HopHopQuest base they are `ink` at
 the scheme's alpha (a scheme sets the alphas through `washes`); a skin may
 give them as full colours instead.
 
@@ -834,14 +834,14 @@ give them as full colours instead.
 
 ### Roles (skins only)
 
-Derived from other tokens on the Polestar base (the "from" column) unless a
+Derived from other tokens on the HopHopQuest base (the "from" column) unless a
 skin gives them; the other bases give them outright, except `closeFill`,
 `closeEdge` and `closeGlyph`, which every base derives the same way, and
 `windowBorder`, which the player's border settings override on every base.
 
-| Token | Where | Polestar: from | Halo | Hearth | Forever / Blizzard / Classic |
+| Token | Where | HopHopQuest: from | Halo | Hearth | Forever / Blizzard / Classic |
 |---|---|---|---|---|---|
-| `accent` | the accent, when the player has none of their own | Polestar gold `#e6ba66` (a scheme's `accent` or a skin's `accent` token stands in) | `#ffd100` | `#ffd100` | `#ffd100` |
+| `accent` | the accent, when the player has none of their own | HopHopQuest gold `#e6ba66` (a scheme's `accent` or a skin's `accent` token stands in) | `#ffd100` | `#ffd100` | `#ffd100` |
 | `title` | window titles | `text` | `#f4efe6` | `#ffd100` | `#ffd100` |
 | `textOff` | disabled text | `textMuted` | `#6e675c` | `#808080` | `#808080` |
 | `link` | links | `npc` | `#8ccbff` | `#ffd100` | `#ffd100` |
@@ -872,12 +872,12 @@ skin gives them; the other bases give them outright, except `closeFill`,
 | `closeGlyph` | the close square's cross | `text` | `text` | `text` | `text` |
 | `windowBorder` | the window border, on every base | the player's border colour, else the accent when they chose that (`ui.borderAccent`), else the skin's `windowBorder`, else `border` | same | same, with `windowEdge` before `border` | same, with `windowEdge` before `border` |
 
-On the Polestar base, `accentLine`, `padSelect`, `chipAccent` and `inputBg`
+On the HopHopQuest base, `accentLine`, `padSelect`, `chipAccent` and `inputBg`
 follow the accent (and `shade`) at run time unless the skin gives them.
 
 ### The arrow, the pins and a second accent (skins only)
 
-Polestar's own frames do not read `accent2`; the arrow and the pins read the
+HopHopQuest's own frames do not read `accent2`; the arrow and the pins read the
 other three only when the skin gives them (`Theme.SkinToken`), and keep their
 own colours otherwise.
 
@@ -885,8 +885,8 @@ own colours otherwise.
 |---|---|---|
 | `accent2` | a second accent for a skin's own pieces (a duotone skin: Moonlit's moonlight), read with `Theme.Color("accent2")` or the kit's `color` options | the accent in use |
 | `glow` | the arrow's light: the flat arrow's glow, the halo behind the arrival ring, a travel instruction's sign | the arrow's own colour |
-| `pinRing` | the rim of Polestar's map pins and the tint of the map marks' medallions, where neither the pin nor the player's medallion colour gives one | none (the art as drawn) |
-| `pinFill` | the fill of Polestar's map pins where the pin has no colour of its own, and the numbered pins of the steps ahead while their colour setting is on its default | the accent |
+| `pinRing` | the rim of HopHopQuest's map pins and the tint of the map marks' medallions, where neither the pin nor the player's medallion colour gives one | none (the art as drawn) |
+| `pinFill` | the fill of HopHopQuest's map pins where the pin has no colour of its own, and the numbered pins of the steps ahead while their colour setting is on its default | the accent |
 
 ### The guide kinds' colours (skins only)
 
@@ -901,7 +901,7 @@ name sits, so a light skin's come out darker.
 
 ### The game looks' own (skins only)
 
-Read only by Hearth's and the game looks' painters; a skin on `polestar` or
+Read only by Hearth's and the game looks' painters; a skin on `hophopquest` or
 `halo` may set them, but nothing reads them there.
 
 | Token | Where | Hearth | Forever | Blizzard | Classic |
@@ -919,7 +919,7 @@ Read only by Hearth's and the game looks' painters; a skin on `polestar` or
 |---|---|---|
 | `mapUnexplored` | multiplied onto unexplored map overlays | `#99a8e6` |
 | `haze` | the faint blue haze in a night header | `#4a60aa@0.25` |
-| `discord` | the Discord mark's colour, where Polestar links its Discord | `#5865f2` |
+| `discord` | the Discord mark's colour, where HopHopQuest links its Discord | `#5865f2` |
 
 Not tokens (refused in a spec, but present in `Palette()` for reading):
 `arrow`, `arrowNear`, `arrowText`, `arrowNearText` (the player's arrow
@@ -928,7 +928,7 @@ arrival colour), `scheme`, `skin`, `skinId`.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 -- Recolour only: the house frames, warmer subjects. Reads every token back.
 assert(Theme.RegisterSkin("ref-tokens", {
 	api = 2, name = "Tokens", addon = ADDON,
@@ -943,7 +943,7 @@ assert(ok == false and why:find('unknown token "qeust"'), why)
 
 ## Font roles
 
-Every Polestar string has a role; `fontSizes` sets a role's size (6-40
+Every HopHopQuest string has a role; `fontSizes` sets a role's size (6-40
 points). The weight is fixed per role; the player's text size (0.8-1.4)
 scales every size.
 
@@ -963,14 +963,14 @@ scales every size.
 | `name` | semibold | 15 | the person to talk to now |
 | `mono` | medium | 12 | ids and codes |
 
-Fonts Polestar ships: `inter` (Inter: Regular, Medium, SemiBold), `fira`
+Fonts HopHopQuest ships: `inter` (Inter: Regular, Medium, SemiBold), `fira`
 (Fira Sans: Regular, Medium, SemiBold), `opensans` (Open Sans: Regular for
 regular and medium, Bold for semibold), `game` (the client's font). All cover
 Latin, Greek and Cyrillic; Chinese and Korean clients always use `game`.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("ref-type", {
 	api = 2, name = "Type", addon = ADDON,
 	font = { regular = "Interface\\AddOns\\" .. ADDON .. "\\Fonts\\Mine-Regular.ttf",
@@ -983,7 +983,7 @@ assert(not ok and why:find("fontSizes.goal must be a number from 6 to 40", 1, tr
 
 ## Surfaces: painters
 
-Polestar paints each of its frames by **kind** (`Theme.Skin(frame, kind)`).
+HopHopQuest paints each of its frames by **kind** (`Theme.Skin(frame, kind)`).
 A skin may paint any kind itself through `paint.<kind>`:
 
 | Kind | Frames | Marks on the frame |
@@ -1010,9 +1010,9 @@ A painter is `function(frame, base, kit)`:
   `toast`, the base's `window` painter): `base(frame)` paints the frame as
   the base would. Call it first and add to it, call it and then hide what you
   replace, or leave it out and paint everything yourself.
-- `kit`: [the paint kit](#the-paint-kit), also at `Polestar.Theme.SkinKit`.
+- `kit`: [the paint kit](#the-paint-kit), also at `HopHopQuest.Theme.SkinKit`.
 
-After a `window` painter, Polestar draws the skin's [`shadow`](#shadow-and-art-tint)
+After a `window` painter, HopHopQuest draws the skin's [`shadow`](#shadow-and-art-tint)
 (when it has one), and after any painter on a game look, its `artTint`.
 
 Rules a painter must follow:
@@ -1025,7 +1025,7 @@ Rules a painter must follow:
    paint time, never captured at load.
 3. **Respect `psBare`.** A transparent window shows no ground, border or
    decoration: hide yours.
-4. **Everything you create goes in `kit.store(frame)`.** Polestar hides all
+4. **Everything you create goes in `kit.store(frame)`.** HopHopQuest hides all
    of it when another skin paints the frame, so switching skins leaves no
    stray pieces.
 5. **Never create frames (CreateFrame) parented to the frame in a painter**
@@ -1036,7 +1036,7 @@ Rules a painter must follow:
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("ref-paint", {
 	api = 2, name = "Paint", addon = ADDON,
 	paint = {
@@ -1072,7 +1072,7 @@ assert(Theme.RegisterSkin("ref-paint", {
 
 ## The paint kit
 
-`kit` (and `Polestar.Theme.SkinKit`). A colour option of the kit (`color`,
+`kit` (and `HopHopQuest.Theme.SkinKit`). A colour option of the kit (`color`,
 `tint`) takes a token's name or `{ r, g, b[, a] }`.
 
 | Function | Returns | What it does |
@@ -1082,17 +1082,17 @@ assert(Theme.RegisterSkin("ref-paint", {
 | `kit.border(frame, r, g, b, a, layer?, size?)` | | A pixel-exact border around the frame: four edge textures, `size` physical pixels thick (default 1), drawn outward so the frame's children never cover it. One border per frame: a second call retints and resizes it. |
 | `kit.hideBorder(frame)` | | Hides that border. |
 | `kit.hoverWash(frame)` | texture | A `HIGHLIGHT`-layer wash over the frame, tinted with `Theme.Wash("hover")`, shown by the client while the cursor is over it. |
-| `kit.store(frame)` | table | Your skin's own table on the frame, for your textures and frames. Each skin gets its own store on a frame, also on a frame a hook hands you (one Polestar does not paint with `Theme.Skin`). Polestar hides everything in it (recursively: tables of textures too) when another skin paints the frame or the skin in use changes; your hooks show their pieces again when they run. |
+| `kit.store(frame)` | table | Your skin's own table on the frame, for your textures and frames. Each skin gets its own store on a frame, also on a frame a hook hands you (one HopHopQuest does not paint with `Theme.Skin`). HopHopQuest hides everything in it (recursively: tables of textures too) when another skin paints the frame or the skin in use changes; your hooks show their pieces again when they run. |
 | `kit.bare(frame)` | | Hides the ground, border, drop shadow, veil, nine-slices and everything in `kit.store(frame)`: what a `psBare` window should look like. |
 | `kit.color(c, default?)` | `r, g, b, a` | A kit colour as numbers: a token's name (as resolved now) or `{ r, g, b[, a] }`; else `default`; else white. |
-| `kit.glow(frame, opts?)` | texture | A soft light (Polestar's `glow` texture, additive) centred on a point of the frame, kept in the frame's store under `"glow:" .. (opts.key or opts.point or "CENTER")`. `opts`: `key`, `point` (default `"CENTER"`), `offset` (`{ x, y }`), `size` (a number or `{ w, h }`, default 96), `color` (default `"accent"`), `layer` (default `"BACKGROUND"`), `sub` (default -5), `blend` (default `"ADD"`). Shown; call it again on every paint. |
+| `kit.glow(frame, opts?)` | texture | A soft light (HopHopQuest's `glow` texture, additive) centred on a point of the frame, kept in the frame's store under `"glow:" .. (opts.key or opts.point or "CENTER")`. `opts`: `key`, `point` (default `"CENTER"`), `offset` (`{ x, y }`), `size` (a number or `{ w, h }`, default 96), `color` (default `"accent"`), `layer` (default `"BACKGROUND"`), `sub` (default -5), `blend` (default `"ADD"`). Shown; call it again on every paint. |
 | `kit.gameArt(frame, opts)` | texture | One of the client's own pictures (a loading screen, journal art) laid behind the frame's content, cropped to cover the frame, desaturated, tinted and faded; laid out again when the frame resizes. `opts.file` (a path or a file id) is required. Optional: `key` (default `"art"`), `layer`/`sub` (`"BACKGROUND"`, -6), `crop` (`"stretch"` stretches instead of cropping), `aspect` (the picture's width / height, default 4/3), `focus` (0-1: which part stays when the top and bottom are cropped, default 0.5), `coords` (`{ left, right, top, bottom }` of the file), `width`/`height` (a fixed size instead of the frame's), `anchors` (a list of `SetPoint` arguments), `tint` (default white), `alpha` (at most 0.35, default 0.2), `fade` (`"bottom"` (default), `"top"`, `"both"`, `"left"`, `"right"`, `"none"`), `desaturate` (0-1, default 0.7). A bad `file` or `fade` raises. |
 | `kit.crossfade(texture, file, seconds?)` | | Changes the picture of a `kit.gameArt` texture to `file`, fading over `seconds` (0.6 by default); at once while hidden or when the player asked for less motion. On another texture it just sets the file. |
-| `kit.tintArt(frame, opts)` | | Tints the game art the base look drew on the frame (its nine-slices, plates and red buttons): `opts` as [`artTint`](#shadow-and-art-tint). What the base sets again on its next paint is tinted again; another skin puts it all back. Polestar calls it with the skin's own `artTint` after each painter. |
+| `kit.tintArt(frame, opts)` | | Tints the game art the base look drew on the frame (its nine-slices, plates and red buttons): `opts` as [`artTint`](#shadow-and-art-tint). What the base sets again on its next paint is tinted again; another skin puts it all back. HopHopQuest calls it with the skin's own `artTint` after each painter. |
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local kit = Theme.SkinKit
 assert(type(kit.fill) == "function" and type(kit.gradient) == "function" and type(kit.border) == "function")
 assert(type(kit.hideBorder) == "function" and type(kit.hoverWash) == "function")
@@ -1124,30 +1124,30 @@ assert(Theme.RegisterSkin("ref-kit", {
 
 The art modules draw their own frames and then hand them to your hook, if
 the skin in use has one: the arrow, the map pins, the guide window's parts,
-the cards and toasts, and the buttons Polestar puts on the screen. A hook may
+the cards and toasts, and the buttons HopHopQuest puts on the screen. A hook may
 add to what is drawn (keep what you create in `kit.store(frame)`, created
-once) and restyle the parts it is handed; Polestar's own arrow and map icon
+once) and restyle the parts it is handed; HopHopQuest's own arrow and map icon
 designs are chosen with `arrow` and `mapIcons` in the spec, which is simpler
 and usually enough.
 
-Every hook runs after Polestar's own look is on, under the same `pcall` as
+Every hook runs after HopHopQuest's own look is on, under the same `pcall` as
 the painters, and each has its capability `surfaces.<name>`. With no skin
-hooking a point, Polestar costs one lookup there. Hooks run often (one per
+hooking a point, HopHopQuest costs one lookup there. Hooks run often (one per
 pin per restyle, one per goal row per render): keep them cheap and create
 nothing on every call. The parts a hook is handed are named by the API and
-keep their names; anything else you reach inside the frames is Polestar's
+keep their names; anything else you reach inside the frames is HopHopQuest's
 own ([versioning](versioning.md#what-is-not-covered)).
 
 ### The arrow and the map pins
 
 | Hook | Signature | When | What you get |
 |---|---|---|---|
-| `arrow` | `function(frame, style, parts)` | after the arrow repaints its look: a theme or skin change, an arrow setting changed | `frame`: the arrow (`PolestarNavArrow`). `style`: `"3d"`, `"flat"`, `"halo"` or `"hearth"`. `parts` (`arrow.parts`): `dial` (the frame the arrow turns on), `body` and `glow` (the flat arrow and its light), `dart` and `dartEdge` (the Halo and Hearth arrow and its edge), `ring` (the arrival ring), `halo` (the glow behind it), `distance`, `label`, `eta`, `timer` (the texts), `travel` (the travel leg's icon). Which parts show depends on the style: restyle them in the hook, show and hide your own. |
-| `pin` | `function(pin, parts, kind)` | after a map or minimap pin is built or restyled (every theme change restyles them all) | `pin`: the pin's frame. `kind`: `"pin"` (Polestar's pin, an icon pin, a numbered step pin) or `"mark"` (a map mark on its medallion). `parts` (`pin.parts`): `fill` and `rim` (Polestar's pin), `icon` (an icon pin's glyph), `backdrop` (the dark disc under an icon), `ring` (a ring around an icon), `glow` (its light), `edge` (the pointer of a minimap pin held at the minimap's edge), `text` (a step pin's number), `medallion` and `dashed` (a map mark's disc and dashed ring). A pin shows only the parts its kind uses. |
+| `arrow` | `function(frame, style, parts)` | after the arrow repaints its look: a theme or skin change, an arrow setting changed | `frame`: the arrow (`HopHopQuestNavArrow`). `style`: `"3d"`, `"flat"`, `"halo"` or `"hearth"`. `parts` (`arrow.parts`): `dial` (the frame the arrow turns on), `body` and `glow` (the flat arrow and its light), `dart` and `dartEdge` (the Halo and Hearth arrow and its edge), `ring` (the arrival ring), `halo` (the glow behind it), `distance`, `label`, `eta`, `timer` (the texts), `travel` (the travel leg's icon). Which parts show depends on the style: restyle them in the hook, show and hide your own. |
+| `pin` | `function(pin, parts, kind)` | after a map or minimap pin is built or restyled (every theme change restyles them all) | `pin`: the pin's frame. `kind`: `"pin"` (HopHopQuest's pin, an icon pin, a numbered step pin) or `"mark"` (a map mark on its medallion). `parts` (`pin.parts`): `fill` and `rim` (HopHopQuest's pin), `icon` (an icon pin's glyph), `backdrop` (the dark disc under an icon), `ring` (a ring around an icon), `glow` (its light), `edge` (the pointer of a minimap pin held at the minimap's edge), `text` (a step pin's number), `medallion` and `dashed` (a map mark's disc and dashed ring). A pin shows only the parts its kind uses. |
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("ref-hooks", {
 	api = 2, name = "Hooks", addon = ADDON, arrow = "halo", mapIcons = "halo",
 	hooks = {
@@ -1222,23 +1222,23 @@ your pieces in that window's store, as Aurora does: a hook that reaches for
 
 | Hook | Signature | When | What you get |
 |---|---|---|---|
-| `guideTitle` | `function(nav, parts)` | after the guide window's style is applied (a skin, theme or window style change), not in the transparent window; the Looks page's preview calls it too, with its own parts | `nav`: the navigator frame (the row with the step count and the menu). `parts`, each in the base's state when the hook runs: `bar` (the title bar texture, a `sky` to `skyBottom` gradient, shown on Hearth), `close` (a close square in `closeFill`, `closeEdge` and `closeGlyph` that hides the window, hidden), `rule` (the line under the navigator), `band` (the house band behind the bars, shown on the Polestar base), `menuRight` (the menu button's inset from the right edge, `8`). Show or hide parts and set `parts.menuRight`: `26` leaves room for the close square. With the bar shown, the rule takes `titleLine`. |
-| `guideRow` | `function(row, goal, info)` | after Polestar painted a goal row, at every render and repaint, for each row shown | `row`: the row. Rows are pooled: the same row shows other goals later, so set every piece you use each time. `goal`: the goal it shows (fields below). `info`: `current` (the goal the arrow is on), `done`, `skipped` (booleans; the same table each time). |
-| `guideKindRow` | `function(row, item, info)` | after Polestar painted a row of a guide kind's region, at every render | `row`: the row (pooled: set every piece you use each time). `item`: the item or quest it shows. `info`: `kind` (`"supply"` a material, `"more"` another quest for the faction, `"ready"`, `"skipped"`, `"nextrun"` (a row of the hand-in trip's next-run choice: `option` `"pick"`, `"done"` or `"left"`, its head without one), `"objective"` the dungeon tracker's), `done`, `current` (the row the step works on), `way` (a material's: `"buy"`, `"gather"`, `"vendor"` or `"make"`). |
-| `guideMeter` | `function(meter, info)` | after Polestar painted a guide kind's meter, at every render | `meter`: the meter part. `info`: `kind` (`"skill"` or `"rep"`), `frac` (the value's share, 0-1), `seg` (`{ a, b }`: a reputation turn-in's gain, lit from `a` to `b`; nil for a skill), `bar` (the bar), and `pair` (a paired guide's meter: called once for each of its two skills, `1` the gathering skill and `2` the crafting one, each with its own `bar` and `frac`). |
-| `guideLayout` | `function(parts, width, y)` -> height | at every layout of the window (a step, a size or a setting changed), after Polestar placed its parts | `parts`: the window's, as `GuideParts()` gives the live window's. `width`: the window's width. `y`: how far down the body Polestar's parts reach. Place your own frames from `y` down and answer the height they take (a number; nothing or 0 for none): the window grows by it. |
+| `guideTitle` | `function(nav, parts)` | after the guide window's style is applied (a skin, theme or window style change), not in the transparent window; the Looks page's preview calls it too, with its own parts | `nav`: the navigator frame (the row with the step count and the menu). `parts`, each in the base's state when the hook runs: `bar` (the title bar texture, a `sky` to `skyBottom` gradient, shown on Hearth), `close` (a close square in `closeFill`, `closeEdge` and `closeGlyph` that hides the window, hidden), `rule` (the line under the navigator), `band` (the house band behind the bars, shown on the HopHopQuest base), `menuRight` (the menu button's inset from the right edge, `8`). Show or hide parts and set `parts.menuRight`: `26` leaves room for the close square. With the bar shown, the rule takes `titleLine`. |
+| `guideRow` | `function(row, goal, info)` | after HopHopQuest painted a goal row, at every render and repaint, for each row shown | `row`: the row. Rows are pooled: the same row shows other goals later, so set every piece you use each time. `goal`: the goal it shows (fields below). `info`: `current` (the goal the arrow is on), `done`, `skipped` (booleans; the same table each time). |
+| `guideKindRow` | `function(row, item, info)` | after HopHopQuest painted a row of a guide kind's region, at every render | `row`: the row (pooled: set every piece you use each time). `item`: the item or quest it shows. `info`: `kind` (`"supply"` a material, `"more"` another quest for the faction, `"ready"`, `"skipped"`, `"nextrun"` (a row of the hand-in trip's next-run choice: `option` `"pick"`, `"done"` or `"left"`, its head without one), `"objective"` the dungeon tracker's), `done`, `current` (the row the step works on), `way` (a material's: `"buy"`, `"gather"`, `"vendor"` or `"make"`). |
+| `guideMeter` | `function(meter, info)` | after HopHopQuest painted a guide kind's meter, at every render | `meter`: the meter part. `info`: `kind` (`"skill"` or `"rep"`), `frac` (the value's share, 0-1), `seg` (`{ a, b }`: a reputation turn-in's gain, lit from `a` to `b`; nil for a skill), `bar` (the bar), and `pair` (a paired guide's meter: called once for each of its two skills, `1` the gathering skill and `2` the crafting one, each with its own `bar` and `frac`). |
+| `guideLayout` | `function(parts, width, y)` -> height | at every layout of the window (a step, a size or a setting changed), after HopHopQuest placed its parts | `parts`: the window's, as `GuideParts()` gives the live window's. `width`: the window's width. `y`: how far down the body HopHopQuest's parts reach. Place your own frames from `y` down and answer the height they take (a number; nothing or 0 for none): the window grows by it. |
 | `guideRender` | `function(view, parts)` | after every render of the window | `view`: the step on screen (`index`, `title`, `note`, `status`, `goals`: the goals below), or nil when the window shows no step (no guide open, a guide finished). `parts`: the window's, as for `guideLayout`. |
 | `guideProgress` | `function(foot, frac)` | after the progress is painted (every render) | `foot`: the progress part (its bar is `GuideParts().line`). `frac`: how much of the guide is done, 0-1. |
 | `guideAnchor` | `function()` -> frame | each time the heads-up card is placed on the window's edge | Answer a frame of yours (your own cards above the window) and the heads-up card sits on its edge instead of the window's; nil keeps the window's. Not asked while the player gives the card a spot of its own. |
-| `guideTab` | `function(button, parts, active)` | after Polestar painted a tab of the strip, at every render of the strip and repaint | `button`: the tab. `parts`: `selected` (the active tab's wash), `bar` (its line), `label`, `range` (the guide's levels), `icon`, `close`. The On the top edge and Down the left side styles' icon tabs run it too, with `selected`, `bar`, `icon` and `style` (`"edge"` or `"strip"`). `active`: whether it is the tab in view. In compact mode the strip is slim (18 px tall, or your `guideTabs` height when lower), whatever the tab style: the tab is that tall and `range` is hidden; size anything you draw from the button. |
+| `guideTab` | `function(button, parts, active)` | after HopHopQuest painted a tab of the strip, at every render of the strip and repaint | `button`: the tab. `parts`: `selected` (the active tab's wash), `bar` (its line), `label`, `range` (the guide's levels), `icon`, `close`. The On the top edge and Down the left side styles' icon tabs run it too, with `selected`, `bar`, `icon` and `style` (`"edge"` or `"strip"`). `active`: whether it is the tab in view. In compact mode the strip is slim (18 px tall, or your `guideTabs` height when lower), whatever the tab style: the tab is that tall and `range` is hidden; size anything you draw from the button. |
 | `guidePlace` | `function(name, frame, width, height)` -> true | at every layout, for each part about to be placed, laid out and shown | `name`: `"tip"` (the step's tip, in the card), `"banner"`, `"here"` (While you're here), `"after"` ("Then:"), `"along"`, `"upnext"`, `"party"`, `"xp"`. `frame`: that part; `width`: the window's; `height`: the part's. Answer `true` and the window leaves the part out, its height too: place it yourself (`SetParent`, `SetPoint`), on a card of yours above the window for example. Answer anything else and the window places it; a part you moved under a frame of yours goes back under its own then. |
 | `guideMenu` | `function(items, button)` | each time the window's menu opens (the list is made anew every time) | `items`: the entries, `{ text, icon?, checked?, disabled?, onClick?, tip?, color? }` or `{ separator = true }` (`icon` a glyph name), the first one the window's toggle bar `{ bar = { { text, icon, checked?, onClick }, ... }, caption }`; add, remove or reorder them. `button`: the menu button. |
 | `guideTakes` | `function(goal)` -> true | at every render, for each goal of the step about to be listed as a row | `goal`: the goal (the fields below). Answer `true` and the window leaves it out of its rows: show it on a card of yours (an optional goal, for example). Anything else keeps it. Only the rows change: the step, its progress and the arrow still count the goal. |
-| `guidePerson` | `function(person, width, height)` -> height | at every layout of a step, after Polestar laid out the step's header (the person or place the step is at) | `person`: the header (`GuideParts().person`), its pieces `Name`, `Where`, `Why`, `Level` and `Icon` placed and sized. `width`: the room for its text. `height`: the height Polestar gave it. Move or restyle its pieces and answer the height it takes (a number, 0 or more); anything else keeps Polestar's. |
+| `guidePerson` | `function(person, width, height)` -> height | at every layout of a step, after HopHopQuest laid out the step's header (the person or place the step is at) | `person`: the header (`GuideParts().person`), its pieces `Name`, `Where`, `Why`, `Level` and `Icon` placed and sized. `width`: the room for its text. `height`: the height HopHopQuest gave it. Move or restyle its pieces and answer the height it takes (a number, 0 or more); anything else keeps HopHopQuest's. |
 | `guideInset` | `function(name)` -> x | at every layout of a step, for each part that may be set in | `name`: `"card"` (the step's card: its header, goals and tip) or `"upnext"` (Up next). Answer a number above 0 and the part starts that far in from the window's left edge, narrower by as much (room for a rail of yours down the left side, for example); anything else keeps it at the edge. |
-| `guideUpRow` | `function(row, view, index)` | after Polestar painted an Up next row, at every render, for each step Up next lists | `row`: the row (its pieces `Num`, `Icon`, `Text`). Rows are pooled: the same row shows other steps later, so set every piece you use each time. `view`: the step it shows (as `guideRender`'s `view`). `index`: that step's number in the guide. |
-| `guideShows` | `function(name, default)` -> boolean | each time the window decides whether to show a part its mode or its settings choose for it | `name`: `"tip"` (the step's tip; `default` false in compact mode, true otherwise; never shown with the player's tips off), `"done"` (the step's finished goals kept in place as rows instead of folded into one "✓ N done" line; `default` false), `"upnextHead"` (Up next's heading; `default` true; without it Up next's rows always show), `"goalScroll"` (the goals area scrolls once the window reaches its cap; `default` true; false lets the window grow to hold every goal), `"classCardLater"` (the class quest card on the chain's later steps in the guide; `default` true; false shows it on the chain's first step only), `"along"` (Along the way and Still to do; `default` false in compact mode, true otherwise), `"xp"` (the XP row; `default` false in compact mode, true otherwise), `"journey"` (the Journey; `default` false in compact mode, true otherwise; never shown with nav.journeySteps off), `"markWash"` (the row the arrow points at, a goal row or a row of its own marked with `Polestar.UI.GuideFrame.MarkRow(row, on)`, is lit by a wash in the target bar colour fading across it in every look, without the bar; the transparent style keeps the bar; `default` false: the bar, lit as well in the house look only). `"kitHeader"` (the game looks' quest tracker band behind the step's title, Forever and Blizzard; `default` true), `"ornament"` (a look's art in the guide window's top right corner, such as Waymark's compass rose; a look asks it itself with `Theme.SkinHookValue("guideShows", "ornament", true)` before drawing there; `default` true). `default`: Polestar's own choice. Answer `true` or `false`; anything else keeps `default`. A later Polestar may ask for more names: answer `default` for a name you do not know. |
-| `guideSpace` | `function(name, px, ...)` -> px | at every layout of a step, for each gap or height it names | `name`: `"upRow"` (an Up next row, one line tall, `px` 24 by default), `"lastRow"` (a row of the steps before, one line tall; `px` the look's `"upRow"` answer), `"upnextFoot"` (the room under Up next's rows, 6), `"tipPad"` (the tip's room above and below its text, 6), `"tipGap"` (the tip's gap under the goals, 2), `"xpRow"` (the XP row's height for one line, 28), `"xpRoom"` (the width its line has before the row takes a second line; the hook's third argument is the window's width), `"litInset"` (how far in from the goal row's sides a game look's lit card stands behind the goal to do now, Forever, Blizzard and Classic; `px` the look's `guideLitInset`). `px`: Polestar's own, the player's sizes on it. Answer a number of 0 or more and the part takes it (answer `px + 4` for 4 more); anything else keeps `px`. Out of compact mode a size the player set for it (Options > Guide window, Parts: `guideWindow.upRowHeight`, `lastRowHeight`, `tipSpace`, `tipPadding`, `xpRowHeight`, each the whole size in px) stands over the answer; a layout's look for them goes in its `defaults`. |
+| `guideUpRow` | `function(row, view, index)` | after HopHopQuest painted an Up next row, at every render, for each step Up next lists | `row`: the row (its pieces `Num`, `Icon`, `Text`). Rows are pooled: the same row shows other steps later, so set every piece you use each time. `view`: the step it shows (as `guideRender`'s `view`). `index`: that step's number in the guide. |
+| `guideShows` | `function(name, default)` -> boolean | each time the window decides whether to show a part its mode or its settings choose for it | `name`: `"tip"` (the step's tip; `default` false in compact mode, true otherwise; never shown with the player's tips off), `"done"` (the step's finished goals kept in place as rows instead of folded into one "✓ N done" line; `default` false), `"upnextHead"` (Up next's heading; `default` true; without it Up next's rows always show), `"goalScroll"` (the goals area scrolls once the window reaches its cap; `default` true; false lets the window grow to hold every goal), `"classCardLater"` (the class quest card on the chain's later steps in the guide; `default` true; false shows it on the chain's first step only), `"along"` (Along the way and Still to do; `default` false in compact mode, true otherwise), `"xp"` (the XP row; `default` false in compact mode, true otherwise), `"journey"` (the Journey; `default` false in compact mode, true otherwise; never shown with nav.journeySteps off), `"markWash"` (the row the arrow points at, a goal row or a row of its own marked with `HopHopQuest.UI.GuideFrame.MarkRow(row, on)`, is lit by a wash in the target bar colour fading across it in every look, without the bar; the transparent style keeps the bar; `default` false: the bar, lit as well in the house look only). `"kitHeader"` (the game looks' quest tracker band behind the step's title, Forever and Blizzard; `default` true), `"ornament"` (a look's art in the guide window's top right corner, such as Waymark's compass rose; a look asks it itself with `Theme.SkinHookValue("guideShows", "ornament", true)` before drawing there; `default` true). `default`: HopHopQuest's own choice. Answer `true` or `false`; anything else keeps `default`. A later HopHopQuest may ask for more names: answer `default` for a name you do not know. |
+| `guideSpace` | `function(name, px, ...)` -> px | at every layout of a step, for each gap or height it names | `name`: `"upRow"` (an Up next row, one line tall, `px` 24 by default), `"lastRow"` (a row of the steps before, one line tall; `px` the look's `"upRow"` answer), `"upnextFoot"` (the room under Up next's rows, 6), `"tipPad"` (the tip's room above and below its text, 6), `"tipGap"` (the tip's gap under the goals, 2), `"xpRow"` (the XP row's height for one line, 28), `"xpRoom"` (the width its line has before the row takes a second line; the hook's third argument is the window's width), `"litInset"` (how far in from the goal row's sides a game look's lit card stands behind the goal to do now, Forever, Blizzard and Classic; `px` the look's `guideLitInset`). `px`: HopHopQuest's own, the player's sizes on it. Answer a number of 0 or more and the part takes it (answer `px + 4` for 4 more); anything else keeps `px`. Out of compact mode a size the player set for it (Options > Guide window, Parts: `guideWindow.upRowHeight`, `lastRowHeight`, `tipSpace`, `tipPadding`, `xpRowHeight`, each the whole size in px) stands over the answer; a layout's look for them goes in its `defaults`. |
 
 The goal a `guideRow` or `guideTakes` hook gets (and each of `view.goals`) is the Engine's
 step view of it. The fields a dense row reads:
@@ -1257,7 +1257,7 @@ step view of it. The fields a dense row reads:
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local kit = Theme.SkinKit
 assert(Theme.RegisterSkin("ref-dense", {
 	api = 2, name = "Dense", addon = ADDON,
@@ -1303,14 +1303,14 @@ assert(Theme.RegisterSkin("ref-dense", {
 
 | Hook | Signature | When | What you get |
 |---|---|---|---|
-| `card` | `function(frame, kind, parts)` | after the card's look is applied: it shows, a setting or the skin changed | `kind`: `"headsup"` (the heads-up card above or below the guide window: a class quest or a dungeon ready) or `"classcard"` (the class quest card in the guide window). `parts`: `titles` and `bodies` (lists of the font strings Polestar sizes as titles and bodies), `accents` (a list of the regions it colours in the accent; may be empty). |
+| `card` | `function(frame, kind, parts)` | after the card's look is applied: it shows, a setting or the skin changed | `kind`: `"headsup"` (the heads-up card above or below the guide window: a class quest or a dungeon ready) or `"classcard"` (the class quest card in the guide window). `parts`: `titles` and `bodies` (lists of the font strings HopHopQuest sizes as titles and bodies), `accents` (a list of the regions it colours in the accent; may be empty). |
 | `toast` | `function(frame, kind, parts)` | the same, for the toasts | `kind`: `"rare"` (the rare alert), `"transport"` (the heads-up before a boat, zeppelin or tram comes in), `"whilehere"` (While you're here, while the guide window is hidden). `parts` as the cards'. |
-| `actionButton` | `function(button, kind, parts, hover)` | after Polestar painted the button, and as the mouse enters and leaves it | `kind`: `"item"`, `"hearth"`, `"target"`, `"rare"`, `"bag"` (the action buttons), `"targetRow"` and `"targetMark"` (the target list's rows and the Polestar mark in the target button's place), `"travel"` (the arrow's travel button), `"launcher"` (the floating button). `parts`: `ground`, `icon`, `highlight`, and where the button has them `cooldown`, `count`, `hotkey`, `label`, `badge`, `glow`; a target list row also `note` (the item line), `crosshair` (behind the portrait), `wash` and `flash` (its green while one is close), and in the portrait styles `bar` (its kind's colour along its foot) and `badge` (under how many are left). `hover`: the mouse is on it. |
-| `trackerPlace` | `function(name, frame, width, height)` -> true | at every layout of the dungeon tracker (`PolestarDungeonTracker`, floating, or docked in the guide window inside a dungeon), for each of its parts | `name`: `"loot"` (the amber "Loot <item> from <boss>" reminders), `"quests"` (the quests held for this dungeon, their objectives with live counts). No other name is asked: a hook that still handles `"bosses"` (the try builds' boss list) is harmless. `frame`: that part, child of the tracker (or of the guide window's region); `width`: the tracker's; `height`: the part's. Answer `true` and the tracker leaves the part out, its height too: place it yourself (Atlas stacks the two as cards). The part keeps its own rows; its heading (`frame.Label`, `frame.Right`) is yours to hide. A layout that answers `true` for `"quests"` also takes the tracker's head away (the dungeon's name, its count and time: its cards say them), and the floating frame shrinks to a 1px anchor (`frame.psHeadless`) the cards stand on and, handed `frame.psDrag` to `Polestar.DragWindow`, move. The reminders' ground is each reminder's `Face` (a frame under its text): hide it where the reminder stands on a card of yours. Mostly a layout's hook: the layout's runs, else the skin's. |
+| `actionButton` | `function(button, kind, parts, hover)` | after HopHopQuest painted the button, and as the mouse enters and leaves it | `kind`: `"item"`, `"hearth"`, `"target"`, `"rare"`, `"bag"` (the action buttons), `"targetRow"` and `"targetMark"` (the target list's rows and the HopHopQuest mark in the target button's place), `"travel"` (the arrow's travel button), `"launcher"` (the floating button). `parts`: `ground`, `icon`, `highlight`, and where the button has them `cooldown`, `count`, `hotkey`, `label`, `badge`, `glow`; a target list row also `note` (the item line), `crosshair` (behind the portrait), `wash` and `flash` (its green while one is close), and in the portrait styles `bar` (its kind's colour along its foot) and `badge` (under how many are left). `hover`: the mouse is on it. |
+| `trackerPlace` | `function(name, frame, width, height)` -> true | at every layout of the dungeon tracker (`HopHopQuestDungeonTracker`, floating, or docked in the guide window inside a dungeon), for each of its parts | `name`: `"loot"` (the amber "Loot <item> from <boss>" reminders), `"quests"` (the quests held for this dungeon, their objectives with live counts). No other name is asked: a hook that still handles `"bosses"` (the try builds' boss list) is harmless. `frame`: that part, child of the tracker (or of the guide window's region); `width`: the tracker's; `height`: the part's. Answer `true` and the tracker leaves the part out, its height too: place it yourself (Atlas stacks the two as cards). The part keeps its own rows; its heading (`frame.Label`, `frame.Right`) is yours to hide. A layout that answers `true` for `"quests"` also takes the tracker's head away (the dungeon's name, its count and time: its cards say them), and the floating frame shrinks to a 1px anchor (`frame.psHeadless`) the cards stand on and, handed `frame.psDrag` to `HopHopQuest.DragWindow`, move. The reminders' ground is each reminder's `Face` (a frame under its text): hide it where the reminder stands on a card of yours. Mostly a layout's hook: the layout's runs, else the skin's. |
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local kit = Theme.SkinKit
 -- A line in the accent along the top of every card, toast and button.
 local function topLine(frame, alpha)
@@ -1345,38 +1345,38 @@ assert(Theme.RegisterSkin("ref-lines", {
 
 Both run under `pcall`; an error in them fails the skin like a painter's
 would. Use them for frames of your own (show/hide a custom background you
-anchor elsewhere), not for Polestar's frames, which painters and hooks
+anchor elsewhere), not for HopHopQuest's frames, which painters and hooks
 cover. A change of variant is not an event: the skin stays in use, and
 everything repaints.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local shown = false
 assert(Theme.RegisterSkin("ref-events", {
 	api = 2, name = "Events", addon = ADDON,
 	onApply = function(id) shown = true end,
 	onLeave = function(id) shown = false end,
 }))
-Polestar.Set("ui.skin", "ref-events")
+HopHopQuest.Set("ui.skin", "ref-events")
 assert(shown == true and Theme.SkinId() == "ref-events")
-Polestar.Set("ui.skin", "polestar")
-assert(shown == false and Theme.SkinId() == "polestar")
+HopHopQuest.Set("ui.skin", "hophopquest")
+assert(shown == false and Theme.SkinId() == "hophopquest")
 ```
 
 ## Legibility rules
 
-Polestar holds text to WCAG contrast floors on every ground, and your scheme
+HopHopQuest holds text to WCAG contrast floors on every ground, and your scheme
 or skin (and each of its variants) is measured against the same rule at
 registration:
 
 - `text` 7:1, `textDim` and `textMuted` 4.5:1, on each of the six grounds
   (`bg`, `panel`, `panelAlt`, `sidebar`, `footer`, `sky`).
 - Every status and subject colour (`quest`, `npc`, `dungeon`...) 4.5:1 on
-  each ground but `sky`. A scheme that leaves these to Polestar keeps its
+  each ground but `sky`. A scheme that leaves these to HopHopQuest keeps its
   night colours, so a very light ground can fail on, say, `dungeon on
   panelAlt`: the message then names the ground (`panelAlt is too light for
-  Polestar's subject colours (dungeon reads 1.1:1, needs 4.5:1)`), and the
+  HopHopQuest's subject colours (dungeon reads 1.1:1, needs 4.5:1)`), and the
   fix is a darker ground, or subject colours of your own.
 - A translucent ground is measured as it is seen: `bg` over black, the other
   grounds over `bg`. Halo's `panelAlt` of white at 6 % counts as near-black.
@@ -1391,21 +1391,21 @@ Outcomes:
 
 A variant's note or refusal starts with `variants[<n>]: `.
 
-At run time Polestar keeps the grounds of a `polestar`-based skin legible
+At run time HopHopQuest keeps the grounds of a `hophopquest`-based skin legible
 when the player's own ground colour or brightness would drop the text below
 the floor (the other bases have no such controls), moving them the way the
 palette is drawn: a light palette is lifted, never sent down to its own dark
-text. A skin's own `text` tokens on the Polestar base go through the same
+text. A skin's own `text` tokens on the HopHopQuest base go through the same
 guard.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local grey = { bg = "#8a8a8a", panel = "#8a8a8a", panelAlt = "#909090", sidebar = "#858585", footer = "#858585", sky = "#959595",
 	text = "#ffffff", textDim = "#eeeeee", textMuted = "#dddddd" }
 local ok, note = Theme.RegisterScheme("ref-light", { api = 2, name = "Light", addon = ADDON, tokens = grey })
 assert(ok == true and note:find("darkened"), note)
-assert(Theme.Legibility(Theme.PaletteFor("polestar")) >= 1)
+assert(Theme.Legibility(Theme.PaletteFor("hophopquest")) >= 1)
 local refused, why = Theme.RegisterScheme("ref-light-strict", { api = 2, name = "Light", addon = ADDON, tokens = grey, strict = true })
 assert(refused == false and why:find("needs") and not why:find("darkened"), why)
 ```
@@ -1413,7 +1413,7 @@ assert(refused == false and why:find("needs") and not why:find("darkened"), why)
 ## Validation and error messages
 
 A refused spec registers nothing and returns `false, reason`. Refusals and
-notes are also written to Polestar's debug log (`/polestar debug` toggles
+notes are also written to HopHopQuest's debug log (`/hophopquest debug` toggles
 debug output). The checks run in this order; the first failure is the one
 you see:
 
@@ -1422,8 +1422,8 @@ you see:
 | spec is a table | `the spec must be a table` |
 | every field is known | `unknown field "<name>"` |
 | id shape | `the id must be a word of letters, digits, _ or - (32 at most), starting with a letter` |
-| id free | `the id "<id>" is taken (<addon or Polestar>)` |
-| `api` | `api must be a whole number from 1`; `needs Skin API <n>; this Polestar has <m> (update Polestar)` |
+| id free | `the id "<id>" is taken (<addon or HopHopQuest>)` |
+| `api` | `api must be a whole number from 1`; `needs Skin API <n>; this HopHopQuest has <m> (update HopHopQuest)` |
 | `name` | `name must be a name of 1-40 characters` |
 | `addon` | `addon must be your addon's folder name` |
 | `author`, `version` | `author must be a string of 40 characters at most` |
@@ -1433,15 +1433,15 @@ you see:
 | scheme: skin-only tokens | `tokens.<name> belongs to a skin, not a scheme (a scheme gives the grounds, the text ladder and the subject colours)` |
 | scheme: `accent` | `accent is not a colour` |
 | scheme: `washes` | `washes must be a table`; `unknown wash "<name>"`; `washes.<name> must be an alpha from 0 to 1` |
-| skin: `base` | `base must be one of Polestar's skins: polestar, halo, hearth, forever, blizzard, classic` |
-| skin: `scheme` | `scheme goes with base "polestar" (the other looks bring their own grounds)`; `scheme "<id>" is not registered (register it first)` |
+| skin: `base` | `base must be one of HopHopQuest's skins: hophopquest, halo, hearth, forever, blizzard, classic` |
+| skin: `scheme` | `scheme goes with base "hophopquest" (the other looks bring their own grounds)`; `scheme "<id>" is not registered (register it first)` |
 | skin: `font` | `font must be "game", "inter", "fira", "opensans" or a table of font files`; `a font table needs regular = "Interface\\AddOns\\...\\file.ttf" (medium, semibold optional)`; `font.<weight> must be a file path` |
 | skin: `fontSizes` | `fontSizes must be a table`; `unknown fontSizes "<role>"`; `fontSizes.<role> must be a number from 6 to 40` |
 | skin: `icons`, `media`, `paint`, `hooks` | `<field> must be a table`; `unknown <field> "<key>"` (not for `icons`, where any glyph name is allowed); `<field>.<key> has the wrong type` |
 | skin: `textShadow` | `textShadow must be { x, y, alpha } or false` |
 | skin: `arrow` | `arrow must be "3d", "flat", "halo" or "hearth"` |
-| skin: `mapIcons` | `mapIcons must be "polestar", "halo" or "hearth"` |
-| skin: `preset` | `preset must be a table of setting = value`; `preset is empty`; `preset key "<key>" is not a setting path (like "ui.scale")`; `preset.<path> is not a look setting (a preset changes how Polestar looks, never what it does)`; `preset: Polestar has no setting "<path>"`; `preset.<path> must be false or a colour`; `preset.<path> must be a <type>, like its default`; `preset.<path> holds a nested table` |
+| skin: `mapIcons` | `mapIcons must be "hophopquest", "halo" or "hearth"` |
+| skin: `preset` | `preset must be a table of setting = value`; `preset is empty`; `preset key "<key>" is not a setting path (like "ui.scale")`; `preset.<path> is not a look setting (a preset changes how HopHopQuest looks, never what it does)`; `preset: HopHopQuest has no setting "<path>"`; `preset.<path> must be false or a colour`; `preset.<path> must be a <type>, like its default`; `preset.<path> holds a nested table` |
 | skin: `onApply`, `onLeave`, `resolve` | `<name> must be a function` |
 | skin: `shadow` | `shadow must be { size, drop, alpha, color } or false`; `unknown field "<name>" in shadow`; `shadow.size must be a number from 0 to 64`; `shadow.drop must be a number from -32 to 32`; `shadow.alpha must be a number from 0 to 1`; `shadow.color must be a token's name or a colour` |
 | skin: `artTint` | `artTint must be { tint, brightness, desaturate }`; `unknown field "<name>" in artTint`; `artTint.tint must be a token's name or a colour`; `artTint.brightness must be a number from -1 to 1`; `artTint.desaturate must be a number from 0 to 1` |
@@ -1451,14 +1451,14 @@ you see:
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local function refused(pattern, ok, why)
 	assert(ok == false and why:find(pattern, 1, true), tostring(why))
 end
 refused("the spec must be a table", Theme.RegisterSkin("ref-v1", "oops"))
 refused('unknown field "colour"', Theme.RegisterSkin("ref-v2", { name = "X", addon = ADDON, colour = "#fff" }))
 refused("the id must be a word", Theme.RegisterSkin("2fast", { name = "X", addon = ADDON }))
-refused('the id "halo" is taken (Polestar)', Theme.RegisterSkin("halo", { name = "X", addon = ADDON }))
+refused('the id "halo" is taken (HopHopQuest)', Theme.RegisterSkin("halo", { name = "X", addon = ADDON }))
 refused("needs Skin API 9", Theme.RegisterSkin("ref-v3", { api = 9, name = "X", addon = ADDON }))
 refused("base must be one of", Theme.RegisterSkin("ref-v4", { name = "X", addon = ADDON, base = "moonlit" }))
 refused('scheme "nope" is not registered', Theme.RegisterSkin("ref-v5", { name = "X", addon = ADDON, scheme = "nope" }))
@@ -1475,30 +1475,30 @@ refused("defaultVariant goes with variants", Theme.RegisterSkin("ref-v11", { nam
 ## Run-time errors
 
 Every painter, hook, resolver, `onApply` and `onLeave` of a registered skin
-runs under `pcall`. On the first error, Polestar:
+runs under `pcall`. On the first error, HopHopQuest:
 
 1. records it once in its error list as `skin <id> (<addon>): <error>`
-   (shown by `/polestar report`, and `Theme.SkinInfo(id).failed` holds it;
+   (shown by `/hophopquest report`, and `Theme.SkinInfo(id).failed` holds it;
    a resolver's error starts with `resolve: `);
 2. prints one chat line: *"The skin <name> (from <addon>) ran into an error,
-   so Polestar's own look stands in until you reload. Its addon may need an
+   so HopHopQuest's own look stands in until you reload. Its addon may need an
    update."*;
 3. turns the skin off **for the session**: `Theme.SkinId()` answers
-   `"polestar"`, everything is repainted in Polestar's own look, your
+   `"hophopquest"`, everything is repainted in HopHopQuest's own look, your
    `onLeave` runs once, and none of your painters, hooks or resolver run
    again;
 4. keeps the player's choice: `ui.skin` still names your skin, so after a
    `/reload` with a fixed addon it is back without the player doing anything.
 
 A refused registration is not a run-time error: nothing is registered, the
-player sees Polestar's own look, and their saved choice waits. When the
+player sees HopHopQuest's own look, and their saved choice waits. When the
 player had chosen that skin, one chat line says so, naming your addon and
 the reason ([RegisterSkin](#registerskinid-spec)).
 
 ## Capabilities
 
 `Theme.HasCapability(name)` is `true` for each of these in version 2. The
-ones marked **2** arrived with version 2 (Polestar 0.3.8); the rest were in
+ones marked **2** arrived with version 2 (HopHopQuest 0.3.8); the rest were in
 version 1, the API's preview before it.
 
 | Capability | Means |
@@ -1511,7 +1511,7 @@ version 1, the API's preview before it.
 | `icons` | the `icons` map |
 | `media.band`, `media.bandStars`, `media.medallion` | each `media` key |
 | `media.dart` (**2**) | `media.dart` and `media.dartEdge`: the arrow's dart |
-| `media.pins` (**2**) | `media.pinFill` and `media.pinRim`: Polestar's map pin |
+| `media.pins` (**2**) | `media.pinFill` and `media.pinRim`: HopHopQuest's map pin |
 | `arrow.style`, `mapIcons` | the `arrow` and `mapIcons` fields |
 | `events` | `onApply`, `onLeave` |
 | `preview` | `DrawSkinCard`, `DrawSchemeCard`, cards in the picker |
@@ -1526,14 +1526,14 @@ version 1, the API's preview before it.
 | `kit.glow`, `kit.gameArt`, `kit.crossfade`, `kit.tintArt`, `kit.color` (**2**) | those kit functions |
 | `kit.gradient.horizontal` (**2**) | `kit.gradient`'s `"HORIZONTAL"` |
 | `arrow.parts` (**2**), `pin.parts` (**2**) | the parts the `arrow` and `pin` hooks are handed |
-| `skins.installed` (**2**) | `## X-Polestar-Skin`, `InstalledSkins`, `LoadSkinAddon`, `LoadInstalledSkins`, `SkinBuilder`, `SkinWaits` |
-| `layouts` (**2**) | [Layouts](#layouts): `RegisterLayout`, `SetLayout`, `## X-Polestar-Layout` and the functions beside them |
+| `skins.installed` (**2**) | `## X-HopHopQuest-Skin`, `InstalledSkins`, `LoadSkinAddon`, `LoadInstalledSkins`, `SkinBuilder`, `SkinWaits` |
+| `layouts` (**2**) | [Layouts](#layouts): `RegisterLayout`, `SetLayout`, `## X-HopHopQuest-Layout` and the functions beside them |
 | `theme.functions` (**2**) | the [Theme functions](#other-theme-functions-a-skin-may-use) under the version promise |
 | `surfaces.window`, `surfaces.guide`, `surfaces.toast`, `surfaces.panel`, `surfaces.sidebar`, `surfaces.inset`, `surfaces.button`, `surfaces.tile`, `surfaces.dropdown`, `surfaces.editbox`, `surfaces.checkbox`, `surfaces.tab`, `surfaces.close`, `surfaces.scrollbar` | each painter kind |
 | `surfaces.arrow`, `surfaces.pin`, `surfaces.guideTitle` | those hooks |
 | `surfaces.guideRow`, `surfaces.guideLayout`, `surfaces.guideRender`, `surfaces.guideProgress`, `surfaces.guideAnchor`, `surfaces.guideTab`, `surfaces.guidePlace`, `surfaces.guideMenu`, `surfaces.guideTakes`, `surfaces.guidePerson`, `surfaces.guideInset`, `surfaces.guideUpRow`, `surfaces.guideShows`, `surfaces.guideSpace`, `surfaces.guideKindRow`, `surfaces.guideMeter`, `surfaces.card`, `surfaces.toast`, `surfaces.actionButton` (**2**), `surfaces.trackerPlace` (0.4.4) | those hooks |
 
 Note `surfaces.toast` names both the `toast` painter kind and the `toast`
-hook: both are in version 2. A later Polestar adds capabilities without
+hook: both are in version 2. A later HopHopQuest adds capabilities without
 raising `API_VERSION`; test for the one you need and leave the feature out
 where it is missing ([versioning](versioning.md)).

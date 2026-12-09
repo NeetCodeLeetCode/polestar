@@ -29,11 +29,11 @@ pub fn measure(codex_lua: &Path, order: &[String], files: &[(String, String)]) -
 	// The scratch folder and script are named by the process AND this call, not by the process alone.
 	// `cargo test` runs tests as threads of one process, so two tests that build a pack at the same time
 	// (e.g. codex::buildcodex_writes_deterministic_json_… and codex::buildcodex_gives_each_npc_place_…)
-	// used to share `polestar-codex-pack-{pid}`: one call's `remove_dir_all` below deleted the files the
+	// used to share `hophopquest-codex-pack-{pid}`: one call's `remove_dir_all` below deleted the files the
 	// other was about to `dofile`, and the test failed now and then with "cannot open
-	// /tmp/polestar-codex-pack-<pid>/Spells1.lua" (or Meta.lua), depending on which thread got there first.
+	// /tmp/hophopquest-codex-pack-<pid>/Spells1.lua" (or Meta.lua), depending on which thread got there first.
 	let pid = format!("{}-{}", std::process::id(), CALLS.fetch_add(1, Ordering::Relaxed));
-	let dir = std::env::temp_dir().join(format!("polestar-codex-pack-{pid}"));
+	let dir = std::env::temp_dir().join(format!("hophopquest-codex-pack-{pid}"));
 	let _ = std::fs::remove_dir_all(&dir);
 	std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 	let res = (|| {
@@ -47,11 +47,11 @@ pub fn measure(codex_lua: &Path, order: &[String], files: &[(String, String)]) -
 		let program = format!(
 			r#"
 local ns = {{}}
-Polestar = ns
+HopHopQuest = ns
 function ns.RegisterMapFrames() end
 -- (Codex.lua asks the faction for the Alliance's own way into the City of Dalaran.)
 ns.Compat = {{ GetPlayerFaction = function() return "Horde" end }}
-loadfile({codex})("Polestar", ns)
+loadfile({codex})("HopHopQuest", ns)
 local C = ns.Codex
 collectgarbage("collect"); collectgarbage("collect")
 local base = collectgarbage("count")
@@ -73,7 +73,7 @@ io.write(string.format("%.1f %.1f %d %.1f\n", raw, decoded, #keep, loadMs))
 			codex = lua_string(&codex_lua.to_string_lossy()),
 			files = paths.join(", ")
 		);
-		let script = std::env::temp_dir().join(format!("polestar-codex-mem-{pid}.lua"));
+		let script = std::env::temp_dir().join(format!("hophopquest-codex-mem-{pid}.lua"));
 		std::fs::write(&script, &program).map_err(|e| e.to_string())?;
 		let out = run(&script, &program);
 		let _ = std::fs::remove_file(&script);

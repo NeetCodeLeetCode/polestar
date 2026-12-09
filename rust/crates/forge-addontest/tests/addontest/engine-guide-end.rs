@@ -17,52 +17,52 @@ w.moveTo(1411, 52, 43)
 // Durotar's shape: four quests, the last the hand-off to the next zone. @NEXT@ is its `next` (and choices).
 const GUIDES: &str = r#"
 local function q(id, title) return { goals = { { t = "accept", quest = id, title = title, map = 1411, x = 50, y = 50 } } } end
-Polestar.RegisterGuide({ id = "test/durotar", pack = "test", title = "Durotar", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411,
+HopHopQuest.RegisterGuide({ id = "test/durotar", pack = "test", title = "Durotar", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411,
 	@NEXT@ steps = { q(10, "Your Place"), q(11, "Cutting Teeth"), q(12, "Sarkoth"), q(13, "Far Watch Post") } })
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 12, maxLevel = 16, zone = 1413,
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 12, maxLevel = 16, zone = 1413,
 	steps = { { goals = { { t = "level", level = 16 } } } } })
-Polestar.RegisterGuide({ id = "test/silverpine", pack = "test", title = "Silverpine Forest", faction = "Horde", minLevel = 10, maxLevel = 18,
+HopHopQuest.RegisterGuide({ id = "test/silverpine", pack = "test", title = "Silverpine Forest", faction = "Horde", minLevel = 10, maxLevel = 18,
 	steps = { { goals = { { t = "level", level = 18 } } } } })
-Polestar.RegisterGuide({ id = "test/cooking", pack = "test", title = "Cooking", category = "Professions", next = "test/cooking2",
+HopHopQuest.RegisterGuide({ id = "test/cooking", pack = "test", title = "Cooking", category = "Professions", next = "test/cooking2",
 	steps = { q(20, "Cooking 1") } })
-Polestar.RegisterGuide({ id = "test/cooking2", pack = "test", title = "Cooking 2", category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/cooking2", pack = "test", title = "Cooking 2", category = "Professions",
 	steps = { { goals = { { t = "level", level = 30 } } } } })
 -- Dun Morogh's shape: the last step is the walk on to the next zone.
 local walk = { title = "The Barrens", goals = { { t = "goto", map = 1413, x = 50, y = 50, text = "The Barrens" } } }
-Polestar.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 	steps = { q(30, "One"), q(31, "Two"), q(32, "Three"), walk } })
 -- Hillsbrad Foothills & Arathi Highlands (30-32)'s shape: an early stop in the Undercity (its flight master, a
 -- goto on the city's map) and the flight back there at the end (a fly goal naming the city's area).
-Polestar.RegisterGuide({ id = "test/undercity", pack = "test", title = "Undercity", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/undercity", pack = "test", title = "Undercity", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 	steps = { q(100, "Korran"), { title = "Fly to Tarren Mill", goals = { { t = "goto", map = 1458, x = 63.1, y = 48.3, text = "Undercity flight master" } } },
 		q(101, "Tarren Mill"), q(102, "Hammerfall"),
 		{ title = "Fly to Undercity", goals = { { t = "goto", map = 1413, x = 73.1, y = 32.7, text = "Hammerfall flight master" },
 			{ t = "fly", location = "Undercity", area = 1497 } } } } })
 -- Stranglethorn's shape: trailing steps that only offer (riding at a level, all optional; a note), and one
 -- ending at any class trainer.
-Polestar.RegisterGuide({ id = "test/offer", pack = "test", title = "Offer", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/offer", pack = "test", title = "Offer", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 	steps = { q(50, "One"), q(51, "Two"), q(52, "Last quest"),
 		{ title = "Riding", when = { { k = "level", op = ">=", n = 5 } }, goals = { { t = "train", npc = 7954, optional = true }, { t = "vendor", npc = 7955, optional = true } } },
 		{ goals = { { t = "note", text = "Next: the Barrens." } } } } })
-Polestar.RegisterGuide({ id = "test/trainer", pack = "test", title = "Trainer", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/trainer", pack = "test", title = "Trainer", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 	steps = { q(60, "One"), q(61, "Two"), { title = "Class trainer", goals = { { t = "train", class = true } } } } })
 -- The Barrens' Kolkar chain at Regthar Deathgate (#998): each hand-in opens the next quest, and the last
 -- step is the chain's last hand-in.
 local function at(t, id, pre)
 	return { t = t, quest = id, title = "Kolkar " .. id, npc = 3389, npcName = "Regthar Deathgate", map = 1413, x = 45, y = 28, pre = pre }
 end
-Polestar.RegisterGuide({ id = "test/kolkar", pack = "test", title = "Kolkar", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1413, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/kolkar", pack = "test", title = "Kolkar", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1413, next = "test/barrens",
 	steps = { { goals = { at("accept", 850) } }, { goals = { at("turnin", 850), at("accept", 851, { 850 }) } }, q(70, "Elsewhere"),
 		{ goals = { at("turnin", 851), at("accept", 852, { 851 }) } }, q(71, "Elsewhere too"), { goals = { at("turnin", 852) } } } })
 -- The end of The Barrens (19-23) for a Druid: the last step for everyone (Regthar), then the class's own trip
 -- (Cat Form, done in its class guide as well), here for the character's class (Warrior).
 local mine = { classes = { "WARRIOR" } }
-Polestar.RegisterGuide({ id = "test/catform", pack = "test", title = "Cat Form", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/catform", pack = "test", title = "Cat Form", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 	steps = { q(90, "One"), q(91, "Two"), q(92, "Regthar"),
 		{ title = "Moonglade", only = mine, goals = { { t = "accept", quest = 93, title = "To Thunder Bluff", map = 1413, x = 60, y = 60 } } },
 		{ title = "Turak Runetotem", only = mine, goals = { { t = "turnin", quest = 93, title = "To Thunder Bluff", map = 1413, x = 61, y = 61 } } } } })
 -- Stranglethorn's end for a Dwarf: the last step for everyone, then a trip home only that race takes.
-Polestar.RegisterGuide({ id = "test/home", pack = "test", title = "Home", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+HopHopQuest.RegisterGuide({ id = "test/home", pack = "test", title = "Home", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 	steps = { q(94, "One"), q(95, "Two"), q(96, "Last for everyone"),
 		{ title = "Home", goals = { { t = "goto", map = 1413, x = 70, y = 70, text = "Home", only = { races = { "Orc" } } } } } } })
 "#;
@@ -70,16 +70,16 @@ Polestar.RegisterGuide({ id = "test/home", pack = "test", title = "Home", factio
 const NEXT: &str = r#"next = "test/barrens","#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.25) end
 LOG = {}
-Polestar.On("GUIDE_END", function(id, i)
+HopHopQuest.On("GUIDE_END", function(id, i)
 	LOG[#LOG + 1] = "GUIDE_END " .. id .. " undone=" .. i.undone .. " live=" .. tostring(i.live) .. " next=" .. tostring(i.next) .. " choose=" .. tostring(i.choose)
 end)
-Polestar.On("GUIDE_STEPS_LEFT", function(id, i) LOG[#LOG + 1] = "GUIDE_STEPS_LEFT " .. id .. " left=" .. i.left .. " live=" .. tostring(i.live) end)
+HopHopQuest.On("GUIDE_STEPS_LEFT", function(id, i) LOG[#LOG + 1] = "GUIDE_STEPS_LEFT " .. id .. " left=" .. i.left .. " live=" .. tostring(i.live) end)
 for _, m in ipairs({ "GUIDE_COMPLETED", "GUIDE_CHANGED", "ROUTE_CHOICE", "GUIDE_CONTINUED" }) do
-	Polestar.On(m, function(a, b) LOG[#LOG + 1] = m .. " " .. tostring(a) .. (b and (" " .. tostring(b)) or "") end)
+	HopHopQuest.On(m, function(a, b) LOG[#LOG + 1] = m .. " " .. tostring(a) .. (b and (" " .. tostring(b)) or "") end)
 end
 function takeLog() local l = LOG; LOG = {}; return l end
 -- The player's way through: Your Place skipped, Far Watch Post looked up and taken; two quests left.
@@ -101,8 +101,8 @@ fn run(o: Run) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: o.saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: o.saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: [TEST_PACK, TEST_SOURCE, &GUIDES.replace("@NEXT@", o.next), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE")"#, r#"E.SetGuide("test/durotar"); flush(); takeLog()"#, o.script]
 			.join("\n"),
 		..Default::default()
@@ -120,7 +120,7 @@ fn the_last_step_done_with_steps_left_open_tells_them_and_ends_the_guide_once_th
 		script: r#"
 			farWatchFirst()
 			local r = { log = takeLog(), guide = E.GetGuide().id, step = E.GetStepIndex(), ended = E.GuideEnded("test/durotar"),
-				saved = PolestarCharDB.guideEnds["test/durotar"] or false, next = E.NextGuide("test/durotar") }
+				saved = HopHopQuestCharDB.guideEnds["test/durotar"] or false, next = E.NextGuide("test/durotar") }
 			w.accept(11, {}); flush(); w.accept(12, {}); flush()
 			r.later = { log = takeLog(), guide = E.GetGuide().id, ended = E.GuideEnded("test/durotar") }
 			emit(r)"#,
@@ -162,7 +162,7 @@ fn the_last_step_done_with_steps_left_open_tells_them_and_ends_the_guide_once_th
 	let continuing = run(Run {
 		next: NEXT,
 		saved: Some(&format!(
-			"{}\nPolestarDB = {{ schema = 1, settings = {{ behavior = {{ guideEnd = \"continue\" }} }} }}\nstub.world.onQuest(13)",
+			"{}\nHopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ guideEnd = \"continue\" }} }} }}\nstub.world.onQuest(13)",
 			saved_end(None, r#"skipped = { ["test/durotar"] = { [1] = true } },"#)
 		)),
 		script: r#"flush(); emit({ log = takeLog(), ended = E.GuideEnded("test/durotar") })"#,
@@ -177,12 +177,12 @@ const SKIPPED_REST: &str = r#"skipped = { ["test/durotar"] = { [1] = true, [2] =
 /// and `more` fields.
 fn saved_end(shape: Option<&str>, more: &str) -> String {
 	let shape = shape.map(|s| format!(r#"shapes = {{ ["test/durotar"] = {s} }},"#)).unwrap_or_default();
-	format!(r#"PolestarCharDB = {{ schema = 1, {shape} {more} guideEndsV = 2, guideEnds = {{ ["test/durotar"] = true }} }}"#)
+	format!(r#"HopHopQuestCharDB = {{ schema = 1, {shape} {more} guideEndsV = 2, guideEnds = {{ ["test/durotar"] = true }} }}"#)
 }
 
 // state(): Durotar's end as the engine and the save have it, the live step, and what was fired since the last look.
-const STATE: &str = r#"function state() return { ended = E.GuideEnded("test/durotar"), saved = PolestarCharDB.guideEnds["test/durotar"] or false,
-	step = E.GetStepIndex(), live = E.GetLiveStep() or false, shape = PolestarCharDB.shapes["test/durotar"], log = takeLog() } end"#;
+const STATE: &str = r#"function state() return { ended = E.GuideEnded("test/durotar"), saved = HopHopQuestCharDB.guideEnds["test/durotar"] or false,
+	step = E.GetStepIndex(), live = E.GetLiveStep() or false, shape = HopHopQuestCharDB.shapes["test/durotar"], log = takeLog() } end"#;
 
 fn with_state(script: &str) -> String {
 	format!("{STATE}\n{script}")
@@ -216,11 +216,11 @@ fn a_guide_whose_steps_changed_in_an_update_forgets_the_old_guide_s_end_the_same
 #[test]
 fn an_end_saved_before_0_3_6_is_dropped_on_the_first_load_even_with_the_same_steps_and_its_last_step_done() {
 	let legacy = format!(
-		r#"PolestarCharDB = {{ schema = 1, shapes = {{ ["test/durotar"] = {} }}, guideEnds = {{ ["test/durotar"] = true }} }}
+		r#"HopHopQuestCharDB = {{ schema = 1, shapes = {{ ["test/durotar"] = {} }}, guideEnds = {{ ["test/durotar"] = true }} }}
 stub.world.onQuest(13)"#,
 		durotar_shape()
 	);
-	let out = run(Run { next: NEXT, saved: Some(&legacy), script: &with_state("flush(); local r = state(); r.v = PolestarCharDB.guideEndsV; emit(r)") });
+	let out = run(Run { next: NEXT, saved: Some(&legacy), script: &with_state("flush(); local r = state(); r.v = HopHopQuestCharDB.guideEndsV; emit(r)") });
 	assert_eq!(json!([out["ended"], out["saved"], out["live"], out["log"], out["v"]]), json!([false, false, 1, {}, 3]));
 }
 
@@ -255,7 +255,7 @@ fn an_accept_held_back_by_its_level_never_ends_the_guide_with_a_live_step_the_en
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.RegisterGuide({ id = "test/lakeshire", pack = "test", title = "Lakeshire", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411,
+			HopHopQuest.RegisterGuide({ id = "test/lakeshire", pack = "test", title = "Lakeshire", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411,
 				steps = { { goals = { { t = "accept", quest = 80, title = "One", map = 1411, x = 50, y = 50 } } },
 					{ goals = { { t = "accept", quest = 81, title = "Two", map = 1411, x = 50, y = 50 },
 						{ t = "accept", quest = 82, title = "Murloc Poachers", minLevel = 20, map = 1411, x = 50, y = 50 } } },
@@ -285,7 +285,7 @@ fn playing_it_through_ends_it_complete_and_start_next_loads_the_next_guide_in_th
 			for q = 10, 13 do w.accept(q, {}); flush() end
 			local r = { log = takeLog(), guide = E.GetGuide().id }
 			r.started = E.StartNext("test/durotar")
-			r.after = { log = takeLog(), guide = E.GetGuide().id, tabs = tabs(), stored = PolestarCharDB.guide }
+			r.after = { log = takeLog(), guide = E.GetGuide().id, tabs = tabs(), stored = HopHopQuestCharDB.guide }
 			emit(r)"#,
 	});
 	assert_eq!(out["log"], json!(["GUIDE_COMPLETED test/durotar", "GUIDE_END test/durotar undone=0 live=nil next=test/barrens choose=nil"]));
@@ -346,7 +346,7 @@ fn other_guides_keep_handing_off_by_themselves_and_a_guide_opened_at_its_end_doe
 fn continue_automatically_hands_off_at_completion_and_says_so() {
 	let out = run(Run {
 		next: NEXT,
-		saved: Some(r#"PolestarDB = { schema = 1, settings = { behavior = { guideEnd = "continue" } } }"#),
+		saved: Some(r#"HopHopQuestDB = { schema = 1, settings = { behavior = { guideEnd = "continue" } } }"#),
 		script: r#"for q = 10, 13 do w.accept(q, {}); flush() end
 			emit({ log = takeLog(), guide = E.GetGuide().id })"#,
 	});
@@ -362,11 +362,11 @@ fn continue_automatically_hands_off_at_completion_and_says_so() {
 #[test]
 fn the_old_continue_to_the_next_guide_toggle_is_dropped_and_both_values_start_on_ask() {
 	for old in ["false", "true"] {
-		let saved = format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ autoNextGuide = {old}, autoAccept = false }} }} }}");
+		let saved = format!("HopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ autoNextGuide = {old}, autoAccept = false }} }} }}");
 		let out = run(Run {
 			next: NEXT,
 			saved: Some(&saved),
-			script: r#"emit({ old = PolestarDB.settings.behavior.autoNextGuide or "gone", now = Polestar.Get("behavior.guideEnd"), kept = Polestar.Get("behavior.autoAccept") })"#,
+			script: r#"emit({ old = HopHopQuestDB.settings.behavior.autoNextGuide or "gone", now = HopHopQuest.Get("behavior.guideEnd"), kept = HopHopQuest.Get("behavior.autoAccept") })"#,
 		});
 		assert_eq!(out, json!({ "old": "gone", "now": "ask", "kept": false }), "autoNextGuide = {old}");
 	}
@@ -582,12 +582,12 @@ fn a_last_step_at_the_hub_the_guide_starts_from_with_its_flight_path_known_is_no
 		saved: None,
 		script: r#"
 			w.addMap(1418, { name = "Badlands", c = 0, left = 3000, right = 0, top = 1000, bottom = -2000 })
-			Polestar.RegisterGuide({ id = "test/kargath", pack = "test", title = "Riverglades", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/kargath", pack = "test", title = "Riverglades", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { { title = "Into the valley", goals = { { t = "goto", map = 1411, x = 60, y = 60, text = "The valley" } } },
 					q(120, "One"), q(121, "Two"), q(122, "Three"),
 					{ title = "Kargath", goals = { { t = "enter", location = "Badlands" },
 						{ t = "getfp", location = "Kargath", node = 21, map = 1418, x = 4, y = 44.8, f = "e" } } } } })
-			Polestar.CharState().flags.taxi = { [21] = true }
+			HopHopQuest.CharState().flags.taxi = { [21] = true }
 			E.SetGuide("test/kargath"); flush(); takeLog()
 			local function kargath() w.moveTo(1418, 4, 44.8); w.setZone("Badlands", "Kargath"); stub.advance(1.5) end
 			kargath()
@@ -607,7 +607,7 @@ fn a_last_step_at_the_hub_the_guide_starts_from_with_its_flight_path_known_is_no
 // is done before the rest of the guide (#3501, #3517).
 const ON_THE_WAY: &str = r#"
 	local function at(t, id, x, y) return { goals = { { t = t, quest = id, title = "Errand " .. id, npc = 9000 + id, npcName = "Giver " .. id, map = 1411, x = x, y = y } } } end
-	Polestar.RegisterGuide({ id = "test/onway", pack = "test", title = "On the way", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+	HopHopQuest.RegisterGuide({ id = "test/onway", pack = "test", title = "On the way", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 		steps = { at("accept", 300, 52, 43), at("accept", 301, 52, 43), at("turnin", 301, 70, 70), at("accept", 302, 70, 70), at("turnin", 302, 70, 70),
 			{ goals = { { t = "turnin", quest = 300, title = "Errand 300", npc = 9300, npcName = "Giver 300", map = 1411, x = 52, y = 43 } } } } })
 	E.SetGuide("test/onway"); flush(); takeLog()
@@ -628,7 +628,7 @@ fn the_last_hand_in_done_before_the_rest_says_how_many_steps_are_left_and_the_en
 			local line = E.GetWhileHere()
 			local r = {{ live = E.GetLiveStep(), line = line and (line.step .. " " .. line.hereText) or "none" }}
 			w.turnIn(300); flush()
-			r.handedIn = {{ log = takeLog(), live = E.GetLiveStep(), ended = E.GuideEnded("test/onway"), saved = PolestarCharDB.guideEnds["test/onway"] or false }}
+			r.handedIn = {{ log = takeLog(), live = E.GetLiveStep(), ended = E.GuideEnded("test/onway"), saved = HopHopQuestCharDB.guideEnds["test/onway"] or false }}
 			w.turnIn(301); flush()
 			r.oneDone = takeLog()
 			w.accept(302, {{}}); flush(); w.turnIn(302); flush()
@@ -646,7 +646,7 @@ fn the_last_hand_in_done_before_the_rest_says_how_many_steps_are_left_and_the_en
 		next: NEXT,
 		saved: None,
 		script: &format!(
-			r#"Polestar.Set("behavior.whileHere", false)
+			r#"HopHopQuest.Set("behavior.whileHere", false)
 			{ON_THE_WAY}
 			local r = {{ line = E.GetWhileHere() or "none" }}
 			w.turnIn(300); flush()
@@ -706,7 +706,7 @@ fn work_carried_to_a_later_guide_does_not_hold_the_end() {
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.RegisterGuide({ id = "test/carry", pack = "test", title = "Carry", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/carry", pack = "test", title = "Carry", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { { goals = { { t = "accept", quest = 330, title = "Carried", map = 1411, x = 50, y = 50 } } },
 					{ goals = { { t = "complete", quest = 330, title = "Carried", carriedTo = "test/barrens", map = 1411, x = 60, y = 60 } } },
 					{ goals = { { t = "accept", quest = 331, title = "Last", map = 1411, x = 50, y = 50 } } },
@@ -727,7 +727,7 @@ fn work_carried_to_a_later_guide_does_not_hold_the_end() {
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.RegisterGuide({ id = "test/carrylast", pack = "test", title = "Carry last", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/carrylast", pack = "test", title = "Carry last", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { { goals = { { t = "accept", quest = 340, title = "Carried", map = 1411, x = 50, y = 50 } } },
 					{ goals = { { t = "accept", quest = 342, title = "Open", map = 1411, x = 55, y = 55 } } },
 					{ goals = { { t = "accept", quest = 341, title = "Last", map = 1411, x = 50, y = 50 } } },
@@ -750,7 +750,7 @@ fn work_carried_to_a_later_guide_does_not_hold_the_end() {
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.RegisterGuide({ id = "test/carryclass", pack = "test", title = "Carry class", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/carryclass", pack = "test", title = "Carry class", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { { goals = { { t = "accept", quest = 350, title = "Carried", map = 1411, x = 50, y = 50 } } },
 					{ goals = { { t = "complete", quest = 350, title = "Carried", carriedTo = "test/barrens", map = 1411, x = 60, y = 60 } } },
 					{ goals = { { t = "accept", quest = 351, title = "Last", map = 1411, x = 50, y = 50 } } },
@@ -804,10 +804,10 @@ fn the_last_step_done_during_a_level_wait_tells_the_steps_left_at_once() {
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.dungeonRoute = true
-			Polestar.Set("behavior.dungeons", "run")
+			HopHopQuest.dungeonRoute = true
+			HopHopQuest.Set("behavior.dungeons", "run")
 			local function at(t, id, x, y) return { goals = { { t = t, quest = id, title = "Errand " .. id, npc = 9000 + id, npcName = "Giver " .. id, map = 1411, x = x, y = y } } } end
-			Polestar.RegisterGuide({ id = "test/wait", pack = "test", title = "Wait", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/wait", pack = "test", title = "Wait", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { at("accept", 300, 52, 43), at("accept", 301, 52, 43),
 					{ goals = { { t = "accept", quest = 360, title = "Errand 360", npc = 9360, npcName = "Giver 360", minLevel = 5, map = 1411, x = 70, y = 70 } } },
 					{ title = "Deadmines", when = { { k = "dungeon", name = "The Deadmines", map = 36 } }, goals = { { t = "accept", quest = 361, title = "Errand 361", map = 1411, x = 75, y = 75 } } },
@@ -836,7 +836,7 @@ fn a_group_quest_waiting_for_its_answer_is_a_step_left() {
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.RegisterGuide({ id = "test/askgroup", pack = "test", title = "Ask group", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/askgroup", pack = "test", title = "Ask group", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { { goals = { { t = "accept", quest = 300, title = "Errand 300", map = 1411, x = 50, y = 50 } } },
 					{ title = "Group quest", when = { { k = "group", q = 400 } }, goals = { { t = "accept", quest = 400, title = "Group 400", map = 1411, x = 55, y = 55 } } },
 					{ along = true, goals = { { t = "complete", quest = 400, title = "Group 400", map = 1411, x = 56, y = 56 } } },
@@ -861,7 +861,7 @@ fn bringing_a_skipped_step_back_after_the_last_step_done_in_turn_tells_nothing()
 		next: NEXT,
 		saved: None,
 		script: r#"
-			Polestar.RegisterGuide({ id = "test/unskip", pack = "test", title = "Unskip", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
+			HopHopQuest.RegisterGuide({ id = "test/unskip", pack = "test", title = "Unskip", faction = "Horde", minLevel = 1, maxLevel = 12, zone = 1411, next = "test/barrens",
 				steps = { { goals = { { t = "accept", quest = 300, title = "Errand 300", map = 1411, x = 50, y = 50 } } },
 					{ goals = { { t = "accept", quest = 301, title = "Errand 301", map = 1411, x = 55, y = 55 } } },
 					{ goals = { { t = "turnin", quest = 300, title = "Errand 300", map = 1411, x = 50, y = 50 } } },
@@ -909,7 +909,7 @@ fn an_end_told_in_turn_stands_when_a_skipped_step_is_brought_back() {
 // and before).
 #[test]
 fn an_end_told_in_turn_stands_over_a_reload_after_a_step_is_brought_back() {
-	let saved = r#"PolestarCharDB = { schema = 1, guideEndsV = 3, guideEnds = { ["test/durotar"] = true } }
+	let saved = r#"HopHopQuestCharDB = { schema = 1, guideEndsV = 3, guideEnds = { ["test/durotar"] = true } }
 stub.world.onQuest(11); stub.world.onQuest(12); stub.world.onQuest(13)"#;
 	let out = run(Run {
 		next: NEXT,

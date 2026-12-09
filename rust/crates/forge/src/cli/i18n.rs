@@ -1,4 +1,4 @@
-//! `forge i18n`: Polestar's translations (docs/TRANSLATING.md; forge_i18n): the interface strings
+//! `forge i18n`: HopHopQuest's translations (docs/TRANSLATING.md; forge_i18n): the interface strings
 //! (status, check, sync, keys, import), a pack's guide texts (guides sync|check|stats) and the English
 //! left on a non-English client (leaks), and the translations against the client's names (audit). Port of tools/commands/i18n.js; `i18n fit` still runs there,
 //! and the names addons are `forge data names`.
@@ -20,12 +20,12 @@ pub fn usage_text() -> String {
 	format!(
 		"usage: forge i18n <status|check|sync|keys|import|leaks|audit|guides> [options]
 
-Polestar's interface translations (docs/TRANSLATING.md): one file per
-locale, Interface.lua in its language folder addon/Polestar_<locale>, and
-the Recorder's, addon/Polestar_Recorder/Locales/<locale>.lua. Locales: {}.
-check and sync read both addons; status, keys and import read Polestar's
+HopHopQuest's interface translations (docs/TRANSLATING.md): one file per
+locale, Interface.lua in its language folder addon/HopHopQuest_<locale>, and
+the Recorder's, addon/HopHopQuest_Recorder/Locales/<locale>.lua. Locales: {}.
+check and sync read both addons; status, keys and import read HopHopQuest's
 unless --addon names the other. (`i18n fit` still runs on node
-tools/polestar.js; the names addons are forge data names.)
+tools/hophopquest.js; the names addons are forge data names.)
 
   i18n status                per locale: its language, status (reviewed or
                              ai), translators, and how many keys it
@@ -64,7 +64,7 @@ tools/polestar.js; the names addons are forge data names.)
                              data/i18n/leaks-allow.json does not allow,
                              grouped by where it came from (an untranslated
                              interface string or guide text, a name missing
-                             from the names pack, a name Polestar.Names was
+                             from the names pack, a name HopHopQuest.Names was
                              not asked for, English in the code). Fails (exit
                              1) on any, or on a scene that errors. Scenes
                              (--scene; default all):
@@ -130,8 +130,8 @@ options:
   --data <dir>      guides: the reference data (default data/forever)
   --only <path,...> guides sync, check: only these guide files (in the pack)
   --markdown        status: a Markdown table
-  --addon <name>    status, check, sync, keys, import: Polestar or
-                    Polestar_Recorder only
+  --addon <name>    status, check, sync, keys, import: HopHopQuest or
+                    HopHopQuest_Recorder only
   --root <dir>      the checkout (default: the one above here, else above the forge binary)",
 		LOCALE_CODES.join(", "),
 		wrap_words(&format!("{}.", scenes.join(", ")), 29)
@@ -200,7 +200,7 @@ fn run(args: &[String]) -> Result<u8, Fail> {
 		return Err(usage("i18n names is forge data names [<locale>...] (docs/forge/data.md)"));
 	}
 	if sub == "fit" {
-		return Err(usage(format!("i18n {sub} still runs on the JS tools: node tools/polestar.js i18n {sub}")));
+		return Err(usage(format!("i18n {sub} still runs on the JS tools: node tools/hophopquest.js i18n {sub}")));
 	}
 	let root = absolute(&checkout(opt(args, "--root"))?);
 	let o = Opts { args, root, json: args.iter().any(|a| a == "--json") };
@@ -224,7 +224,7 @@ fn locales(positional: &[String]) -> Result<Vec<String>, Fail> {
 	positional.iter().map(|l| if locale(l).is_some() { Ok(l.clone()) } else { Err(usage(format!("unknown locale \"{l}\": one of {}", LOCALE_CODES.join(", ")))) }).collect()
 }
 
-/// --addon <name> -> that addon; else every addon, or Polestar's alone for the commands that read one.
+/// --addon <name> -> that addon; else every addon, or HopHopQuest's alone for the commands that read one.
 fn addons<'a>(o: &Opts, one: bool) -> Result<Vec<&'a Addon>, Fail> {
 	if let Some(a) = o.opt("--addon") {
 		return match ADDONS.iter().find(|x| x.name == a) {
@@ -341,7 +341,7 @@ fn check(o: &Opts, positional: &[String]) -> Result<u8, Fail> {
 		}
 		if positional.is_empty() {
 			for f in stray_files(&dir) {
-				fail(format!("{}: not a locale Polestar ships (LOCALES in rust/crates/forge-guide/src/locales.rs)", rel(&f)));
+				fail(format!("{}: not a locale HopHopQuest ships (LOCALES in rust/crates/forge-guide/src/locales.rs)", rel(&f)));
 			}
 		}
 		for (l, s) in &st.locales {
@@ -392,7 +392,7 @@ fn check(o: &Opts, positional: &[String]) -> Result<u8, Fail> {
 	Ok(0)
 }
 
-/// Writes the files that changed. A new Polestar locale file is Interface.lua in its language folder,
+/// Writes the files that changed. A new HopHopQuest locale file is Interface.lua in its language folder,
 /// whose TOC (forge_guide::toc::language_toc) lists it; another addon's TOC lists its files. -> how many
 /// were written.
 fn write_sync(files: &[(PathBuf, String)]) -> Result<usize, String> {
@@ -718,7 +718,7 @@ fn pack_guides(o: &Opts, only: Option<&[String]>) -> Result<Pack, Fail> {
 		Some(p) => absolute(Path::new(&p)),
 		None => find_pack_dir(&cwd).unwrap_or_else(|| official.clone()),
 	};
-	// Polestar's own extra pack (experimental/) may give the id reserved for it.
+	// HopHopQuest's own extra pack (experimental/) may give the id reserved for it.
 	let (manifest, _) = match own_extra_at(&o.root, &dir) {
 		Some(e) => forge_guide::manifest::read_extra_manifest(&dir, e.id),
 		None => forge_guide::manifest::read_manifest(&dir, same_path(&dir, &official)),

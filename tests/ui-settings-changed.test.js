@@ -1,5 +1,5 @@
 'use strict';
-// The new settings page's Changed view (addon/Polestar_Options/UI/Grouped.lua):
+// The new settings page's Changed view (addon/HopHopQuest_Options/UI/Grouped.lua):
 // the All / Changed filter covers the whole window, and Changed shows one
 // Legend card per page with changes, in sidebar order, titled
 // "Group › Page", each with its count, its Reset (the page's, with Undo) and
@@ -17,12 +17,12 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
 			local W = O.frame
 			-- The cards on screen, in order.
@@ -49,18 +49,18 @@ function run(script) {
 			end
 			-- The test login (an account from before them) stores a line style, turns the spawn markers off and keeps
 			-- Skip grey quests off; every setting starts at its default here.
-			Polestar.Set("nav.lineStyle", nil)
-			Polestar.Set("mobMarkers.enabled", nil)
-			Polestar.Set("behavior.skipGrey", nil)
-			Polestar.UI.ShowOptions("qualityoflife")
+			HopHopQuest.Set("nav.lineStyle", nil)
+			HopHopQuest.Set("mobMarkers.enabled", nil)
+			HopHopQuest.Set("behavior.skipGrey", nil)
+			HopHopQuest.UI.ShowOptions("qualityoflife")
 			${script}`,
 	}).emitted;
 }
 
 test('Changed: one card per page with changes, in sidebar order, titled "Group › Page"', () => {
 	const [out] = run(`
-		Polestar.Set("nav.arrowScale", 1.3)
-		Polestar.Set("behavior.skipGrey", false)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("behavior.skipGrey", false)
 		G.Filter("changed")
 		local filters, changedCount = {}, nil
 		local list = G._filters()
@@ -68,7 +68,7 @@ test('Changed: one card per page with changes, in sidebar order, titled "Group �
 			local b = list[i]
 			if b:IsShown() then
 				filters[#filters + 1] = b.Label:GetText()
-				if b.Label:GetText() == Polestar.L["Changed"] then changedCount = tostring(b.Count:GetText()) end
+				if b.Label:GetText() == HopHopQuest.L["Changed"] then changedCount = tostring(b.Count:GetText()) end
 			end
 		end
 		-- A row names its tab only on a page of more than one tab.
@@ -112,12 +112,12 @@ test('Changed: one card per page with changes, in sidebar order, titled "Group �
 
 test('a card resets its page, offers Undo, and its link opens the page', () => {
 	const [out] = run(`
-		Polestar.Set("nav.arrowScale", 1.3)
-		Polestar.Set("behavior.skipGrey", false)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("behavior.skipGrey", false)
 		G.Filter("changed")
 		local lg = cardOf("arrow").Legend
 		lg.Reset:GetScript("OnClick")(lg.Reset)
-		local afterReset = Polestar.GetStored("nav.arrowScale")
+		local afterReset = HopHopQuest.GetStored("nav.arrowScale")
 		local chip = rawget(O.frame, "UndoChip")
 		local undo = chip ~= nil and chip:IsShown() and O.Undo()
 		local back = titles()
@@ -132,7 +132,7 @@ test('a card resets its page, offers Undo, and its link opens the page', () => {
 
 test('Esc and close return to the page you came from', () => {
 	const [out] = run(`
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		G.Filter("changed")
 		local inView = O.frame.Title:GetText()
 		O.frame:GetScript("OnKeyDown")(O.frame, "ESCAPE")
@@ -152,7 +152,7 @@ test('Esc and close return to the page you came from', () => {
 
 test('turning the switch off in the Changed view returns to the current page at the same page and tab', () => {
 	const [out] = run(`
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		-- From a page's second tab.
 		local tabs = O.Kit.shownTabs(O.Kit.pageByKey("guidewindow"))
 		O.Select("guidewindow", tabs[2].name)
@@ -160,7 +160,7 @@ test('turning the switch off in the Changed view returns to the current page at 
 		local inView = O.frame.Title:GetText()
 		G.SetOn(false)
 		local p, t = O.Kit.current()
-		local off = { layout = PolestarDB.optionsLayout or false, page = p and p.key, tab = t and t.name }
+		local off = { layout = HopHopQuestDB.optionsLayout or false, page = p and p.key, tab = t and t.name }
 		-- Back on: the page, not the Changed view.
 		G.SetOn(true)
 		local _, onTab = G.Current()
@@ -172,8 +172,8 @@ test('turning the switch off in the Changed view returns to the current page at 
 
 test('resetting a card in the Changed view drops it and its jump tab; the last one leaves the empty state', () => {
 	const [out] = run(`
-		Polestar.Set("nav.arrowScale", 1.3)
-		Polestar.Set("behavior.skipGrey", false)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("behavior.skipGrey", false)
 		G.Filter("changed")
 		local lg = cardOf("arrow").Legend
 		lg.Reset:GetScript("OnClick")(lg.Reset)
@@ -191,10 +191,10 @@ test('resetting a card in the Changed view drops it and its jump tab; the last o
 
 test('a setting changed while the Changed view is open lays it out again', () => {
 	const [out] = run(`
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		G.Filter("changed")
 		local before = titles()
-		Polestar.Set("behavior.skipGrey", false)
+		HopHopQuest.Set("behavior.skipGrey", false)
 		emit({ before = before, after = titles() })`);
 	assert.deepEqual(out.before, ['Look › Arrow']);
 	assert.deepEqual(out.after, ['Guiding › Guide', 'Look › Arrow']);
@@ -208,7 +208,7 @@ test('a section switch that is a reference counts once, at its home', () => {
 		G.SetNavAll(true)
 		local out = {}
 		for _, key in ipairs({ "nav.arrow", "party.panel", "maps.flightTimer", "rares.alerts", "nav.routeLines", "nav.upcomingPins" }) do
-			Polestar.Set(key, not Polestar.Get(key))
+			HopHopQuest.Set(key, not HopHopQuest.Get(key))
 			local pages, nav, dots = {}, {}, {}
 			for _, e in ipairs(G.ChangedPages()) do pages[#pages + 1] = e.page.key .. "=" .. e.count end
 			for _, it in ipairs(G.NavItems()) do if it.indent and it.count then nav[#nav + 1] = (it.key:match("^t:([^\t]*)") or it.key) .. "=" .. it.count end end
@@ -218,7 +218,7 @@ test('a section switch that is a reference counts once, at its home', () => {
 			G.Filter("changed")
 			local list = titles()
 			G.Back()
-			Polestar.Set(key, nil)
+			HopHopQuest.Set(key, nil)
 			out[key] = { pages = pages, nav = nav, dots = dots, cards = list }
 		end
 		emit(out)`);
@@ -238,16 +238,16 @@ test('a section switch that is a reference counts once, at its home', () => {
 test('Reset this page leaves the settings homed on other pages alone', () => {
 	const [out] = run(`
 		local K = O.Kit
-		local sounds = Polestar.Rares.SOUNDS
+		local sounds = HopHopQuest.Rares.SOUNDS
 		local kit = sounds[#sounds].value
-		Polestar.Set("rares.soundKit", kit)
-		Polestar.Set("nav.arrivalSound", not Polestar.Get("nav.arrivalSound"))
+		HopHopQuest.Set("rares.soundKit", kit)
+		HopHopQuest.Set("nav.arrivalSound", not HopHopQuest.Get("nav.arrivalSound"))
 		O.ResetPage(K.pageByKey("alerts"))
 		O.ResetPage(K.pageByKey("arrow"))
-		local kept = { kit = Polestar.GetStored("rares.soundKit") ~= nil, chime = Polestar.GetStored("nav.arrivalSound") ~= nil }
+		local kept = { kit = HopHopQuest.GetStored("rares.soundKit") ~= nil, chime = HopHopQuest.GetStored("nav.arrivalSound") ~= nil }
 		O.ResetPage(K.pageByKey("discovery"))
 		O.ResetPage(K.pageByKey("guide"))
-		emit({ kept = kept, cleared = { kit = Polestar.GetStored("rares.soundKit") ~= nil, chime = Polestar.GetStored("nav.arrivalSound") ~= nil } })`);
+		emit({ kept = kept, cleared = { kit = HopHopQuest.GetStored("rares.soundKit") ~= nil, chime = HopHopQuest.GetStored("nav.arrivalSound") ~= nil } })`);
 	assert.deepEqual(out.kept, { kit: true, chime: true }, 'Alerts and Arrow keep what Discovery and Guide hold');
 	assert.deepEqual(out.cleared, { kit: false, chime: false }, 'their home pages put them back');
 });

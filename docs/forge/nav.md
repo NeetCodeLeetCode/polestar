@@ -27,7 +27,7 @@ so "walks found" is one of the things we check.
 Forge asks two sets of maps for walks:
 
 - **our walking grid**, built from the game's data on your own machine;
-- **Leffe's navigation maps**. Leffe made them and lets Polestar use what they give, with his
+- **Leffe's navigation maps**. Leffe made them and lets HopHopQuest use what they give, with his
   permission. His maps are private: only people he gives access to have them. The walks they
   answered ship in the data pack's walk stores (numbers, no map geometry).
 
@@ -54,7 +54,7 @@ Like every stage, it is skipped when its inputs have not changed (the stage's ke
   places, tasks, objective camps, packages, inns, nodes, starts, services, camps, the graveyards'
   Spirit Healers) and the zones' danger (`zoneMin`, `danger`);
 - the walkers' answer versions (`MODEL_VERSION` in `walker.rs` and `f4walks.rs`) and the nav
-  fingerprint (`POLESTAR_NAV_FP`);
+  fingerprint (`HOPHOPQUEST_NAV_FP`);
 - the backend, the grid's files and the prepare stage's key, the maps list (`PACK.json`), the
   AreaTable and `zones.json`, the extra pairs and, when used, Leffe's maps, his lift layer or the
   saved Leffe stores (their size and time).
@@ -88,7 +88,7 @@ build walks everything again.
 
 ### The files
 
-The grid lives in `data/local/nav4` (or wherever `--grid` or `POLESTAR_GRID` points). It is
+The grid lives in `data/local/nav4` (or wherever `--grid` or `HOPHOPQUEST_GRID` points). It is
 built from the installed client, so it is never in the data pack or in git.
 
 | Path | What it is |
@@ -316,7 +316,7 @@ Warm, a stored walk is answered in about a tenth of a microsecond.
 ## Leffe's navigation maps
 
 Leffe's navigation maps are a separate set of walking maps for the game. Leffe made
-them and lets Polestar use what they give. His maps are **private**: they are never in the
+them and lets HopHopQuest use what they give. His maps are **private**: they are never in the
 repository, the data pack or a release. What ships is derived from them: the walks they answered
 (the data pack's Leffe walk stores) and the baked legs drawn on them. Both are credited wherever
 Forge uses them: the build log, the walks stats (`nav: { backend, pack }`) and the report's data
@@ -334,7 +334,7 @@ ends' zones exempt (`f4walks.rs`).
 In this order:
 
 1. `--leffe <dir>` on `forge build`;
-2. the `POLESTAR_LEFFE_NAV` environment variable.
+2. the `HOPHOPQUEST_LEFFE_NAV` environment variable.
 
 The folder must hold `Nav/Nav.xml` (or `Nav.xml` directly). The maps are about 1 GB.
 
@@ -441,8 +441,8 @@ How to choose:
 - `forge build --nav grid|leffe|hybrid`. Without `--nav`, the build uses `hybrid` when it finds
   Leffe's maps or his saved walks for every faction, and `grid` when it finds neither. Asking for
   `leffe` without his maps, or `hybrid` with neither, is an error.
-- `forge walks walks` (the stage on its own) reads `POLESTAR_NAV`: `grid`, `leffe` or `hybrid`.
-  Without it, it uses `hybrid` when `POLESTAR_LEFFE_NAV` names Leffe's Nav folder or his saved
+- `forge walks walks` (the stage on its own) reads `HOPHOPQUEST_NAV`: `grid`, `leffe` or `hybrid`.
+  Without it, it uses `hybrid` when `HOPHOPQUEST_LEFFE_NAV` names Leffe's Nav folder or his saved
   walks lie beside the store (`<store>-leffe.<ext>`), else `grid`.
 
 ## Flights, boats, lifts and hearthstones
@@ -474,7 +474,7 @@ Approximate, on 8 threads; yours will differ.
 |---|---|
 | grid tiles held in memory | 640 tiles (LRU) during walks; 2,048 when reading floors for the world |
 | one customized CCH metric | about 0.7 GB per continent, base walks only |
-| Leffe's decoded map pieces | a byte-bounded cache: 4,096 MB in `forge build`'s walks stage (a faction's walks read about 3.5 GB of them; with 2,048 MB each piece was decoded about nine times), 2,048 MB for its legs and on `forge walks walks`' hybrid; `POLESTAR_LEFFE_NAV_CACHE_MB` for `forge walks walks` with `POLESTAR_NAV=leffe` (default 1,024) |
+| Leffe's decoded map pieces | a byte-bounded cache: 4,096 MB in `forge build`'s walks stage (a faction's walks read about 3.5 GB of them; with 2,048 MB each piece was decoded about nine times), 2,048 MB for its legs and on `forge walks walks`' hybrid; `HOPHOPQUEST_LEFFE_NAV_CACHE_MB` for `forge walks walks` with `HOPHOPQUEST_NAV=leffe` (default 1,024) |
 | pairs sent to the walker at once | 150,000 |
 | peak memory, one faction | about 5-6 GB on one backend; 13-18 GB on the hybrid, whose two passes run at once (an Alliance rebuild from changed data reached 17.8 GB at 6 threads); about half with `--walks-serial` |
 | a faction from an empty store | tens of minutes on our grid, longer on Leffe's maps or the hybrid |
@@ -485,7 +485,7 @@ of its own. `forge walks walks` uses 8. If a machine runs out of memory, build o
 (`--starts`), add `--walks-serial` (the hybrid's two passes one after the other: about half the peak, a
 longer walks stage, the same walks), then lower `--threads` and `--leffe-cache <MB>` (Leffe's decoded maps,
 default 4,096: smaller decodes pieces again, slower, the same walks). `forge walks walks` takes
-`POLESTAR_WALKS_SERIAL=1`, and `POLESTAR_LEFFE_NAV_CACHE_MB` with `POLESTAR_NAV=leffe`.
+`HOPHOPQUEST_WALKS_SERIAL=1`, and `HOPHOPQUEST_LEFFE_NAV_CACHE_MB` with `HOPHOPQUEST_NAV=leffe`.
 
 ## Running it
 
@@ -520,7 +520,7 @@ Run the world and walks stages on their own, from a checkout (`data/sim` here is
 ```sh
 forge walks world . data/local/nav4 data/sim horde
 forge walks walks . data/local/nav4 data/sim horde data/sim/store-horde.psbn forge-walks-1
-POLESTAR_NAV=hybrid POLESTAR_LEFFE_NAV=~/leffe-nav/Nav forge walks walks . data/local/nav4 data/sim horde data/sim/store-horde.psbn forge-walks-1
+HOPHOPQUEST_NAV=hybrid HOPHOPQUEST_LEFFE_NAV=~/leffe-nav/Nav forge walks walks . data/local/nav4 data/sim horde data/sim/store-horde.psbn forge-walks-1
 ```
 
 `forge walks walks` takes:
@@ -549,7 +549,7 @@ To see a single walk on our grid, the repository's Node tools can draw a route b
 points. `<map>` is a uiMapID (1411 is Durotar), and the coordinates are map percent:
 
 ```sh
-node tools/polestar.js nav path 1411 52.0,43.0 1411 45.0,12.0 --dir data/local/nav4
+node tools/hophopquest.js nav path 1411 52.0,43.0 1411 45.0,12.0 --dir data/local/nav4
 ```
 
 It prints yards, seconds by kind of ground, falls and the simplified points. Add `--json` for
@@ -597,7 +597,7 @@ forge record walked --out ~/work/<you>/walked-71139 --builds 71139-
   neighbour on a line of 30 yd at most: a slope walked only down is one way).
 - Files: `<out>/index.json` (sessions read and counted, voters, client builds; no contributor, cohort or character)
   and `<out>/<c>/<col>_<row>.walk.gz` per tile (format in forge-data's walked.rs; read by tools/lib/nav/walked.js).
-- **Checks:** `nav eval --walked <dir>` (or `$POLESTAR_WALKED`) gives each route the share of its drawn line within
+- **Checks:** `nav eval --walked <dir>` (or `$HOPHOPQUEST_WALKED`) gives each route the share of its drawn line within
   10 yd of ground 3+ people walked and the yards of its 60+ yd stretches nobody walked: a long stretch nobody walks
   is a way players don't take (a face, a detour round a slope they go down). With `--walls` too, a wall or a
   building entry within 3 yd of a door 3+ players use (the door or subzone layer), or a wall step 3+ of them take on
@@ -605,7 +605,7 @@ forge record walked --out ~/work/<you>/walked-71139 --builds 71139-
   frame lower than its agent, a door modelled shut), so it is counted apart (`wallsAtDoors`, `doorsRecorded`), not
   as a wall or a door missed. Compare such a run with a baseline run the
   same way. `floorwalk.js --legs --walked <dir>` does the same for the arrow's legs.
-- **Joins:** `node tools/polestar.js nav walked joins --walked <dir> --out <file>` checks the walked ground against
+- **Joins:** `node tools/hophopquest.js nav walked joins --walked <dir> --out <file>` checks the walked ground against
   the walking maps through the router (nav eval's harness, `walkcheck`): every map cell 3+ players walk that the
   maps have no floor in, and every step between neighbouring such cells they take that the maps make no move for,
   grouped by place (24 yd). Where 5+ people (`--people`) took a step both ways on short breadcrumbs, between cells
@@ -613,7 +613,7 @@ forge record walked --out ~/work/<you>/walked-71139 --builds 71139-
   `pack/joins.json`, for review: the join goes in only once the place is checked (the recordings, the walk it
   fixes). A stacked cell is listed, never joined: without heights the recordings can't say which floor players
   walk there.
-- **Cuts:** `node tools/polestar.js nav walked cuts --walked <dir> --report <eval.json>[,...] --out <file>` finds the
+- **Cuts:** `node tools/hophopquest.js nav walked cuts --walked <dir> --report <eval.json>[,...] --out <file>` finds the
   faces the walking maps walk up that players don't (#4955), for `pack/joins.json`'s `cuts`. Every stretch of a
   drawn line in the reports that climbs 40 degrees or more by 4 yd or more is a seed; its face is the grid's ground
   joined to it within 30 yd and the climb's heights whose steepest terrain triangle is 45 degrees or more. The
@@ -626,7 +626,7 @@ forge record walked --out ~/work/<you>/walked-71139 --builds 71139-
 
 You need the grid once per client build. `forge build` builds it itself from the installed game
 into `<out>/grid` (the grid stage, keyed by the client's build, the map frames, zones and objects:
-skipped while they are unchanged) unless `--grid` or `POLESTAR_GRID` names one. On its own:
+skipped while they are unchanged) unless `--grid` or `HOPHOPQUEST_GRID` names one. On its own:
 
 ```sh
 forge nav grid --out data/local/nav4                 # every continent map-frames.json names
@@ -634,7 +634,7 @@ forge nav grid --out data/local/nav4 --continents 0,1 --force
 ```
 
 It writes the tiles, the graph, `index.json` and `lifts.json`, the same bytes as the Node builder
-(`node tools/polestar.js nav build`), and keeps tiles already built unless `--force`. Before it
+(`node tools/hophopquest.js nav build`), and keeps tiles already built unless `--force`. Before it
 builds, it checks that the install holds every file those continents use (as
 `forge gamedata check`); an incomplete install is refused, since the grid would be wrong where the
 files are missing: run the launcher's Scan and Repair, or pass `--allow-incomplete` (to `forge nav
@@ -681,8 +681,8 @@ pack's stores no longer match it.
 
 ## The walking maps (forge nav pack, forge nav check)
 
-The arrow's walking routes in game run on the walking maps in `addon/Polestar_Nav`. Shipped: maps
-format 5, Leffe's navigation maps condensed for the game. Without `--leffe`: Polestar's own from our
+The arrow's walking routes in game run on the walking maps in `addon/HopHopQuest_Nav`. Shipped: maps
+format 5, Leffe's navigation maps condensed for the game. Without `--leffe`: HopHopQuest's own from our
 grid (maps format 2: per walkable surface a ground class, road, gentle or steep slope, indoor, indoor
 city and the Alliance and Horde hubs; every graph edge priced per faction; format 3 adds each
 surface's WMO group area). `forge nav pack` writes them from the grid and the ground layers:
@@ -776,7 +776,7 @@ import: one command, `tools/nav/repack.sh`, with `--check` to repack and check t
   cluster "x y z ..." in whole yards; `spawnHeights` in PACK.json); `Routing/Path.lua` walks a goal without a height
   within 8 yd of one to that spawn's floor first. On with `--spawns on` (off by default until measured).
 - `--dir` is the grid (format 4: it needs each surface's slope), `--layers` the ground layers
-  (default `data/local/nav-layers`, below), `--out` the addon folder (default `addon/Polestar_Nav`),
+  (default `data/local/nav-layers`, below), `--out` the addon folder (default `addon/HopHopQuest_Nav`),
   `--cells` the cells per ADT tile (default 128, 4.17 yd), `--date` the date in the generated headers
   (default today, UTC). The same grid, layers, cells and date give the same bytes.
 - It writes `Nav/Nav<map>.lua` and its parts for maps 0, 1 and 2991, `Nav/Chokepoints.lua` (lift
@@ -790,7 +790,7 @@ import: one command, `tools/nav/repack.sh`, with `--check` to repack and check t
   surface's area is its entries' commonest row (ties: the lower id), packed as the class field is
   (`area`, 3-symbol ids, run-length), and the metadata names the rows (`areaNames`). Only rows with a
   name are packed (others as none): the planner matches a surface's area by name to the client's
-  subzone, and the unnamed rows were over half the field (about 0.6 MB of Polestar_Nav's resident
+  subzone, and the unnamed rows were over half the field (about 0.6 MB of HopHopQuest_Nav's resident
   memory). A grid without sidecars, or whose rows have no names, packs format 2. The names are the
   English client's: `forge data subzones` writes them in each client language into the language
   folders (`Subzones.lua`), so run it after a pack.
@@ -844,7 +844,7 @@ forge nav layers hubs --dir data/local/nav4
 
 ## When it goes wrong
 
-**`the data pack has no navigation grid (it is built from your own client) and no client … was found: pass --wow <client> or --grid <dir> (or POLESTAR_GRID)`**
+**`the data pack has no navigation grid (it is built from your own client) and no client … was found: pass --wow <client> or --grid <dir> (or HOPHOPQUEST_GRID)`**
 The pack never ships a grid, and `forge build` found no game client to build one from. Pass
 `--wow` with your game folder, or build a grid (above) and pass `--grid`.
 
@@ -857,10 +857,10 @@ There is no road mask, or there are masks from two road layers. Run `forge nav p
 `forge nav layers roads`. Delete the stale `walk/roads-0-*.bin`, keeping the newest.
 
 **`--nav Hybrid: Leffe's navigation maps not found (…), and no saved Leffe walks`**
-Pass `--leffe <dir>` or set `POLESTAR_LEFFE_NAV` (his maps, if Leffe gave you access), or run
+Pass `--leffe <dir>` or set `HOPHOPQUEST_LEFFE_NAV` (his maps, if Leffe gave you access), or run
 `forge data fetch` for his saved walks. The maps' folder must contain `Nav/Nav.xml` or `Nav.xml`.
 
-**`POLESTAR_NAV=leffe needs POLESTAR_LEFFE_NAV=<Leffe's Nav folder>`** (or `POLESTAR_NAV=hybrid needs …`)
+**`HOPHOPQUEST_NAV=leffe needs HOPHOPQUEST_LEFFE_NAV=<Leffe's Nav folder>`** (or `HOPHOPQUEST_NAV=hybrid needs …`)
 Same, for `forge walks walks`.
 
 **`<store>: no saved walks on Leffe's maps`**
@@ -894,7 +894,7 @@ If it is a grid gap, fix the grid. If it is a bad place, fix the place in the da
 [data.md](data.md)).
 
 **Out of memory.** Lower `--threads`. With `forge walks walks` on Leffe's maps alone, also lower
-`POLESTAR_LEFFE_NAV_CACHE_MB`.
+`HOPHOPQUEST_LEFFE_NAV_CACHE_MB`.
 
 **The walks stage runs every time.** It is skipped when its key is unchanged. Its key covers the
 grid's files by path, size and modification time: something that touches the grid folder (a copy, a

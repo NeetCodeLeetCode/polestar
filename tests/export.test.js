@@ -1,6 +1,6 @@
 'use strict';
 // The import string writer (tools/lib/pack/importstring.js) and
-// `polestar export <file.guide>`: the guide data it carries is exactly what
+// `hophopquest export <file.guide>`: the guide data it carries is exactly what
 // Guides.lua registers, the string reads back, and export lints first and
 // refuses what a string cannot carry. The addon's reader: import.test.js.
 
@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { compile, fixtureData, DATA_DIR } = require('./helpers/dsl');
-const { polestar } = require('./helpers/cli');
+const { hophopquest } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
 const { luaToJson } = require('../tools/lib/lua');
 const { emitGuides, guideData } = require('../tools/lib/dsl/emit');
@@ -52,7 +52,7 @@ test('guideData is what Guides.lua registers, number rounding included, without 
 	assert.deepEqual(c.errors, []);
 	const g = c.guides[0]._localised || c.guides[0];
 	const lua = emitGuides([{ guide: g }]);
-	const registered = luaToJson({ prelude: `G = {} Polestar = { RegisterGuide = function(g) G[#G + 1] = g end }\n${lua}`, expr: 'return G[1]' });
+	const registered = luaToJson({ prelude: `G = {} HopHopQuest = { RegisterGuide = function(g) G[#G + 1] = g end }\n${lua}`, expr: 'return G[1]' });
 	const { pack, ...rest } = registered;
 	assert.equal(pack, 'yendi');
 	assert.deepEqual(norm(JSON.parse(JSON.stringify(guideData(g)))), norm(rest));
@@ -67,13 +67,13 @@ test('a string reads back to its payload; a damaged one does not', () => {
 	assert.deepEqual(decodeImport(`  ${s.slice(0, 30)}\n${s.slice(30)}  `), payload, 'whitespace from a chat paste is ignored');
 	assert.throws(() => decodeImport(s.slice(0, -8)), /damaged/);
 	assert.throws(() => decodeImport(`!PS1!00000000!${s.slice(14)}`), /checksum/);
-	assert.throws(() => decodeImport('hello'), /not a Polestar import string/);
+	assert.throws(() => decodeImport('hello'), /not a HopHopQuest import string/);
 });
 
-test('importString refuses Polestar\'s own guides and guides over the step cap', () => {
+test('importString refuses HopHopQuest\'s own guides and guides over the step cap', () => {
 	const data = fixtureData();
 	const ours = compile({ 'a.guide': GUIDE('forever/alliance/x') }, data, { pack: 'guides' }).guides[0];
-	assert.match(importString(ours, { manifest: { id: 'guides', license: 'GPL-3.0-only' }, data }).error, /Polestar's own guides/);
+	assert.match(importString(ours, { manifest: { id: 'guides', license: 'GPL-3.0-only' }, data }).error, /HopHopQuest's own guides/);
 	const steps = Array.from({ length: LIMITS.steps + 1 }, (_, i) => `step Step ${i + 1}\n  level ${(i % 59) + 2}\n`).join('\n');
 	const long = compile({ 'b.guide': `guide yendi/long\ntitle Long\nlevels 1-60\nzone Elwynn Forest\n\n${steps}` }, data, { pack: 'yendi' });
 	assert.deepEqual(long.errors, []);
@@ -89,7 +89,7 @@ test('importString refuses Polestar\'s own guides and guides over the step cap',
 // A pack in a temp folder, checked against the fixture data with an empty
 // context (our guides are not needed to export one of the pack's).
 function pack(files) {
-	const dir = tmpdir('polestar-export-');
+	const dir = tmpdir('hophopquest-export-');
 	fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify({ id: 'yendi', title: "Yendi's Guides", author: 'Yendi', version: '1.0.0', license: 'CC-BY-4.0' }));
 	fs.mkdirSync(path.join(dir, 'context'));
 	for (const [name, text] of Object.entries(files)) {
@@ -100,7 +100,7 @@ function pack(files) {
 }
 
 function exportGuide(dir, file, extra = []) {
-	return polestar(['export', path.join(dir, file), '--data', DATA_DIR, '--context', path.join(dir, 'context'), '--context-data', DATA_DIR, ...extra], { cwd: dir });
+	return hophopquest(['export', path.join(dir, file), '--data', DATA_DIR, '--context', path.join(dir, 'context'), '--context-data', DATA_DIR, ...extra], { cwd: dir });
 }
 
 test('export prints the string of the guide in the file on stdout, and nothing else there', () => {
@@ -135,13 +135,13 @@ test('export refuses a file of two guides, a file outside any pack, and asks for
 	if (two.status === 0) assert.fail('a file of two guides exported');
 	assert.equal(two.stdout, '');
 	assert.match(two.stderr, /holds 2 guides|export failed/);
-	const loose = tmpdir('polestar-export-loose-');
+	const loose = tmpdir('hophopquest-export-loose-');
 	fs.writeFileSync(path.join(loose, 'x.guide'), GUIDE('yendi/x'));
-	const none = polestar(['export', path.join(loose, 'x.guide'), '--data', DATA_DIR], { cwd: loose });
+	const none = hophopquest(['export', path.join(loose, 'x.guide'), '--data', DATA_DIR], { cwd: loose });
 	assert.equal(none.status, 1);
 	assert.match(none.stderr, /is in no pack/);
-	assert.equal(polestar(['export']).status, 2);
-	assert.equal(polestar(['export', 'pack.json']).status, 2);
+	assert.equal(hophopquest(['export']).status, 2);
+	assert.equal(hophopquest(['export', 'pack.json']).status, 2);
 });
 
 test('importString refuses a text over the cap and a payload over the cap, as the addon would', () => {
@@ -151,7 +151,7 @@ test('importString refuses a text over the cap and a payload over the cap, as th
 	const steps = Array.from({ length: LIMITS.steps }, () => ({ note: 'n'.repeat(4000), goals: [{ t: 'note', text: 't'.repeat(1000) }] }));
 	const big = { id: 'yendi/big', title: 'Big', steps };
 	const r = importString(big, { manifest, data: null });
-	assert.match(r.error, /bytes of guide data; Polestar reads 262144 at most/);
+	assert.match(r.error, /bytes of guide data; HopHopQuest reads 262144 at most/);
 });
 
 test('importString keeps a long note in written and names the cap of a names value (#2523)', () => {
@@ -190,7 +190,7 @@ test('importString refuses a guide whose spots, predicates, jumps, reagents, sou
 });
 
 test('the writer\'s caps are the addon\'s (Core/Import.lua LIMITS)', () => {
-	const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'Import.lua'), 'utf8');
+	const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Core', 'Import.lua'), 'utf8');
 	const body = /^local LIMITS = \{([^}]*)\}/m.exec(src)[1];
 	const lua = Object.fromEntries([...body.matchAll(/(\w+) = (\d+)/g)].map((m) => [m[1], Number(m[2])]));
 	assert.deepEqual(lua, LIMITS);

@@ -9,9 +9,9 @@ const { playGuide } = require('./helpers/play-guide');
 
 // Lua that replaces the notice banner with a recorder: R.notices is the list of { title, line, seconds }.
 const RECORD = `
-local BW, R = Polestar.BankWarn, { notices = {} }
-Polestar.Nav = Polestar.Nav or {}
-Polestar.Nav.alerts = { banner = nil, ShowNotice = function(title, line, seconds) R.notices[#R.notices + 1] = { title = title, line = line, seconds = seconds } end }
+local BW, R = HopHopQuest.BankWarn, { notices = {} }
+HopHopQuest.Nav = HopHopQuest.Nav or {}
+HopHopQuest.Nav.alerts = { banner = nil, ShowNotice = function(title, line, seconds) R.notices[#R.notices + 1] = { title = title, line = line, seconds = seconds } end }
 local function rowOf(step, goal) return BW.Line(E.GetStepView(step).goals[goal]) end
 `;
 
@@ -49,7 +49,7 @@ test('an item with none in the bank, or a row that is done, says nothing', () =>
 
 test('the switch off: no row line and no notice', () => {
 	const [out] = play(['step Loot', '  collect 750', 'step Then', '  task "End"'],
-		`Polestar.Set("fork.bankWarn", false)
+		`HopHopQuest.Set("fork.bankWarn", false)
 		w.bank[750] = 2
 		stub.fire("PLAYER_ENTERING_WORLD")
 		stub.advance(3)
@@ -101,7 +101,7 @@ test('one notice per item: it names the item, never repeats, and comes back afte
 test('the notice waits while the player is in combat and shows once it is over', () => {
 	const [out] = play(['step Loot', '  collect 750', 'step Then', '  task "End"'],
 		`local fight = true
-		Polestar.Compat.InCombat = function() return fight end
+		HopHopQuest.Compat.InCombat = function() return fight end
 		w.bank[750] = 2
 		stub.fire("PLAYER_ENTERING_WORLD")
 		stub.advance(3)
@@ -115,7 +115,7 @@ test('the notice waits while the player is in combat and shows once it is over',
 
 test('with Autopilot on the notice stays quiet and the row line stays', () => {
 	const [out] = play(['step Loot', '  collect 750', 'step Then', '  task "End"'],
-		`Polestar.Hands.On = function() return true end
+		`HopHopQuest.Hands.On = function() return true end
 		w.bank[750] = 2
 		stub.fire("PLAYER_ENTERING_WORLD")
 		stub.advance(3)

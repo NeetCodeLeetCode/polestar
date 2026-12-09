@@ -1,4 +1,4 @@
-//! addon/Polestar_ItemDB/Forever.lua: Forever's item stats over the Era table (gear/forever.rs), and
+//! addon/HopHopQuest_ItemDB/Forever.lua: Forever's item stats over the Era table (gear/forever.rs), and
 //! which quests reward which gear, with where those items come from, from the Codex's sources
 //! (data/forever/codex). Plus the ItemDB record format (itemdb/stats.js encode/decode).
 
@@ -167,7 +167,7 @@ pub fn read_era_items(text: &str) -> Result<FxHashMap<u64, Rec>, String> {
 }
 
 /// Codex providers that may not feed shipped data: the local extras (AtlasLoot, RareScanner, the
-/// dungeon journal addon) and ForeverLevelingBiS, which Polestar no longer uses. A source counts
+/// dungeon journal addon) and ForeverLevelingBiS, which HopHopQuest no longer uses. A source counts
 /// when at least one other provider has it.
 const NOT_SHIPPED: [&str; 4] = ["flbis", "atlasloot", "rarescanner", "journal"];
 
@@ -407,7 +407,7 @@ pub fn build_forever_pack(overlay: &[Rec], overlay_counts: Overlay, gear: &FxHas
 		"--   src     q<quest> | d<npc>x<pct*10>z<zone> | c<spell>p<profession>s<skill>".into(),
 		"--   quests  \"<level> <req> <side> <zone> <reqRace> <reqClass> <dungeon>|<choices>|<items>|<name>\"".into(),
 		String::new(),
-		"local DB = Polestar and Polestar.ItemDB".into(),
+		"local DB = HopHopQuest and HopHopQuest.ItemDB".into(),
 		"if not (DB and DB.Register and DB.RegisterLeveling) then return end".into(),
 		String::new(),
 		"DB.Register(nil, {".into(),

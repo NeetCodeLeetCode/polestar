@@ -1,5 +1,5 @@
 //! Community addons switched off and on, where suggestions come from, and the installed packs the core finds
-//! in the AddOns list (addon/Polestar/Core/Guides.lua, Search.lua, Lookup/Guide.lua).
+//! in the AddOns list (addon/HopHopQuest/Core/Guides.lua, Search.lua, Lookup/Guide.lua).
 
 use std::collections::HashMap;
 
@@ -7,11 +7,11 @@ use forge_addontest::{emitted, text, Addon, RunAddon};
 use serde_json::{json, Value};
 
 fn core() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml"])
 }
 
 fn with_lookup() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml"])
 }
 
 // A Horde character at level 12 in the Barrens.
@@ -22,23 +22,23 @@ w.moveTo(1413, 52, 31)
 w.race, w.raceName, w.faction, w.class, w.className, w.level = "Orc", "Orc", "Horde", "WARRIOR", "Warrior", 12
 "#;
 
-// Ours (`guides`, from Polestar_Guides) and Joe's pack, each with a Horde and an Alliance leveling guide for
+// Ours (`guides`, from HopHopQuest_Guides) and Joe's pack, each with a Horde and an Alliance leveling guide for
 // 10-20 and a guide collecting item 8000.
 const PACKS: &str = r#"
-G = Polestar.Guides
+G = HopHopQuest.Guides
 local function meta(addon, id, title)
 	return { addon = addon, id = id, format = 1, title = title, author = "A", version = "1", license = "MIT" }
 end
 local function guide(id, pack, extra)
 	local g = { id = id, pack = pack, title = "T " .. id, minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } }
 	for k, v in pairs(extra or {}) do g[k] = v end
-	assert(Polestar.RegisterGuide(g))
+	assert(HopHopQuest.RegisterGuide(g))
 end
-assert(Polestar.RegisterPack(meta("Polestar_Guides", "guides", "Polestar Guides")))
+assert(HopHopQuest.RegisterPack(meta("HopHopQuest_Guides", "guides", "HopHopQuest Guides")))
 guide("forever/horde", "guides", { faction = "Horde" })
 guide("forever/alliance", "guides", { faction = "Alliance" })
 guide("forever/mount", "guides", { category = "Collectibles", collects = { 8000 } })
-assert(Polestar.RegisterPack(meta("JoeAddon", "joe", "Joe's Routes")))
+assert(HopHopQuest.RegisterPack(meta("JoeAddon", "joe", "Joe's Routes")))
 guide("joe/a", "joe", { faction = "Horde", nextChoices = { "joe/b" } })
 guide("joe/b", "joe", { faction = "Horde" })
 guide("joe/mount", "joe", { category = "Collectibles", collects = { 8000 } })
@@ -59,18 +59,18 @@ fn run(script: &str, before: &str) -> Value {
 fn a_hidden_pack_s_guides_leave_get_list_suggest_and_offeredby_and_come_back_when_it_is_shown() {
 	let out = run(
 		r#"
-		Polestar.Set("behavior.suggestFrom", "joe")
+		HopHopQuest.Set("behavior.suggestFrom", "joe")
 		local fired = {}
-		Polestar.On("PACKS_CHANGED", function(id) fired[#fired + 1] = id end)
+		HopHopQuest.On("PACKS_CHANGED", function(id) fired[#fired + 1] = id end)
 		local r = { before = { suggest = G.Suggest(), offered = #G.OfferedBy("joe/b") } }
 		G.SetPackShown("joe", false)
 		r.hidden = { get = G.Get("joe/a") ~= nil, list = ids(G.List()), suggest = G.Suggestions(), offered = #G.OfferedBy("joe/b"),
-			shown = G.PackShown("joe"), off = PolestarDB.packs.joe.off, status = G.Pack("joe").status, fired = #fired, firedWith = fired[1] }
+			shown = G.PackShown("joe"), off = HopHopQuestDB.packs.joe.off, status = G.Pack("joe").status, fired = #fired, firedWith = fired[1] }
 		G.SetPackShown("joe", false)
 		r.again = #fired
 		G.SetPackShown("joe", true)
 		r.back = { get = G.Get("joe/a") ~= nil, list = ids(G.List()), suggest = G.Suggest(), shown = G.PackShown("joe"),
-			status = G.Pack("joe").status, fired = fired, stored = PolestarDB.packs and PolestarDB.packs.joe and PolestarDB.packs.joe.off or false }
+			status = G.Pack("joe").status, fired = fired, stored = HopHopQuestDB.packs and HopHopQuestDB.packs.joe and HopHopQuestDB.packs.joe.off or false }
 		emit(r)
 	"#,
 		"",
@@ -98,7 +98,7 @@ fn suggestions_come_from_the_chosen_pack_with_ours_filling_in_where_it_has_nothi
 	let out = run(
 		r#"
 		local r = { default = G.SuggestSource(), ours = G.Suggest() }
-		Polestar.Set("behavior.suggestFrom", "joe")
+		HopHopQuest.Set("behavior.suggestFrom", "joe")
 		r.source = G.SuggestSource()
 		r.joe = G.Suggest()
 		stub.world.faction, stub.world.race = "Alliance", "Human"
@@ -108,7 +108,7 @@ fn suggestions_come_from_the_chosen_pack_with_ours_filling_in_where_it_has_nothi
 		r.hiddenSource = G.SuggestSource()
 		r.hidden = G.Suggest()
 		G.SetPackShown("joe", true)
-		Polestar.Set("behavior.suggestFrom", "nope")
+		HopHopQuest.Set("behavior.suggestFrom", "nope")
 		r.nope = G.SuggestSource()
 		emit(r)
 	"#,
@@ -127,12 +127,12 @@ fn suggestions_come_from_the_chosen_pack_with_ours_filling_in_where_it_has_nothi
 fn lookup_s_curated_guide_comes_from_the_suggestion_source_then_ours() {
 	let out = run_with(
 		r#"
-		local r = { default = Polestar.Lookup.CuratedGuide("mount", 8000) }
-		Polestar.Set("behavior.suggestFrom", "joe")
-		r.joe = Polestar.Lookup.CuratedGuide("mount", 8000)
+		local r = { default = HopHopQuest.Lookup.CuratedGuide("mount", 8000) }
+		HopHopQuest.Set("behavior.suggestFrom", "joe")
+		r.joe = HopHopQuest.Lookup.CuratedGuide("mount", 8000)
 		G.SetPackShown("guides", false)
-		Polestar.Set("behavior.suggestFrom", "guides")
-		r.oursHidden = Polestar.Lookup.CuratedGuide("mount", 8000) or false
+		HopHopQuest.Set("behavior.suggestFrom", "guides")
+		r.oursHidden = HopHopQuest.Lookup.CuratedGuide("mount", 8000) or false
 		emit(r)
 	"#,
 		"",
@@ -146,7 +146,7 @@ fn lookup_s_curated_guide_comes_from_the_suggestion_source_then_ours() {
 fn installed_packs_on_broken_turned_off_not_loaded_too_new_never_registered() {
 	let out = run(
 		r#"
-		Polestar.RegisterPack({ addon = "EmptyAddon", id = "empty", format = 1, title = "Empty", author = "E", version = "1", license = "MIT" })
+		HopHopQuest.RegisterPack({ addon = "EmptyAddon", id = "empty", format = 1, title = "Empty", author = "E", version = "1", license = "MIT" })
 		G.ScanInstalled()
 		G.ScanInstalled()
 		local rows = {}
@@ -162,8 +162,8 @@ fn installed_packs_on_broken_turned_off_not_loaded_too_new_never_registered() {
 		r#"
 			ADDON_INTERFACE_VERSION = "Out of date"
 			stub.addons = {
-				{ name = "Polestar", loaded = true },
-				{ name = "Polestar_Guides", loaded = true },
+				{ name = "HopHopQuest", loaded = true },
+				{ name = "HopHopQuest_Guides", loaded = true },
 				{ name = "JoeAddon", loaded = true },
 				{ name = "EmptyAddon", loaded = true },
 				{ name = "Off", reason = "DISABLED", enabled = false },
@@ -173,23 +173,23 @@ fn installed_packs_on_broken_turned_off_not_loaded_too_new_never_registered() {
 				{ name = "SomethingElse", loaded = true },
 			}
 			local function toc(id, title, extra)
-				local m = { ["X-Polestar-Pack"] = id, ["X-Polestar-Format"] = "1", Title = title, Author = title .. " Author", Version = "2.0", ["X-License"] = "CC0-1.0", ["X-Website"] = "https://example.org/" .. id }
+				local m = { ["X-HopHopQuest-Pack"] = id, ["X-HopHopQuest-Format"] = "1", Title = title, Author = title .. " Author", Version = "2.0", ["X-License"] = "CC0-1.0", ["X-Website"] = "https://example.org/" .. id }
 				for k, v in pairs(extra or {}) do m[k] = v end
 				return m
 			end
-			stub.addonMeta.Polestar_Guides = toc("guides", "Polestar Guides")
+			stub.addonMeta.HopHopQuest_Guides = toc("guides", "HopHopQuest Guides")
 			stub.addonMeta.JoeAddon = toc("joe", "Joe's Routes")
 			stub.addonMeta.EmptyAddon = toc("empty", "Empty")
-			stub.addonMeta.Off = toc("off", "Switched Off", { Title = "Polestar Community: Switched Off" })
-			stub.addonMeta.Old = toc("old", "Old Pack", { Title = "Polestar Pack: Old Pack" })
-			stub.addonMeta.Future = toc("future", "Future Pack", { ["X-Polestar-Format"] = "99", ["X-Polestar-Needs"] = "0.4.0" })
+			stub.addonMeta.Off = toc("off", "Switched Off", { Title = "HopHopQuest Community: Switched Off" })
+			stub.addonMeta.Old = toc("old", "Old Pack", { Title = "HopHopQuest Pack: Old Pack" })
+			stub.addonMeta.Future = toc("future", "Future Pack", { ["X-HopHopQuest-Format"] = "99", ["X-HopHopQuest-Needs"] = "0.4.0" })
 			stub.addonMeta.Crash = toc("crash", "Crashing Pack")"#,
 	);
 	let rows = out["rows"].as_array().unwrap();
 	let by: HashMap<&str, &Value> = rows.iter().map(|r| (text(&r["addon"]), r)).collect();
 	let addons: Vec<&str> = rows.iter().map(|r| text(&r["addon"])).collect();
-	assert_eq!(addons, vec!["Polestar_Guides", "Crash", "EmptyAddon", "Future", "JoeAddon", "Old", "Off"], "ours first, then by title; each addon once after two scans");
-	assert_eq!(by["Polestar_Guides"]["status"], "on");
+	assert_eq!(addons, vec!["HopHopQuest_Guides", "Crash", "EmptyAddon", "Future", "JoeAddon", "Old", "Off"], "ours first, then by title; each addon once after two scans");
+	assert_eq!(by["HopHopQuest_Guides"]["status"], "on");
 	assert_eq!(by["JoeAddon"]["status"], "on");
 	assert_eq!(by["EmptyAddon"]["status"], "broken");
 	assert_eq!(by["EmptyAddon"]["problems"], json!(["no-guides"]));
@@ -207,9 +207,9 @@ fn installed_packs_on_broken_turned_off_not_loaded_too_new_never_registered() {
 			"version": off["version"].clone(), "license": off["license"].clone(), "website": off["website"].clone(),
 		}),
 		json!({ "id": "off", "title": "Switched Off", "author": "Switched Off Author", "version": "2.0", "license": "CC0-1.0", "website": "https://example.org/off" }),
-		"an unregistered pack reads its TOC, without the \"Polestar Community: \" the compiler puts before its title"
+		"an unregistered pack reads its TOC, without the \"HopHopQuest Community: \" the compiler puts before its title"
 	);
-	assert_eq!(by["Old"]["title"], "Old Pack", "the legacy \"Polestar Pack: \" title prefix is stripped too");
+	assert_eq!(by["Old"]["title"], "Old Pack", "the legacy \"HopHopQuest Pack: \" title prefix is stripped too");
 	assert_eq!(by["JoeAddon"]["title"], "Joe's Routes", "a registered pack keeps what it registered");
 	assert_eq!(out["problems"], 2);
 }
@@ -225,12 +225,12 @@ fn a_pack_not_loaded_for_a_reason_the_client_has_no_text_for_shows_the_reason_as
 	"#,
 		r#"
 			stub.addons = {
-				{ name = "Polestar", loaded = true },
-				{ name = "Polestar_Guides", loaded = true },
+				{ name = "HopHopQuest", loaded = true },
+				{ name = "HopHopQuest_Guides", loaded = true },
 				{ name = "Lonely", reason = "DEP_MISSING" },
 			}
-			stub.addonMeta.Polestar_Guides = { ["X-Polestar-Pack"] = "guides", ["X-Polestar-Format"] = "1", Title = "Polestar Guides" }
-			stub.addonMeta.Lonely = { ["X-Polestar-Pack"] = "lonely", ["X-Polestar-Format"] = "1", Title = "Lonely Pack" }"#,
+			stub.addonMeta.HopHopQuest_Guides = { ["X-HopHopQuest-Pack"] = "guides", ["X-HopHopQuest-Format"] = "1", Title = "HopHopQuest Guides" }
+			stub.addonMeta.Lonely = { ["X-HopHopQuest-Pack"] = "lonely", ["X-HopHopQuest-Format"] = "1", Title = "Lonely Pack" }"#,
 	);
 	assert_eq!(out, json!({ "addon": "Lonely", "status": "not-loaded", "reason": "DEP_MISSING", "global": false }));
 }
@@ -240,20 +240,20 @@ fn a_pack_whose_file_errors_after_two_guides_keeps_them_and_stays_on() {
 	let out = run(
 		r#"
 		local ok = pcall(function()
-			Polestar.RegisterPack({ addon = "PartAddon", id = "part", format = 1, title = "Part", author = "P", version = "1", license = "MIT" })
-			Polestar.RegisterGuide({ id = "part/a", pack = "part", title = "A", steps = { { goals = { { t = "level", level = 30 } } } } })
-			Polestar.RegisterGuide({ id = "part/b", pack = "part", title = "B", steps = { { goals = { { t = "level", level = 30 } } } } })
+			HopHopQuest.RegisterPack({ addon = "PartAddon", id = "part", format = 1, title = "Part", author = "P", version = "1", license = "MIT" })
+			HopHopQuest.RegisterGuide({ id = "part/a", pack = "part", title = "A", steps = { { goals = { { t = "level", level = 30 } } } } })
+			HopHopQuest.RegisterGuide({ id = "part/b", pack = "part", title = "B", steps = { { goals = { { t = "level", level = 30 } } } } })
 			error("boom")
 		end)
 		G.ScanInstalled()
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local a, b = E.OpenTab("part/a"), E.OpenTab("part/b")
 		local tabs = {}
 		for i, t in ipairs(E.GetTabs()) do tabs[i] = t.guideId end
 		emit({ ok = ok, status = G.Pack("part").status, count = G.Pack("part").guideCount, problems = #G.Pack("part").problems,
 			opened = { a ~= nil, b ~= nil }, tabs = tabs })
 	"#,
-		r#"stub.addons = { { name = "PartAddon", loaded = true } }; stub.addonMeta.PartAddon = { ["X-Polestar-Pack"] = "part", ["X-Polestar-Format"] = "1" }"#,
+		r#"stub.addons = { { name = "PartAddon", loaded = true } }; stub.addonMeta.PartAddon = { ["X-HopHopQuest-Pack"] = "part", ["X-HopHopQuest-Format"] = "1" }"#,
 	);
 	assert_eq!(out["ok"], false);
 	assert_eq!(out["status"], "on");
@@ -269,7 +269,7 @@ fn search_finds_a_shown_pack_s_guide_by_title_and_not_once_the_pack_is_hidden() 
 	let out = run(
 		r#"
 		local function found()
-			for _, r in ipairs(Polestar.Search.Query("T joe/a")) do
+			for _, r in ipairs(HopHopQuest.Search.Query("T joe/a")) do
 				if r.kind == "guide" and r.id == "joe/a" then return true end
 			end
 			return false

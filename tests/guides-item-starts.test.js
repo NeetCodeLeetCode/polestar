@@ -1,5 +1,5 @@
 'use strict';
-// Quests that start from an item, across every compiled guide (addon/Polestar_Guides*, Polestar/Experimental). The
+// Quests that start from an item, across every compiled guide (addon/HopHopQuest_Guides*, HopHopQuest/Experimental). The
 // guide window shows such a quest as one row: until the item is in the bags, the collect of the item ("Kill Shadumbra
 // for Shadumbra's Head", saying that it starts the quest), then the accept ("in your bags, right-click it"). That
 // needs the guide to write the collect right before the accept, in the same step and among the same field work

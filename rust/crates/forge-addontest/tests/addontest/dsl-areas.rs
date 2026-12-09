@@ -15,9 +15,9 @@ fn src(body: &[&str]) -> String {
 const SCRIPT: &str = r#"
 			${TEST_PACK}
 			local got, res
-			local real = Polestar.RegisterGuide
-			Polestar.RegisterGuide = function(g) got = g; local ok, e = real(g); res = ok and "ok" or e; return ok, e end
-			assert(loadfile(${FILE}))("Polestar_Guides", {})
+			local real = HopHopQuest.RegisterGuide
+			HopHopQuest.RegisterGuide = function(g) got = g; local ok, e = real(g); res = ok and "ok" or e; return ok, e end
+			assert(loadfile(${FILE}))("HopHopQuest_Guides", {})
 			local goal = got.steps[1].goals[1]
 			emit({ res = res, n = #goal.candidates, spots = goal.spots and #goal.spots or false, c1 = goal.candidates[1], c2 = goal.candidates[2] })"#;
 
@@ -41,7 +41,7 @@ fn area_lines_compile_to_the_skill_goal_s_area_candidates_that_the_engine_regist
 	assert!(is_match(lua, r#"beasts = \\?"3121:62,3099:40\\?""#), "{lua}");
 	assert!(is_match(lua, r#"items = \\?"2770,2835\\?""#), "{lua}");
 	let file = serde_json::to_string(&pack.dir.join(at)).unwrap();
-	let out = emitted(&RunAddon { addons: vec![Addon::files("Polestar", &["Core/Core.xml"])], script: SCRIPT.replace("${TEST_PACK}", TEST_PACK).replace("${FILE}", &file), ..Default::default() });
+	let out = emitted(&RunAddon { addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])], script: SCRIPT.replace("${TEST_PACK}", TEST_PACK).replace("${FILE}", &file), ..Default::default() });
 	let out = &out[0];
 	assert_eq!(out["res"], "ok");
 	assert_eq!(out["n"], 2);
@@ -89,12 +89,12 @@ fn a_paired_gathering_step_s_two_skill_goals_share_its_areas_and_one_list_is_emi
 	let script = r#"
 			${TEST_PACK}
 			local got
-			local real = Polestar.RegisterGuide
-			Polestar.RegisterGuide = function(g) got = g; return real(g) end
-			assert(loadfile(${FILE}))("Polestar_Guides", {})
+			local real = HopHopQuest.RegisterGuide
+			HopHopQuest.RegisterGuide = function(g) got = g; return real(g) end
+			assert(loadfile(${FILE}))("HopHopQuest_Guides", {})
 			local a, b = got.steps[1].goals[1], got.steps[1].goals[2]
 			emit({ shared = a.candidates == b.candidates, n = #b.candidates, ta = a.t, tb = b.t, x = b.x })"#;
-	let out = emitted(&RunAddon { addons: vec![Addon::files("Polestar", &["Core/Core.xml"])], script: script.replace("${TEST_PACK}", TEST_PACK).replace("${FILE}", &file), ..Default::default() });
+	let out = emitted(&RunAddon { addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])], script: script.replace("${TEST_PACK}", TEST_PACK).replace("${FILE}", &file), ..Default::default() });
 	let out = &out[0];
 	assert_eq!(out["shared"], true, "one list for both skill goals: one pick (Engine Own.areaMates)");
 	assert_eq!(out["n"], 2);

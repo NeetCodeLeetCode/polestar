@@ -1,6 +1,6 @@
 'use strict';
-// The art of Polestar's own skins (addon/Polestar_Skins/Skins/<skin>/),
-// drawn in code like Polestar's own (tools/media/skins.js), so it stays
+// The art of HopHopQuest's own skins (addon/HopHopQuest_Skins/Skins/<skin>/),
+// drawn in code like HopHopQuest's own (tools/media/skins.js), so it stays
 // editable and owned by the project:
 //   Vellum/Media/paper.tga  the parchment grain: tileable value
 //       noise in four octaves, white with luminance 0.82-0.99, tinted in game
@@ -17,8 +17,8 @@
 //       near-black square chip, a black one-pixel outline, a faint lighter
 //       line inside it (media.medallion, drawn untinted)
 //   Hairline/Media/chip.tga, chip-rim.tga  the step pins'
-//       square body (a white mask Polestar tints) and its rim: a black
-//       outline round a white line Polestar tints (media.pinFill, pinRim)
+//       square body (a white mask HopHopQuest tints) and its rim: a black
+//       outline round a white line HopHopQuest tints (media.pinFill, pinRim)
 //   Waymark/Media/paper.tga  dark map paper: grain and a faint
 //       graticule, tileable, tinted with the ground
 //   Waymark/Media/compass.tga  the header's compass rose (mask)
@@ -136,7 +136,7 @@ function veil(w = 256, h = 64) {
 }
 
 // Hairline's dart: a narrow open chevron, the polygon 30,4 50,55 30,45
-// 10,55 on the 60-unit grid Polestar's skin darts use, pointing up (the
+// 10,55 on the 60-unit grid HopHopQuest's skin darts use, pointing up (the
 // arrow turns it), drawn as a 3-unit line and not filled (the skin's light
 // touch); its edge a one-unit dark line along both sides of that line (the
 // arrow lays the edge over the dart). 128 px.
@@ -159,7 +159,7 @@ function medallion() {
 	return c;
 }
 
-// The step pins: the body a white square the size of Polestar's round
+// The step pins: the body a white square the size of HopHopQuest's round
 // pin-fill (21 of 64 from the centre); the rim a black outline round it with
 // a white line inside the outline, both a pixel at the pins' usual size.
 const chip = () => new Canvas(64, 64).fill(sdf.box(32, 32, 21, 21), WHITE);
@@ -289,7 +289,7 @@ function glare(size = 256) {
 }
 
 function generate(addonRoot) {
-	const skins = path.join(path.dirname(addonRoot), 'Polestar_Skins', 'Skins');
+	const skins = path.join(path.dirname(addonRoot), 'HopHopQuest_Skins', 'Skins');
 	const media = (skin, name) => path.join(skins, skin, 'Media', `${name}.tga`);
 	return [
 		paper().write(media('Vellum', 'paper')),

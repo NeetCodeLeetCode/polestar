@@ -13,8 +13,8 @@
 // "refs #N") does not count: it is a link, not a claim. An issue filed from
 // the Discord #bugs forum also tells the player in their thread, once, that
 // a fix is open (`tell`: onProgress in lib/notify.js).
-const ISSUE_MARK = '<!-- polestar:pr-links -->';
-const OVERLAP_MARK = '<!-- polestar:pr-overlap -->';
+const ISSUE_MARK = '<!-- hophopquest:pr-links -->';
+const OVERLAP_MARK = '<!-- hophopquest:pr-overlap -->';
 const TOLD_MARK = '<!-- told -->';
 const MERGED_RE = /<!-- merged:(\d+):([\w./-]+):([\w.-]+) -->/g;
 

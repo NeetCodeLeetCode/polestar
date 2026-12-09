@@ -29,7 +29,7 @@ local function lines()
 	end
 	return out
 end
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.LeftOutHere = function(i, alone)
 	if i ~= 3 then return {} end
 	return {
@@ -38,11 +38,11 @@ E.LeftOutHere = function(i, alone)
 	}
 end
 OFF = {}
-Polestar.RoutePlan = Polestar.RoutePlan or {}
-Polestar.RoutePlan.OffRoute = function() return OFF end
+HopHopQuest.RoutePlan = HopHopQuest.RoutePlan or {}
+HopHopQuest.RoutePlan.OffRoute = function() return OFF end
 GUIDED, ROOM = {}, {}
-Polestar.Lookup = Polestar.Lookup or {}
-Polestar.Lookup.Guide = function(kind, id) GUIDED[#GUIDED + 1] = kind .. ":" .. id; return "lookup/quest/" .. id end
+HopHopQuest.Lookup = HopHopQuest.Lookup or {}
+HopHopQuest.Lookup.Guide = function(kind, id) GUIDED[#GUIDED + 1] = kind .. ":" .. id; return "lookup/quest/" .. id end
 local showRoom = UI.ShowQuestRoom
 UI.ShowQuestRoom = function(mode) ROOM[#ROOM + 1] = mode or "room" end
 "#;
@@ -50,8 +50,8 @@ UI.ShowQuestRoom = function(mode) ROOM[#ROOM + 1] = mode or "room" end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("uistub.install()\nstub.login()\nlocal GF, UI = Polestar.UI.GuideFrame, Polestar.UI\n{SETUP}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("uistub.install()\nstub.login()\nlocal GF, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.UI\n{SETUP}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -72,8 +72,8 @@ fn the_card_says_how_many_are_left_out_here_and_opens_to_each_with_why_and_a_fix
 		stub.RunScript(lineFor("Test of Endurance"), "OnClick", "LeftButton")
 		stub.RunScript(lineFor("Turn off Skip grey quests"), "OnClick", "LeftButton")
 		local dim = { lineFor("left out here").Text:GetTextColor() }
-		local want = { Polestar.Theme.Color("textDim") }
-		emit({ closed = closed, opened = opened, guided = GUIDED, grey = Polestar.Get("behavior.skipGrey"),
+		local want = { HopHopQuest.Theme.Color("textDim") }
+		emit({ closed = closed, opened = opened, guided = GUIDED, grey = HopHopQuest.Get("behavior.skipGrey"),
 			dim = math.abs(dim[1] - want[1]) < 0.002 and math.abs(dim[2] - want[2]) < 0.002 })"#);
 	assert_eq!(strings(&out["closed"]).last().unwrap(), "2 left out here", "{out}");
 	let opened = strings(&out["opened"]);
@@ -94,7 +94,7 @@ fn the_card_says_how_many_are_left_out_here_and_opens_to_each_with_why_and_a_fix
 #[test]
 fn guide_window_left_out_off_hides_the_lines() {
 	let out = run(r#"
-		Polestar.Set("guideWindow.leftOut", false)
+		HopHopQuest.Set("guideWindow.leftOut", false)
 		OFF = { { quest = 1, title = "A" }, { quest = 2, title = "B" }, { quest = 3, title = "C" } }
 		uistub.setGuide(uistub.elwynn, 3)
 		emit({ lines = lines() })"#);
@@ -140,8 +140,8 @@ fn a_grind_step_says_why_and_what_is_still_worth_doing_near_here() {
 fn the_left_out_lines_read_in_every_look() {
 	let out = run(r#"
 		local got = {}
-		for _, skin in ipairs({ "polestar", "hearth", "forever", "blizzard", "classic", "halo" }) do
-			Polestar.Set("ui.skin", skin)
+		for _, skin in ipairs({ "hophopquest", "hearth", "forever", "blizzard", "classic", "halo" }) do
+			HopHopQuest.Set("ui.skin", skin)
 			uistub.setGuide(uistub.elwynn, 3)
 			-- Opened once, the line stays open for the step as the look changes.
 			if not lineFor("Test of Endurance") then stub.RunScript(lineFor("left out here"), "OnClick", "LeftButton") end
@@ -149,7 +149,7 @@ fn the_left_out_lines_read_in_every_look() {
 			got[skin] = l and l:IsShown() and l:GetHeight() > 0 and #lines() or false
 		end
 		emit(got)"#);
-	for skin in ["polestar", "hearth", "forever", "blizzard", "classic", "halo"] {
+	for skin in ["hophopquest", "hearth", "forever", "blizzard", "classic", "halo"] {
 		assert!(out[skin].as_u64().unwrap_or(0) >= 4, "{skin}: {out}");
 	}
 }

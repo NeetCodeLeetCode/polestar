@@ -8,16 +8,16 @@ local function options(read)
 	UI.ShowOptions("gamepad")
 	stub.advance(0.3)
 	local out = read()
-	PolestarOptions:Hide()
+	HopHopQuestOptions:Hide()
 	stub.advance(0.1)
 	return out
 end
-local function holds() return options(function() return { owner = G.owner == PolestarOptions, overrides = stub.overrideCount() } end) end
-local function hints() return options(function() return PolestarPadHints ~= nil and PolestarPadHints:IsVisible() or false end) end
+local function holds() return options(function() return { owner = G.owner == HopHopQuestOptions, overrides = stub.overrideCount() } end) end
+local function hints() return options(function() return HopHopQuestPadHints ~= nil and HopHopQuestPadHints:IsVisible() or false end) end
 -- The B chip by the window's close button: a letter, or the PlayStation's circle.
 local function chip()
 	return options(function()
-		local p = PolestarPadBadge and PolestarPadBadge:IsVisible() and PolestarPadBadge.parts[1]
+		local p = HopHopQuestPadBadge and HopHopQuestPadBadge:IsVisible() and HopHopQuestPadBadge.parts[1]
 		return p and { text = p.text:IsShown() and p.text:GetText() or false, tex = p.tex:IsShown() and p.tex:GetTexture() or false } or false
 	end)
 end
@@ -33,7 +33,7 @@ local function bound(action)
 end
 return {
 	setup = function()
-		G, UI = Polestar.Gamepad, Polestar.UI
+		G, UI = HopHopQuest.Gamepad, HopHopQuest.UI
 		uistub.setGuide(uistub.elwynn, 3)
 	end,
 	probes = {
@@ -41,26 +41,26 @@ return {
 		["gamepad.navigate"] = { with = MOUSE, probe = holds },
 		["gamepad.hints"] = { with = MOUSE, probe = hints },
 		["gamepad.glyphs"] = { with = MOUSE, value = "playstation", probe = chip },
-		["action:POLESTAR_NEXT"] = bound("POLESTAR_NEXT"),
-		["action:POLESTAR_PREV"] = bound("POLESTAR_PREV"),
-		["action:POLESTAR_NEXT_WAYPOINT"] = bound("POLESTAR_NEXT_WAYPOINT"),
-		["action:POLESTAR_PREV_WAYPOINT"] = bound("POLESTAR_PREV_WAYPOINT"),
-		["action:POLESTAR_FOCUS"] = bound("POLESTAR_FOCUS"),
-		["action:POLESTAR_TOGGLE"] = bound("POLESTAR_TOGGLE"),
-		["action:POLESTAR_HIDE"] = bound("POLESTAR_HIDE"),
-		["action:POLESTAR_REOPEN_TAB"] = bound("POLESTAR_REOPEN_TAB"),
+		["action:HOPHOPQUEST_NEXT"] = bound("HOPHOPQUEST_NEXT"),
+		["action:HOPHOPQUEST_PREV"] = bound("HOPHOPQUEST_PREV"),
+		["action:HOPHOPQUEST_NEXT_WAYPOINT"] = bound("HOPHOPQUEST_NEXT_WAYPOINT"),
+		["action:HOPHOPQUEST_PREV_WAYPOINT"] = bound("HOPHOPQUEST_PREV_WAYPOINT"),
+		["action:HOPHOPQUEST_FOCUS"] = bound("HOPHOPQUEST_FOCUS"),
+		["action:HOPHOPQUEST_TOGGLE"] = bound("HOPHOPQUEST_TOGGLE"),
+		["action:HOPHOPQUEST_HIDE"] = bound("HOPHOPQUEST_HIDE"),
+		["action:HOPHOPQUEST_REOPEN_TAB"] = bound("HOPHOPQUEST_REOPEN_TAB"),
 		-- Run a command (UI/CommandBox.lua): the button opens the command box.
 		["Gamepad:Run a command"] = { press = true, probe = function() local f = UI.CommandBox.Frame() return f ~= nil and f:IsShown() end },
-		["action:POLESTAR_MENU"] = bound("POLESTAR_MENU"),
-		["action:POLESTAR_OPTIONS"] = bound("POLESTAR_OPTIONS"),
-		["action:POLESTAR_REPORT"] = bound("POLESTAR_REPORT"),
+		["action:HOPHOPQUEST_MENU"] = bound("HOPHOPQUEST_MENU"),
+		["action:HOPHOPQUEST_OPTIONS"] = bound("HOPHOPQUEST_OPTIONS"),
+		["action:HOPHOPQUEST_REPORT"] = bound("HOPHOPQUEST_REPORT"),
 		-- Pause's key binding, on Guide > Window beside its switch (#1937).
-		["action:POLESTAR_PAUSE"] = bound("POLESTAR_PAUSE"),
-		["action:CLICK PolestarQuestItemButton:LeftButton"] = bound("CLICK PolestarQuestItemButton:LeftButton"),
-		["action:CLICK PolestarTargetButton:LeftButton"] = bound("CLICK PolestarTargetButton:LeftButton"),
-		["action:CLICK PolestarRareButton:LeftButton"] = bound("CLICK PolestarRareButton:LeftButton"),
-		["action:CLICK PolestarHearthButton:LeftButton"] = bound("CLICK PolestarHearthButton:LeftButton"),
-		["action:CLICK PolestarStepButton:LeftButton"] = bound("CLICK PolestarStepButton:LeftButton"),
-		["action:CLICK PolestarTravelButton:LeftButton"] = bound("CLICK PolestarTravelButton:LeftButton"),
+		["action:HOPHOPQUEST_PAUSE"] = bound("HOPHOPQUEST_PAUSE"),
+		["action:CLICK HopHopQuestQuestItemButton:LeftButton"] = bound("CLICK HopHopQuestQuestItemButton:LeftButton"),
+		["action:CLICK HopHopQuestTargetButton:LeftButton"] = bound("CLICK HopHopQuestTargetButton:LeftButton"),
+		["action:CLICK HopHopQuestRareButton:LeftButton"] = bound("CLICK HopHopQuestRareButton:LeftButton"),
+		["action:CLICK HopHopQuestHearthButton:LeftButton"] = bound("CLICK HopHopQuestHearthButton:LeftButton"),
+		["action:CLICK HopHopQuestStepButton:LeftButton"] = bound("CLICK HopHopQuestStepButton:LeftButton"),
+		["action:CLICK HopHopQuestTravelButton:LeftButton"] = bound("CLICK HopHopQuestTravelButton:LeftButton"),
 	},
 }

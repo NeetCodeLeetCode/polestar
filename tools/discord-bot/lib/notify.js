@@ -34,7 +34,7 @@ const isReleased = (label) => label.startsWith('released:');
 // Discord follow-ups, its update replies or its pull request lists.
 function maintainerComments(comments) {
 	return comments
-		.filter((c) => TEAM.has(c.author_association) && c.body && !c.body.includes(I.FOLLOWUP_MARK) && !c.body.includes(UPDATE_MARK) && !c.body.includes('<!-- polestar:pr-') && !(c.user && c.user.type === 'Bot'))
+		.filter((c) => TEAM.has(c.author_association) && c.body && !c.body.includes(I.FOLLOWUP_MARK) && !c.body.includes(UPDATE_MARK) && !c.body.includes('<!-- hophopquest:pr-') && !(c.user && c.user.type === 'Bot'))
 		.reverse();
 }
 
@@ -121,9 +121,9 @@ function duplicateLead(repo, of, target, idea = false) {
 	const labels = labelNames(issue);
 	const released = labels.find(isReleased);
 	const version = released && released.slice('released:'.length).replace(/^v/, '');
-	if (released) return idea ? `It's the same idea as ${link}, and it shipped in Polestar ${version}: update Polestar to get it.` : `It's the same bug as ${link}, and the fix is out in Polestar ${version}: update Polestar to get it.`;
+	if (released) return idea ? `It's the same idea as ${link}, and it shipped in HopHopQuest ${version}: update HopHopQuest to get it.` : `It's the same bug as ${link}, and the fix is out in HopHopQuest ${version}: update HopHopQuest to get it.`;
 	if (labels.includes('fix-merged') || (issue.state === 'closed' && issue.state_reason === 'completed')) {
-		return idea ? `It's the same idea as ${link}, and that's planned: it ships in the next Polestar update.` : `It's the same bug as ${link}, and that's already fixed: it ships in the next Polestar update.`;
+		return idea ? `It's the same idea as ${link}, and that's planned: it ships in the next HopHopQuest update.` : `It's the same bug as ${link}, and that's already fixed: it ships in the next HopHopQuest update.`;
 	}
 	if (issue.state === 'closed' && issue.state_reason === 'not_planned') {
 		const why = idea ? 'it\'s not planned for now' : labels.map((l) => NOT_PLANNED_THERE[l]).find(Boolean) || 'we\'ve decided not to change it';
@@ -159,12 +159,12 @@ function issueMessage({ repo, issue, action, owner, comments, duplicate = null, 
 		return { role: 'wontfix', locked: true, content };
 	}
 	if (released) {
-		const name = released.release ? released.release.name || released.release.tag_name : `Polestar ${released.tag.replace(/^v/, '')}`;
+		const name = released.release ? released.release.name || released.release.tag_name : `HopHopQuest ${released.tag.replace(/^v/, '')}`;
 		const notes = released.release && released.release.html_url ? `[release notes](<${released.release.html_url}>), ` : '';
 		const lead = idea ? `This idea has shipped in **${name}**` : `This is fixed, and the fix is out in **${name}**`;
-		return { role: 'fixed', locked: true, content: `${ping}${lead}: update Polestar to get it. ${thanks} (${notes}${link})` };
+		return { role: 'fixed', locked: true, content: `${ping}${lead}: update HopHopQuest to get it. ${thanks} (${notes}${link})` };
 	}
-	const lead = idea ? 'This idea is planned and will ship in the next Polestar update.' : 'This is fixed and will ship in the next Polestar update.';
+	const lead = idea ? 'This idea is planned and will ship in the next HopHopQuest update.' : 'This is fixed and will ship in the next HopHopQuest update.';
 	return { role: 'fixed', locked: true, content: `${ping}${lead} ${thanks} (${link})` };
 }
 
@@ -196,7 +196,7 @@ function releaseMessage({ repo, issue, release, owner, of = null, idea = false }
 	const ping = owner ? `<@${owner}> ` : '';
 	let what = of ? `The fix for ${issueLink(repo, of)}, the same bug as yours, is out` : 'The fix is out';
 	if (idea) what = of ? `The idea in ${issueLink(repo, of)}, the same as yours, has shipped` : 'This idea has shipped';
-	return `${ping}${what} in **${name}**: update Polestar to get it. ([release notes](<${release.html_url}>), ${issueLink(repo, issue.number)})`;
+	return `${ping}${what} in **${name}**: update HopHopQuest to get it. ([release notes](<${release.html_url}>), ${issueLink(repo, issue.number)})`;
 }
 
 // The thread an issue was filed from, or null (not the bot's issue, no
@@ -250,7 +250,7 @@ function questionMessage({ repo, issue, owner, note, idea = false }) {
 // not one the bots write (a copied Discord follow-up, a pull request list)
 // nor a bare `Duplicate of #M` (the close says that).
 function isReply(c) {
-	if (!c || !maintainerComments([c]).length || c.body.includes('<!-- polestar-bot')) return false;
+	if (!c || !maintainerComments([c]).length || c.body.includes('<!-- hophopquest-bot')) return false;
 	return Boolean(c.body.replace(/<!--[\s\S]*?-->/g, '').replace(/^[ \t]*duplicate of #\d+[ \t]*\.?[ \t]*$/gim, '').trim());
 }
 

@@ -2,7 +2,7 @@
 // Checks a pasted routing report against the rules of the scenario tests that a report can show (tools/lib/report-rules.js).
 //
 //   node tools/check-report.js report.txt      "-" reads standard input
-//   node tools/check-report.js Polestar_SessionLog.lua   each session of the session log, as one report
+//   node tools/check-report.js HopHopQuest_SessionLog.lua   each session of the session log, as one report
 //
 // Prints one line for each rule that broke and exits 1; prints nothing and exits 0 when none did.
 'use strict';

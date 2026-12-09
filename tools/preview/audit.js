@@ -1,10 +1,10 @@
 'use strict';
 // The skin audit (the "every look, every time" rule): every bundled look on
-// every surface of Polestar's UI, at UI scales 0.64, 1 and 1.5, laid out by
+// every surface of HopHopQuest's UI, at UI scales 0.64, 1 and 1.5, laid out by
 // the preview harness (tools/preview/render.js, fit.js) from the real addon
 // on the test client stub, with the playground driver's geometry
 // (tools/play/driver.lua) so the addon places its frames from real
-// positions. Each run logs in with the look saved (PolestarDB) and the UI
+// positions. Each run logs in with the look saved (HopHopQuestDB) and the UI
 // scale set, as a player does, and checks the surface as built, then again
 // after a repaint (as a change of scale or of a setting makes): a first
 // paint that differs from a later one shows either way (#1802). For each
@@ -21,7 +21,7 @@
 //               it, no word wider than its wrapping box (fit.js `window`,
 //               `word`; an ellipsis by design is not clipped)
 //   contrast    every string reads at MIN_CONTRAST against the ground drawn
-//               under it (solid fills and Polestar's own textures; a string
+//               under it (solid fills and HopHopQuest's own textures; a string
 //               over client art or the world is not judged)
 //   close       a close button's drawn mark stays inside its window and off
 //               its text; in a game look (a kit) a guide window, card, banner
@@ -53,14 +53,14 @@ const SHARE = require('../studio/scenarios/profile-share');
 
 const DRIVER = path.join(ROOT, 'tools', 'play', 'driver.lua');
 const AUDIT_LUA = path.join(__dirname, 'audit.lua');
-const MEDIA = path.join(ROOT, 'addon', 'Polestar', 'Media');
+const MEDIA = path.join(ROOT, 'addon', 'HopHopQuest', 'Media');
 
-// The bundled looks: Polestar's own and its built-in ones, the game's looks
-// (Polestar/Theme/Looks), and our skins (addon/Polestar_Skins/Skins/<skin>):
+// The bundled looks: HopHopQuest's own and its built-in ones, the game's looks
+// (HopHopQuest/Theme/Looks), and our skins (addon/HopHopQuest_Skins/Skins/<skin>):
 // one folder, loaded whole as the client loads it.
-const OWN_SKINS = 'Polestar_Skins';
+const OWN_SKINS = 'HopHopQuest_Skins';
 const LOOKS = [
-	{ id: 'polestar', name: 'Polestar' },
+	{ id: 'hophopquest', name: 'HopHopQuest' },
 	{ id: 'halo', name: 'Halo' },
 	{ id: 'hearth', name: 'Hearth' },
 	{ id: 'forever', name: 'WoW Forever' },
@@ -87,9 +87,9 @@ const SCALES = [0.64, 1, 1.5];
 const MIN_CONTRAST = 3;
 
 // The guide window and the window of cards a layout stacks above it (Atlas's
-// PolestarGuideFrameCards), each string measured against its own.
-const GUIDE = ['PolestarGuideFrame', 'PolestarGuideFrameCards'];
-const CARD = [...GUIDE, 'PolestarClassToast'];
+// HopHopQuestGuideFrameCards), each string measured against its own.
+const GUIDE = ['HopHopQuestGuideFrame', 'HopHopQuestGuideFrameCards'];
+const CARD = [...GUIDE, 'HopHopQuestClassToast'];
 const TABS = 'uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }, 1)';
 
 // A preview scene's panel, reused as a surface (tools/commands/preview.js
@@ -114,24 +114,24 @@ const SURFACES = [
 	{
 		// The cards as the game raises them: QoL/Spells.lua's LEVELUP_SPELLS and
 		// OLD_RANKS, with their notices' fields (UI/SpellCards.lua shows them).
-		key: 'card-levelup', title: "the level-up spells card above the guide window (0.3.7)", family: 'guide', roots: CARD, needs: 'Polestar.UI.SpellCards',
+		key: 'card-levelup', title: "the level-up spells card above the guide window (0.3.7)", family: 'guide', roots: CARD, needs: 'HopHopQuest.UI.SpellCards',
 		script: `${TABS}
-Polestar.Fire("LEVELUP_SPELLS", { level = 18, cost = 6400, money = 5230, spells = { { id = 13550, rank = 3, cost = 1800 }, { id = 14318, rank = 2, cost = 1800 }, { id = 2643, rank = 1, cost = 1800 }, { id = 19884, cost = 1000 } } })
-assert(Polestar.UI.ClassToast.current, "no level-up spells card")`,
+HopHopQuest.Fire("LEVELUP_SPELLS", { level = 18, cost = 6400, money = 5230, spells = { { id = 13550, rank = 3, cost = 1800 }, { id = 14318, rank = 2, cost = 1800 }, { id = 2643, rank = 1, cost = 1800 }, { id = 19884, cost = 1000 } } })
+assert(HopHopQuest.UI.ClassToast.current, "no level-up spells card")`,
 	},
 	{
-		key: 'card-ranks', title: 'the old ranks card above the guide window (0.3.7)', family: 'guide', roots: CARD, needs: 'Polestar.UI.SpellCards',
+		key: 'card-ranks', title: 'the old ranks card above the guide window (0.3.7)', family: 'guide', roots: CARD, needs: 'HopHopQuest.UI.SpellCards',
 		script: `${TABS}
-Polestar.Fire("OLD_RANKS", { slots = 3, spells = { { id = 13549, bestId = 13550, name = "Serpent Sting", have = 2, best = 3, slots = { 3 } }, { id = 14260, bestId = 14261, name = "Raptor Strike", have = 2, best = 3, slots = { 2 } } } })
-assert(Polestar.UI.ClassToast.current, "no old ranks card")`,
+HopHopQuest.Fire("OLD_RANKS", { slots = 3, spells = { { id = 13549, bestId = 13550, name = "Serpent Sting", have = 2, best = 3, slots = { 3 } }, { id = 14260, bestId = 14261, name = "Raptor Strike", have = 2, best = 3, slots = { 2 } } } })
+assert(HopHopQuest.UI.ClassToast.current, "no old ranks card")`,
 	},
 	{
-		key: 'card-update', title: 'the update card above the guide window and its banner line (0.3.7)', family: 'guide', roots: CARD, needs: 'Polestar.UI.UpdateCard',
+		key: 'card-update', title: 'the update card above the guide window and its banner line (0.3.7)', family: 'guide', roots: CARD, needs: 'HopHopQuest.UI.UpdateCard',
 		script: `${TABS}
-assert(Polestar.UI.UpdateCard, "no update card")
-Polestar.version = "0.3.8"
-PolestarClientInfo = { latest = "0.3.9", checked = time(), releases = { "0.3.9", "0.3.8" } }
-Polestar.UI.UpdateCard.Show(true)`,
+assert(HopHopQuest.UI.UpdateCard, "no update card")
+HopHopQuest.version = "0.3.8"
+HopHopQuestClientInfo = { latest = "0.3.9", checked = time(), releases = { "0.3.9", "0.3.8" } }
+HopHopQuest.UI.UpdateCard.Show(true)`,
 	},
 	{ key: 'guide', title: 'the guide window: three tabs and their closes, the step', family: 'guide', ...scene('guide.svg', 0) },
 	{ key: 'guide-hub', title: 'the guide window on a hub step', family: 'guide', ...scene('guide.svg', 1) },
@@ -145,50 +145,50 @@ Polestar.UI.UpdateCard.Show(true)`,
 	{
 		key: 'banner-closed', title: 'the closed tab banner (Reopen) on the guide window', family: 'guide', roots: GUIDE,
 		script: `${TABS}
-Polestar.Fire("TAB_CLOSED", uistub.tailoring)`,
+HopHopQuest.Fire("TAB_CLOSED", uistub.tailoring)`,
 	},
 	{ key: 'banner-outlevel', title: 'the out-levelled banner on the guide window', family: 'guide', ...scene('guide-states.svg', 2) },
-	{ key: 'guide-menu', title: "the guide window's menu", family: 'guide', ...scene('guide-states.svg', 3), targets: ['PolestarMenu'] },
+	{ key: 'guide-menu', title: "the guide window's menu", family: 'guide', ...scene('guide-states.svg', 3), targets: ['HopHopQuestMenu'] },
 	{ key: 'transparent', title: 'transparent: the bar kept shown, While you are here, the tip open', family: 'guide', ...scene('guide-transparent.svg', 2) },
 	{ key: 'compact', title: 'compact', family: 'guide', ...scene('guide-compact.svg', 0) },
 	{ key: 'compact-transparent', title: 'compact and transparent', family: 'guide', ...scene('guide-compact.svg', 1) },
 	{ key: 'toast-rare', title: 'the rare alert', family: 'guide', ...scene('rares-toast.svg', 0) },
 	{ key: 'toast-alert', title: 'the notice alert', family: 'guide', ...scene('instance-hint.svg', 0) },
 	{
-		key: 'toast-whilehere', title: "the While you're here toast", family: 'guide', roots: ['PolestarWhileHereToast'], needs: 'Polestar.UI.WhileHereToast',
-		script: `local T = Polestar.UI.WhileHereToast
+		key: 'toast-whilehere', title: "the While you're here toast", family: 'guide', roots: ['HopHopQuestWhileHereToast'], needs: 'HopHopQuest.UI.WhileHereToast',
+		script: `local T = HopHopQuest.UI.WhileHereToast
 assert(T and T.Show, "no While you're here toast")
 T.Show({ t = "kill", here = "goal", verb = "Kill", subject = "Kobold Vermin", yards = 60, step = 7, index = 1 })`,
 	},
 	{
-		key: 'hud-timer', title: 'the flight timer', family: 'guide', roots: ['PolestarFlightTimer'], files: P.MODULE_FILES,
-		script: 'local f = PolestarFlightTimer; f.Dest:SetText("Stormwind"); f.Time:SetText("1:42"); Polestar.Widgets.SetProgress(f.Progress, 0.4); f:Show()',
+		key: 'hud-timer', title: 'the flight timer', family: 'guide', roots: ['HopHopQuestFlightTimer'], files: P.MODULE_FILES,
+		script: 'local f = HopHopQuestFlightTimer; f.Dest:SetText("Stormwind"); f.Time:SetText("1:42"); HopHopQuest.Widgets.SetProgress(f.Progress, 0.4); f:Show()',
 	},
 	{
 		// Freedoom Arcade on a flight (Maps/Arcade.lua): the card asking to play, under the timer.
-		key: 'hud-arcade-ask', title: 'the flight timer and the card asking to play Freedoom Arcade (0.4.0)', family: 'guide', roots: ['PolestarFlightTimer', 'PolestarArcadeOffer'], files: P.MODULE_FILES, needs: 'Polestar.Arcade',
-		script: 'local f = PolestarFlightTimer; f.Dest:SetText("Stormwind"); f.Time:SetText("4:12"); Polestar.Widgets.SetProgress(f.Progress, 0.25); f:Show(); Polestar.Arcade.ShowCard("ask")',
+		key: 'hud-arcade-ask', title: 'the flight timer and the card asking to play Freedoom Arcade (0.4.0)', family: 'guide', roots: ['HopHopQuestFlightTimer', 'HopHopQuestArcadeOffer'], files: P.MODULE_FILES, needs: 'HopHopQuest.Arcade',
+		script: 'local f = HopHopQuestFlightTimer; f.Dest:SetText("Stormwind"); f.Time:SetText("4:12"); HopHopQuest.Widgets.SetProgress(f.Progress, 0.25); f:Show(); HopHopQuest.Arcade.ShowCard("ask")',
 	},
 	{
-		key: 'hud-arcade-row', title: 'the flight timer and its Play Freedoom Arcade row (0.4.0)', family: 'guide', roots: ['PolestarFlightTimer', 'PolestarArcadeOffer'], files: P.MODULE_FILES, needs: 'Polestar.Arcade',
-		script: 'local f = PolestarFlightTimer; f.Dest:SetText("Stormwind"); f.Time:SetText("4:12"); Polestar.Widgets.SetProgress(f.Progress, 0.25); f:Show(); Polestar.Arcade.ShowCard("row")',
+		key: 'hud-arcade-row', title: 'the flight timer and its Play Freedoom Arcade row (0.4.0)', family: 'guide', roots: ['HopHopQuestFlightTimer', 'HopHopQuestArcadeOffer'], files: P.MODULE_FILES, needs: 'HopHopQuest.Arcade',
+		script: 'local f = HopHopQuestFlightTimer; f.Dest:SetText("Stormwind"); f.Time:SetText("4:12"); HopHopQuest.Widgets.SetProgress(f.Progress, 0.25); f:Show(); HopHopQuest.Arcade.ShowCard("row")',
 	},
 	{
-		// Polestar_Arcade's window, loaded on demand as the first Play loads it, in the look's frame.
-		key: 'arcade-window', title: "Freedoom Arcade's window from Polestar_Arcade (0.4.0)", roots: ['Polestar_ArcadeFrame'], files: P.MODULE_FILES, needs: 'Polestar.Arcade',
-		script: `stub.addons[#stub.addons + 1] = { name = "Polestar_Arcade", reason = "DEMAND_LOADED" }
-assert(Polestar.Arcade.Open(), "the game did not open")`,
+		// HopHopQuest_Arcade's window, loaded on demand as the first Play loads it, in the look's frame.
+		key: 'arcade-window', title: "Freedoom Arcade's window from HopHopQuest_Arcade (0.4.0)", roots: ['HopHopQuest_ArcadeFrame'], files: P.MODULE_FILES, needs: 'HopHopQuest.Arcade',
+		script: `stub.addons[#stub.addons + 1] = { name = "HopHopQuest_Arcade", reason = "DEMAND_LOADED" }
+assert(HopHopQuest.Arcade.Open(), "the game did not open")`,
 	},
 	{
-		key: 'sky-jewels-window', title: "Sky Jewels' window from Polestar_Arcade (0.4.3)", roots: ['PolestarSkyJewels'], files: P.MODULE_FILES, needs: 'Polestar.Arcade',
+		key: 'sky-jewels-window', title: "Sky Jewels' window from HopHopQuest_Arcade (0.4.3)", roots: ['HopHopQuestSkyJewels'], files: P.MODULE_FILES, needs: 'HopHopQuest.Arcade',
 		script: `math.randomseed(1)
-stub.addons[#stub.addons + 1] = { name = "Polestar_Arcade", reason = "DEMAND_LOADED" }
-assert(Polestar.Arcade.Open("skyjewels"), "the game did not open")`,
+stub.addons[#stub.addons + 1] = { name = "HopHopQuest_Arcade", reason = "DEMAND_LOADED" }
+assert(HopHopQuest.Arcade.Open("skyjewels"), "the game did not open")`,
 	},
 	{
-		key: 'dialog-confirm', title: 'the confirm dialog', roots: ['PolestarModal'],
+		key: 'dialog-confirm', title: 'the confirm dialog', roots: ['HopHopQuestModal'],
 		script: `${TABS}
-Polestar.Widgets.Modal({ title = "Reset this guide?", text = "Your check-offs in this guide are cleared.", action = "Reset", danger = true, onAccept = function() end })`,
+HopHopQuest.Widgets.Modal({ title = "Reset this guide?", text = "Your check-offs in this guide are cleared.", action = "Reset", danger = true, onAccept = function() end })`,
 	},
 	{ key: 'route-choice', title: 'the route choice window', ...scene('route-choice.svg', 0) },
 	{ key: 'welcome', title: 'the welcome window', ...scene('welcome.svg', 0) },
@@ -215,10 +215,10 @@ Polestar.Widgets.Modal({ title = "Reset this guide?", text = "Your check-offs in
 		title: state === 'export'
 			? "the settings window: Profiles, Share (Make a string's checklist, a category's list open, a long string made)"
 			: "the settings window: Profiles, Share (a friend's string pasted, a category's changes open)",
-		roots: ['PolestarOptions'],
+		roots: ['HopHopQuestOptions'],
 		script: `${SHARE.MINE}
-Polestar.UI.ShowOptions("profiles")
-Polestar.UI.Options.Select("profiles", Polestar.L["Share"])
+HopHopQuest.UI.ShowOptions("profiles")
+HopHopQuest.UI.Options.Select("profiles", HopHopQuest.L["Share"])
 ${SHARE.STATES[state]}`,
 	})),
 ];
@@ -227,29 +227,29 @@ const q = (s) => JSON.stringify(String(s));
 
 // The layouts an audit pass may pick (Theme.RegisterLayout): the id saved as
 // ui.layout and the folder that registers it (our skins' folder), loaded
-// after Polestar and the look.
+// after HopHopQuest and the look.
 const LAYOUTS = { atlas: { id: 'atlas', addon: OWN_SKINS } };
 
 // The guide window's tab styles an audit pass may pick (guideWindow.tabStyle;
-// all but underline are drawn by Polestar/UI/TabStyles).
+// all but underline are drawn by HopHopQuest/UI/TabStyles).
 const TAB_STYLES = ['underline', 'switcher', 'edge', 'strip'];
 
-// PolestarDB as a player who picked `look` (and `layout`, a LAYOUTS entry, and
+// HopHopQuestDB as a player who picked `look` (and `layout`, a LAYOUTS entry, and
 // `tabStyle`) has it: the look, the layout, the tab style, the welcome and this
 // version's notes seen.
 function savedFor(look, layout, tabStyle) {
 	const ui = `skin = ${q(look.id)}${layout ? `, layout = ${q(layout.id)}` : ''}`;
 	const gw = tabStyle ? `, guideWindow = { tabStyle = ${q(tabStyle)} }` : '';
-	return `PolestarDB = { schema = 1, welcomeSeen = 99, settings = { ui = { ${ui} }${gw} } }
-do local WN = Polestar.UI and Polestar.UI.WhatsNew; if WN and WN.LATEST then PolestarDB.whatsNewSeen = WN.LATEST end end`;
+	return `HopHopQuestDB = { schema = 1, welcomeSeen = 99, settings = { ui = { ${ui} }${gw} } }
+do local WN = HopHopQuest.UI and HopHopQuest.UI.WhatsNew; if WN and WN.LATEST then HopHopQuestDB.whatsNewSeen = WN.LATEST end end`;
 }
 
-// A skin addon's look registers only where Polestar holds every setting its
+// A skin addon's look registers only where HopHopQuest holds every setting its
 // layout preset names (the Skin API refuses a preset naming one it lacks):
 // the arrow's, the pins' and the route lines' come along with a surface's
 // own files for those looks (after the theme, as the TOC orders them).
 // Without them most concept skins were refused and the surface was checked
-// in Polestar's own look. A surface that loads some of them itself (the route
+// in HopHopQuest's own look. A surface that loads some of them itself (the route
 // choice loads Nav for its cards' map marks) gets the rest after those, so
 // Nav still comes before the route lines.
 const SKIN_FILES = ['Nav/Nav.xml', 'Maps/FlightPaths.lua', 'Maps/RouteStrokes.lua', 'Maps/RouteSparkle.lua', 'Maps/RouteLines.lua'];
@@ -270,8 +270,8 @@ function program(look, surface, prelude, scale, layout, tabStyle) {
 	return buildProgram({
 		stubs: surface.stubs || ['stub_ui.lua'],
 		before: [P.panelBefore(surface, prelude), `dofile(${q(DRIVER)})`, `dofile(${q(AUDIT_LUA)})`].join('\n'),
-		addons: [...new Set([{ name: 'Polestar', files: filesFor(look, surface) }, ...(surface.addons || []), ...(look.addon ? [look.addon] : []), ...(layout ? [layout.addon] : [])])],
-		saved: { Polestar: savedFor(look, layout, tabStyle) },
+		addons: [...new Set([{ name: 'HopHopQuest', files: filesFor(look, surface) }, ...(surface.addons || []), ...(look.addon ? [look.addon] : []), ...(layout ? [layout.addon] : [])])],
+		saved: { HopHopQuest: savedFor(look, layout, tabStyle) },
 		script: `UIParent:SetScale(${scale})\n${surface.stubs ? '' : 'uistub.install()\n'}stub.login()\nstub.advance(1)\n${missing}${surface.script}\nstub.advance(1)\naudit.dump(${q(surface.key)}, ${scale})`,
 	});
 }
@@ -280,7 +280,7 @@ function program(look, surface, prelude, scale, layout, tabStyle) {
 // repaint), or its error.
 function run(look, surface, prelude, scale, layout, tabStyle) {
 	return new Promise((done) => {
-		const file = path.join(os.tmpdir(), `polestar-audit-${process.pid}-${look.id}-${surface.key}-${scale}-${Math.random().toString(36).slice(2)}.lua`);
+		const file = path.join(os.tmpdir(), `hophopquest-audit-${process.pid}-${look.id}-${surface.key}-${scale}-${Math.random().toString(36).slice(2)}.lua`);
 		fs.writeFileSync(file, program(look, surface, prelude, scale, layout, tabStyle));
 		const child = spawn(findLua(), [file], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
 		const out = [];
@@ -294,7 +294,7 @@ function run(look, surface, prelude, scale, layout, tabStyle) {
 				// The error, without the interpreter's name, the traceback or the
 				// generated script's own path.
 				const why = (err.trim() || stdout.trim().split('\n').slice(-3).join(' ')).split(/\s*stack traceback:/)[0];
-				return done({ error: why.replace(/^\S*lua\S*: /, '').replace(/\S*polestar-audit-[^\s:]*\.lua:\d+: /g, '').split('\n').slice(0, 2).join(' | ') });
+				return done({ error: why.replace(/^\S*lua\S*: /, '').replace(/\S*hophopquest-audit-[^\s:]*\.lua:\d+: /g, '').split('\n').slice(0, 2).join(' | ') });
 			}
 			const dumps = parseEmitted(stdout).filter((e) => e && e.objects);
 			done(dumps.length ? { dumps } : { error: 'no dump emitted' });
@@ -332,11 +332,11 @@ function tga(name) {
 function textureName(p) {
 	if (p === null || p === undefined) return null;
 	if (typeof p === 'number' || /^\d+$/.test(String(p))) return null;
-	const m = /Polestar\\Media\\UI\\([\w-]+)$/.exec(p);
+	const m = /HopHopQuest\\Media\\UI\\([\w-]+)$/.exec(p);
 	if (m) return m[1];
-	const sub = /Polestar\\Media\\(Nav|Map)\\([\w-]+)$/.exec(p);
+	const sub = /HopHopQuest\\Media\\(Nav|Map)\\([\w-]+)$/.exec(p);
 	if (sub) return `${sub[1]}/${sub[2]}`;
-	const own = /AddOns\\((?!Polestar\\)[\w-]+)\\([\w\\-]+)$/.exec(p);
+	const own = /AddOns\\((?!HopHopQuest\\)[\w-]+)\\([\w\\-]+)$/.exec(p);
 	if (own) return `addon:${own[1]}/${own[2].replace(/\\/g, '/')}`;
 	if (/WHITE8X8/i.test(p)) return 'white';
 	return null;
@@ -617,7 +617,7 @@ function merge(look, surface, perScale) {
 	return [...by.values()];
 }
 
-// `layout`: a LAYOUTS id, picked by the player before login on every run (none: Polestar's own).
+// `layout`: a LAYOUTS id, picked by the player before login on every run (none: HopHopQuest's own).
 // `tabStyle`: a TAB_STYLES entry, picked the same way (none: the default).
 async function audit({ looks = LOOKS, surfaces = SURFACES, scales = SCALES, layout = null, tabStyle = null, jobs = Math.max(1, Math.min(4, os.cpus().length - 1)), slack = 1.15, onRun = null } = {}) {
 	const lay = layout ? LAYOUTS[layout] : null;
@@ -641,7 +641,7 @@ async function audit({ looks = LOOKS, surfaces = SURFACES, scales = SCALES, layo
 				const drawn = d.extra.look && d.extra.look.skin;
 				if (drawn && drawn !== look.id) task.found.push({ check: 'error', where: 'the look', detail: `${look.id} did not apply: ${drawn} drew the surface`, state: d.extra.state });
 				const laid = (d.extra.look && d.extra.look.layout) || null;
-				if (lay && laid !== lay.id) task.found.push({ check: 'error', where: 'the layout', detail: `${lay.id} did not apply: ${laid || "Polestar's own"} laid the surface out`, state: d.extra.state });
+				if (lay && laid !== lay.id) task.found.push({ check: 'error', where: 'the layout', detail: `${lay.id} did not apply: ${laid || "HopHopQuest's own"} laid the surface out`, state: d.extra.state });
 				// The style picked, wherever the window draws tabs in a style (none in compact mode's underline).
 				const style = d.extra.look && d.extra.look.tabStyle;
 				if (tabStyle && style && style !== tabStyle && !(tabStyle === 'strip' && style === 'edge')) task.found.push({ check: 'error', where: 'the tab style', detail: `${tabStyle} did not apply: the tabs were drawn as ${style}`, state: d.extra.state });

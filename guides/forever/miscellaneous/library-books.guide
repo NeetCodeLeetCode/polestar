@@ -416,7 +416,7 @@ step Level 60 books: Blackrock Mountain
 step The level 60 books: Jennea Cannon
   only Alliance
   zone Stormwind City
-  tip Jennea Cannon, the mage trainer beside Garion Wendell in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in Undead Potatoes, The Knight and the Lady and Scourge: Undead Menace or Misunderstood? the same way (their quests are not in Polestar's data yet).
+  tip Jennea Cannon, the mage trainer beside Garion Wendell in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in Undead Potatoes, The Knight and the Lady and Scourge: Undead Menace or Misunderstood? the same way (their quests are not in HopHopQuest's data yet).
   accept 84402 npc 5497
   turnin 84402 npc 5497
   accept 84398 npc 5497
@@ -431,5 +431,5 @@ step The level 60 books: Jennea Cannon
 step The level 60 books: Oran Snakewrithe
   only Horde
   zone Undercity
-  tip Oran Snakewrithe, beside Owen Thadd in the Magic Quarter, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (Polestar cannot track these quests for the Horde yet).
+  tip Oran Snakewrithe, beside Owen Thadd in the Magic Quarter, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (HopHopQuest cannot track these quests for the Horde yet).
   talk 7825

@@ -14,15 +14,15 @@ local function led()
 end
 return {
 	setup = function()
-		w, E = stub.world, Polestar.Engine
+		w, E = stub.world, HopHopQuest.Engine
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.setLevel(5)
 		w.setZone("Elwynn Forest", "")
 		w.moveTo(1429, 40.0, 35.1)
 		w.onQuest(33, { 8 }, "Wolves Across the Border")
 		w.onQuest(7, { { required = 10, fulfilled = 8 } }, "Kobold Camp Cleanup")
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/aim", pack = "test", title = "Aim", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/aim", pack = "test", title = "Aim", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 20.0, y = 35.1 } } },
 			{ title = "Stay", goals = { { t = "goto", map = 1429, x = 20.0, y = 35.1, r = 10 } } },
 			{ title = "Stay", goals = { { t = "goto", map = 1429, x = 20.0, y = 35.1, r = 10 } } },

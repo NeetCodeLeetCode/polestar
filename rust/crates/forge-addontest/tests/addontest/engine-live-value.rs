@@ -1,4 +1,4 @@
-//! behavior.stepReorderXp (addon/Polestar/Core/Engine.lua, Own.orderFill; Core/StepOrder.lua): with the step reorder
+//! behavior.stepReorderXp (addon/HopHopQuest/Core/Engine.lua, Own.orderFill; Core/StepOrder.lua): with the step reorder
 //! on, the window shows first the step that pays XP soonest, counting the walk and the work of each step, and it
 //! never takes longer in all than the guide's own order. The planner looks at up to 8 steps with an exact search over
 //! the sets of steps done. Off by default. Real Core manifest, stub world.
@@ -19,7 +19,7 @@ w.onQuest(7, { { required = 10, fulfilled = 8 } }, "Kobold Camp Cleanup")
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function shown() return E.GetStepIndex() end
@@ -29,8 +29,8 @@ fn run(guide: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/value" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/value" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
@@ -40,7 +40,7 @@ fn planner(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, "stub.login()", script].join("\n"),
 		..Default::default()
 	})
@@ -51,21 +51,21 @@ fn turnin(title: &str, quest: u32, x: f64, y: f64) -> String {
 }
 
 fn guide(steps: &str) -> String {
-	format!(r#"Polestar.RegisterGuide({{ id = "test/value", pack = "test", title = "Value", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})"#)
+	format!(r#"HopHopQuest.RegisterGuide({{ id = "test/value", pack = "test", title = "Value", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})"#)
 }
 
 // The client's XP for the two hand-ins.
 const XP: &str = r#"w.finish(33); w.finish(7)
 XP = { [33] = 100, [7] = 5000 }; GetQuestLogRewardXP = function(id) return XP[id] end"#;
-const REORDER: &str = r#"Polestar.Set("behavior.stepReorder", true); flush()"#;
-const BY_XP: &str = r#"Polestar.Set("behavior.stepReorderXp", true); flush(); flush()"#;
+const REORDER: &str = r#"HopHopQuest.Set("behavior.stepReorder", true); flush()"#;
+const BY_XP: &str = r#"HopHopQuest.Set("behavior.stepReorderXp", true); flush(); flush()"#;
 
 // The search is exact: it finds what trying every order finds, for the walk and for each first step.
 #[test]
 fn the_search_finds_what_every_order_finds() {
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local seed = 12345
 		local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 end
 		-- The walk of one order, or nil when it breaks a `need`.
@@ -127,7 +127,7 @@ fn it_looks_at_eight_steps_not_five() {
 	// Eight steps along a line, the player at the far end: the last step first is the shortest way.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		for i = 1, 8 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i] = i * 100, 0, i * 100, 0, {} end
 		local first = O.Best(8, 900, 0)
 		emit({ O.MAX, first, O.order[1], O.order[8], math.floor(O.base + 0.5), math.floor(O.cost + 0.5) })"#,
@@ -142,7 +142,7 @@ fn the_step_that_pays_most_comes_first_when_the_walk_is_the_same() {
 	// guide's order stays; by XP the west one comes first and the XP waits less.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local xs, xp = { 100, -100 }, { 0, 1000 }
 		for i = 1, 2 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i], O.xp[i], O.work[i] = xs[i], 0, xs[i], 0, {}, xp[i], 0 end
 		O.per, O.byXp = 0.2, false
@@ -162,7 +162,7 @@ fn the_work_of_a_step_counts_as_time_before_the_next_pays() {
 	// one first, the XP of both comes soonest that way.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local xs, work = { 100, -100 }, { 600, 10 }
 		for i = 1, 2 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i], O.xp[i], O.work[i] = xs[i], 0, xs[i], 0, {}, 1000, work[i] end
 		O.per, O.byXp = 0.2, true
@@ -177,7 +177,7 @@ fn it_never_takes_longer_in_all_than_the_guides_order() {
 	// guide's 500, so it is not taken. The guide's order stays, scored by XP: (10 * 100 + 5000 * 500) / 5010 yd.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local xs, xp = { 100, -300 }, { 10, 5000 }
 		for i = 1, 2 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i], O.xp[i], O.work[i] = xs[i], 0, xs[i], 0, {}, xp[i], 0 end
 		O.per, O.byXp = 0.2, true
@@ -190,7 +190,7 @@ fn it_never_takes_longer_in_all_than_the_guides_order() {
 fn with_no_xp_anywhere_the_walk_decides() {
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local ys = { 500, 100, 900 }
 		for i = 1, 3 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i], O.xp[i], O.work[i] = 0, ys[i], 0, ys[i], {}, 0, 30 end
 		O.per, O.byXp = 0.2, true
@@ -204,7 +204,7 @@ fn a_step_that_follows_another_keeps_its_place_whatever_it_pays() {
 	// Step 2 needs step 1 (the same quest): it pays most, and still comes second.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local xs, xp = { 100, -100 }, { 0, 1000 }
 		for i = 1, 2 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i], O.xp[i], O.work[i] = xs[i], 0, xs[i], 0, {}, xp[i], 0 end
 		O.need[2] = { true }
@@ -228,7 +228,7 @@ fn with_the_setting_off_the_guides_order_stays_and_on_the_richer_hand_in_comes_f
 
 #[test]
 fn it_is_off_by_default() {
-	let out = run(&between(), XP, r#"emit(Polestar.Get("behavior.stepReorderXp")); emit(shown())"#);
+	let out = run(&between(), XP, r#"emit(HopHopQuest.Get("behavior.stepReorderXp")); emit(shown())"#);
 	assert_eq!(out, vec![json!(false), json!(1)]);
 }
 
@@ -241,7 +241,7 @@ fn it_does_nothing_without_the_step_reorder() {
 #[test]
 fn a_class_guide_is_never_reordered_by_xp() {
 	let g = format!(
-		r#"Polestar.RegisterGuide({{ id = "test/value", pack = "test", title = "Value", category = "Class", classes = {{ "WARRIOR" }}, minLevel = 1, maxLevel = 10, steps = {{ {}{} }} }})"#,
+		r#"HopHopQuest.RegisterGuide({{ id = "test/value", pack = "test", title = "Value", category = "Class", classes = {{ "WARRIOR" }}, minLevel = 1, maxLevel = 10, steps = {{ {}{} }} }})"#,
 		turnin("East", 33, 67.6, 45.1),
 		turnin("West", 7, 27.6, 45.1)
 	);
@@ -279,7 +279,7 @@ fn eight_steps_are_in_the_window_and_the_last_one_can_come_first() {
 fn the_search_for_xp_finds_what_every_order_finds() {
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local seed = 777
 		local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 end
 		local function leg(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end

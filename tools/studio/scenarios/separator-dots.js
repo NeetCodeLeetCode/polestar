@@ -4,29 +4,29 @@
 // with Up next open ("Up next · 3 steps") and the step list's rows ("17 ·
 // ..."). Shots: <look>-skin (the skin's face; on a Russian client Fira
 // Sans, which has the dot) and <look>-game (the game font picked: the
-// Russian client font has no dot, so Polestar draws "-").
+// Russian client font has no dot, so HopHopQuest draws "-").
 // The looks are skins.js's (the built-in ones and our skins), each picked as
 // skins.js picks it.
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 // The Russian client's own font, as the client names it.
 const CLIENT_FONT = 'STANDARD_TEXT_FONT = "Fonts\\\\FRIZQT___CYR.TTF"';
 
-const SHOW = `Polestar.Set("ui.upcoming", 3)
-Polestar.Set("ui.upcomingOpen", true)
+const SHOW = `HopHopQuest.Set("ui.upcoming", 3)
+HopHopQuest.Set("ui.upcomingOpen", true)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)`;
 
 const shots = {};
 for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	const base = skins.pick(id, folder, variant);
 	shots[`${name}-skin`] = { title: `${name}: the skin's face (the dot drawn)`, lua: `${CLIENT_FONT}\n${base}\n${SHOW}` };
-	shots[`${name}-game`] = { title: `${name}: the game font picked (no dot in it: "-")`, lua: `${CLIENT_FONT}\n${base}\nPolestar.Set("ui.font", "game")\n${SHOW}` };
+	shots[`${name}-game`] = { title: `${name}: the game font picked (no dot in it: "-")`, lua: `${CLIENT_FONT}\n${base}\nHopHopQuest.Set("ui.font", "game")\n${SHOW}` };
 }
 
 module.exports = {
@@ -36,7 +36,7 @@ module.exports = {
 	guide: { id: 'forever/alliance/02-westfall', play: 16 },
 	window: [1440, 690],
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	LOOKS,
 	shots,
 };

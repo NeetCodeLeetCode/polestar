@@ -22,7 +22,7 @@ w.moveTo(1420, 65, 61)
 -- Seconds: 4 per map unit within a zone; Tirisfal, the Undercity and Silverpine two minutes apart; Kalimdor's
 -- zones twenty.
 local Z = { [1420] = "tir", [1458] = "uc", [1421] = "sp", [1443] = "des", [1446] = "tan" }
-Polestar.TravelCost = function(a, b)
+HopHopQuest.TravelCost = function(a, b)
 	local za, zb = Z[a.map], Z[b.map]
 	if not (za and zb) then return nil end
 	if za == zb then return 5 + 4 * (math.abs(a.x - b.x) + math.abs(a.y - b.y)) end
@@ -81,7 +81,7 @@ PAGE = {
 	quests = { pq(92401, "A Frightened Request"), pq(92421, "Light's Justice"), pq(92422, "The Wrath of Rath'mael", { 356, 99156 }),
 		pq(95216, "The New Plague", { 447, 450, 451 }) },
 }
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Ready = function() return true end
 C.Load = function() return true end
 C.Quest = function(id) return QUESTS[id] end
@@ -91,7 +91,7 @@ C.Item = function(id) return ITEMS[id] end
 local BY_ID = {}
 function index() BY_ID = {}; for _, q in ipairs(PAGE.quests) do BY_ID[q.id] = q end end
 index()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load = function() return true end
 D.Get = function(key) return key == PAGE.key and PAGE or nil end
 D.List = function() return { PAGE } end
@@ -104,26 +104,26 @@ D.BestAt = function() return 20 end
 D.Entrance = function() local e = PAGE.entrance; return e.map, e.x, e.y end
 D.Attunements = function() return {} end
 D.AttunementState = function(a) return { done = a.done } end
-E = Polestar.Engine
-GF = Polestar.UI.GuideFrame
+E = HopHopQuest.Engine
+GF = HopHopQuest.UI.GuideFrame
 VIEW = { guide = { dungeon = INSIDE } }
 function pickups()
-	local plan = Polestar.Dungeons.PickupPlan(INSIDE)
+	local plan = HopHopQuest.Dungeons.PickupPlan(INSIDE)
 	local after, work = {}, 0
-	for _, w in ipairs(Polestar.Dungeons.OutsideWork(plan)) do
+	for _, w in ipairs(HopHopQuest.Dungeons.OutsideWork(plan)) do
 		work = work + 1
 		if w.chain and w.opens and not after[w.opens] then after[w.opens] = w end
 	end
 	local rows = {}
 	for _, t in ipairs(plan.take) do
 		local a = after[t.quest.id]
-		rows[#rows + 1] = { Polestar.Compat.GetQuestTitle(t.quest.id) or t.quest.title, a and a.title or false, a and a.chain.n or false, a and a.chain.of or false }
+		rows[#rows + 1] = { HopHopQuest.Compat.GetQuestTitle(t.quest.id) or t.quest.title, a and a.title or false, a and a.chain.n or false, a and a.chain.of or false }
 	end
 	return { held = #plan.carried, total = #plan.carried + #plan.take, work = work, rows = rows }
 end
 `;
 
-const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: WORLD + script }).emitted;
+const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: WORLD + script }).emitted;
 
 const CHAINS_DONE = 'w.complete({ 356, 99156, 447, 450, 451 })\n';
 
@@ -131,8 +131,8 @@ test("Fitz's case, a fresh Horde character at 15: both chains are work before th
 	const [m, work] = run(`
 emit(pickups())
 local out = {}
-local plan = Polestar.Dungeons.PickupPlan(INSIDE)
-for _, w in ipairs(Polestar.Dungeons.OutsideWork(plan)) do
+local plan = HopHopQuest.Dungeons.PickupPlan(INSIDE)
+for _, w in ipairs(HopHopQuest.Dungeons.OutsideWork(plan)) do
 	local g = {}
 	for _, x in ipairs(w.goals) do g[#g + 1] = x.t .. ":" .. tostring(x.npc or x.item or x.quest) end
 	out[#out + 1] = { w.title, w.chain and w.chain.n or false, w.chain and w.chain.of or false, table.concat(g, " ") }
@@ -168,8 +168,8 @@ emit(pickups())
 
 test('the pick-up guide: the chain quest is a step of its own shown as the leveling view shows it; no pick-ups or entrance region', () => {
 	const [out] = run(`
-Polestar.Set("ui.shown", true)
-Polestar.Dungeons.PickUp(INSIDE)
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Dungeons.PickUp(INSIDE)
 stub.advance(0.5)
 GF.Render() GF.Layout()
 local def = E.GetGuide()
@@ -217,15 +217,15 @@ QUESTS[7067] = quest(7067, "The Pariah's Instructions", 13717, { { type = "item"
 QUESTS[7068] = quest(7068, "Shards of the Sands", 5000, { { type = "item", id = 9000, count = 5, text = "Sand Shard" } })
 PAGE.quests = { pq(7067, "The Pariah's Instructions"), pq(7068, "Shards of the Sands") }
 index()
-local plan = Polestar.Dungeons.PickupPlan("maraudon")
+local plan = HopHopQuest.Dungeons.PickupPlan("maraudon")
 local out = {}
-for _, w in ipairs(Polestar.Dungeons.OutsideWork(plan)) do
+for _, w in ipairs(HopHopQuest.Dungeons.OutsideWork(plan)) do
 	local g = {}
 	for _, x in ipairs(w.goals) do g[#g + 1] = x.t .. ":" .. tostring(x.item or x.npc) .. (x.optional and ":optional" or "") end
 	out[w.title] = table.concat(g, " ")
 end
 emit(out)
-local def = Polestar.Dungeons.PickupGuide("maraudon")
+local def = HopHopQuest.Dungeons.PickupGuide("maraudon")
 local steps = {}
 for _, s in ipairs(def.steps) do steps[#steps + 1] = s.title end
 emit({ steps = steps })
@@ -247,7 +247,7 @@ PAGE.entrance = { map = 1443, x = 31, y = 60.8 }
 NPCS[13717] = npc(13717, "Centaur Pariah", 1443, 46.1, 86.4)
 function works()
 	local out = {}
-	for _, x in ipairs(Polestar.Dungeons.OutsideWork(Polestar.Dungeons.PickupPlan("maraudon"))) do
+	for _, x in ipairs(HopHopQuest.Dungeons.OutsideWork(HopHopQuest.Dungeons.PickupPlan("maraudon"))) do
 		local g = {}
 		for _, y in ipairs(x.goals) do g[#g + 1] = y.t .. ":" .. tostring(y.item or y.npc) .. ":" .. tostring(y.npcName or "") end
 		out[x.title] = { goals = g, note = x.note or false }
@@ -304,7 +304,7 @@ QUESTS[7067] = quest(7067, "The Pariah's Instructions", 13717, { { type = "item"
 PAGE.quests = { pq(7067, "The Pariah's Instructions") }
 index()
 local function left()
-	local goals, inside, other = Polestar.Dungeons.WorkLeft(QUESTS[7067], PAGE.entrance)
+	local goals, inside, other = HopHopQuest.Dungeons.WorkLeft(QUESTS[7067], PAGE.entrance)
 	local g = {}
 	for _, x in ipairs(goals) do g[#g + 1] = x.item end
 	return { goals = g, inside = inside, other = other }
@@ -335,7 +335,7 @@ QUESTS[7067].how = "Use the amulet on each Khan's spirit."
 PAGE.quests = { pq(7067, "The Pariah's Instructions") }
 index()
 emit(works())
-local def = Polestar.Dungeons.PickupGuide("maraudon")
+local def = HopHopQuest.Dungeons.PickupGuide("maraudon")
 for _, s in ipairs(def.steps) do if s.title == "The Pariah's Instructions" then emit({ note = s.note or false }) end end
 `);
 	const w = work["The Pariah's Instructions"];
@@ -350,7 +350,7 @@ QUESTS[92401].how = "Use the white card at the terminal outside."
 QUESTS[92421].how = "Bring the limbs back."
 ITEMS[268580] = { id = 268580, name = "Intact Limbs", sources = { { type = "drop", npc = 1553, chance = 50 } } }
 local notes = {}
-for _, s in ipairs(Polestar.Dungeons.PickupGuide(INSIDE).steps) do
+for _, s in ipairs(HopHopQuest.Dungeons.PickupGuide(INSIDE).steps) do
 	for _, g in ipairs(s.goals) do if g.t == "accept" and (g.quest == 92401 or g.quest == 92421) then notes[g.quest] = g.note or false end end
 	if s.title == "Light's Justice" then notes.work = s.note or false end
 end
@@ -382,7 +382,7 @@ PAGE.quests = { wq(98325, "Blood and Thunder"), cmd, wq(4974, "For The Horde!", 
 index()
 function walk()
 	local out = {}
-	for _, s in ipairs(Polestar.Dungeons.PickupGuide(INSIDE).steps) do
+	for _, s in ipairs(HopHopQuest.Dungeons.PickupGuide(INSIDE).steps) do
 		for _, g in ipairs(s.goals) do if g.quest and (g.t == "accept" or g.t == "turnin") then out[#out + 1] = g.t .. ":" .. g.quest end end
 	end
 	return out
@@ -401,7 +401,7 @@ test('a start item a source gives stays the start: the guide goes for the item, 
 	const [out] = run(WARLORD + `
 NPCS[9100] = mob(9100, "Courier", 1420, 70, 70)
 ITEMS[12563].sources = { { type = "drop", npc = 9100, chance = 100 } }
-emit({ giver = Polestar.Dungeons.Giver(BY_ID[4903], nil, QUESTS[4903]) ~= nil })
+emit({ giver = HopHopQuest.Dungeons.Giver(BY_ID[4903], nil, QUESTS[4903]) ~= nil })
 `);
 	assert.equal(out.giver, false, 'an item that drops starts it: no giver');
 });
@@ -423,7 +423,7 @@ QUESTS[2962] = quest(2962, "The Only Cure is More Green Glow", 1268, { { type = 
 PAGE.quests = { pq(2926, "Gnogaine"), pq(2962, "The Only Cure is More Green Glow", { 2926 }) }
 index()
 local out = {}
-for _, s in ipairs(Polestar.Dungeons.PickupGuide(INSIDE).steps) do
+for _, s in ipairs(HopHopQuest.Dungeons.PickupGuide(INSIDE).steps) do
 	for _, g in ipairs(s.goals) do if g.quest and (g.t == "accept" or g.t == "turnin") then out[#out + 1] = g.t .. ":" .. g.quest end end
 end
 emit(out)
@@ -444,11 +444,11 @@ test('handed in to someone else than the next quest\'s giver: the next quest sta
 
 test("a quest the key's own steps take is not accepted again at its giver (Legends of Maraudon before the Scepter's portal)", () => {
 	const [out] = run(CHAINS_DONE + `
-Polestar.Dungeons.KeySteps = function()
+HopHopQuest.Dungeons.KeySteps = function()
 	return { { title = "A Frightened Request", goals = { { t = "accept", quest = 92401, title = "A Frightened Request", npc = 250686, npcName = "Tabitha Heartweaver", map = 1421, x = 44.5, y = 42.9 } } } }
 end
 local n = 0
-for _, s in ipairs(Polestar.Dungeons.PickupGuide(INSIDE).steps) do
+for _, s in ipairs(HopHopQuest.Dungeons.PickupGuide(INSIDE).steps) do
 	for _, g in ipairs(s.goals) do if g.t == "accept" and g.quest == 92401 then n = n + 1 end end
 end
 emit({ n = n })
@@ -471,8 +471,8 @@ end
 test('the step is one stop: it shows that stop\'s quests only (Tabitha\'s first); the step list holds the rest', () => {
 	const [out] = run(CHAINS_DONE + ACCEPTS + `
 w.moveTo(1421, 44.5, 42.9)
-Polestar.Set("ui.shown", true)
-Polestar.Dungeons.PickUp(INSIDE)
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Dungeons.PickUp(INSIDE)
 stub.advance(0.5)
 GF.Render() GF.Layout()
 local rows = {}
@@ -495,7 +495,7 @@ emit({ steps = accepts(E.GetGuide()), step = v.title, quests = quests, rows = ro
 
 test("givers who stand together are one step: within the leveling stop's 60 yards, not beyond; the same NPC as before", () => {
 	const [near, far, same] = run(CHAINS_DONE + ACCEPTS + `
-local def = function() return accepts(Polestar.Dungeons.PickupGuide(INSIDE)) end
+local def = function() return accepts(HopHopQuest.Dungeons.PickupGuide(INSIDE)) end
 -- A yard is 20 map units here (maps 2000 yards wide): Theodore 58 yards from Morbin, then 64.
 NPCS[11835].spawns = { { map = 1458, x = 57.9 + 2.9, y = 89.5 } }
 emit(def())
@@ -517,12 +517,12 @@ emit(def())
 // The quests the player skipped (Engine.SkipQuest), or whose chain's start they skipped, are left out of the
 // plan and the window says so: one line, Review opening the list, each quest with an Unskip that brings it back.
 const SKIP_HEAD = `
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
-local function steps() local out = {} for _, s in ipairs(Polestar.Dungeons.PickupGuide(INSIDE).steps) do out[#out + 1] = s.title end return out end
+local function steps() local out = {} for _, s in ipairs(HopHopQuest.Dungeons.PickupGuide(INSIDE).steps) do out[#out + 1] = s.title end return out end
 local function line()
-	Polestar.UI.GuideFrame.Render() Polestar.UI.GuideFrame.Layout()
-	local GF = Polestar.UI.GuideFrame
+	HopHopQuest.UI.GuideFrame.Render() HopHopQuest.UI.GuideFrame.Layout()
+	local GF = HopHopQuest.UI.GuideFrame
 	local f = GF.RegionFrame("skipped")
 	local rows = {}
 	for i = 1, f and f.psRows or 0 do
@@ -537,16 +537,16 @@ end
 
 test('a skipped chain start leaves its quest out of the pick-up guide and the window says so: the count, Review, the list; Unskip brings it back', () => {
 	const [none, skipped, opened, back] = run(SKIP_HEAD + `
-Polestar.Dungeons.PickUp(INSIDE)
+HopHopQuest.Dungeons.PickUp(INSIDE)
 stub.advance(0.5)
 emit({ line = line(), steps = steps() })
 -- Rear Guard Patrol (356) starts The Wrath of Rath'mael's chain, A Recipe For Death (447) The New Plague's.
 E.SkipQuest(356, true)
 E.SkipQuest(447, true)
-Polestar.Dungeons.PickUp(INSIDE)
+HopHopQuest.Dungeons.PickUp(INSIDE)
 stub.advance(0.5)
 emit({ line = line(), steps = steps() })
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local head = GF.RegionFrame("skipped").Head
 head:GetScript("OnClick")(head, "LeftButton")
 GF.Update() GF.Render() GF.Layout()
@@ -582,18 +582,18 @@ emit({ line = line(), steps = steps(), skipped = { E.IsQuestSkipped(356), E.IsQu
 
 test('no skips, no line; a step the route passed, or a skipped quest since done, is not the player\'s skip', () => {
 	const [none, passed, done] = run(SKIP_HEAD + `
-Polestar.Dungeons.PickUp(INSIDE)
+HopHopQuest.Dungeons.PickUp(INSIDE)
 stub.advance(0.5)
 emit(line())
 -- A feeder the route passed (not the player's own skip).
-ns = Polestar.CharState and Polestar.CharState() or {}
-Polestar.CharState().feedSkips = { [356] = true }
-Polestar.KindDungeon.Forget()
+ns = HopHopQuest.CharState and HopHopQuest.CharState() or {}
+HopHopQuest.CharState().feedSkips = { [356] = true }
+HopHopQuest.KindDungeon.Forget()
 emit(line())
 -- Skipped, then done anyway: nothing left out.
 E.SkipQuest(447, true)
 w.complete({ 447, 450, 451 })
-Polestar.KindDungeon.Forget()
+HopHopQuest.KindDungeon.Forget()
 emit(line())
 `);
 	assert.equal(none.shown, false);
@@ -603,11 +603,11 @@ emit(line())
 
 test('the skipped line follows Compact: one line, the list under it', () => {
 	const [out] = run(SKIP_HEAD + `
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 E.SkipQuest(92401, true)
-Polestar.Dungeons.PickUp(INSIDE)
+HopHopQuest.Dungeons.PickUp(INSIDE)
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local before = line()
 local head = GF.RegionFrame("skipped").Head
 head:GetScript("OnClick")(head, "LeftButton")

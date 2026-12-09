@@ -211,7 +211,7 @@ pub fn run(o: &Options, log: &dyn Fn(&str)) -> Result<Summary, String> {
 	}
 	let mut notes = Vec::new();
 	// The public builds.
-	let tmp = std::env::temp_dir().join(format!("polestar-publish-{}", std::process::id()));
+	let tmp = std::env::temp_dir().join(format!("hophopquest-publish-{}", std::process::id()));
 	let mut built = |questie: bool| -> Result<PathBuf, String> {
 		let dir = tmp.join(if questie { "with-questie" } else { "without-questie" });
 		std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;

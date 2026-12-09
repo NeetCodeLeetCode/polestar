@@ -7,11 +7,11 @@ use forge_addontest::{emitted, RunAddon};
 use serde_json::{json, Value};
 
 fn run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec!["Polestar".into()], script: script.to_string(), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec!["HopHopQuest".into()], script: script.to_string(), ..Default::default() }).remove(0)
 }
 
 const BLOCKS: &str = r#"
-local Lk = Polestar.Lookup
+local Lk = HopHopQuest.Lookup
 local function p(race, faction) return { race = race, faction = faction, code = faction == "Alliance" and "A" or "H", level = 12, class = "DRUID" } end
 local who = { skyA = p("Skyborne", "Alliance"), skyH = p("Skyborne", "Horde"), nightElf = p("NightElf", "Alliance"), human = p("Human", "Alliance"), tauren = p("Tauren", "Horde") }
 local quests = {

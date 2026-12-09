@@ -129,7 +129,7 @@ The map layers draw the area of the line the arrow leads to from the list's lead
 
 ## In the Atlas layout
 
-Atlas puts the list on a card above the window with one line a row. A row keeps its second line (`waySub`, "On your way, 12 s more") under the first, because that line is the list's point. A row with no such line, and every row of Polestar's own While you're here list, keeps Atlas's one line. Right-click still dismisses a row. The check is `Core.wayLine` in `Polestar_Skins/Layouts/Atlas/Atlas.lua`; the test is in `tests/atlas-cards.test.js`.
+Atlas puts the list on a card above the window with one line a row. A row keeps its second line (`waySub`, "On your way, 12 s more") under the first, because that line is the list's point. A row with no such line, and every row of HopHopQuest's own While you're here list, keeps Atlas's one line. Right-click still dismisses a row. The check is `Core.wayLine` in `HopHopQuest_Skins/Layouts/Atlas/Atlas.lua`; the test is in `tests/atlas-cards.test.js`.
 
 The heading names the goal the work is on the way to: "On the way · → Witchwing Talon" in the Standard window, "ON THE WAY · → WITCHWING TALON" in Atlas. One function builds both (`UI.WayHead`, from `Engine.WayTo`); Atlas passes its capitals as the `fold` argument. A long goal is cut at a word, and a goal that cannot be cut, or no goal, leaves the label alone. A layout that sets its own heading marks the panel `psHeadOwned`, and the Standard window leaves the text to it.
 

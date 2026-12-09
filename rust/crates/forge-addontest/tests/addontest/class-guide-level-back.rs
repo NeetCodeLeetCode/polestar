@@ -16,12 +16,12 @@ w.money = 50000
 w.moveTo(1413, 52.0, 30.0); w.zone, w.subzone = "The Barrens", "The Crossroads""#;
 
 const PRE: &str = r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoTurnin", false)
+HopHopQuest.Set("ui.shown", true)
 BARRENS, BRUTAL = "forever/horde/02-the-barrens", "forever/class/warrior/brutal-armor"
 function tabs()
 	local list, active = E.GetTabs()
@@ -31,7 +31,7 @@ function tabs()
 end
 -- The guide window's summary line whose text starts with `prefix`, shown.
 function line(prefix)
-	local root = _G.PolestarGuideFrame
+	local root = _G.HopHopQuestGuideFrame
 	local function shown(f) while f do if f.shown == false then return false end if f == root then return true end f = f.parent end return false end
 	for _, f in ipairs(stub.frames) do
 		if type(f.Text) == "table" and f.Text.GetText and f.Chevron and shown(f) then
@@ -53,7 +53,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: BEFORE.to_string(),
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 		script: format!("{PRE}{script}"),
 		..Default::default()
 	})
@@ -64,12 +64,12 @@ fn run(script: &str) -> Value {
 fn brutal_armor_from_the_heads_up_waits_for_29_and_leads_back_to_the_barrens_tab() {
 	let out = run(r#"
 		E.SetGuide(BARRENS); stub.advance(1)
-		local CT = Polestar.UI.ClassToast
+		local CT = HopHopQuest.UI.ClassToast
 		CT.Show(1823); CT.Open(); stub.advance(1)
 		shield()
 		local l, text = line("Level with")
 		local r = { opened = tabs(), step = E.GetGuide().steps[E.GetStepIndex()].title, text = text or false }
-		Polestar.Set("ui.compact", true); Polestar.UI.GuideFrame.Refill(); stub.advance(1)
+		HopHopQuest.Set("ui.compact", true); HopHopQuest.UI.GuideFrame.Refill(); stub.advance(1)
 		r.compact = (select(2, line("Level with"))) or false
 		l = line("Level with")
 		if l then stub.RunScript(l, "OnClick", "LeftButton"); stub.advance(1) end
@@ -98,7 +98,7 @@ fn a_level_wait_one_level_off_stays_a_grind_and_a_class_guide_alone_opens_the_le
 		E.SelectTab(1); stub.advance(1)
 		stub.world.setLevel(28); stub.advance(2)
 		-- The window repaints on the XP the level-up brings in game; the stub world gives none.
-		Polestar.UI.GuideFrame.Refill(); stub.advance(1)
+		HopHopQuest.UI.GuideFrame.Refill(); stub.advance(1)
 		r.at28 = (select(2, line("Level with"))) or false
 		emit(r)"#);
 	assert_eq!(out["alone"], json!({ "ids": ["forever/class/warrior/brutal-armor"], "active": "forever/class/warrior/brutal-armor" }), "{out}");

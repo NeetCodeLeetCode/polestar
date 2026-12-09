@@ -1,4 +1,4 @@
-//! fork.liveOrder (addon/Polestar/Core/Engine.lua, Own.liveFill; Core/Course/Solve.lua): the reorder's poll with units
+//! fork.liveOrder (addon/HopHopQuest/Core/Engine.lua, Own.liveFill; Core/Course/Solve.lua): the reorder's poll with units
 //! of one goal and the Course's solver. The guide, its steps and its progress do not change: the step of the best
 //! order's first goal is put on screen and the arrow leads to that goal. Off by default. The tests walk a simulated
 //! player that follows only the arrow, at 7 yd/s. Real Core manifest, stub world.
@@ -20,7 +20,7 @@ w.onQuest(60, { { required = 5, fulfilled = 1 } }, "Candles")
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
@@ -64,7 +64,7 @@ fn step(title: &str, goals: &[String]) -> String {
 fn guide(steps: &str, quests: &str) -> String {
 	format!(
 		r#"
-Polestar.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
+HopHopQuest.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
 QUEST = {{ {quests} }}
 "#
 	)
@@ -74,14 +74,14 @@ fn run(guide: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/order" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/order" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
 }
 
-const ON: &str = r#"Polestar.Set("fork.liveOrder", true); flush(); flush()"#;
+const ON: &str = r#"HopHopQuest.Set("fork.liveOrder", true); flush(); flush()"#;
 
 // The wolves 800 yd south of the player. Then one step with two goals: the vermin 500 yd south and the candles 40 yd
 // from the player. The guide walks 800 yd out, 300 back and 460 back again; the shortest walk takes the candles first.
@@ -92,7 +92,7 @@ fn two_in_one_step() -> String {
 
 #[test]
 fn off_by_default_the_guide_is_walked_in_its_own_order() {
-	let out = run(&two_in_one_step(), "", r#"emit(Polestar.Get("fork.liveOrder")); emit(follow(400)[1])"#);
+	let out = run(&two_in_one_step(), "", r#"emit(HopHopQuest.Get("fork.liveOrder")); emit(follow(400)[1])"#);
 	assert_eq!(out, vec![json!(false), json!("1:1 2:1 2:2")]);
 }
 
@@ -111,7 +111,7 @@ fn a_goal_of_a_later_step_comes_first_when_the_walk_to_it_is_shorter() {
 
 #[test]
 fn the_step_reorder_alone_cannot_do_it() {
-	let out = run(&two_in_one_step(), r#"Polestar.Set("behavior.stepReorder", true); flush(); flush()"#, r#"emit(led())"#);
+	let out = run(&two_in_one_step(), r#"HopHopQuest.Set("behavior.stepReorder", true); flush(); flush()"#, r#"emit(led())"#);
 	assert_eq!(out, vec![json!("1:1")]);
 }
 
@@ -165,7 +165,7 @@ fn the_player_looking_at_a_step_is_theirs() {
 // tab, the arrow leads to its goal again.
 #[test]
 fn the_led_goal_stays_with_its_guide_when_the_tab_changes() {
-	let other = r#"Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10, steps = {
+	let other = r#"HopHopQuest.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Near", goals = { { t = "kill", target = "Candles", npc = 12, count = 8, quest = 60, oi = 1, map = 1429, x = 47.6, y = 47.0 } } },
 } })"#;
 	let script = format!(

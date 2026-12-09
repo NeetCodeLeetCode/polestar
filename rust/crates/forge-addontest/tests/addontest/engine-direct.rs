@@ -1,4 +1,4 @@
-//! A `turnin ... direct` (addon/Polestar/Core/Engine.lua): its giver offers the quest and takes it back in one
+//! A `turnin ... direct` (addon/HopHopQuest/Core/Engine.lua): its giver offers the quest and takes it back in one
 //! talk, so the step says "Hand in" with a line that the quest never goes in the log, where a plain turn-in says
 //! "Turn in"; and a direct hand-in whose giver waits on a quest the guide accepts earlier (its `parent`, or
 //! `pre`/`preAll`, compiled onto the goal as for an accept) lets go when the player skipped that accept, as an
@@ -21,7 +21,7 @@ const SCRIPT: &str = r#"
 ${loads}
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 w.setZone("Stranglethorn Vale", "Grom'gol Base Camp")
 E.SetGuide("forever/horde/40-50/02-feralas")
 stub.advance(3)
@@ -43,7 +43,7 @@ local function goals(s)
 	local out = {}
 	for _, gv in ipairs(E.GetStepView(s).goals) do
 		out[#out + 1] = { t = gv.t, quest = gv.quest or false, status = gv.status, verb = gv.verb or false, text = gv.text or false,
-			direct = gv.directText or false, sub = Polestar.UI.GoalSubline(gv) or false }
+			direct = gv.directText or false, sub = HopHopQuest.UI.GoalSubline(gv) or false }
 	end
 	return out
 end
@@ -73,7 +73,7 @@ fn run_script(script: &str, log: &str) -> Option<Value> {
 	let refs: Vec<(&str, &str)> = files.iter().map(|(f, t)| (f.as_str(), t.as_str())).collect();
 	let compiled = compile_with(&refs, &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
 	let mut maps = String::new();
 	for (id, f) in data.map_frames.get("forever").as_obj().map(|o| o.entries()).unwrap_or_default() {
@@ -92,7 +92,7 @@ fn run_script(script: &str, log: &str) -> Option<Value> {
 	let before = format!(
 		"local w = stub.world\n{maps}w.race, w.raceName = \"Orc\", \"Orc\"\nw.class, w.className = \"WARRIOR\", \"WARRIOR\"\nw.faction = \"Horde\"\nw.level = 41\nw.moveTo(1434, 32.5, 29.0)\n{log}\n"
 	);
-	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script: script.replace("${loads}", &loads), ..Default::default() }).remove(0))
+	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script: script.replace("${loads}", &loads), ..Default::default() }).remove(0))
 }
 
 /// The goal of `quest` with verb `t` among the step's goals.
@@ -131,7 +131,7 @@ const RACEWAY: &str = r#"
 ${loads}
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 w.setZone("Thousand Needles", "Mirage Raceway")
 E.SetGuide("forever/horde/40-50/02-feralas")
 stub.advance(3)

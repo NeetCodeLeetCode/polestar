@@ -1,16 +1,16 @@
 {
-	"name": "polestar",
+	"name": "hophopquest",
 	"owner": {
 		"name": "fitzforge",
 		"url": "https://github.com/fitzforge/polestar"
 	},
 	"metadata": {
-		"description": "Agent skills for Polestar, the leveling guide addon for World of Warcraft: Forever"
+		"description": "Agent skills for HopHopQuest, the leveling guide addon for World of Warcraft: Forever"
 	},
 	"plugins": [
 		{
-			"name": "polestar",
-			"description": "Polestar's skills: contributing, triaging a bug report, fixing a guide step, and writing a guide pack. Contributing, triage and guide fixes work in a Polestar clone.",
+			"name": "hophopquest",
+			"description": "HopHopQuest's skills: contributing, triaging a bug report, fixing a guide step, and writing a guide pack. Contributing, triage and guide fixes work in a HopHopQuest clone.",
 			"source": "./skills",
 			"strict": false,
 			"skills": ["./"],

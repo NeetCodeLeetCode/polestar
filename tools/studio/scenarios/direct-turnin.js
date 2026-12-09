@@ -10,10 +10,10 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
-const AT = (title) => `local E = Polestar.Engine
+const AT = (title) => `local E = HopHopQuest.Engine
 stub.world.onQuest(348, { 1 }, "Stranglethorn Fever")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(1)
@@ -23,7 +23,7 @@ assert(at, "no step ${title}")
 E.Goto(at)
 stub.advance(0.5)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 const shots = {};
@@ -41,6 +41,6 @@ module.exports = {
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots,
 };

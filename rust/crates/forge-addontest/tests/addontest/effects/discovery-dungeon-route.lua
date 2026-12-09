@@ -1,5 +1,5 @@
 -- env: dungeonroute
--- The Discovery page's answers for the dungeons in leveling guides (Polestar_Options/Dungeons/Options.lua;
+-- The Discovery page's answers for the dungeons in leveling guides (HopHopQuest_Options/Dungeons/Options.lua;
 -- Core/Engine.lua) on the whole addon, with the environment's guide open: one `when dungeon` step per dungeon of
 -- Dungeons.ROUTE, all ahead of the live step. A dungeon's step has no number while the character skips it (As for
 -- all dungeons, with "Dungeons in my route" at Skip: the solo route's numbers), its own once it is run
@@ -26,8 +26,8 @@ for i, d in ipairs(ROUTE) do
 end
 return {
 	setup = function()
-		E = Polestar.Engine
-		local route = Polestar.Dungeons.ROUTE
+		E = HopHopQuest.Engine
+		local route = HopHopQuest.Dungeons.ROUTE
 		assert(#route == #ROUTE, "Dungeons.ROUTE has " .. #route .. " dungeons, this list " .. #ROUTE)
 		for i, d in ipairs(route) do assert(d[1] == ROUTE[i][1] and d[2] == ROUTE[i][2], "Dungeons.ROUTE changed at " .. i .. ": " .. tostring(d[2])) end
 		local g = E.GetGuide()

@@ -21,7 +21,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 const SCALES = ['0.64', '1.0', '1.5'];
@@ -42,20 +42,20 @@ C_Traits.GetGroupDisplayInfoByTreeID = function(t)
 	return { { groupID = 501, orderIndex = 0, displayName = "Arms" }, { groupID = 502, orderIndex = 1, displayName = "Fury" },
 		{ groupID = 503, orderIndex = 2, displayName = "Protection" } }
 end
-Polestar.Gear.Invalidate("spec")
+HopHopQuest.Gear.Invalidate("spec")
 local set = GameTooltip.SetHyperlink
 GameTooltip.SetHyperlink = function(self, l)
 	local r = set(self, l)
-	for _, line in ipairs(Polestar.Gear.TooltipLines(l)) do Polestar.Hooks.AddLine(self, unpack(line, 1, 8)) end
+	for _, line in ipairs(HopHopQuest.Gear.TooltipLines(l)) do HopHopQuest.Hooks.AddLine(self, unpack(line, 1, 8)) end
 	return r
 end
-Polestar.RegisterPack({ addon = "Polestar_Studio", id = "studio", format = 1, title = "Studio", author = "Studio", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "studio/gear", pack = "studio", title = "The Barrens", minLevel = 20, maxLevel = 24, steps = {
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Studio", id = "studio", format = 1, title = "Studio", author = "Studio", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "studio/gear", pack = "studio", title = "The Barrens", minLevel = 20, maxLevel = 24, steps = {
 	{ title = "Ratchet", goals = { { t = "turnin", quest = ${QUEST}, title = "Free From the Hold", npc = 3339,
 		npcName = "Captain Thalo'thas Brightsun", map = 1413, x = 62.29, y = 39.03 } } },
 } })
 stub.world.onQuest(${QUEST}, { { required = 1, fulfilled = 1 } }, "Free From the Hold")
-Polestar.Engine.SetGuide("studio/gear")
+HopHopQuest.Engine.SetGuide("studio/gear")
 stub.advance(1)
 studio.clearHeadsUps()`;
 
@@ -63,20 +63,20 @@ const luaScale = (scale) => `local s = ${scale}
 UIParent:SetScale(s)
 function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 // The reward pick under the turn-in, hovered. The window sits left of the
 // screen's middle so the item's tooltip, anchored to its right, shows whole
 // (the game keeps a tooltip on the screen; the studio draws it where it is);
 // the arrow, which would stand over the window there, is put away.
-const PICK = `Polestar.Set("ui.pos", { math.floor(UIParent:GetWidth() * 0.4), math.floor(UIParent:GetHeight() - 240) })
-Polestar.UI.GuideFrame.ApplyPosition()
-Polestar.Fire("STEP_UPDATED")
+const PICK = `HopHopQuest.Set("ui.pos", { math.floor(UIParent:GetWidth() * 0.4), math.floor(UIParent:GetHeight() - 240) })
+HopHopQuest.UI.GuideFrame.ApplyPosition()
+HopHopQuest.Fire("STEP_UPDATED")
 stub.advance(0.5)
-if PolestarNavArrow then PolestarNavArrow:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
 local pick
-for _, r in ipairs(Polestar.UI.GuideFrame.rows) do
+for _, r in ipairs(HopHopQuest.UI.GuideFrame.rows) do
 	if r:IsShown() and r.psGearPick and r.psGearPick:IsShown() then pick = r.psGearPick end
 end
 assert(pick, "no reward pick under the turn-in")
@@ -86,8 +86,8 @@ return GameTooltip.lines`;
 
 // The reward panel: Mainline QuestInfoRewardsFrame's layout over a parchment
 // ground, the quest's choices on LargeItemButtons, then QoL's marks.
-const PANEL = `if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-if PolestarNavArrow then PolestarNavArrow:Hide() end
+const PANEL = `if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
 local CHOICES = { ${CHOICES.join(', ')} }
 local panel = CreateFrame("Frame", "StudioRewards", UIParent)
 panel:SetSize(318, 210)
@@ -142,9 +142,9 @@ function GetQuestItemLink(kind, i)
 	local id = kind == "choice" and CHOICES[i]
 	return id and select(2, C_Item.GetItemInfo(id)) or nil
 end
-Polestar.QoL.Rewards.Mark()
+HopHopQuest.QoL.Rewards.Mark()
 stub.advance(0.3)
-local line = Polestar.QoL.Rewards.ScoredLine()
+local line = HopHopQuest.QoL.Rewards.ScoredLine()
 assert(line and line:IsShown(), "no line beside the Rewards heading")
 studio.hover(line)
 studio.label("Stand-ins: the reward panel, the talent tree (13 Arms)", 24, 24)
@@ -156,7 +156,7 @@ for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	for (const scale of SCALES) {
 		shots[`${name}-${scale}`] = {
 			title: `${name} at UI scale ${scale}: the turn-in's reward pick hovered, with what Gear scored it for`,
-			capture: ['PolestarGuideFrame', 'GameTooltip'],
+			capture: ['HopHopQuestGuideFrame', 'GameTooltip'],
 			lua: `${base}\n${luaScale(scale)}\n${PICK}`,
 		};
 		shots[`${name}-panel-${scale}`] = {
@@ -175,7 +175,7 @@ module.exports = {
 	data: { items: CHOICES },
 	art: skins.art,
 	setup: SETUP,
-	capture: ['PolestarGuideFrame', 'GameTooltip'],
+	capture: ['HopHopQuestGuideFrame', 'GameTooltip'],
 	pad: 32,
 	LOOKS,
 	shots,

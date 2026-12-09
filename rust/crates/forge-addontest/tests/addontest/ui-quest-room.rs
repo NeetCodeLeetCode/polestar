@@ -1,4 +1,4 @@
-//! The Quest room (UI/QuestRoom.lua) with the log of a player who installs Polestar mid-leveling: thirty quests
+//! The Quest room (UI/QuestRoom.lua) with the log of a player who installs HopHopQuest mid-leveling: thirty quests
 //! from all over, none of them on the route, every fifth finished. One row per quest would stand 1,300 tall:
 //! the window keeps to the screen instead (1080 high, and a 1366x768 screen at UI scale 1), its rows scrolling
 //! inside it, every one reachable, the title, the close button, the switch to the finished quests and Guide me
@@ -29,14 +29,14 @@ end
 
 // One guide that hands none of them in.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 30, maxLevel = 40, steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 30, maxLevel = 40, steps = {
 	{ title = "Far", goals = { { t = "goto", map = 1429, x = 70, y = 70 } } },
 } })
 "#;
 
 // Every finished one is taken in by an NPC with a long name in a zone with a long name.
 const ENDER: &str = r#"
-Polestar.RoutePlan.Ender = function(q)
+HopHopQuest.RoutePlan.Ender = function(q)
 	return { npc = 7000 + q, name = "Самонаводящийся робот КПХ-9/HL", zone = "Внутренние земли Хинтерленда", map = 1429, x = 50, y = 50 }
 end
 "#;
@@ -45,22 +45,22 @@ fn run(height: u32, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(height),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDE,
 			ENDER,
 			"stub.login()",
-			r#"Polestar.Set("behavior.autoAccept", false); Polestar.Set("ui.shown", true)"#,
+			r#"HopHopQuest.Set("behavior.autoAccept", false); HopHopQuest.Set("ui.shown", true)"#,
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			r#"Polestar.Engine.SetGuide("test/a"); stub.advance(0.6); stub.advance(0.6)"#,
-			r#"local UI, F = Polestar.UI
+			r#"HopHopQuest.Engine.SetGuide("test/a"); stub.advance(0.6); stub.advance(0.6)"#,
+			r#"local UI, F = HopHopQuest.UI
 -- The window's measures, and its rows: shown, inside the scroll list, each title's and second line's own text
 -- and width.
 function measure(mode)
 	UI.ShowQuestRoom(mode)
-	F = PolestarQuestRoom
+	F = HopHopQuestQuestRoom
 	local list = rawget(F, "List")
 	local rows, inList, widths = 0, 0, true
 	for _, r in ipairs(F.rows) do
@@ -130,13 +130,13 @@ fn guide_me_uses_all_finished_quests_and_opens_the_existing_guide_even_without_k
 	let out = run(
 		768,
 		r#"local starts, allCalls = 0, 0
-Polestar.RoutePlan.Carried = function(all)
+HopHopQuest.RoutePlan.Carried = function(all)
 	assert(all == true, "the quest room must include finished quests already on a route")
 	allCalls = allCalls + 1
 	return { { quest = 9005, title = "Finished quest" } }
 end
-Polestar.RoutePlan.Ender = function() return nil end
-Polestar.Handins.Start = function() starts = starts + 1; return "lookup/carried/log" end
+HopHopQuest.RoutePlan.Ender = function() return nil end
+HopHopQuest.Handins.Start = function() starts = starts + 1; return "lookup/carried/log" end
 local room = measure()
 local carried = measure("carried")
 local before, hint, why = starts, F.Hint:GetText(), F.rows[1].Why:GetText()
@@ -160,9 +160,9 @@ fn guide_me_preserves_the_planners_error_message_and_keeps_the_window_open() {
 	let out = run(
 		768,
 		r#"local printed, failures = {}, {}
-Polestar.Print = function(text) printed[#printed + 1] = text end
+HopHopQuest.Print = function(text) printed[#printed + 1] = text end
 for _, why in ipairs({ "tabs", "combat", "nothing" }) do
-	Polestar.Handins.Start = function() Polestar.Print("Planner: " .. why); return nil, why end
+	HopHopQuest.Handins.Start = function() HopHopQuest.Print("Planner: " .. why); return nil, why end
 	measure("carried")
 	F.GuideMe:Click()
 	failures[#failures + 1] = F:IsShown()
@@ -177,7 +177,7 @@ emit({ printed = printed, shown = failures })"#,
 fn the_finished_list_has_an_empty_log_message_and_no_guide_action_when_nothing_is_ready() {
 	let out = run(
 		768,
-		r#"Polestar.RoutePlan.Carried = function(all) assert(all == true); return {} end
+		r#"HopHopQuest.RoutePlan.Carried = function(all) assert(all == true); return {} end
 local carried = measure("carried")
 emit({ carried = carried, hint = F.Hint:GetText() })"#,
 	);
@@ -187,21 +187,21 @@ emit({ carried = carried, hint = F.Hint:GetText() })"#,
 }
 
 const HANDIN_MENU: &str = r#"
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 E.SetGuide(nil)
 assert(not E.GetGuide() and #E.GetTabs() == 0, "the shortcut must work without a selected guide")
 -- No recipient data: the real planner must still open the current-log hand-ins.
-Polestar.Codex.Register("meta", {})
-Polestar.RoutePlan.Ender = function() return nil end
+HopHopQuest.Codex.Register("meta", {})
+HopHopQuest.RoutePlan.Ender = function() return nil end
 local function handinMenuRow()
-	Polestar.Widgets.HideMenu()
+	HopHopQuest.Widgets.HideMenu()
 	GF.menuButton:Click()
 	local row, count = nil, 0
-	for _, r in ipairs(PolestarMenu.rows) do
+	for _, r in ipairs(HopHopQuestMenu.rows) do
 		if r:IsShown() and r.psItem and r.psItem.icon == "icon-turnin" then row, count = r, count + 1 end
 	end
 	assert(count == 1, "the guide menu must offer exactly one hand-in action")
-	assert(PolestarMenu.psOpts.short, "the grouped menu must show every action without a filter")
+	assert(HopHopQuestMenu.psOpts.short, "the grouped menu must show every action without a filter")
 	return row
 end
 "#;
@@ -212,11 +212,11 @@ fn the_menu_opens_all_finished_quests_without_a_guide_or_cleanup_and_reuses_its_
 		768,
 		&format!(
 			r#"{HANDIN_MENU}
-local unneeded = #(Polestar.RoutePlan.Unneeded() or {{}})
+local unneeded = #(HopHopQuest.RoutePlan.Unneeded() or {{}})
 local row = handinMenuRow()
 local label = row.Text:GetText()
 local disabled, cleanup = row.psItem.disabled or false, false
-for _, r in ipairs(PolestarMenu.rows) do
+for _, r in ipairs(HopHopQuestMenu.rows) do
 	if r:IsShown() and (r.Text:GetText() or ""):find("Clean up quest log", 1, true) then cleanup = true end
 end
 row:Click()
@@ -256,10 +256,10 @@ fn the_menu_keeps_an_empty_handin_action_disabled_and_refreshes_readiness_on_ope
 		768,
 		&format!(
 			r#"{HANDIN_MENU}
-Polestar.Set("fork.menuGroups", false) -- the flat list keeps the greyed row; the short menu leaves it out
+HopHopQuest.Set("fork.menuGroups", false) -- the flat list keeps the greyed row; the short menu leaves it out
 for i = 5, 30, 5 do stub.world.abandon(9000 + i) end
-local starts, start = 0, Polestar.Handins.Start
-Polestar.Handins.Start = function(...) starts = starts + 1; return start(...) end
+local starts, start = 0, HopHopQuest.Handins.Start
+HopHopQuest.Handins.Start = function(...) starts = starts + 1; return start(...) end
 local row = handinMenuRow()
 local emptyLabel = row.Text:GetText()
 local emptyDisabled = row.psItem.disabled or false
@@ -302,10 +302,10 @@ fn the_menu_includes_finished_quests_already_handed_in_later_by_an_open_guide() 
 			r#"{HANDIN_MENU}
 local goals = {{}}
 for i = 5, 30, 5 do goals[#goals + 1] = {{ t = "turnin", quest = 9000 + i, title = "Quest " .. i }} end
-Polestar.RegisterGuide({{ id = "test/future", pack = "test", title = "Future hand-ins", minLevel = 30, maxLevel = 40,
+HopHopQuest.RegisterGuide({{ id = "test/future", pack = "test", title = "Future hand-ins", minLevel = 30, maxLevel = 40,
 	steps = {{ {{ goals = {{ {{ t = "goto", map = 1429, x = 70, y = 70 }} }} }}, {{ goals = goals }} }} }})
 E.SetGuide("test/future"); stub.advance(0.6)
-local carried = Polestar.RoutePlan.Carried()
+local carried = HopHopQuest.RoutePlan.Carried()
 assert(carried and #carried == 0, "the open guide already hands in all six ready quests")
 local row = handinMenuRow()
 local label, disabled = row.Text:GetText(), row.psItem.disabled or false
@@ -333,11 +333,11 @@ emit({{ label = label, disabled = disabled, id = guide and guide.id or false, qu
 fn make_room_lists_abandon_candidates_first_and_the_worth_keeping_apart_in_their_own_colours() {
 	let out = run(
 		1080,
-		r#"local P, T = Polestar.RoutePlan, Polestar.Theme
+		r#"local P, T = HopHopQuest.RoutePlan, HopHopQuest.Theme
 local worth = { [9001] = { "low", "Low XP for the walk", 40 }, [9002] = { "good", "Good XP: worth keeping", 900 }, [9003] = { "good", "Good XP: worth keeping", 900 } }
 P.Worth = function(q) local w = worth[q] if w then return w[1], w[2], w[3] end end
-Polestar.Dungeons.QuestMark = function(q) if q == 9003 then return { key = "shadowfang" } end end
-Polestar.Dungeons.MarkTooltip = function() return "Shadowfang Keep" end
+HopHopQuest.Dungeons.QuestMark = function(q) if q == 9003 then return { key = "shadowfang" } end end
+HopHopQuest.Dungeons.MarkTooltip = function() return "Shadowfang Keep" end
 measure()
 local function colour(fs, token) local r, g, b = fs:GetTextColor(); local tr, tg, tb = T.Color(token); return math.abs(r - tr) < 0.01 and math.abs(g - tg) < 0.01 and math.abs(b - tb) < 0.01 end
 local heads = {}
@@ -371,7 +371,7 @@ emit({ heads = heads,
 fn a_follow_up_the_addon_took_says_where_it_came_from_in_make_room() {
 	let out = run(
 		1080,
-		r#"Polestar.FollowUps.Took = function(q) return q == 9002 end
+		r#"HopHopQuest.FollowUps.Took = function(q) return q == 9002 end
 measure()
 local why
 for _, r in ipairs(F.rows) do if r.psQuest == 9002 then why = { r.Why:GetText(), r.Abandon.psDanger, r.psTip } end end

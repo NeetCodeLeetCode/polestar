@@ -1,7 +1,7 @@
 'use strict';
 // The new settings page's card titles, "Legend" (W.LegendHeader and
-// W.PillSwitch in addon/Polestar/Theme/Widgets.lua, laid out by
-// addon/Polestar_Options/UI/Options.lua's layoutSections with
+// W.PillSwitch in addon/HopHopQuest/Theme/Widgets.lua, laid out by
+// addon/HopHopQuest_Options/UI/Options.lua's layoutSections with
 // { legend = true } from UI/Grouped.lua): the section title in the card's
 // top border, "N changed" and Reset at its right only while the section has
 // changes, a module's switch as a 64x26 pill before them, and a module that
@@ -21,12 +21,12 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
 			-- The card on screen titled name.
 			local function cardNamed(name)
@@ -46,20 +46,20 @@ function run(script, saved) {
 
 test('a Legend header shows "N changed" and Reset only while its section has changes', () => {
 	const [out] = run(`
-		assert(Polestar.RegisterOptions({ page = "Legend", key = "legendpage", tab = "Tab", section = "Section", controls = {
+		assert(HopHopQuest.RegisterOptions({ page = "Legend", key = "legendpage", tab = "Tab", section = "Section", controls = {
 			{ kind = "toggle", key = "ui.notesOpen", label = "One" },
 			{ kind = "toggle", key = "ui.wholeStep", label = "Two" },
 			{ kind = "toggle", key = "ui.growUp", label = "Three" },
 		} }))
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local function look()
 			O.Select("legendpage", "Tab")
 			local lg = rawget(cardNamed("Section"), "Legend")
 			return { count = lg.Count:IsShown() and lg.Count:GetText() or false, reset = lg.Reset:IsShown() }
 		end
 		local clean = look()
-		Polestar.Set("ui.notesOpen", not Polestar.Get("ui.notesOpen"))
-		Polestar.Set("ui.wholeStep", not Polestar.Get("ui.wholeStep"))
+		HopHopQuest.Set("ui.notesOpen", not HopHopQuest.Get("ui.notesOpen"))
+		HopHopQuest.Set("ui.wholeStep", not HopHopQuest.Get("ui.wholeStep"))
 		local changed = look()
 		local lg = rawget(cardNamed("Section"), "Legend")
 		local title = lg.Title:GetText()
@@ -82,9 +82,9 @@ test('a Legend header shows "N changed" and Reset only while its section has cha
 
 test('a module switch is a 64x26 pill with ON or OFF inside, before the count', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local c = rowPage("rares.founder")
-		Polestar.Set("rares.founder", not Polestar.Get("rares.founder"))
+		HopHopQuest.Set("rares.founder", not HopHopQuest.Get("rares.founder"))
 		local card = cardNamed(c.psSection.name)
 		local lg = rawget(card, "Legend")
 		local p = lg.Pill
@@ -92,7 +92,7 @@ test('a module switch is a 64x26 pill with ON or OFF inside, before the count', 
 		local _, _, _, cx = lg.Count:GetPoint(1)
 		local on = { w = p:GetWidth(), h = p:GetHeight(), text = p.Text:GetText() }
 		p:GetScript("OnClick")(p, "LeftButton")
-		local afterClick = Polestar.Get("rares.enabled")
+		local afterClick = HopHopQuest.Get("rares.enabled")
 		local off = rawget(cardNamed(c.psSection.name), "Legend").Pill.Text:GetText()
 		-- The click folds the card at once.
 		local note = rawget(cardNamed(c.psSection.name), "OffNote")
@@ -110,9 +110,9 @@ test('a module switch is a 64x26 pill with ON or OFF inside, before the count', 
 
 test('a module that is off folds its card to the title, the pill and one grey line', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local c = rowPage("rares.founder")
-		Polestar.Set("rares.enabled", false)
+		HopHopQuest.Set("rares.enabled", false)
 		c = rowPage("rares.founder")
 		local card = cardNamed(c.psSection.name)
 		local shown = 0
@@ -131,8 +131,8 @@ test('a module that is off folds its card to the title, the pill and one grey li
 
 test('a jump to a row of a module that is off shows it dimmed under the hint', () => {
 	const [out] = run(`
-		Polestar.Set("rares.enabled", false)
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("rares.enabled", false)
+		HopHopQuest.UI.ShowOptions()
 		local c = O.ControlByKey("rares.founder")
 		O.SetQuery(c.label)
 		O.JumpTo("rares.founder")
@@ -143,7 +143,7 @@ test('a jump to a row of a module that is off shows it dimmed under the hint', (
 		local folded = { shown = w and w:IsShown() or false, alpha = w and w:GetAlpha() or 1, compact = w and w.psCompact or false, off = w and w.psOff or false,
 			hint = (rawget(card, "OffNote") and card.OffNote:IsShown() or false), otherShown = other and other:IsShown() or false }
 		-- The module on again: the card opens, the row at full strength.
-		Polestar.Set("rares.enabled", true)
+		HopHopQuest.Set("rares.enabled", true)
 		card = cardNamed(c.psSection.name)
 		emit({ folded = folded, unfolded = { alpha = w:GetAlpha(), shown = w:IsShown(), hint = card.OffNote:IsShown(), off = w.psOff or false,
 			otherShown = O.view.cache[c.psSection.controls[1]]:IsShown() } })`);
@@ -161,13 +161,13 @@ test('a jump to a row of a module that is off shows it dimmed under the hint', (
 
 test('the border gaps are thin strips of the card fill, not boxes of the window ground', () => {
 	const [out] = run(`
-		local W = Polestar.Widgets
+		local W = HopHopQuest.Widgets
 		local roles = {}
 		local realColor = W.Color
 		W.Color = function(region, name, alpha) roles[region] = name return realColor(region, name, alpha) end
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local c = rowPage("rares.founder")
-		Polestar.Set("rares.founder", not Polestar.Get("rares.founder"))
+		HopHopQuest.Set("rares.founder", not HopHopQuest.Get("rares.founder"))
 		local lg = rawget(cardNamed(c.psSection.name), "Legend")
 		W.Color = realColor
 		local out = {}
@@ -185,8 +185,8 @@ test('the border gaps are thin strips of the card fill, not boxes of the window 
 
 test('the search on the new page shows a module that is off dimmed under the hint', () => {
 	const [out] = run(`
-		Polestar.Set("rares.enabled", false)
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("rares.enabled", false)
+		HopHopQuest.UI.ShowOptions()
 		local c = O.ControlByKey("rares.founder")
 		O.SetQuery(c.label)
 		local v = O.Kit.searchView()
@@ -203,17 +203,17 @@ test('the search on the new page shows a module that is off dimmed under the hin
 
 test('the current page keeps its band header', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local c = rowPage("rares.founder")
 		local card = cardNamed(c.psSection.name)
 		local lg = rawget(card, "Legend")
-		Polestar.Set("rares.enabled", false)
+		HopHopQuest.Set("rares.enabled", false)
 		c = rowPage("rares.founder")
 		local w = O.view.cache[c]
 		emit({ legend = lg ~= nil and lg:IsShown() or false, header = card.Header:IsShown(),
 			switch = card.psToggle ~= nil and card.psToggle.psHeaderSwitch == true,
 			rowShown = w and w:IsShown() or false, offNote = rawget(card, "OffNote") and card.OffNote:IsShown() or false })`,
-	'PolestarDB = { settings = {} }');
+	'HopHopQuestDB = { settings = {} }');
 	assert.equal(out.legend, false);
 	assert.equal(out.header, true);
 	assert.equal(out.switch, true);

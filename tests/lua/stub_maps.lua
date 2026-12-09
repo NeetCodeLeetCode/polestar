@@ -4,7 +4,7 @@
 --
 --   local m = stub.maps
 --   m.useWorld()                          map 9000 "Testshire" (c 0) and 9001 "Far Isle" (c 1) in stub.world
---   m.travel                              fixture for Polestar.Nav.RegisterTravelData(m.travel, true)
+--   m.travel                              fixture for HopHopQuest.Nav.RegisterTravelData(m.travel, true)
 --   m.place(wx, wy)                       put the player at a world position on map 9000
 --   m.openTaxi(currentID, { reachableID, ... })   open the flight map (names from m.travel)
 --   TakeTaxiNode(slot)                    the client call (slot = index into the open map)
@@ -23,14 +23,14 @@ stub.clientBuild = "70532"
 -- useWorld can be called before or after the addon loads. Only this synthetic
 -- scene installs its ground; other uses of the map API retain the real data.
 local function installGround()
-	local d = Polestar and Polestar.Nav and Polestar.Nav.danger
+	local d = HopHopQuest and HopHopQuest.Nav and HopHopQuest.Nav.danger
 	if m.testWorld and d and not m.addGround then
 		require("stub_ground")(m, d, {world.maps[9000], world.maps[9001]})
 	end
 end
 local addonLoaded = stub.addonLoaded
 function stub.addonLoaded(name)
-	if name == "Polestar" then installGround() end
+	if name == "HopHopQuest" then installGround() end
 	addonLoaded(name)
 end
 

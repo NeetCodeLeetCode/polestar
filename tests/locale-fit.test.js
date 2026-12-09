@@ -45,7 +45,7 @@ function findings(locale) {
 			assert.ok(scene, file);
 			for (const i of panels) {
 				const p = scene.panels[i - 1];
-				const dump = P.dumpPanel({ ...p, script: `Polestar.Set("ui.font", "game")\n${p.script}` }, prelude);
+				const dump = P.dumpPanel({ ...p, script: `HopHopQuest.Set("ui.font", "game")\n${p.script}` }, prelude);
 				for (const f of audit(dump, p.roots, fonts, ['cut', 'lines', 'window'])) if (mine(f, i) && f.over >= 1) out.push(`${file} #${i}: ${describe(f)}`);
 			}
 			P.cleanupPacks();

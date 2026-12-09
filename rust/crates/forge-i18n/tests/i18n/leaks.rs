@@ -69,11 +69,11 @@ fn the_baseline_lists_only_names_that_still_show_in_english() {
 	assert!(stale.is_empty(), "these names no longer show in English: remove them from data/i18n/leaks-baseline.json:\n{}", stale.join("\n"));
 }
 
-/// The Recorder's scene loads the Recorder alone, with no Polestar: it runs to its end in Russian,
+/// The Recorder's scene loads the Recorder alone, with no HopHopQuest: it runs to its end in Russian,
 /// and every text its slash commands put up is Russian. It needs neither the Codex nor the quest
 /// database, so it runs everywhere.
 #[test]
-fn the_recorders_scene_runs_without_polestar_and_every_word_on_screen_is_in_the_clients_language() {
+fn the_recorders_scene_runs_without_hophopquest_and_every_word_on_screen_is_in_the_clients_language() {
 	let scene = leaks::scene(root(), "recorder", &[]).unwrap();
 	let allow = load_allow(root()).unwrap();
 	let dump = parse_json(&run_scene(root(), "ruRU", &scene, &allow, false).unwrap_or_else(|e| panic!("{e}"))).unwrap();
@@ -111,8 +111,8 @@ leaks.try("a test window", function()
 	local f = CreateFrame("Frame", nil, UIParent)
 	local fs = f:CreateFontString()
 	fs:SetText("Fetch twelve crabs along the creek")
-	fs:SetText(Polestar.L["Open settings"])
-	fs:SetText(UnitName("player") .. " · " .. C_Map.GetMapInfo(1429).name .. " · Polestar · /polestar guides")
+	fs:SetText(HopHopQuest.L["Open settings"])
+	fs:SetText(UnitName("player") .. " · " .. C_Map.GetMapInfo(1429).name .. " · HopHopQuest · /hophopquest guides")
 	GameTooltip:SetOwner(UIParent)
 	GameTooltip:AddLine(GetBindingText("ESCAPE"))
 	GameTooltip:AddLine("Left-click to open")
@@ -132,11 +132,11 @@ fn author_credits_keep_proper_names_while_their_label_and_prose_are_checked() {
 	let r = planted(
 		"zhCN",
 		r#"
-Polestar.RegisterPack({ addon="Polestar_Test", id="test", format=1, title="Test", author="NorthernScribe", version="1", license="MIT" })
-Polestar.RegisterGuide({ id="test/credits", pack="test", title="署名", author="NorthernScribe", minLevel=1, maxLevel=60, steps={{goals={{t="note",text="说明"}}}}})
+HopHopQuest.RegisterPack({ addon="HopHopQuest_Test", id="test", format=1, title="Test", author="NorthernScribe", version="1", license="MIT" })
+HopHopQuest.RegisterGuide({ id="test/credits", pack="test", title="署名", author="NorthernScribe", minLevel=1, maxLevel=60, steps={{goals={{t="note",text="说明"}}}}})
 leaks.try("author credit", function()
 	local fs=CreateFrame("Frame",nil,UIParent):CreateFontString()
-	fs:SetText(string.format(Polestar.L["By %s"],"NorthernScribe"))
+	fs:SetText(string.format(HopHopQuest.L["By %s"],"NorthernScribe"))
 	fs:SetText("NorthernScribe says kill ten wolves")
 	fs:SetText("Author: NorthernScribe")
 end)"#,
@@ -166,15 +166,15 @@ fn english_is_found_with_its_scene_even_where_a_translation_uses_the_same_words(
 			&format!(
 				r#"
 leaks.try("the accept button", function()
-	rawset(Polestar.L, "Accept", "Accept")
-	CreateFrame("Frame", nil, UIParent):CreateFontString():SetText(Polestar.L["Accept"])
+	rawset(HopHopQuest.L, "Accept", "Accept")
+	CreateFrame("Frame", nil, UIParent):CreateFontString():SetText(HopHopQuest.L["Accept"])
 end)
 leaks.try("a hard-coded label", function() CreateFrame("Frame", nil, UIParent):CreateFontString():SetText("Open the guide path") end)
-leaks.try("a slash hint", function() CreateFrame("Frame", nil, UIParent):CreateFontString():SetText("/polestar guides to pick one") end)
+leaks.try("a slash hint", function() CreateFrame("Frame", nil, UIParent):CreateFontString():SetText("/hophopquest guides to pick one") end)
 leaks.try("the Elwynn guide", function()
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	E.SetGuide({}); stub.advance(0.3)
-	if PolestarGuideFrame then PolestarGuideFrame:Show() end
+	if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Show() end
 	for i = 1, E.GetStepCount() do E.Goto(i); stub.advance(0.1) end
 end)"#,
 				leaks::quote(ELWYNN)
@@ -187,7 +187,7 @@ end)"#,
 		let found = |scene: &str, pred: &dyn Fn(&V) -> bool| mine(&r, scene).into_iter().find(|l| pred(l));
 		assert!(found("the accept button", &|l| l.get("text").as_str() == Some("Accept")).is_some(), "{locale}: a translation equal to its English");
 		assert!(found("a hard-coded label", &|l| l.get("text").as_str() == Some("Open the guide path")).is_some(), "{locale}: English in the code");
-		let slash = found("a slash hint", &|l| l.get("text").to_js_string().starts_with("/polestar guides")).unwrap_or_else(|| panic!("{locale}: the slash hint"));
+		let slash = found("a slash hint", &|l| l.get("text").to_js_string().starts_with("/hophopquest guides")).unwrap_or_else(|| panic!("{locale}: the slash hint"));
 		assert!(words(&slash).iter().any(|w| w == "pick") && !words(&slash).iter().any(|w| w == "guides"), "{locale}: the prose after a slash command, not the command");
 		for d in DROPPED {
 			assert!(found("the Elwynn guide", &|l| l.get("text").to_js_string().contains(d)).is_some(), "{locale}: the dropped guide text \"{d}\"");
@@ -198,7 +198,7 @@ end)"#,
 #[test]
 fn the_allow_list_patterns_compile_and_cut_what_they_allow() {
 	let allow = load_allow(root()).unwrap();
-	let flagged: Vec<String> = ["see", "docs", "Polestar", "guides", "pick"].iter().map(|s| s.to_string()).collect();
-	let left = leaks::leak_words("see docs/TRANSLATING.md · Polestar · https://polestar.gg/x · /polestar guides to pick", &flagged, &allow, "ruRU");
+	let flagged: Vec<String> = ["see", "docs", "HopHopQuest", "guides", "pick"].iter().map(|s| s.to_string()).collect();
+	let left = leaks::leak_words("see docs/TRANSLATING.md · HopHopQuest · https://hophopquest.gg/x · /hophopquest guides to pick", &flagged, &allow, "ruRU");
 	assert_eq!(left, ["see", "pick"]);
 }

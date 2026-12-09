@@ -1337,7 +1337,7 @@
 		"source": [
 			{
 				"kind": "recording",
-				"ref": "players' in-game recordings to 2026-11-13: Neeka Bloodscar (5394) at Kargath offered Report to Helgrum (1420) to 7 people (7 characters, Polestar 0.3.4-0.3.7.2), none of whom took or handed in Neeka Bloodscar (1418) in any recording; two of them are recorded from level 1"
+				"ref": "players' in-game recordings to 2026-11-13: Neeka Bloodscar (5394) at Kargath offered Report to Helgrum (1420) to 7 people (7 characters, HopHopQuest 0.3.4-0.3.7.2), none of whom took or handed in Neeka Bloodscar (1418) in any recording; two of them are recorded from level 1"
 			}
 		],
 		"note": "Report to Helgrum (1420) has no prerequisite on Forever: Neeka Bloodscar offers it at Kargath without Neeka Bloodscar (1418), Helgrum's errand from Stonard that sends you to her. 1418 is only a breadcrumb for it, which the data already lists. The Badlands guide takes 1420 there for every character."
@@ -5164,7 +5164,7 @@
 		"source": [
 			{
 				"kind": "in-game-check",
-				"ref": "#3765: a level 59 Night Elf Druid's /polestar report has An Earnest Proposition as quest 84147 in the quest log (1 of 2 objectives) while the Lookup guide waited for 8905 at Deliana 16013"
+				"ref": "#3765: a level 59 Night Elf Druid's /hophopquest report has An Earnest Proposition as quest 84147 in the quest log (1 of 2 objectives) while the Lookup guide waited for 8905 at Deliana 16013"
 			},
 			{
 				"kind": "questie",
@@ -5206,7 +5206,7 @@
 		"source": [
 			{
 				"kind": "in-game-check",
-				"ref": "#3918: a level 58 Gnome Mage's /polestar report has An Earnest Proposition as quest 84149 in the quest log (1 of 2 objectives)"
+				"ref": "#3918: a level 58 Gnome Mage's /hophopquest report has An Earnest Proposition as quest 84149 in the quest log (1 of 2 objectives)"
 			},
 			{
 				"kind": "recording",
@@ -5287,7 +5287,7 @@
 		"source": [
 			{
 				"kind": "in-game-check",
-				"ref": "#3081: a level 60 Gnome Rogue's /polestar report has An Earnest Proposition as quest 84152 in the quest log (1 of 2 objectives), asking for 15 Winterspring Blood Samples and Shadowcraft Bracers"
+				"ref": "#3081: a level 60 Gnome Rogue's /hophopquest report has An Earnest Proposition as quest 84152 in the quest log (1 of 2 objectives), asking for 15 Winterspring Blood Samples and Shadowcraft Bracers"
 			},
 			{
 				"kind": "questie",
@@ -5350,7 +5350,7 @@
 		"source": [
 			{
 				"kind": "in-game-check",
-				"ref": "#4025: a level 60 Tauren Druid's /polestar report has An Earnest Proposition as quest 84155 in the quest log (0 of 2 objectives)"
+				"ref": "#4025: a level 60 Tauren Druid's /hophopquest report has An Earnest Proposition as quest 84155 in the quest log (0 of 2 objectives)"
 			},
 			{
 				"kind": "recording",
@@ -5575,7 +5575,7 @@
 				"ref": "Factoruide row: race mask 0, no class mask, seen in game"
 			}
 		],
-		"note": "Magma or Lava?: ends with Jennea Cannon (npc 5497) and Oran Snakewrithe (npc 7825); as its ender the merged data lacked Oran Snakewrithe (npc 7825). Forever opened this library book to everyone: its quest data has no race or class limit (Forever's change notes: classes none instead of Mage); the race limit is dropped on the factoruide row's race mask 0. The merged data kept Season of Discovery's Mage and Alliance limits, so Polestar showed it as a Mage class quest."
+		"note": "Magma or Lava?: ends with Jennea Cannon (npc 5497) and Oran Snakewrithe (npc 7825); as its ender the merged data lacked Oran Snakewrithe (npc 7825). Forever opened this library book to everyone: its quest data has no race or class limit (Forever's change notes: classes none instead of Mage); the race limit is dropped on the factoruide row's race mask 0. The merged data kept Season of Discovery's Mage and Alliance limits, so HopHopQuest showed it as a Mage class quest."
 	},
 	"84398": {
 		"set": {
@@ -6149,7 +6149,7 @@
 				"ref": "players' in-game recordings to 2026-11-06: Alba Fairmoon offered Moonbrook Espionage to 5 characters, each with both Murloc Gills 92744 and The State of the Mines 92745 handed in"
 			}
 		],
-		"note": "Moonbrook Espionage (Alba Fairmoon's Toxic Soil chain, Westfall) is open to every Alliance race, Humans included: the server's race mask in players' caches is the Alliance mask with Human in every build from 1.60.1.70170 to 70450, and a Human paladin's dialog captures show him doing the chain at Alba and in Stormwind. The merged data had Dwarf, Night Elf, Gnome and Skyborne only (4294967372) from Forever's quest page, whose race lists leave Humans out of a whole group of Forever's new Alliance quests the server opens to them (#144, #389). Checked 2026-10-29. Alba also offers it only once Murloc Gills (92744) is handed in, besides The State of the Mines (92745): a level 18 Skyborne druid with 92745 done and 92744 skipped (not in the log) was not offered it (#991, Polestar 0.3.2), and in players' recordings she offered it only to characters with both handed in. The quest page gives only the Toxic Soil storyline order (92742, 92744, 92745, 92747), no prerequisite."
+		"note": "Moonbrook Espionage (Alba Fairmoon's Toxic Soil chain, Westfall) is open to every Alliance race, Humans included: the server's race mask in players' caches is the Alliance mask with Human in every build from 1.60.1.70170 to 70450, and a Human paladin's dialog captures show him doing the chain at Alba and in Stormwind. The merged data had Dwarf, Night Elf, Gnome and Skyborne only (4294967372) from Forever's quest page, whose race lists leave Humans out of a whole group of Forever's new Alliance quests the server opens to them (#144, #389). Checked 2026-10-29. Alba also offers it only once Murloc Gills (92744) is handed in, besides The State of the Mines (92745): a level 18 Skyborne druid with 92745 done and 92744 skipped (not in the log) was not offered it (#991, HopHopQuest 0.3.2), and in players' recordings she offered it only to characters with both handed in. The quest page gives only the Toxic Soil storyline order (92742, 92744, 92745, 92747), no prerequisite."
 	},
 	"92748": {
 		"set": {
@@ -9099,7 +9099,7 @@
 				"ref": "#3214: Iriael's Skyborne Warrior held Forgotten Loa Idols, Minshina's Skull and Zalazane with Vile Familiars (1485) and Burning Blade Medallion (794) not done (/run IsQuestFlaggedCompleted: false for both), so never Report to Sen'jin Village, which Zureetha gives only after the Medallion"
 			}
 		],
-		"note": "Forgotten Loa Idols (Sen'jin Village, Master Vornal) is held back while Report to Sen'jin Village 805 is in the log: a Troll Shaman with 805 complete but not handed in was not offered it (#796), nor were 14 recorded players with 805 in the log. It does not need 805 done: a Skyborne who never took 805 (#3214) had it. So 805 is its breadcrumb, not a prerequisite. As a prerequisite it made Polestar count 805 and the Burning Blade Medallion before it as done for that character, ticking their lines in the Durotar guide although the game had neither."
+		"note": "Forgotten Loa Idols (Sen'jin Village, Master Vornal) is held back while Report to Sen'jin Village 805 is in the log: a Troll Shaman with 805 complete but not handed in was not offered it (#796), nor were 14 recorded players with 805 in the log. It does not need 805 done: a Skyborne who never took 805 (#3214) had it. So 805 is its breadcrumb, not a prerequisite. As a prerequisite it made HopHopQuest count 805 and the Burning Blade Medallion before it as done for that character, ticking their lines in the Durotar guide although the game had neither."
 	},
 	"97265": {
 		"set": {
@@ -20201,7 +20201,7 @@
 			},
 			{
 				"kind": "eg",
-				"ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 4294967373"
+				"ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 4294967373"
 			},
 			{
 				"kind": "questie",
@@ -21620,7 +21620,7 @@
 		"source": [
 			{ "kind": "eg", "ref": "players' caches (EG Link), server quest data on build 1.60.1.70959: level 12" },
 			{ "kind": "questie", "ref": "QuestieDB 2026-11-20 build: quest 98545 questLevel 12" },
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 8589934770" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 8589934770" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 18: Orc and Undead only, no Skyborne bit" }
 		],
 		"note": "Leonid's Letter (98545) is a level 12 quest on Forever; the data had 13. It is open to the Orc, Undead, Tauren and Troll races and to the Windshaper Skyborne; QuestieDB 1.1.5 gives it the Orc and Undead bits alone, so a data build from it offered the quest to no Horde Skyborne character."
@@ -23221,7 +23221,7 @@
 	"92646": {
 		"set": { "races": 8589934770 },
 		"source": [
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 8589934770" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 8589934770" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 32: Tauren only, no Skyborne bit" }
 		],
 		"note": "Confront Lorthuna (92646) is open to the Orc, Undead, Tauren and Troll races and to the Windshaper Skyborne. QuestieDB 1.1.5 gives it the Tauren bit alone, so a data build from it offered the quest to no Horde Skyborne character."
@@ -23229,7 +23229,7 @@
 	"92700": {
 		"set": { "races": 8589934770 },
 		"source": [
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 8589934770" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 8589934770" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 32: Tauren only, no Skyborne bit" }
 		],
 		"note": "The Grand Skyseer (92700) is open to the Orc, Undead, Tauren and Troll races and to the Windshaper Skyborne. QuestieDB 1.1.5 gives it the Tauren bit alone, so a data build from it offered the quest to no Horde Skyborne character."
@@ -23237,7 +23237,7 @@
 	"94013": {
 		"set": { "races": 12884901888 },
 		"source": [
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 12884901888" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
 		],
 		"note": "Taming the Beast (94013, the Hunter's third part) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
@@ -23245,7 +23245,7 @@
 	"94050": {
 		"set": { "races": 12884901888 },
 		"source": [
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 12884901888" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
 		],
 		"note": "Training the Beast (94050) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
@@ -23253,7 +23253,7 @@
 	"94978": {
 		"set": { "races": 12884901888 },
 		"source": [
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 12884901888" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
 		],
 		"note": "Taming the Beast (94978, the Hunter's first part) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
@@ -23261,7 +23261,7 @@
 	"94979": {
 		"set": { "races": 12884901888 },
 		"source": [
-			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the HopHopQuest_QuestDB pack) holds them: 12884901888" },
 			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
 		],
 		"note": "Taming the Beast (94979, the Hunter's second part) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."

@@ -7,10 +7,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const FILES = { name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] };
+const FILES = { name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] };
 
 const SCRIPT = `
-	local QoL, q = Polestar.QoL, stub.qol
+	local QoL, q = HopHopQuest.QoL, stub.qol
 	local function pack(b) if not b then return false end
 		local t = { header = b.header, lines = {} }
 		for i, l in ipairs(b.lines) do t.lines[i] = l end
@@ -53,7 +53,7 @@ test('tooltip block: active guide with step, upcoming guides, unknown item, merc
 
 test('QoL.Kept stays the active guide only: an item of a later guide is listed, not kept', () => {
 	const out = runAddon({ stubs: ['stub_qol.lua'], addons: [FILES], login: true, script: `
-		local QoL, q = Polestar.QoL, stub.qol
+		local QoL, q = HopHopQuest.QoL, stub.qol
 		q.engine.kept = {}
 		q.engine.itemGuides = { [555] = { { guide = { id = "w", title = "W", steps = {} } } } }
 		emit({ kept = QoL.Kept(555) or false, lines = #QoL.KeptLines(555).lines })

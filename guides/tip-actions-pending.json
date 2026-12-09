@@ -1,5 +1,5 @@
 {
-	"about": "Tips in Polestar's own guides that tell the player to do something no goal row of their step does yet, or that repeat the use their step's use row already does (forge guide lint's tip rule, rust/crates/forge-guide/src/tipactions.rs): warnings, not errors, until the step gets the action's own row (use, interact, equip, talk, task), or the tip keeps only its where and why, and the entry goes. A new tip order is an error. file: the guide's path under guides/; verb: the action's kind (use, click, equip, talk, emote, board), or repeat; text: the tip's sentence.",
+	"about": "Tips in HopHopQuest's own guides that tell the player to do something no goal row of their step does yet, or that repeat the use their step's use row already does (forge guide lint's tip rule, rust/crates/forge-guide/src/tipactions.rs): warnings, not errors, until the step gets the action's own row (use, interact, equip, talk, task), or the tip keeps only its where and why, and the entry goes. A new tip order is an error. file: the guide's path under guides/; verb: the action's kind (use, click, equip, talk, emote, board), or repeat; text: the tip's sentence.",
 	"pending": [
 		{
 			"file": "forever/professions/blacksmithing.guide",

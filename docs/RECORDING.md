@@ -1,13 +1,13 @@
 # Recording (schema 2): what the Recorder collects and how it travels
 
-This is the contract between the four parts of Polestar's recording program,
+This is the contract between the four parts of HopHopQuest's recording program,
 and the public statement of what it collects. Everything here is open source
 in this repository.
 
 | Part | Where | Job |
 |---|---|---|
-| Recorder addon | `addon/Polestar_Recorder/` | Writes compact records into `PolestarRecorderDB` while the player plays: off until `/psrec on` or Polestar Client's share flag, which is on by default in the client (see "Ack file"). |
-| Recording library | `rust/crates/polestar-recording/` | Reads the SavedVariables file, decodes and validates records, finds WoW installs, scrubs text, writes the ack file, summarises. Shared by the three below. |
+| Recorder addon | `addon/HopHopQuest_Recorder/` | Writes compact records into `HopHopQuestRecorderDB` while the player plays: off until `/psrec on` or Polestar Client's share flag, which is on by default in the client (see "Ack file"). |
+| Recording library | `rust/crates/hophopquest-recording/` | Reads the SavedVariables file, decodes and validates records, finds WoW installs, scrubs text, writes the ack file, summarises. Shared by the three below. |
 | Polestar Client | `apps/client/` (Tauri) | Desktop app for Windows, macOS and Linux: finds the game, installs the Recorder, uploads new chunks, shows exactly what was sent. |
 | Ingest server | `services/ingest/` | Receives uploads, validates them with the library, stores them, serves stats, deletion and the maintainer export. |
 | forge | `forge record import`, `forge record pull`, `forge record resession`, `forge record learn`, `forge record walked` | Turns local files or the server export into `data/recordings/<session>.json` for the data build, one archive at a time per worker (`--jobs`, at most 12). `resession` rewrites them from the archived chunks after a forge update; an archive whose sessions this forge already made from the same chunks (the stamp in its `install.json`) is left as it is, and `--all` does every archive. `import` marks this PC's own installs' contributor `local`. A file someone sent in needs `import --vouch <name>` (contributor `sent-<name>`, a name the maintainer chooses; trusted like the maintainer's own) or `import --anonymize` (contributor `anon-<16 hex>`; never used for the data). `learn` turns the archive into the committed snapshot `data/recorded/` (counts of players only; [forge/learn.md](forge/learn.md)). |
@@ -25,10 +25,10 @@ class) in the addon, and again in Polestar Client. Explorer mode (below) adds
 game data only: nothing on this list, and nothing more about the player than
 the records above already hold.
 
-## SavedVariables (`PolestarRecorderDB`, per account)
+## SavedVariables (`HopHopQuestRecorderDB`, per account)
 
 ```lua
-PolestarRecorderDB = {
+HopHopQuestRecorderDB = {
 	schema = 2,
 	enabled = true,            -- recording on (/psrec on, or Polestar Client's share flag); nothing is written while false
 	optout = true,             -- only after /psrec off: the client's share flag does not turn recording on; /psrec on clears it
@@ -42,7 +42,7 @@ PolestarRecorderDB = {
 }
 ```
 
-Per character (`PolestarRecorderCharDB`, SavedVariablesPerCharacter):
+Per character (`HopHopQuestRecorderCharDB`, SavedVariablesPerCharacter):
 `{ id = "<10 random base-36 characters>", textSeen = { [questID] = true } }`.
 The character id lets records from one character be followed across sessions
 without its name.
@@ -61,7 +61,7 @@ without its name.
 - The addon keeps at most 4 MiB of chunks; the oldest unacknowledged ones go
   first and a `dropped` record counts them.
 - At login the addon deletes every chunk with
-  `seq <= PolestarRecorderAck[PolestarRecorderDB.install]`.
+  `seq <= HopHopQuestRecorderAck[HopHopQuestRecorderDB.install]`.
 
 ### Summary distance
 
@@ -79,26 +79,26 @@ recordings can therefore still include some transport distance.
 
 ### Ack file (written by Polestar Client)
 
-`Interface/AddOns/Polestar_Recorder/Ack.lua`, loaded first by the TOC. One
+`Interface/AddOns/HopHopQuest_Recorder/Ack.lua`, loaded first by the TOC. One
 entry per install, because several WoW accounts share one AddOns folder,
 then whether the player shares and whether explorer mode may work:
 
 ```lua
-PolestarRecorderAck = { ["k3j9x0q2m7ab"] = 37 }
-PolestarRecorderShare = true
-PolestarRecorderExplore = true
+HopHopQuestRecorderAck = { ["k3j9x0q2m7ab"] = 37 }
+HopHopQuestRecorderShare = true
+HopHopQuestRecorderExplore = true
 ```
 
-The release zip ships it as `PolestarRecorderAck = nil` with no share flag;
+The release zip ships it as `HopHopQuestRecorderAck = nil` with no share flag;
 Polestar Client merges its entry into whatever the file holds. A lost ack
 only means a chunk is uploaded twice; the server ignores a repeated
 `(install, seq)`.
 
-`PolestarRecorderShare` is written only once sharing has been on in Polestar
+`HopHopQuestRecorderShare` is written only once sharing has been on in HopHopQuest
 Client at least once (before that the file has no flag, so a `/psrec on` of
 someone whose client never shared is left alone). Sharing is on by default in
 the client: once it has found the game, a player who never chose shares, as
-if they had pressed Start sharing, unless an account's `PolestarRecorderDB`
+if they had pressed Start sharing, unless an account's `HopHopQuestRecorderDB`
 says `optout` (`/psrec off`), and a notice in the client says once what is
 shared, with Stop sharing. A player who stopped sharing in the client stays
 off; it never turns back on by itself. From then on the flag is `true` while
@@ -111,7 +111,7 @@ is set, `false` turns it off (without setting `optout`), and no flag leaves
 own default does not change: installed without Polestar Client (no flag), it
 stays off until `/psrec on`.
 
-`PolestarRecorderExplore = false` keeps explorer mode off (as `/psrec explore
+`HopHopQuestRecorderExplore = false` keeps explorer mode off (as `/psrec explore
 off` does, without setting `exploreOff`); `true` or no flag leaves it to the
 player (on unless they typed `/psrec explore off`). `/psrec explore on`
 overrides a `false` flag for the session. Polestar Client writes it only
@@ -119,15 +119,15 @@ once its explorer toggle has been used.
 
 ### Client info (written by Polestar Client)
 
-`Interface/AddOns/Polestar/ClientInfo.lua`, loaded first by Polestar's TOC
+`Interface/AddOns/HopHopQuest/ClientInfo.lua`, loaded first by HopHopQuest's TOC
 (the main addon's folder, not the Recorder's: the update card is
-Polestar's). After each check for addon updates, after it installs or
-updates Polestar (whose release ships the file as `PolestarClientInfo =
+HopHopQuest's). After each check for addon updates, after it installs or
+updates HopHopQuest (whose release ships the file as `HopHopQuestClientInfo =
 nil`) and after each look for the game, Polestar Client writes the newest
-Polestar releases it found:
+HopHopQuest releases it found:
 
 ```lua
-PolestarClientInfo = {
+HopHopQuestClientInfo = {
 	latest = "0.3.7",
 	released = 1794312000,
 	checked = 1794400000,
@@ -136,7 +136,7 @@ PolestarClientInfo = {
 ```
 
 `probe = false` follows `releases` when the newest release's notes carry
-`<!-- polestar: probe off -->` (an HTML comment, so the notes don't show it):
+`<!-- hophopquest: probe off -->` (an HTML comment, so the notes don't show it):
 the addon's kill switch for its version probe, the hidden whispers to other
 players (docs/ARCHITECTURE.md "Update notices"). Without it the probe
 follows the player's settings.
@@ -157,9 +157,9 @@ it before any other player's version: `latest` newer than the running build
 shows the update card; `releases` counts how many releases behind it is; a
 check newer than a party or guild member's sighting overrules that member's
 higher number; a check from the last 7 days that finds nothing newer keeps
-the "this Polestar is 3 weeks old" line away. Its presence alone says the
+the "this HopHopQuest is 3 weeks old" line away. Its presence alone says the
 client is installed, and the card then says the client can update
-Polestar.
+HopHopQuest.
 
 ### Field encoding
 
@@ -198,7 +198,7 @@ Context
 | Kind | Fields after `dt` | When |
 |---|---|---|
 | `chunk` | seq, serverEpoch, charId | first record of each chunk |
-| `session` | charId, race, class, faction, sex, level, locale, build, interface, region, ruleset, recorderVersion, polestarVersion, packs | login, reload, every new chunk's second record. `race`/`class` are the client's file tokens (`Scourge`, `WARRIOR`); `faction` `Horde`/`Alliance`; `build` the build number only (`70532`); `region` from `GetCurrentRegion`; `ruleset` flags `h` hardcore, `p` PvP joined (the client has no API for RP realms); `packs` = `id:version;...` of Polestar guide packs loaded, plus `guide:<id>` of the active guide |
+| `session` | charId, race, class, faction, sex, level, locale, build, interface, region, ruleset, recorderVersion, hophopquestVersion, packs | login, reload, every new chunk's second record. `race`/`class` are the client's file tokens (`Scourge`, `WARRIOR`); `faction` `Horde`/`Alliance`; `build` the build number only (`70532`); `region` from `GetCurrentRegion`; `ruleset` flags `h` hardcore, `p` PvP joined (the client has no API for RP realms); `packs` = `id:version;...` of HopHopQuest guide packs loaded, plus `guide:<id>` of the active guide |
 | `map` | id, type, parent, continent, top, left, bottom, right | once per install per map seen (also kept in `maps`) |
 | `level` | level, P, playedSeconds | level up |
 | `xp` | xp, xpMax, rested | every 5 minutes and at level up |
@@ -225,7 +225,7 @@ Quests
 
 | Kind | Fields | When |
 |---|---|---|
-| `offer` | npcKind, npcId, P, available, active, log, done, notOffered | a gossip, quest greeting or quest detail window opens. `available`/`active` = quest ids shown; `log` = quest ids in the log; `done`/`notOffered` = among the quests Polestar's data says this NPC starts (when Polestar is loaded), those flagged completed and those neither offered, in the log, nor completed |
+| `offer` | npcKind, npcId, P, available, active, log, done, notOffered | a gossip, quest greeting or quest detail window opens. `available`/`active` = quest ids shown; `log` = quest ids in the log; `done`/`notOffered` = among the quests HopHopQuest's data says this NPC starts (when HopHopQuest is loaded), those flagged completed and those neither offered, in the log, nor completed |
 | `detail` | q, npcKind, npcId, P, startItem | quest detail shown |
 | `text` | q, title, objectiveText, detailText | first time this character sees a quest's text (`textSeen`) |
 | `accept` | q, npcKind, npcId, P, level, rewardXp, rewardMoney, items, choices | quest accepted. `items`/`choices` = `itemId:count` |
@@ -268,7 +268,7 @@ Guide
 
 | Kind | Fields | When |
 |---|---|---|
-| `step` | guide, step, reason, P | Polestar's step or guide changes (`reason` `next`, `skip`, `back`, `auto` (also at login and reload), `pick`, `done`) |
+| `step` | guide, step, reason, P | HopHopQuest's step or guide changes (`reason` `next`, `skip`, `back`, `auto` (also at login and reload), `pick`, `done`) |
 
 Explorer mode (only in Forever's new places; see "Explorer mode")
 
@@ -306,11 +306,11 @@ and the player is in one of those places, and nowhere else.
   creature spawn seen (`unitx`), and `poi`, `imap`, `engage`, `where` and
   `open` (table above). Elsewhere the Recorder records as it always did.
 - **Saying so.** The first time it works on an account, the Recorder says
-  once in chat: "Polestar Recorder: recording more detail here to map this
+  once in chat: "HopHopQuest Recorder: recording more detail here to map this
   new zone (/psrec explore off to stop)" (`exploreSaid`).
 - **Turning it off.** `/psrec explore off` (kept until `/psrec explore on`;
   `/psrec explore` toggles; `/psrec status` shows it), or Polestar Client's
-  explorer flag (`PolestarRecorderExplore = false`, see "Ack file").
+  explorer flag (`HopHopQuestRecorderExplore = false`, see "Ack file").
 - **Privacy.** Only game data: creatures, objects, quests, maps, subzone
   names, boss pulls. Nothing more about the player than recording already
   holds (the position and the indoors flag `pos` carries), and nothing on
@@ -449,7 +449,7 @@ their own client, so nothing trusts a single upload.
   scaled by the median ratio of its measured chances to the sources' figures
   for them, so the guide compares its droppers on one scale), or of `local` or
   `sent-*`; one counted voter fills only gaps no other source has. Nothing
-  a recording says overrides one of Polestar's own corrections
+  a recording says overrides one of HopHopQuest's own corrections
   (`forever-db/corrections`): the build keeps the corrected value and lists
   the disagreement for review.
   Objectives are added or reordered only on trusted evidence, except by the

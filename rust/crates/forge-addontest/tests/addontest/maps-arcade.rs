@@ -1,8 +1,8 @@
-//! The games on flights (addon/Polestar/Maps/Arcade.lua): the card under the flight timer with a button for each
+//! The games on flights (addon/HopHopQuest/Maps/Arcade.lua): the card under the flight timer with a button for each
 //! game there (Freedoom Arcade, Sky Jewels; arcade.game picks the one offered, "none" none), Freedoom Arcade opened
 //! through FreedoomArcadeAPI or else the standalone addon's slash command (never toggled closed), the game put away
 //! 10 seconds before landing, on the landing itself and in a fight on the way, one game open at a time, and
-//! Polestar_Arcade, the games' folder in HopHopQuest's download: loaded on demand, never beside the standalone addon, its
+//! HopHopQuest_Arcade, the games' folder in HopHopQuest's download: loaded on demand, never beside the standalone addon, its
 //! commands left to whoever has them. With "none" nothing of it is made or loaded, and flights leave nothing behind.
 //! Runs Core, Theme, Nav and Maps against stub_world.lua + stub_maps.lua (the small travel world: West Hold to Mid
 //! Camp, flown here in a set time).
@@ -11,13 +11,13 @@ use forge_addontest::run::addons_dir;
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
-const FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/Maps.xml", "../Polestar_Options/Maps/Options.lua"];
+const FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/Maps.xml", "../HopHopQuest_Options/Maps/Options.lua"];
 
 const PRELUDE: &str = r#"
-local M, A = Polestar.Maps, Polestar.Arcade
+local M, A = HopHopQuest.Maps, HopHopQuest.Arcade
 local m = stub.maps
-Polestar.Nav.RegisterTravelData(m.travel, true)
-Polestar.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
+HopHopQuest.Nav.RegisterTravelData(m.travel, true)
+HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
 local function present(name, entry)
 	entry = entry or {}
 	entry.name = name
@@ -59,12 +59,12 @@ local function land()
 end
 -- The card under the flight timer: "ask", "row" or false (not shown).
 local function card()
-	local c = stub.frame("PolestarArcadeOffer")
+	local c = stub.frame("HopHopQuestArcadeOffer")
 	return c ~= nil and c:IsShown() and c.mode or false
 end
 local notices = {}
-local show = Polestar.Nav.alerts.ShowNotice
-Polestar.Nav.alerts.ShowNotice = function(title, line, seconds)
+local show = HopHopQuest.Nav.alerts.ShowNotice
+HopHopQuest.Nav.alerts.ShowNotice = function(title, line, seconds)
 	notices[#notices + 1] = { title, line, seconds }
 	return show(title, line, seconds)
 end
@@ -92,15 +92,15 @@ fn run_with(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: format!("stub.maps.useWorld(); stub.maps.place(0, 800); stub.world.faction = \"Alliance\"\n{COUNT_FRAMES}"),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| vec![("Polestar".into(), s.into())]).unwrap_or_default(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| vec![("HopHopQuest".into(), s.into())]).unwrap_or_default(),
 		login: true,
 		script: format!("{PRELUDE}{script}"),
 	})
 	.remove(0)
 }
 
-const OFF: &str = "PolestarDB = { schema = 1, settings = { arcade = { game = \"none\" } } }";
+const OFF: &str = "HopHopQuestDB = { schema = 1, settings = { arcade = { game = \"none\" } } }";
 
 fn run(script: &str) -> Value {
 	run_with(script, None)
@@ -115,7 +115,7 @@ fn without_the_api_play_opens_by_the_command_once_and_landing_only_warns() {
 		local f = standalone(false)
 		takeoff(300)
 		local asked = card()
-		stub.frame("PolestarArcadeOffer").Ask.Games.freedoom:Click()
+		stub.frame("HopHopQuestArcadeOffer").Ask.Games.freedoom:Click()
 		local afterPlay = { card = card(), open = f:IsShown() }
 		A.Open()
 		local again = f:IsShown()
@@ -174,10 +174,10 @@ fn not_now_leaves_the_row_until_a_minute_is_left() {
 		standalone(true)
 		takeoff(120)
 		local first = card()
-		stub.frame("PolestarArcadeOffer").Ask.Later:Click()
+		stub.frame("HopHopQuestArcadeOffer").Ask.Later:Click()
 		local row = card()
 		stub.advance(62)
-		emit({ first = first, row = row, late = card(), setting = Polestar.Get("arcade.game") })"#);
+		emit({ first = first, row = row, late = card(), setting = HopHopQuest.Get("arcade.game") })"#);
 	assert_eq!(out, json!({ "first": "ask", "row": "row", "late": false, "setting": "freedoom" }));
 }
 
@@ -195,24 +195,24 @@ fn the_setting_off_offers_nothing_and_dont_ask_again_turns_it_off() {
 	let never = run(r#"
 		standalone(true)
 		takeoff(300)
-		local c = stub.frame("PolestarArcadeOffer")
+		local c = stub.frame("HopHopQuestArcadeOffer")
 		c.Ask.Never:SetChecked(true)
 		c.Ask.Later:Click()
 		local now = card()
 		stub.advance(5)
-		emit({ now = now, later = card(), setting = Polestar.Get("arcade.game"), calls = calls })"#);
+		emit({ now = now, later = card(), setting = HopHopQuest.Get("arcade.game"), calls = calls })"#);
 	assert_eq!(never, json!({ "now": false, "later": false, "setting": "none", "calls": {} }));
 }
 
-// Neither copy there: no card, and /polestar arcade says why.
+// Neither copy there: no card, and /hophopquest arcade says why.
 #[test]
 fn with_no_copy_of_the_game_nothing_is_offered() {
 	let out = run(r#"
 		takeoff(300)
 		local seen = card()
-		Polestar.RunCommand("arcade")
+		HopHopQuest.RunCommand("arcade")
 		emit({ available = A.Available(), seen = seen, chat = chat() })"#);
-	assert_eq!(out, json!({ "available": false, "seen": false, "chat": ["HopHopQuest: Freedoom Arcade can't open: its folder Polestar_Arcade is missing or turned off."] }));
+	assert_eq!(out, json!({ "available": false, "seen": false, "chat": ["HopHopQuest: Freedoom Arcade can't open: its folder HopHopQuest_Arcade is missing or turned off."] }));
 }
 
 // In a fight or an instance the card waits.
@@ -226,31 +226,31 @@ fn no_card_in_a_fight() {
 	assert_eq!(out, json!({ "card": false }));
 }
 
-// Polestar_Arcade, the copy in the download: not loaded at login (nothing of it in memory); the first Play loads
+// HopHopQuest_Arcade, the copy in the download: not loaded at login (nothing of it in memory); the first Play loads
 // it, its own saved variables and window name, minimap button hidden, the commands its own while nobody has
 // them, the window in HopHopQuest's look; on landing it is saved, paused and closed through its API.
 #[test]
-fn polestar_arcade_loads_on_the_first_play_only_and_is_put_away_before_landing() {
+fn hophopquest_arcade_loads_on_the_first_play_only_and_is_put_away_before_landing() {
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
-		local atLogin = { loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), engine = FreedoomArcade ~= nil, api = FreedoomArcadeAPI ~= nil, which = A.Which() }
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
+		local atLogin = { loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), engine = FreedoomArcade ~= nil, api = FreedoomArcadeAPI ~= nil, which = A.Which() }
 		takeoff(300)
 		local asked = card()
 		A.Play()
-		local win = _G.Polestar_ArcadeFrame
+		local win = _G.HopHopQuest_ArcadeFrame
 		local played = {
-			loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), version = FreedoomArcadeAPI and FreedoomArcadeAPI.version,
+			loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), version = FreedoomArcadeAPI and FreedoomArcadeAPI.version,
 			open = win ~= nil and win:IsShown(), standaloneWindow = _G.FreedoomArcadeFrame ~= nil,
-			saved = type(Polestar_ArcadeDB) == "table", standaloneSaved = FreedoomArcadeDB ~= nil,
-			minimapHidden = Polestar_ArcadeDB and Polestar_ArcadeDB.minimapHidden,
+			saved = type(HopHopQuest_ArcadeDB) == "table", standaloneSaved = FreedoomArcadeDB ~= nil,
+			minimapHidden = HopHopQuest_ArcadeDB and HopHopQuest_ArcadeDB.minimapHidden,
 			commands = { SLASH_FREEDOOMARCADE1, SLASH_FREEDOOMARCADE2, SLASH_FREEDOOMARCADE3 },
-			dressed = _G.PolestarArcadeFrame ~= nil and _G.PolestarArcadeFrame.Title:GetText(),
+			dressed = _G.HopHopQuestArcadeFrame ~= nil and _G.HopHopQuestArcadeFrame.Title:GetText(),
 		}
 		stub.advance(300 - 1 - 9)
 		local landing = { open = win:IsShown(), paused = FreedoomArcade.G.state ~= "level" or FreedoomArcade.G.paused }
 		land()
 		emit({ atLogin = atLogin, asked = asked, played = played, landing = landing, notices = notices, chat = chat() })"#);
-	assert_eq!(out["atLogin"], json!({ "loaded": false, "engine": false, "api": false, "which": "Polestar_Arcade" }));
+	assert_eq!(out["atLogin"], json!({ "loaded": false, "engine": false, "api": false, "which": "HopHopQuest_Arcade" }));
 	assert_eq!(out["asked"], "ask");
 	assert_eq!(
 		out["played"],
@@ -266,41 +266,41 @@ fn polestar_arcade_loads_on_the_first_play_only_and_is_put_away_before_landing()
 
 // The standalone addon installed and enabled: HopHopQuest opens that one and never loads its own copy.
 #[test]
-fn with_the_standalone_addon_installed_polestar_arcade_is_never_loaded() {
+fn with_the_standalone_addon_installed_hophopquest_arcade_is_never_loaded() {
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		local f = standalone(true)
 		A.Open()
-		emit({ which = A.Which(), open = f:IsShown(), ours = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), engine = FreedoomArcade ~= nil, calls = calls })"#);
+		emit({ which = A.Which(), open = f:IsShown(), ours = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), engine = FreedoomArcade ~= nil, calls = calls })"#);
 	assert_eq!(out, json!({ "which": "FreedoomArcade", "open": true, "ours": false, "engine": false, "calls": ["Open"] }));
 }
 
 // Someone else holds the commands (the standalone addon turned off but its command kept by another addon):
 // our copy loads and leaves them as they are.
 #[test]
-fn polestar_arcade_never_takes_commands_another_addon_registered() {
+fn hophopquest_arcade_never_takes_commands_another_addon_registered() {
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		local theirs = function() end
 		SlashCmdList.FREEDOOMARCADE = theirs
 		A.Open()
-		emit({ loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), kept = SlashCmdList.FREEDOOMARCADE == theirs, ours = SLASH_FREEDOOMARCADE1 or false })"#);
+		emit({ loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), kept = SlashCmdList.FREEDOOMARCADE == theirs, ours = SLASH_FREEDOOMARCADE1 or false })"#);
 	assert_eq!(out, json!({ "loaded": true, "kept": true, "ours": false }));
 }
 
-// The setting off: nothing of the Arcade is made at login or on a flight (no driver, no card), Polestar_Arcade stays
+// The setting off: nothing of the Arcade is made at login or on a flight (no driver, no card), HopHopQuest_Arcade stays
 // unloaded and nothing runs. On, nothing is made at login either: the first flight makes what it needs.
 #[test]
 fn with_the_setting_off_a_flight_makes_and_loads_nothing() {
 	let flight = r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		local atLogin = arcadeFrames
 		takeoff(300)
 		stub.advance(60)
-		local inFlight = { frames = arcadeFrames, trip = A.Trip() ~= nil, card = stub.frame("PolestarArcadeOffer") ~= nil }
+		local inFlight = { frames = arcadeFrames, trip = A.Trip() ~= nil, card = stub.frame("HopHopQuestArcadeOffer") ~= nil }
 		land()
 		emit({ atLogin = atLogin, inFlight = inFlight, after = arcadeFrames,
-			loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), engine = FreedoomArcade ~= nil, chat = chat() })"#;
+			loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), engine = FreedoomArcade ~= nil, chat = chat() })"#;
 	let off = run_with(flight, Some(OFF));
 	assert_eq!(off, json!({ "atLogin": 0, "inFlight": { "frames": 0, "trip": false, "card": false }, "after": 0, "loaded": false, "engine": false, "chat": {} }));
 	let on = run(flight);
@@ -319,7 +319,7 @@ fn the_game_opened_on_a_flight_with_the_setting_off_is_still_put_away() {
 		local f = standalone(true)
 		takeoff(300)
 		local before = A.Trip() ~= nil
-		Polestar.RunCommand("arcade")
+		HopHopQuest.RunCommand("arcade")
 		local open = f:IsShown()
 		stub.advance(300 - 1 - 9)
 		local landing = f:IsShown()
@@ -385,7 +385,7 @@ fn a_fight_on_the_way_puts_the_game_away() {
 #[test]
 fn only_the_fight_that_paused_the_game_ends_with_the_reminder_2899() {
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		local function fight()
 			stub.inCombat = true
 			stub.fire("PLAYER_REGEN_DISABLED")
@@ -439,7 +439,7 @@ fn a_loading_screen_ends_the_flight_and_puts_the_game_away_a_zone_border_does_no
 		stub.world.onTaxi = false
 		stub.fire("PLAYER_ENTERING_WORLD", false, false)
 		stub.advance(1)
-		emit({ border = border, after = f:IsShown(), flight = Polestar.Maps.GetFlight() ~= nil, trip = A.Trip() ~= nil, calls = calls, chat = chat() })"#);
+		emit({ border = border, after = f:IsShown(), flight = HopHopQuest.Maps.GetFlight() ~= nil, trip = A.Trip() ~= nil, calls = calls, chat = chat() })"#);
 	assert_eq!(
 		out,
 		json!({ "border": true, "after": false, "flight": false, "trip": false, "calls": ["Open", "Close:true"],
@@ -478,7 +478,7 @@ fn flights_leave_nothing_behind() {
 
 // No taint: neither HopHopQuest's flight code nor the game it ships calls a protected function, a secure template or a
 // binding function (the game takes the keys with its own window's keyboard, which is the player's while it shows,
-// and is put away by hiding it); and Polestar_Arcade played through a flight with a fight leaves the game's frames and
+// and is put away by hiding it); and HopHopQuest_Arcade played through a flight with a fight leaves the game's frames and
 // tables alone.
 const PROTECTED: &[&str] = &[
 	r"Cast\w*",
@@ -516,14 +516,14 @@ fn neither_the_flight_code_nor_the_game_calls_a_protected_function() {
 	let template = regex::Regex::new(r#""Secure\w*Template""#).unwrap();
 	let comment = regex::Regex::new(r"--.*$").unwrap();
 	let dir = addons_dir();
-	let mut files = vec![dir.join("Polestar/Maps/Arcade.lua")];
+	let mut files = vec![dir.join("HopHopQuest/Maps/Arcade.lua")];
 	let lua = |d: std::path::PathBuf| -> Vec<std::path::PathBuf> {
 		let mut v: Vec<_> = std::fs::read_dir(d).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "lua")).collect();
 		v.sort();
 		v
 	};
-	files.extend(lua(dir.join("Polestar_Arcade/src")));
-	let mut games: Vec<_> = std::fs::read_dir(dir.join("Polestar_Arcade/games")).unwrap().map(|e| e.unwrap().path()).collect();
+	files.extend(lua(dir.join("HopHopQuest_Arcade/src")));
+	let mut games: Vec<_> = std::fs::read_dir(dir.join("HopHopQuest_Arcade/games")).unwrap().map(|e| e.unwrap().path()).collect();
 	games.sort();
 	for game in games {
 		files.extend(lua(game));
@@ -540,7 +540,7 @@ fn neither_the_flight_code_nor_the_game_calls_a_protected_function() {
 	}
 	assert!(found.is_empty(), "protected calls:\n{}", found.join("\n"));
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		takeoff(300)
 		A.Play()
 		stub.advance(5)
@@ -552,7 +552,7 @@ fn neither_the_flight_code_nor_the_game_calls_a_protected_function() {
 		A.Play()
 		stub.advance(300)
 		land()
-		emit({ open = _G.Polestar_ArcadeFrame:IsShown(), underGameFrames = stub.underGameFrames, mapWrites = stub.mapWrites })"#);
+		emit({ open = _G.HopHopQuest_ArcadeFrame:IsShown(), underGameFrames = stub.underGameFrames, mapWrites = stub.mapWrites })"#);
 	assert_eq!(out, json!({ "open": false, "underGameFrames": {}, "mapWrites": {} }));
 }
 
@@ -561,11 +561,11 @@ fn neither_the_flight_code_nor_the_game_calls_a_protected_function() {
 // notice fails here. Freedoom Arcade's are petllama's and Freedoom's; each other game's its author's.
 #[test]
 fn every_file_of_the_game_names_its_authors_and_licence() {
-	let dir = addons_dir().join("Polestar_Arcade");
+	let dir = addons_dir().join("HopHopQuest_Arcade");
 	for f in ["LICENSE", "CREDITS.md", "FREEDOOM-COPYING.txt", "FREEDOOM-CREDITS.txt", "games/skyjewels/CREDITS.md", "games/tetris/LICENSE"] {
-		assert!(dir.join(f).is_file(), "{f} is missing from Polestar_Arcade");
+		assert!(dir.join(f).is_file(), "{f} is missing from HopHopQuest_Arcade");
 	}
-	let toc = std::fs::read_to_string(dir.join("Polestar_Arcade.toc")).unwrap();
+	let toc = std::fs::read_to_string(dir.join("HopHopQuest_Arcade.toc")).unwrap();
 	let mut missing = vec![];
 	for line in toc.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
 		let path = dir.join(line.replace('\\', "/"));
@@ -591,14 +591,14 @@ local function bind(t)
 end
 function GetBindingKey(action) local k = bound[action]; if k then return unpack(k) end end
 local function play()
-	present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+	present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 	A.Play()
 	FreedoomArcade.G.InitNew(2, 1, 1)
-	return _G.Polestar_ArcadeFrame
+	return _G.HopHopQuest_ArcadeFrame
 end
 local ACTIONS = { "forward", "back", "left", "right", "strafeleft", "straferight", "strafe", "run", "fire", "use" }
 local function press(keys)
-	local f, inp, out = _G.Polestar_ArcadeFrame, FreedoomArcade.G.input, {}
+	local f, inp, out = _G.HopHopQuest_ArcadeFrame, FreedoomArcade.G.input, {}
 	for _, k in ipairs(keys) do
 		inp.weapon = nil
 		f:GetScript("OnKeyDown")(f, k)
@@ -678,7 +678,7 @@ fn by_default_the_qwerty_keys_play_and_an_azerty_player_is_told_once() {
 		local level = press(LETTERS)
 		FreedoomArcadeAPI.Close(false)
 		FreedoomArcadeAPI.Open()
-		emit({{ level = level, mode = Polestar_ArcadeDB.keys, chat = chat() }})"#
+		emit({{ level = level, mode = HopHopQuest_ArcadeDB.keys, chat = chat() }})"#
 	));
 	assert_eq!(
 		azerty["level"],
@@ -714,7 +714,7 @@ fn wow_keys_apply_at_once_and_let_go_only_when_a_key_changes_job() {
 		play()
 		SlashCmdList.FREEDOOMARCADE("keys wow")
 		local none = press(LETTERS)
-		local f, inp = _G.Polestar_ArcadeFrame, FreedoomArcade.G.input
+		local f, inp = _G.HopHopQuest_ArcadeFrame, FreedoomArcade.G.input
 		f:GetScript("OnKeyDown")(f, "W")
 		inp.mousex = 7
 		bind({{}})
@@ -770,20 +770,20 @@ fn doom_keys_sets_azerty_qwerty_or_wow_and_saves_it() {
 	let out = run(&format!(
 		r#"{KEYS}
 		bind({{ MOVEFORWARD = {{ "I" }} }})
-		Polestar_ArcadeDB = {{ keys = "a-later-mode", keysHint = true }}
+		HopHopQuest_ArcadeDB = {{ keys = "a-later-mode", keysHint = true }}
 		play()
 		local slash = SlashCmdList.FREEDOOMARCADE
 		slash("keys")
-		local stale = {{ keys = press({{ "I", "W" }}), saved = Polestar_ArcadeDB.keys }}
+		local stale = {{ keys = press({{ "I", "W" }}), saved = HopHopQuest_ArcadeDB.keys }}
 		slash("keys azerty")
 		local azerty = press({{ "Z", "Q", "S", "D", "A", "E", "W", "I", "1" }})
 		slash("keys QWERTY")
 		local qwerty = press({{ "W", "A", "Q", "Z", "I" }})
-		local saved = Polestar_ArcadeDB.keys
+		local saved = HopHopQuest_ArcadeDB.keys
 		slash("keys dvorak")
-		local kept = Polestar_ArcadeDB.keys
+		local kept = HopHopQuest_ArcadeDB.keys
 		slash("keys wow")
-		emit({{ stale = stale, azerty = azerty, qwerty = qwerty, saved = saved, kept = kept, wow = press({{ "I", "W" }}), last = Polestar_ArcadeDB.keys, chat = chat() }})"#
+		emit({{ stale = stale, azerty = azerty, qwerty = qwerty, saved = saved, kept = kept, wow = press({{ "I", "W" }}), last = HopHopQuest_ArcadeDB.keys, chat = chat() }})"#
 	));
 	assert_eq!(out["stale"], json!({ "keys": { "I": "", "W": "forward" }, "saved": "a-later-mode" }));
 	assert_eq!(out["azerty"], json!({ "Z": "forward", "Q": "strafeleft", "S": "back", "D": "straferight", "A": "left", "E": "right", "W": "", "I": "", "1": "weapon0" }));
@@ -814,7 +814,7 @@ local function said(word)
 	return out
 end
 local function games()
-	local c, out = stub.frame("PolestarArcadeOffer"), {}
+	local c, out = stub.frame("HopHopQuestArcadeOffer"), {}
 	local b = nil
 	for id, g in pairs(c.Ask.Games) do
 		if g:IsShown() and select(2, g:GetPoint(1)) == c.Ask then b = id end
@@ -831,34 +831,34 @@ local function games()
 end
 "#;
 
-// Polestar_Arcade there: the card offers each game, Freedoom Arcade first (the default choice). Sky Jewels' button
+// HopHopQuest_Arcade there: the card offers each game, Freedoom Arcade first (the default choice). Sky Jewels' button
 // loads the folder, opens it and makes it the choice; 10 seconds before landing it is put away, and the landing says
 // how to go on. The next flight's card puts Sky Jewels first, and its row plays it.
 #[test]
 fn the_card_offers_each_game_and_the_one_played_becomes_the_choice() {
 	let out = run(&format!(
 		r#"{PICKER}
-		present("Polestar_Arcade", {{ reason = "DEMAND_LOADED" }})
+		present("HopHopQuest_Arcade", {{ reason = "DEMAND_LOADED" }})
 		takeoff(300)
-		local asked = {{ mode = card(), games = games(), loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade") }}
-		stub.frame("PolestarArcadeOffer").Ask.Games.skyjewels:Click()
-		local played = {{ card = card(), open = A.Active(), choice = Polestar.Get("arcade.game"), loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade") }}
+		local asked = {{ mode = card(), games = games(), loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade") }}
+		stub.frame("HopHopQuestArcadeOffer").Ask.Games.skyjewels:Click()
+		local played = {{ card = card(), open = A.Active(), choice = HopHopQuest.Get("arcade.game"), loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade") }}
 		stub.advance(300 - 1 - 9)
 		local landing = A.IsOpen("skyjewels")
 		land()
 		local landed = said("Sky Jewels")
 		takeoff(300)
 		local again = games()
-		stub.frame("PolestarArcadeOffer").Ask.Later:Click()
-		local row = stub.frame("PolestarArcadeOffer").Row.Label:GetText()
-		stub.frame("PolestarArcadeOffer").Row:Click()
+		stub.frame("HopHopQuestArcadeOffer").Ask.Later:Click()
+		local row = stub.frame("HopHopQuestArcadeOffer").Row.Label:GetText()
+		stub.frame("HopHopQuestArcadeOffer").Row:Click()
 		emit({{ asked = asked, played = played, landing = landing, notices = notices, landed = landed, again = again, row = row, open = A.Active() }})"#
 	));
 	assert_eq!(out["asked"], json!({ "mode": "ask", "games": ["freedoom", "skyjewels", "tetris"], "loaded": false }));
 	assert_eq!(out["played"], json!({ "card": false, "open": "skyjewels", "choice": "skyjewels", "loaded": true }));
 	assert_eq!(out["landing"], false, "Sky Jewels was not put away before the landing");
 	assert_eq!(out["notices"], json!([["Landing in 10 seconds", "Sky Jewels is saved and paused.", 10]]));
-	assert_eq!(out["landed"], json!(["HopHopQuest: Landed. Sky Jewels is saved and paused: type /polestar jewels to continue."]));
+	assert_eq!(out["landed"], json!(["HopHopQuest: Landed. Sky Jewels is saved and paused: type /hophopquest jewels to continue."]));
 	assert_eq!(out["again"], json!(["skyjewels", "freedoom", "tetris"]));
 	assert_eq!(out["row"], "Play Sky Jewels");
 	assert_eq!(out["open"], "skyjewels");
@@ -869,7 +869,7 @@ fn the_card_offers_each_game_and_the_one_played_becomes_the_choice() {
 #[test]
 fn opening_another_game_puts_the_open_one_away() {
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		A.Open("freedoom")
 		local first = A.Active()
 		A.Open("skyjewels")
@@ -885,7 +885,7 @@ fn opening_another_game_puts_the_open_one_away() {
 fn a_fight_on_the_way_puts_sky_jewels_away_with_one_line() {
 	let out = run(&format!(
 		r#"{PICKER}
-		present("Polestar_Arcade", {{ reason = "DEMAND_LOADED" }})
+		present("HopHopQuest_Arcade", {{ reason = "DEMAND_LOADED" }})
 		takeoff(300)
 		A.Play("skyjewels")
 		stub.advance(5)
@@ -897,24 +897,24 @@ fn a_fight_on_the_way_puts_sky_jewels_away_with_one_line() {
 	assert_eq!(out["said"].as_array().unwrap().len(), 1, "{out}");
 }
 
-// The standalone Freedoom Arcade installed: it is the only game offered (Polestar_Arcade's engine would share its
-// globals), so the card has one button, and /polestar jewels says why and loads nothing.
+// The standalone Freedoom Arcade installed: it is the only game offered (HopHopQuest_Arcade's engine would share its
+// globals), so the card has one button, and /hophopquest jewels says why and loads nothing.
 #[test]
 fn with_the_standalone_addon_only_freedoom_arcade_is_offered() {
 	let out = run(&format!(
 		r#"{PICKER}
-		present("Polestar_Arcade", {{ reason = "DEMAND_LOADED" }})
+		present("HopHopQuest_Arcade", {{ reason = "DEMAND_LOADED" }})
 		standalone(true)
-		Polestar.Set("arcade.game", "skyjewels")
+		HopHopQuest.Set("arcade.game", "skyjewels")
 		takeoff(300)
 		local offered = games()
-		Polestar.RunCommand("jewels")
-		emit({{ offered = offered, choice = A.Choice().id, ours = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), said = said("Sky Jewels") }})"#
+		HopHopQuest.RunCommand("jewels")
+		emit({{ offered = offered, choice = A.Choice().id, ours = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), said = said("Sky Jewels") }})"#
 	));
 	assert_eq!(
 		out,
 		json!({ "offered": ["freedoom"], "choice": "freedoom", "ours": false,
-			"said": ["HopHopQuest: Sky Jewels can't open: its folder Polestar_Arcade is missing or turned off."] })
+			"said": ["HopHopQuest: Sky Jewels can't open: its folder HopHopQuest_Arcade is missing or turned off."] })
 	);
 }
 
@@ -923,13 +923,13 @@ fn with_the_standalone_addon_only_freedoom_arcade_is_offered() {
 #[test]
 fn a_profile_with_the_old_offer_off_offers_no_game() {
 	let off = run_with(
-		"emit({ game = Polestar.Get(\"arcade.game\"), old = PolestarDB.settings.maps and PolestarDB.settings.maps.flightArcade or false })",
-		Some("PolestarDB = { schema = 1, settings = { maps = { flightArcade = false } } }"),
+		"emit({ game = HopHopQuest.Get(\"arcade.game\"), old = HopHopQuestDB.settings.maps and HopHopQuestDB.settings.maps.flightArcade or false })",
+		Some("HopHopQuestDB = { schema = 1, settings = { maps = { flightArcade = false } } }"),
 	);
 	assert_eq!(off, json!({ "game": "none", "old": false }));
 	let on = run_with(
-		"emit({ game = Polestar.Get(\"arcade.game\"), old = PolestarDB.settings.maps and PolestarDB.settings.maps.flightArcade or false })",
-		Some("PolestarDB = { schema = 1, settings = { maps = { flightArcade = true } } }"),
+		"emit({ game = HopHopQuest.Get(\"arcade.game\"), old = HopHopQuestDB.settings.maps and HopHopQuestDB.settings.maps.flightArcade or false })",
+		Some("HopHopQuestDB = { schema = 1, settings = { maps = { flightArcade = true } } }"),
 	);
 	assert_eq!(on, json!({ "game": "freedoom", "old": false }));
 }
@@ -941,15 +941,15 @@ fn a_profile_with_the_old_offer_off_offers_no_game() {
 fn tetris_played_from_the_card_becomes_the_choice_and_is_put_away_before_landing() {
 	let out = run(&format!(
 		r#"{PICKER}
-		present("Polestar_Arcade", {{ reason = "DEMAND_LOADED" }})
+		present("HopHopQuest_Arcade", {{ reason = "DEMAND_LOADED" }})
 		takeoff(300)
 		local offered = games()
-		stub.frame("PolestarArcadeOffer").Ask.Games.tetris:Click()
-		local played = {{ open = A.Active(), choice = Polestar.Get("arcade.game") }}
+		stub.frame("HopHopQuestArcadeOffer").Ask.Games.tetris:Click()
+		local played = {{ open = A.Active(), choice = HopHopQuest.Get("arcade.game") }}
 		-- Paused by the player (P), so five minutes of falling pieces don't end the game before the landing.
-		PolestarTetris.Pause()
+		HopHopQuestTetris.Pause()
 		stub.advance(300 - 1 - 9)
-		local run = PolestarTetris.Run()
+		local run = HopHopQuestTetris.Run()
 		local landing = {{ open = A.IsOpen("tetris"), paused = run.paused, respawn = run.needsRespawn }}
 		land()
 		local landed = said("Tetris")
@@ -961,7 +961,7 @@ fn tetris_played_from_the_card_becomes_the_choice_and_is_put_away_before_landing
 	assert_eq!(out["played"], json!({ "open": "tetris", "choice": "tetris" }));
 	assert_eq!(out["landing"], json!({ "open": false, "paused": true, "respawn": true }));
 	assert_eq!(out["notices"], json!([["Landing in 10 seconds", "Tetris is saved and paused.", 10]]));
-	assert_eq!(out["landed"], json!(["HopHopQuest: Landed. Tetris is saved and paused: type /polestar tetris to continue."]));
+	assert_eq!(out["landed"], json!(["HopHopQuest: Landed. Tetris is saved and paused: type /hophopquest tetris to continue."]));
 	assert_eq!(out["again"], json!(["tetris", "freedoom", "skyjewels"]));
 }
 
@@ -970,16 +970,16 @@ fn tetris_played_from_the_card_becomes_the_choice_and_is_put_away_before_landing
 fn a_fight_on_the_way_puts_tetris_away_with_one_line() {
 	let out = run(&format!(
 		r#"{PICKER}
-		present("Polestar_Arcade", {{ reason = "DEMAND_LOADED" }})
+		present("HopHopQuest_Arcade", {{ reason = "DEMAND_LOADED" }})
 		takeoff(300)
 		A.Play("tetris")
 		stub.advance(5)
 		stub.inCombat = true
 		stub.fire("PLAYER_REGEN_DISABLED")
-		local run = PolestarTetris.Run()
+		local run = HopHopQuestTetris.Run()
 		emit({{ open = A.IsOpen(), paused = run.paused, respawn = run.needsRespawn, said = said("Tetris") }})"#
 	));
-	assert_eq!(out, json!({ "open": false, "paused": true, "respawn": true, "said": ["HopHopQuest: Tetris is saved and paused for the fight: type /polestar tetris to continue."] }));
+	assert_eq!(out, json!({ "open": false, "paused": true, "respawn": true, "said": ["HopHopQuest: Tetris is saved and paused for the fight: type /hophopquest tetris to continue."] }));
 }
 
 // One game at a time with Tetris too: Freedoom Arcade opened over it puts it away (its run paused), and the other way
@@ -987,11 +987,11 @@ fn a_fight_on_the_way_puts_tetris_away_with_one_line() {
 #[test]
 fn opening_another_game_puts_tetris_away_and_the_other_way_round() {
 	let out = run(r#"
-		present("Polestar_Arcade", { reason = "DEMAND_LOADED" })
+		present("HopHopQuest_Arcade", { reason = "DEMAND_LOADED" })
 		A.Open("tetris")
 		local first = A.Active()
 		A.Open("freedoom")
-		local second = { active = A.Active(), tetris = A.IsOpen("tetris"), paused = PolestarTetris.Run().paused }
+		local second = { active = A.Active(), tetris = A.IsOpen("tetris"), paused = HopHopQuestTetris.Run().paused }
 		A.Open("tetris")
 		emit({ first = first, second = second, third = A.Active(), doom = A.IsOpen("freedoom") })"#);
 	assert_eq!(out, json!({ "first": "tetris", "second": { "active": "freedoom", "tetris": false, "paused": true }, "third": "tetris", "doom": false }));

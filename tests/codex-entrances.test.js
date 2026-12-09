@@ -163,7 +163,7 @@ test("chooseEntrance: a table entry's Alliance way in rides along as entrance.A,
 });
 
 // #3348: Blackrock Mountain has a door on each side, open to both factions; each Blackrock instance lists the other
-// door, which rides along as entrance.doors (the arrow takes the nearer, Polestar/Dungeons' Dungeons.Entrance).
+// door, which rides along as entrance.doors (the arrow takes the nearer, HopHopQuest/Dungeons' Dungeons.Entrance).
 test("chooseEntrance: a table entry's other doors ride along as entrance.doors, and Blackrock's instances have both", () => {
 	const brd = { key: 'blackrock-depths', map: 1427, x: 34.8, y: 85.3, source: 'https://example.org', doors: [{ map: 1428, x: 29.41, y: 38.3, source: 'https://example.org' }] };
 	assert.deepEqual(chooseEntrance({ name: 'Blackrock Depths', table: brd }).doors, [{ map: 1428, x: 29.4, y: 38.3 }]);
@@ -221,11 +221,11 @@ local w = stub.world
 w.addMap(1455, { name = "Ironforge", c = 0, left = -713.591, right = -1504.216, top = -4569.241, bottom = -5096.846 })
 w.level, w.faction = 14, "Alliance"
 w.moveTo(1455, 47.64, 52.51)`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Lookup.xml'] }],
 		login: true,
 		script: `
 local key = "the-hall-of-thanes"
-local L, C = Polestar.Lookup, Polestar.Codex
+local L, C = HopHopQuest.Lookup, HopHopQuest.Codex
 local item = assert(L.BuildGuide("item", 271098))
 local dungeon = assert(L.BuildGuide("instance", key))
 local function point(p)

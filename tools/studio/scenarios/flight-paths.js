@@ -1,5 +1,5 @@
 'use strict';
-// Flight paths Polestar has not seen yet (#1795). A Tauren Hunter at 18 on
+// Flight paths HopHopQuest has not seen yet (#1795). A Tauren Hunter at 18 on
 // the shipped Barrens guide, with Thunder Bluff, Orgrimmar and the
 // Crossroads known (taxi nodes 22, 23 and 25), in each look and at each UI
 // scale (the game's UI scale: UIParent's):
@@ -25,7 +25,7 @@ const LOOKS = Object.keys(SKINS);
 const SCALES = { '064': 0.64, '100': 1, '150': 1.5 };
 
 // Camp Taurajo's flight master stands at the Barrens 44.46,59.1.
-const AT_TAURAJO = (seen) => `local flags = Polestar.CharState().flags
+const AT_TAURAJO = (seen) => `local flags = HopHopQuest.CharState().flags
 flags.taxi = { [22] = true, [23] = true, [25] = true }
 flags.taxiSeen = ${seen ? '{ [1] = true }' : '{}'}
 stub.world.moveTo(1413, 44.50, 59.14); play.syncZone()
@@ -34,21 +34,21 @@ studio.clearHeadsUps()
 stub.advance(2)`;
 
 const SCALE = (s) => `UIParent:SetScale(${s})
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
-const TO_CROSSROADS = `Polestar.Nav.SetTarget(1413, 51.67, 30.96, "The Crossroads")
+const TO_CROSSROADS = `HopHopQuest.Nav.SetTarget(1413, 51.67, 30.96, "The Crossroads")
 for _ = 1, 40 do stub.advance(0.1) end
-local legs, ci = Polestar.Nav.GetRoute()
+local legs, ci = HopHopQuest.Nav.GetRoute()
 assert(legs and legs[ci] and legs[ci].kind == "fly", "not on the flight: " .. tostring(legs and legs[ci] and legs[ci].label))`;
 
 // The report with something said (Copy report waits for 5 letters), copied:
 // the report's text in its box, the Travel: line after Routes.
-const REPORT = `if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-Polestar.UI.ShowReport()
+const REPORT = `if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+HopHopQuest.UI.ShowReport()
 stub.advance(0.5)
-local F = PolestarReport
+local F = HopHopQuestReport
 F.Desc:SetText("The arrow walked me past the flight master")
 local changed = F.Desc:GetScript("OnTextChanged")
 if changed then changed(F.Desc, true) end
@@ -61,20 +61,20 @@ for line in (F.Box:GetText() .. "\\n"):gmatch("(.-)\\n") do
 	if line:find("^Travel: ") then break end
 	before = before + 1
 end
-Polestar.Widgets.ScrollTo(F.BoxScroll, math.max(0, (before - 2) * 12))
+HopHopQuest.Widgets.ScrollTo(F.BoxScroll, math.max(0, (before - 2) * 12))
 stub.advance(0.3)`;
 
 // The guide window with the flight map notice up (UI/GuideFrameBanner.lua's taxiMap). The scenario's setup closed
 // every banner (studio.clearHeadsUps), this one too, for good in Kalimdor: opened again, the route's event brings it.
-const NOTICE = `Polestar.CharState().flags.taxiMapAsked = nil
-Polestar.Fire("ROUTE_CHANGED", (Polestar.Nav.GetRoute()))
-Polestar.UI.GuideFrame.Layout()
+const NOTICE = `HopHopQuest.CharState().flags.taxiMapAsked = nil
+HopHopQuest.Fire("ROUTE_CHANGED", (HopHopQuest.Nav.GetRoute()))
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.3)
-assert(Polestar.UI.GuideFrame.BannerNotice() == "taxiMap", "no flight map notice: " .. tostring(Polestar.UI.GuideFrame.BannerNotice()))`;
+assert(HopHopQuest.UI.GuideFrame.BannerNotice() == "taxiMap", "no flight map notice: " .. tostring(HopHopQuest.UI.GuideFrame.BannerNotice()))`;
 
-const ROWS = `Polestar.Set("behavior.whileHereFlights", true)
+const ROWS = `HopHopQuest.Set("behavior.whileHereFlights", true)
 stub.advance(3)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 const shots = {};
@@ -85,13 +85,13 @@ for (const look of LOOKS) {
 		const name = `${look}-${tag}`;
 		shots[`${name}-learn`] = {
 			title: `${look} at ${s}: the arrow at an unlearnt flight master, "Learn the flight path at Camp Taurajo, then fly to Crossroads"`,
-			capture: ['PolestarNavArrow'],
+			capture: ['HopHopQuestNavArrow'],
 			pad: 40,
 			lua: `${base}\n${SCALE(s)}\n${AT_TAURAJO(true)}\n${TO_CROSSROADS}`,
 		};
 		shots[`${name}-report`] = {
 			title: `${look} at ${s}: the bug report window, its Travel: line`,
-			capture: ['PolestarReport'],
+			capture: ['HopHopQuestReport'],
 			lua: `${base}\n${SCALE(s)}\n${AT_TAURAJO(true)}\n${TO_CROSSROADS}\n${REPORT}`,
 		};
 		shots[`${name}-row-seen`] = {
@@ -110,12 +110,12 @@ for (const look of LOOKS) {
 }
 
 module.exports = {
-	title: 'Flight paths Polestar has not seen yet (#1795): the learn caption, the report\'s Travel: line, While-here\'s line, the flight map notice',
+	title: 'Flight paths HopHopQuest has not seen yet (#1795): the learn caption, the report\'s Travel: line, While-here\'s line, the flight map notice',
 	character: { race: 'Tauren', cls: 'HUNTER', faction: 'Horde', level: 18, money: 4200 },
 	place: { map: 1413, x: 44.5, y: 59.14, zone: 'The Barrens', subzone: 'Camp Taurajo' },
 	guide: { id: 'forever/horde/02-the-barrens', play: 39, hours: 1 },
 	settings: { 'behavior.offerClassQuests': false, 'dungeons.headsUp': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots,
 };

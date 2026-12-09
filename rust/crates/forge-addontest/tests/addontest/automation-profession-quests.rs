@@ -38,7 +38,7 @@ fn guide() -> String {
 		r#"{ title = "Onward", goals = { { t = "accept", quest = 34, title = "Quest 34" } } }"#.to_string(),
 	];
 	format!(
-		"\n{TEST_PACK}\n{TEST_SOURCE}\nPolestar.RegisterGuide({{\n\tid = \"test/camping\", pack = \"test\", title = \"Camping\", minLevel = 1, maxLevel = 20,\n\tsteps = {{ {} }},\n}})",
+		"\n{TEST_PACK}\n{TEST_SOURCE}\nHopHopQuest.RegisterGuide({{\n\tid = \"test/camping\", pack = \"test\", title = \"Camping\", minLevel = 1, maxLevel = 20,\n\tsteps = {{ {} }},\n}})",
 		steps.join(",\n")
 	)
 }
@@ -52,7 +52,7 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("w = stub.world; w.addMap(1412, {{ name = \"Mulgore\", c = 1, left = 2000, right = -2000, top = 1000, bottom = -2000 }}); w.moveTo(1412, 46, 67)\n{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!("{}\nstub.login()\n{script}{TAIL}", guide()),
 		..Default::default()
 	})
@@ -103,7 +103,7 @@ fn t_1559_a_character_without_the_profession_is_not_held_by_it() {
 			w.close()
 			stub.advance(2)
 			stub.runTimers()
-			w.calls[#w.calls + 1] = {{ "live", Polestar.Engine.GetLiveStep() }}"#
+			w.calls[#w.calls + 1] = {{ "live", HopHopQuest.Engine.GetLiveStep() }}"#
 		),
 	);
 	assert_eq!(out["calls"], json!(["C_GossipInfo.SelectAvailableQuest 96655 nil", "AcceptQuest 96655 nil", "live 5 nil"]), "past the profession steps, on Away: {out}");
@@ -129,7 +129,7 @@ fn alliance_guide() -> String {
 		r#"{ title = "Steelgrill's Depot", goals = { { t = "accept", quest = 317, title = "Quest 317" } } }"#.to_string(),
 	];
 	format!(
-		"\n{TEST_PACK}\n{TEST_SOURCE}\nPolestar.RegisterGuide({{\n\tid = \"test/camping-a\", pack = \"test\", title = \"Camping\", minLevel = 1, maxLevel = 20,\n\tsteps = {{ {} }},\n}})",
+		"\n{TEST_PACK}\n{TEST_SOURCE}\nHopHopQuest.RegisterGuide({{\n\tid = \"test/camping-a\", pack = \"test\", title = \"Camping\", minLevel = 1, maxLevel = 20,\n\tsteps = {{ {} }},\n}})",
 		steps.join(",\n")
 	)
 }
@@ -141,7 +141,7 @@ fn t_1559_alliance_eric_brighthammer_gives_first_aid_s_camping_101_with_cooking_
 		before: r#"w = stub.world; w.addMap(1426, { name = "Dun Morogh", c = 0, left = 2000, right = -2000, top = 1000, bottom = -2000 }); w.moveTo(1426, 46.7, 53.9)
 w.learnSkill(129, "First Aid", 1, 75)"#
 			.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			r#"{}
 stub.login()

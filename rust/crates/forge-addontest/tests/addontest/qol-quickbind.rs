@@ -1,6 +1,6 @@
-//! Key bindings in the game's windows: HopHopQuest's buttons in Quick Keybind Mode (addon/Polestar/QoL/QuickBind.lua,
-//! hooked from QoL/Buttons.lua) and the "Polestar" section of Options > Keybindings (both Bindings.xml files, the
-//! names in Core/Commands.lua and Polestar_Recorder/Panel.lua). Runs the real QoL against tests/lua/stub_qol.lua and
+//! Key bindings in the game's windows: HopHopQuest's buttons in Quick Keybind Mode (addon/HopHopQuest/QoL/QuickBind.lua,
+//! hooked from QoL/Buttons.lua) and the "HopHopQuest" section of Options > Keybindings (both Bindings.xml files, the
+//! names in Core/Commands.lua and HopHopQuest_Recorder/Panel.lua). Runs the real QoL against tests/lua/stub_qol.lua and
 //! tests/lua/stub_quickbind.lua (the window, its EventRegistry signals and the saved bindings, shaped on the 1.60.1
 //! interface code). An empty Lua table emits as `{}`.
 
@@ -12,16 +12,16 @@ const FILES: [&str; 4] = ["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml",
 
 const PRELUDE: &str = r#"
 local q, k = stub.qol, stub.qkb
-local T = PolestarTargetButton
-local TARGET = "CLICK PolestarTargetButton:LeftButton"
+local T = HopHopQuestTargetButton
+local TARGET = "CLICK HopHopQuestTargetButton:LeftButton"
 _G["BINDING_NAME_" .. TARGET] = "Target quest mob"
-local function set(key, v) Polestar.Set("qol." .. key, v); stub.runTimers() end
+local function set(key, v) HopHopQuest.Set("qol." .. key, v); stub.runTimers() end
 local function look(b) return { shown = b:IsShown(), alpha = b:GetAlpha() or 1, label = b.Label and b.Label:GetText() or "" } end
 set("targetSimple", true) -- the single target button; the list's HopHopQuest mark: qol-target-list.rs
 "#;
 
 fn run(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_qol.lua", "stub_quickbind.lua"], addons: vec![Addon::files("Polestar", &FILES)], login: true, script: format!("{PRELUDE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_qol.lua", "stub_quickbind.lua"], addons: vec![Addon::files("HopHopQuest", &FILES)], login: true, script: format!("{PRELUDE}{script}"), ..Default::default() })
 }
 
 const FORCED: &str = "normal: Not needed right now: shown so you can bind it.";
@@ -31,11 +31,11 @@ fn quick_keybind_hidden_buttons_show_dimmed_with_their_binding_name_while_the_wi
 	let out = run(r#"
 		emit(look(T))
 		k.open()
-		emit({ target = look(T), item = PolestarQuestItemButton:IsShown(), hearth = PolestarHearthButton:IsShown(),
-			rare = PolestarRareButton:IsShown(), bag = PolestarBagButton:IsShown() })
+		emit({ target = look(T), item = HopHopQuestQuestItemButton:IsShown(), hearth = HopHopQuestHearthButton:IsShown(),
+			rare = HopHopQuestRareButton:IsShown(), bag = HopHopQuestBagButton:IsShown() })
 		k.close()
-		emit({ target = look(T), item = PolestarQuestItemButton:IsShown(), hearth = PolestarHearthButton:IsShown(),
-			rare = PolestarRareButton:IsShown(), bag = PolestarBagButton:IsShown() })
+		emit({ target = look(T), item = HopHopQuestQuestItemButton:IsShown(), hearth = HopHopQuestHearthButton:IsShown(),
+			rare = HopHopQuestRareButton:IsShown(), bag = HopHopQuestBagButton:IsShown() })
 	"#);
 	assert_eq!(out[0], json!({ "shown": false, "alpha": 1, "label": "" }), "no target: hidden");
 	assert_eq!(out[1]["target"], json!({ "shown": true, "alpha": 0.45, "label": "Target quest mob" }));
@@ -48,7 +48,7 @@ fn quick_keybind_a_button_turned_off_in_the_options_stays_hidden_and_one_the_gui
 	let out = run(r#"
 		set("rareButton", false)
 		k.open()
-		emit({ rare = PolestarRareButton:IsShown(), target = look(T) })
+		emit({ rare = HopHopQuestRareButton:IsShown(), target = look(T) })
 		q.step({ { t = "kill", target = "Kobold Vermin" } })
 		stub.advance(0.3)
 		emit(look(T))
@@ -165,23 +165,23 @@ fn quick_keybind_outside_the_mode_nothing_changes() {
 	assert_eq!(out[0], json!({ "took": false, "owner": true, "route": "game", "keys": {}, "look": { "shown": true, "alpha": 1, "label": "Kobold Vermin" } }));
 }
 
-// Options > Keybindings: every HopHopQuest binding (the Recorder's too) in a "Polestar" section of its own, after AddOns
+// Options > Keybindings: every HopHopQuest binding (the Recorder's too) in a "HopHopQuest" section of its own, after AddOns
 // as the game lists new categories, with a name that fits the list's ~22-character column. The category is a plain
 // string (not a global string's name: `HopHopQuest` is the addon's table, so the game shows the string itself). No
 // binding has search tags: the game reads a tag's global outside securecallfunction when it builds the Options
 // search, so a global of ours there taints every search (options-search.rs, #2207).
 #[test]
-fn key_bindings_sit_in_a_polestar_section_with_short_names_and_no_search_tags() {
+fn key_bindings_sit_in_a_hophopquest_section_with_short_names_and_no_search_tags() {
 	let re = regex::Regex::new(r#"<Binding name="([^"]+)"([^>]*)>"#).unwrap();
 	let mut names = Vec::new();
-	for addon in ["Polestar", "Polestar_Recorder"] {
+	for addon in ["HopHopQuest", "HopHopQuest_Recorder"] {
 		let xml = std::fs::read_to_string(addons_dir().join(addon).join("Bindings.xml")).unwrap();
 		for m in re.captures_iter(&xml) {
 			let attrs = &m[2];
 			assert!(attrs.contains(r#"category="HopHopQuest""#), "{addon} {}: {attrs}", &m[1]);
 			assert!(!attrs.contains("searchTags="), "{addon} {}: a tag's global taints the Options search: {attrs}", &m[1]);
 			assert!(!attrs.contains("header="), "{addon} {}: the section is the header", &m[1]);
-			if addon == "Polestar" {
+			if addon == "HopHopQuest" {
 				names.push(m[1].to_string());
 			}
 		}
@@ -189,12 +189,12 @@ fn key_bindings_sit_in_a_polestar_section_with_short_names_and_no_search_tags() 
 	let list = names.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"
 			local labels = {}
 			for _, n in ipairs({ __NAMES__ }) do labels[n] = _G["BINDING_NAME_" .. n] or false end
-			emit({ labels = labels, tag = BINDING_TAG_POLESTAR or false })
+			emit({ labels = labels, tag = BINDING_TAG_HOPHOPQUEST or false })
 		"#
 		.replace("__NAMES__", &list),
 		..Default::default()
@@ -205,8 +205,8 @@ fn key_bindings_sit_in_a_polestar_section_with_short_names_and_no_search_tags() 
 		assert!(label.chars().count() <= 22, "{n}: '{label}' is cut in the list");
 		assert!(!label.contains("HopHopQuest:"), "{n}: the section already says HopHopQuest");
 	}
-	let panel = std::fs::read_to_string(addons_dir().join("Polestar_Recorder").join("Panel.lua")).unwrap();
-	let rec = regex::Regex::new(r#"BINDING_NAME_POLESTAR_RECORDER_\w+ = L\["([^"]+)"\]"#).unwrap();
+	let panel = std::fs::read_to_string(addons_dir().join("HopHopQuest_Recorder").join("Panel.lua")).unwrap();
+	let rec = regex::Regex::new(r#"BINDING_NAME_HOPHOPQUEST_RECORDER_\w+ = L\["([^"]+)"\]"#).unwrap();
 	let recorder: Vec<String> = rec.captures_iter(&panel).map(|m| m[1].to_string()).collect();
 	assert_eq!(recorder.len(), 2);
 	for label in &recorder {

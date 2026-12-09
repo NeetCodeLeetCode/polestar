@@ -1,4 +1,4 @@
-//! behavior.skipSlow "Skip slow quests" (addon/Polestar/Core/Engine.lua, Own.slowSkipped, Own.slowNeeds): the
+//! behavior.skipSlow "Skip slow quests" (addon/HopHopQuest/Core/Engine.lua, Own.slowSkipped, Own.slowNeeds): the
 //! quests of Core/SlowQuestList.lua (here Guile of the Raptor, 701, 702 and 847) are left out of a leveling guide,
 //! every goal of them, unless the quest is in the log or done, or a quest not on the list needs it. Real Core
 //! manifest, stub world.
@@ -19,7 +19,7 @@ w.titles[9] = "A Quest Needing Guile"
 // Step 1: the first part of the chain (accept, the kills it asks, hand-in). Step 2: its follow-up, also on the list.
 // Step 3: a quest that is not on the list.
 const PLAIN: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/slow", pack = "test", title = "Slow", minLevel = 30, maxLevel = 40, steps = {
 		{ title = "Tor'gan", goals = {
 			{ t = "accept", quest = 701, title = "Guile of the Raptor", npc = 2561, npcName = "Tor'gan", map = 1429, x = 48.9, y = 41.6 },
@@ -38,7 +38,7 @@ Polestar.RegisterGuide({
 
 // The same chain, with a quest that is not on the list and needs the first part.
 const NEEDED: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/slow", pack = "test", title = "Slow", minLevel = 30, maxLevel = 40, steps = {
 		{ title = "Tor'gan", goals = {
 			{ t = "accept", quest = 701, title = "Guile of the Raptor", npc = 2561, npcName = "Tor'gan", map = 1429, x = 48.9, y = 41.6 },
@@ -54,7 +54,7 @@ Polestar.RegisterGuide({
 // A Class guide holding quest 701, and a leveling guide whose goal for 701 is for one class and whose goal for 702
 // is for everyone.
 const CLASS_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/slow", pack = "test", title = "Class chain", category = "Class", classes = { "WARRIOR" }, steps = {
 		{ title = "Trainer", goals = {
 			{ t = "accept", quest = 701, title = "Guile of the Raptor", npc = 2561, npcName = "Tor'gan", map = 1429, x = 48.9, y = 41.6 },
@@ -64,7 +64,7 @@ Polestar.RegisterGuide({
 "#;
 
 const CLASS_GOAL: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/slow", pack = "test", title = "Slow", minLevel = 30, maxLevel = 40, steps = {
 		{ title = "Trainer", goals = {
 			{ t = "accept", quest = 701, title = "Guile of the Raptor", npc = 2561, npcName = "Tor'gan", map = 1429, x = 48.9, y = 41.6, only = { classes = { "WARRIOR" } } },
@@ -75,7 +75,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The status of each goal of step s.
 function statuses(s)
@@ -86,12 +86,12 @@ end
 "#;
 
 fn run(guide: &str, on: bool, before: &str, script: &str) -> Value {
-	let set = if on { r#"Polestar.Set("behavior.skipSlow", true); flush()"# } else { "" };
+	let set = if on { r#"HopHopQuest.Set("behavior.skipSlow", true); flush()"# } else { "" };
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: [("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, guide = "test/slow" }"#.to_string())].into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: [("HopHopQuest".to_string(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/slow" }"#.to_string())].into_iter().collect(),
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, "flush()", set, script].join("\n"),
 		..Default::default()
 	})
@@ -129,7 +129,7 @@ fn a_quest_a_quest_off_the_list_needs_stays() {
 
 #[test]
 fn turning_it_off_brings_the_quests_back() {
-	let out = run(PLAIN, true, "", r#"Polestar.Set("behavior.skipSlow", false); flush(); emit(statuses(1))"#);
+	let out = run(PLAIN, true, "", r#"HopHopQuest.Set("behavior.skipSlow", false); flush(); emit(statuses(1))"#);
 	assert!(out.as_array().unwrap().iter().all(|s| s != "na"), "back in the route: {out}");
 }
 

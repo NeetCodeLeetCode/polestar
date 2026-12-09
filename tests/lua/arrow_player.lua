@@ -14,13 +14,13 @@
 --   known     flight masters the character knows from before (node ids), for a returning character
 --   bound     the inn its Hearthstone is bound to from before (a SIM_TRAVEL inn, or its name)
 --   runes     the Runes of Teleportation a mage carries (default 20); a Hearthstone is always in the bags
--- The way of every leg is the addon's own travel planner's (Polestar.Nav, see travelLeg): the player rides what it leads.
+-- The way of every leg is the addon's own travel planner's (HopHopQuest.Nav, see travelLeg): the player rides what it leads.
 --   snapAt    take m.snap (the state, as m.final) when the character reaches this level
 --   arrowLog  keep every change of the arrow in m.arrowLog (the bench's trace, docs/BENCH.md)
 -- The metrics are in `m` below: time, XP, yards, the arrow's reversals, stuck states, rule breaks, CPU and memory.
-local E, w, C = Polestar.Engine, stub.world, Polestar.Compat
-local LV = Polestar.Levels
-local FRAMES = Polestar.MapFrames.era
+local E, w, C = HopHopQuest.Engine, stub.world, HopHopQuest.Compat
+local LV = HopHopQuest.Levels
+local FRAMES = HopHopQuest.MapFrames.era
 
 ARROW = ARROW or {}
 
@@ -423,7 +423,7 @@ function ARROW.run(o)
 	end
 
 	-- The Hearthstone, the travel spells and the flight paths the character has, as the travel planner reads them: the
-	-- bags, the spell book, the bind location and the flight masters learned (Polestar.CharState().flags.taxi).
+	-- bags, the spell book, the bind location and the flight masters learned (HopHopQuest.CharState().flags.taxi).
 	local bound, known = type(o.bound) == "string" and SIM_TRAVEL.inn(o.bound) or o.bound, {}
 	for _, id in ipairs(o.known or {}) do known[id] = true end
 	local HEARTH, RUNE = SIM_TRAVEL.HEARTHSTONE, 17031
@@ -435,7 +435,7 @@ function ARROW.run(o)
 			w.spells[id] = true
 			if SIM_TRAVEL.CITY_TELEPORTS[w.faction] and id ~= 18960 and (w.items[RUNE] or 0) < 1 then w.items[RUNE] = o.runes or 20 end
 		end
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi = flags.taxi or {}
 		for id in pairs(known) do flags.taxi[id] = true end
 		if not seen then
@@ -497,7 +497,7 @@ function ARROW.run(o)
 	end
 
 
-	-- The camp the player works in (addon/Polestar/Core/Course/CampModel.lua): the spawns of the goal's spots near the player, less the
+	-- The camp the player works in (addon/HopHopQuest/Core/Course/CampModel.lua): the spawns of the goal's spots near the player, less the
 	-- same mobs killed there in the last respawn time. A small camp costs more walk a kill. -> the seconds of `kills`
 	-- kills of `each` seconds in a typical camp; m.campWait sums the seconds that small camps add. A goal with no spots
 	-- costs `each` a kill. Option campModel = false (SIM_CAMP_MODEL=0): every camp is typical, as before.
@@ -578,7 +578,7 @@ function ARROW.run(o)
 			secs = fromMobs and campPrice(goal, kills, (1 + COST.extraKill) * killSecs(w.level, tonumber(goal.lvl) or mobLv)) or n * (t == "talk" and COST.talk or COST.interact)
 			bucket = "work"
 			-- A quest of the slow list pays its price here too: slow respawns and rare drops cost a multiple of the time.
-			local List = Polestar.SlowQuestList
+			local List = HopHopQuest.SlowQuestList
 			local why = q and List and List.Slow(q)
 			if why == "slow-respawn" or why == "low-drop" then spend(secs * (SLOW_TIMES - 1), "work", "work.slow") end
 			m.kills = m.kills + kills
@@ -594,7 +594,7 @@ function ARROW.run(o)
 	end
 
 	-- Flights, boats, zeppelins, the Hearthstone, class teleports: the arrow leads to a place, and the way there is the
-	-- travel planner's (Polestar.Nav, Nav/Travel.lua), the planner of the game: the same legs, seconds and choices, from
+	-- travel planner's (HopHopQuest.Nav, Nav/Travel.lua), the planner of the game: the same legs, seconds and choices, from
 	-- the character's own bags, spell book, cooldowns, bind location and flight paths (syncTravel above). A ride moves
 	-- the player at once, its time spent; the walk on to the arrow's place is the loop's.
 	-- The game gives the player control again after a flight, a boat or zeppelin ride, a jump, a teleport or a hearth:
@@ -608,7 +608,7 @@ function ARROW.run(o)
 	local RIDES = { fly = "flight", boat = "boat", zeppelin = "boat", airship = "boat", tram = "boat", portal = "boat", hearth = "hearth", teleport = "hearth" }
 	-- The planner's route to the place (c, a, b) the arrow leads to, or nil when the planner holds none for it.
 	local function plannedRoute(c, a, b)
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		if not (N and N.travel and N.GetTarget) then return nil end
 		syncTravel()
 		N.travel.Replan()
@@ -745,7 +745,7 @@ function ARROW.run(o)
 			trace("abandon " .. q)
 		end
 	end
-	function EVENTS.set(ev) Polestar.Set(ev.key, ev.value); tick(1, "event.other") end
+	function EVENTS.set(ev) HopHopQuest.Set(ev.key, ev.value); tick(1, "event.other") end
 	-- The player enters a new zone (a border, a flight's landing, a loading screen): the addon places the open guide again
 	-- when the quest log changed since (Own.placeIfMoved). A real evening has dozens; the flip-flop of 2026-12-05 came from one.
 	function EVENTS.zone(ev)
@@ -806,7 +806,7 @@ function ARROW.run(o)
 	local function npcVisit(g, npc)
 		local list = atNpc[npc]
 		if not list or o.npcVisit == false then return end
-		local takes, hands = Polestar.Get("behavior.autoAccept"), Polestar.Get("behavior.autoTurnin")
+		local takes, hands = HopHopQuest.Get("behavior.autoAccept"), HopHopQuest.Get("behavior.autoTurnin")
 		if not (takes or hands) then return end
 		w.units.npc = w.npcGUID(npc)
 		for _, e in ipairs(list) do
@@ -1004,7 +1004,7 @@ function ARROW.run(o)
 					m.reversals = m.reversals + 1
 					trace("reversal " .. last .. " -> " .. key)
 					-- Who moved the arrow to the goal it just left, and who moved it back, for the first few reversals.
-					local head = Polestar.Course and Polestar.Course.Head and Polestar.Course.Head()
+					local head = HopHopQuest.Course and HopHopQuest.Course.Head and HopHopQuest.Course.Head()
 					m.reversalLog = m.reversalLog or {}
 					if #m.reversalLog < 20 then
 						m.reversalLog[#m.reversalLog + 1] = { t = math.floor(now), level = w.level, was = last, to = key, kind = wp.kind, quest = wp.quest, who = head and head.who, why = head and head.why }
@@ -1016,7 +1016,7 @@ function ARROW.run(o)
 				if o.arrowLog and #m.arrowLog < ARROW_LOG_CAP then
 					-- The bench's trace (docs/BENCH.md): every change of the arrow, in plain words and numbers, whole.
 					local st = E.RoutingState and E.RoutingState()
-					local head = Polestar.Course and Polestar.Course.Head and Polestar.Course.Head()
+					local head = HopHopQuest.Course and HopHopQuest.Course.Head and HopHopQuest.Course.Head()
 					m.arrowLog[#m.arrowLog + 1] = {
 						t = math.floor(now), key = key, kind = wp.kind, quest = wp.quest, level = w.level,
 						from = st and st.arrowFrom, who = head and head.who, why = head and head.why,

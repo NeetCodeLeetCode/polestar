@@ -330,7 +330,8 @@ fn load_metas(dir: &Path) -> Result<Vec<Schema>, String> {
 		}
 	}
 	let list: Vec<String> = files.iter().map(|f| format!("{:?}", f.to_string_lossy())).collect();
-	let expr = format!("local out = {{}}\nfor i, p in ipairs({{ {} }}) do\n  local ok, m = __polestar_loaddata(p)\n  if not ok then error(m, 0) end\n  out[i] = m\nend\nreturn out", list.join(", "));
+	let expr =
+		format!("local out = {{}}\nfor i, p in ipairs({{ {} }}) do\n  local ok, m = __hophopquest_loaddata(p)\n  if not ok then error(m, 0) end\n  out[i] = m\nend\nreturn out", list.join(", "));
 	let raw = lua_to_value(&[], "", &expr)?;
 	let mut out = Vec::new();
 	for (i, (entity, file)) in ENTITIES.iter().enumerate() {
@@ -683,7 +684,7 @@ const DYNAMIC_EXPR: &str = r#"
 local root = %ROOT%
 local ns = {}
 local function run(rel)
-  local ok, res = __polestar_loaddata(root .. "/" .. rel, "QuestieDB", ns)
+  local ok, res = __hophopquest_loaddata(root .. "/" .. rel, "QuestieDB", ns)
   if not ok then error("QuestieDB " .. rel .. ": " .. tostring(res), 0) end
   return res
 end
@@ -929,7 +930,7 @@ fn union_givers(store: &V, reads: &[V]) -> V {
 }
 
 /// Runs QuestieDB's Dynamic Corrections for every faction and class and folds them into the
-/// store's entities: giver/ender lists become the union of what every character reads (Polestar
+/// store's entities: giver/ender lists become the union of what every character reads (HopHopQuest
 /// filters givers by the NPC's faction); any other field changes only when every character reads
 /// the same value.
 fn apply_dynamic(qdir: &Path, metas: &[Schema], ents: &mut [&mut Entities; 4]) -> Result<Dynamic, String> {

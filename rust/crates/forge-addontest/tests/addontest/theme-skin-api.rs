@@ -1,5 +1,5 @@
 //! The Skin API (Theme/SkinApi.lua, Theme/Theme.lua; docs/skins): another addon adds a colour scheme and a skin
-//! with no change to HopHopQuest. The repository's example (addon/Polestar_Skin_Example, "Moonlit") registers,
+//! with no change to HopHopQuest. The repository's example (addon/HopHopQuest_Skin_Example, "Moonlit") registers,
 //! shows in the pickers with its addon's name and repaints HopHopQuest in its tokens, font and painters, and its
 //! hooks run on every surface a skin can reach (the guide window, the arrow, the pins, the cards, the toasts,
 //! the buttons) and their pieces go with it; specs that would break the UI or the text's legibility are refused
@@ -14,26 +14,26 @@ use serde_json::{json, Value};
 
 // Core and Theme are all the Skin API needs (Theme/Theme.xml loads Theme.lua, the Skin API and its checks, the
 // game looks and Hearth, the widgets), and the picker's cards and the presets load with the settings window
-// (Polestar_Options/Theme/SkinPicker.lua).
+// (HopHopQuest_Options/Theme/SkinPicker.lua).
 const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml"];
 
 fn picker() -> Addon {
-	Addon::files("Polestar_Options", &["Theme/SkinPicker.lua"])
+	Addon::files("HopHopQuest_Options", &["Theme/SkinPicker.lua"])
 }
 
 fn run_full(script: &str, example: bool, saved: &str) -> Value {
-	let mut addons = vec![Addon::files("Polestar", FILES), picker()];
+	let mut addons = vec![Addon::files("HopHopQuest", FILES), picker()];
 	if example {
-		addons.push(Addon::name("Polestar_Skin_Example"));
+		addons.push(Addon::name("HopHopQuest_Skin_Example"));
 	}
 	emitted(&RunAddon {
 		addons,
-		saved: if saved.is_empty() { vec![] } else { vec![("Polestar".into(), saved.into())] },
+		saved: if saved.is_empty() { vec![] } else { vec![("HopHopQuest".into(), saved.into())] },
 		login: true,
 		// The test's own frames stand for HopHopQuest's windows; the drop shadow (a child frame HopHopQuest would make
 		// under them) is off so the fake client's rule against frames under a game frame does not trip.
 		script: format!(
-			"local T = Polestar.Theme\nPolestar.Set(\"ui.shadow\", false)\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\n{script}"
+			"local T = HopHopQuest.Theme\nHopHopQuest.Set(\"ui.shadow\", false)\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\n{script}"
 		),
 		..Default::default()
 	})
@@ -45,7 +45,7 @@ fn run(script: &str) -> Value {
 }
 
 #[test]
-fn the_example_addon_registers_moonlit_and_applying_it_repaints_polestar_in_its_tokens_font_and_painters() {
+fn the_example_addon_registers_moonlit_and_applying_it_repaints_hophopquest_in_its_tokens_font_and_painters() {
 	let out = run(r##"
 		local out = { skins = {}, schemes = {} }
 		for i, c in ipairs(T.SkinChoices()) do out.skins[i] = { c.value, c.text, c.addon or false } end
@@ -58,7 +58,7 @@ fn the_example_addon_registers_moonlit_and_applying_it_repaints_polestar_in_its_
 		T.Skin(win, "window")
 		local fs = win:CreateFontString(nil, "OVERLAY")
 		T.Font(fs, "body")
-		Polestar.Set("ui.skin", "moonlit")
+		HopHopQuest.Set("ui.skin", "moonlit")
 		local pal = T.Palette()
 		out.id, out.key = T.SkinId(), T.SkinKey()
 		out.bg, out.text, out.accent, out.sky = hexOf(pal.bg), hexOf(pal.text), hexOf(pal.accent), hexOf(pal.sky)
@@ -73,40 +73,40 @@ fn the_example_addon_registers_moonlit_and_applying_it_repaints_polestar_in_its_
 		out.arrow, out.icons = T.SkinArrowStyle(), T.SkinMapIcons()
 		-- Its tokens over the scheme, in its default variant and then the other.
 		out.full = { T.SkinVariant("moonlit"), hexOf({ T.SkinToken("glow") }), hexOf({ T.SkinToken("pinRing") }), hexOf({ T.SkinToken("pinFill") }) }
-		Polestar.Set("ui.skinVariants.moonlit", "new")
+		HopHopQuest.Set("ui.skinVariants.moonlit", "new")
 		out.new = { T.SkinVariant("moonlit"), hexOf({ T.SkinToken("glow") }), hexOf({ T.SkinToken("pinRing") }), hexOf({ T.SkinToken("pinFill") }) }
-		Polestar.Set("ui.skinVariants.moonlit", nil)
+		HopHopQuest.Set("ui.skinVariants.moonlit", nil)
 		-- The player's own accent still wins over the scheme's moonlight.
-		Polestar.Set("ui.accent", { 0.2, 0.6, 1 })
+		HopHopQuest.Set("ui.accent", { 0.2, 0.6, 1 })
 		out.ownAccent = hexOf(T.Palette().accent)
-		Polestar.Set("ui.accent", nil)
+		HopHopQuest.Set("ui.accent", nil)
 		-- The Moonlit scheme alone, under HopHopQuest's own skin.
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.moonAfter = moon:IsShown()
 		out.house = hexOf(T.Palette().bg)
-		Polestar.Set("ui.scheme", "moonlit")
+		HopHopQuest.Set("ui.scheme", "moonlit")
 		out.schemeOnly = { hexOf(T.Palette().bg), hexOf(T.Palette().accent), T.SchemeKey() }
 		-- The built-ins went through the same registration with nothing to say
 		-- (legible as they are, never corrected).
 		local notes = {}
-		for _, l in ipairs(Polestar.DebugLog(400)) do
+		for _, l in ipairs(HopHopQuest.DebugLog(400)) do
 			if tostring(l):find("(nil): ", 1, true) then notes[#notes + 1] = tostring(l) end
 		end
 		out.builtinNotes = table.concat(notes, " | ")
 		emit(out)"##);
 	let skins: Vec<Value> = out["skins"].as_array().unwrap().clone();
 	let values: Vec<&str> = skins.iter().map(|s| s[0].as_str().unwrap()).collect();
-	assert_eq!(values, ["polestar", "halo", "hearth", "forever", "blizzard", "classic", "moonlit"], "the built-ins first, unchanged");
-	assert_eq!(skins[6], json!(["moonlit", "Moonlit", "Polestar_Skin_Example"]));
+	assert_eq!(values, ["hophopquest", "halo", "hearth", "forever", "blizzard", "classic", "moonlit"], "the built-ins first, unchanged");
+	assert_eq!(skins[6], json!(["moonlit", "Moonlit", "HopHopQuest_Skin_Example"]));
 	assert_eq!(skins[0][2], false, "a built-in has no addon");
 	let schemes: Vec<&str> = out["schemes"].as_array().unwrap().iter().map(|s| s[0].as_str().unwrap()).collect();
 	assert_eq!(schemes, ["dusk", "night", "graphite", "moonlit"]);
-	assert_eq!(out["schemes"][3], json!(["moonlit", "Moonlit", "Polestar_Skin_Example"]));
-	assert_eq!(out["info"], json!(["Moonlit", "Polestar_Skin_Example", "polestar", "moonlit", false, 2, 2]), "written for Skin API 2");
+	assert_eq!(out["schemes"][3], json!(["moonlit", "Moonlit", "HopHopQuest_Skin_Example"]));
+	assert_eq!(out["info"], json!(["Moonlit", "HopHopQuest_Skin_Example", "hophopquest", "moonlit", false, 2, 2]), "written for Skin API 2");
 	assert_eq!(out["variants"], json!([{ "id": "full", "name": "Full moon", "desc": "Silver moonlight." }, { "id": "new", "name": "New moon", "desc": "A darker night, the moonlight blue." }]));
 	assert_eq!(out["full"], json!(["full", "c8d4ff", "dfe4f7", "8fa3ff"]), "the skin's own tokens");
 	assert_eq!(out["new"], json!(["new", "6f8dff", "9fb4ff", "8fa3ff"]), "the variant's tokens over the skin's, the rest kept");
-	assert_eq!((out["id"].as_str(), out["key"].as_str()), (Some("moonlit"), Some("polestar")), "SkinKey: the built-in look it extends");
+	assert_eq!((out["id"].as_str(), out["key"].as_str()), (Some("moonlit"), Some("hophopquest")), "SkinKey: the built-in look it extends");
 	assert_eq!(out["bg"], "12142a", "the scheme's own grounds, as given (legible as they are)");
 	assert_eq!(out["sky"], "2b3060");
 	assert_eq!(out["text"], "f2f3fa");
@@ -193,7 +193,7 @@ fn invalid_specs_are_refused_with_the_reason_and_grounds_too_light_are_darkened_
 		out.hooks = try(K, "b12", skin({ hooks = { card = function() end, toast = function() end, actionButton = function() end } }))
 		out.media = try(K, "b13", skin({ media = { pinFill = "Interface\\AddOns\\Test\\fill", pinRim = "Interface\\AddOns\\Test\\rim" } }))
 		out.version = try(K, "b14", skin({ version = string.rep("1", 41) }))
-		Polestar.Set("ui.skin", "pink")
+		HopHopQuest.Set("ui.skin", "pink")
 		out.pink = { T.SkinKey(), hexOf(T.Palette().accent), hexOf(T.Palette().bg) }
 		emit(out)"##);
 	let refused = |k: &str, pat: &str| {
@@ -207,9 +207,9 @@ fn invalid_specs_are_refused_with_the_reason_and_grounds_too_light_are_darkened_
 	refused("range", "token \"text\" is not a colour");
 	refused("token", "unknown token \"txet\"");
 	refused("field", "unknown field \"colour\"");
-	refused("api", "needs Skin API 3; this Polestar has 2");
+	refused("api", "needs Skin API 3; this HopHopQuest has 2");
 	refused("dup", "the id \"plain\" is taken (Test)");
-	refused("builtin", "the id \"dusk\" is taken (Polestar)");
+	refused("builtin", "the id \"dusk\" is taken (HopHopQuest)");
 	refused("id", "the id must be a word");
 	refused("addon", "addon must be your addon's folder name");
 	refused("skinToken", "tokens.accent belongs to a skin");
@@ -223,7 +223,7 @@ fn invalid_specs_are_refused_with_the_reason_and_grounds_too_light_are_darkened_
 	refused("gameToken", "tokens.bgBottom belongs to a skin");
 	refused("edgeToken", "tokens.windowEdge belongs to a skin");
 	refused("glowScheme", "tokens.glow belongs to a skin");
-	refused("subjects", "is too light for Polestar's subject colours (");
+	refused("subjects", "is too light for HopHopQuest's subject colours (");
 	refused("sizes", "fontSizes.hero must be a number from 6 to 40");
 	refused("role", "unknown fontSizes \"heor\"");
 	assert_eq!(out["skinTokens"], json!({ "ok": true, "msg": false }), "the skin-only tokens are known");
@@ -233,20 +233,20 @@ fn invalid_specs_are_refused_with_the_reason_and_grounds_too_light_are_darkened_
 	refused("version", "version must be a string of 40 characters at most");
 	refused("dark", "even with the grounds at their darkest");
 	assert_eq!(out["notListed"], 6, "dusk, night, graphite, the example's moonlit, plain, light: no refused one listed");
-	refused("base", "base must be one of Polestar's skins");
+	refused("base", "base must be one of HopHopQuest's skins");
 	refused("scheme404", "scheme \"nope\" is not registered");
-	refused("schemeOnHalo", "scheme goes with base \"polestar\"");
+	refused("schemeOnHalo", "scheme goes with base \"hophopquest\"");
 	refused("kind", "unknown paint \"windw\"");
 	refused("notFn", "paint.window has the wrong type");
 	refused("font", "font must be");
 	refused("arrow", "arrow must be");
-	refused("skinDup", "the id \"halo\" is taken (Polestar)");
+	refused("skinDup", "the id \"halo\" is taken (HopHopQuest)");
 	assert_eq!(out["skinOk"], json!({ "ok": true, "msg": false }));
 	assert_eq!(out["pink"], json!(["halo", "ff00ff", "080604"]), "Halo's palette under its own accent");
 }
 
 #[test]
-fn a_throwing_painter_or_hook_is_noted_once_and_polestars_own_look_stands_in_for_the_session_keeping_the_choice() {
+fn a_throwing_painter_or_hook_is_noted_once_and_hophopquests_own_look_stands_in_for_the_session_keeping_the_choice() {
 	let out = run(r##"
 		local out = {}
 		local calls = 0
@@ -255,8 +255,8 @@ fn a_throwing_painter_or_hook_is_noted_once_and_polestars_own_look_stands_in_for
 		local win = CreateFrame("Frame")
 		win:SetSize(300, 200)
 		T.Skin(win, "window")
-		Polestar.Set("ui.skin", "broken")
-		out.id, out.saved, out.failed = T.SkinId(), Polestar.Get("ui.skin"), T.SkinInfo("broken").failed or false
+		HopHopQuest.Set("ui.skin", "broken")
+		out.id, out.saved, out.failed = T.SkinId(), HopHopQuest.Get("ui.skin"), T.SkinInfo("broken").failed or false
 		out.ground = hexOf({ win.psSkin.bg:GetVertexColor() })
 		local function count(pat, list, field)
 			local n = 0
@@ -268,27 +268,27 @@ fn a_throwing_painter_or_hook_is_noted_once_and_polestars_own_look_stands_in_for
 		local other = CreateFrame("Frame")
 		T.Skin(other, "window")
 		out.calls = calls
-		out.errors = count("skin broken (Test_Broken)", Polestar.Errors(), "msg")
+		out.errors = count("skin broken (Test_Broken)", HopHopQuest.Errors(), "msg")
 		out.said = count("Broken (from Test_Broken)", stub.messages)
 		-- A hook that raises does the same.
 		T.RegisterSkin("hooky", { name = "Hooky", addon = "Test_Hooky", hooks = { arrow = function() error("hook") end } })
-		Polestar.Set("ui.skin", "hooky")
+		HopHopQuest.Set("ui.skin", "hooky")
 		out.hookyOn = T.SkinId()
 		out.hook = T.SkinHook("arrow", win, "3d")
 		out.hookyAfter = T.SkinId()
-		out.hookErrors = count("skin hooky (Test_Hooky)", Polestar.Errors(), "msg")
+		out.hookErrors = count("skin hooky (Test_Hooky)", HopHopQuest.Errors(), "msg")
 		-- So does an onApply that raises; a working skin's hook runs.
 		T.RegisterSkin("apply", { name = "Apply", addon = "Test_Apply", onApply = function() error("apply") end })
-		Polestar.Set("ui.skin", "apply")
+		HopHopQuest.Set("ui.skin", "apply")
 		out.applyAfter = T.SkinId()
 		local seen
 		T.RegisterSkin("fine", { name = "Fine", addon = "Test_Fine", hooks = { pin = function(f) seen = f end } })
-		Polestar.Set("ui.skin", "fine")
+		HopHopQuest.Set("ui.skin", "fine")
 		out.fineHook = T.SkinHook("pin", win) and seen == win
 		out.noHook = T.SkinHook("arrow", win)
 		emit(out)"##);
 	assert_eq!(out["reg"], json!([true]));
-	assert_eq!(out["id"], "polestar", "off for the session");
+	assert_eq!(out["id"], "hophopquest", "off for the session");
 	assert_eq!(out["saved"], "broken", "the saved choice is kept (a fixed addon gets it back after a reload)");
 	assert!(out["failed"].as_str().unwrap().contains("boom"), "{}", out["failed"]);
 	assert_eq!(out["ground"], "181d2d", "repainted in Dusk, not the broken skin's ground");
@@ -297,22 +297,22 @@ fn a_throwing_painter_or_hook_is_noted_once_and_polestars_own_look_stands_in_for
 	assert_eq!(out["said"], 1, "one chat line");
 	assert_eq!(out["hookyOn"], "hooky");
 	assert_eq!(out["hook"], false);
-	assert_eq!(out["hookyAfter"], "polestar");
+	assert_eq!(out["hookyAfter"], "hophopquest");
 	assert_eq!(out["hookErrors"], 1);
-	assert_eq!(out["applyAfter"], "polestar");
+	assert_eq!(out["applyAfter"], "hophopquest");
 	assert_eq!(out["fineHook"], true);
 	assert_eq!(out["noHook"], false, "no hook for that surface: nothing runs");
 }
 
 #[test]
-fn a_saved_skin_whose_addon_is_missing_draws_polestar_keeps_the_choice_and_applies_when_the_addon_registers_late() {
+fn a_saved_skin_whose_addon_is_missing_draws_hophopquest_keeps_the_choice_and_applies_when_the_addon_registers_late() {
 	let out = run_full(
 		r##"
 		local out = {}
 		local win = CreateFrame("Frame")
 		win:SetSize(300, 200)
 		T.Skin(win, "window")
-		out.before = { T.SkinId(), Polestar.Get("ui.skin"), T.SchemeKey(), Polestar.Get("ui.scheme") }
+		out.before = { T.SkinId(), HopHopQuest.Get("ui.skin"), T.SchemeKey(), HopHopQuest.Get("ui.scheme") }
 		out.choices = #T.SkinChoices()
 		out.reg = { T.RegisterScheme("lateScheme", { name = "Late", addon = "Test_Late", tokens = { bg = "#101828", panel = "#141c30",
 			panelAlt = "#1c2640", sidebar = "#0c1220", footer = "#0e1424", sky = "#243050", text = "#ffffff", textDim = "#c8d0e0",
@@ -323,9 +323,9 @@ fn a_saved_skin_whose_addon_is_missing_draws_polestar_keeps_the_choice_and_appli
 		out.ground = win.psSkin.skin
 		emit(out)"##,
 		false,
-		r##"PolestarDB = { schema = 1, settings = { ui = { skin = "late", scheme = "lateScheme" } } }"##,
+		r##"HopHopQuestDB = { schema = 1, settings = { ui = { skin = "late", scheme = "lateScheme" } } }"##,
 	);
-	assert_eq!(out["before"], json!(["polestar", "late", "dusk", "lateScheme"]), "drawn as HopHopQuest, the choice kept");
+	assert_eq!(out["before"], json!(["hophopquest", "late", "dusk", "lateScheme"]), "drawn as HopHopQuest, the choice kept");
 	assert_eq!(out["choices"], 6);
 	assert_eq!(out["reg"], json!([true]));
 	assert_eq!(out["scheme"], "lateScheme");
@@ -337,19 +337,19 @@ fn a_saved_skin_whose_addon_is_missing_draws_polestar_keeps_the_choice_and_appli
 fn a_skin_s_own_window_border_token_edges_its_windows_under_the_player_s_border_colour() {
 	let out = run(r##"
 		local out = {}
-		for _, base in ipairs({ "polestar", "hearth" }) do
+		for _, base in ipairs({ "hophopquest", "hearth" }) do
 			local id = "edged" .. base
 			out[base] = { reg = T.RegisterSkin(id, { name = "Edged", addon = "Test_Edged", base = base, tokens = { windowBorder = "#5e4a2c" } }) }
-			Polestar.Set("ui.skin", id)
+			HopHopQuest.Set("ui.skin", id)
 			out[base].own = hexOf(T.Palette().windowBorder)
-			Polestar.Set("ui.borderColor", { 0.2, 0.4, 0.6 })
+			HopHopQuest.Set("ui.borderColor", { 0.2, 0.4, 0.6 })
 			out[base].player = hexOf(T.Palette().windowBorder)
-			Polestar.Set("ui.borderColor", false)
+			HopHopQuest.Set("ui.borderColor", false)
 		end
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.house = hexOf(T.Palette().windowBorder) == hexOf(T.Palette().border)
 		emit(out)"##);
-	for base in ["polestar", "hearth"] {
+	for base in ["hophopquest", "hearth"] {
 		let o = &out[base];
 		assert_eq!(o["reg"], true, "{base}");
 		assert_eq!(o["own"], "5e4a2c", "the skin's windowBorder on base {base}");
@@ -364,20 +364,20 @@ fn a_skin_s_own_window_border_token_edges_its_windows_under_the_player_s_border_
 fn the_close_square_tokens_fall_back_on_danger_border_and_text_on_every_base() {
 	let out = run(r##"
 		local out = {}
-		for _, base in ipairs({ "polestar", "hearth", "halo" }) do
+		for _, base in ipairs({ "hophopquest", "hearth", "halo" }) do
 			local plain, own = "plain" .. base, "own" .. base
 			T.RegisterSkin(plain, { name = "Plain", addon = "Test_Plain", base = base })
 			T.RegisterSkin(own, { name = "Own", addon = "Test_Own", base = base, tokens = { closeFill = "#9c211d", closeEdge = "#43331e", closeGlyph = "#f0e6d2" } })
-			Polestar.Set("ui.skin", plain)
+			HopHopQuest.Set("ui.skin", plain)
 			local p = T.Palette()
 			out[base] = { fill = hexOf(p.closeFill) == hexOf(p.danger), edge = hexOf(p.closeEdge) == hexOf(p.border), glyph = hexOf(p.closeGlyph) == hexOf(p.text) }
-			Polestar.Set("ui.skin", own)
+			HopHopQuest.Set("ui.skin", own)
 			p = T.Palette()
 			out[base].own = { hexOf(p.closeFill), hexOf(p.closeEdge), hexOf(p.closeGlyph) }
 		end
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		emit(out)"##);
-	for base in ["polestar", "hearth", "halo"] {
+	for base in ["hophopquest", "hearth", "halo"] {
 		let o = &out[base];
 		assert_eq!((o["fill"].clone(), o["edge"].clone(), o["glyph"].clone()), (json!(true), json!(true), json!(true)), "the fallbacks on base {base}: {o}");
 		assert_eq!(o["own"], json!(["9c211d", "43331e", "f0e6d2"]), "the skin's own on base {base}");
@@ -385,7 +385,7 @@ fn the_close_square_tokens_fall_back_on_danger_border_and_text_on_every_base() {
 }
 
 #[test]
-fn api_version_and_capabilities_say_what_this_polestar_offers() {
+fn api_version_and_capabilities_say_what_this_hophopquest_offers() {
 	let out = run(r##"
 		local caps = {}
 		for _, c in ipairs({ "skins", "schemes", "surfaces.window", "surfaces.toast", "surfaces.arrow", "surfaces.pin", "fonts", "preset",
@@ -433,13 +433,13 @@ fn api_version_and_capabilities_say_what_this_polestar_offers() {
 }
 
 // A skin's preset: the settings it recommends, checked against HopHopQuest's own (the key exists, the value has its
-// default's type, a look setting only), never applied by itself; applying it goes through Polestar.Set, repaints
+// default's type, a look setting only), never applied by itself; applying it goes through HopHopQuest.Set, repaints
 // once, and Undo puts every setting back, also the colour source it turned off.
 #[test]
 fn a_skin_preset_is_checked_against_the_settings_applied_only_on_request_and_undone() {
 	let out = run(r##"
 		-- UI/UI.lua's colour-source defaults (not loaded here).
-		Polestar.RegisterDefaults("ui", { accent = false, classAccent = false, matchAccent = false })
+		HopHopQuest.RegisterDefaults("ui", { accent = false, classAccent = false, matchAccent = false })
 		local out = {}
 		local function try(preset)
 			local ok, msg = T.RegisterSkin("p" .. tostring(math.random(1e6)), { name = "P", addon = "Test_P", preset = preset })
@@ -461,21 +461,21 @@ fn a_skin_preset_is_checked_against_the_settings_applied_only_on_request_and_und
 		p["ui.headingSize"] = 9
 		out.copy = T.SkinPreset("layout")["ui.headingSize"]
 		-- Choosing the skin applies nothing.
-		Polestar.Set("ui.classAccent", true)
-		Polestar.Set("ui.skin", "layout")
-		out.untouched = { Polestar.Get("ui.fontOutline"), Polestar.Get("ui.headingSize"), Polestar.Get("ui.haze") }
+		HopHopQuest.Set("ui.classAccent", true)
+		HopHopQuest.Set("ui.skin", "layout")
+		out.untouched = { HopHopQuest.Get("ui.fontOutline"), HopHopQuest.Get("ui.headingSize"), HopHopQuest.Get("ui.haze") }
 		local refreshes = 0
 		T.OnChanged(function() refreshes = refreshes + 1 end)
 		out.applied = { T.ApplySkinPreset("layout") }
 		out.refreshes = refreshes
-		out.after = { Polestar.Get("ui.fontOutline"), Polestar.Get("ui.headingSize"), Polestar.Get("ui.haze"),
-			hexOf(Polestar.Get("ui.panelColor")), hexOf(T.Palette().accent), Polestar.Get("ui.classAccent") }
+		out.after = { HopHopQuest.Get("ui.fontOutline"), HopHopQuest.Get("ui.headingSize"), HopHopQuest.Get("ui.haze"),
+			hexOf(HopHopQuest.Get("ui.panelColor")), hexOf(T.Palette().accent), HopHopQuest.Get("ui.classAccent") }
 		out.outline = select(3, T.FontSpec("body"))
 		out.which = T.SkinPresetApplied()
 		out.undo = T.UndoSkinPreset()
-		out.back = { Polestar.Get("ui.fontOutline"), Polestar.Get("ui.headingSize"), Polestar.Get("ui.haze"),
-			Polestar.Get("ui.panelColor"), Polestar.Get("ui.accent"), Polestar.Get("ui.classAccent") }
-		out.stored = PolestarDB.settings.ui.fontOutline == nil and PolestarDB.settings.ui.headingSize == nil
+		out.back = { HopHopQuest.Get("ui.fontOutline"), HopHopQuest.Get("ui.headingSize"), HopHopQuest.Get("ui.haze"),
+			HopHopQuest.Get("ui.panelColor"), HopHopQuest.Get("ui.accent"), HopHopQuest.Get("ui.classAccent") }
+		out.stored = HopHopQuestDB.settings.ui.fontOutline == nil and HopHopQuestDB.settings.ui.headingSize == nil
 		out.again = T.UndoSkinPreset()
 		out.which2 = T.SkinPresetApplied() or false
 		out.noPreset = { T.ApplySkinPreset("halo") }
@@ -485,7 +485,7 @@ fn a_skin_preset_is_checked_against_the_settings_applied_only_on_request_and_und
 		let msg = out[k]["msg"].as_str().unwrap_or("");
 		assert!(msg.contains(pat), "{k}: {msg:?} should say {pat:?}");
 	};
-	refused("unknown", "Polestar has no setting \"ui.nope\"");
+	refused("unknown", "HopHopQuest has no setting \"ui.nope\"");
 	refused("type", "preset.ui.headingSize must be a number");
 	refused("colour", "preset.ui.panelColor must be false or a colour");
 	refused("behaviour", "not a look setting");
@@ -530,14 +530,14 @@ fn a_light_scheme_is_lifted_not_darkened_so_brightness_or_a_dark_ground_never_se
 			return { light = L(pal.bg) > L(pal.text), legible = T.Legibility(pal) >= 1, bg = L(pal.bg), bgHex = hexOf(pal.bg),
 				expIsDungeon = hexOf(pal.experimental) == hexOf(pal.dungeon) }
 		end
-		Polestar.Set("ui.scheme", "parchment")
+		HopHopQuest.Set("ui.scheme", "parchment")
 		out.plain = state()
-		Polestar.Set("ui.brightness", -1)
+		HopHopQuest.Set("ui.brightness", -1)
 		out.dimmed = state()
-		Polestar.Set("ui.brightness", 0)
-		Polestar.Set("ui.bgColor", { 0.12, 0.1, 0.08 })
+		HopHopQuest.Set("ui.brightness", 0)
+		HopHopQuest.Set("ui.bgColor", { 0.12, 0.1, 0.08 })
 		out.dark = state()
-		Polestar.Set("ui.bgColor", false)
+		HopHopQuest.Set("ui.bgColor", false)
 		-- Grounds a little too grey for its text: lifted at registration, and said so.
 		local grey = {}
 		for k, v in pairs(tokens) do grey[k] = v end
@@ -545,8 +545,8 @@ fn a_light_scheme_is_lifted_not_darkened_so_brightness_or_a_dark_ground_never_se
 		local ok, note = T.RegisterScheme("dusty", { name = "Dusty", addon = "Test_Light", tokens = grey })
 		out.dusty = { ok, note or false, L(T.SCHEMES.dusty.panelAlt) > L(T.HexColor("b0a68e")) }
 		-- A dark scheme is still darkened.
-		Polestar.Set("ui.scheme", "dusk")
-		Polestar.Set("ui.brightness", 1)
+		HopHopQuest.Set("ui.scheme", "dusk")
+		HopHopQuest.Set("ui.brightness", 1)
 		out.duskBright = { T.Legibility(T.Palette()) >= 1, L(T.Palette().bg) < L(T.Palette().text) }
 		out.duskExp = hexOf(T.Palette().experimental) ~= hexOf(T.Palette().dungeon)
 		emit(out)"##);
@@ -571,20 +571,20 @@ fn a_light_scheme_is_lifted_not_darkened_so_brightness_or_a_dark_ground_never_se
 #[test]
 fn the_example_is_never_in_a_release_and_the_install_check_leaves_skin_addons_alone() {
 	let release = forge_release::addons::release_addons(&addons_dir()).unwrap();
-	assert!(!release.names.iter().any(|n| n == "Polestar_Skin_Example"), "{:?}", release.names);
-	assert!(addons_dir().join("Polestar_Skin_Example/Polestar_Skin_Example.toc").exists());
+	assert!(!release.names.iter().any(|n| n == "HopHopQuest_Skin_Example"), "{:?}", release.names);
+	assert!(addons_dir().join("HopHopQuest_Skin_Example/HopHopQuest_Skin_Example.toc").exists());
 	let out = emitted(&RunAddon {
-		before: r##"stub.addons = { { name = "Polestar" }, { name = "Polestar_Nav" }, { name = "Polestar_Skin_Example" }, { name = "Polestar_Skin_Moonlit" } }
-stub.addonMeta["Polestar_Nav"] = { Version = "0.0.1" }
-stub.addonMeta["Polestar_Skin_Example"] = { Version = "9.9.9" }
-stub.addonMeta["Polestar_Skin_Moonlit"] = { Version = "1.0" }"##
+		before: r##"stub.addons = { { name = "HopHopQuest" }, { name = "HopHopQuest_Nav" }, { name = "HopHopQuest_Skin_Example" }, { name = "HopHopQuest_Skin_Moonlit" } }
+stub.addonMeta["HopHopQuest_Nav"] = { Version = "0.0.1" }
+stub.addonMeta["HopHopQuest_Skin_Example"] = { Version = "9.9.9" }
+stub.addonMeta["HopHopQuest_Skin_Moonlit"] = { Version = "1.0" }"##
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua", "Core/Data.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Core/Compat.lua", "Core/Data.lua"])],
 		login: true,
-		script: "local _, stale = Polestar.Data.CheckInstall()\nemit(table.concat(stale, \",\"))".into(),
+		script: "local _, stale = HopHopQuest.Data.CheckInstall()\nemit(table.concat(stale, \",\"))".into(),
 		..Default::default()
 	});
-	assert_eq!(out[0], "Polestar_Nav 0.0.1", "a skin addon has its own version");
+	assert_eq!(out[0], "HopHopQuest_Nav 0.0.1", "a skin addon has its own version");
 }
 
 // Skin API 2: one design in several versions (spec.variants). Each variant is checked as the skin is (its fields,
@@ -620,22 +620,22 @@ fn a_skin_s_variants_are_checked_picked_per_skin_and_may_change_the_look_it_is_d
 			{ id = "forever", name = "WoW Forever, dimmed", base = "forever", artTint = { tint = { 0.8, 0.8, 0.9 }, brightness = -0.4, desaturate = 0.8 },
 				media = { dart = "Interface\\AddOns\\Test\\dart" } },
 		} }))
-		Polestar.Set("ui.skin", "duo")
+		HopHopQuest.Set("ui.skin", "duo")
 		out.list = T.SkinVariants("duo")
 		out.flat = { T.SkinVariant("duo"), T.SkinKey(), T.GameSkin(), hexOf(T.Palette().accent), T.SkinMedia("dart") or false }
 		local repaints = 0
 		T.OnChanged(function() repaints = repaints + 1 end)
-		Polestar.Set("ui.skinVariants.duo", "forever")
+		HopHopQuest.Set("ui.skinVariants.duo", "forever")
 		out.forever = { T.SkinVariant("duo"), T.SkinKey(), T.GameSkin(), T.SkinMedia("dart") or false, repaints }
 		-- Another skin's pick repaints nothing; a pick the skin no longer has is its default.
-		Polestar.Set("ui.skinVariants.halo", "x")
+		HopHopQuest.Set("ui.skinVariants.halo", "x")
 		out.otherSkin = repaints
-		Polestar.Set("ui.skinVariants.duo", "gone")
+		HopHopQuest.Set("ui.skinVariants.duo", "gone")
 		out.gone = T.SkinVariant("duo")
 		-- Kept per skin, through another skin and back.
-		Polestar.Set("ui.skinVariants.duo", "forever")
-		Polestar.Set("ui.skin", "halo")
-		Polestar.Set("ui.skin", "duo")
+		HopHopQuest.Set("ui.skinVariants.duo", "forever")
+		HopHopQuest.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "duo")
 		out.kept = T.SkinVariant("duo")
 		out.none = { T.SkinVariants("halo") == nil, T.SkinVariant("halo") == nil }
 		emit(out)"##);
@@ -648,7 +648,7 @@ fn a_skin_s_variants_are_checked_picked_per_skin_and_may_change_the_look_it_is_d
 	refused("unknown", "unknown field \"colour\" in variants[1]");
 	refused("default", "defaultVariant must be one of the variants' ids");
 	refused("alone", "defaultVariant goes with variants");
-	refused("vbase", "variants[1].base must be one of Polestar's skins");
+	refused("vbase", "variants[1].base must be one of HopHopQuest's skins");
 	refused("shadow", "unknown field \"blur\" in shadow");
 	refused("tint", "artTint.brightness must be a number from -1 to 1");
 	refused("resolve", "resolve must be a function");
@@ -656,7 +656,7 @@ fn a_skin_s_variants_are_checked_picked_per_skin_and_may_change_the_look_it_is_d
 	refused("empty", "variants must be a list");
 	assert_eq!(out["ok"], json!({ "ok": true, "msg": false }));
 	assert_eq!(out["list"], json!([{ "id": "flat", "name": "Flat", "desc": "HopHopQuest's own frames" }, { "id": "forever", "name": "WoW Forever, dimmed" }]));
-	assert_eq!(out["flat"], json!(["flat", "polestar", false, "ff00ff", false]), "the default variant: the house style in its accent");
+	assert_eq!(out["flat"], json!(["flat", "hophopquest", false, "ff00ff", false]), "the default variant: the house style in its accent");
 	assert_eq!(out["forever"], json!(["forever", "forever", true, "Interface\\AddOns\\Test\\dart", 1]), "the pick repaints once, drawn from the game's art with the variant's own dart");
 	assert_eq!(out["otherSkin"], 1, "another skin's pick repaints nothing");
 	assert_eq!(out["gone"], "flat");
@@ -692,7 +692,7 @@ fn a_resolver_is_asked_with_the_player_s_context_and_a_new_zone_repaints_only_wh
 		end })
 		local repaints = 0
 		T.OnChanged(function() repaints = repaints + 1 end)
-		Polestar.Set("ui.skin", "way")
+		HopHopQuest.Set("ui.skin", "way")
 		local r0 = repaints
 		local out = { ok = ok, why = why or false }
 		out.first = { hexOf(T.Palette().accent), seen.zone, seen.continent, seen.continentName, type(seen.faction), type(seen.class),
@@ -703,7 +703,7 @@ fn a_resolver_is_asked_with_the_player_s_context_and_a_new_zone_repaints_only_wh
 		zone = 1429
 		stub.fire("ZONE_CHANGED_NEW_AREA")
 		out.newContinent = { repaints - r0, hexOf(T.Palette().accent), seen.continentName }
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		local r1, a1 = repaints, asks
 		zone = 1411
 		stub.fire("ZONE_CHANGED_NEW_AREA")
@@ -723,14 +723,14 @@ fn a_resolver_is_asked_with_the_player_s_context_and_a_new_zone_repaints_only_wh
 fn a_skin_written_for_skin_api_1_registers_and_paints_as_it_did() {
 	let out = run_full(
 		r##"
-		local ok1, why1 = T.RegisterScheme("moon1", { api = 1, name = "Moonlit", addon = "Test_Old", author = "Polestar", version = "1.0",
+		local ok1, why1 = T.RegisterScheme("moon1", { api = 1, name = "Moonlit", addon = "Test_Old", author = "HopHopQuest", version = "1.0",
 			desc = "Cool indigo grounds under a silver text ladder.",
 			tokens = { bg = "#12142af7", panel = "#161937fa", panelAlt = "#1f2347", sidebar = "#0d0f20", footer = "#0f1124", sky = "#2b3060",
 				text = "#f2f3fa", textDim = "#c3c7de", textMuted = "#9ca1c0", star = "#e8ecff", scrim = "#06071a", onAccent = "#0e1022" },
 			accent = "#afc0ff", washes = { border = 0.1, divider = 0.1, selected = 0.12 } })
 		local painted, hooked = 0, nil
-		local ok2, why2 = T.RegisterSkin("moon1", { api = 1, name = "Moonlit", addon = "Test_Old", author = "Polestar", version = "1.0",
-			base = "polestar", scheme = "moon1", font = "fira", fontSizes = { hero = 24 }, arrow = "halo", mapIcons = "halo",
+		local ok2, why2 = T.RegisterSkin("moon1", { api = 1, name = "Moonlit", addon = "Test_Old", author = "HopHopQuest", version = "1.0",
+			base = "hophopquest", scheme = "moon1", font = "fira", fontSizes = { hero = 24 }, arrow = "halo", mapIcons = "halo",
 			paint = { window = function(frame, base, kit)
 				base(frame)
 				local own = kit.store(frame)
@@ -745,7 +745,7 @@ fn a_skin_written_for_skin_api_1_registers_and_paints_as_it_did() {
 		local win = CreateFrame("Frame")
 		win:SetSize(300, 200)
 		T.Skin(win, "window")
-		Polestar.Set("ui.skin", "moon1")
+		HopHopQuest.Set("ui.skin", "moon1")
 		local ran = T.SkinHook("arrow", win, "flat", {})
 		emit({ ok = { ok1, ok2 }, why = { why1 or false, why2 or false }, api = { T.SkinInfo("moon1").api, T.SchemeInfo("moon1").api },
 			id = T.SkinId(), bg = hexOf(T.Palette().bg), accent = hexOf(T.Palette().accent), body = (T.FontSpec("body")),
@@ -789,7 +789,7 @@ local function brine(t, q, extra)
 	for k, v in pairs(extra or {}) do g[k] = v end
 	return g
 end
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/class/call-of-water", pack = "test", title = "Call of Water (Horde)", category = "Class", classes = { "SHAMAN" },
 	faction = "Horde", minLevel = 20, maxLevel = 23,
 	steps = {
@@ -812,7 +812,7 @@ fn every_hook_of_the_example_skin_runs_on_its_live_surface_and_its_pieces_go_wit
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Skin_Example")],
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skin_Example")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -820,7 +820,7 @@ fn every_hook_of_the_example_skin_runs_on_its_live_surface_and_its_pieces_go_wit
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 			r##"
-local T, E, GF = Polestar.Theme, Polestar.Engine, Polestar.UI.GuideFrame
+local T, E, GF = HopHopQuest.Theme, HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 -- Which hooks ran (a hook that ran answers true), for which kind of card, toast, button and pin, and the frame
 -- each kind was handed in.
 local fired, kinds, byKind = {}, { card = {}, toast = {}, actionButton = {}, pin = {} }, {}
@@ -846,24 +846,24 @@ T.SkinHookValue = function(surface, ...)
 	if ran then fired[surface] = true end
 	return ran, v
 end
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("ui.launcher", true)
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("ui.launcher", true)
 -- Up next on and open, for its rows (guideUpRow) and their height (guideSpace "upRow"): folded, nothing asks a gap.
-Polestar.Set("ui.upcoming", 2)
-Polestar.Set("ui.upcomingOpen", true)
+HopHopQuest.Set("ui.upcoming", 2)
+HopHopQuest.Set("ui.upcomingOpen", true)
 E.SetGuide("test/class/call-of-water"); stub.advance(3)
 -- The skin, chosen with the window on screen.
-Polestar.Set("ui.skin", "moonlit")
+HopHopQuest.Set("ui.skin", "moonlit")
 stub.advance(0.5)
 -- The heads-up card on the window; the toasts.
-local CT = Polestar.UI.ClassToast
+local CT = HopHopQuest.UI.ClassToast
 CT.ShowCard({ head = "LEVEL 21 · SHAMAN", title = "Call of Water", act = { label = "Go", run = function() end } })
-Polestar.Rares.Toast.Show({ kind = "rare", name = "Mother Fang", map = 1413, x = 50, y = 50 })
-Polestar.Nav.alerts.ShowSample()
+HopHopQuest.Rares.Toast.Show({ kind = "rare", name = "Mother Fang", map = 1413, x = 50, y = 50 })
+HopHopQuest.Nav.alerts.ShowSample()
 -- The dungeon tracker on its sample run: its parts offered to trackerPlace.
-Polestar.UI.DungeonTracker.ShowSample()
+HopHopQuest.UI.DungeonTracker.ShowSample()
 -- A step pin and a map mark, by the pins' own code (as the map layers draw theirs).
-local P = Polestar.Pins
+local P = HopHopQuest.Pins
 local stepPin, markPin = CreateFrame("Frame", nil, UIParent), CreateFrame("Frame", nil, UIParent)
 P.BuildLook(stepPin)
 P.BuildLook(markPin)
@@ -872,7 +872,7 @@ P.ApplyLook(markPin, { icon = "map:quest" }, 16)
 -- The window's tab strip, and its menu opened and closed.
 GF.RenderTabs()
 GF.OpenMenu(T.GuideParts().nav.Menu)
-Polestar.Widgets.HideMenu()
+HopHopQuest.Widgets.HideMenu()
 stub.advance(0.5)
 -- The skin's pieces (its own store on each frame: kit.store), seen while it is in use.
 local kit = T.SkinKit
@@ -880,9 +880,9 @@ local function own(frame, key) return frame and kit.store(frame)[key] or nil end
 local parts = T.GuideParts()
 local pieces = {
 	title = own(parts.nav, "moon"), progress = own(parts.foot, "done"), rule = own(parts.body, "rule"),
-	arrow = own(Polestar.Nav.arrow.dial, "glow:moon"), headsup = own(byKind["card:headsup"], "moon"), classcard = own(byKind["card:classcard"], "moon"),
-	rare = own(PolestarRareToast, "moon"), transport = own(PolestarAlert, "moon"), item = own(PolestarQuestItemButton, "moon"),
-	target = own(PolestarTargetButton, "moon"), launcher = own(PolestarLauncher, "moon"),
+	arrow = own(HopHopQuest.Nav.arrow.dial, "glow:moon"), headsup = own(byKind["card:headsup"], "moon"), classcard = own(byKind["card:classcard"], "moon"),
+	rare = own(HopHopQuestRareToast, "moon"), transport = own(HopHopQuestAlert, "moon"), item = own(HopHopQuestQuestItemButton, "moon"),
+	target = own(HopHopQuestTargetButton, "moon"), launcher = own(HopHopQuestLauncher, "moon"),
 }
 local bars = 0
 for _, r in ipairs(GF.rows) do
@@ -896,7 +896,7 @@ for k, t in pairs(pieces) do
 end
 -- A profession guide (Tailoring 87: its materials' rows and its skill meter, UI/GuideFrameKindCraft.lua), by the
 -- guide kinds' own regions.
-Polestar.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
 	sections = { { skill = "Tailoring", skillLine = 197, from = 75, to = 150 } },
 	steps = {
 		{ title = "Get Wool Cloth", section = 1, goals = {
@@ -905,7 +905,7 @@ Polestar.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-
 		{ title = "Woolen Cape to 100", section = 1, goals = { { t = "craft", spell = 2402, spellName = "Woolen Cape", item = 2584, itemName = "Woolen Cape",
 			skillLine = 197, untilSkill = 100, yellow = 80, grey = 115, reagents = { { item = 2592, itemName = "Wool Cloth", count = 3 } } } } },
 	} })
-Polestar.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
 stub.world.items[2592] = 9
 E.SetGuide("test/craft"); stub.advance(1)
 -- The craft step's shopping list, opened (its materials' rows).
@@ -925,7 +925,7 @@ end
 table.sort(missing)
 -- A profession guide in the window (its kind's regions, UI/GuideFrameKindCraft.lua): the skill meter and the
 -- materials' rows are painted through guideMeter and guideKindRow.
-Polestar.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
 	sections = { { skill = "Tailoring", skillLine = 197, from = 75, to = 150 } },
 	steps = {
 		{ title = "Get Wool Cloth", section = 1, goals = {
@@ -934,12 +934,12 @@ Polestar.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-
 		{ title = "Woolen Cape to 100", section = 1, goals = { { t = "craft", spell = 2402, spellName = "Woolen Cape", item = 2584, itemName = "Woolen Cape",
 			skillLine = 197, untilSkill = 100, yellow = 80, grey = 115, reagents = { { item = 2592, itemName = "Wool Cloth", count = 3 } } } } },
 	} })
-Polestar.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
 w.items[2592] = 9
 E.SetGuide("test/craft"); stub.advance(1)
 GF.Render(); GF.Layout()
 -- HopHopQuest's own look again: every piece goes.
-Polestar.Set("ui.skin", "polestar")
+HopHopQuest.Set("ui.skin", "hophopquest")
 stub.advance(0.5)
 local after = {}
 for k, t in pairs(pieces) do after[k] = t:IsShown() end
@@ -982,7 +982,7 @@ emit({ ran = table.concat(ran, ","), hooks = table.concat(T.SkinSurfaces().hooks
 	}
 }
 
-// Installed skin addons (## X-Polestar-Skin): listed whether loaded or not. One that loads on demand loads at login
+// Installed skin addons (## X-HopHopQuest-Skin): listed whether loaded or not. One that loads on demand loads at login
 // when the saved skin is its own, when the player picks one of its skins, and when the settings list the skins;
 // one the client will not load is listed with the client's reason and never loaded. The client gives an addon that
 // loads on demand, before it loads, as not loadable with reason DEMAND_LOADED (DEP_DEMAND_LOADED when one it depends
@@ -992,25 +992,25 @@ fn installed_skin_addons_are_listed_and_load_on_demand_when_saved_picked_or_list
 	let out = emitted(&RunAddon {
 		before: r##"
 stub.addons = {
-	{ name = "Polestar" },
+	{ name = "HopHopQuest" },
 	{ name = "Test_Ember", title = "Ember", reason = "DEMAND_LOADED" },
 	{ name = "Test_Glass", title = "Glass", notes = "A glass skin.", reason = "DEMAND_LOADED" },
 	{ name = "Test_Mist", title = "Mist", reason = "DEP_DEMAND_LOADED" },
 	{ name = "Test_Off", title = "Off", reason = "DISABLED" },
 	{ name = "Test_Plain", title = "Plain" },
 }
-stub.addonMeta["Test_Ember"] = { ["X-Polestar-Skin"] = "ember, ember-dark" }
-stub.addonMeta["Test_Glass"] = { ["X-Polestar-Skin"] = "glass" }
-stub.addonMeta["Test_Mist"] = { ["X-Polestar-Skin"] = "mist" }
-stub.addonMeta["Test_Off"] = { ["X-Polestar-Skin"] = "off" }
+stub.addonMeta["Test_Ember"] = { ["X-HopHopQuest-Skin"] = "ember, ember-dark" }
+stub.addonMeta["Test_Glass"] = { ["X-HopHopQuest-Skin"] = "glass" }
+stub.addonMeta["Test_Mist"] = { ["X-HopHopQuest-Skin"] = "mist" }
+stub.addonMeta["Test_Off"] = { ["X-HopHopQuest-Skin"] = "off" }
 -- What each addon registers when the client loads it.
 fakeSkins = {
 	Test_Ember = function()
-		Polestar.Theme.RegisterSkin("ember", { api = 2, name = "Ember", addon = "Test_Ember", base = "hearth" })
-		Polestar.Theme.RegisterSkin("ember-dark", { api = 2, name = "Ember, dark", addon = "Test_Ember", base = "hearth", tokens = { bg = "#100804" } })
+		HopHopQuest.Theme.RegisterSkin("ember", { api = 2, name = "Ember", addon = "Test_Ember", base = "hearth" })
+		HopHopQuest.Theme.RegisterSkin("ember-dark", { api = 2, name = "Ember, dark", addon = "Test_Ember", base = "hearth", tokens = { bg = "#100804" } })
 	end,
-	Test_Glass = function() Polestar.Theme.RegisterSkin("glass", { api = 2, name = "Glass", addon = "Test_Glass", base = "halo" }) end,
-	Test_Mist = function() Polestar.Theme.RegisterSkin("mist", { api = 2, name = "Mist", addon = "Test_Mist", base = "polestar" }) end,
+	Test_Glass = function() HopHopQuest.Theme.RegisterSkin("glass", { api = 2, name = "Glass", addon = "Test_Glass", base = "halo" }) end,
+	Test_Mist = function() HopHopQuest.Theme.RegisterSkin("mist", { api = 2, name = "Mist", addon = "Test_Mist", base = "hophopquest" }) end,
 }
 loads = {}
 local load = C_AddOns.LoadAddOn
@@ -1025,19 +1025,19 @@ function C_AddOns.LoadAddOn(name)
 	return load(name)
 end"##
 			.into(),
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		// The world (the player's race, class, zone...): the login handlers before the Skin API's need it.
 		stubs: vec!["stub_world.lua"],
-		saved: vec![("Polestar".into(), r##"PolestarDB = { schema = 1, settings = { ui = { skin = "ember" } } }"##.into())],
+		saved: vec![("HopHopQuest".into(), r##"HopHopQuestDB = { schema = 1, settings = { ui = { skin = "ember" } } }"##.into())],
 		login: true,
 		script: r##"
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local out = { login = { T.SkinId(), table.concat(loads, ",") } }
 local list = {}
 for _, rec in ipairs(T.InstalledSkins()) do list[#list + 1] = { rec.addon, table.concat(rec.ids, ","), rec.loaded, rec.reason or false } end
 out.installed = list
 -- Picked: its addon loads, and the pick shows.
-Polestar.Set("ui.skin", "glass")
+HopHopQuest.Set("ui.skin", "glass")
 out.picked = { T.SkinId(), T.SkinKey(), table.concat(loads, ",") }
 -- Listed: the rest load, so every skin is in the picker; the one that cannot load is not.
 local values = {}
@@ -1058,10 +1058,10 @@ emit(out)"##
 		"every addon that declares skins, loaded or not; an addon without the line is not one"
 	);
 	assert_eq!(out["picked"], json!(["glass", "halo", "Test_Ember,Test_Glass"]));
-	assert_eq!(out["choices"], "polestar,halo,hearth,forever,blizzard,classic,ember,ember-dark,glass,mist");
+	assert_eq!(out["choices"], "hophopquest,halo,hearth,forever,blizzard,classic,ember,ember-dark,glass,mist");
 	assert_eq!(out["loads"], "Test_Ember,Test_Glass,Test_Mist", "each loaded once");
 	assert_eq!(out["off"], json!([false, "DISABLED"]));
-	assert_eq!(out["nobody"], json!([false, "no installed addon declares it (## X-Polestar-Skin)"]));
+	assert_eq!(out["nobody"], json!([false, "no installed addon declares it (## X-HopHopQuest-Skin)"]));
 	assert_eq!(out["again"], json!([true]), "registered already");
 }
 
@@ -1082,13 +1082,13 @@ fn a_chosen_skin_that_is_refused_says_so_once_naming_its_addon() {
 		end
 		emit({ ok = ok, why = why, brass = brass, other = other, line = line, id = T.SkinId() })"##,
 		false,
-		r##"PolestarDB = { schema = 1, settings = { ui = { skin = "brass" } } }"##,
+		r##"HopHopQuestDB = { schema = 1, settings = { ui = { skin = "brass" } } }"##,
 	);
 	assert_eq!(out["ok"], false);
 	assert_eq!((out["brass"].clone(), out["other"].clone()), (json!(1), json!(0)), "once, and only for the chosen skin");
 	let line = out["line"].as_str().unwrap();
 	assert!(line.contains("brass") && line.contains("unknown token \"bgg\""), "{line}");
-	assert_eq!(out["id"], "polestar", "HopHopQuest's own look stands in");
+	assert_eq!(out["id"], "hophopquest", "HopHopQuest's own look stands in");
 }
 
 // The game looks draw their art through Theme.TintArt: a skin's artTint (tint, brightness, desaturation) lies over
@@ -1101,13 +1101,13 @@ fn a_skin_s_art_tint_lies_over_the_game_looks_art_drawn_through_tint_art_and_goe
 		T.TintArt(t, 1, 0.82, 0, 0.9)
 		local out = { plain = rgb(), plainMark = t.psArtTinted or false }
 		T.RegisterSkin("dim", { name = "Dim", addon = "Test", base = "forever", artTint = { tint = { 0.5, 0.5, 1 }, brightness = -0.5 } })
-		T.RegisterSkin("flat", { name = "Flat", addon = "Test", base = "polestar", artTint = { tint = { 0.5, 0.5, 1 } } })
-		Polestar.Set("ui.skin", "dim")
+		T.RegisterSkin("flat", { name = "Flat", addon = "Test", base = "hophopquest", artTint = { tint = { 0.5, 0.5, 1 } } })
+		HopHopQuest.Set("ui.skin", "dim")
 		T.TintArt(t, 1, 0.82, 0, 0.9)
 		out.dim, out.dimMark = rgb(), t.psArtTinted or false
 		T.TintArt(t)
 		out.white = rgb()
-		Polestar.Set("ui.skin", "flat")
+		HopHopQuest.Set("ui.skin", "flat")
 		T.TintArt(t, 1, 0.82, 0, 0.9)
 		out.flat, out.flatMark = rgb(), t.psArtTinted or false
 		emit(out)"##);
@@ -1126,9 +1126,9 @@ const UI_FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 fn run_ui(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &UI_FILES)],
+		addons: vec![Addon::files("HopHopQuest", &UI_FILES)],
 		script: format!(
-			"uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nlocal GF = Polestar.UI.GuideFrame\nlocal F = PolestarGuideFrame\nlocal TABS = {{ {{ uistub.elwynn, 3 }}, {{ uistub.tailoring, 2 }}, {{ uistub.stormwindRep, 2 }} }}\nlocal function firstRow()\n\tfor _, r in ipairs(GF.rows) do if r:IsShown() and r.psGoal then return r end end\nend\n{script}"
+			"uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal F = HopHopQuestGuideFrame\nlocal TABS = {{ {{ uistub.elwynn, 3 }}, {{ uistub.tailoring, 2 }}, {{ uistub.stormwindRep, 2 }} }}\nlocal function firstRow()\n\tfor _, r in ipairs(GF.rows) do if r:IsShown() and r.psGoal then return r end end\nend\n{script}"
 		),
 		..Default::default()
 	})
@@ -1147,10 +1147,10 @@ fn n(v: &Value) -> f64 {
 fn a_registered_skin_s_guide_window_hooks_dress_rows_add_room_follow_renders_and_anchor_the_heads_up() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local seen = { rows = 0, renders = 0 }
 		local cards
-		local ok, why = T.RegisterSkin("dense", { name = "Dense", addon = "Test_Dense", base = "polestar",
+		local ok, why = T.RegisterSkin("dense", { name = "Dense", addon = "Test_Dense", base = "hophopquest",
 			hooks = {
 				guideRow = function(row, goal, info)
 					seen.rows = seen.rows + 1
@@ -1170,16 +1170,16 @@ fn a_registered_skin_s_guide_window_hooks_dress_rows_add_room_follow_renders_and
 			} })
 		uistub.openTabs(TABS, 1)
 		local before = math.floor(F:GetHeight() + 0.5)
-		Polestar.Set("ui.skin", "dense")
+		HopHopQuest.Set("ui.skin", "dense")
 		GF.Render()
 		local after = math.floor(F:GetHeight() + 0.5)
 		local r = firstRow()
-		local CT = Polestar.UI.ClassToast
+		local CT = HopHopQuest.UI.ClassToast
 		CT.ShowCard({ head = "LEVEL 10", title = "Something ready", act = { label = "Go", run = function() end } })
 		local _, rel = CT.frame:GetPoint(1)
 		local onCards = rel == cards
 		CT.Hide()
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		emit({ ok = ok, why = why or false, before = before, after = after, dense = r.psDense or false, rows = seen.rows > 0,
 			renders = seen.renders > 0, step = seen.step, parts = seen.parts, frac = seen.frac ~= nil, layoutY = seen.layoutY ~= nil,
@@ -1210,12 +1210,12 @@ fn a_registered_skin_s_guide_window_hooks_dress_rows_add_room_follow_renders_and
 fn a_part_a_skin_places_itself_leaves_the_guide_window_s_height_and_comes_back_when_no_skin_claims_it() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local P = GF.parts
 		local mine = CreateFrame("Frame", nil, UIParent)
 		mine:SetSize(240, 120)
 		local claim, offered = {}, {}
-		local ok, why = T.RegisterSkin("cards", { name = "Cards", addon = "Test_Cards", base = "polestar",
+		local ok, why = T.RegisterSkin("cards", { name = "Cards", addon = "Test_Cards", base = "hophopquest",
 			hooks = {
 				guidePlace = function(name, frame, width, height)
 					offered[name] = { width = width, height = height }
@@ -1230,7 +1230,7 @@ fn a_part_a_skin_places_itself_leaves_the_guide_window_s_height_and_comes_back_w
 		local function h() return math.floor(F:GetHeight() + 0.5) end
 		local house = h()
 		local homes = { after = P.after:GetParent(), tip = P.tip:GetParent() }
-		Polestar.Set("ui.skin", "cards")
+		HopHopQuest.Set("ui.skin", "cards")
 		GF.Render()
 		local hooked = h()
 		local function offer(name)
@@ -1248,7 +1248,7 @@ fn a_part_a_skin_places_itself_leaves_the_guide_window_s_height_and_comes_back_w
 		claim.after, claim.tip = nil, nil
 		GF.Render()
 		local back = { h = h(), after = P.after:GetParent() == homes.after, tip = P.tip:GetParent() == homes.tip }
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		emit({ ok = ok, why = why or false, house = house, hooked = hooked, seen = seen, noAfter = noAfter, noTip = noTip,
 			back = back, off = h() })"##,
@@ -1280,9 +1280,9 @@ fn a_part_a_skin_places_itself_leaves_the_guide_window_s_height_and_comes_back_w
 fn a_goal_a_skin_takes_leaves_the_guide_window_s_rows_and_comes_back_without_the_skin() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local offered = {}
-		local ok, why = T.RegisterSkin("taker", { name = "Taker", addon = "Test_Taker", base = "polestar",
+		local ok, why = T.RegisterSkin("taker", { name = "Taker", addon = "Test_Taker", base = "hophopquest",
 			hooks = {
 				guideTakes = function(goal)
 					offered[goal.t] = true
@@ -1299,10 +1299,10 @@ fn a_goal_a_skin_takes_leaves_the_guide_window_s_rows_and_comes_back_without_the
 			return table.concat(kinds, ",")
 		end
 		local house = rows()
-		Polestar.Set("ui.skin", "taker")
+		HopHopQuest.Set("ui.skin", "taker")
 		GF.Render()
 		local taken = rows()
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		emit({ ok = ok, why = why or false, house = house, taken = taken, back = rows(), kill = offered.kill or false,
 			collect = offered.collect or false, cap = T.HasCapability("surfaces.guideTakes") })"##,
@@ -1322,10 +1322,10 @@ fn a_goal_a_skin_takes_leaves_the_guide_window_s_rows_and_comes_back_without_the
 fn a_skin_sets_the_step_header_s_height_for_the_step_being_drawn() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local P = GF.parts
 		local seen = {}
-		local ok, why = T.RegisterSkin("header", { name = "Header", addon = "Test_Header", base = "polestar",
+		local ok, why = T.RegisterSkin("header", { name = "Header", addon = "Test_Header", base = "hophopquest",
 			hooks = {
 				guidePerson = function(person, width, h)
 					seen[#seen + 1] = { mine = person == P.person, width = width > 0, h = h }
@@ -1335,11 +1335,11 @@ fn a_skin_sets_the_step_header_s_height_for_the_step_being_drawn() {
 		uistub.openTabs(TABS, 1)
 		local function hs() return { person = math.floor(P.person:GetHeight() + 0.5), window = math.floor(F:GetHeight() + 0.5) } end
 		local house = hs()
-		Polestar.Set("ui.skin", "header")
+		HopHopQuest.Set("ui.skin", "header")
 		GF.Render()
 		local skinned = hs()
 		local last = seen[#seen] or {}
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		emit({ ok = ok, why = why or false, house = house, skinned = skinned, back = hs(), mine = last.mine or false,
 			width = last.width or false, h = last.h or false, cap = T.HasCapability("surfaces.guidePerson") })"##,
@@ -1359,17 +1359,17 @@ fn a_skin_sets_the_step_header_s_height_for_the_step_being_drawn() {
 fn a_skin_sets_the_step_s_card_and_up_next_in_from_the_window_s_left_edge() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local P = GF.parts
 		local asked = {}
-		local ok, why = T.RegisterSkin("rail", { name = "Rail", addon = "Test_Rail", base = "polestar",
+		local ok, why = T.RegisterSkin("rail", { name = "Rail", addon = "Test_Rail", base = "hophopquest",
 			hooks = {
 				guideInset = function(name)
 					asked[name] = true
 					return (name == "card" and 20) or (name == "upnext" and 10) or nil
 				end,
 			} })
-		Polestar.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcoming", 3)
 		uistub.openTabs(TABS, 1)
 		stub.advance(1)
 		local function at(f)
@@ -1381,11 +1381,11 @@ fn a_skin_sets_the_step_s_card_and_up_next_in_from_the_window_s_left_edge() {
 		local function snap() return { card = at(P.card), up = at(P.upnext), goals = math.floor(P.goals.Child:GetWidth() + 0.5) } end
 		local house = snap()
 		local shown = P.upnext:IsShown()
-		Polestar.Set("ui.skin", "rail")
+		HopHopQuest.Set("ui.skin", "rail")
 		GF.Render()
 		stub.advance(1)
 		local skinned = snap()
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		stub.advance(1)
 		emit({ ok = ok, why = why or false, house = house, skinned = skinned, back = snap(), shown = shown,
@@ -1410,17 +1410,17 @@ fn a_skin_sets_the_step_s_card_and_up_next_in_from_the_window_s_left_edge() {
 fn a_skin_hears_each_up_next_row_with_its_step_and_its_touch_goes_with_it() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local seen = {}
-		local ok, why = T.RegisterSkin("uprow", { name = "Up row", addon = "Test_UpRow", base = "polestar",
+		local ok, why = T.RegisterSkin("uprow", { name = "Up row", addon = "Test_UpRow", base = "hophopquest",
 			hooks = {
 				guideUpRow = function(row, v, i)
 					seen[#seen + 1] = { i = i, step = type(v) == "table" and v.title or false, mine = row.psIndex == i }
 					row.Text:SetText("#" .. i)
 				end,
 			} })
-		Polestar.Set("ui.upcoming", 3)
-		Polestar.Set("ui.upcomingOpen", true)
+		HopHopQuest.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcomingOpen", true)
 		uistub.openTabs(TABS, 1)
 		local function texts()
 			local out = {}
@@ -1428,10 +1428,10 @@ fn a_skin_hears_each_up_next_row_with_its_step_and_its_touch_goes_with_it() {
 			return out
 		end
 		local house = texts()
-		Polestar.Set("ui.skin", "uprow")
+		HopHopQuest.Set("ui.skin", "uprow")
 		GF.Render()
 		local skinned = texts()
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		emit({ ok = ok, why = why or false, house = house, skinned = skinned, back = texts(), seen = seen,
 			cap = T.HasCapability("surfaces.guideUpRow") })"##,
@@ -1456,10 +1456,10 @@ fn a_skin_hears_each_up_next_row_with_its_step_and_its_touch_goes_with_it() {
 fn a_skin_answers_which_parts_the_guide_window_shows_against_the_default_and_the_default_changes_nothing() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local P = GF.parts
 		local asked, flip = {}, false
-		local ok, why = T.RegisterSkin("shows", { name = "Shows", addon = "Test_Shows", base = "polestar",
+		local ok, why = T.RegisterSkin("shows", { name = "Shows", addon = "Test_Shows", base = "hophopquest",
 			hooks = {
 				guideShows = function(name, default)
 					asked[name] = type(default)
@@ -1467,8 +1467,8 @@ fn a_skin_answers_which_parts_the_guide_window_shows_against_the_default_and_the
 					return default
 				end,
 			} })
-		Polestar.Set("ui.upcoming", 3)
-		Polestar.Set("ui.upcomingOpen", false)
+		HopHopQuest.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcomingOpen", false)
 		uistub.openTabs(TABS, 1)
 		stub.advance(1)
 		local function snap()
@@ -1483,28 +1483,28 @@ fn a_skin_answers_which_parts_the_guide_window_shows_against_the_default_and_the
 			return { doneLine = doneLine, doneRows = doneRows, head = P.upnext.Toggle:IsShown(), upRows = upRows }
 		end
 		local function tipIn(compactOn)
-			Polestar.Set("ui.compact", compactOn)
+			HopHopQuest.Set("ui.compact", compactOn)
 			GF.Render()
 			stub.advance(0.5)
 			local shown = P.tip:IsShown()
-			Polestar.Set("ui.compact", false)
+			HopHopQuest.Set("ui.compact", false)
 			GF.Render()
 			stub.advance(0.5)
 			return shown
 		end
 		local function tall()
-			Polestar.Set("ui.maxHeight", 0.1)
+			HopHopQuest.Set("ui.maxHeight", 0.1)
 			GF.Render()
 			stub.advance(0.5)
 			local h = math.floor(F:GetHeight() + 0.5)
-			Polestar.Set("ui.maxHeight", 0.5)
+			HopHopQuest.Set("ui.maxHeight", 0.5)
 			GF.Render()
 			stub.advance(0.5)
 			return h
 		end
 		local house = snap()
 		house.tipCompact, house.tip, house.capped = tipIn(true), tipIn(false), tall()
-		Polestar.Set("ui.skin", "shows")
+		HopHopQuest.Set("ui.skin", "shows")
 		GF.Render()
 		stub.advance(0.5)
 		local same = snap()
@@ -1514,11 +1514,11 @@ fn a_skin_answers_which_parts_the_guide_window_shows_against_the_default_and_the
 		stub.advance(0.5)
 		local flipped = snap()
 		flipped.tipCompact, flipped.capped = tipIn(true), tall()
-		Polestar.Set("ui.showNotes", false)
+		HopHopQuest.Set("ui.showNotes", false)
 		flipped.notesOff = tipIn(true)
-		Polestar.Set("ui.showNotes", true)
+		HopHopQuest.Set("ui.showNotes", true)
 		flip = false
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render()
 		stub.advance(0.5)
 		local back = snap()
@@ -1558,9 +1558,9 @@ const CARD_FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"
 fn run_cards(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &CARD_FILES), Addon::name("Polestar_Skin_Example")],
+		addons: vec![Addon::files("HopHopQuest", &CARD_FILES), Addon::name("HopHopQuest_Skin_Example")],
 		script: format!(
-			"uistub.install({{ noNav = true }})\nstub.login()\nPolestar.UI.LoadOptions()\nstub.strictFonts = true\nlocal T, UI, O = Polestar.Theme, Polestar.UI, Polestar.UI.Options\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\nlocal function showTheme() UI.ShowOptions(\"theme\"); O.Select(\"theme\", \"Colour\") end\nlocal function cards(key) return O.Controls(\"theme\", \"Colour\")[key].psCardBy end\n{script}"
+			"uistub.install({{ noNav = true }})\nstub.login()\nHopHopQuest.UI.LoadOptions()\nstub.strictFonts = true\nlocal T, UI, O = HopHopQuest.Theme, HopHopQuest.UI, HopHopQuest.UI.Options\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\nlocal function showTheme() UI.ShowOptions(\"theme\"); O.Select(\"theme\", \"Colour\") end\nlocal function cards(key) return O.Controls(\"theme\", \"Colour\")[key].psCardBy end\n{script}"
 		),
 		..Default::default()
 	})
@@ -1578,7 +1578,7 @@ fn run_cards(script: &str) -> Value {
 fn the_picker_s_cards_draw_each_skin_s_miniature_with_its_own_painters_whatever_skin_is_in_use() {
 	let out = run_cards(
 		r##"
-		local arrow = hexOf({ Polestar.Nav.RGB("arrow") })
+		local arrow = hexOf({ HopHopQuest.Nav.RGB("arrow") })
 		showTheme()
 		local function strings(frame, list)
 			for _, r in ipairs({ frame:GetRegions() }) do
@@ -1598,27 +1598,27 @@ fn the_picker_s_cards_draw_each_skin_s_miniature_with_its_own_painters_whatever_
 				accent = hexOf({ T.Color("accent") }), text = all and n >= 4, label = button.Label:GetText() }
 		end
 		local out = {}
-		for _, id in ipairs({ "polestar", "halo", "hearth", "forever", "blizzard", "classic", "moonlit" }) do out[id] = card(cards("ui.skin"), id) end
+		for _, id in ipairs({ "hophopquest", "halo", "hearth", "forever", "blizzard", "classic", "moonlit" }) do out[id] = card(cards("ui.skin"), id) end
 		for _, id in ipairs({ "dusk", "night", "graphite", "moonlit" }) do out["scheme " .. id] = card(cards("ui.scheme"), id) end
-		out.live = { T.SkinId(), PolestarGuideFrame.psSkin.skin, (T.FontSpec("name")):match("[^\\]+$"), hexOf({ Polestar.Nav.RGB("arrow") }) == arrow }
+		out.live = { T.SkinId(), HopHopQuestGuideFrame.psSkin.skin, (T.FontSpec("name")):match("[^\\]+$"), hexOf({ HopHopQuest.Nav.RGB("arrow") }) == arrow }
 		emit(out)"##,
 	);
 	let row = |k: &str| json!([out[k]["look"], out[k]["face"], out[k]["band"], out[k]["bar"], out[k]["button"], out[k]["text"]]);
-	assert_eq!(row("polestar"), json!(["polestar", "FRIZQT__.TTF", true, false, "polestar", true]), "HopHopQuest's own: the band, the progress line");
+	assert_eq!(row("hophopquest"), json!(["hophopquest", "FRIZQT__.TTF", true, false, "hophopquest", true]), "HopHopQuest's own: the band, the progress line");
 	assert_eq!(row("halo"), json!(["halo", "FiraSans-SemiBold.ttf", false, false, "halo", true]), "Halo: Fira Sans, no band");
 	assert_eq!(row("hearth"), json!(["hearth", "FRIZQT__.TTF", false, false, "hearth", true]), "Hearth: its own window paint and slim line");
 	for id in ["forever", "blizzard", "classic"] {
 		assert_eq!(row(id), json!([id, "FRIZQT__.TTF", false, true, id, true]), "{id}: its own window paint, the game's status bar");
 	}
-	assert_eq!(row("moonlit"), json!(["moonlit/polestar", "FiraSans-SemiBold.ttf", true, false, "moonlit/polestar", true]), "a skin from another addon: its font");
-	assert_eq!(out["polestar"]["fill"], out["polestar"]["accent"], "the house's accent button: the accent fill");
-	assert_eq!(out["polestar"]["label"], "Accept");
-	assert_eq!((out["polestar"]["ground"].clone(), out["moonlit"]["ground"].clone()), (json!("181d2d"), json!("12142a")), "each on its own ground");
+	assert_eq!(row("moonlit"), json!(["moonlit/hophopquest", "FiraSans-SemiBold.ttf", true, false, "moonlit/hophopquest", true]), "a skin from another addon: its font");
+	assert_eq!(out["hophopquest"]["fill"], out["hophopquest"]["accent"], "the house's accent button: the accent fill");
+	assert_eq!(out["hophopquest"]["label"], "Accept");
+	assert_eq!((out["hophopquest"]["ground"].clone(), out["moonlit"]["ground"].clone()), (json!("181d2d"), json!("12142a")), "each on its own ground");
 	for (id, ground) in [("dusk", "181d2d"), ("night", "0a0d16"), ("graphite", "212325"), ("moonlit", "12142a")] {
 		let k = format!("scheme {id}");
-		assert_eq!((out[&k]["look"].clone(), out[&k]["ground"].clone()), (json!("polestar"), json!(ground)), "{k}: HopHopQuest's own look in it");
+		assert_eq!((out[&k]["look"].clone(), out[&k]["ground"].clone()), (json!("hophopquest"), json!(ground)), "{k}: HopHopQuest's own look in it");
 	}
-	assert_eq!(out["live"], json!(["polestar", "polestar", "FRIZQT__.TTF", true]), "the live skin, guide window, font and arrow untouched");
+	assert_eq!(out["live"], json!(["hophopquest", "hophopquest", "FRIZQT__.TTF", true]), "the live skin, guide window, font and arrow untouched");
 }
 
 // A game look's card lays the look's ground and gold edge on the card, under the window: the client's frame art covers
@@ -1630,7 +1630,7 @@ fn a_game_look_s_card_keeps_its_ground_and_gold_edge_under_the_window_s_art() {
 		r##"
 		showTheme()
 		local out = {}
-		for _, id in ipairs({ "polestar", "halo", "hearth", "forever", "blizzard", "classic" }) do
+		for _, id in ipairs({ "hophopquest", "halo", "hearth", "forever", "blizzard", "classic" }) do
 			local p = cards("ui.skin")[id].Art.psSkinCard
 			local edge = p.hintEdge[1]
 			out[id] = { p.hint:IsShown(), p.hint:IsShown() and hexOf({ p.hint:GetVertexColor() }) or false,
@@ -1638,7 +1638,7 @@ fn a_game_look_s_card_keeps_its_ground_and_gold_edge_under_the_window_s_art() {
 		end
 		emit(out)"##,
 	);
-	for id in ["polestar", "halo", "hearth"] {
+	for id in ["hophopquest", "halo", "hearth"] {
 		assert_eq!(out[id], json!([false, false, false]), "{id}: no game frame to hint at");
 	}
 	for (id, ground) in [("forever", "000000"), ("blizzard", "000000"), ("classic", "171730")] {
@@ -1657,23 +1657,23 @@ fn a_variant_s_card_draws_the_variant_and_the_skin_s_card_follows_the_variant_in
 			{ id = "flat", name = "Flat", tokens = { accent = "#ff00ff" } },
 			{ id = "forever", name = "On WoW Forever", base = "forever" },
 		} })
-		Polestar.Set("ui.skin", "duo")
+		HopHopQuest.Set("ui.skin", "duo")
 		showTheme()
 		local function look(by, id)
 			local p = by[id].Art.psSkinCard
 			return { p.win.psSkin.skin, p.foot.Status:IsShown(), hexOf({ p.accent:GetVertexColor() }) }
 		end
 		local out = { ok = ok, why = why or false, flat = look(cards("Variant"), "flat"), forever = look(cards("Variant"), "forever"),
-			skin = look(cards("ui.skin"), "duo"), live = { T.SkinVariant("duo"), T.SkinKey(), PolestarGuideFrame.psSkin.skin } }
-		Polestar.Set("ui.skinVariants.duo", "forever")
-		out.picked = { skin = look(cards("ui.skin"), "duo"), flat = look(cards("Variant"), "flat"), live = { T.SkinKey(), PolestarGuideFrame.psSkin.skin } }
+			skin = look(cards("ui.skin"), "duo"), live = { T.SkinVariant("duo"), T.SkinKey(), HopHopQuestGuideFrame.psSkin.skin } }
+		HopHopQuest.Set("ui.skinVariants.duo", "forever")
+		out.picked = { skin = look(cards("ui.skin"), "duo"), flat = look(cards("Variant"), "flat"), live = { T.SkinKey(), HopHopQuestGuideFrame.psSkin.skin } }
 		emit(out)"##,
 	);
 	assert_eq!(out["ok"], true, "registered: {}", out["why"]);
-	assert_eq!(out["flat"], json!(["duo/polestar", false, "ff00ff"]), "the flat variant: HopHopQuest's own look in its accent");
+	assert_eq!(out["flat"], json!(["duo/hophopquest", false, "ff00ff"]), "the flat variant: HopHopQuest's own look in its accent");
 	assert_eq!(out["forever"], json!(["duo/forever", true, "ffd100"]), "the other: WoW Forever's paint and status bar");
 	assert_eq!(out["skin"], out["flat"], "the skin's card: the variant in use");
-	assert_eq!(out["live"], json!(["flat", "polestar", "duo/polestar"]), "the cards leave the live variant alone");
+	assert_eq!(out["live"], json!(["flat", "hophopquest", "duo/hophopquest"]), "the cards leave the live variant alone");
 	assert_eq!(out["picked"]["skin"], out["forever"], "the skin's card follows the pick");
 	assert_eq!(out["picked"]["flat"], out["flat"], "a variant's card stays that variant");
 	assert_eq!(out["picked"]["live"], json!(["forever", "duo/forever"]));
@@ -1688,8 +1688,8 @@ fn a_skin_s_own_painters_paint_its_card_and_one_that_raises_there_leaves_the_ski
 		r##"
 		local painted, raised = {}, 0
 		local function mark(frame, base) base(frame); painted[frame] = true end
-		local ok1, why1 = T.RegisterSkin("own", { name = "Own", addon = "Test_Own", base = "polestar", paint = { window = mark, checkbox = mark } })
-		local ok2, why2 = T.RegisterSkin("boom", { name = "Boom", addon = "Test_Boom", base = "polestar",
+		local ok1, why1 = T.RegisterSkin("own", { name = "Own", addon = "Test_Own", base = "hophopquest", paint = { window = mark, checkbox = mark } })
+		local ok2, why2 = T.RegisterSkin("boom", { name = "Boom", addon = "Test_Boom", base = "hophopquest",
 			paint = { window = function() raised = raised + 1; error("boom") end } })
 		showTheme()
 		local own, boom = cards("ui.skin").own.Art.psSkinCard, cards("ui.skin").boom.Art.psSkinCard
@@ -1697,15 +1697,15 @@ fn a_skin_s_own_painters_paint_its_card_and_one_that_raises_there_leaves_the_ski
 			own = { own.win.psSkin.skin, painted[own.win] or false, painted[own.rows[1].Check] or false },
 			boom = { boom.win.psSkin.skin, hexOf({ boom.win.psSkin.bg:GetVertexColor() }), raised > 0, T.SkinInfo("boom").failed or false },
 			live = T.SkinId() }
-		Polestar.Set("ui.skin", "boom")
+		HopHopQuest.Set("ui.skin", "boom")
 		out.picked = { T.SkinId(), T.SkinInfo("boom").failed and true or false }
 		emit(out)"##,
 	);
 	assert_eq!(out["ok"], json!([true, true, false, false]));
-	assert_eq!(out["own"], json!(["own/polestar", true, true]), "its window and tick box painters ran on its card");
-	assert_eq!(out["boom"], json!(["boom/polestar", "181d2d", true, false]), "the base paint on the card, the skin not failed");
-	assert_eq!(out["live"], "polestar");
-	assert_eq!(out["picked"], json!(["polestar", true]), "in use, its painter fails it");
+	assert_eq!(out["own"], json!(["own/hophopquest", true, true]), "its window and tick box painters ran on its card");
+	assert_eq!(out["boom"], json!(["boom/hophopquest", "181d2d", true, false]), "the base paint on the card, the skin not failed");
+	assert_eq!(out["live"], "hophopquest");
+	assert_eq!(out["picked"], json!(["hophopquest", true]), "in use, its painter fails it");
 }
 
 // The picker's variant cards tell the variants apart at card size: a skin's own second accent and glow sit as dots
@@ -1716,7 +1716,7 @@ fn a_skin_s_own_painters_paint_its_card_and_one_that_raises_there_leaves_the_ski
 fn a_variant_s_card_shows_its_own_second_accent_and_glow_beside_the_accent() {
 	let out = run_cards(
 		r##"
-		Polestar.Set("ui.skin", "moonlit")
+		HopHopQuest.Set("ui.skin", "moonlit")
 		showTheme()
 		local function swatches(by, id)
 			local p = by[id].Art.psSkinCard
@@ -1726,10 +1726,10 @@ fn a_variant_s_card_shows_its_own_second_accent_and_glow_beside_the_accent() {
 		local function all()
 			local variants, skins = cards("Variant"), cards("ui.skin")
 			return { full = swatches(variants, "full"), new = swatches(variants, "new"), halo = swatches(skins, "halo"),
-				polestar = swatches(skins, "polestar"), forever = swatches(skins, "forever"), scheme = swatches(cards("ui.scheme"), "moonlit") }
+				hophopquest = swatches(skins, "hophopquest"), forever = swatches(skins, "forever"), scheme = swatches(cards("ui.scheme"), "moonlit") }
 		end
 		local out = all()
-		Polestar.Set("ui.accent", { 1, 0, 0 })
+		HopHopQuest.Set("ui.accent", { 1, 0, 0 })
 		local own = all()
 		out.fullOwn, out.newOwn = own.full, own.new
 		emit(out)"##,
@@ -1738,20 +1738,20 @@ fn a_variant_s_card_shows_its_own_second_accent_and_glow_beside_the_accent() {
 	assert_eq!(out["new"], json!({ "accent": "afc0ff", "accent2": "7f9cff", "glow": "6f8dff" }), "New moon: blue");
 	assert_eq!(out["fullOwn"], json!({ "accent": "ff0000", "accent2": "d8e0ff", "glow": "c8d4ff" }), "the player's accent, the variant's own swatches");
 	assert_eq!(out["newOwn"], json!({ "accent": "ff0000", "accent2": "7f9cff", "glow": "6f8dff" }));
-	for k in ["halo", "polestar", "forever", "scheme"] {
+	for k in ["halo", "hophopquest", "forever", "scheme"] {
 		assert_eq!((out[k]["accent2"].clone(), out[k]["glow"].clone()), (json!(false), json!(false)), "{k}: the accent alone");
 	}
 }
 
-// The skins in the download (our skins' folder, Polestar_Skins) and the example skin, as the Theme
+// The skins in the download (our skins' folder, HopHopQuest_Skins) and the example skin, as the Theme
 // page gets them.
 fn run_all_cards(script: &str) -> Value {
-	let addons = vec![Addon::files("Polestar", &CARD_FILES), Addon::name("Polestar_Skins"), Addon::name("Polestar_Skin_Example")];
+	let addons = vec![Addon::files("HopHopQuest", &CARD_FILES), Addon::name("HopHopQuest_Skins"), Addon::name("HopHopQuest_Skin_Example")];
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons,
 		script: format!(
-			"uistub.install({{ noNav = true }})\nstub.login()\nPolestar.UI.LoadOptions()\nstub.strictFonts = true\nlocal T, UI, O = Polestar.Theme, Polestar.UI, Polestar.UI.Options\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\nUI.ShowOptions(\"theme\"); O.Select(\"theme\", \"Colour\")\nlocal row = O.Controls(\"theme\", \"Colour\")[\"ui.skin\"]\nlocal by = row.psCardBy\n{script}"
+			"uistub.install({{ noNav = true }})\nstub.login()\nHopHopQuest.UI.LoadOptions()\nstub.strictFonts = true\nlocal T, UI, O = HopHopQuest.Theme, HopHopQuest.UI, HopHopQuest.UI.Options\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\nUI.ShowOptions(\"theme\"); O.Select(\"theme\", \"Colour\")\nlocal row = O.Controls(\"theme\", \"Colour\")[\"ui.skin\"]\nlocal by = row.psCardBy\n{script}"
 		),
 		..Default::default()
 	})
@@ -1801,7 +1801,7 @@ fn the_skin_picker_shows_every_installed_look_in_its_group_on_a_grid_that_fits_t
 					if a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4] then overlap = true end
 				end
 			end
-			return { cols = n, fits = right <= (row.psInset or 12) + width + 0.5, overlap = overlap, least = by.polestar:GetWidth() >= 202 }
+			return { cols = n, fits = right <= (row.psInset or 12) + width + 0.5, overlap = overlap, least = by.hophopquest:GetWidth() >= 202 }
 		end
 		emit({ count = #ids, cards = cards, heads = heads, narrow = grid(560), mid = grid(720), wide = grid(980) })"##,
 	);
@@ -1828,7 +1828,7 @@ fn a_skin_card_click_picks_the_look_and_the_card_under_the_pointer_lights() {
 		r##"
 		local function edge(c) return { hexOf({ c.psBorder[1]:GetVertexColor() }), c.psBorderSize, c.Check:IsShown() } end
 		by.vellum:Click("LeftButton")
-		local out = { skin = T.SkinId(), vellum = edge(by.vellum), polestar = edge(by.polestar), accent = hexOf({ T.Accent() }) }
+		local out = { skin = T.SkinId(), vellum = edge(by.vellum), hophopquest = edge(by.hophopquest), accent = hexOf({ T.Accent() }) }
 		local rest = edge(by.beacon)
 		by.beacon:GetScript("OnEnter")(by.beacon)
 		out.hover = { edge(by.beacon), hexOf({ by.beacon.Name:GetTextColor() }) }
@@ -1839,7 +1839,7 @@ fn a_skin_card_click_picks_the_look_and_the_card_under_the_pointer_lights() {
 	);
 	assert_eq!(out["skin"], "vellum");
 	assert_eq!(out["vellum"], json!([out["accent"].clone(), 2, true]), "the chosen card: the accent edge, 2px, the check");
-	assert_eq!(out["polestar"][2], false, "no check on another card");
+	assert_eq!(out["hophopquest"][2], false, "no check on another card");
 	assert_ne!(out["hover"][0][0], out["rest"][0], "under the pointer: a lighter edge");
 	assert_eq!(out["left"], out["rest"], "back when the pointer leaves");
 }
@@ -1851,7 +1851,7 @@ fn a_skin_card_click_picks_the_look_and_the_card_under_the_pointer_lights() {
 fn a_variant_drawn_from_another_look_dresses_the_open_guide_window_in_it_and_back() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local foot = GF.parts.foot
 		local ok, why = T.RegisterSkin("duo", { name = "Duo", addon = "Test_Duo", defaultVariant = "flat", variants = {
 			{ id = "flat", name = "Flat" },
@@ -1863,18 +1863,18 @@ fn a_variant_drawn_from_another_look_dresses_the_open_guide_window_in_it_and_bac
 			local bar = rawget(foot, "Status")
 			return { key = T.SkinKey(), line = foot.Line:IsShown(), bar = bar and bar:IsShown() or false }
 		end
-		Polestar.Set("ui.skin", "duo")
+		HopHopQuest.Set("ui.skin", "duo")
 		local out = { ok = ok, why = why or false, flat = look() }
-		Polestar.Set("ui.skinVariants.duo", "forever")
+		HopHopQuest.Set("ui.skinVariants.duo", "forever")
 		out.forever = look()
-		Polestar.Set("ui.skinVariants.duo", "blizzard")
+		HopHopQuest.Set("ui.skinVariants.duo", "blizzard")
 		out.blizzard = look()
-		Polestar.Set("ui.skinVariants.duo", "flat")
+		HopHopQuest.Set("ui.skinVariants.duo", "flat")
 		out.back = look()
 		emit(out)"##,
 	);
 	assert_eq!(out["ok"], true, "registered: {}", out["why"]);
-	assert_eq!(out["flat"], json!({ "key": "polestar", "line": true, "bar": false }));
+	assert_eq!(out["flat"], json!({ "key": "hophopquest", "line": true, "bar": false }));
 	assert_eq!(out["forever"], json!({ "key": "forever", "line": false, "bar": true }), "dressed as WoW Forever: its status bar");
 	assert_eq!(out["blizzard"], json!({ "key": "blizzard", "line": false, "bar": true }));
 	assert_eq!(out["back"], out["flat"], "back to the house's progress line");
@@ -1891,7 +1891,7 @@ fn a_layout_registers_with_structure_hooks_only_and_a_skin_s_fields_are_refused(
 			return { ok = ok, msg = msg or false }
 		end
 		local function spec(extra)
-			local s = { api = 2, name = "Ledger", addon = "Polestar_Layout_Ledger" }
+			local s = { api = 2, name = "Ledger", addon = "HopHopQuest_Layout_Ledger" }
 			for k, v in pairs(extra or {}) do s[k] = v end
 			return s
 		end
@@ -1932,9 +1932,9 @@ fn a_layout_registers_with_structure_hooks_only_and_a_skin_s_fields_are_refused(
 		assert_eq!(out[k]["ok"], false, "{k} refused");
 	}
 	assert_eq!(out["good"], json!({ "ok": true, "msg": false }));
-	assert_eq!(out["again"]["msg"], "the id \"ledger\" is taken (Polestar_Layout_Ledger)");
+	assert_eq!(out["again"]["msg"], "the id \"ledger\" is taken (HopHopQuest_Layout_Ledger)");
 	assert_eq!(out["list"], json!(["ledger"]), "only the one that registered");
-	assert_eq!(out["info"], json!(["Ledger", "Polestar_Layout_Ledger", "Ruled columns", 2, "guideInset,guideShows", false]));
+	assert_eq!(out["info"], json!(["Ledger", "HopHopQuest_Layout_Ledger", "Ruled columns", 2, "guideInset,guideShows", false]));
 	assert_eq!(out["inUse"], false, "not in use until chosen");
 	assert_eq!(out["none"], false);
 }
@@ -1947,24 +1947,24 @@ fn a_layout_registers_with_structure_hooks_only_and_a_skin_s_fields_are_refused(
 fn the_layout_s_hook_answers_before_the_skin_s_and_the_skin_s_tokens_still_apply() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local P = GF.parts
 		local events = {}
 		local skinUp = 0
-		assert(T.RegisterSkin("rail", { name = "Rail", addon = "Test_Rail", base = "polestar", tokens = { accent = "#ff8800" },
+		assert(T.RegisterSkin("rail", { name = "Rail", addon = "Test_Rail", base = "hophopquest", tokens = { accent = "#ff8800" },
 			hooks = {
 				guideInset = function(name) return name == "card" and 20 or 0 end,
 				guideUpRow = function() skinUp = skinUp + 1 end,
 			} }))
-		local ok, why = T.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "Polestar_Layout_Ledger",
+		local ok, why = T.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "HopHopQuest_Layout_Ledger",
 			hooks = { guideInset = function(name) return name == "card" and 40 or 0 end },
 			onApply = function(id) events[#events + 1] = "apply " .. id end,
 			onLeave = function(id) events[#events + 1] = "leave " .. id end })
 		local broken = false
-		assert(T.RegisterLayout("broken", { api = 2, name = "Broken", addon = "Polestar_Layout_Broken",
+		assert(T.RegisterLayout("broken", { api = 2, name = "Broken", addon = "HopHopQuest_Layout_Broken",
 			hooks = { guideInset = function(name) if broken then error("boom") end return 60 end } }))
-		Polestar.Set("ui.upcoming", 3)
-		Polestar.Set("ui.upcomingOpen", true)
+		HopHopQuest.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcomingOpen", true)
 		uistub.openTabs(TABS, 1)
 		stub.advance(1)
 		local function x()
@@ -1978,16 +1978,16 @@ fn the_layout_s_hook_answers_before_the_skin_s_and_the_skin_s_tokens_still_apply
 			return string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
 		end
 		local out = { ok = ok, why = why or false, house = x() }
-		Polestar.Set("ui.skin", "rail")
+		HopHopQuest.Set("ui.skin", "rail")
 		out.skin = x()
 		skinUp = 0
 		out.set = { T.SetLayout("ledger") }
-		out.layout = { x(), T.LayoutId(), T.SkinId(), accent(), skinUp > 0, Polestar.Get("ui.layout") }
-		Polestar.Set("ui.skin", "polestar")
+		out.layout = { x(), T.LayoutId(), T.SkinId(), accent(), skinUp > 0, HopHopQuest.Get("ui.layout") }
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.layoutAlone = x()
-		Polestar.Set("ui.skin", "rail")
+		HopHopQuest.Set("ui.skin", "rail")
 		out.back = { T.SetLayout() }
-		out.skinAgain = { x(), T.LayoutId() or false, Polestar.Get("ui.layout") or false }
+		out.skinAgain = { x(), T.LayoutId() or false, HopHopQuest.Get("ui.layout") or false }
 		out.events = table.concat(events, ",")
 		out.missing = { T.SetLayout("nobody") }
 		T.SetLayout("broken")
@@ -1995,7 +1995,7 @@ fn the_layout_s_hook_answers_before_the_skin_s_and_the_skin_s_tokens_still_apply
 		broken = true
 		x()
 		stub.advance(1)
-		out.failed = { x(), T.LayoutId() or false, Polestar.Get("ui.layout"), T.LayoutInfo("broken").failed ~= nil }
+		out.failed = { x(), T.LayoutId() or false, HopHopQuest.Get("ui.layout"), T.LayoutInfo("broken").failed ~= nil }
 		emit(out)"##,
 	);
 	assert_eq!(out["ok"], true, "registered: {}", out["why"]);
@@ -2012,7 +2012,7 @@ fn the_layout_s_hook_answers_before_the_skin_s_and_the_skin_s_tokens_still_apply
 	assert_eq!(out["back"], json!([true]));
 	assert_eq!(out["skinAgain"], json!([out["skin"].clone(), json!(false), json!(false)]), "HopHopQuest's own layout again: unset, the skin's hook answers");
 	assert_eq!(out["events"], "apply ledger,leave ledger");
-	assert_eq!(out["missing"], json!([false, "no installed addon declares it (## X-Polestar-Layout)"]));
+	assert_eq!(out["missing"], json!([false, "no installed addon declares it (## X-HopHopQuest-Layout)"]));
 	assert_eq!(n(&out["broken"]) - house, 60.0, "{out}");
 	assert_eq!(n(&out["failed"][0]) - house, 20.0, "a failed layout is off: the skin's hook again: {out}");
 	assert_eq!(out["failed"][1], false);
@@ -2020,31 +2020,31 @@ fn the_layout_s_hook_answers_before_the_skin_s_and_the_skin_s_tokens_still_apply
 	assert_eq!(out["failed"][3], true);
 }
 
-// Installed layout addons (## X-Polestar-Layout): listed whether loaded or not; one that loads on demand loads at
+// Installed layout addons (## X-HopHopQuest-Layout): listed whether loaded or not; one that loads on demand loads at
 // login when the saved layout is its own and is in use once it registers, and loads when the player picks one of
-// its layouts. The install check leaves a Polestar_Layout_* folder alone, as it does a skin addon: its version is
+// its layouts. The install check leaves a HopHopQuest_Layout_* folder alone, as it does a skin addon: its version is
 // its own.
 #[test]
 fn installed_layout_addons_are_found_in_the_toc_and_load_on_demand_when_saved_or_picked() {
 	let out = emitted(&RunAddon {
 		before: r##"
 stub.addons = {
-	{ name = "Polestar" },
-	{ name = "Polestar_Layout_Ledger", title = "Ledger" },
-	{ name = "Polestar_Layout_Rail", title = "Rail" },
-	{ name = "Polestar_Layout_Off", title = "Off", reason = "DISABLED" },
+	{ name = "HopHopQuest" },
+	{ name = "HopHopQuest_Layout_Ledger", title = "Ledger" },
+	{ name = "HopHopQuest_Layout_Rail", title = "Rail" },
+	{ name = "HopHopQuest_Layout_Off", title = "Off", reason = "DISABLED" },
 	{ name = "Test_Plain", title = "Plain" },
 }
-stub.addonMeta["Polestar_Layout_Ledger"] = { ["X-Polestar-Layout"] = "ledger, ledger-wide", Version = "9.9.9" }
-stub.addonMeta["Polestar_Layout_Rail"] = { ["X-Polestar-Layout"] = "rail", Version = "0.1" }
-stub.addonMeta["Polestar_Layout_Off"] = { ["X-Polestar-Layout"] = "off" }
+stub.addonMeta["HopHopQuest_Layout_Ledger"] = { ["X-HopHopQuest-Layout"] = "ledger, ledger-wide", Version = "9.9.9" }
+stub.addonMeta["HopHopQuest_Layout_Rail"] = { ["X-HopHopQuest-Layout"] = "rail", Version = "0.1" }
+stub.addonMeta["HopHopQuest_Layout_Off"] = { ["X-HopHopQuest-Layout"] = "off" }
 local function layout(id, addon)
-	Polestar.Theme.RegisterLayout(id, { api = 2, name = id, addon = addon,
+	HopHopQuest.Theme.RegisterLayout(id, { api = 2, name = id, addon = addon,
 		hooks = { guideInset = function() return 8 end } })
 end
 fakeLayouts = {
-	Polestar_Layout_Ledger = function() layout("ledger", "Polestar_Layout_Ledger") layout("ledger-wide", "Polestar_Layout_Ledger") end,
-	Polestar_Layout_Rail = function() layout("rail", "Polestar_Layout_Rail") end,
+	HopHopQuest_Layout_Ledger = function() layout("ledger", "HopHopQuest_Layout_Ledger") layout("ledger-wide", "HopHopQuest_Layout_Ledger") end,
+	HopHopQuest_Layout_Rail = function() layout("rail", "HopHopQuest_Layout_Rail") end,
 }
 loads = {}
 local load = C_AddOns.LoadAddOn
@@ -2059,12 +2059,12 @@ function C_AddOns.LoadAddOn(name)
 	return load(name)
 end"##
 			.into(),
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		stubs: vec!["stub_world.lua"],
-		saved: vec![("Polestar".into(), r##"PolestarDB = { schema = 1, settings = { ui = { layout = "ledger" } } }"##.into())],
+		saved: vec![("HopHopQuest".into(), r##"HopHopQuestDB = { schema = 1, settings = { ui = { layout = "ledger" } } }"##.into())],
 		login: true,
 		script: r##"
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local out = { login = { T.LayoutId() or false, table.concat(loads, ","), T.SkinHookValue("guideInset", "card") } }
 local list = {}
 for _, rec in ipairs(T.InstalledLayouts()) do list[#list + 1] = { rec.addon, table.concat(rec.ids, ","), rec.loaded, rec.reason or false } end
@@ -2072,19 +2072,19 @@ out.installed = list
 out.picked = { T.SetLayout("rail"), T.LayoutId(), table.concat(loads, ",") }
 out.off = { T.LoadLayoutAddon("off") }
 out.skinsNot = #T.InstalledSkins()
-local _, stale = Polestar.Data.CheckInstall()
+local _, stale = HopHopQuest.Data.CheckInstall()
 out.stale = table.concat(stale, ",")
 emit(out)"##
 			.into(),
 	})
 	.remove(0);
-	assert_eq!(out["login"], json!(["ledger", "Polestar_Layout_Ledger", true, 8]), "the saved layout's addon loaded at login and is in use");
+	assert_eq!(out["login"], json!(["ledger", "HopHopQuest_Layout_Ledger", true, 8]), "the saved layout's addon loaded at login and is in use");
 	assert_eq!(
 		out["installed"],
-		json!([["Polestar_Layout_Ledger", "ledger,ledger-wide", true, false], ["Polestar_Layout_Rail", "rail", false, false], ["Polestar_Layout_Off", "off", false, "DISABLED"]]),
+		json!([["HopHopQuest_Layout_Ledger", "ledger,ledger-wide", true, false], ["HopHopQuest_Layout_Rail", "rail", false, false], ["HopHopQuest_Layout_Off", "off", false, "DISABLED"]]),
 		"every addon that declares layouts, loaded or not"
 	);
-	assert_eq!(out["picked"], json!([true, "rail", "Polestar_Layout_Ledger,Polestar_Layout_Rail"]));
+	assert_eq!(out["picked"], json!([true, "rail", "HopHopQuest_Layout_Ledger,HopHopQuest_Layout_Rail"]));
 	assert_eq!(out["off"], json!([false, "DISABLED"]));
 	assert_eq!(out["skinsNot"], 0, "a layout addon is not a skin addon");
 	assert_eq!(out["stale"], "", "the install check leaves layout addons alone: {out}");
@@ -2098,17 +2098,17 @@ emit(out)"##
 fn a_layout_lays_out_the_title_bar_goal_rows_and_progress_in_the_skin_s_tokens() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local by = { title = {}, row = {}, progress = {} }
 		local function mark(kind, who) by[kind][who] = (by[kind][who] or 0) + 1 end
-		assert(T.RegisterSkin("rail", { name = "Rail", addon = "Test_Rail", base = "polestar", tokens = { accent = "#ff8800" },
+		assert(T.RegisterSkin("rail", { name = "Rail", addon = "Test_Rail", base = "hophopquest", tokens = { accent = "#ff8800" },
 			hooks = {
 				guideTitle = function() mark("title", "skin") end,
 				guideRow = function() mark("row", "skin") end,
 				guideProgress = function() mark("progress", "skin") end,
 			} }))
 		local seen
-		local ok, why = T.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "Polestar_Layout_Ledger",
+		local ok, why = T.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "HopHopQuest_Layout_Ledger",
 			hooks = {
 				guideTitle = function(nav, parts) mark("title", "layout"); if parts.rule then parts.rule:Hide() end end,
 				guideRow = function(row) mark("row", "layout"); row.Text:SetMaxLines(1); seen = { T.Accent() } end,
@@ -2119,7 +2119,7 @@ fn a_layout_lays_out_the_title_bar_goal_rows_and_progress_in_the_skin_s_tokens()
 			local okH, msg = T.RegisterLayout("x" .. h:lower(), { api = 2, name = "X", addon = "X", hooks = { [h] = function() end } })
 			refused[#refused + 1] = (not okH) and msg or false
 		end
-		Polestar.Set("ui.skin", "rail")
+		HopHopQuest.Set("ui.skin", "rail")
 		uistub.openTabs(TABS, 1)
 		stub.advance(1)
 		local function draw()
@@ -2161,7 +2161,7 @@ fn a_layout_lays_out_the_title_bar_goal_rows_and_progress_in_the_skin_s_tokens()
 fn under_a_layout_the_skin_s_title_rows_render_place_and_progress_hooks_run_after_the_layout_s() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local order, kinds = {}, { "guideTitle", "guideRow", "guideRender", "guidePlace", "guideProgress" }
 		local answer = { layout = nil, skin = nil }
 		local skinBreaks, layoutBreaks = false, false
@@ -2180,10 +2180,10 @@ fn under_a_layout_the_skin_s_title_rows_render_place_and_progress_hooks_run_afte
 			end
 			return t
 		end
-		assert(T.RegisterSkin("glow", { name = "Glow", addon = "Test_Glow", base = "polestar", tokens = { accent = "#33ccaa" }, hooks = hooks("skin") }))
+		assert(T.RegisterSkin("glow", { name = "Glow", addon = "Test_Glow", base = "hophopquest", tokens = { accent = "#33ccaa" }, hooks = hooks("skin") }))
 		-- Shaped as the Atlas layout: its own title bar, rows, progress and While you're here above the window.
-		local ok, why = T.RegisterLayout("atlas-test", { api = 2, name = "Atlas test", addon = "Polestar_Layout_AtlasTest", hooks = hooks("layout") })
-		Polestar.Set("ui.skin", "glow")
+		local ok, why = T.RegisterLayout("atlas-test", { api = 2, name = "Atlas test", addon = "HopHopQuest_Layout_AtlasTest", hooks = hooks("layout") })
+		HopHopQuest.Set("ui.skin", "glow")
 		T.SetLayout("atlas-test")
 		uistub.openTabs(TABS, 1)
 		stub.advance(1)
@@ -2239,13 +2239,13 @@ fn under_a_layout_the_skin_s_title_rows_render_place_and_progress_hooks_run_afte
 fn a_failing_layout_hook_leaves_the_skin_s_hook_running() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local skinRan, breaks = 0, false
-		assert(T.RegisterSkin("glow", { name = "Glow", addon = "Test_Glow", base = "polestar",
+		assert(T.RegisterSkin("glow", { name = "Glow", addon = "Test_Glow", base = "hophopquest",
 			hooks = { guideTitle = function() skinRan = skinRan + 1 end } }))
-		assert(T.RegisterLayout("brittle", { api = 2, name = "Brittle", addon = "Polestar_Layout_Brittle",
+		assert(T.RegisterLayout("brittle", { api = 2, name = "Brittle", addon = "HopHopQuest_Layout_Brittle",
 			hooks = { guideTitle = function() if breaks then error("boom") end end } }))
-		Polestar.Set("ui.skin", "glow")
+		HopHopQuest.Set("ui.skin", "glow")
 		T.SetLayout("brittle")
 		breaks = true
 		local before = skinRan
@@ -2272,19 +2272,19 @@ fn a_layout_and_a_skin_picked_from_load_on_demand_addons_not_loaded_yet_load() {
 	let out = emitted(&RunAddon {
 		before: r##"
 stub.addons = {
-	{ name = "Polestar" },
-	{ name = "Polestar_Layout_Ledger", title = "Ledger", demand = true },
-	{ name = "Polestar_Skin_Ember", title = "Ember", demand = true },
+	{ name = "HopHopQuest" },
+	{ name = "HopHopQuest_Layout_Ledger", title = "Ledger", demand = true },
+	{ name = "HopHopQuest_Skin_Ember", title = "Ember", demand = true },
 }
-stub.addonMeta["Polestar_Layout_Ledger"] = { ["X-Polestar-Layout"] = "ledger" }
-stub.addonMeta["Polestar_Skin_Ember"] = { ["X-Polestar-Skin"] = "ember" }
+stub.addonMeta["HopHopQuest_Layout_Ledger"] = { ["X-HopHopQuest-Layout"] = "ledger" }
+stub.addonMeta["HopHopQuest_Skin_Ember"] = { ["X-HopHopQuest-Skin"] = "ember" }
 fakeAddons = {
-	Polestar_Layout_Ledger = function()
-		Polestar.Theme.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "Polestar_Layout_Ledger",
+	HopHopQuest_Layout_Ledger = function()
+		HopHopQuest.Theme.RegisterLayout("ledger", { api = 2, name = "Ledger", addon = "HopHopQuest_Layout_Ledger",
 			hooks = { guideInset = function() return 8 end } })
 	end,
-	Polestar_Skin_Ember = function()
-		Polestar.Theme.RegisterSkin("ember", { api = 2, name = "Ember", addon = "Polestar_Skin_Ember", base = "hearth" })
+	HopHopQuest_Skin_Ember = function()
+		HopHopQuest.Theme.RegisterSkin("ember", { api = 2, name = "Ember", addon = "HopHopQuest_Skin_Ember", base = "hearth" })
 	end,
 }
 local load = C_AddOns.LoadAddOn
@@ -2298,18 +2298,18 @@ function C_AddOns.LoadAddOn(name)
 	return load(name)
 end"##
 			.into(),
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		stubs: vec!["stub_world.lua"],
 		login: true,
 		script: r##"
-local T = Polestar.Theme
-local _, _, _, loadable, reason = C_AddOns.GetAddOnInfo("Polestar_Layout_Ledger")
+local T = HopHopQuest.Theme
+local _, _, _, loadable, reason = C_AddOns.GetAddOnInfo("HopHopQuest_Layout_Ledger")
 local out = { client = { loadable, reason } }
 out.layoutRec = T.InstalledLayouts()[1].reason or false
 out.skinRec = T.InstalledSkins()[1].reason or false
 out.layout = { T.SetLayout("ledger") }
 out.layoutId = T.LayoutId() or false
-Polestar.Set("ui.skin", "ember")
+HopHopQuest.Set("ui.skin", "ember")
 out.skin = { T.SkinId(), T.SkinKey() }
 emit(out)"##
 			.into(),
@@ -2329,13 +2329,13 @@ emit(out)"##
 // announced, so the window follows); a player's own value survives the switch; a reset goes back to the layout's
 // default. Only guideWindow.* settings HopHopQuest has, with values of their default's type, are taken.
 #[test]
-fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_polestar_s() {
+fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_hophopquest_s() {
 	let out = run_ui(
 		r##"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local P = GF.parts
 		local function try(id, defaults)
-			local ok, msg = T.RegisterLayout(id, { api = 2, name = id, addon = "Polestar_Layout_Test", defaults = defaults })
+			local ok, msg = T.RegisterLayout(id, { api = 2, name = id, addon = "HopHopQuest_Layout_Test", defaults = defaults })
 			return { ok = ok, msg = msg or false }
 		end
 		local out = { bad = {
@@ -2350,12 +2350,12 @@ fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_polestar_s()
 			["guideWindow.targetBarColor"] = "#ff0000", ["guideWindow.bgOpacity"] = 0.5, ["guideWindow.padding"] = 4, ["guideWindow.hideTaxi"] = true })
 		try("tabsOnly", { ["guideWindow.tabs"] = false })
 		local heard = {}
-		Polestar.On("SETTING_CHANGED", function(path) if path:find("^guideWindow%.") then heard[#heard + 1] = path end end)
+		HopHopQuest.On("SETTING_CHANGED", function(path) if path:find("^guideWindow%.") then heard[#heard + 1] = path end end)
 		uistub.openTabs(TABS, 1)
 		stub.advance(1)
 		local function read()
-			return { tabs = Polestar.Get("guideWindow.tabs"), bar = Polestar.Get("guideWindow.targetBar"),
-				pad = Polestar.Get("guideWindow.padding"), opacity = Polestar.Get("guideWindow.bgOpacity") or false,
+			return { tabs = HopHopQuest.Get("guideWindow.tabs"), bar = HopHopQuest.Get("guideWindow.targetBar"),
+				pad = HopHopQuest.Get("guideWindow.padding"), opacity = HopHopQuest.Get("guideWindow.bgOpacity") or false,
 				strip = P.strip:IsShown() }
 		end
 		out.house = read()
@@ -2364,29 +2364,29 @@ fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_polestar_s()
 		out.bare = read()
 		table.sort(heard)
 		out.heard = table.concat(heard, ",")
-		out.resetTo = Polestar.GetDefault("guideWindow.tabs")
-		out.base = Polestar.GetBaseDefault("guideWindow.tabs")
+		out.resetTo = HopHopQuest.GetDefault("guideWindow.tabs")
+		out.base = HopHopQuest.GetBaseDefault("guideWindow.tabs")
 		-- The player's own value, then a switch: it stays.
-		Polestar.Set("guideWindow.padding", 2)
-		Polestar.Set("guideWindow.tabs", true)
-		out.saved = { Polestar.DB().settings.guideWindow.tabs, Polestar.DB().settings.guideWindow.padding }
+		HopHopQuest.Set("guideWindow.padding", 2)
+		HopHopQuest.Set("guideWindow.tabs", true)
+		out.saved = { HopHopQuest.DB().settings.guideWindow.tabs, HopHopQuest.DB().settings.guideWindow.padding }
 		T.SetLayout("tabsOnly")
 		out.switched = read()
 		T.SetLayout()
 		out.none = read()
 		-- A reset goes back to the layout's default.
 		T.SetLayout("bare")
-		Polestar.Set("guideWindow.tabs", nil)
-		Polestar.Set("guideWindow.padding", Polestar.GetDefault("guideWindow.padding"))
+		HopHopQuest.Set("guideWindow.tabs", nil)
+		HopHopQuest.Set("guideWindow.padding", HopHopQuest.GetDefault("guideWindow.padding"))
 		out.reset = read()
-		out.stored = { Polestar.DB().settings.guideWindow.tabs == nil, Polestar.DB().settings.guideWindow.padding == nil }
+		out.stored = { HopHopQuest.DB().settings.guideWindow.tabs == nil, HopHopQuest.DB().settings.guideWindow.padding == nil }
 		out.info = T.LayoutInfo("bare").defaults["guideWindow.tabs"]
 		emit(out)"##,
 	);
 	let bad: Vec<String> = out["bad"].as_array().unwrap().iter().map(|b| b["msg"].as_str().unwrap_or("").to_string()).collect();
 	assert_eq!(bad[0], "defaults key \"ui.layout\" is not a setting a layout can default (group.name, not ui.layout or ui.skin)");
 	assert_eq!(bad[1], "defaults key \"guideWindow.nope\" is not a setting a layout can default (group.name, not ui.layout or ui.skin)");
-	assert_eq!(bad[2], "defaults[\"guideWindow.tabs\"] must be a boolean, like Polestar's default");
+	assert_eq!(bad[2], "defaults[\"guideWindow.tabs\"] must be a boolean, like HopHopQuest's default");
 	assert_eq!(bad[3], "defaults[\"guideWindow.targetBarColor\"] must be false or a colour");
 	assert_eq!(bad[4], "defaults[\"guideWindow.bgOpacity\"] must be false, true or a number");
 	assert_eq!(bad[5], "defaults must be a table of setting = value");

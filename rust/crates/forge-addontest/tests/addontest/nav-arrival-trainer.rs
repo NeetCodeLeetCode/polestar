@@ -1,4 +1,4 @@
-//! The arrival chime at a trainer (addon/Polestar/Nav/Nav.lua, playArrival and `chimed`): one chime for arriving at
+//! The arrival chime at a trainer (addon/HopHopQuest/Nav/Nav.lua, playArrival and `chimed`): one chime for arriving at
 //! a point, however many of the guide's goals are done there, until the player leaves it. Jaesais' report (#4689):
 //! at the Darnassus leatherworking trainer, the Expert step's "Learn" goals all at the one NPC, the chime played
 //! again for every recipe learned, standing right on the NPC. Real addon (Core, Nav), stub world.
@@ -17,7 +17,7 @@ w.moveTo(1429, 50.1, 50)
 // One step, as 0.4.3.1's leatherworking guide wrote the Expert visit: its recipes learned from one trainer, each a
 // goal at the trainer's point and height; then a later step at the same trainer.
 const ONE_STEP: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/trainer", pack = "test", title = "Trainer", category = "Professions", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ title = "Recipes", goals = {
@@ -37,13 +37,13 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/trainer" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/trainer" }"#.into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {ONE_STEP}
-E, Nav = Polestar.Engine, Polestar.Nav
+E, Nav = HopHopQuest.Engine, HopHopQuest.Nav
 SOUNDKIT.MAP_PING = 424242 -- the arrival chime, told apart from the stub's other sounds
 function chimes()
 	local n = 0
@@ -51,7 +51,7 @@ function chimes()
 	return n
 end
 arrivals = 0
-Polestar.On("NAV_ARRIVED", function() arrivals = arrivals + 1 end)
+HopHopQuest.On("NAV_ARRIVED", function() arrivals = arrivals + 1 end)
 function flush() stub.advance(1.1) end
 function goal() local wp = E.GetWaypoint(); return wp and (wp.stepIndex .. ":" .. wp.goalIndex) or "none" end
 stub.login(); stub.fire("QUEST_LOG_UPDATE"); flush()

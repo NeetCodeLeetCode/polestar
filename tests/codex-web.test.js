@@ -18,7 +18,7 @@ function writePage(sourcesDir, type, id, facts) {
 }
 
 test('loadWeb keeps the list rows apart from the pages (listed)', () => {
-	const sourcesDir = tmpdir('polestar-web-load-');
+	const sourcesDir = tmpdir('hophopquest-web-load-');
 	writePage(sourcesDir, 'npc', 5, { name: 'Paged', level: [3, 3], classification: 'rare', boss: false, location: [1], spawns: { 1: [[1, 2]] }, drops: [] });
 	writePage(sourcesDir, 'npc', 7, { notFound: true });
 	const file = path.join(sourcesDir, 'web', 'codex', 'lists', 'npc.json');
@@ -34,7 +34,7 @@ test('loadWeb keeps the list rows apart from the pages (listed)', () => {
 });
 
 test('loadWeb without a cache gives empty facts', () => {
-	assert.deepEqual(loadWeb(tmpdir('polestar-web-none-')), { npc: {}, object: {}, item: {}, spell: {}, listed: {} });
+	assert.deepEqual(loadWeb(tmpdir('hophopquest-web-none-')), { npc: {}, object: {}, item: {}, spell: {}, listed: {} });
 });
 
 test('chanceOf is the looted share in percent, 2 decimals', () => {

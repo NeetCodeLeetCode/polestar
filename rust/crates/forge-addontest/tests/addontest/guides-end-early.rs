@@ -27,11 +27,11 @@ use serde_json::Value;
 const SETUP: &str = r#"
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-local E = Polestar.Engine
-Polestar.Set("behavior.groupQuests", "do")
-Polestar.Set("behavior.dungeons", "skip") -- the solo route, whatever "Dungeons in my route" defaults to
+local E = HopHopQuest.Engine
+HopHopQuest.Set("behavior.groupQuests", "do")
+HopHopQuest.Set("behavior.dungeons", "skip") -- the solo route, whatever "Dungeons in my route" defaults to
 ENDS = {}
-Polestar.On("GUIDE_END", function(gid, i)
+HopHopQuest.On("GUIDE_END", function(gid, i)
 	-- The live step's open work only carried to a later guide (#3517): an end it does not hold.
 	local carried = i.live ~= nil
 	if i.live then
@@ -117,7 +117,7 @@ fn every_leveling_guide_played_in_order_with_its_givers_windows_ends_only_at_its
 	let sources: Vec<(&str, &str)> = texts.iter().map(|(f, t)| (f.as_str(), t.as_str())).collect();
 	let compiled = compile_with(&sources, &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
 	let mut maps = String::new();
 	for era in ["forever", "era"] {
@@ -204,7 +204,7 @@ fn every_leveling_guide_played_in_order_with_its_givers_windows_ends_only_at_its
 					loop {
 						let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 						let Some((who, before, script)) = jobs.get(i) else { break };
-						let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: before.clone(), addons: vec![Addon::name("Polestar")], script: script.clone(), ..Default::default() });
+						let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: before.clone(), addons: vec![Addon::name("HopHopQuest")], script: script.clone(), ..Default::default() });
 						let sim = out.first().cloned().unwrap_or(Value::Null);
 						let ends = out.get(1).cloned().unwrap_or(Value::Null);
 						let early: Vec<&Value> = ends.as_array().map(|a| a.iter().filter(|e| e["live"] != false && e["carried"] != true).collect()).unwrap_or_default();
@@ -225,7 +225,7 @@ fn every_leveling_guide_played_in_order_with_its_givers_windows_ends_only_at_its
 	let rows: Vec<&str> = results.iter().map(|r| r.1.as_str()).collect();
 	let fails: Vec<&str> = results.iter().filter_map(|r| r.2.as_deref()).collect();
 	let report = rows.join("\n");
-	let _ = std::fs::write(std::env::temp_dir().join("polestar-guides-end-early.txt"), &report);
+	let _ = std::fs::write(std::env::temp_dir().join("hophopquest-guides-end-early.txt"), &report);
 	eprintln!("{report}");
 	assert!(fails.is_empty(), "{}", fails.join("\n"));
 }

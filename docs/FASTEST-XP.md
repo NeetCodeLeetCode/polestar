@@ -1,8 +1,8 @@
 # Autopilot (Fastest XP)
 
 Autopilot, named Fastest XP before, is one switch, `behavior.fastestXp`, that sets the leveling settings to their fastest values.
-The code is `addon/Polestar/Core/FastestXP.lua`. The keys and file names keep the old name.
-The command is `/polestar autopilot`; `/polestar fast` is the same command. The engine does not know the mode exists.
+The code is `addon/HopHopQuest/Core/FastestXP.lua`. The keys and file names keep the old name.
+The command is `/hophopquest autopilot`; `/hophopquest fast` is the same command. The engine does not know the mode exists.
 
 ## What it does
 
@@ -24,7 +24,7 @@ A key that no module registers is passed over.
 
 The My features page has a Best settings row in "Routing and arrow", behind the switch `fork.bestSettings`.
 If Autopilot is off, the row turns it on, which writes every lever. If Autopilot is on, the row writes every lever again
-over a change you made by hand. Both ways are the commands `/polestar autopilot on` and `restore` (`FX.Best`).
+over a change you made by hand. Both ways are the commands `/hophopquest autopilot on` and `restore` (`FX.Best`).
 
 `FX.LEVERS` is the one table of the best-time mix. Change a value there and nowhere else.
 The mix leaves `fork.liveOrder`, the order by XP (`behavior.stepReorderXp`) and Route advice (`behavior.routeAdvice`) off.
@@ -57,8 +57,8 @@ the guide end, the zone choice, class teleports and the Shortest Path Forever ha
 
 - Options, Guide, Automation, section "Fastest XP", and first among the Guide Essentials.
 - Quick settings, first row.
-- `/polestar fast` (state), `/polestar fast on`, `off` and `restore`.
-- If you turn it on, chat says one line with the number of settings it changed. `/polestar autopilot` lists every setting it writes.
+- `/hophopquest fast` (state), `/hophopquest fast on`, `off` and `restore`.
+- If you turn it on, chat says one line with the number of settings it changed. `/hophopquest autopilot` lists every setting it writes.
 - The help text is one string, `FX.HELP`, that Quick settings and the Options row both show.
 
 ## Safety that does not depend on this file

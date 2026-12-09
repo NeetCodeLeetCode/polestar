@@ -12,7 +12,7 @@ const { ROOT, DATA, SOURCES } = require('../lib/paths');
 const { Proj } = require('../lib/flow/data');
 const { measure, compare, narrow, renderMd } = require('../lib/flowdiff/analyse');
 
-const usage = `usage: node tools/polestar.js flow-diff --base <ref> [--head <ref>] [options]
+const usage = `usage: node tools/hophopquest.js flow-diff --base <ref> [--head <ref>] [options]
 
 Plays the leveling route on two trees, each with its own compiler, addon and
 playtest (the plain playtest's simulated player, one race and class per
@@ -64,7 +64,7 @@ options:
   --md <file>         the markdown table (default: printed)
   --work <dir>        where the trees are checked out (default a temp folder,
                       removed afterwards)
-  --cache <dir>       plays kept between runs (default <tmp>/polestar-flow-diff-cache)
+  --cache <dir>       plays kept between runs (default <tmp>/hophopquest-flow-diff-cache)
   --workers <n>       Lua processes per tree (default: the playtest's)`;
 
 const list = (s) => (s ? String(s).split(',').map((x) => x.trim()).filter(Boolean) : []);
@@ -83,7 +83,7 @@ function checkout(ref, work, data) {
 	if (!fs.existsSync(path.join(dir, '.complete'))) {
 		fs.rmSync(dir, { recursive: true, force: true });
 		fs.mkdirSync(dir, { recursive: true });
-		const paths = ['addon/Polestar', 'tools', 'tests/helpers', 'tests/lua', 'guides', 'experimental', 'data'].filter((p) => git(['ls-tree', '--name-only', sha, p]).trim());
+		const paths = ['addon/HopHopQuest', 'tools', 'tests/helpers', 'tests/lua', 'guides', 'experimental', 'data'].filter((p) => git(['ls-tree', '--name-only', sha, p]).trim());
 		const tar = spawnSync('sh', ['-c', `git archive ${sha} -- ${paths.join(' ')} ':(exclude)guides/locales' | tar -x -C "${dir}"`], { cwd: ROOT, encoding: 'utf8' });
 		if (tar.status !== 0) throw new Error(`git archive ${ref}: ${tar.stderr}`);
 		fs.writeFileSync(path.join(dir, '.complete'), sha);
@@ -189,7 +189,7 @@ async function run(argv) {
 			return 2;
 		}
 	}
-	const work = opts.work ? path.resolve(opts.work) : fs.mkdtempSync(path.join(os.tmpdir(), 'polestar-flow-diff-'));
+	const work = opts.work ? path.resolve(opts.work) : fs.mkdtempSync(path.join(os.tmpdir(), 'hophopquest-flow-diff-'));
 	fs.mkdirSync(work, { recursive: true });
 	const playOpts = {
 		guides: list(opts.guides),
@@ -197,7 +197,7 @@ async function run(argv) {
 		cls: opts.class ? String(opts.class).toUpperCase() : 'WARRIOR',
 		levelOffset,
 		workers,
-		cache: path.resolve(opts.cache || path.join(os.tmpdir(), 'polestar-flow-diff-cache')),
+		cache: path.resolve(opts.cache || path.join(os.tmpdir(), 'hophopquest-flow-diff-cache')),
 	};
 	try {
 		const base = checkout(opts.base, work, baseData);

@@ -17,8 +17,8 @@ fn num(v: &Value, k: &str) -> f64 {
 fn guides(only: &str) -> Vec<(String, &'static str, String, u32, u32)> {
 	let dir = forge_addontest::run::addons_dir();
 	let mut out = Vec::new();
-	for (faction, part) in [("Horde", "Polestar_Guides_Horde"), ("Alliance", "Polestar_Guides_Alliance")] {
-		let data = std::fs::read_to_string(dir.join("Polestar/Core/GuideOrderData.lua")).expect("GuideOrderData.lua");
+	for (faction, part) in [("Horde", "HopHopQuest_Guides_Horde"), ("Alliance", "HopHopQuest_Guides_Alliance")] {
+		let data = std::fs::read_to_string(dir.join("HopHopQuest/Core/GuideOrderData.lua")).expect("GuideOrderData.lua");
 		let guides = std::fs::read_to_string(dir.join(part).join("Guides.lua")).expect("Guides.lua");
 		for line in data.lines().filter(|l| l.starts_with("\t[\"")) {
 			let id = line.split('"').nth(1).unwrap().to_string();
@@ -31,7 +31,7 @@ fn guides(only: &str) -> Vec<(String, &'static str, String, u32, u32)> {
 			let level = |key: &str| head.split(key).nth(1).and_then(|r| r.trim_start_matches(" = ").split(',').next()).and_then(|v| v.trim().parse::<u32>().ok());
 			let (Some(lo), Some(hi)) = (level("minLevel"), level("maxLevel")) else { continue };
 			// A race the first run covers.
-			let next = std::fs::read_to_string(dir.join("Polestar/Core/GuideOrderData.lua")).unwrap();
+			let next = std::fs::read_to_string(dir.join("HopHopQuest/Core/GuideOrderData.lua")).unwrap();
 			let from = next.find(&format!("[\"{id}\"]")).unwrap();
 			let races = next[from..].split("races = {").nth(1).unwrap().split('}').next().unwrap().to_string();
 			let race = ["Orc", "Human", "Tauren", "Troll", "Scourge", "Dwarf", "NightElf", "Gnome"].into_iter().find(|r| races.contains(&format!("\"{r}\""))).unwrap_or("Orc");

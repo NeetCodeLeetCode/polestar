@@ -3,7 +3,7 @@
 // (tools/lib/nav/eval/goalfloors.js): Zilzibin Drumlore's house in Orgrimmar's Drag had no floor on the maps, and the
 // arrow pointed straight at him through the wall (#4146); Gretta Finespindle's shop in Ironforge's Great Forge was not
 // joined to the walkway, and the walk went off towards the Mystic Ward (#4133). Every goal with a height in the six
-// capitals is walked to from its city's flight master on addon/Polestar_Nav's maps; a goal the walk misses fails the
+// capitals is walked to from its city's flight master on addon/HopHopQuest_Nav's maps; a goal the walk misses fails the
 // test unless KNOWN lists it, and a KNOWN goal the walk now reaches fails it too, so the list only shrinks. A new
 // one is a building the maps don't join (a grid join, docs/nav/REPACK.md) or a goal point off its NPC (data/places.json).
 //
@@ -43,14 +43,14 @@ test('every guide goal with a height in the capitals is walked to on its floor f
 	const { goalPoints, goalFloorQueries, judgeGoalFloors } = require('../tools/lib/nav/eval/goalfloors');
 	const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
 	const geo = new Geo(read('map-frames.json'), read('zones.json'));
-	const srcs = [['Polestar_Guides', null], ['Polestar_Guides_Alliance', 'Alliance'], ['Polestar_Guides_Horde', 'Horde']].map(([part, side]) => ({
+	const srcs = [['HopHopQuest_Guides', null], ['HopHopQuest_Guides_Alliance', 'Alliance'], ['HopHopQuest_Guides_Horde', 'Horde']].map(([part, side]) => ({
 		src: fs.readFileSync(path.join(ROOT, 'addon', part, 'Guides.lua'), 'utf8'),
 		side,
 	}));
 	const points = goalPoints(srcs, geo, { maps: CAPITALS });
 	const { queries, meta } = goalFloorQueries(points, read('travel.json').taxi.nodes, read('travel.json').transit.portals);
 	assert.ok(queries.length >= 300, `the capitals' goals with a height were found (${queries.length})`);
-	const { results } = runQueries({ navDir: path.join(ROOT, 'addon', 'Polestar_Nav'), queries, lua, warm: true });
+	const { results } = runQueries({ navDir: path.join(ROOT, 'addon', 'HopHopQuest_Nav'), queries, lua, warm: true });
 	const missed = judgeGoalFloors(results, meta).map((m) => `${m.map} ${m.x},${m.y} ${m.z}`);
 	const known = KNOWN.map((k) => k.split(':')[0]);
 	assert.deepEqual(missed.filter((m) => !known.includes(m)), [], 'goals the walk misses (new): see the head of this file');

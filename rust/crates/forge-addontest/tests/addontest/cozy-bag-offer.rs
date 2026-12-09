@@ -1,4 +1,4 @@
-//! The Cozy Sleeping Bag offer (addon/Polestar/UI/CozyBagOffer.lua, fork switch fork.cozyBag): one card that
+//! The Cozy Sleeping Bag offer (addon/HopHopQuest/UI/CozyBagOffer.lua, fork switch fork.cozyBag): one card that
 //! recommends the quest chain to a Horde character at level 27, asks again at 30, 33 and 36 after Ask me later, and
 //! stops after Never ask me again or Start the chain. Over the real UI modules with the fake Engine of stub_ui.lua.
 
@@ -8,17 +8,17 @@ use serde_json::{json, Value};
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 // The pack the chain guide lives in, as the shipped Guides pack registers itself.
-const PACK: &str = r#"Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Guides", author = "Polestar", version = "1", license = "MIT" })"#;
+const PACK: &str = r#"HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "Guides", author = "HopHopQuest", version = "1", license = "MIT" })"#;
 
 const SETUP: &str = r#"uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 20, "Orc", "WARRIOR", "Horde"
 UnitFactionGroup = function() return "Horde", "Horde" end
 local done, log, bag = {}, {}, { n = 0 }
-Polestar.Compat.IsQuestCompleted = function(id) return done[id] or false end
-Polestar.Compat.IsOnQuest = function(id) return log[id] or false end
-Polestar.Compat.GetItemCount = function(id) if id == 211527 then return bag.n end return 0 end
-Polestar.RegisterGuide({ id = "forever/miscellaneous/cozy-sleeping-bag", pack = "guides", title = "Cozy Sleeping Bag", minLevel = 14, maxLevel = 32,
+HopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end
+HopHopQuest.Compat.IsOnQuest = function(id) return log[id] or false end
+HopHopQuest.Compat.GetItemCount = function(id) if id == 211527 then return bag.n end return 0 end
+HopHopQuest.RegisterGuide({ id = "forever/miscellaneous/cozy-sleeping-bag", pack = "guides", title = "Cozy Sleeping Bag", minLevel = 14, maxLevel = 32,
 	steps = { { title = "The note", goals = { { t = "goto", map = 1413, x = 46.3, y = 73.9, text = "Remains" } } } } })
-local CT, CB = Polestar.UI.ClassToast, Polestar.UI.CozyBagOffer
+local CT, CB = HopHopQuest.UI.ClassToast, HopHopQuest.UI.CozyBagOffer
 CT.Check = function() return false end -- the class quest card stays out of these
 local function card()
 	local f = CT.frame
@@ -32,7 +32,7 @@ local function levelUp(level)
 	stub.fire("PLAYER_LEVEL_UP", level)
 	stub.advance(CB.DELAY + 2)
 end
-local function mine() return Polestar.CharState().cozyBag or {} end
+local function mine() return HopHopQuest.CharState().cozyBag or {} end
 -- The fake Engine and guide list know only their sample guides: let them find the registered chain guide too.
 setmetatable(uistub.guides, { __index = function(_, k) return uistub.realGuides.Get(k) end })
 local function realOpen() uistub.openTabs({ { uistub.elwynn, 1 } }, 1) end
@@ -42,7 +42,7 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: String::new(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{PACK}\n{SETUP}\n{script}"),
 		..Default::default()
 	})
@@ -139,7 +139,7 @@ fn start_the_chain_opens_its_guide_and_the_card_never_comes_back() {
 		levelUp(27)
 		CT.frame.Act:Click()
 		levelUp(30)
-		emit({ active = Polestar.Engine.GetGuide().id, answer = mine().answer, shown = card().shown, due = CB.Due(33) or false })"#);
+		emit({ active = HopHopQuest.Engine.GetGuide().id, answer = mine().answer, shown = card().shown, due = CB.Due(33) or false })"#);
 	assert_eq!(out[0], json!({ "active": "forever/miscellaneous/cozy-sleeping-bag", "answer": "run", "shown": false, "due": false }));
 }
 
@@ -173,7 +173,7 @@ fn hardcore_and_the_switch_off_keep_the_card_away() {
 		levelUp(27)
 		local hardcore = card().shown
 		C_GameRules = nil
-		Polestar.Set("fork.cozyBag", false)
+		HopHopQuest.Set("fork.cozyBag", false)
 		levelUp(30)
 		emit({ hardcore = hardcore, off = card().shown, due = CB.Due(30) or false })"#);
 	assert_eq!(out[0], json!({ "hardcore": false, "off": false, "due": false }));
@@ -182,11 +182,11 @@ fn hardcore_and_the_switch_off_keep_the_card_away() {
 #[test]
 fn the_card_waits_while_another_card_is_up_and_shows_when_it_is_free() {
 	let out = run(r#"
-		CT.ShowCard({ kind = "other", title = "Other card", head = "X", facts = "X", icon = Polestar.Theme.Media("icon-collect"), iconColor = "accent", act = { label = "Go", run = function() end } })
+		CT.ShowCard({ kind = "other", title = "Other card", head = "X", facts = "X", icon = HopHopQuest.Theme.Media("icon-collect"), iconColor = "accent", act = { label = "Go", run = function() end } })
 		levelUp(27)
 		local waiting = card().kind
 		CT.Hide()
-		stub.advance(Polestar.Busy.RETRY + 1)
+		stub.advance(HopHopQuest.Busy.RETRY + 1)
 		emit({ waiting = waiting, after = card().kind })"#);
 	assert_eq!(out[0], json!({ "waiting": "other", "after": "cozybag" }));
 }

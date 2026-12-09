@@ -128,7 +128,7 @@ function readLicense(pack, diag) {
 		diag.warn(
 			shown,
 			at + 1,
-			'LICENSE still holds the placeholder line `polestar new` writes, not the licence text',
+			'LICENSE still holds the placeholder line `hophopquest new` writes, not the licence text',
 			`replace the line with the full text of the ${pack.manifest.license} licence: the built addon ships LICENSE as LICENSE.txt`,
 		);
 	}

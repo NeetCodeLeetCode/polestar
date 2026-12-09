@@ -3,7 +3,7 @@
 // minimap edge pointer. Drawn from signed distance functions so they stay
 // anti-aliased at any display scale and carry no third-party artwork.
 //
-//   node tools/polestar.js media nav
+//   node tools/hophopquest.js media nav
 //
 // Tintable layers are white; the addon colours them with SetVertexColor. Dark
 // rims are baked in (black stays black under a tint), so the arrow reads on
@@ -81,7 +81,7 @@ function glow(size) {
 	return c;
 }
 
-// Four-pointed star: Polestar's mark, used at the centre of map pins; `turn`
+// Four-pointed star: HopHopQuest's mark, used at the centre of map pins; `turn`
 // radians round from upright.
 function star(cx, cy, outer, inner, turn = 0) {
 	const pts = [];

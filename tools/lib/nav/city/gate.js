@@ -1,5 +1,5 @@
 'use strict';
-// `nav city gate`: a Polestar_Nav folder's walks in the capitals, scored on players' held-out walks (the gate every city
+// `nav city gate`: a HopHopQuest_Nav folder's walks in the capitals, scored on players' held-out walks (the gate every city
 // pathing change runs). Private inputs (never committed): <priv>/<uiMap>/ from `nav city match` (density.bin,
 // gaps.json, graph.json) and gate-trips.json (the frozen held-out trips: `nav city freeze`).
 //
@@ -55,7 +55,7 @@ function gateNav(nav, priv) {
 	if (!run.navFiles(nav).some((f) => f.endsWith(trails))) return { dir: nav, done: () => {} };
 	const train = path.resolve(priv, 'Trails-train.lua');
 	if (!fs.existsSync(train)) throw new Error(`held-out gate needs ${train}; generate it with nav city trails --train --lua <file>`);
-	const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'polestar-citygate-'));
+	const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hophopquest-citygate-'));
 	const dir = path.join(root, path.basename(nav));
 	fs.mkdirSync(path.join(dir, 'Trails'), { recursive: true });
 	for (const e of fs.readdirSync(nav)) if (e !== 'Trails') fs.symlinkSync(path.join(nav, e), path.join(dir, e));
@@ -379,7 +379,7 @@ function failOf(x, t) {
 // taxi: travel.json's flight master nodes ({ c, wx, wy, npc }): a landing's height is its flight master's spawn height.
 // doors: the dungeon doors' floors ({ c, wx, wy, z }: data/codex/entrances.json's entries with a z, `doorsOf`): under
 // --policy a2 a walk that ends at an instance's door (`enter`) is asked at the floor of a door within DOOR_R yd, as
-// Polestar/Dungeons' arrow to the Codex's entrance carries it.
+// HopHopQuest/Dungeons' arrow to the Codex's entrance carries it.
 async function runArms({ trips, arms, dirs, spawnz, policy, taxi = [], doors = [] }) {
 	const navRun = (dir, queries) => (queries.length ? run.runQueries({ navDir: dir, queries }).results : []);
 	const route = (t, id, from, to, extra = {}) => ({ type: 'route', id, map: t.c, from, to, profile: t.side || null, style: 'balanced', level: null, danger: null, ...extra });

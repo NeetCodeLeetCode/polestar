@@ -7,8 +7,8 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
 		addons: vec![
-			Addon::files("Polestar", &["Core/Init.lua", "Core/LuaChunks.lua", "Core/Names.lua", "Core/Guides.lua", "Nav/Nav.xml", "Dungeons/Dungeons.lua", "Dungeons/Pickup.lua"]),
-			Addon::files("Polestar_FreeMode", &["Route.lua"]),
+			Addon::files("HopHopQuest", &["Core/Init.lua", "Core/LuaChunks.lua", "Core/Names.lua", "Core/Guides.lua", "Nav/Nav.xml", "Dungeons/Dungeons.lua", "Dungeons/Pickup.lua"]),
+			Addon::files("HopHopQuest_FreeMode", &["Route.lua"]),
 		],
 		login: true,
 		script: script.into(),
@@ -20,7 +20,7 @@ fn run(script: &str) -> Value {
 #[test]
 fn a_real_transport_estimate_resumes_without_charging_suspended_time_or_the_public_budget() {
 	let out = run(r#"
-local N, nav = Polestar.Nav, stub.nav
+local N, nav = HopHopQuest.Nav, stub.nav
 nav.faction = 'Alliance'; nav.useTravelWorld(); nav.place(0, 790)
 local goal = {map=9001,x=50,y=50}
 local expected = N.EstimateTravel(nil, goal)
@@ -75,15 +75,15 @@ fn forty_stops_on_the_shipped_network_use_sparse_plans_and_bounded_real_search_s
 		let out = run(&[
 			clock,
 			r#"
-local N, nav, R = Polestar.Nav, stub.nav, Polestar.HandinRoute
+local N, nav, R = HopHopQuest.Nav, stub.nav, HopHopQuest.HandinRoute
 nav.faction = 'Alliance'; nav.place(-10500,1046,0)
-local flags, stops = Polestar.CharState().flags, {}
+local flags, stops = HopHopQuest.CharState().flags, {}
 flags.taxi = {}
 for _,node in ipairs(N.GetTravelData().taxi) do
 	flags.taxi[node.id] = true
 	if #stops < 40 then
 		local map=10000+#stops
-		Polestar.RegisterMapFrames({era={[map]={c=node.c,left=node.wy+1000,right=node.wy-1000,top=node.wx+1000,bottom=node.wx-1000}}})
+		HopHopQuest.RegisterMapFrames({era={[map]={c=node.c,left=node.wy+1000,right=node.wy-1000,top=node.wx+1000,bottom=node.wx-1000}}})
 		local point={c=node.c,wx=node.wx,wy=node.wy,map=map,x=50,y=50,f='e'}
 		stops[#stops+1]={key=tostring(node.id),inP=point,outP=point,deps={}}
 	end
@@ -128,7 +128,7 @@ emit({count=count,maximum=maximum,wallMaximum=wallMaximum,wall=(os.clock()-start
 #[test]
 fn changing_travel_data_discards_a_suspended_search_without_losing_stops() {
 	let out = run(r#"
-local N, nav, R = Polestar.Nav, stub.nav, Polestar.HandinRoute
+local N, nav, R = HopHopQuest.Nav, stub.nav, HopHopQuest.HandinRoute
 nav.faction='Alliance'; nav.useTravelWorld(); nav.place(0,790)
 local stops={}
 for i,p in ipairs({{map=9000,x=10,y=40},{map=9000,x=85,y=50},{map=9001,x=50,y=50}}) do

@@ -6,7 +6,7 @@
 // release-safe inputs; dungeons.json (DungeonJournal) is present only in a
 // --local-extras build. Built by `codex build` and shipped inside the
 // load-on-demand Codex pack as Dungeons1.lua, which registers into
-// Polestar.Dungeons (addon/Polestar/Dungeons/Dungeons.lua).
+// HopHopQuest.Dungeons (addon/HopHopQuest/Dungeons/Dungeons.lua).
 //
 //   instanceMapsOf(mapRows, areaRows)  Map (+ AreaTable) CSV rows -> [ { id, name, raid, players, area,
 //                                      areas: [areaIds], inner: [areaIds on the map itself], zones: [areaIds], corpse: { c, x, y } | null } ]
@@ -711,14 +711,14 @@ function summaryOf(p) {
 const HEADER = [
 	header('lua', 'codex build', 'the sources listed in Meta.lua (tools/lib/codex/journal.js)'),
 	'-- Dungeon facts (ids, names, levels, coordinates, amounts). Read by',
-	'-- Polestar/Dungeons/Dungeons.lua; each page compiles when opened.',
+	'-- HopHopQuest/Dungeons/Dungeons.lua; each page compiles when opened.',
 	'',
-	'local D = Polestar and Polestar.Dungeons',
+	'local D = HopHopQuest and HopHopQuest.Dungeons',
 	'if not (D and D.Register) then return end',
 	'',
 ];
 
-// The dungeon marks (Polestar/Dungeons/Mark.lua), per side: every page quest of
+// The dungeon marks (HopHopQuest/Dungeons/Mark.lua), per side: every page quest of
 // the side, and the MARK_NEAREST nearest quests before it that the side may
 // take, as "id:key" (a dungeon's own quest), "id:key:quest" (needed for that
 // page quest) or "id:key:quest:b" (a breadcrumb that leads to it, or to a

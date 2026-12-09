@@ -53,12 +53,12 @@ function lines(locale, names) {
 			stubs: ['stub_world.lua'],
 			before: `GetLocale = function() return ${JSON.stringify(locale)} end
 ${pack.stubLua}\nlocal w = stub.world\n${maps}\n${items}\nw.level = 20\nw.race, w.raceName, w.faction = "Human", "Human", "Alliance"\nw.class, w.className = "WARRIOR", "Warrior"\nw.moveTo(9001, 50, 50)`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] },
-				...(locale === 'zhCN' ? [{ name: 'Polestar_zhCN', files: ['Interface.lua'] }] : [])],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] },
+				...(locale === 'zhCN' ? [{ name: 'HopHopQuest_zhCN', files: ['Interface.lua'] }] : [])],
 			login: true,
-			script: `assert(Polestar.Codex.Load())
-local E = Polestar.Engine
-local id, reason = Polestar.Lookup.Guide("quest", ${QUEST})
+			script: `assert(HopHopQuest.Codex.Load())
+local E = HopHopQuest.Engine
+local id, reason = HopHopQuest.Lookup.Guide("quest", ${QUEST})
 assert(id, "not opened: " .. tostring(reason))
 local out = {}
 for s, step in ipairs(E.GetGuide().steps) do
@@ -122,11 +122,11 @@ w.race, w.raceName, w.faction = "Human", "Human", "Alliance"
 w.class, w.className = "WARRIOR", "Warrior"
 w.moveTo(9001, 50, 50)
 w.onQuest(${MANUAL_QUEST}, { { text = "Snufflenose Owner's Manual", type = "item", required = 1, fulfilled = 0 } }, "Blueleaf Tubers")`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] },
-				...(locale === 'zhCN' ? [{ name: 'Polestar_zhCN', files: ['Interface.lua'] }] : [])],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] },
+				...(locale === 'zhCN' ? [{ name: 'HopHopQuest_zhCN', files: ['Interface.lua'] }] : [])],
 			login: true,
-			script: `assert(Polestar.Codex.Load())
-local D = Polestar.Dungeons
+			script: `assert(HopHopQuest.Codex.Load())
+local D = HopHopQuest.Dungeons
 D.Register("meta", { schema = 1 })
 D.Register("dungeon", { ashen_crypt = ${luaValue(dungeon)} }, { ashen_crypt = ${JSON.stringify(`return ${luaValue(page)}`)} })
 local plan = assert(D.PickupPlan("ashen_crypt"))
@@ -141,6 +141,6 @@ emit(out)`,
 
 test("a carried quest whose item lies by its giver, an object of the item's own name, still takes the pick-up plan there, in every language (#4929, #4042)", () => {
 	assert.deepEqual(Object.values(fetched('enUS', {})), [MANUAL_QUEST]);
-	// 地鼠训练手册: the shipped zhCN name of item 5897, the Snufflenose Owner's Manual (Polestar_zhCN/Names.lua).
+	// 地鼠训练手册: the shipped zhCN name of item 5897, the Snufflenose Owner's Manual (HopHopQuest_zhCN/Names.lua).
 	assert.deepEqual(Object.values(fetched('zhCN', { [MANUAL]: '地鼠训练手册' })), [MANUAL_QUEST]);
 });

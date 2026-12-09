@@ -1,8 +1,8 @@
-//! Numbers, money, capitals and counts of one in the client's language (Core/Init.lua: Polestar.Thousands,
-//! Polestar.Decimal, Polestar.MoneyText, Polestar.Upper). Thousands take the client's own separator
+//! Numbers, money, capitals and counts of one in the client's language (Core/Init.lua: HopHopQuest.Thousands,
+//! HopHopQuest.Decimal, HopHopQuest.MoneyText, HopHopQuest.Upper). Thousands take the client's own separator
 //! (BreakUpLargeNumbers where the client has it, else LARGE_NUMBER_SEPERATOR), decimals its decimal mark
 //! (DECIMAL_SEPERATOR), coins its own symbols (GOLD_AMOUNT_SYMBOL, SILVER_AMOUNT_SYMBOL, COPPER_AMOUNT_SYMBOL);
-//! a client without them gets its language's own rule and Polestar's translated "g s c". A class name in capitals
+//! a client without them gets its language's own rule and HopHopQuest's translated "g s c". A class name in capitals
 //! keeps its accented and Cyrillic letters capital too: Lua's upper() turns "Jäger" into "JäGER". The client
 //! values below are each test's fixture, as such a client would set them.
 
@@ -19,12 +19,12 @@ fn locale(loc: &str, client: Option<(&str, &str, [&str; 3])>) -> String {
 }
 
 const PROBE: &str = r#"
-local P = Polestar
+local P = HopHopQuest
 emit({ P.Thousands(34000), P.Thousands(1234567), P.Thousands(999), P.Thousands(0), P.Decimal(48.75, 1), P.Decimal(1.5, 1),
 	P.MoneyText(2147483647), P.MoneyText(10000), P.MoneyText(1), P.MoneyText(0) })"#;
 
 fn probe(before: String) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::files("Polestar", &["Core/Init.lua"])], script: PROBE.into(), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua"])], script: PROBE.into(), ..Default::default() }).remove(0)
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn numbers_and_coins_take_the_clients_own_separators_and_symbols_in_every_langua
 #[test]
 fn without_the_clients_separators_each_language_keeps_its_own_rule() {
 	let nb = "\u{a0}";
-	// Polestar's own "g s c" (English here: the language folder is not loaded in this test).
+	// HopHopQuest's own "g s c" (English here: the language folder is not loaded in this test).
 	for (loc, thousands, decimal) in [
 		("enUS", "34,000", "48.8"),
 		("deDE", "34.000", "48,8"),
@@ -77,10 +77,10 @@ fn a_client_with_break_up_large_numbers_does_the_thousands_itself() {
 #[test]
 fn class_names_in_capitals_keep_their_accents_and_cyrillic_letters_capital() {
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua"])],
 		script: r#"local out = {}
 for i, s in ipairs({ "Jäger", "Prêtre", "Démoniste", "Pícaro", "Chamán", "Paladín", "Caçador", "Xamã", "Охотник", "Жрец", "Чернокнижник", "ёж", "사냥꾼", "猎人", "Hunter" }) do
-	out[i] = Polestar.Upper(s)
+	out[i] = HopHopQuest.Upper(s)
 end
 emit(out)"#
 			.into(),
@@ -99,9 +99,9 @@ fn the_level_up_cards_head_capitalises_a_german_hunter() {
 local w = stub.world
 w.class, w.className = "HUNTER", "Jäger""#
 			.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: r#"emit(Polestar.UI.SpellCards.LevelModel({ level = 18, spells = { { id = 2643, rank = 1, cost = 1800 } } }).head)"#.into(),
+		script: r#"emit(HopHopQuest.UI.SpellCards.LevelModel({ level = 18, spells = { { id = 2643, rank = 1, cost = 1800 } } }).head)"#.into(),
 		..Default::default()
 	})
 	.remove(0);
@@ -116,9 +116,9 @@ fn the_xp_line_counts_one_kill_in_the_singular_and_writes_its_percent_with_the_c
 		before: r#"function GetLocale() return "deDE" end
 DECIMAL_SEPERATOR, LARGE_NUMBER_SEPERATOR = ",", ".""#
 			.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: r#"local XP = Polestar.QoL.XP
+		script: r#"local XP = HopHopQuest.QoL.XP
 emit({ XP.Summary({ level = 23, percent = 45.2, rate = 12300, timeToLevel = 65, killsToLevel = 1, rested = 0 }),
 	XP.Summary({ level = 23, percent = 45.2, rate = 12300, timeToLevel = 65, killsToLevel = 2, rested = 0 }) })"#
 			.into(),
@@ -137,9 +137,9 @@ fn amounts_draw_the_coin_icons_unless_the_games_colorblind_mode_is_on() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: "GOLD_AMOUNT_SYMBOL, SILVER_AMOUNT_SYMBOL, COPPER_AMOUNT_SYMBOL = \"o\", \"p\", \"c\"\n".into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: r#"local P = Polestar
+		script: r#"local P = HopHopQuest
 local function both() return { P.MoneyText(10203), P.QoL.Money(10203), P.MoneyText(0) } end
 local out = {}
 ENABLE_COLORBLIND_MODE = "0"; out[1] = both()

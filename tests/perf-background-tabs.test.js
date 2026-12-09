@@ -36,7 +36,7 @@ const REF_BASELINE = 5.3; // perf.test.js's
 
 const REFERENCE = `
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = {
 	"Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads",
@@ -57,7 +57,7 @@ end)
 local function reference()
 	collectgarbage("collect")
 	local t = stub.profile.total()
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	out.refs[#out.refs + 1] = (stub.profile.total() - t) / 10
 end
 `;
@@ -71,7 +71,7 @@ function measureRound(p, leveling, background) {
 		stubs: ['profile.lua'],
 		before: 'stub.profile.start()',
 		script: `
-local P, E, w = stub.profile, Polestar.Engine, stub.world
+local P, E, w = stub.profile, HopHopQuest.Engine, stub.world
 out = { refs = {} }
 -- The clock's step: a reading may be one step high (perf.test.js, at most 1 ms).
 local c0, c1 = os.clock(), os.clock()

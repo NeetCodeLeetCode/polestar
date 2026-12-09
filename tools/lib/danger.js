@@ -1,6 +1,6 @@
 'use strict';
 // Danger at the spot (#1575): for every located kill/collect/use/interact/complete goal of the leveling guides
-// (forever/alliance, forever/horde, and Polestar's experimental guides in experimental/guides), the hostile mobs
+// (forever/alliance, forever/horde, and HopHopQuest's experimental guides in experimental/guides), the hostile mobs
 // around it against the level the route expects there; and for every grind (a `level` goal the route reaches by
 // grinding, #2207), its camp against the level the grind starts at. Steps only a group follows (`when group`, #2816)
 // are left out: a solo player never sees them.
@@ -307,7 +307,7 @@ function sweep({ dataDir, guidesDir, levels, guides = null, archive = null }) {
 			else if (p.endsWith('.guide')) files.push(p);
 		}
 	})(path.join(guidesDir, 'forever'));
-	// Polestar's experimental guides (experimental/guides beside guidesDir) too: each for its own faction, a guide for
+	// HopHopQuest's experimental guides (experimental/guides beside guidesDir) too: each for its own faction, a guide for
 	// both once per side (its key then names the side: `experimental/guides/shendralas.guide@Horde`). Their levels
 	// come from the experimental route choices' model rows (a `mode` run of the level model, given in --levels).
 	// A leveling guide of the route for both factions (forever/40-50/shendralas: no `faction`, no `category`) is

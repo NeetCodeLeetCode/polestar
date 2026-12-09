@@ -1765,7 +1765,7 @@
 				},
 				{
 					"kind": "in-game-check",
-					"ref": "#1257: the reporter's /polestar where 8.09,41.43, 4 of 15 killed at the northern spot"
+					"ref": "#1257: the reporter's /hophopquest where 8.09,41.43, 4 of 15 killed at the northern spot"
 				}
 			],
 			"issue": 1257
@@ -2772,7 +2772,7 @@
 			"source": [
 				{
 					"kind": "in-game-check",
-					"ref": "#2615 (xstevan, 0.4.0): /polestar where 1441 @26.43,31.23 right after taking the quest, 50 yd from the planks' trigger; the arrow pointed 1,248 yd away and the jump from there killed him"
+					"ref": "#2615 (xstevan, 0.4.0): /hophopquest where 1441 @26.43,31.23 right after taking the quest, 50 yd from the planks' trigger; the arrow pointed 1,248 yd away and the jump from there killed him"
 				},
 				{
 					"kind": "pfquest",
@@ -3296,7 +3296,7 @@
 			"at": { "map": 1440, "x": 38.2, "y": 58.1, "frame": "era" },
 			"note": "A Void Path: the one objective is steering Va'xug's Eye of Kilrogg out of the ravine to the main road, where the quest is handed in to the Eye of Kilrogg (271181, 38.2,58.1). The data has no place for it, so the step's bare complete had no arrow while the player steered (#4115, ItsSaulx).",
 			"source": [
-				{ "kind": "in-game-check", "ref": "#4115: the reporter's /polestar report, Arrow: none on Complete A Void Path" },
+				{ "kind": "in-game-check", "ref": "#4115: the reporter's /hophopquest report, Arrow: none on Complete A Void Path" },
 				{ "kind": "recording", "ref": "players' recordings: 'Eye of Kilrogg guided to the road' ticks, then the hand-in at npc 271181 on the road" }
 			],
 			"issue": 4115

@@ -18,7 +18,7 @@ const { Session } = require('../tools/play/session');
 const skip = needs('races.json');
 
 test('a bare container frame with a region anchored to its clipping parent stays in the dump; a sized row outside the clip does not', { skip, timeout: 60000 }, async () => {
-	const dataDir = tmpdir('polestar-clipped-');
+	const dataDir = tmpdir('hophopquest-clipped-');
 	const s = new Session({ dataDir });
 	await s.start();
 	try {

@@ -1,4 +1,4 @@
-//! The "New in Forever" mark (addon/Polestar/Quests/NewQuests.lua, ids from NewQuestIds.lua, `forge data
+//! The "New in Forever" mark (addon/HopHopQuest/Quests/NewQuests.lua, ids from NewQuestIds.lua, `forge data
 //! newquests`): a small ∞ in the accent colour after the name of a quest Forever added, on the guide window's goal
 //! rows and their tooltip, the "While you're here" rows and toast, the Codex's quest page and result rows, and the
 //! quest lines of tooltips (quests.rs); ui.newInForever (Options > Questing > Quests, "Quest log and tooltips") turns it off.
@@ -18,7 +18,7 @@ w.moveTo(1429, 48, 42)
 
 // One step: take Crimson Crate Delivery (98240, Forever's) and A Threat Within (783, Classic's).
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/new", pack = "test", title = "New", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Two quests", goals = {
@@ -31,7 +31,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-local GF, UI = Polestar.UI.GuideFrame, Polestar.UI
+local GF, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.UI
 local function rows()
 	local out = {}
 	for _, r in ipairs(GF.rows) do
@@ -41,13 +41,13 @@ local function rows()
 end
 local function tipLines(f)
 	local out = {}
-	local show = Polestar.Widgets.Tooltip
-	Polestar.Widgets.Tooltip = function(_, _, title, lines)
+	local show = HopHopQuest.Widgets.Tooltip
+	HopHopQuest.Widgets.Tooltip = function(_, _, title, lines)
 		out[#out + 1] = title
 		for _, l in ipairs(lines or {}) do out[#out + 1] = type(l) == "table" and (l[1] or ((l.left or "") .. " | " .. (l.right or ""))) or l end
 	end
 	f:GetScript("OnEnter")(f)
-	Polestar.Widgets.Tooltip = show
+	HopHopQuest.Widgets.Tooltip = show
 	return out
 end
 "#;
@@ -56,11 +56,11 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		saved: vec![(
-			"Polestar".into(),
-			r#"PolestarCharDB = { schema = 1, guide = "test/new" }
-PolestarDB = { schema = 1, settings = { ui = { wholeStep = true } } }"#
+			"HopHopQuest".into(),
+			r#"HopHopQuestCharDB = { schema = 1, guide = "test/new" }
+HopHopQuestDB = { schema = 1, settings = { ui = { wholeStep = true } } }"#
 				.into(),
 		)],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script].join("\n"),
@@ -78,7 +78,7 @@ fn strs(v: &Value) -> Vec<String> {
 #[test]
 fn the_shipped_ids_hold_forever_quests_and_never_classic_ones() {
 	let out = run(r#"
-		local N = Polestar.NewQuests
+		local N = HopHopQuest.NewQuests
 		local ids = { 98240, 93786, 93787, 92841, 92846, 783, 7, 5722, 65593, 78124, 0, -1, 999999 }
 		local got = {}
 		for i, id in ipairs(ids) do got[i] = N.IsNew(id) end
@@ -96,11 +96,11 @@ fn a_forever_quest_s_goal_row_and_its_tooltip_carry_the_mark_a_classic_one_does_
 		local first
 		for _, r in ipairs(GF.rows) do if r:IsShown() then first = first or r end end
 		emit(tipLines(first))
-		emit({ default = Polestar.Get("ui.newInForever"), glyph = Polestar.NewQuests.Glyph() })
-		Polestar.Set("ui.newInForever", false)
+		emit({ default = HopHopQuest.Get("ui.newInForever"), glyph = HopHopQuest.NewQuests.Glyph() })
+		HopHopQuest.Set("ui.newInForever", false)
 		emit(rows())
 		emit(tipLines(first))
-		Polestar.Set("ui.newInForever", true)
+		HopHopQuest.Set("ui.newInForever", true)
 		emit(rows())"#);
 	let on = strs(&out[0]);
 	assert!(on[0].starts_with("Accept \u{201c}Crimson Crate Delivery\u{201d} |T") && on[0].contains(GLYPH), "the mark after the closing quote mark: {on:?}");
@@ -109,7 +109,7 @@ fn a_forever_quest_s_goal_row_and_its_tooltip_carry_the_mark_a_classic_one_does_
 	assert!(tip.iter().any(|l| l.contains(GLYPH) && l.ends_with(" New in Forever")), "the goal's tooltip says so: {tip:?}");
 	assert_eq!(out[2]["default"], true, "on by default");
 	let glyph = text(&out[2]["glyph"]);
-	assert_eq!(glyph, "|TInterface\\AddOns\\Polestar\\Media\\UI\\icon-forever:8:16:0:0|t", "16x8, in its own colours");
+	assert_eq!(glyph, "|TInterface\\AddOns\\HopHopQuest\\Media\\UI\\icon-forever:8:16:0:0|t", "16x8, in its own colours");
 	assert_eq!(strs(&out[3])[0], "Accept \u{201c}Crimson Crate Delivery\u{201d}", "turned off: gone at once");
 	assert!(!strs(&out[4]).iter().any(|l| l.contains("New in Forever")), "{}", out[4]);
 	assert_eq!(strs(&out[5]), on, "back on");
@@ -121,7 +121,7 @@ fn a_forever_quest_s_goal_row_and_its_tooltip_carry_the_mark_a_classic_one_does_
 fn a_while_you_re_here_hand_in_of_a_forever_quest_carries_the_mark_on_its_row_tooltip_and_toast() {
 	let out = run(r#"
 		local function view(q, title)
-			local quoted = Polestar.Quoted(title)
+			local quoted = HopHopQuest.Quoted(title)
 			return { here = "turnin", t = "turnin", quest = q, step = 2, index = 1, yards = 40,
 				hereText = "Hand in " .. quoted .. " to Marshal Dughan", hereTitle = quoted }
 		end
@@ -130,11 +130,11 @@ fn a_while_you_re_here_hand_in_of_a_forever_quest_carries_the_mark_on_its_row_to
 		local H = GF.parts.here
 		emit({ H.Rows[1].Text:GetText(), H.Rows[2].Text:GetText() })
 		emit(tipLines(H.Rows[1]))
-		Polestar.UI.WhileHereToast.Show(list[1])
+		HopHopQuest.UI.WhileHereToast.Show(list[1])
 		-- The line as shown: the house look's band over the card.
-		local toast = PolestarWhileHereToast
+		local toast = HopHopQuestWhileHereToast
 		emit(((toast.psHouse and toast.psHouse:IsShown()) and toast.psHouse or toast).Text:GetText())
-		Polestar.Set("ui.newInForever", false)
+		HopHopQuest.Set("ui.newInForever", false)
 		emit(UI.HereText(list[1]))"#);
 	let rows = strs(&out[0]);
 	assert!(rows[0].starts_with("Hand in \u{201c}Crimson Crate Delivery\u{201d} |T") && rows[0].ends_with("|t to Marshal Dughan"), "{rows:?}");
@@ -151,17 +151,17 @@ fn a_while_you_re_here_hand_in_of_a_forever_quest_carries_the_mark_on_its_row_to
 fn the_option_sits_with_the_quest_log_and_tooltips_on_by_default() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Quests/NewQuests.lua", "UI/UI.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Quests/NewQuests.lua", "UI/UI.xml"])],
 		script: r#"uistub.install()
 stub.login()
-Polestar.UI.LoadOptions()
-local UI, O = Polestar.UI, Polestar.UI.Options
+HopHopQuest.UI.LoadOptions()
+local UI, O = HopHopQuest.UI, HopHopQuest.UI.Options
 UI.ShowOptions("questing")
 local c = O.Controls("questing")["ui.newInForever"]
 local on = c and c.checked
 if c then c:Click() end
-local after = Polestar.Get("ui.newInForever")
-Polestar.Set("ui.newInForever", true)
+local after = HopHopQuest.Get("ui.newInForever")
+HopHopQuest.Set("ui.newInForever", true)
 emit({ found = c ~= nil, on = on, after = after, followed = c and c.checked })"#
 			.into(),
 		..Default::default()
@@ -175,13 +175,13 @@ emit({ found = c ~= nil, on = on, after = after, followed = c and c.checked })"#
 fn a_forever_quest_s_codex_row_and_page_carry_the_mark_and_say_so() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_lookup.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Quests/NewQuests.lua", "UI/UI.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Quests/NewQuests.lua", "UI/UI.xml"])],
 		script: r#"uistub.install()
 lookupstub.install()
 stub.login()
-Polestar.NewQuests.Register(6, "004970")
-local LK = Polestar.UI.Lookup
-Polestar.Lookup.Show("saber")
+HopHopQuest.NewQuests.Register(6, "004970")
+local LK = HopHopQuest.UI.Lookup
+HopHopQuest.Lookup.Show("saber")
 local rows = {}
 for _, f in ipairs(stub.frames) do
 	if rawget(f, "Sub") and rawget(f, "Title") and f:IsShown() and f:GetParent() == LK.results.Child then rows[#rows + 1] = f end
@@ -193,7 +193,7 @@ if row then row:Click() end
 local facts = {}
 for _, f in ipairs(LK.details.Facts or {}) do if f.Value:IsShown() then facts[#facts + 1] = f.Label:GetText() .. " | " .. f.Value:GetText() end end
 emit({ row = rowText, title = LK.details.Title:GetText(), facts = facts })
-Polestar.Set("ui.newInForever", false)
+HopHopQuest.Set("ui.newInForever", false)
 emit({ title = LK.details.Title:GetText() })"#
 			.into(),
 		..Default::default()
@@ -212,15 +212,15 @@ const BUDGET_KB: f64 = 12.2;
 
 #[test]
 fn the_ids_stay_within_their_memory_budget() {
-	let file = forge_addontest::run::root().join("addon/Polestar/Quests/NewQuestIds.lua");
+	let file = forge_addontest::run::root().join("addon/HopHopQuest/Quests/NewQuestIds.lua");
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Quests/NewQuests.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Quests/NewQuests.lua"])],
 		script: format!(
 			r#"
-local N = Polestar.NewQuests
+local N = HopHopQuest.NewQuests
 collectgarbage("collect"); collectgarbage("collect")
 local before = collectgarbage("count")
-assert(loadfile({file}))("Polestar", Polestar)
+assert(loadfile({file}))("HopHopQuest", HopHopQuest)
 collectgarbage("collect"); collectgarbage("collect")
 emit({{ kb = collectgarbage("count") - before, n = N.Count(), hit = N.IsNew(98240) }})"#,
 			file = forge_addontest::run::lua_string(&file.to_string_lossy())

@@ -1,6 +1,6 @@
-//! `forge data gear` (Polestar_ItemDB's Forever.lua, TOC and notice, SpecData.lua and its notice,
+//! `forge data gear` (HopHopQuest_ItemDB's Forever.lua, TOC and notice, SpecData.lua and its notice,
 //! report.json, stdout) on a slice of the Forever client's tables and hotfixes, a Codex slice, an
-//! Items.lua cut, Polestar's Weights.lua and a wowsims (MIT) cache slice: rust/tests/golden/gear
+//! Items.lua cut, HopHopQuest's Weights.lua and a wowsims (MIT) cache slice: rust/tests/golden/gear
 //! (README there).
 
 use crate::common;

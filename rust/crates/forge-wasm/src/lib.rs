@@ -267,7 +267,7 @@ impl Planner {
 			diag.warn(
 				"LICENSE",
 				(at + 1) as f64,
-				"LICENSE still holds the placeholder line `polestar new` writes, not the licence text",
+				"LICENSE still holds the placeholder line `hophopquest new` writes, not the licence text",
 				Some(format!("replace the line with the full text of the {} licence: the built addon ships LICENSE as LICENSE.txt", self.manifest.get("license"))),
 			);
 		}
@@ -281,7 +281,7 @@ impl Planner {
 		for g in &guides {
 			for st in g.get("steps").items() {
 				if st.get("image").truthy() {
-					diag.error(&g.hidden("_ast").get("file").to_js_string(), st.hidden("_line").num(), "pictures are not in the browser bundle; compile this pack with `polestar compile`", None);
+					diag.error(&g.hidden("_ast").get("file").to_js_string(), st.hidden("_line").num(), "pictures are not in the browser bundle; compile this pack with `hophopquest compile`", None);
 				}
 			}
 		}

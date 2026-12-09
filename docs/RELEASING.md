@@ -13,8 +13,8 @@ has every release command):
 
 | File | Contents |
 |---|---|
-| `Polestar-<version>.zip` | `Polestar` (with `LICENSE` and a player `README.txt`), `Polestar_Guides`, always `Polestar_Nav` (Polestar's walking router, started from Shortest Path Forever by Cillian Berragan, and Polestar's walking maps with `PACK.json`, its own GPL-3.0-or-later `LICENSE` and `CREDITS.md`; `forge nav check` must pass), `Polestar_QuestDB` / `Polestar_ItemDB` when built, and always `Polestar_Codex` (with its `LICENSE-DATA.txt`) |
-| `Polestar_Recorder-<version>.zip` | `Polestar_Recorder` (optional, with `LICENSE`) |
+| `HopHopQuest-<version>.zip` | `HopHopQuest` (with `LICENSE` and a player `README.txt`), `HopHopQuest_Guides`, always `HopHopQuest_Nav` (HopHopQuest's walking router, started from Shortest Path Forever by Cillian Berragan, and HopHopQuest's walking maps with `PACK.json`, its own GPL-3.0-or-later `LICENSE` and `CREDITS.md`; `forge nav check` must pass), `HopHopQuest_QuestDB` / `HopHopQuest_ItemDB` when built, and always `HopHopQuest_Codex` (with its `LICENSE-DATA.txt`) |
+| `HopHopQuest_Recorder-<version>.zip` | `HopHopQuest_Recorder` (optional, with `LICENSE`) |
 | `SHA256SUMS` | checksums of both zips, in the format `sha256sum -c` reads |
 
 Addon folders sit at the top level of each zip, so a player (or an addon
@@ -29,7 +29,7 @@ pack folder (`<pack>/dist/<folder>-<version>.zip`, version from its
 ## Version
 
 The version lives in `package.json`, in `guides/pack.json` (the manifest of
-our guides' pack: `forge guide compile` writes its version into `Polestar_Guides.toc`)
+our guides' pack: `forge guide compile` writes its version into `HopHopQuest_Guides.toc`)
 and in the `## Version` line of every addon TOC. One command sets them all:
 
 ```sh
@@ -43,12 +43,12 @@ follow `x.y.z`, with an optional fourth number for urgent hotfixes; `0.x` releas
 ## What a release holds
 
 Feature releases are built from the full local data build of the steps below.
-[THIRD_PARTY.md](../THIRD_PARTY.md) ("Distributing Polestar") lists what
-that puts in the zip: QuestieDB facts in `Polestar_Guides`, `Polestar_QuestDB`
-and `Polestar_Codex`, nothing from AtlasLoot, RareScanner or DungeonJournal,
+[THIRD_PARTY.md](../THIRD_PARTY.md) ("Distributing HopHopQuest") lists what
+that puts in the zip: QuestieDB facts in `HopHopQuest_Guides`, `HopHopQuest_QuestDB`
+and `HopHopQuest_Codex`, nothing from AtlasLoot, RareScanner or DungeonJournal,
 and never the zone crossings pack (`forge release pack` leaves it out). The Codex is part of
-Polestar (Lookup, Dungeons and Rares read it): `forge release pack` stops when
-`Polestar_Codex` is not built, or was built with `--local-extras`, or names
+HopHopQuest (Lookup, Dungeons and Rares read it): `forge release pack` stops when
+`HopHopQuest_Codex` is not built, or was built with `--local-extras`, or names
 one of those three among its sources. It warns when the Codex was built from
 another data build than `data/forever` (its `Meta.lua` `builtAt` against
 `data/forever/meta.json`'s): the pick-up guides' quest chains, NPC roles and
@@ -77,7 +77,7 @@ files or rebuild the textures. After merging a PR that touches any of those
 sources, run:
 
 ```sh
-node tools/polestar.js regen
+node tools/hophopquest.js regen
 ```
 
 This runs `compile + i18n sync + preview + media` in order. Pass
@@ -179,17 +179,17 @@ version throughout.
    forge release credits                     # Guiding Stars: data/credits.json + merged or folded PRs + issues (needs gh) + translators; --release-ref <branch> when HEAD isn't the release
    forge guide lint
    forge guide compile
-   forge guide lint experimental && forge guide compile experimental   # Polestar Experimental (alpha guides)
+   forge guide lint experimental && forge guide compile experimental   # HopHopQuest Experimental (alpha guides)
    ```
 
-   `experimental/` holds Polestar Experimental: guides for Forever's new
-   zones in testing, a pack of Polestar's own that ships in the zip inside
-   `Polestar` (`Polestar/Experimental`; its own folder until 0.4.3), on until
+   `experimental/` holds HopHopQuest Experimental: guides for Forever's new
+   zones in testing, a pack of HopHopQuest's own that ships in the zip inside
+   `HopHopQuest` (`HopHopQuest/Experimental`; its own folder until 0.4.3), on until
    a player switches it off under Options > Guide > Show experimental guides
-   (PACK_FORMAT.md, "Polestar's own extra packs"). `forge
+   (PACK_FORMAT.md, "HopHopQuest's own extra packs"). `forge
    release version` sets its `pack.json` with `guides/pack.json`, and `forge
    release pack` builds it again and stops on an error in it. `forge guide
-   compile` reads it too: Polestar_Guides carries the index of the
+   compile` reads it too: HopHopQuest_Guides carries the index of the
    experimental guides our route choices offer, so compile both after an
    edit to either.
 
@@ -203,10 +203,10 @@ version throughout.
    differ, and `forge data professions --check` runs the same check on
    its own (on the signed data too, before it ships).
 
-   `Polestar_QuestDB` is not in the repository (it is ignored, like the
+   `HopHopQuest_QuestDB` is not in the repository (it is ignored, like the
    Codex): build it with `forge data questdb` on every release machine
    before `forge release pack`, or the zip goes out without it. The language
-   folders (`Polestar_<locale>`: guide texts and names) are committed; rebuild
+   folders (`HopHopQuest_<locale>`: guide texts and names) are committed; rebuild
    their names with `forge data names` when the data changed, and their
    subzone names with `forge data subzones` when the walking maps did.
 
@@ -225,22 +225,22 @@ version throughout.
 
    Compile after `forge release version`, never before: `forge release
    version` writes the TOCs, but the guide pack's version in
-   `Polestar_Guides/Pack.lua` comes from the compile. The Engine maps a save
+   `HopHopQuest_Guides/Pack.lua` comes from the compile. The Engine maps a save
    to changed guides (steps added behind the player, moved steps) only when
    the save's pack version differs from the pack's, so a pack still carrying
    the last release's version skips that mapping for every save made on it.
    Check before packing, and on the zip: `Pack.lua`'s `version` and every
-   `Polestar_Guides*` TOC equal the release version (a test build carries
+   `HopHopQuest_Guides*` TOC equal the release version (a test build carries
    its `x.y.z-rcN` the same way).
 
    After the last change to a leveling guide, regenerate
-   `addon/Polestar/Core/LegacySteps.lua` with every release players may
+   `addon/HopHopQuest/Core/LegacySteps.lua` with every release players may
    update from as an `--old` (each `vX.Y.Z` tag's `addon` folder, the last
    release included): `git archive <tag> addon | tar -x -C <dir>/<tag>`,
    then `forge guide legacy-steps --old <dir>/v0.3.4/addon ... --old
    <dir>/<last release>/addon`, and commit it. It reads each release's
    steps from the guides that release shipped (its
-   `Polestar_Guides*/Guides.lua`), never from its guide sources: a save
+   `HopHopQuest_Guides*/Guides.lua`), never from its guide sources: a save
    holds the keys of the steps as they shipped, and a later compiler or
    data could name some of them differently. The current guides are
    compiled from `guides/` with `--data` (default `data/forever`): pass
@@ -252,20 +252,20 @@ version throughout.
    0.3.7.2 changed 23 guide files without a new one, and 0.4.0's had no
    0.3.7.x in it (#2350).
 
-   Don't regenerate `addon/Polestar/Nav/TravelData.lua` (`forge data
+   Don't regenerate `addon/HopHopQuest/Nav/TravelData.lua` (`forge data
    travel`) on a release build unless its output keeps every portal and
    every flight point of the committed file (the Forever ones need the
    Forever build's TaxiNodes and TaxiPath in `data/sources`: `forge data
    sources --only builders`): check `git diff` before committing.
 
-   The class-quest cards' data, `addon/Polestar/UI/ClassRewards.lua`, is
+   The class-quest cards' data, `addon/HopHopQuest/UI/ClassRewards.lua`, is
    built from the data and the Class guides' `reward` lines, and nothing
    else rebuilds it: it went unchanged from 0.4.3.1 while 0.4.4 brought the
    Dungeon Set 2 guides, which then had no card (#4856). After the data
    build and the last change to a Class guide, check it:
 
    ```sh
-   node tools/polestar.js classrewards build --check   # exit 1: out of date
+   node tools/hophopquest.js classrewards build --check   # exit 1: out of date
    ```
 
    When it is out of date, rebuild it (`classrewards build`), read the
@@ -287,7 +287,7 @@ version throughout.
    `_classic_beta_` folder to its own `_forever_` product on 2026-11-08) can
    change the quest data under a release without any change in the
    repository. Use the QuestieDB version the last release's Codex records in
-   `Polestar_Codex/Meta.lua`, unless the release moves to a newer one on
+   `HopHopQuest_Codex/Meta.lua`, unless the release moves to a newer one on
    purpose; the data build's statistics check stops a build whose QuestieDB
    changed underneath it.
 
@@ -310,7 +310,7 @@ version throughout.
    where `data/forever` is a real folder (not a symlink into a tree without
    `sources`) and `data/sources` holds the AreaTable; compile prints
    `areas: N of M place goals got an area (AreaTable <build>)`. Before
-   packing, compare each `addon/Polestar_<locale>/Texts.lua`'s entry count
+   packing, compare each `addon/HopHopQuest_<locale>/Texts.lua`'s entry count
    with the last release's: a large drop means translations went missing.
 
    Run `credits` on the commit the release ships, before it reaches
@@ -441,7 +441,7 @@ version throughout.
 
    ```sh
    git archive v<last release> guides | tar -x -C <dir>
-   node tools/polestar.js playtest --persona all --from <dir>/guides
+   node tools/hophopquest.js playtest --persona all --from <dir>/guides
    ```
 
    A stuck play names the guide, the persona and what it did ("skips step
@@ -479,20 +479,20 @@ version throughout.
    ```sh
    rm -rf dist && forge release pack     # stops naming any leveling guide whose legs are stale or missing (add --bake --grid <canon grid> --leffe <Leffe's maps> to bake them), and on a professions.json this forge does not build from the data (step 2)
    (cd dist && sha256sum -c SHA256SUMS)
-   unzip -l dist/Polestar-0.2.0.zip      # Polestar_Codex/ with its LICENSE-DATA.txt, Polestar_Nav/ with its LICENSE and CREDITS.md, and Polestar/Experimental/ are listed
-   forge nav check                       # Polestar_Nav's walking maps match its PACK.json
+   unzip -l dist/Polestar-0.2.0.zip      # HopHopQuest_Codex/ with its LICENSE-DATA.txt, HopHopQuest_Nav/ with its LICENSE and CREDITS.md, and HopHopQuest/Experimental/ are listed
+   forge nav check                       # HopHopQuest_Nav's walking maps match its PACK.json
    ```
 
 5. Smoke-test the zips as a player gets them: unpack both into an empty
    AddOns folder and load the addons from there under Lua 5.1, with the stub
-   client the addon tests use (`POLESTAR_ADDON_DIR` points the test at
+   client the addon tests use (`HOPHOPQUEST_ADDON_DIR` points the test at
    another addon folder):
 
    ```sh
    smoke=$(mktemp -d)
    unzip -q dist/Polestar-0.2.0.zip -d "$smoke/AddOns"
    unzip -q dist/Polestar_Recorder-0.2.0.zip -d "$smoke/AddOns"
-   (cd rust && POLESTAR_ADDON_DIR="$smoke/AddOns" cargo test --release -p forge-addontest --test addontest release::)
+   (cd rust && HOPHOPQUEST_ADDON_DIR="$smoke/AddOns" cargo test --release -p forge-addontest --test addontest release::)
    rm -rf "$smoke"
    ```
 
@@ -511,16 +511,16 @@ version throughout.
    quiet machine, with the live release's zip for the update scene:
 
    ```sh
-   rust/scripts/scenes.sh dist/Polestar-0.2.0.zip --previous <the live release's Polestar zip>
+   rust/scripts/scenes.sh dist/Polestar-0.2.0.zip --previous <the live release's HopHopQuest zip>
    ```
 
    The last line must read `scenes: PASS <n>/<n>`; a skipped scene fails
    it. A red scene is a bug in the release: fix it, never the scene.
 
-6. Then install the zip into the game itself (remove the old `Polestar*`
-   folders first, including 0.4.2's 127 `Polestar_Nav_R*` walking-map region
-   folders: since 0.4.2.1 their maps are inside `Polestar_Nav_EK` and
-   `Polestar_Nav_Kalimdor`, and a copy that still has them prints a line at
+6. Then install the zip into the game itself (remove the old `HopHopQuest*`
+   folders first, including 0.4.2's 127 `HopHopQuest_Nav_R*` walking-map region
+   folders: since 0.4.2.1 their maps are inside `HopHopQuest_Nav_EK` and
+   `HopHopQuest_Nav_Kalimdor`, and a copy that still has them prints a line at
    login asking to delete them), restart it fully and test what the release
    changes: play the first steps of a guide, and search, Dungeons and Rares
    when the Codex changed. This is a gate: nothing is tagged, pushed or
@@ -534,35 +534,35 @@ version throughout.
    open, walk into a fight and out of it (the windows give the gamepad back
    as it starts and take it again after), bind a button and a chord on the
    Key bindings tab, use the quest item from focus mode, and `/reload`.
-   Then `/console taintLog 0`: `Logs/taint.log` names no Polestar file and
+   Then `/console taintLog 0`: `Logs/taint.log` names no HopHopQuest file and
    the chat shows no `ADDON_ACTION_BLOCKED` or `ADDON_ACTION_FORBIDDEN`.
 
    Then once more with the game's gamepad interface on (Options, Gamepad,
    Enable Gamepad UI), with `taintLog` at 0 (on this client it breaks every
-   addon's `hooksecurefunc` post-hooks, so a logged pass shows Polestar
-   misbehaving where nothing is wrong): `/polestar` is unknown, the minimap
+   addon's `hooksecurefunc` post-hooks, so a logged pass shows HopHopQuest
+   misbehaving where nothing is wrong): `/hophopquest` is unknown, the minimap
    button shows; open the options from it, move through them and close them
    with B, browse the guide, and let a route choice or a new character's
    welcome show by itself: it takes no button until the Browse the guide
    button is pressed. Open and close the world map, a quest giver's window,
    a vendor, the flight map and the talents with the gamepad. LB and RB +
-   the D-pad keep targeting while no Polestar window holds the gamepad, and
+   the D-pad keep targeting while no HopHopQuest window holds the gamepad, and
    no "AddOn blocked" warning shows.
 
 7. Assemble the changelog from the fragments in `changes/` (CONTRIBUTING.md,
    "Commits and pull requests"), then commit it with the version bump and
    the regenerated files that are tracked (`git status` lists them;
-   `Polestar_QuestDB` and the other local packs are ignored) on the release
+   `HopHopQuest_QuestDB` and the other local packs are ignored) on the release
    branch, bring `main` up to it, tag, push, then merge it back into `next`.
    The maintainer's pushes pass the branch rules (see
    [Branch rules](#branch-rules)):
 
    ```sh
    forge changelog build 0.2.0     # writes "## 0.2.0 (<today>)", deletes the fragments
-   git add CHANGELOG.md changes package.json guides/pack.json experimental/pack.json addon/Polestar addon/Polestar_Guides addon/Polestar_ItemDB addon/Polestar_Nav addon/Polestar_Recorder
+   git add CHANGELOG.md changes package.json guides/pack.json experimental/pack.json addon/HopHopQuest addon/HopHopQuest_Guides addon/HopHopQuest_ItemDB addon/HopHopQuest_Nav addon/HopHopQuest_Recorder
    git commit -m "Release: 0.2.0"
    git switch main && git merge --ff-only release/0.2.0
-   git tag -a v0.2.0 -m "Polestar 0.2.0" main
+   git tag -a v0.2.0 -m "HopHopQuest 0.2.0" main
    git push origin main v0.2.0
    git switch next && git merge --no-ff release/0.2.0 -m "Merge release 0.2.0 back into next"
    git push origin next && git push origin --delete release/0.2.0
@@ -612,13 +612,13 @@ version throughout.
    the Polestar Client and Recorder together:
 
    - `dist/discord-announcement-0.2.0.md`: ONE post for the announcements
-     channel: a plain "Polestar 0.2.0 is out" headline, an opening on what
+     channel: a plain "HopHopQuest 0.2.0 is out" headline, an opening on what
      changes for players, every player-facing feature in grouped bullets
      (Routes, Guide window, Arrow and travel, Play together, Quality of
      life, Polestar Client and Recorder), how to update and where the full
      notes are.
    - `dist/notes-discord-0.2.0.txt`: the patch notes in as few posts as
-     fit: post 1 "# Polestar 0.2.0 Patch Notes", the date, the notes'
+     fit: post 1 "# HopHopQuest 0.2.0 Patch Notes", the date, the notes'
      first sentence in bold, the rest of the opening and "## How to
      update"; then "## For players" over as many posts as it takes; the
      last post the thanks. Leave out the changelog's contributor entries (the
@@ -637,7 +637,7 @@ version throughout.
    (any case), and on other addons' names:
 
    ```sh
-   gh release create v0.2.0 --verify-tag --title "Polestar 0.2.0" \
+   gh release create v0.2.0 --verify-tag --title "HopHopQuest 0.2.0" \
      --notes-file dist/notes-0.2.0.md --latest \
      dist/Polestar-0.2.0.zip dist/Polestar_Recorder-0.2.0.zip dist/SHA256SUMS
    ```
@@ -652,11 +652,11 @@ version throughout.
     [docs/curseforge/README.md](curseforge/README.md).
 
 11. Copy the release's signed data into `releases/<tag>/` on the
-    maintainers' runner: `$POLESTAR_DATA/releases/v0.2.0/forever` (a copy
+    maintainers' runner: `$HOPHOPQUEST_DATA/releases/v0.2.0/forever` (a copy
     of the signed `data/forever` the release was built and gated on) with
     `sources/` beside it (links to the data's sources). The weekly
     route-health run plays the last release's guides on that data
-    (`polestar flow-diff --base-data`): on newer data they may name quests
+    (`hophopquest flow-diff --base-data`): on newer data they may name quests
     the data has dropped since, and the release's side would not compile.
     Without the folder the run says the flow check did not run.
 
@@ -677,17 +677,17 @@ an addon release.
 
 | Release | Tag | Who publishes it | What it holds |
 |---|---|---|---|
-| Forge | `forge-v<rust/Cargo.toml version>` | `.github/workflows/forge.yml` on the tag: builds Linux, Windows and macOS, checks the tag against the workspace version | `polestar-forge-<os>.tar.gz/.zip` and `SHA256SUMS` ([FORGE.md](FORGE.md), "Install") |
+| Forge | `forge-v<rust/Cargo.toml version>` | `.github/workflows/forge.yml` on the tag: builds Linux, Windows and macOS, checks the tag against the workspace version | `hophopquest-forge-<os>.tar.gz/.zip` and `SHA256SUMS` ([FORGE.md](FORGE.md), "Install") |
 | The open Forever database | `data-v<forever-db/index.json version>` | `.github/workflows/data-release.yml`: `forge data publish --check`, then the zip and the SQLite | `forever-db-<version>.zip`, `forever-db-<version>.sqlite.zst`, `SHA256SUMS` ([forge/data.md](forge/data.md)) |
 | LibForeverData | `lib-v<api>.<forever-db version>` | `.github/workflows/lib-release.yml`: the same guard, the library, its Lua test | `LibForeverData-<version>.zip` |
-| The data pack | the fixed `data-pack` release (its assets are replaced) | the maintainer: `forge data pack --out dist --walks-from <a build with Leffe's maps>`, then `gh release upload data-pack dist/polestar-data-pack.* --clobber` | the contributors' data: client tables, the public KB, the walk stores including the walks on Leffe's maps (never his maps) |
+| The data pack | the fixed `data-pack` release (its assets are replaced) | the maintainer: `forge data pack --out dist --walks-from <a build with Leffe's maps>`, then `gh release upload data-pack dist/hophopquest-data-pack.* --clobber` | the contributors' data: client tables, the public KB, the walk stores including the walks on Leffe's maps (never his maps) |
 
 Order for a release that changes them all: Forge first (contributors need
 the new Forge to read the new pack), then the data pack from a build of that
 commit, then `data-v` and `lib-v` (same `forever-db` version). Tag with
 `git tag -a <tag> -m <tag> && git push origin <tag>`; the workflows do the
 rest. The data pack's first publish creates the release:
-`gh release create data-pack --title "Polestar data pack" --notes "…" --latest=false`.
+`gh release create data-pack --title "HopHopQuest data pack" --notes "…" --latest=false`.
 
 ## Branch rules
 

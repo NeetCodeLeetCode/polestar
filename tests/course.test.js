@@ -1,5 +1,5 @@
 'use strict';
-// The Course (addon/Polestar/Core/Course/*.lua, docs/COURSE.md): the one door for planned moves of the arrow and the
+// The Course (addon/HopHopQuest/Core/Course/*.lua, docs/COURSE.md): the one door for planned moves of the arrow and the
 // step, the index of a guide, the registry of sources and the snapshot. The Engine's own writers going through the
 // door are checked in the Rust harness (engine-course.rs). Real Core manifest, stub world.
 
@@ -10,9 +10,9 @@ const { runAddon } = require('./helpers/lua');
 function run(script, fork = '') {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		saved: { Polestar: `PolestarDB = { schema = 1, settings = { fork = { ${fork} } } }` },
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-		script: `local C = Polestar.Course
+		saved: { HopHopQuest: `HopHopQuestDB = { schema = 1, settings = { fork = { ${fork} } } }` },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+		script: `local C = HopHopQuest.Course
 stub.login()
 ${script}`,
 	}).emitted;
@@ -222,7 +222,7 @@ test('ClearLog forgets the decisions and keeps the claim; Clear forgets both', (
 test('a walk-away rests an offer until the live step changes, a second one in the zone for the zone', () => {
 	const [out] = run(`
 		local STEP, ZONE = 5, "The Barrens"
-		Polestar.Engine.GetLiveStep = function() return STEP end
+		HopHopQuest.Engine.GetLiveStep = function() return STEP end
 		GetRealZoneText = function() return ZONE end
 		local id = "q:95494:work"
 		local none = C.Rested(id)
@@ -246,8 +246,8 @@ test('a walk-away rests an offer until the live step changes, a second one in th
 test('a rest follows the live step: a pin or a Next press moves the shown step and ends nothing', () => {
 	const [out] = run(`
 		local LIVE, SHOWN = 5, 5
-		Polestar.Engine.GetLiveStep = function() return LIVE end
-		Polestar.Engine.GetStepIndex = function() return SHOWN end
+		HopHopQuest.Engine.GetLiveStep = function() return LIVE end
+		HopHopQuest.Engine.GetStepIndex = function() return SHOWN end
 		local id = "q:95494:work"
 		C.Walked(id, "walked away")
 		SHOWN = 12
@@ -260,7 +260,7 @@ test('a rest follows the live step: a pin or a Next press moves the shown step a
 
 test('a timed rest ends on time, and a weaker rest never replaces a stronger one', () => {
 	const [out] = run(`
-		Polestar.Engine.GetLiveStep = function() return 5 end
+		HopHopQuest.Engine.GetLiveStep = function() return 5 end
 		C.Rest("q:1:work", "time", nil, 30)
 		local a = C.Rested("q:1:work")
 		stub.advance(29)
@@ -322,9 +322,9 @@ test('the scorer: one work model for every kind of work, the units left of an ob
 });
 
 test('the claims switch starts on and the log follows the routing report switch', () => {
-	const [out] = run('emit({ log = C.On(), claims = Polestar.Fork.On("courseClaims") })');
+	const [out] = run('emit({ log = C.On(), claims = HopHopQuest.Fork.On("courseClaims") })');
 	assert.deepEqual(out, { log: true, claims: true });
-	const [off] = run('emit({ claims = Polestar.Fork.On("courseClaims") })', 'courseClaims = false');
+	const [off] = run('emit({ claims = HopHopQuest.Fork.On("courseClaims") })', 'courseClaims = false');
 	assert.equal(off.claims, false);
 });
 
@@ -333,11 +333,11 @@ test('the claims switch starts on and the log follows the routing report switch'
 function report(script, fork = '') {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: `PolestarDB = { schema = 1, settings = { fork = { ${fork} } } }` },
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
+		saved: { HopHopQuest: `HopHopQuestDB = { schema = 1, settings = { fork = { ${fork} } } }` },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
 		script: `uistub.install({ noNav = true })
 stub.login()
-local C, UI = Polestar.Course, Polestar.UI
+local C, UI = HopHopQuest.Course, HopHopQuest.UI
 local function text() return table.concat(UI.RoutingReport.Lines(), "\\n") end
 ${script}`,
 	}).emitted;

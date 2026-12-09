@@ -7,5 +7,5 @@ section: contributors
   baseline). `tools/lib/nav/eval/pathing.json` adds 42 walks: slopes, walks
   between floors of inns, keeps and cities, and players' wall and entrance
   reports. nav-e2e's floorwalk test walks the building routes with no height
-  from the game and fails when the floor Polestar tracks gets worse
+  from the game and fails when the floor HopHopQuest tracks gets worse
   (`floorwalk-known.json`); `judge-pr.sh` runs both (#4953).

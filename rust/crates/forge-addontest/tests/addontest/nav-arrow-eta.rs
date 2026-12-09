@@ -1,4 +1,4 @@
-//! The arrow's trip time (addon/Polestar/Nav/Arrow.lua, #4209): calm while walking (no flicker from second to
+//! The arrow's trip time (addon/HopHopQuest/Nav/Arrow.lua, #4209): calm while walking (no flicker from second to
 //! second, no big jumps from a turn or a path measured again), still following real changes (a mount, a new route)
 //! within a few seconds. Scripted walks at 60 frames a second, the shown time read every frame: on the compass
 //! (no route: the closing speed) against tests/lua/stub_nav.lua, and on a route (the remaining route time) in its
@@ -10,7 +10,7 @@ use serde_json::Value;
 // Shared Lua: the arrow, and `walk(seconds, move)`: frames of 1/60 s, `move(t, dt)` placing the player before each;
 // every change of the shown time as { t, text } (text false: hidden).
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local A = N.arrow
 local nav = stub.nav
 local sin, cos, sqrt, pi = math.sin, math.cos, math.sqrt, math.pi
@@ -42,9 +42,9 @@ local function east(speed) return function(_, dt) nav.place(nav.player.wx + spee
 fn compass(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
-		script: format!("{PRELUDE}Polestar.Set(\"nav.navRouting\", false)\n{script}"),
+		script: format!("{PRELUDE}HopHopQuest.Set(\"nav.navRouting\", false)\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -54,11 +54,11 @@ fn compass(script: &str) -> Value {
 fn routed(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: format!(
-			"{PRELUDE}nav.faction = \"Alliance\"\nPolestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld(nil)\n\
-			 Polestar.Set(\"nav.navRouting\", false)\nPolestar.CharState().flags.taxi = {{ [1] = true, [2] = true }}\n{script}"
+			"{PRELUDE}nav.faction = \"Alliance\"\nHopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld(nil)\n\
+			 HopHopQuest.Set(\"nav.navRouting\", false)\nHopHopQuest.CharState().flags.taxi = {{ [1] = true, [2] = true }}\n{script}"
 		),
 		..Default::default()
 	})

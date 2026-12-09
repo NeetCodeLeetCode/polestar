@@ -11,7 +11,7 @@ function luaText(value) {
 	return '"' + Array.from(Buffer.from(value, 'utf8'), b => '\\' + b.toString().padStart(3, '0')).join('') + '"';
 }
 
-const FILES = { name: 'Polestar', files: [
+const FILES = { name: 'HopHopQuest', files: [
 	'Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/Names.lua',
 	'Theme/Theme.xml', 'QoL/QoL.lua', 'QoL/Data.lua', 'QoL/Buttons.lua',
 	'QoL/Riding.lua', 'Quests/QuestDB.lua',
@@ -21,9 +21,9 @@ function run(script, locale = 'zhCN') {
 	const program = 'assert(_VERSION == "Lua 5.1", "requires Lua 5.1")\n' + buildProgram({
 		stubs: ['stub_qol.lua'], before: `function GetLocale() return ${JSON.stringify(locale)} end`,
 		addons: [FILES], script: `
-			Polestar.Data = { Pack = function() return false, "missing" end }
+			HopHopQuest.Data = { Pack = function() return false, "missing" end }
 			stub.login()
-			local q, B, N, Q = stub.qol, Polestar.QoL.Buttons, Polestar.Names, Polestar.QuestDB
+			local q, B, N, Q = stub.qol, HopHopQuest.QoL.Buttons, HopHopQuest.Names, HopHopQuest.QuestDB
 			${script}
 		`,
 	});
@@ -40,19 +40,19 @@ function targetSetup(source) {
 			? '{ t = "collect", item = 500100, quest = 500200, oi = 1 }'
 			: '{ t = "collect", item = 500100 }';
 	return String.raw`
-		Polestar.Set("qol.targetSimple", true) -- the single button's name; the list hides it
+		HopHopQuest.Set("qol.targetSimple", true) -- the single button's name; the list hides it
 		Q.SetMeta({ schema = 2 })
 		Q.AddChunk("npcs", 500101, 500101, "\n500101\t'Old Target;9000;1;1;50;50;0\n")
 		${source === 'fromNpcs' ? '' : String.raw`Q.AddChunk("items", 500100, 500100, "\n500100\t'Test Item;1;500101;50;0\n")`}
 		${source === 'questDroppers' ? String.raw`Q.AddChunk("quests", 500200, 500200, "\n500200\t" .. table.concat({ "'Test Quest", "", "", "", "", "", "", "", "", "", "", "{2,500100,1" }, ";") .. "\n")` : ''}
 		q.step({ ${goal} })
-		local button, step = PolestarTargetButton, PolestarStepButton
+		local button, step = HopHopQuestTargetButton, HopHopQuestStepButton
 		assert(button.Label:GetText() == "Old Target", "fixture must start with the English fallback")
 		local learned, updates, reads = 0, 0, 0
-		Polestar.On("NAME_LEARNED", function() learned = learned + 1 end)
-		Polestar.On("STEP_UPDATED", function() updates = updates + 1 end)
-		local getView = Polestar.Engine.GetStepView
-		Polestar.Engine.GetStepView = function(...) reads = reads + 1; return getView(...) end
+		HopHopQuest.On("NAME_LEARNED", function() learned = learned + 1 end)
+		HopHopQuest.On("STEP_UPDATED", function() updates = updates + 1 end)
+		local getView = HopHopQuest.Engine.GetStepView
+		HopHopQuest.Engine.GetStepView = function(...) reads = reads + 1; return getView(...) end
 		local name
 		UnitGUID = function() return "Creature-0-0-0-0-500101-0" end
 		UnitName = function() return name end
@@ -126,19 +126,19 @@ function ridingScript(localized, missingNames = false) {
 	return `
 		local cases = { ${TRAINERS.map(([race, faction, cls, id]) => `{ ${JSON.stringify(race)}, ${JSON.stringify(faction)}, ${JSON.stringify(cls)}, ${id} }`).join(', ')} }
 		${localized ? String.raw`for _, row in ipairs(cases) do N.AddChunk("zhCN", "npc", row[4], row[4], "\n" .. row[4] .. "\t" .. ${luaText('\u672c\u5730\u8bad\u7ec3\u5e08')} .. row[4] .. "\n") end` : ''}
-		${missingNames ? 'Polestar.Names = nil' : ''}
+		${missingNames ? 'HopHopQuest.Names = nil' : ''}
 		local info, notice
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		C.GetPlayerInfo = function() return info end
 		C.IsSpellKnown = function() return false end
 		C.GetSkillRank = function() return 0, 0 end
 		C.IsQuestCompleted = function() return false end
 		C.GetFactionStanding = function() return nil end
-		Polestar.On("RIDING_DUE", function(n) notice = n end)
+		HopHopQuest.On("RIDING_DUE", function(n) notice = n end)
 		for _, row in ipairs(cases) do
 			info = { race = row[1], faction = row[2], class = row[3], level = 40 }
-			Polestar.CharState().flags = {}; notice = nil
-			Polestar.QoL.Riding.Check(40)
+			HopHopQuest.CharState().flags = {}; notice = nil
+			HopHopQuest.QoL.Riding.Check(40)
 			assert(notice and notice.trainer, "route must produce a trainer notice")
 			emit({ npc = notice.trainer.npc, name = notice.trainer.npcName, map = notice.trainer.map,
 				x = notice.trainer.x, y = notice.trainer.y, cost = notice.cost, classKind = notice.classKind })

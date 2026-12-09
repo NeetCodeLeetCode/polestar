@@ -1,4 +1,4 @@
-//! The target button's list (addon/Polestar/QoL/Buttons.lua): a row beside the button for each name, with the
+//! The target button's list (addon/HopHopQuest/QoL/Buttons.lua): a row beside the button for each name, with the
 //! creature's portrait and the item it drops for the step; a click on a row targets that name, the button itself
 //! keeps the list's order, and Options > Questing > Buttons > Simple target button brings back the single button
 //! that cycles. Runs the real Core/Init.lua + Compat + Theme + QoL against tests/lua/stub_qol.lua (secure frames
@@ -13,9 +13,9 @@ const FILES: [&str; 4] = ["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml",
 // two of them only known to the QuestDB, with their drop chances.
 const PRELUDE: &str = r#"
 local q = stub.qol
-local B = Polestar.QoL.Buttons
-local t = PolestarTargetButton
-local function set(k, v) Polestar.Set("qol." .. k, v); stub.runTimers() end
+local B = HopHopQuest.QoL.Buttons
+local t = HopHopQuestTargetButton
+local function set(k, v) HopHopQuest.Set("qol." .. k, v); stub.runTimers() end
 -- The macros below are the plain ones: the default mark (#2036) is switched
 -- off here, and checked on its own (target_list_rows_mark_by_default...).
 set("markTarget", false)
@@ -43,7 +43,7 @@ local function macro() return t:GetAttribute("macrotext") end
 -- the crosshair behind it: green while a living one is close, else red.
 local function face(i)
 	local r = B.rows[i]
-	local g, c = { Polestar.Theme.Color("success") }, { r.Mark:GetVertexColor() }
+	local g, c = { HopHopQuest.Theme.Color("success") }, { r.Mark:GetVertexColor() }
 	local green = c[1] == g[1] and c[2] == g[2] and c[3] == g[3]
 	-- The row's green wash shows with the green crosshair, never without.
 	assert(r.Near:IsShown() == green, "row wash and crosshair disagree")
@@ -51,7 +51,7 @@ local function face(i)
 		green and "green" or "red" }
 end
 local function faces() return { face(1), face(2), face(3) } end
-Polestar.QuestDB = {
+HopHopQuest.QuestDB = {
 	IsLoaded = function() return true end,
 	GetObjectiveMobs = function(quest, oi)
 		if quest == 7 and oi == 2 then
@@ -69,7 +69,7 @@ end
 "#;
 
 fn run_with(script: &str, before: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("Polestar", &FILES)], before: before.into(), saved: vec![], login: true, script: format!("{PRELUDE}{script}") })
+	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("HopHopQuest", &FILES)], before: before.into(), saved: vec![], login: true, script: format!("{PRELUDE}{script}") })
 }
 
 fn run(script: &str) -> Vec<Value> {
@@ -187,7 +187,7 @@ fn target_list_rows_follow_the_step_and_wait_for_the_end_of_a_fight() {
 #[test]
 fn target_list_rows_sit_beside_the_button_on_its_name_side_and_push_the_rare_button_down() {
 	let out = run(r#"
-		local rare = PolestarRareButton
+		local rare = HopHopQuestRareButton
 		local function y(f) return select(5, f:GetPoint(1)) end
 		emit(y(rare))
 		kobolds()
@@ -225,7 +225,7 @@ fn target_list_rows_hide_with_the_target_button_setting() {
 #[test]
 fn target_list_item_names_in_the_client_s_language_else_the_guide_s() {
 	let out = run(r#"
-		Polestar.Names = {
+		HopHopQuest.Names = {
 			Npc = function() return nil end,
 			Item = function(id) if id == 950 then return "Kerze" end end,
 		}
@@ -242,7 +242,7 @@ fn target_list_item_names_in_the_client_s_language_else_the_guide_s() {
 fn target_list_the_set_s_screen_clamp_covers_the_rows_on_their_side_and_the_lowered_rare_button() {
 	let out = run_with(
 		r#"
-		local holder = select(2, PolestarRareButton:GetPoint(1))
+		local holder = select(2, HopHopQuestRareButton:GetPoint(1))
 		emit(holder.clamp)
 		local goals = {}
 		for i, n in ipairs({ "Wolf", "Boar", "Bear", "Crab", "Hawk" }) do goals[i] = { t = "kill", target = n, npc = 100 + i } end
@@ -250,7 +250,7 @@ fn target_list_the_set_s_screen_clamp_covers_the_rows_on_their_side_and_the_lowe
 		emit({ #rows(), holder.clamp })
 		set("buttonTextSide", "left")
 		emit(holder.clamp)
-		emit(select(5, PolestarRareButton:GetPoint(1)))
+		emit(select(5, HopHopQuestRareButton:GetPoint(1)))
 	"#,
 		r#"stub.Methods.SetClampRectInsets = function(self, ...) self.clamp = { ... } end"#,
 	);
@@ -360,7 +360,7 @@ fn target_list_a_row_turning_green_flashes_once_and_keeps_a_thick_green_edge() {
 	let out = run_with(
 		r#"
 		local r -- made with the list
-		local g = { Polestar.Theme.Color("success") }
+		local g = { HopHopQuest.Theme.Color("success") }
 		local function look()
 			local e = r.psBorder and r.psBorder[1]
 			local c = e and { e:GetVertexColor() } or {}
@@ -384,7 +384,7 @@ fn target_list_a_row_turning_green_flashes_once_and_keeps_a_thick_green_edge() {
 		worker(false)
 		emit(look())
 		-- Reduced motion: green edge, no flash.
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		worker(true)
 		emit(look())
 	"#,
@@ -452,7 +452,7 @@ fn target_list_uses_flat_fallback_only_where_the_character_model_overlaps() {
 		emit(faces())
 		-- Move a third portrait into the model: placement alone repaints it.
 		B.rows[3].Face.x = 172
-		Polestar.Fire("QUEST_BUTTONS_PLACED")
+		HopHopQuest.Fire("QUEST_BUTTONS_PLACED")
 		stub.runTimers()
 		emit(faces())
 		pane:Hide()
@@ -562,11 +562,11 @@ fn target_list_faces_change_in_combat_and_pass_over_what_the_client_keeps_secret
 }
 
 #[test]
-fn target_list_the_polestar_mark_on_a_right_click_opens_the_buttons_settings_moves_the_set_and_gives_way_to_the_simple_button() {
+fn target_list_the_hophopquest_mark_on_a_right_click_opens_the_buttons_settings_moves_the_set_and_gives_way_to_the_simple_button() {
 	let out = run(r#"
 		local a = B.anchor
 		local opened = {}
-		Polestar.On("SHOW_OPTIONS", function(section) opened[#opened + 1] = section end)
+		HopHopQuest.On("SHOW_OPTIONS", function(section) opened[#opened + 1] = section end)
 		kobolds()
 		local p, rel, rp = a:GetPoint(1)
 		emit({ a:IsShown(), p, rel == t, rp })
@@ -612,7 +612,7 @@ fn target_list_names_in_the_target_list_sets_how_many_rows_show_the_simple_butto
 		set("targetRows", 2)
 		emit({ #rows(), rows()[2][1] })
 		set("targetRows", 8)
-		emit({ #rows(), rows()[8][1], select(5, PolestarRareButton:GetPoint(1)) })
+		emit({ #rows(), rows()[8][1], select(5, HopHopQuestRareButton:GetPoint(1)) })
 		set("targetRows", 40)
 		emit(#rows())
 		set("targetSimple", true)
@@ -633,7 +633,7 @@ fn target_list_a_row_also_targets_its_goal_s_names_that_took_no_row_and_shows_th
 	// #4126: four goals take four rows, the fifth goes to the first of three
 	// creatures that drop the hearts; the other two have no row of their own.
 	let out = run(r#"
-		Polestar.QuestDB.GetObjectiveMobs = function(quest, oi)
+		HopHopQuest.QuestDB.GetObjectiveMobs = function(quest, oi)
 			if quest == 8 and oi == 1 then
 				return { "Giant Bear", "Ferocious Bear", "Old Grimjaw" }, { { id = 501, chance = 60 }, { id = 502, chance = 55 }, { id = 503, chance = 40 } }
 			end
@@ -717,7 +717,7 @@ fn target_list_rows_show_their_goal_s_have_and_need_count_and_follow_it_in_comba
 #[test]
 fn target_list_names_in_the_list_leave_the_step_key_and_its_corpse_check_their_five_names() {
 	let out = run(r#"
-		local s = PolestarStepButton
+		local s = HopHopQuestStepButton
 		local goals = {}
 		for i, n in ipairs({ "Wolf", "Boar", "Bear", "Crab", "Hawk", "Lion", "Mole" }) do
 			goals[i] = { t = "kill", target = n, npc = 100 + i }
@@ -752,7 +752,7 @@ fn target_list_names_in_the_list_leave_the_step_key_and_its_corpse_check_their_f
 #[test]
 fn target_list_a_drop_chance_that_arrives_with_the_questdb_reaches_the_row_s_tooltip() {
 	let out = run(r#"
-		Polestar.QuestDB = nil
+		HopHopQuest.QuestDB = nil
 		q.step({ { t = "collect", item = 950, itemName = "Candle", quest = 7, oi = 2,
 			fromNpcs = { { npc = 257, npcName = "Kobold Worker" } } } })
 		local r = B.rows[1]
@@ -764,11 +764,11 @@ fn target_list_a_drop_chance_that_arrives_with_the_questdb_reaches_the_row_s_too
 		end
 		emit({ #rows(), tip() })
 		-- The same mob, now with its chance: the row itself does not change.
-		Polestar.QuestDB = {
+		HopHopQuest.QuestDB = {
 			IsLoaded = function() return true end,
 			GetObjectiveMobs = function() return { "Kobold Worker" }, { { id = 257, chance = 32.4 } } end,
 		}
-		Polestar.Fire("QUESTDB_LOADED")
+		HopHopQuest.Fire("QUESTDB_LOADED")
 		stub.runTimers()
 		emit({ #rows(), tip() })
 	"#);
@@ -802,7 +802,7 @@ fn target_list_a_row_keeps_its_own_count_and_tooltip_while_a_fight_holds_it_on_t
 }
 
 #[test]
-fn target_list_a_left_click_on_the_polestar_mark_folds_it_to_one_row_that_shows_the_close_one() {
+fn target_list_a_left_click_on_the_hophopquest_mark_folds_it_to_one_row_that_shows_the_close_one() {
 	let out = run_with(
 		r#"
 		local a = B.anchor
@@ -815,7 +815,7 @@ fn target_list_a_left_click_on_the_polestar_mark_folds_it_to_one_row_that_shows_
 		kobolds()
 		click("LeftButton")
 		local r = B.rows[1]
-		emit({ #rows(), r.Name:GetText(), targets(r), face(1), select(5, PolestarRareButton:GetPoint(1)) })
+		emit({ #rows(), r.Name:GetText(), targets(r), face(1), select(5, HopHopQuestRareButton:GetPoint(1)) })
 		-- The Worker comes close: the one row shows it, with its own count and green.
 		q.units.nameplate2 = { name = "Kobold Worker" }
 		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
@@ -826,12 +826,12 @@ fn target_list_a_left_click_on_the_polestar_mark_folds_it_to_one_row_that_shows_
 		r:GetScript("OnLeave")(r)
 		-- In a fight the fold waits; a right-click still opens the settings.
 		local opened = 0
-		Polestar.On("SHOW_OPTIONS", function() opened = opened + 1 end)
+		HopHopQuest.On("SHOW_OPTIONS", function() opened = opened + 1 end)
 		q.combat(true)
 		click("LeftButton")
 		emit(#rows())
 		q.combat(false)
-		emit({ #rows(), Polestar.QoL.State().targetFolded or false })
+		emit({ #rows(), HopHopQuest.QoL.State().targetFolded or false })
 		click("RightButton")
 		emit({ opened, #rows() })
 		-- One name: nothing to fold.
@@ -1039,7 +1039,7 @@ fn target_list_while_you_re_here_mobs_follow_the_step_s_own_rows() {
 		end
 		q.step({ { t = "kill", target = "Mottled Screecher", npc = 1021 } })
 		shown = { { t = "kill", subject = "Bluegill Murloc", step = 41, index = 1, status = "active", raw = { npc = 1024 } } }
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		stub.runTimers()
 		local out = {}
 		for _, r in ipairs(rows()) do out[#out + 1] = { r[1], r[4] } end
@@ -1051,15 +1051,15 @@ fn target_list_while_you_re_here_mobs_follow_the_step_s_own_rows() {
 fn run_qkb(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua", "stub_quickbind.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
-		script: format!("{PRELUDE}local k = stub.qkb\n_G[\"BINDING_NAME_CLICK PolestarTargetButton:LeftButton\"] = \"Target quest mob\"\n{script}"),
+		script: format!("{PRELUDE}local k = stub.qkb\n_G[\"BINDING_NAME_CLICK HopHopQuestTargetButton:LeftButton\"] = \"Target quest mob\"\n{script}"),
 		..Default::default()
 	})
 }
 
 #[test]
-fn target_list_in_quick_keybind_mode_the_polestar_mark_binds_the_target_button_s_key_and_the_button_stays_hidden() {
+fn target_list_in_quick_keybind_mode_the_hophopquest_mark_binds_the_target_button_s_key_and_the_button_stays_hidden() {
 	let out = run_qkb(
 		r#"
 		local a = B.anchor
@@ -1069,7 +1069,7 @@ fn target_list_in_quick_keybind_mode_the_polestar_mark_binds_the_target_button_s
 		local took = k.hover(a) ~= nil
 		emit({ took, QuickKeybindTooltip.lines[1], GameTooltip:GetOwner() == a })
 		k.key("F")
-		emit({ k.keys("CLICK PolestarTargetButton:LeftButton"), k.keys("CLICK PolestarTargetAnchor:LeftButton") })
+		emit({ k.keys("CLICK HopHopQuestTargetButton:LeftButton"), k.keys("CLICK HopHopQuestTargetAnchor:LeftButton") })
 		k.leave()
 		k.close()
 		emit({ t:IsShown(), a:IsShown(), a:GetAlpha() or 1, t.Hotkey:GetText() })
@@ -1105,7 +1105,7 @@ fn target_list_in_quick_keybind_mode_with_no_names_the_mark_shows_dimmed_and_goe
 fn target_list_dragging_the_mark_or_a_row_moves_the_set_and_never_the_bag_button() {
 	let out = run(r#"
 		local a = B.anchor
-		local bag = PolestarBagButton
+		local bag = HopHopQuestBagButton
 		local function at(f) local p, _, rp, x, y = f:GetPoint(1); return { p, rp, x, y } end
 		kobolds()
 		local holder = select(2, t:GetPoint(1))
@@ -1116,7 +1116,7 @@ fn target_list_dragging_the_mark_or_a_row_moves_the_set_and_never_the_bag_button
 			holder:SetPoint("CENTER", UIParent, "CENTER", -200, 30)
 			f:GetScript("OnDragStop")(f)
 			stub.runTimers()
-			emit({ Polestar.QoL.State().buttonPos, Polestar.QoL.State().bagButtonPos or false, at(bag) })
+			emit({ HopHopQuest.QoL.State().buttonPos, HopHopQuest.QoL.State().bagButtonPos or false, at(bag) })
 		end
 		emit(bagBefore)
 	"#);
@@ -1128,10 +1128,10 @@ fn target_list_dragging_the_mark_or_a_row_moves_the_set_and_never_the_bag_button
 }
 
 #[test]
-fn target_list_dragging_the_polestar_mark_in_combat_places_the_set_after_the_fight() {
+fn target_list_dragging_the_hophopquest_mark_in_combat_places_the_set_after_the_fight() {
 	let out = run(r#"
 		kobolds()
-		local a, bag = B.anchor, PolestarBagButton
+		local a, bag = B.anchor, HopHopQuestBagButton
 		local holder = select(2, t:GetPoint(1))
 		-- The real client protects the holder because secure buttons are anchored to it.
 		holder.secure = true
@@ -1147,7 +1147,7 @@ fn target_list_dragging_the_polestar_mark_in_combat_places_the_set_after_the_fig
 			stub.advance(0.05)
 			if not preview then
 				for _, f in ipairs(stub.frames) do
-					if f:GetParent() == Polestar.UIParent and f:IsMovable() then preview = f; break end
+					if f:GetParent() == HopHopQuest.UIParent and f:IsMovable() then preview = f; break end
 				end
 			end
 			local shown = preview and preview:IsShown() or false
@@ -1159,14 +1159,14 @@ fn target_list_dragging_the_polestar_mark_in_combat_places_the_set_after_the_fig
 
 		q.combat(true)
 		local previewShown = drag(40, 20)
-		local first = Polestar.QoL.State().buttonPos or false
-		Polestar.Set("ui.lockHud", true)
+		local first = HopHopQuest.QoL.State().buttonPos or false
+		HopHopQuest.Set("ui.lockHud", true)
 		drag(60, 20)
-		local locked = Polestar.QoL.State().buttonPos or false
+		local locked = HopHopQuest.QoL.State().buttonPos or false
 		stub.keys.shift = true
 		drag(80, 30)
-		local last = Polestar.QoL.State().buttonPos or false
-		emit({ first, last, at(holder), original, rows(), before, Polestar.QoL.State().targetFolded or false, locked, previewShown })
+		local last = HopHopQuest.QoL.State().buttonPos or false
+		emit({ first, last, at(holder), original, rows(), before, HopHopQuest.QoL.State().targetFolded or false, locked, previewShown })
 		q.combat(false)
 		emit({ at(holder), at(bag), bagBefore, rows() })
 	"#);
@@ -1199,7 +1199,7 @@ fn target_list_a_drag_stops_at_its_last_position_if_combat_starts() {
 		q.combat(true)
 		stub.advance(0.05)
 		stub.RunScript(a, "OnDragStop")
-		emit({ Polestar.QoL.State().buttonPos or false, { p, rp, x, y } })
+		emit({ HopHopQuest.QoL.State().buttonPos or false, { p, rp, x, y } })
 	"#);
 	assert_eq!(out[0][0], out[0][1], "the last position was saved without moving the holder during lockdown");
 }
@@ -1226,7 +1226,7 @@ fn target_list_a_use_goal_lists_the_creatures_its_item_works_on_with_its_count_a
 fn target_list_a_collect_through_several_camps_lists_the_mobs_at_the_spot_the_arrow_takes() {
 	let out = run(r#"
 		local at = 1
-		Polestar.Engine.SpotIndexOf = function() return at end
+		HopHopQuest.Engine.SpotIndexOf = function() return at end
 		q.step({
 			{ t = "collect", item = 5030, itemName = "Centaur Ear", quest = 1366,
 				spots = { { 1, 1 }, { 2, 2 } }, fromNpcsAt = "1;2",
@@ -1235,7 +1235,7 @@ fn target_list_a_collect_through_several_camps_lists_the_mobs_at_the_spot_the_ar
 		local function names() local out = {} for i, r in ipairs(rows()) do out[i] = { r[1], r[2] } end return out end
 		emit(names())
 		at = 2
-		Polestar.Fire("WAYPOINT_CHANGED")
+		HopHopQuest.Fire("WAYPOINT_CHANGED")
 		stub.runTimers()
 		emit(names())
 	"#);
@@ -1305,7 +1305,7 @@ local function tone(region)
 	local c
 	if region:GetObjectType() == "Texture" then c = { region:GetVertexColor() } else c = { region:GetTextColor() } end
 	for _, k in ipairs({ "success", "quest", "danger", "textDim", "text" }) do
-		local t = { Polestar.Theme.Color(k) }
+		local t = { HopHopQuest.Theme.Color(k) }
 		if t[1] == c[1] and t[2] == c[2] and t[3] == c[3] then return k end
 	end
 	return "other"
@@ -1333,7 +1333,7 @@ fn target_list_names_wear_their_kind_s_colour_an_npc_s_crosshair_is_not_red_a_co
 			{ t = "kill", target = "Kobold Vermin", npc = 6, progress = { cur = 10, max = 10, kind = "count" } },
 		})
 		emit({ tones(1), tones(2) })
-		Polestar.Set("ui.scheme", "graphite")
+		HopHopQuest.Set("ui.scheme", "graphite")
 		emit({ tones(1), tones(2) })
 	"#
 	));
@@ -1362,7 +1362,7 @@ fn target_list_a_step_s_npc_and_while_you_re_here_mobs_each_row_with_its_own_kin
 		end
 		q.step({ { t = "turnin", quest = 9, npc = 240, npcName = "Marshal Dughan" } })
 		shown = { { t = "kill", subject = "Bluegill Murloc", step = 41, index = 1, status = "active", raw = { npc = 1024 } } }
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		stub.runTimers()
 		local r = pinged()
 		emit({ r[1][1], r[1][3], r[2][1], r[2][3] })
@@ -1406,7 +1406,7 @@ const MIXED_FOLDED: &str = r#"
 	local function mixed()
 		q.step({ { t = "turnin", quest = 9, npc = 240, npcName = "Marshal Dughan" } })
 		shown = { { t = "kill", subject = "Bluegill Murloc", step = 41, index = 1, status = "active", raw = { npc = 1024 } } }
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		stub.runTimers()
 		B.anchor:GetScript("OnClick")(B.anchor, "LeftButton")
 	end
@@ -1481,7 +1481,7 @@ fn target_list_folded_names_of_one_kind_keep_the_single_mark_line_and_the_row_s_
 }
 
 // The preview harness (and any client) without UnitIsDead or UnitIsPlayer: no close mob, and no error (#1704's red
-// CI: `node tools/polestar.js preview` stopped in closeUnits).
+// CI: `node tools/hophopquest.js preview` stopped in closeUnits).
 #[test]
 fn target_list_without_unit_is_dead_or_unit_is_player_no_row_is_close_and_nothing_breaks() {
 	let out = run(r#"
@@ -1498,7 +1498,7 @@ fn target_list_without_unit_is_dead_or_unit_is_player_no_row_is_close_and_nothin
 // Review of #1704: a left-click on the HopHopQuest mark in a fight changes the setting at once and the rows only when
 // it ends, so its tooltip says so.
 #[test]
-fn target_list_the_polestar_mark_s_tooltip_says_a_fold_clicked_in_a_fight_follows_after_it() {
+fn target_list_the_hophopquest_mark_s_tooltip_says_a_fold_clicked_in_a_fight_follows_after_it() {
 	let out = run(r#"
 		local a = B.anchor
 		local function click() a:GetScript("OnClick")(a, "LeftButton") end
@@ -1584,7 +1584,7 @@ fn target_list_a_name_two_goals_share_takes_the_id_of_the_arrow_s_goal_and_follo
 		q.step({ { t = "kill", target = "Same", npc = 11 }, { t = "kill", target = "Same", npc = 22 } })
 		emit({ #rows(), rows()[1][4] })
 		aim = 1
-		Polestar.QoL.Buttons.Refresh()
+		HopHopQuest.QoL.Buttons.Refresh()
 		stub.runTimers()
 		emit({ #rows(), rows()[1][4] })
 	"#);
@@ -1599,20 +1599,20 @@ fn target_list_a_name_two_goals_share_takes_the_id_of_the_arrow_s_goal_and_follo
 fn target_list_in_a_row_the_rows_hang_under_the_target_button_and_the_rare_button_and_the_clamp_clear_them() {
 	let out = run_with(
 		r#"
-		local holder = select(2, PolestarRareButton:GetPoint(1))
+		local holder = select(2, HopHopQuestRareButton:GetPoint(1))
 		local function at(f) local p, rel, rp, x, y = f:GetPoint(1); return { p, rp, x, y, rel == t } end
 		local function look()
-			return { at(B.rows[1]), at(B.anchor), { select(4, PolestarRareButton:GetPoint(1)) }, holder.clamp }
+			return { at(B.rows[1]), at(B.anchor), { select(4, HopHopQuestRareButton:GetPoint(1)) }, holder.clamp }
 		end
 		kobolds()
-		Polestar.Set("buttons.layout", "row")
+		HopHopQuest.Set("buttons.layout", "row")
 		stub.runTimers()
 		emit(look())
-		Polestar.Set("buttons.layout", "rowReverse")
+		HopHopQuest.Set("buttons.layout", "rowReverse")
 		stub.runTimers()
 		emit(look())
 		q.step({ { t = "goto", map = 9000, x = 1, y = 1 } })
-		emit({ select(4, PolestarRareButton:GetPoint(1)) })
+		emit({ select(4, HopHopQuestRareButton:GetPoint(1)) })
 	"#,
 		r#"stub.Methods.SetClampRectInsets = function(self, ...) self.clamp = { ... } end"#,
 	);
@@ -1632,15 +1632,15 @@ fn target_list_in_a_row_the_rows_hang_under_the_target_button_and_the_rare_butto
 fn target_list_upward_the_rows_go_up_from_the_target_button_and_the_rare_button_keeps_its_slot() {
 	let out = run_with(
 		r#"
-		local holder = select(2, PolestarRareButton:GetPoint(1))
+		local holder = select(2, HopHopQuestRareButton:GetPoint(1))
 		local function at(f) local p, rel, rp, x, y = f:GetPoint(1); return { p, rp, x, y, rel == t, rel == B.rows[1] } end
 		kobolds()
-		Polestar.Set("buttons.listUp", true)
+		HopHopQuest.Set("buttons.listUp", true)
 		stub.runTimers()
-		emit({ at(B.rows[1]), at(B.rows[2]), select(5, PolestarRareButton:GetPoint(1)), holder.clamp })
-		Polestar.Set("buttons.layout", "row")
+		emit({ at(B.rows[1]), at(B.rows[2]), select(5, HopHopQuestRareButton:GetPoint(1)), holder.clamp })
+		HopHopQuest.Set("buttons.layout", "row")
 		stub.runTimers()
-		emit({ at(B.rows[1]), { select(4, PolestarRareButton:GetPoint(1)) }, holder.clamp })
+		emit({ at(B.rows[1]), { select(4, HopHopQuestRareButton:GetPoint(1)) }, holder.clamp })
 	"#,
 		r#"stub.Methods.SetClampRectInsets = function(self, ...) self.clamp = { ... } end"#,
 	);
@@ -1658,11 +1658,11 @@ fn target_list_upward_the_rows_go_up_from_the_target_button_and_the_rare_button_
 fn target_list_the_rows_follow_the_target_button_s_size_and_the_set_s_spacing() {
 	let out = run(r#"
 		kobolds()
-		Polestar.Set("buttons.spacing", 2)
-		Polestar.Set("buttons.targetSize", 50)
+		HopHopQuest.Set("buttons.spacing", 2)
+		HopHopQuest.Set("buttons.targetSize", 50)
 		stub.runTimers()
-		emit({ { select(4, B.rows[1]:GetPoint(1)) }, B.anchor:GetWidth(), select(5, PolestarRareButton:GetPoint(1)) })
-		Polestar.Set("buttons.targetSize", 18)
+		emit({ { select(4, B.rows[1]:GetPoint(1)) }, B.anchor:GetWidth(), select(5, HopHopQuestRareButton:GetPoint(1)) })
+		HopHopQuest.Set("buttons.targetSize", 18)
 		stub.runTimers()
 		emit(B.anchor:GetWidth())
 	"#);
@@ -1680,7 +1680,7 @@ fn target_list_the_rows_follow_the_target_button_s_size_and_the_set_s_spacing() 
 fn target_list_rows_and_the_mark_take_the_buttons_page_look_and_a_skin_s_action_button_hook() {
 	let out = run_with(
 		r#"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local seen = {}
 		T.SkinHooks = function(name) return name == "actionButton" end
 		T.SkinHook = function(name, f, kind, parts, hover)
@@ -1692,23 +1692,23 @@ fn target_list_rows_and_the_mark_take_the_buttons_page_look_and_a_skin_s_action_
 		local function rgba(x) local r, g, b, a = x:GetVertexColor(); return { r, g, b, a } end
 		kobolds()
 		local r, a = B.rows[1], B.anchor
-		Polestar.Set("buttons.borderColor", { 1, 0, 0 })
+		HopHopQuest.Set("buttons.borderColor", { 1, 0, 0 })
 		emit({ edge(r), edge(a) })
-		Polestar.Set("buttons.borderSize", 3)
+		HopHopQuest.Set("buttons.borderSize", 3)
 		emit({ r.psBorderSize, a.psBorderSize })
-		Polestar.Set("buttons.hoverColor", { 0, 0, 1 })
+		HopHopQuest.Set("buttons.hoverColor", { 0, 0, 1 })
 		r:GetScript("OnEnter")(r)
 		emit({ edge(r), seen.targetRow })
 		r:GetScript("OnLeave")(r)
-		Polestar.Set("buttons.border", false)
+		HopHopQuest.Set("buttons.border", false)
 		emit({ edge(r)[4], edge(a)[4], seen.targetRow, seen.targetMark })
-		Polestar.Set("buttons.backing", "none")
+		HopHopQuest.Set("buttons.backing", "none")
 		emit({ r.Bg:IsShown(), a.Bg:IsShown() })
-		Polestar.Set("buttons.backing", "panel")
-		Polestar.Set("buttons.backingColor", { 0.2, 0.4, 0.6, 0.5 })
+		HopHopQuest.Set("buttons.backing", "panel")
+		HopHopQuest.Set("buttons.backingColor", { 0.2, 0.4, 0.6, 0.5 })
 		emit({ rgba(r.Bg), rgba(a.Bg) })
-		Polestar.Set("buttons.idleAlpha", 0.4)
-		Polestar.Set("buttons.alpha", 0.8)
+		HopHopQuest.Set("buttons.idleAlpha", 0.4)
+		HopHopQuest.Set("buttons.alpha", 0.8)
 		local alpha = { r:GetAlpha(), a:GetAlpha() }
 		q.combat(true)
 		alpha[3], alpha[4] = r:GetAlpha(), a:GetAlpha()
@@ -1740,7 +1740,7 @@ fn target_list_rows_and_the_mark_take_the_buttons_page_look_and_a_skin_s_action_
 #[test]
 fn target_list_preview_faces_are_plain_frames_drawn_and_laid_out_by_the_live_list_s_code() {
 	let out = run(r#"
-		Polestar.Set("buttons.borderColor", { 1, 0, 0 })
+		HopHopQuest.Set("buttons.borderColor", { 1, 0, 0 })
 		local face = B.NewFace(UIParent, "target")
 		local f = B.NewListFaces(UIParent, 3)
 		B.PaintListFaces(f, face, {
@@ -1749,7 +1749,7 @@ fn target_list_preview_faces_are_plain_frames_drawn_and_laid_out_by_the_live_lis
 		})
 		local r1, r2, r3 = f.rows[1], f.rows[2], f.rows[3]
 		local function edge(x) local r, g, b, a = x.psBorder[1]:GetVertexColor(); return { r, g, b, a } end
-		local g = { Polestar.Theme.Color("success") }
+		local g = { HopHopQuest.Theme.Color("success") }
 		local e2 = edge(r2)
 		local p, rel, rp, x, y = r1:GetPoint(1)
 		emit({ r1:GetName() or false, r1.secure or false, r1:GetAttribute("macrotext") or false })
@@ -1770,10 +1770,10 @@ fn target_list_preview_faces_are_plain_frames_drawn_and_laid_out_by_the_live_lis
 fn target_list_rows_mark_by_default_a_skull_on_a_mob_and_a_star_on_an_npc_and_ping_on_the_right_click_and_with_ping_what_they_target_on_the_left_one() {
 	let out = run_with(
 		r#"
-		set("markTarget", Polestar.GetDefault("qol.markTarget"))
+		set("markTarget", HopHopQuest.GetDefault("qol.markTarget"))
 		q.step({ { t = "kill", target = "Kobold Vermin", npc = 6 }, { t = "turnin", quest = 9, npc = 240, npcName = "Marshal Dughan" } })
 		local function macros(attr) local out = {} for i, r in ipairs(B.rows) do if r:IsShown() then out[#out + 1] = r:GetAttribute(attr) end end return out end
-		emit({ Polestar.GetDefault("qol.markTarget"), Polestar.GetDefault("qol.pingTarget"), macros("macrotext"), macros("macrotext2") })
+		emit({ HopHopQuest.GetDefault("qol.markTarget"), HopHopQuest.GetDefault("qol.pingTarget"), macros("macrotext"), macros("macrotext2") })
 		q.step({ { t = "talk", npc = 240, npcName = "Marshal Dughan" } })
 		emit({ macros("macrotext"), macros("macrotext2") })
 		set("pingTarget", true)
@@ -1805,7 +1805,7 @@ local function counted()
 		{ t = "kill", target = "Defias Thug", npc = 38, progress = { cur = 0, max = 1, kind = "count" } },
 	})
 end
-local function rareY() return select(5, PolestarRareButton:GetPoint(1)) end
+local function rareY() return select(5, HopHopQuestRareButton:GetPoint(1)) end
 local function shown(x) return x:IsShown() and true or false end
 -- A row as drawn: size, name shown, item line shown, count text, its badge.
 local function look(i)
@@ -1844,7 +1844,7 @@ fn target_list_style_full_is_the_default_and_unchanged() {
 	let out = run(&format!(
 		r#"{COMPACT}
 		counted()
-		emit(Polestar.Get("qol.targetListStyle"))
+		emit(HopHopQuest.Get("qol.targetListStyle"))
 		emit({{ look(1), look(2), done(2), rareY() }})
 	"#
 	));
@@ -1918,9 +1918,9 @@ fn target_list_style_strip_lays_the_tiles_side_by_side_and_leaves_the_rare_butto
 		-- With the buttons in a row the strip goes under the target button and
 		-- the rare button moves along the row past it.
 		set("buttonTextSide", "right")
-		Polestar.Set("buttons.layout", "row"); stub.runTimers()
+		HopHopQuest.Set("buttons.layout", "row"); stub.runTimers()
 		p, rel, rp, x, y = B.rows[1]:GetPoint(1)
-		emit({{ p, rel == t, rp, x, y, (select(4, PolestarRareButton:GetPoint(1))) }})
+		emit({{ p, rel == t, rp, x, y, (select(4, HopHopQuestRareButton:GetPoint(1))) }})
 	"#
 	));
 	assert_eq!(out[0], json!(["TOPLEFT", true, "TOPRIGHT", 8, 0]));
@@ -2066,13 +2066,13 @@ fn target_list_a_strip_reaches_left_with_the_buttons_in_a_reversed_row() {
 	let out = run(&format!(
 		r#"{COMPACT}
 		set("targetListStyle", "strip")
-		Polestar.Set("buttons.layout", "rowReverse"); stub.runTimers()
+		HopHopQuest.Set("buttons.layout", "rowReverse"); stub.runTimers()
 		counted()
 		local p, rel, rp, x, y = B.rows[1]:GetPoint(1)
 		emit({{ p, rel == t, rp, x, y }})
 		p, rel, rp, x, y = B.rows[2]:GetPoint(1)
 		emit({{ p, rel == B.rows[1], rp, x, y }})
-		emit((select(4, PolestarRareButton:GetPoint(1))))
+		emit((select(4, HopHopQuestRareButton:GetPoint(1))))
 	"#
 	));
 	assert_eq!(out[0], json!(["TOPRIGHT", true, "BOTTOMRIGHT", 0, -8]));
@@ -2092,7 +2092,7 @@ fn target_list_a_finished_tile_stays_grey_with_its_mob_close() {
 		q.units.nameplate2 = {{ name = "Kobold Worker" }}
 		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
 		stub.runTimers()
-		local g = {{ Polestar.Theme.Color("success") }}
+		local g = {{ HopHopQuest.Theme.Color("success") }}
 		local function green(t) local c = {{ t:GetVertexColor() }}; return c[1] == g[1] and c[2] == g[2] and c[3] == g[3] end
 		emit({{ shown(r.Near), shown(r.Flash), green(r.Mark), green(r.Bar), shown(r.Dim), r.psBorderSize or 1 }})
 		-- Back to full rows: being close turns the row green again.
@@ -2194,7 +2194,7 @@ fn target_list_a_finished_tile_with_an_icon_greys_and_stays_grey_when_close() {
 		set("targetListStyle", "column")
 		counted()
 		local r = B.rows[2]
-		local g = {{ Polestar.Theme.Color("success") }}
+		local g = {{ HopHopQuest.Theme.Color("success") }}
 		local function green(t) local c = {{ t:GetVertexColor() }}; return c[1] == g[1] and c[2] == g[2] and c[3] == g[3] end
 		local function state()
 			return {{ tostring(r.Face:GetTexture()):match("icon%-%a+") or false, r.Face.desaturated or false, r.Face:GetAlpha() < 1,
@@ -2229,9 +2229,9 @@ fn target_list_the_rows_box_for_every_style_and_side() {
 		-- With the buttons in a reversed row, four full rows under the button
 		-- push the rare button along the row past them.
 		set("targetListStyle", "full")
-		Polestar.Set("buttons.layout", "rowReverse"); stub.runTimers()
+		HopHopQuest.Set("buttons.layout", "rowReverse"); stub.runTimers()
 		counted()
-		emit((select(4, PolestarRareButton:GetPoint(1))))
+		emit((select(4, HopHopQuestRareButton:GetPoint(1))))
 	"#
 	));
 	// The target button 36 wide (h 18), the spacing 8; three rows: full 208 by
@@ -2257,13 +2257,13 @@ fn target_list_compact_styles_grow_up_over_a_row_of_buttons_and_name_a_close_str
 	let out = run(&format!(
 		r#"{COMPACT}
 		local function pt(f) local p, rel, rp, x, y = f:GetPoint(1); return {{ p, rel == t and "button" or rel == B.rows[1] and "row1" or "?", rp, x, y }} end
-		Polestar.Set("buttons.listUp", true)
-		Polestar.Set("buttons.layout", "row"); stub.runTimers()
+		HopHopQuest.Set("buttons.listUp", true)
+		HopHopQuest.Set("buttons.layout", "row"); stub.runTimers()
 		counted()
-		emit({{ pt(B.rows[1]), pt(B.rows[2]), (select(4, PolestarRareButton:GetPoint(1))) }})
-		Polestar.Set("buttons.layout", "rowReverse"); stub.runTimers()
+		emit({{ pt(B.rows[1]), pt(B.rows[2]), (select(4, HopHopQuestRareButton:GetPoint(1))) }})
+		HopHopQuest.Set("buttons.layout", "rowReverse"); stub.runTimers()
 		emit(pt(B.rows[1]))
-		Polestar.Set("buttons.layout", "row"); stub.runTimers()
+		HopHopQuest.Set("buttons.layout", "row"); stub.runTimers()
 		set("targetListStyle", "strip")
 		q.units.nameplate2 = {{ name = "Kobold Vermin" }}
 		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")

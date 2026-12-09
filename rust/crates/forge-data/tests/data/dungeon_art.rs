@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 /// The committed table: kind ("wide" | "narrow") -> map id -> file id.
 fn committed() -> BTreeMap<String, BTreeMap<i64, i64>> {
-	let text = std::fs::read_to_string(super::fixture_build::repo().join("addon/Polestar/Dungeons/ArtFiles.lua")).unwrap();
+	let text = std::fs::read_to_string(super::fixture_build::repo().join("addon/HopHopQuest/Dungeons/ArtFiles.lua")).unwrap();
 	let mut out: BTreeMap<String, BTreeMap<i64, i64>> = BTreeMap::new();
 	let mut kind = String::new();
 	for line in text.lines() {
@@ -104,6 +104,6 @@ fn art_files_lua_is_up_to_date() {
 	let (map, screens) = forge_data::dungeon_art::tables(&sources, forge_data::dungeon_art::BUILD, true, &|_| {}).unwrap();
 	let art = forge_data::dungeon_art::build(&map, &screens);
 	assert_eq!(art.warnings, Vec::<String>::new());
-	assert_eq!(std::fs::read_to_string(repo.join("addon/Polestar/Dungeons/ArtFiles.lua")).unwrap(), forge_data::dungeon_art::emit(&art, forge_data::dungeon_art::BUILD), "run: forge data maps art");
+	assert_eq!(std::fs::read_to_string(repo.join("addon/HopHopQuest/Dungeons/ArtFiles.lua")).unwrap(), forge_data::dungeon_art::emit(&art, forge_data::dungeon_art::BUILD), "run: forge data maps art");
 	assert_eq!(art.generic.iter().map(|g| g.0).collect::<Vec<_>>(), GENERIC.iter().map(|g| g.0).collect::<Vec<_>>());
 }

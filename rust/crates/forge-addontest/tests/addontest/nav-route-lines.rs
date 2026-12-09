@@ -18,7 +18,7 @@ const LATER_ALPHA: f64 = 0.4;
 // unit world map at 1 px per unit over a map whose fraction is world yards / 1000 (fx = wy / 1000,
 // fy = wx / 1000).
 const STROKES_PRELUDE: &str = r#"
-local S = Polestar.RouteStrokes
+local S = HopHopQuest.RouteStrokes
 local WALK, FLY, BOAT, TRAM = { 1, 1, 0 }, { 0, 1, 0 }, { 0, 0, 1 }, { 1, 0, 1 }
 local COLORS = { walk = WALK, flight = FLY, boat = BOAT, zeppelin = BOAT, tram = TRAM }
 local function view(extra)
@@ -51,7 +51,7 @@ end
 "#;
 
 fn strokes(script: &str) -> Value {
-	emitted(&RunAddon { addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Maps/RouteStrokes.lua"])], script: format!("{STROKES_PRELUDE}{script}"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Maps/RouteStrokes.lua"])], script: format!("{STROKES_PRELUDE}{script}"), ..Default::default() }).remove(0)
 }
 
 fn near(a: f64, b: f64) -> bool {
@@ -280,15 +280,15 @@ fn the_live_start_the_nearest_point_ahead_on_the_walk_progress_never_runs_back()
 // The painters with Nav: Core/Init.lua, Nav/Nav.xml and the route line files against tests/lua/stub_nav.lua
 // (map 9000: 2000 yd across, origin at its centre).
 fn lines() -> Addon {
-	Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"])
+	Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"])
 }
 
 const PAINTED_PRELUDE: &str = r#"
-local N, R, Pins, nav = Polestar.Nav, Polestar.RouteLines, Polestar.Pins, stub.nav
-Polestar.Set("nav.navRouting", false) -- The painters draw a direct walk on this map unless the scene supplies a polyline.
+local N, R, Pins, nav = HopHopQuest.Nav, HopHopQuest.RouteLines, HopHopQuest.Pins, stub.nav
+HopHopQuest.Set("nav.navRouting", false) -- The painters draw a direct walk on this map unless the scene supplies a polyline.
 -- The dots style, drawn at once: the line style and the draw-in have tests of their own below.
-Polestar.Set("nav.lineStyle", "dots")
-Polestar.Set("ui.reduceMotion", true)
+HopHopQuest.Set("nav.lineStyle", "dots")
+HopHopQuest.Set("ui.reduceMotion", true)
 -- With navRouting off the walks are drawn straight, no walking path known (`straight`), which every style dashes
 -- (#3418, the strokes' own test below): these scenes paint them as found walks.
 do
@@ -323,7 +323,7 @@ fn painted(script: &str) -> Value {
 fn the_painters_draw_the_route_on_the_world_map_and_the_minimap_and_stand_in_for_the_trail() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -336,11 +336,11 @@ fn the_painters_draw_the_route_on_the_world_map_and_the_minimap_and_stand_in_for
 		r.worldLines = shown(worldPin())
 		r.minimap = R.GetStrokes("minimap").n
 		r.paths = #R.GetPaths()
-		Polestar.Set("nav.routeLines", false)
+		HopHopQuest.Set("nav.routeLines", false)
 		stub.advance(0.3)
 		r.offWorld = worldPin() == nil
 		r.offTrail = Pins.GetTrail() ~= nil
-		Polestar.Set("nav.routeLines", true)
+		HopHopQuest.Set("nav.routeLines", true)
 		stub.advance(0.3)
 		r.backTrail = Pins.GetTrail() ~= nil
 		r.backWorld = shown(worldPin())
@@ -364,9 +364,9 @@ fn the_painters_draw_the_route_on_the_world_map_and_the_minimap_and_stand_in_for
 fn with_the_arrow_off_the_walk_to_each_new_step_is_asked_and_its_line_drawn() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.navRouting", true)
-		Polestar.Set("nav.arrow", false)
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("nav.navRouting", true)
+		HopHopQuest.Set("nav.arrow", false)
 		local asked = {}
 		N.Path = { Find = function(_, from, to, done)
 			local job = { from = from, to = to, done = done }
@@ -396,7 +396,7 @@ fn with_the_arrow_off_the_walk_to_each_new_step_is_asked_and_its_line_drawn() {
 		answer()
 		stub.advance(0.6)
 		second.world, second.paths, second.arrow = R.GetStrokes("world").n, #R.GetPaths(), N.arrow.frame:IsShown() and true or false
-		Polestar.Set("nav.routeLines", false)
+		HopHopQuest.Set("nav.routeLines", false)
 		step(3, -600, 0)
 		stub.advance(0.6)
 		emit({ first = first, second = second, linesOff = #asked })"#,
@@ -413,7 +413,7 @@ fn with_the_arrow_off_the_walk_to_each_new_step_is_asked_and_its_line_drawn() {
 fn the_minimap_redraws_only_when_something_changed_and_its_line_pool_never_shrinks_or_passes_its_bound() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -442,12 +442,12 @@ fn the_minimap_redraws_only_when_something_changed_and_its_line_pool_never_shrin
 fn the_minimap_line_follows_every_rendered_frame_while_the_view_changes_and_reads_nothing_extra_standing_still() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
 		stub.advance(1)
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local reads, orig = {}, C.GetPlayerWorldPosition
 		C.GetPlayerWorldPosition = function(...)
 			local file = debug.getinfo(2, "S").source:match("([%w]+)%.lua$") or "?"
@@ -492,7 +492,7 @@ fn the_minimap_line_follows_every_rendered_frame_while_the_view_changes_and_read
 fn the_minimap_line_s_driver_runs_only_while_the_line_animates_a_still_route_costs_no_frame() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -504,7 +504,7 @@ fn the_minimap_line_s_driver_runs_only_while_the_line_animates_a_still_route_cos
 		end
 		local runs, script = 0, driver.scripts.OnUpdate
 		driver.scripts.OnUpdate = function(...) runs = runs + 1; return script(...) end
-		local S, draws = Polestar.RouteStrokes, 0
+		local S, draws = HopHopQuest.RouteStrokes, 0
 		local layout, flow = S.Minimap, S.Flow
 		S.Minimap = function(...) draws = draws + 1; return layout(...) end
 		S.Flow = function(...) draws = draws + 1; return flow(...) end
@@ -524,10 +524,10 @@ fn the_minimap_line_s_driver_runs_only_while_the_line_animates_a_still_route_cos
 		r.route = count(function() target(0, -700) end, 0.3)
 		stub.advance(1)
 		-- The dots flowing (reduce motion off), the sparkles, a line's draw-in.
-		Polestar.Set("ui.reduceMotion", false)
+		HopHopQuest.Set("ui.reduceMotion", false)
 		r.crawl = count(function() end, 1)
-		r.sparkle = count(function() Polestar.Set("nav.lineStyle", "sparkle") end, 1)
-		Polestar.Set("nav.lineStyle", "line")
+		r.sparkle = count(function() HopHopQuest.Set("nav.lineStyle", "sparkle") end, 1)
+		HopHopQuest.Set("nav.lineStyle", "line")
 		r.drawIn = count(function() target(0, -400) end, 0.4)
 		stub.advance(1)
 		r.afterDrawIn = count(function() end, 2)
@@ -552,8 +552,8 @@ fn the_minimap_line_s_driver_runs_only_while_the_line_animates_a_still_route_cos
 fn a_flow_tick_moves_the_dots_along_the_kept_layout_the_same_strokes_a_full_layout_draws_with_no_layout_or_read() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("ui.reduceMotion", false)
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("ui.reduceMotion", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -565,12 +565,12 @@ fn a_flow_tick_moves_the_dots_along_the_kept_layout_the_same_strokes_a_full_layo
 			{ kind = "walk", pts = { { 0, 100, -100 }, { 0, 60, -40 }, { 0, 80, 0 } } },
 		} }
 		N.GetRouteGeometry = function() return geom end
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(1)                       -- past the new route's draw-in
-		local S, layouts, reads = Polestar.RouteStrokes, 0, 0
+		local S, layouts, reads = HopHopQuest.RouteStrokes, 0, 0
 		local layout = S.Minimap
 		S.Minimap = function(...) layouts = layouts + 1; return layout(...) end
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local position = C.GetPlayerWorldPosition
 		C.GetPlayerWorldPosition = function(...)
 			if (debug.getinfo(2, "S").source or ""):match("RouteLines%.lua$") then reads = reads + 1 end
@@ -599,7 +599,7 @@ fn a_flow_tick_moves_the_dots_along_the_kept_layout_the_same_strokes_a_full_layo
 		local x1, y1 = firstDot()
 		r.moved = x1 ~= x0 or y1 ~= y0
 		local flowed = snapshot()
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")   -- a full layout at the same moment
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")   -- a full layout at the same moment
 		local full = snapshot()
 		r.same, r.flowed, r.full = true, #flowed, #full
 		for i = 1, math.max(#flowed, #full) do
@@ -625,7 +625,7 @@ fn a_flow_tick_moves_the_dots_along_the_kept_layout_the_same_strokes_a_full_layo
 fn moving_a_route_stroke_updates_both_ends_without_reapplying_its_unchanged_look() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -645,9 +645,9 @@ fn moving_a_route_stroke_updates_both_ends_without_reapplying_its_unchanged_look
 		stub.fire("PLAYER_STARTED_MOVING")
 		for i = 1, 30 do nav.place(i / 10, -i / 10); stub.advance(1 / 60) end
 		local r = { ends = ends, styles = styles, width = line:GetThickness() }
-		Polestar.Set("nav.dotColor", "magenta")
-		Polestar.Set("nav.minimapDotsSize", 1.2)
-		Polestar.Set("nav.minimapRouteAlpha", 0.5)
+		HopHopQuest.Set("nav.dotColor", "magenta")
+		HopHopQuest.Set("nav.minimapDotsSize", 1.2)
+		HopHopQuest.Set("nav.minimapRouteAlpha", 0.5)
 		stub.advance(0.1)
 		local red, green, blue = line:GetVertexColor()
 		r.rgb, r.alpha, r.wider = { red, green, blue }, line:GetAlpha(), line:GetThickness() > r.width
@@ -660,15 +660,15 @@ fn moving_a_route_stroke_updates_both_ends_without_reapplying_its_unchanged_look
 	assert_eq!(out["wider"], true);
 }
 
-// The lines are Polestar's own frame on the canvas (Nav/MapCanvas.lua): nothing is acquired from the map or
+// The lines are HopHopQuest's own frame on the canvas (Nav/MapCanvas.lua): nothing is acquired from the map or
 // released to it, so combat changes nothing.
 #[test]
 fn nav_qa_c4_in_combat_the_world_map_lines_redraw_on_the_frame_in_hand_and_turn_off_at_once() {
 	let out = painted(
 		r#"
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		function C.InCombat() return stub.inCombat and true or false end
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.place(0, 0)
 		target(0, -600)
 		nav.showWorldMap(9000)
@@ -678,7 +678,7 @@ fn nav_qa_c4_in_combat_the_world_map_lines_redraw_on_the_frame_in_hand_and_turn_
 		target(300, -600)
 		stub.advance(0.3)
 		local r = { samePin = worldPin() == pin, lines = shown(pin) }
-		Polestar.Set("nav.routeLines", false)
+		HopHopQuest.Set("nav.routeLines", false)
 		r.offInCombat = worldPin() == nil
 		stub.inCombat = false
 		emit(r)"#,
@@ -692,11 +692,11 @@ fn nav_qa_c4_in_combat_the_world_map_lines_redraw_on_the_frame_in_hand_and_turn_
 fn nav_qa_c5_a_secret_position_or_facing_hides_the_minimap_line_with_no_error() {
 	let out = painted(
 		r#"
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		-- The client's secret values cannot be faked in plain Lua: this facing reads as secret.
 		local SECRET = 1.2345
 		function C.IsSecret(v) return v == SECRET end
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -721,7 +721,7 @@ fn nav_qa_c5_a_secret_position_or_facing_hides_the_minimap_line_with_no_error() 
 fn nav_qa_c12_a_pooled_line_swapping_between_dot_and_stroke_starts_from_the_whole_texture() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -734,7 +734,7 @@ fn nav_qa_c12_a_pooled_line_swapping_between_dot_and_stroke_starts_from_the_whol
 		local geom = { legs = { { kind = "tram", pts = { { 0, 0, 0 }, { 0, 0, -600 } }, current = true } } }
 		local real = N.GetRouteGeometry
 		N.GetRouteGeometry = function() return geom end
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		N.GetRouteGeometry = real
 		emit({ coords = line.texCoord, dot = pin.dots[1] })"#,
 	);
@@ -818,9 +818,9 @@ fn review_p3_8_blizzard_worldmap_loading_after_login_draws_the_route_lines_on_th
 		addons: vec![lines()],
 		login: true,
 		script: r#"
-local N, R, nav = Polestar.Nav, Polestar.RouteLines, stub.nav
-Polestar.Set("nav.travel", false)
-Polestar.Set("nav.navRouting", false)
+local N, R, nav = HopHopQuest.Nav, HopHopQuest.RouteLines, stub.nav
+HopHopQuest.Set("nav.travel", false)
+HopHopQuest.Set("nav.navRouting", false)
 nav.place(0, 0)
 local m, x, y = nav.mapPoint(0, -600)
 N.SetTarget(m, x, y, "Target")
@@ -850,14 +850,14 @@ fn a_map_canvas_another_addon_adds_draws_the_route_lines_as_the_world_map_does()
 		r#"
 		local errors = 0
 		geterrorhandler = function() return function() errors = errors + 1 end end
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
 		local own = stub.newMapCanvas("TestAddonWorldMap")
 		own.mapID = 9000
 		own:GetCanvas():SetSize(1000, 1000)
-		Polestar.MapCanvas.Add(own)
+		HopHopQuest.MapCanvas.Add(own)
 		own:Show()
 		stub.runMapFrame(own, 0)
 		nav.showWorldMap(9000)
@@ -901,10 +901,10 @@ fn first_draw(open: &str) -> Value {
 		}}
 		nav.maps[9002] = {{ c = 0, top = 1000, bottom = -1000, left = 0, right = -1000, name = "East Testshire" }}
 		nav.useTravelWorld()
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi = {{ [1] = true, [2] = true }}
 		-- What the flight master flies: a bow north of the straight line.
-		Polestar.FlightTracks[1] = {{ [2] = {{ 0, 790, 0, 780, 200, 400, 300, 0, 200, -400, 0, -790, 0, -800 }} }}
+		HopHopQuest.FlightTracks[1] = {{ [2] = {{ 0, 790, 0, 780, 200, 400, 300, 0, 200, -400, 0, -790, 0, -800 }} }}
 		nav.place(0, 600)
 		target(-200, -850)
 		stub.advance(0.3)
@@ -943,8 +943,8 @@ fn the_map_opened_right_after_a_walk_flight_walk_is_planned_draws_every_leg_on_i
 fn review_p3_9_the_world_map_walk_starts_at_the_player_with_the_minimap_line_off() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.minimapPins", false)
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("nav.minimapPins", false)
 		nav.place(0, 0)
 		target(0, -600)
 		nav.showWorldMap(9000)
@@ -972,13 +972,13 @@ fn review_p3_9_the_world_map_walk_starts_at_the_player_with_the_minimap_line_off
 fn beside_the_walk_with_the_arrow_aiming_ahead_in_sight_the_line_runs_from_the_player_to_that_point() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.minimapPins", false)
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("nav.minimapPins", false)
 		nav.place(50, -100)
 		target(0, -400)
 		local geom = { legs = { { kind = "walk", pts = { { 0, 0, 0 }, { 0, 0, -200 }, { 0, 0, -400 } }, current = true } } }
 		N.GetRouteGeometry = function() return geom end
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		nav.showWorldMap(9000)
 		stub.advance(0.3)
 		local _, px, py = nav.mapPoint(0, -200) -- percent of the map; the canvas is 1000 px, strokes run down from 0
@@ -998,7 +998,7 @@ fn beside_the_walk_with_the_arrow_aiming_ahead_in_sight_the_line_runs_from_the_p
 		local plain = nearest()
 		N.walk.SightAim = function() return 0, 0, -400 end
 		nav.place(50, -101)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(0.3)
 		emit({ plain = plain, sighted = nearest(), n = R.GetStrokes("world").n })"#,
 	);
@@ -1026,7 +1026,7 @@ fn review_p3_9_active_counts_only_legs_that_draw_no_one_point_jump_only_or_zero_
 				{ kind = "walk", pts = { { 0, 300, 300 }, { 0, 300, 0 } } } } },
 		}) do
 			geom = { legs = case[2] }
-			Polestar.Fire("NAV_ROUTE_GEOMETRY")
+			HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 			r[case[1]] = { active = R.Active(), trail = Pins.GetTrail() ~= nil }
 		end
 		emit(r)"#,
@@ -1043,19 +1043,19 @@ fn review_p3_9_active_counts_only_legs_that_draw_no_one_point_jump_only_or_zero_
 fn review_p3_9_a_theme_change_re_applies_the_outline_colour_to_pooled_lines() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteLines.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteLines.lua"])],
 		login: true,
 		script: r#"
-local N, nav, T = Polestar.Nav, stub.nav, Polestar.Theme
+local N, nav, T = HopHopQuest.Nav, stub.nav, HopHopQuest.Theme
 WorldMapFrame:GetCanvas():SetSize(1000, 1000)
-Polestar.Set("nav.travel", false)
-Polestar.Set("nav.navRouting", false)
+HopHopQuest.Set("nav.travel", false)
+HopHopQuest.Set("nav.navRouting", false)
 nav.place(0, 0)
 local m, x, y = nav.mapPoint(0, -600)
 N.SetTarget(m, x, y, "Target")
 nav.showWorldMap(9000)
 stub.advance(0.3)
-local pin = Polestar.RouteLines.GetWorldFrame()
+local pin = HopHopQuest.RouteLines.GetWorldFrame()
 local outline = pin.outlines[1]
 outline:SetVertexColor(1, 0, 0) -- stale
 T.Refresh()
@@ -1071,13 +1071,13 @@ emit({ got = { r, g, b }, want = { sr, sg, sb } })"#
 
 #[test]
 fn the_committed_flightpaths_lua_holds_the_real_network_s_tracks_not_a_test_fixture_s() {
-	let file = addons_dir().join("Polestar").join("Maps").join("FlightPaths.lua");
+	let file = addons_dir().join("HopHopQuest").join("Maps").join("FlightPaths.lua");
 	let file = serde_json::to_string(file.to_str().unwrap()).unwrap();
 	let script = String::from("\n\t\tlocal f = assert(loadfile(")
 		+ &file
 		+ r#"))
 		local ns = {}
-		f("Polestar", ns)
+		f("HopHopQuest", ns)
 		local pairs_, from = 0, 0
 		for _, to in pairs(ns.FlightTracks) do
 			from = from + 1
@@ -1097,26 +1097,26 @@ fn the_committed_flightpaths_lua_holds_the_real_network_s_tracks_not_a_test_fixt
 fn route_line_on_the_minimap_off_takes_the_line_and_the_trail_off_the_minimap_and_keeps_the_guide_pin() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -190)
 		nav.showWorldMap(9000)
 		stub.advance(0.3)
 		local function pins() return #Pins.GetMinimapFrames("nav.target") end
-		local r = { default = Polestar.Get("nav.minimapRoute"), line = R.GetStrokes("minimap").n, pin = pins() }
-		Polestar.Set("nav.minimapRoute", false)
+		local r = { default = HopHopQuest.Get("nav.minimapRoute"), line = R.GetStrokes("minimap").n, pin = pins() }
+		HopHopQuest.Set("nav.minimapRoute", false)
 		stub.advance(0.3)
 		r.offLine, r.offFrame = R.GetStrokes("minimap").n, R.GetMinimapFrame():IsShown()
 		r.offPin, r.offWorld, r.offTrail = pins(), shown(worldPin()), Pins.GetTrail() ~= nil
 		-- Route lines off: the trail stands in on the world map, not on the minimap.
-		Polestar.Set("nav.routeLines", false)
+		HopHopQuest.Set("nav.routeLines", false)
 		stub.advance(0.3)
 		local t = Pins.GetTrail()
 		r.trailWorld, r.trailMinimap = t and t.world or false, t and t.minimap or false
 		r.trailDots = #Pins.GetTrailFrames("minimap")
-		Polestar.Set("nav.routeLines", true)
-		Polestar.Set("nav.minimapRoute", true)
+		HopHopQuest.Set("nav.routeLines", true)
+		HopHopQuest.Set("nav.minimapRoute", true)
 		stub.advance(0.3)
 		r.backLine, r.backPin = R.GetStrokes("minimap").n, pins()
 		emit(r)"#,
@@ -1142,7 +1142,7 @@ fn route_line_on_the_minimap_off_takes_the_line_and_the_trail_off_the_minimap_an
 fn the_dot_colour_tints_the_walk_on_both_maps_the_minimap_opacity_and_size_change_the_minimap_line_alone() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -1155,20 +1155,20 @@ fn the_dot_colour_tints_the_walk_on_both_maps_the_minimap_opacity_and_size_chang
 			return { mm = { r, g, b }, world = { wr, wg, wb }, alpha = mm:GetAlpha(), worldAlpha = world:GetAlpha(),
 				width = mm:GetThickness(), worldWidth = world:GetThickness(), n = R.GetStrokes("minimap").n }
 		end
-		local r = { defaults = { Polestar.Get("nav.dotColor"), Polestar.Get("nav.minimapRouteAlpha"), Polestar.Get("nav.minimapDotsSize") } }
+		local r = { defaults = { HopHopQuest.Get("nav.dotColor"), HopHopQuest.Get("nav.minimapRouteAlpha"), HopHopQuest.Get("nav.minimapDotsSize") } }
 		r.route = look()
-		Polestar.Set("nav.dotColor", "magenta")
+		HopHopQuest.Set("nav.dotColor", "magenta")
 		stub.advance(0.3)
 		r.magenta = look()
-		Polestar.Set("nav.minimapRouteAlpha", 0.5)
-		Polestar.Set("nav.minimapDotsSize", 1.2)
+		HopHopQuest.Set("nav.minimapRouteAlpha", 0.5)
+		HopHopQuest.Set("nav.minimapDotsSize", 1.2)
 		stub.advance(0.3)
 		r.styled = look()
-		Polestar.Set("nav.minimapRouteAlpha", 0)
-		Polestar.Set("nav.minimapDotsSize", 9)
+		HopHopQuest.Set("nav.minimapRouteAlpha", 0)
+		HopHopQuest.Set("nav.minimapDotsSize", 9)
 		stub.advance(0.3)
 		r.clamped = look()
-		Polestar.Set("nav.dotColor", "route")
+		HopHopQuest.Set("nav.dotColor", "route")
 		stub.advance(0.3)
 		r.back = look()
 		r.colors = R.DOT_COLORS
@@ -1348,9 +1348,9 @@ fn a_walk_with_no_walking_path_known_is_dashed_and_paler_in_every_style_3418() {
 #[test]
 fn the_sparkles_leave_out_a_walk_with_no_walking_path_known_3418() {
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua"])],
 		script: r#"
-		local S, K = Polestar.RouteStrokes, Polestar.RouteSparkle
+		local S, K = HopHopQuest.RouteStrokes, HopHopQuest.RouteSparkle
 		local pts = { { 0, 500, 100 }, { 0, 500, 700 } }
 		local runs = K.Paths({ S.Path("walk", pts, false, nil, nil, true), S.Path("walk", { { 0, 600, 100 }, { 0, 600, 700 } }, false) }, true)
 		emit({ n = #runs, x = runs[1] and runs[1].xs[1] })"#
@@ -1439,18 +1439,18 @@ N.GetRouteGeometry = function() return geom end
 
 fn painted_line(script: &str) -> Value {
 	// The prelude's dots and reduced motion, put back to the defaults.
-	painted(&format!("Polestar.Set(\"nav.lineStyle\", nil)\nPolestar.Set(\"ui.reduceMotion\", nil)\n{LINE_GEOM}\n{script}"))
+	painted(&format!("HopHopQuest.Set(\"nav.lineStyle\", nil)\nHopHopQuest.Set(\"ui.reduceMotion\", nil)\n{LINE_GEOM}\n{script}"))
 }
 
 #[test]
 fn a_new_account_draws_the_line_switching_to_dots_sparkles_and_back_reuses_the_pools_reduced_motion_turns_sparkles_to_dots() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 400
 		nav.place(0, 0)
 		target(60, -700)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		nav.showWorldMap(9000)
 		stub.advance(1)
 		local pin = worldPin()
@@ -1463,12 +1463,12 @@ fn a_new_account_draws_the_line_switching_to_dots_sparkles_and_back_reuses_the_p
 			end
 			return { style = R.Style(), n = s.n, shown = shown(pin), pool = #pin.lines, soft = soft, arms = arms, mm = R.GetStrokes("minimap").n }
 		end
-		local r = { default = Polestar.Get("nav.lineStyle"), line = look() }
-		Polestar.Set("nav.lineStyle", "dots"); stub.advance(1); r.dots = look()
-		Polestar.Set("nav.lineStyle", "sparkle"); stub.advance(1); r.sparkle = look(); r.sparkles = R.GetSparkles("world")
-		Polestar.Set("ui.reduceMotion", true); stub.advance(1); r.still = look()
-		Polestar.Set("ui.reduceMotion", nil)
-		Polestar.Set("nav.lineStyle", "line"); stub.advance(1); r.back = look()
+		local r = { default = HopHopQuest.Get("nav.lineStyle"), line = look() }
+		HopHopQuest.Set("nav.lineStyle", "dots"); stub.advance(1); r.dots = look()
+		HopHopQuest.Set("nav.lineStyle", "sparkle"); stub.advance(1); r.sparkle = look(); r.sparkles = R.GetSparkles("world")
+		HopHopQuest.Set("ui.reduceMotion", true); stub.advance(1); r.still = look()
+		HopHopQuest.Set("ui.reduceMotion", nil)
+		HopHopQuest.Set("nav.lineStyle", "line"); stub.advance(1); r.back = look()
 		emit(r)"#,
 	);
 	assert_eq!(out["default"], "line", "a new account starts on the line");
@@ -1491,7 +1491,7 @@ fn a_new_account_draws_the_line_switching_to_dots_sparkles_and_back_reuses_the_p
 fn switching_styles_and_thickness_changes_only_pixels_the_route_the_arrow_and_the_target_stay_as_they_were() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 400
 		nav.place(0, 0)
 		target(60, -700)
@@ -1516,7 +1516,7 @@ fn switching_styles_and_thickness_changes_only_pixels_the_route_the_arrow_and_th
 		local r = {}
 		for _, step in ipairs({ { "nav.lineStyle", "dots" }, { "nav.lineStyle", "sparkle" }, { "ui.reduceMotion", true },
 			{ "nav.lineStyle", "line" }, { "nav.lineWidth", 7 }, { "nav.dotColor", "cyan" }, { "nav.routeLines", false }, { "nav.routeLines", true } }) do
-			Polestar.Set(step[1], step[2])
+			HopHopQuest.Set(step[1], step[2])
 			stub.advance(0.5)
 			r[#r + 1] = state() == before
 		end
@@ -1530,13 +1530,13 @@ fn switching_styles_and_thickness_changes_only_pixels_the_route_the_arrow_and_th
 fn a_new_goal_s_route_draws_in_from_the_player_over_a_moment_not_for_the_same_goal_again_nor_with_reduced_motion() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 400
 		nav.place(0, 0)
 		nav.showWorldMap(9000)
 		target(60, -700)
 		stub.advance(0.05)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		local pin = worldPin()
 		local r = {}
 		stub.advance(0.25)
@@ -1544,14 +1544,14 @@ fn a_new_goal_s_route_draws_in_from_the_player_over_a_moment_not_for_the_same_go
 		stub.advance(1)
 		r.done = { shown(pin), R.GetStrokes("world").n }
 		-- The same goal drawn again (a setting, a re-plan): whole at once.
-		Polestar.Set("nav.lineWidth", 6)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Set("nav.lineWidth", 6)
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		r.again = { shown(pin), R.GetStrokes("world").n }
 		-- A new goal under reduced motion: whole at once.
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		geom.legs[1].pts[4] = { 0, 80, -320 }
 		geom.legs[2].pts[1] = { 0, 80, -320 }
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(0.05)
 		r.still = { shown(pin), R.GetStrokes("world").n }
 		emit(r)"#,
@@ -1572,13 +1572,13 @@ fn a_new_goal_s_route_draws_in_from_the_player_over_a_moment_not_for_the_same_go
 fn the_route_colour_tints_the_walk_alone_a_flight_keeps_its_own_colour() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 400
 		nav.place(0, 0)
 		target(60, -700)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		nav.showWorldMap(9000)
-		Polestar.Set("nav.dotColor", "magenta")
+		HopHopQuest.Set("nav.dotColor", "magenta")
 		stub.advance(1)
 		local s = R.GetStrokes("world")
 		local walk, flight = {}, {}
@@ -1594,7 +1594,7 @@ fn the_route_colour_tints_the_walk_alone_a_flight_keeps_its_own_colour() {
 	assert_ne!(out["flight"], out["walk"]);
 }
 
-// Every account Polestar knew before the line keeps the dots it had (or the style it picked); a new one starts on
+// Every account HopHopQuest knew before the line keeps the dots it had (or the style it picked); a new one starts on
 // the line, and the dots are written once only.
 #[test]
 fn an_account_from_before_the_line_keeps_its_dots_a_style_it_chose_stays_a_new_account_starts_on_the_line() {
@@ -1602,17 +1602,17 @@ fn an_account_from_before_the_line_keeps_its_dots_a_style_it_chose_stays_a_new_a
 		emitted(&RunAddon {
 			stubs: vec!["stub_nav.lua"],
 			addons: vec![lines()],
-			saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+			saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 			login: true,
-			script: r#"emit({ style = Polestar.Get("nav.lineStyle"), kept = Polestar.DB().lineStyleKept, drawn = Polestar.RouteLines.Style() })"#.into(),
+			script: r#"emit({ style = HopHopQuest.Get("nav.lineStyle"), kept = HopHopQuest.DB().lineStyleKept, drawn = HopHopQuest.RouteLines.Style() })"#.into(),
 			..Default::default()
 		})
 		.remove(0)
 	};
 	assert_eq!(run(None), json!({ "style": "line", "kept": true, "drawn": "line" }), "a new account");
-	assert_eq!(run(Some("PolestarDB = { schema = 1, settings = {} }")), json!({ "style": "dots", "kept": true, "drawn": "dots" }), "an account from before");
-	assert_eq!(run(Some(r#"PolestarDB = { schema = 1, settings = { nav = { lineStyle = "sparkle" } } }"#)), json!({ "style": "sparkle", "kept": true, "drawn": "sparkle" }), "a style it chose");
-	assert_eq!(run(Some("PolestarDB = { schema = 1, settings = {}, lineStyleKept = true }")), json!({ "style": "line", "kept": true, "drawn": "line" }), "the line picked after the change stays");
+	assert_eq!(run(Some("HopHopQuestDB = { schema = 1, settings = {} }")), json!({ "style": "dots", "kept": true, "drawn": "dots" }), "an account from before");
+	assert_eq!(run(Some(r#"HopHopQuestDB = { schema = 1, settings = { nav = { lineStyle = "sparkle" } } }"#)), json!({ "style": "sparkle", "kept": true, "drawn": "sparkle" }), "a style it chose");
+	assert_eq!(run(Some("HopHopQuestDB = { schema = 1, settings = {}, lineStyleKept = true }")), json!({ "style": "line", "kept": true, "drawn": "line" }), "the line picked after the change stays");
 }
 
 // 0.3.5's strokes (v0.3.5 Maps/RouteStrokes.lua, run on the scenario below and recorded): the dots style draws
@@ -1659,8 +1659,8 @@ fn the_dots_style_draws_as_0_3_5_did_on_the_world_map() {
 fn on_the_path_every_style_s_first_minimap_mark_sits_by_the_player_s_arrow_even_with_the_arrow_aiming_far_ahead() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("ui.reduceMotion", true) -- no draw-in
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("ui.reduceMotion", true) -- no draw-in
 		nav.viewRadius = 400
 		local m, x, y = nav.mapPoint(60, -700)
 		N.SetTarget(m, x, y, "T")
@@ -1670,13 +1670,13 @@ fn on_the_path_every_style_s_first_minimap_mark_sits_by_the_player_s_arrow_even_
 		-- The arrow holds the walk's far end in sight.
 		local W = N.walk
 		W.SightAim = function() return 0, -300, -320 end
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(0.5)
 		local r = {}
 		local cx, cy = Minimap:GetWidth() / 2, -Minimap:GetHeight() / 2
 		for _, style in ipairs({ "line", "dots", "sparkle" }) do
-			Polestar.Set("ui.reduceMotion", style ~= "sparkle" or nil)
-			Polestar.Set("nav.lineStyle", style)
+			HopHopQuest.Set("ui.reduceMotion", style ~= "sparkle" or nil)
+			HopHopQuest.Set("nav.lineStyle", style)
 			stub.advance(0.5)
 			local best = math.huge
 			if style == "sparkle" then
@@ -1713,8 +1713,8 @@ fn on_the_path_every_style_s_first_minimap_mark_sits_by_the_player_s_arrow_even_
 fn far_off_the_walk_with_nothing_in_sight_the_minimap_line_starts_at_the_player_toward_the_arrows_aim() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("ui.reduceMotion", true) -- no draw-in
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("ui.reduceMotion", true) -- no draw-in
 		nav.viewRadius = 150
 		local m, x, y = nav.mapPoint(0, -400)
 		N.SetTarget(m, x, y, "T")
@@ -1723,12 +1723,12 @@ fn far_off_the_walk_with_nothing_in_sight_the_minimap_line_starts_at_the_player_
 		W.SightAim = function() return nil end
 		W.LastAim = function() return 0, 0, -160 end
 		nav.place(80, -150)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(0.5)
 		local r = {}
 		local cx, cy = Minimap:GetWidth() / 2, -Minimap:GetHeight() / 2
 		for _, style in ipairs({ "line", "dots" }) do
-			Polestar.Set("nav.lineStyle", style)
+			HopHopQuest.Set("nav.lineStyle", style)
 			stub.advance(0.5)
 			local s, best = R.GetStrokes("minimap"), math.huge
 			for i = 1, s.n do
@@ -1753,7 +1753,7 @@ fn far_off_the_walk_with_nothing_in_sight_the_minimap_line_starts_at_the_player_
 fn the_minimap_dots_are_laid_out_again_from_the_player_at_every_step_along_the_walk() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(60, -300)
@@ -1785,11 +1785,11 @@ fn the_minimap_dots_are_laid_out_again_from_the_player_at_every_step_along_the_w
 fn each_style_keeps_its_own_minimap_size_the_line_half_the_dots_80_percent_the_sparkles_150_at_full_opacity() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 300
 		nav.place(0, 0)
 		target(60, -700)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(1)
 		local function look()
 			local s = R.GetStrokes("minimap")
@@ -1798,19 +1798,19 @@ fn each_style_keeps_its_own_minimap_size_the_line_half_the_dots_80_percent_the_s
 			end
 			return false
 		end
-		local r = { defaults = { Polestar.Get("nav.minimapLineSize"), Polestar.Get("nav.minimapDotsSize"), Polestar.Get("nav.minimapSparkleSize"),
-			Polestar.Get("nav.minimapRouteAlpha"), Polestar.Get("nav.lineWidth") } }
+		local r = { defaults = { HopHopQuest.Get("nav.minimapLineSize"), HopHopQuest.Get("nav.minimapDotsSize"), HopHopQuest.Get("nav.minimapSparkleSize"),
+			HopHopQuest.Get("nav.minimapRouteAlpha"), HopHopQuest.Get("nav.lineWidth") } }
 		r.line = look()
-		Polestar.Set("nav.lineStyle", "dots")
+		HopHopQuest.Set("nav.lineStyle", "dots")
 		stub.advance(0.5)
 		r.dots = look()
-		Polestar.Set("nav.lineStyle", "sparkle")
+		HopHopQuest.Set("nav.lineStyle", "sparkle")
 		stub.advance(0.5)
 		r.sparkle = R.MinimapSize()
-		Polestar.Set("nav.minimapSparkleSize", 1)
+		HopHopQuest.Set("nav.minimapSparkleSize", 1)
 		stub.advance(0.5)
 		r.sparkleAt1 = R.MinimapSize()
-		r.others = { Polestar.Get("nav.minimapLineSize"), Polestar.Get("nav.minimapDotsSize") }
+		r.others = { HopHopQuest.Get("nav.minimapLineSize"), HopHopQuest.Get("nav.minimapDotsSize") }
 		emit(r)"#,
 	);
 	assert_eq!(out["defaults"], json!([0.5, 0.8, 1.5, 1, 4]));
@@ -1832,18 +1832,18 @@ fn a_minimap_size_saved_before_becomes_every_style_s_own_with_none_the_defaults(
 		emitted(&RunAddon {
 			stubs: vec!["stub_nav.lua"],
 			addons: vec![lines()],
-			saved: vec![("Polestar".to_string(), saved.to_string())],
+			saved: vec![("HopHopQuest".to_string(), saved.to_string())],
 			login: true,
-			script: r#"emit({ Polestar.Get("nav.minimapLineSize"), Polestar.Get("nav.minimapDotsSize"), Polestar.Get("nav.minimapSparkleSize"),
-				PolestarDB.settings.nav.minimapRouteSize == nil })"#
+			script: r#"emit({ HopHopQuest.Get("nav.minimapLineSize"), HopHopQuest.Get("nav.minimapDotsSize"), HopHopQuest.Get("nav.minimapSparkleSize"),
+				HopHopQuestDB.settings.nav.minimapRouteSize == nil })"#
 				.into(),
 			..Default::default()
 		})
 		.remove(0)
 	};
-	assert_eq!(run("PolestarDB = { schema = 1, settings = { nav = { minimapRouteSize = 1.2 } } }"), json!([1.2, 1.2, 1.2, true]));
-	assert_eq!(run("PolestarDB = { schema = 1, settings = { nav = { minimapRouteSize = 1.2, minimapDotsSize = 0.6 } } }"), json!([1.2, 0.6, 1.2, true]));
-	assert_eq!(run("PolestarDB = { schema = 1, settings = { nav = {} } }"), json!([0.5, 0.8, 1.5, true]));
+	assert_eq!(run("HopHopQuestDB = { schema = 1, settings = { nav = { minimapRouteSize = 1.2 } } }"), json!([1.2, 1.2, 1.2, true]));
+	assert_eq!(run("HopHopQuestDB = { schema = 1, settings = { nav = { minimapRouteSize = 1.2, minimapDotsSize = 0.6 } } }"), json!([1.2, 0.6, 1.2, true]));
+	assert_eq!(run("HopHopQuestDB = { schema = 1, settings = { nav = {} } }"), json!([0.5, 0.8, 1.5, true]));
 }
 
 // Fitz in game (0.3.6): the minimap dots should flow toward the goal as they used to, at the size the installed
@@ -1895,8 +1895,8 @@ fn minimap_dots_keep_their_size_and_spacing_at_every_zoom_and_flow_toward_the_go
 fn the_minimap_dots_crawl_over_time_and_hold_still_under_reduced_motion() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("ui.reduceMotion", nil)
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("ui.reduceMotion", nil)
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		target(0, -600)
@@ -1908,7 +1908,7 @@ fn the_minimap_dots_crawl_over_time_and_hold_still_under_reduced_motion() {
 		r.b = at()
 		stub.advance(0.2)
 		r.c = at()
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		stub.advance(0.2)
 		r.still1 = at()
 		stub.advance(0.5)
@@ -1926,8 +1926,8 @@ fn the_minimap_dots_crawl_over_time_and_hold_still_under_reduced_motion() {
 fn walking_on_and_beside_the_path_every_style_always_shows_marks_by_the_arrow() {
 	let out = painted_line(
 		r#"
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("ui.reduceMotion", true) -- no draw-in
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Set("ui.reduceMotion", true) -- no draw-in
 		nav.viewRadius = 150
 		local m, x, y = nav.mapPoint(0, -900)
 		N.SetTarget(m, x, y, "T")
@@ -1956,14 +1956,14 @@ fn walking_on_and_beside_the_path_every_style_always_shows_marks_by_the_arrow() 
 		end
 		local r = {}
 		for _, style in ipairs({ "line", "dots", "sparkle" }) do
-			Polestar.Set("ui.reduceMotion", style ~= "sparkle" or nil)
-			Polestar.Set("nav.lineStyle", style)
+			HopHopQuest.Set("ui.reduceMotion", style ~= "sparkle" or nil)
+			HopHopQuest.Set("nav.lineStyle", style)
 			local least = math.huge
 			-- On the path, then 25 and 45 yd beside it (a road), every 30 yd along.
 			for _, off in ipairs({ 0, 25, 45 }) do
 				for step = 1, 8 do
 					nav.place(off, -60 - step * 30)
-					Polestar.Fire("NAV_ROUTE_GEOMETRY")
+					HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 					stub.advance(0.2)
 					least = math.min(least, marks(style))
 				end

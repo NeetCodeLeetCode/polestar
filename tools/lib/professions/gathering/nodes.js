@@ -1,9 +1,9 @@
 'use strict';
 // Where herb, ore and fishing pool nodes spawn on Forever, and what a node or a skinned beast gives
 // (tools/lib/professions/gathering/gathering-nodes.json), for the gathering areas of the Herbalism,
-// Mining and Skinning guides and the node spawn markers (addon/Polestar/Core/NodeData.lua, spawns.js):
+// Mining and Skinning guides and the node spawn markers (addon/HopHopQuest/Core/NodeData.lua, spawns.js):
 //
-//   node tools/polestar.js profession gathering nodes --recordings DIR [--tdb FILE]
+//   node tools/hophopquest.js profession gathering nodes --recordings DIR [--tdb FILE]
 //
 // - `maps`: per zone map and node kind (every herb, ore and pool kind: nodeKinds), every spawn point
 //   as "x,y,u" (map percent in the Era frame, or Forever's own frame on a map without an Era frame:
@@ -30,7 +30,7 @@
 //   than add to them. A zone's kind only steps 3 and 4 know takes the kind's median `u` elsewhere (else
 //   UP_DEFAULT) and its median respawn.
 // - `yields`: per node kind, what one node gives (items per node), from players' gathers in the
-//   recordings archive (Polestar_Recorder `drop` records with `gather` herb or mine). A vein is mined
+//   recordings archive (HopHopQuest_Recorder `drop` records with `gather` herb or mine). A vein is mined
 //   in several loot windows: the windows of one session at one node (same kind, within NODE_YARDS and
 //   NODE_SECONDS of the one before) are one node.
 // - `skins`: per beast level (npcs.json), what one skinning gives (`gather` skin records).
@@ -45,7 +45,7 @@ const { dist } = require('../../route/geo');
 const IM = require('./import');
 
 const FILE = path.join(__dirname, 'gathering-nodes.json');
-const ABOUT = 'Herb, ore and fishing pool nodes per zone map and kind: every spawn point as "x,y,u" (map percent, Era frame unless f is "l"; u = the chance it is up), merged from node-import.json (the authority for each map and kind it lists: all its points, each in the frame the other sources confirm), the Forever TrinityCore world database (u from its spawn pools), objects.json and players\' recorded gathers (on a map and kind node-import.json lists, only points more than 10 yards from its points and confirmed: by a source that agrees with it on the map, a recorded gather beside a spawn, or a gather two players recorded), points within 10 yards of one already taken left out, and the kind\'s respawn in seconds (spawns that return only after a day or more are left out); yields: items one node gives, and skins: items one skinning gives per beast level, from players\' gathers in Polestar_Recorder sessions. Written by `node tools/polestar.js profession gathering nodes` (tools/lib/professions/gathering/nodes.js); read by the gathering guides\' areas and the node spawn markers (spawns.js).';
+const ABOUT = 'Herb, ore and fishing pool nodes per zone map and kind: every spawn point as "x,y,u" (map percent, Era frame unless f is "l"; u = the chance it is up), merged from node-import.json (the authority for each map and kind it lists: all its points, each in the frame the other sources confirm), the Forever TrinityCore world database (u from its spawn pools), objects.json and players\' recorded gathers (on a map and kind node-import.json lists, only points more than 10 yards from its points and confirmed: by a source that agrees with it on the map, a recorded gather beside a spawn, or a gather two players recorded), points within 10 yards of one already taken left out, and the kind\'s respawn in seconds (spawns that return only after a day or more are left out); yields: items one node gives, and skins: items one skinning gives per beast level, from players\' gathers in HopHopQuest_Recorder sessions. Written by `node tools/hophopquest.js profession gathering nodes` (tools/lib/professions/gathering/nodes.js); read by the gathering guides\' areas and the node spawn markers (spawns.js).';
 const DAY = 86400;
 const NODE_YARDS = 10;
 const NODE_SECONDS = 120;

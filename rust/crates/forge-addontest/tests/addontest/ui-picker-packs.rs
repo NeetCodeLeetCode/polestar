@@ -1,4 +1,4 @@
-//! Community guides in the guide menu (addon/Polestar/UI/Picker.lua) and the credits line on every guide, over
+//! Community guides in the guide menu (addon/HopHopQuest/UI/Picker.lua) and the credits line on every guide, over
 //! the real guide registry (uistub.realGuides) and the UI's fake Engine (tests/lua/stub_ui.lua). Our categories
 //! list only our guides; All lists every shown guide; a "Guide packs" heading lists one entry per shown pack
 //! with guides.
@@ -10,24 +10,24 @@ const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const SETUP: &str = r##"
 uistub.install()
-Polestar.Guides = uistub.realGuides
+HopHopQuest.Guides = uistub.realGuides
 G = uistub.realGuides
 local function guide(id, pack, extra)
 	local g = { id = id, pack = pack, title = extra.title, minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } }
 	for k, v in pairs(extra) do g[k] = v end
-	assert(Polestar.RegisterGuide(g))
+	assert(HopHopQuest.RegisterGuide(g))
 end
-assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = OURS_AUTHOR or "Polestar", version = "0.1.0", license = "GPL-3.0" }))
+assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = OURS_AUTHOR or "HopHopQuest", version = "0.1.0", license = "GPL-3.0" }))
 guide("forever/westfall", "guides", { title = "Westfall", category = "Leveling" })
 guide("forever/cooking", "guides", { title = "Cooking", category = "Professions" })
-assert(Polestar.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = JOE_TITLE or "Joe's Routes", author = "Joe", version = "1.2.0",
+assert(HopHopQuest.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = JOE_TITLE or "Joe's Routes", author = "Joe", version = "1.2.0",
 	license = "CC-BY-4.0", source = JOE_SOURCE or "Written from my own play" }))
 guide("joe/barrens", "joe", { title = "Joe's Barrens" })
 guide("joe/redridge", "joe", { title = "Joe's Redridge", minLevel = 15, maxLevel = 25 })
 guide("joe/tailoring", "joe", { title = "Joe's Tailoring", category = "Professions", author = "Ann" })
 guide("joe/night", "joe", { title = "Night Run", folder = "Night routes" })
 stub.login()
-UI, P = Polestar.UI, Polestar.UI.Picker
+UI, P = HopHopQuest.UI, HopHopQuest.UI.Picker
 function titles(entries)
 	local out = {}
 	for _, e in ipairs(entries) do out[#out + 1] = e.kind == "guide" and e.guide.title or ("[" .. e.text .. "]") end
@@ -35,7 +35,7 @@ function titles(entries)
 end
 function nav()
 	local out = {}
-	for _, b in ipairs(PolestarPicker.navButtons) do
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do
 		if b:IsShown() then out[#out + 1] = (b.psHeading and "# " or "") .. b.Label:GetText() end
 	end
 	return out
@@ -48,7 +48,7 @@ end
 "##;
 
 fn run_with(script: &str, before: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", FILES)], script: [before, SETUP, script].join("\n"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", FILES)], script: [before, SETUP, script].join("\n"), ..Default::default() }).remove(0)
 }
 
 fn run(script: &str) -> Value {
@@ -89,7 +89,7 @@ fn a_pack_s_entry_lists_its_guides_grouped_by_its_folders_categories_and_bands()
 #[test]
 fn guides_that_hand_over_to_each_other_are_listed_in_one_order_without_an_error() {
 	let out = run(r#"
-		assert(Polestar.RegisterPack({ addon = "StartsAddon", id = "starts", format = 1, title = "Starts", author = "Cat", version = "1.0.0", license = "MIT" }))
+		assert(HopHopQuest.RegisterPack({ addon = "StartsAddon", id = "starts", format = 1, title = "Starts", author = "Cat", version = "1.0.0", license = "MIT" }))
 		local ids = { "starts/01", "starts/02", "starts/03", "starts/04" }
 		for _, id in ipairs(ids) do
 			local others = {}
@@ -114,7 +114,7 @@ fn the_community_guides_heading_and_one_entry_per_shown_pack_title_author_hiding
 	let out = run(r#"
 		UI.ShowPicker()
 		P.SetCategory("pack:joe")
-		local shown = { nav = nav(), title = PolestarPicker.Title:GetText(), joe = rowFor("Joe's Barrens") ~= nil }
+		local shown = { nav = nav(), title = HopHopQuestPicker.Title:GetText(), joe = rowFor("Joe's Barrens") ~= nil }
 		G.SetPackShown("joe", false)
 		emit({ shown = shown, hidden = { nav = nav(), category = P.Category(), joe = rowFor("Joe's Barrens") ~= nil,
 			all = titles(P.Entries("", "All")) } })"#);
@@ -135,9 +135,9 @@ fn our_pack_switched_off_while_one_of_our_categories_is_selected_back_to_all_not
 	let out = run(r#"
 		UI.ShowPicker()
 		P.SetCategory("Professions")
-		local before = { category = P.Category(), title = PolestarPicker.Title:GetText() }
+		local before = { category = P.Category(), title = HopHopQuestPicker.Title:GetText() }
 		G.SetPackShown("guides", false)
-		emit({ before = before, category = P.Category(), title = PolestarPicker.Title:GetText(), empty = PolestarPicker.Empty:IsShown() and PolestarPicker.Empty:GetText() or false,
+		emit({ before = before, category = P.Category(), title = HopHopQuestPicker.Title:GetText(), empty = HopHopQuestPicker.Empty:IsShown() and HopHopQuestPicker.Empty:GetText() or false,
 			joe = rowFor("Joe's Barrens") ~= nil })"#);
 	assert_eq!(out["before"], json!({ "category": "Professions", "title": "Professions" }));
 	assert_eq!(out["category"], "All");
@@ -150,16 +150,16 @@ fn our_pack_switched_off_while_one_of_our_categories_is_selected_back_to_all_not
 fn without_a_shown_pack_that_has_guides_the_community_guides_heading_holds_only_the_import_row() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		script: r#"uistub.install()
-			Polestar.Guides = uistub.realGuides
-			assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "Polestar", version = "1", license = "GPL-3.0" }))
-			assert(Polestar.RegisterGuide({ id = "forever/a", pack = "guides", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
-			assert(Polestar.RegisterPack({ addon = "EmptyAddon", id = "empty", format = 1, title = "Empty", author = "E", version = "1", license = "MIT" }))
+			HopHopQuest.Guides = uistub.realGuides
+			assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "HopHopQuest", version = "1", license = "GPL-3.0" }))
+			assert(HopHopQuest.RegisterGuide({ id = "forever/a", pack = "guides", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
+			assert(HopHopQuest.RegisterPack({ addon = "EmptyAddon", id = "empty", format = 1, title = "Empty", author = "E", version = "1", license = "MIT" }))
 			stub.login()
-			Polestar.UI.ShowPicker()
+			HopHopQuest.UI.ShowPicker()
 			local out = {}
-			for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() then out[#out + 1] = b.Label:GetText() end end
+			for _, b in ipairs(HopHopQuestPicker.navButtons) do if b:IsShown() then out[#out + 1] = b.Label:GetText() end end
 			emit(out)"#
 			.into(),
 		..Default::default()
@@ -199,7 +199,7 @@ fn details_the_credits_line_for_every_guide_with_the_pack_s_source_the_guide_s_o
 		emit({ joe = credits("joe/barrens"), ann = credits("joe/tailoring"), ours = credits("forever/westfall") })"#);
 	assert_eq!(out["joe"], json!({ "credits": "By Joe  ·  Joe's Routes 1.2.0  ·  CC-BY-4.0", "source": "“Written from my own play”" }));
 	assert_eq!(out["ann"], json!({ "credits": "By Ann  ·  Joe's Routes 1.2.0  ·  CC-BY-4.0", "source": "“Written from my own play”" }));
-	assert_eq!(out["ours"], json!({ "credits": "By Polestar", "source": false }));
+	assert_eq!(out["ours"], json!({ "credits": "By HopHopQuest", "source": false }));
 }
 
 #[test]
@@ -212,7 +212,7 @@ fn a_in_a_pack_title_and_source_prints_literally_in_the_sidebar_the_header_a_row
 		P.SetCategory("pack:joe")
 		P.Select("joe/barrens")
 		local d = P.details
-		emit({ nav = nav(), title = PolestarPicker.Title:GetText(), note = note, credits = d.Credits:GetText(), source = d.Source:GetText() })"#,
+		emit({ nav = nav(), title = HopHopQuestPicker.Title:GetText(), note = note, credits = d.Credits:GetText(), source = d.Source:GetText() })"#,
 		r#"JOE_TITLE = "Joe |cffff0000Red|r Routes"; JOE_SOURCE = "My |Hitem:1|h notes""#,
 	);
 	// Every "|" doubled once: the client prints "||" as one "|", so no colour or link starts.
@@ -226,19 +226,19 @@ fn a_in_a_pack_title_and_source_prints_literally_in_the_sidebar_the_header_a_row
 }
 
 #[test]
-fn the_empty_states_name_polestar_guides_and_community_addons() {
+fn the_empty_states_name_hophopquest_guides_and_community_addons() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		script: r#"uistub.install()
-			Polestar.Guides = uistub.realGuides
+			HopHopQuest.Guides = uistub.realGuides
 			stub.login()
-			Polestar.Set("ui.shown", true)
-			Polestar.Fire("GUIDE_CHANGED", nil)
-			Polestar.UI.ShowPicker()
-			Polestar.UI.Picker.SetCategory("All")
-			local GF = PolestarGuideFrame
-			emit({ picker = PolestarPicker.Empty:GetText(), frame = { uistub.findText(GF, "No guides installed") ~= nil,
+			HopHopQuest.Set("ui.shown", true)
+			HopHopQuest.Fire("GUIDE_CHANGED", nil)
+			HopHopQuest.UI.ShowPicker()
+			HopHopQuest.UI.Picker.SetCategory("All")
+			local GF = HopHopQuestGuideFrame
+			emit({ picker = HopHopQuestPicker.Empty:GetText(), frame = { uistub.findText(GF, "No guides installed") ~= nil,
 				uistub.findText(GF, "Enable HopHopQuest Guides or a community addon in the AddOns list on the character screen, then reload.") ~= nil } })"#
 			.into(),
 		..Default::default()
@@ -271,13 +271,13 @@ fn a_64_character_pack_title_is_cut_in_the_sidebar_the_header_and_a_row_s_note()
 		local note = { text = row.Note:GetText(), w = row.Note:GetWidth(), row = row:GetWidth(), title = row.Title:GetWidth() }
 		P.SetCategory("pack:joe")
 		local entry
-		for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() and b.psKey == "pack:joe" then entry = b end end
-		local t2, trel, trp, tx = PolestarPicker.Title:GetPoint(2)
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do if b:IsShown() and b.psKey == "pack:joe" then entry = b end end
+		local t2, trel, trp, tx = HopHopQuestPicker.Title:GetPoint(2)
 		-- A pack's label keeps one line, cut short: its width set, not anchored, so it measures where it is cut.
 		local fits = { lines = entry.Label:GetStringHeight() / entry.Label:GetLineHeight(), h = entry.Label:GetStringHeight(), row = entry:GetHeight(),
 			w = entry.Label:GetWidth(), wrap = entry.Label:GetWordWrap() }
 		emit({ note = note, fits = fits, count = entry.Count:IsShown() and math.ceil(entry.Count:GetStringWidth()) or 0, label = { n = entry.Label:GetNumPoints() },
-			title = { text = PolestarPicker.Title:GetText(), n = PolestarPicker.Title:GetNumPoints(), point = t2, own = trel == PolestarPicker.Header, x = tx } })"#,
+			title = { text = HopHopQuestPicker.Title:GetText(), n = HopHopQuestPicker.Title:GetNumPoints(), point = t2, own = trel == HopHopQuestPicker.Header, x = tx } })"#,
 		&format!("JOE_TITLE = \"{long}\""),
 	);
 	assert_eq!(out["note"]["text"], long.as_str());
@@ -300,7 +300,7 @@ fn a_64_character_pack_title_is_cut_in_the_sidebar_the_header_and_a_row_s_note()
 #[test]
 fn a_pooled_row_measures_its_note_and_title_from_scratch_longer_ones_after_shorter_ones_get_their_own_width() {
 	let out = run(r#"
-		assert(Polestar.RegisterPack({ addon = "AnnAddon", id = "ann", format = 1, title = "Ann's Long Winding Routes", author = "Ann", version = "1", license = "MIT" }))
+		assert(HopHopQuest.RegisterPack({ addon = "AnnAddon", id = "ann", format = 1, title = "Ann's Long Winding Routes", author = "Ann", version = "1", license = "MIT" }))
 		guide("ann/barrens", "ann", { title = "Ann's Barrens Loop" })
 		UI.ShowPicker()
 		P.SetCategory("All")
@@ -340,14 +340,14 @@ fn our_own_guides_switched_off_every_pack_off_the_empty_states_say_so_not_the_co
 		r#"
 		G.SetPackShown("guides", false)
 		G.SetPackShown("joe", false)
-		Polestar.Set("ui.shown", true)
-		Polestar.Fire("GUIDE_CHANGED", nil)
+		HopHopQuest.Set("ui.shown", true)
+		HopHopQuest.Fire("GUIDE_CHANGED", nil)
 		UI.ShowPicker()
 		P.SetCategory("All")
-		local GF = PolestarGuideFrame
-		local r = { picker = PolestarPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
-			text = uistub.findText(GF, "HopHopQuest's own guides are switched off on the Community guides page (/polestar packs).") ~= nil,
-			community = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/polestar packs).") ~= nil,
+		local GF = HopHopQuestGuideFrame
+		local r = { picker = HopHopQuestPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
+			text = uistub.findText(GF, "HopHopQuest's own guides are switched off on the Community guides page (/hophopquest packs).") ~= nil,
+			community = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/hophopquest packs).") ~= nil,
 			options = emptyButton("Community guides") ~= nil }
 		local show = emptyButton("Show HopHopQuest's guides")
 		r.show = show ~= nil
@@ -357,7 +357,7 @@ fn our_own_guides_switched_off_every_pack_off_the_empty_states_say_so_not_the_co
 		r.westfall = rowFor("Westfall") ~= nil
 		emit(r)"#
 	));
-	assert_eq!(out["picker"], "No guides shown: HopHopQuest's own guides are switched off. Turn them on under Settings, Community guides (/polestar packs).");
+	assert_eq!(out["picker"], "No guides shown: HopHopQuest's own guides are switched off. Turn them on under Settings, Community guides (/hophopquest packs).");
 	assert_eq!(
 		json!({ "title": out["title"], "text": out["text"], "community": out["community"], "options": out["options"], "show": out["show"] }),
 		json!({ "title": true, "text": true, "community": false, "options": true, "show": true })
@@ -370,29 +370,29 @@ fn every_community_addon_switched_off_ours_not_installed_the_empty_states_point_
 	let script = format!(
 		"{}{FIND_BUTTON}{}",
 		r#"uistub.install()
-		Polestar.Guides = uistub.realGuides
+		HopHopQuest.Guides = uistub.realGuides
 		local G = uistub.realGuides
-		assert(Polestar.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = "Joe's Routes", author = "Joe", version = "1", license = "MIT" }))
-		assert(Polestar.RegisterGuide({ id = "joe/a", pack = "joe", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
+		assert(HopHopQuest.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = "Joe's Routes", author = "Joe", version = "1", license = "MIT" }))
+		assert(HopHopQuest.RegisterGuide({ id = "joe/a", pack = "joe", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
 		stub.login()
 "#,
 		r#"
 		G.SetPackShown("joe", false)
-		Polestar.Set("ui.shown", true)
-		Polestar.Fire("GUIDE_CHANGED", nil)
-		Polestar.UI.ShowPicker()
-		Polestar.UI.Picker.SetCategory("All")
-		local GF = PolestarGuideFrame
+		HopHopQuest.Set("ui.shown", true)
+		HopHopQuest.Fire("GUIDE_CHANGED", nil)
+		HopHopQuest.UI.ShowPicker()
+		HopHopQuest.UI.Picker.SetCategory("All")
+		local GF = HopHopQuestGuideFrame
 		local button = emptyButton("Community guides")
-		local r = { picker = PolestarPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
-			text = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/polestar packs).") ~= nil,
+		local r = { picker = HopHopQuestPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
+			text = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/hophopquest packs).") ~= nil,
 			installed = uistub.findText(GF, "No guides installed") ~= nil, button = button ~= nil }
 		if button then button.psAction() end
-		r.options = PolestarOptions ~= nil and PolestarOptions:IsShown() and PolestarOptions.Title:GetText() or false
+		r.options = HopHopQuestOptions ~= nil and HopHopQuestOptions:IsShown() and HopHopQuestOptions.Title:GetText() or false
 		emit(r)"#
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", FILES)], script, ..Default::default() }).remove(0);
-	assert_eq!(out["picker"], "No guides shown: the community addons are switched off. Turn one on under Settings, Community guides (/polestar packs).");
+	let out = emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", FILES)], script, ..Default::default() }).remove(0);
+	assert_eq!(out["picker"], "No guides shown: the community addons are switched off. Turn one on under Settings, Community guides (/hophopquest packs).");
 	assert_eq!(
 		json!({ "title": out["title"], "text": out["text"], "installed": out["installed"], "button": out["button"] }),
 		json!({ "title": true, "text": true, "installed": false, "button": true })
@@ -405,27 +405,27 @@ fn every_community_addon_switched_off_ours_not_installed_the_empty_states_point_
 // too here (after "Disable All"); an old 0.2.x language folder, race parts left from before 0.4.3 (inside the
 // faction parts since, #3507), the Recorder and a community addon are off and stay off.
 const GUIDES_OFF: &str = r#"stub.addons = {
-	{ name = "Polestar", loaded = true },
-	{ name = "Polestar_Guides", reason = "DISABLED" },
-	{ name = "Polestar_Guides_Orc", reason = "DISABLED" },
-	{ name = "Polestar_Guides_Horde", reason = "DISABLED" },
-	{ name = "Polestar_Guides_Human", reason = "DEP_DISABLED" },
-	{ name = "Polestar_Nav", reason = "DISABLED" },
-	{ name = "Polestar_Nav_Kalimdor", reason = "DISABLED" },
-	{ name = "Polestar_Guides_deDE", reason = "DISABLED" },
-	{ name = "Polestar_Recorder", reason = "DISABLED" },
-	{ name = "PolestarPack_Joe", reason = "DISABLED" },
+	{ name = "HopHopQuest", loaded = true },
+	{ name = "HopHopQuest_Guides", reason = "DISABLED" },
+	{ name = "HopHopQuest_Guides_Orc", reason = "DISABLED" },
+	{ name = "HopHopQuest_Guides_Horde", reason = "DISABLED" },
+	{ name = "HopHopQuest_Guides_Human", reason = "DEP_DISABLED" },
+	{ name = "HopHopQuest_Nav", reason = "DISABLED" },
+	{ name = "HopHopQuest_Nav_Kalimdor", reason = "DISABLED" },
+	{ name = "HopHopQuest_Guides_deDE", reason = "DISABLED" },
+	{ name = "HopHopQuest_Recorder", reason = "DISABLED" },
+	{ name = "HopHopQuestPack_Joe", reason = "DISABLED" },
 }"#;
 
-const TURNED_ON: &[&str] = &["Polestar_Guides", "Polestar_Guides_Horde", "Polestar_Nav", "Polestar_Nav_Kalimdor"];
+const TURNED_ON: &[&str] = &["HopHopQuest_Guides", "HopHopQuest_Guides_Horde", "HopHopQuest_Nav", "HopHopQuest_Nav_Kalimdor"];
 
 fn guides_off(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: GUIDES_OFF.into(),
-		saved: saved.map(|s| vec![("Polestar".to_string(), s.to_string())]).unwrap_or_default(),
-		addons: vec![Addon::files("Polestar", FILES)],
-		script: format!("uistub.install()\nPolestar.Guides = uistub.realGuides\n{FIND_BUTTON}\n{script}"),
+		saved: saved.map(|s| vec![("HopHopQuest".to_string(), s.to_string())]).unwrap_or_default(),
+		addons: vec![Addon::files("HopHopQuest", FILES)],
+		script: format!("uistub.install()\nHopHopQuest.Guides = uistub.realGuides\n{FIND_BUTTON}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -448,7 +448,7 @@ fn guides_installed_but_off_ask_once_at_login_never_in_combat_and_yes_turns_on_o
 		local dialog = p and StaticPopupDialogs[p.which]
 		if dialog then dialog.OnAccept() end
 		emit({ inCombat = inCombat, after = after, again = #stub.popups, text = text, yes = dialog and dialog.button1,
-			asked = Polestar.DB().guidesOffAsked, enabled = stub.enabledAddOns, reloaded = stub.reloaded == true })"#,
+			asked = HopHopQuest.DB().guidesOffAsked, enabled = stub.enabledAddOns, reloaded = stub.reloaded == true })"#,
 		None,
 	);
 	assert_eq!(out["inCombat"], 0, "not asked in combat");
@@ -468,7 +468,7 @@ fn guides_off_and_asked_before_no_question_at_login_the_guide_window_still_has_t
 		stub.login()
 		stub.advance(3)
 		emit({ popups = #stub.popups })"#,
-		Some("PolestarDB = { schema = 1, guidesOffAsked = true }"),
+		Some("HopHopQuestDB = { schema = 1, guidesOffAsked = true }"),
 	);
 	assert_eq!(out["popups"], 0);
 }
@@ -478,12 +478,12 @@ fn guides_installed_but_off_the_empty_states_say_so_and_one_click_turns_them_on_
 	let out = guides_off(
 		r#"
 		stub.login()
-		Polestar.Set("ui.shown", true)
-		Polestar.Fire("GUIDE_CHANGED", nil)
-		Polestar.UI.ShowPicker()
-		Polestar.UI.Picker.SetCategory("All")
-		local GF = PolestarGuideFrame
-		local r = { picker = PolestarPicker.Empty:GetText(), pickerButton = PolestarPicker.TurnOn:IsShown() and PolestarPicker.TurnOn.Label:GetText() or false,
+		HopHopQuest.Set("ui.shown", true)
+		HopHopQuest.Fire("GUIDE_CHANGED", nil)
+		HopHopQuest.UI.ShowPicker()
+		HopHopQuest.UI.Picker.SetCategory("All")
+		local GF = HopHopQuestGuideFrame
+		local r = { picker = HopHopQuestPicker.Empty:GetText(), pickerButton = HopHopQuestPicker.TurnOn:IsShown() and HopHopQuestPicker.TurnOn.Label:GetText() or false,
 			title = uistub.findText(GF, "HopHopQuest Guides is turned off") ~= nil,
 			text = uistub.findText(GF, "It is installed but unticked in the game's AddOns list, so HopHopQuest has no guides to show.") ~= nil,
 			installed = uistub.findText(GF, "No guides installed") ~= nil }
@@ -494,7 +494,7 @@ fn guides_installed_but_off_the_empty_states_say_so_and_one_click_turns_them_on_
 		r.enabled = stub.enabledAddOns
 		r.reloaded = stub.reloaded == true
 		emit(r)"#,
-		Some("PolestarDB = { schema = 1, guidesOffAsked = true }"),
+		Some("HopHopQuestDB = { schema = 1, guidesOffAsked = true }"),
 	);
 	assert_eq!(out["picker"], "No guides: HopHopQuest Guides is installed but unticked in the game's AddOns list.");
 	assert_eq!(out["pickerButton"], "Turn on HopHopQuest Guides and reload");
@@ -510,19 +510,19 @@ fn guides_installed_but_off_the_empty_states_say_so_and_one_click_turns_them_on_
 fn guides_not_installed_no_question_and_the_empty_states_keep_the_addons_list_hint() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		before: r#"stub.addons = { { name = "Polestar", loaded = true } }"#.into(),
-		addons: vec![Addon::files("Polestar", FILES)],
+		before: r#"stub.addons = { { name = "HopHopQuest", loaded = true } }"#.into(),
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		script: format!(
-			"uistub.install()\nPolestar.Guides = uistub.realGuides\n{FIND_BUTTON}\n{}",
+			"uistub.install()\nHopHopQuest.Guides = uistub.realGuides\n{FIND_BUTTON}\n{}",
 			r#"
 			stub.login()
 			stub.advance(3)
-			Polestar.Set("ui.shown", true)
-			Polestar.Fire("GUIDE_CHANGED", nil)
-			Polestar.UI.ShowPicker()
-			Polestar.UI.Picker.SetCategory("All")
-			emit({ popups = #stub.popups, off = Polestar.UI.Packs.OwnGuidesOff(), picker = PolestarPicker.Empty:GetText(), pickerButton = PolestarPicker.TurnOn:IsShown(),
-				installed = uistub.findText(PolestarGuideFrame, "No guides installed") ~= nil, button = emptyButton("Turn on HopHopQuest Guides and reload") ~= nil })"#
+			HopHopQuest.Set("ui.shown", true)
+			HopHopQuest.Fire("GUIDE_CHANGED", nil)
+			HopHopQuest.UI.ShowPicker()
+			HopHopQuest.UI.Picker.SetCategory("All")
+			emit({ popups = #stub.popups, off = HopHopQuest.UI.Packs.OwnGuidesOff(), picker = HopHopQuestPicker.Empty:GetText(), pickerButton = HopHopQuestPicker.TurnOn:IsShown(),
+				installed = uistub.findText(HopHopQuestGuideFrame, "No guides installed") ~= nil, button = emptyButton("Turn on HopHopQuest Guides and reload") ~= nil })"#
 		),
 		..Default::default()
 	})
@@ -538,20 +538,20 @@ fn guides_not_installed_no_question_and_the_empty_states_keep_the_addons_list_hi
 // said why. The login question covers it, and opening Options asks again even after a "Not now". HopHopQuest Looks
 // left from before 0.4.3 (inside HopHopQuest since, #3507) is not needed and stays off.
 const NEEDED_OFF: &str = r#"stub.addons = {
-	{ name = "Polestar", loaded = true },
-	{ name = "Polestar_Guides", loaded = true },
-	{ name = "Polestar_Options", title = "HopHopQuest Settings", reason = "DISABLED" },
-	{ name = "Polestar_Looks", title = "HopHopQuest Looks", reason = "DISABLED" },
-	{ name = "Polestar_Recorder", reason = "DISABLED" },
+	{ name = "HopHopQuest", loaded = true },
+	{ name = "HopHopQuest_Guides", loaded = true },
+	{ name = "HopHopQuest_Options", title = "HopHopQuest Settings", reason = "DISABLED" },
+	{ name = "HopHopQuest_Looks", title = "HopHopQuest Looks", reason = "DISABLED" },
+	{ name = "HopHopQuest_Recorder", reason = "DISABLED" },
 }"#;
 
 fn needed_off(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: NEEDED_OFF.into(),
-		saved: saved.map(|s| vec![("Polestar".to_string(), s.to_string())]).unwrap_or_default(),
-		addons: vec![Addon::files("Polestar", FILES)],
-		script: format!("uistub.install()\nPolestar.Guides = uistub.realGuides\n{script}"),
+		saved: saved.map(|s| vec![("HopHopQuest".to_string(), s.to_string())]).unwrap_or_default(),
+		addons: vec![Addon::files("HopHopQuest", FILES)],
+		script: format!("uistub.install()\nHopHopQuest.Guides = uistub.realGuides\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -571,7 +571,7 @@ fn settings_off_asked_at_login_and_yes_turns_it_on_and_reloads() {
 	);
 	assert_eq!(out["popups"], 1);
 	assert_eq!(out["text"], "Part of HopHopQuest is turned off in the AddOns list (HopHopQuest Settings), so its settings cannot open. Turn it on for all your characters and reload?");
-	assert_eq!(out["enabled"], json!(["Polestar_Options"]), "never the Recorder nor the old Polestar_Looks");
+	assert_eq!(out["enabled"], json!(["HopHopQuest_Options"]), "never the Recorder nor the old HopHopQuest_Looks");
 	assert_eq!(out["reloaded"], true);
 }
 
@@ -589,9 +589,9 @@ fn settings_off_and_asked_before_opening_options_asks_again() {
 		stub.login()
 		stub.advance(3)
 		local atLogin = #stub.popups
-		Polestar.UI.ShowOptions()
-		emit({ atLogin = atLogin, after = #stub.popups, options = Polestar.UI.Options ~= nil })"#,
-		Some("PolestarDB = { schema = 1, guidesOffAsked = true }"),
+		HopHopQuest.UI.ShowOptions()
+		emit({ atLogin = atLogin, after = #stub.popups, options = HopHopQuest.UI.Options ~= nil })"#,
+		Some("HopHopQuestDB = { schema = 1, guidesOffAsked = true }"),
 	);
 	assert_eq!(out, json!({ "atLogin": 0, "after": 1, "options": false }));
 }

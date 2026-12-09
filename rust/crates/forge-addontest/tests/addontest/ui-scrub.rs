@@ -1,4 +1,4 @@
-//! The wheel over the step number (addon/Polestar/UI/GuideFrame.lua, GF.Scrub): each notch looks at another step,
+//! The wheel over the step number (addon/HopHopQuest/UI/GuideFrame.lua, GF.Scrub): each notch looks at another step,
 //! and SCRUB_BACK seconds after the last notch the window goes back to the live step. A player looking ahead with
 //! the wheel who starts doing that step's work was pulled back to the live step mid-fight ("if I start doing
 //! anything from where I'm looking ahead it jumps back"): now the window stays on a step whose goals changed since
@@ -14,11 +14,11 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!(
 			r#"uistub.install()
 stub.login()
-local GF, E = Polestar.UI.GuideFrame, Polestar.Engine
+local GF, E = HopHopQuest.UI.GuideFrame, HopHopQuest.Engine
 uistub.setGuide(uistub.elwynn, 2)
 uistub.live = 2
 local function counted(s)

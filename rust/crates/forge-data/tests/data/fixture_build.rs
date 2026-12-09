@@ -553,9 +553,9 @@ fn answering(statuses: &'static [u16]) -> (String, std::thread::JoinHandle<Vec<S
 fn a_wago_outage_status_is_retried_and_names_us_each_time() {
 	let ms = std::time::Duration::from_millis;
 	let (url, server) = answering(&[522, 500, 200]);
-	let http = forge_data::sources::Http::new(ms(2000), "polestar-data-build").retrying(vec![ms(10), ms(10)]);
+	let http = forge_data::sources::Http::new(ms(2000), "hophopquest-data-build").retrying(vec![ms(10), ms(10)]);
 	assert_eq!(http.get(&url, 1024).unwrap().as_deref(), Some(&b"ID\n1\n"[..]));
-	assert_eq!(server.join().unwrap(), vec!["polestar-data-build"; 3]);
+	assert_eq!(server.join().unwrap(), vec!["hophopquest-data-build"; 3]);
 	// Out of retries: the last status is the error; a 404 is not retried.
 	let (url, server) = answering(&[521, 503]);
 	let e = forge_data::sources::Http::new(ms(2000), "forge-test").retrying(vec![ms(10)]).get(&url, 1024).unwrap_err();

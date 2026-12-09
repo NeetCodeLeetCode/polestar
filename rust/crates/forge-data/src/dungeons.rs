@@ -114,7 +114,7 @@ pub fn load_dungeon_journal(dir: &Path) -> Result<V, String> {
 	let constants: Vec<String> = CONSTANTS.iter().map(|(k, v)| format!("{k} = {}", lua_string(v))).collect();
 	let list: Vec<String> = files.iter().map(|f| lua_string(&f.to_string_lossy())).collect();
 	let prelude = format!(
-		"\nlocal __ns = {{ Constants = {{ {} }} }}\nForeverDungeonJournal_NS = __ns\nForeverDungeonJournal = __ns\nfor _, p in ipairs({{ {} }}) do\n  local ok, err = __polestar_loaddata(p, {}, __ns)\n  if not ok then error(err, 0) end\nend\n__dj = __ns",
+		"\nlocal __ns = {{ Constants = {{ {} }} }}\nForeverDungeonJournal_NS = __ns\nForeverDungeonJournal = __ns\nfor _, p in ipairs({{ {} }}) do\n  local ok, err = __hophopquest_loaddata(p, {}, __ns)\n  if not ok then error(err, 0) end\nend\n__dj = __ns",
 		constants.join(", "),
 		list.join(", "),
 		lua_string(FOLDER)

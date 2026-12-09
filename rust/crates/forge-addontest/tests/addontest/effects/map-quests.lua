@@ -28,11 +28,11 @@ return {
 		w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 		w.accept(33, { { text = "Tough Wolf Meat: 0/8", type = "item", required = 8 } })
 		w.progress(33, 1, 8)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/markers", pack = "test", title = "Markers", minLevel = 1, maxLevel = 20, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/markers", pack = "test", title = "Markers", minLevel = 1, maxLevel = 20, steps = {
 			{ goals = { { t = "kill", quest = 7, target = "Kobold Vermin", count = 10 } } },
 		} })
-		Polestar.Engine.SetGuide("test/markers")
+		HopHopQuest.Engine.SetGuide("test/markers")
 		stub.advance(0.5)
 	end,
 	settle = 0.3,

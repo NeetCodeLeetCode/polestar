@@ -1,4 +1,4 @@
-//! Polestar's corrections (forever-db/corrections/<section>.json) applied to the merged tables,
+//! HopHopQuest's corrections (forever-db/corrections/<section>.json) applied to the merged tables,
 //! with or without Forever's quest data. A correction for a record the build does not have becomes
 //! that record when it carries enough fields to stand alone; otherwise it is reported as unused.
 //!
@@ -13,7 +13,7 @@ use forge_guide::js::{num_str, str_to_num, stringify, Obj, Str, V};
 use crate::jsv::arr;
 
 /// The source every corrected or created record gains.
-pub const SOURCE: &str = "polestar-correction";
+pub const SOURCE: &str = "hophopquest-correction";
 /// The kinds of independent evidence a public correction's `source` names.
 pub const SOURCE_KINDS: [&str; 9] = ["recording", "in-game-check", "client", "eg", "cmangos", "tdb", "questie", "pfquest", "factoruide"];
 

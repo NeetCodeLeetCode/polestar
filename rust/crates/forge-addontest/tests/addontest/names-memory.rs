@@ -1,6 +1,6 @@
-//! The names packs' memory budget (issue #693): what the committed Names.lua of a language folder Polestar_<locale> costs once loaded,
+//! The names packs' memory budget (issue #693): what the committed Names.lua of a language folder HopHopQuest_<locale> costs once loaded,
 //! under Lua 5.1 as the client counts it (collectgarbage("count")), on a client of that language with
-//! Polestar.Names reading it (addon/Polestar/Core/Names.lua: the names stay LuaChunks text, cut out when
+//! HopHopQuest.Names reading it (addon/HopHopQuest/Core/Names.lua: the names stay LuaChunks text, cut out when
 //! asked). deDE and ruRU (the largest pack); the folder's Subzones.lua (the walking maps' subzone names,
 //! #2244) alike. Each figure fails the test when it grows past its budget: the figure measured at the
 //! release's code freeze plus 3 %, moved only then (docs/CI.md, "Memory budgets").
@@ -25,7 +25,7 @@ const BUDGET: [(&str, f64, f64); 2] = [("deDE", 1131.0, 1162.0), ("ruRU", 1971.0
 /// "Memory budgets").
 const SUBZONE_BUDGET: [(&str, f64, f64); 2] = [("deDE", 68.0, 73.0), ("ruRU", 115.0, 119.0)];
 /// KiB a German client holds at login for its folder's Subzones.lua: what the heap gives back, after login,
-/// once Polestar.Names lets go of the subzone chunks (the memory they alone hold), so code elsewhere that moves a
+/// once HopHopQuest.Names lets go of the subzone chunks (the memory they alone hold), so code elsewhere that moves a
 /// shared table or the string table over a growth step cannot move it. (The whole heap with the file less the
 /// heap without it read +66 on 2026-11-14 and +64 on 2026-11-26, then +74 with an unrelated new UI file.)
 /// Measured here on next 2026-12-02: 63.7 (the same with 6,000 unrelated strings and keys added); the budget is
@@ -35,14 +35,14 @@ const SUBZONE_LOGIN: f64 = 66.0;
 /// Loads the committed `file` of locale's language folder on a client of that language, as its TOC does, and
 /// emits { resident, peak, probe } (`probe`: a Lua expression read after the load).
 fn cost(locale: &str, file: &str, probe: &str) -> serde_json::Value {
-	let path = root().join(format!("addon/Polestar_{locale}/{file}"));
+	let path = root().join(format!("addon/HopHopQuest_{locale}/{file}"));
 	let script = format!(
 		r#"
-local N = Polestar.Names
+local N = HopHopQuest.Names
 local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
 local base = full()
 collectgarbage("stop")
-assert(loadfile({path}))("Polestar_{locale}", {{}})
+assert(loadfile({path}))("HopHopQuest_{locale}", {{}})
 local peak = collectgarbage("count") - base
 collectgarbage("restart")
 local resident = full() - base
@@ -53,7 +53,7 @@ emit({{ resident = resident, peak = peak, probe = {probe} or false }})"#,
 		// The client's language without its interface file: the pack is what is measured.
 		before: format!("function GetLocale() return {} end", lua_string(locale)),
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script,
 		..Default::default()
 	})
@@ -94,30 +94,30 @@ fn the_subzone_names_stay_within_their_memory_budget_2244() {
 
 /// A German client's whole addon at login, its language folder loaded as Core/Locale.lua loads it (the folder's
 /// `files`, in TOC order), `extra` Lua run before the addon: { subzones (KiB the subzone chunks alone hold: the heap after full collects, less the
-/// heap once Polestar.Names drops them), loads (the folder's), apothecarium (Names.Get of a row) }.
+/// heap once HopHopQuest.Names drops them), loads (the folder's), apothecarium (Names.Get of a row) }.
 fn german_login(files: &[std::path::PathBuf], extra: &str) -> serde_json::Value {
 	let list = files.iter().map(|f| lua_string(&f.to_string_lossy())).collect::<Vec<_>>().join(", ");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
-		before: format!("function GetLocale() return \"deDE\" end\nstub.packs.Polestar_deDE = {{ {list} }}\n{extra}"),
-		addons: vec![Addon::name("Polestar")],
+		before: format!("function GetLocale() return \"deDE\" end\nstub.packs.HopHopQuest_deDE = {{ {list} }}\n{extra}"),
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"
 stub.advance(1)
-local apothecarium = Polestar.Names.Get("subzone", 141154) or false
+local apothecarium = HopHopQuest.Names.Get("subzone", 141154) or false
 -- Four collects: the first ones also halve the lexer's buffer, which loading the chunks grew.
 local function full() for _ = 1, 4 do collectgarbage("collect") end return collectgarbage("count") end
 -- Names.lua's chunk store (its upvalue `chunks`), its subzone chunks and their weak cache let go.
 local store
 for i = 1, 50 do
-	local name, v = debug.getupvalue(Polestar.Names.AddChunk, i)
+	local name, v = debug.getupvalue(HopHopQuest.Names.AddChunk, i)
 	if not name then break end
 	if name == "chunks" then store = v end
 end
 assert(store and store.chunks, "Names.AddChunk keeps its chunks in an upvalue `chunks`")
 local held = full()
 store.chunks.subzone, store.cache.subzone = nil, nil
-emit({ subzones = held - full(), loads = stub.packLoads.Polestar_deDE or 0, apothecarium = apothecarium })"#
+emit({ subzones = held - full(), loads = stub.packLoads.HopHopQuest_deDE or 0, apothecarium = apothecarium })"#
 			.into(),
 		..Default::default()
 	})
@@ -129,7 +129,7 @@ emit({ subzones = held - full(), loads = stub.packLoads.Polestar_deDE or 0, apot
 // language. Their cost at login on a German client, held to SUBZONE_LOGIN.
 #[test]
 fn a_german_client_s_subzone_names_cost_at_most_their_budget_at_login_2244() {
-	let all = toc_files("Polestar_deDE").unwrap();
+	let all = toc_files("HopHopQuest_deDE").unwrap();
 	assert!(all.iter().any(|f| f.ends_with("Subzones.lua")), "the folder's TOC lists Subzones.lua");
 	let without: Vec<std::path::PathBuf> = all.iter().filter(|f| !f.ends_with("Subzones.lua")).cloned().collect();
 	let (with, none) = (german_login(&all, ""), german_login(&without, ""));

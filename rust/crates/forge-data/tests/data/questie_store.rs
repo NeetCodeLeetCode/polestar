@@ -733,7 +733,7 @@ fn our_corrections_apply_over_the_store() {
 	let q = build_with("corrections", &store, &|o| o.corrections = repo().join("forever-db/corrections")).read("quests");
 	assert_eq!((&q["377"]["xp"], &q["1486"]["xp"]), (&json!(4400), &json!(3100)), "dungeon quests' Forever XP over the store's QuestXP");
 	for id in ["377", "1486"] {
-		assert!(q[id]["source"].as_array().unwrap().contains(&json!("polestar-correction")), "{id} is tagged");
+		assert!(q[id]["source"].as_array().unwrap().contains(&json!("hophopquest-correction")), "{id} is tagged");
 	}
 	assert_eq!(q["1486"]["start"], json!({ "npc": [5767], "object": [], "item": [] }), "not the mailbox");
 	assert_eq!(q["151"]["start"], json!({ "npc": [238], "object": [], "item": [] }));

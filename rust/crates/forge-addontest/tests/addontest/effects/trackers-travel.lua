@@ -1,9 +1,9 @@
 -- env: world stub_maps.lua
--- The Trackers page's Travel tab and its presets (Polestar_Options/UI/Looks/Trackers.lua; UI/Trackers.lua,
+-- The Trackers page's Travel tab and its presets (HopHopQuest_Options/UI/Looks/Trackers.lua; UI/Trackers.lua,
 -- Maps/FlightTimer.lua, UI/JourneyPanel.lua) on the whole addon in stub_maps.lua's travel world, as maps.rs and
 -- ui-look-toasts.rs play them: each check takes a flight from West Hold to Mid Camp (35 s, estimated) and reads the
 -- live flight timer half a second in, then lands; with a goal across the sea on Far Isle (walk, the boat, walk), the
--- journey under the guide window. Polestar_Nav's walking engine (not in this world) is faked as nav-handoff.rs does.
+-- journey under the guide window. HopHopQuest_Nav's walking engine (not in this world) is faked as nav-handoff.rs does.
 local m, N, JP
 local function rgba(t) local r, g, b, a = t:GetVertexColor(); return { r, g, b, a } end
 local function size(fs) return (select(2, fs:GetFont())) end
@@ -20,7 +20,7 @@ local function timer(read)
 		TakeTaxiNode(2)
 		m.board()
 		stub.advance(0.5)
-		local out = read(PolestarFlightTimer)
+		local out = read(HopHopQuestFlightTimer)
 		m.land()
 		stub.advance(0.5)
 		return out
@@ -37,15 +37,15 @@ local function journey()
 end
 return {
 	setup = function()
-		m, N, JP = stub.maps, Polestar.Nav, Polestar.UI.JourneyPanel
+		m, N, JP = stub.maps, HopHopQuest.Nav, HopHopQuest.UI.JourneyPanel
 		m.useWorld()
 		m.place(0, 800)
 		N.RegisterTravelData(m.travel, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
 		N.Path = { Find = function() return {} end, Cancel = function() end, Busy = function() return false end, Available = function() return true end }
 		-- The guide window up: the journey sits in it.
-		Polestar.Set("ui.shown", true)
-		Polestar.UI.GuideFrame.frame:Show()
+		HopHopQuest.Set("ui.shown", true)
+		HopHopQuest.UI.GuideFrame.frame:Show()
 		stub.advance(0.5)
 	end,
 	settle = 0.2,

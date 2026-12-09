@@ -10,10 +10,10 @@
 
 const skins = require('./skins');
 
-const MENU = `local P = Polestar.UI.Picker
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-Polestar.UI.ShowPicker()
+const MENU = `local P = HopHopQuest.UI.Picker
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+HopHopQuest.UI.ShowPicker()
 stub.advance(0.5)
 P.SetView("browse")
 P.SetCategory("Class")
@@ -27,13 +27,13 @@ local out = {}
 for _, e in ipairs(P.Entries("", "Class")) do
 	if e.kind == "guide" and e.folder.text == "Warrior" then out[#out + 1] = e.title end
 end
-return "Warrior: " .. table.concat(out, ", ") .. " || filter: " .. tostring(PolestarPicker.factionButtons ~= nil)`;
+return "Warrior: " .. table.concat(out, ", ") .. " || filter: " .. tostring(HopHopQuestPicker.factionButtons ~= nil)`;
 
 // The Horde part in, as an old saved tab of the Horde chain brings it; the chain loaded.
-const WARNING = `for _, f in ipairs({ "Alliance", "Horde" }) do Polestar.Data.Pack("Polestar_Guides_" .. f) end
-Polestar.Fire("GUIDES_REGISTERED")
+const WARNING = `for _, f in ipairs({ "Alliance", "Horde" }) do HopHopQuest.Data.Pack("HopHopQuest_Guides_" .. f) end
+HopHopQuest.Fire("GUIDES_REGISTERED")
 stub.advance(0.5)
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 E.SetGuide("forever/class/warrior/brutal-armor")
 stub.advance(1)
 GF.Layout()
@@ -43,10 +43,10 @@ return { side = tostring(E.OtherFaction("forever/class/warrior/brutal-armor")), 
 	banner = B:IsShown() and B.Text:GetText() or "NO banner" }`;
 
 const shots = {};
-for (const look of ['polestar', 'blizzard']) {
+for (const look of ['hophopquest', 'blizzard']) {
 	const base = skins.pick(look, null);
-	shots[`menu-class-${look}`] = { title: `${look} at UI scale 1.0: the guide menu's Class list, the Warrior folder: the Alliance chains only`, lua: `${base}\n${MENU}`, capture: ['PolestarPicker'] };
-	shots[`warning-${look}`] = { title: `${look} at UI scale 1.0: the Horde chain opened anyway: the banner says whose it is, no arrow`, lua: `${base}\n${WARNING}`, capture: ['PolestarGuideFrame'] };
+	shots[`menu-class-${look}`] = { title: `${look} at UI scale 1.0: the guide menu's Class list, the Warrior folder: the Alliance chains only`, lua: `${base}\n${MENU}`, capture: ['HopHopQuestPicker'] };
+	shots[`warning-${look}`] = { title: `${look} at UI scale 1.0: the Horde chain opened anyway: the banner says whose it is, no arrow`, lua: `${base}\n${WARNING}`, capture: ['HopHopQuestGuideFrame'] };
 }
 
 module.exports = {
@@ -56,6 +56,6 @@ module.exports = {
 	settings: { 'behavior.offerClassQuests': false, 'dungeons.headsUp': false },
 	window: [1440, 690],
 	art: skins.art,
-	capture: ['PolestarPicker', 'PolestarGuideFrame'],
+	capture: ['HopHopQuestPicker', 'HopHopQuestGuideFrame'],
 	shots,
 };

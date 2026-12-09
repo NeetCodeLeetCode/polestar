@@ -1,5 +1,5 @@
 -- env: nav
--- The Map pins page (Polestar_Options/Nav/PinsOptions.lua; Nav/Pins.lua, Upcoming.lua, Layers.lua): every setting
+-- The Map pins page (HopHopQuest_Options/Nav/PinsOptions.lua; Nav/Pins.lua, Upcoming.lua, Layers.lua): every setting
 -- on the live pins of the world map and the minimap: the target in its area 40 yd out, three numbered steps ahead,
 -- marks (one a group with a count badge) and the trail toward the target.
 local N, Pins, nav, scroll
@@ -38,7 +38,7 @@ end
 local function steps(n)
 	local views = { [3] = { status = "current", goals = {} } }
 	for s = 4, 3 + n do views[s] = { title = "S" .. s, status = "upcoming", goals = { { map = 9000, x = 10 * s, y = 50, status = "pending" } } } end
-	Polestar.Engine = { GetLiveStep = function() return 3 end, GetStepCount = function() return 3 + n end, GetStepView = function(i) return views[i] end }
+	HopHopQuest.Engine = { GetLiveStep = function() return 3 end, GetStepCount = function() return 3 + n end, GetStepView = function(i) return views[i] end }
 end
 local function mark(tip)
 	local f = world(tip)[1]
@@ -69,11 +69,11 @@ local function onNumbered(probe, extra)
 end
 return {
 	setup = function()
-		N, Pins, nav, scroll = Polestar.Nav, Polestar.Pins, stub.nav, WorldMapFrame.ScrollContainer
+		N, Pins, nav, scroll = HopHopQuest.Nav, HopHopQuest.Pins, stub.nav, WorldMapFrame.ScrollContainer
 		nav.viewRadius = 200
 		nav.place(0, 0)
 		steps(3)
-		Polestar.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcoming", 3)
 		local m, x, y = nav.mapPoint(40, 0)
 		N.SetTarget(m, x, y, "Goal")
 		Pins.SetLayer("marks", {
@@ -95,11 +95,11 @@ return {
 		["nav.spawnSpots"] = { probe = function() return #world("nav.spots") end,
 			prepare = function()
 				N.GetTarget().spots = { at(100, 0), at(0, 100), at(-100, -100) }
-				Polestar.Fire("ROUTE_CHANGED")
+				HopHopQuest.Fire("ROUTE_CHANGED")
 			end,
 			cleanup = function()
 				N.GetTarget().spots = nil
-				Polestar.Fire("ROUTE_CHANGED")
+				HopHopQuest.Fire("ROUTE_CHANGED")
 			end },
 		["nav.worldPins"] = function() return #world("nav.target") end,
 		["nav.minimapPins"] = function() return #minimap("nav.target") end,

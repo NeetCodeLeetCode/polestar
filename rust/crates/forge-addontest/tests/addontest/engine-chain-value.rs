@@ -1,4 +1,4 @@
-//! The XP a quest opens (addon/Polestar/Core/ChainValue.lua, ns.ChainValue.Of): its own reward and its follow-ups'
+//! The XP a quest opens (addon/HopHopQuest/Core/ChainValue.lua, ns.ChainValue.Of): its own reward and its follow-ups'
 //! rewards on the route, at the character's level. The chain is the Horde Barrens one from Plainstrider Menace:
 //! Plainstrider Menace (12) -> The Zhevra (13) -> Prowlers of the Barrens (15) -> Echeyakee (16) -> The Angry
 //! Scytheclaws (17) -> Jorn Skyseer (18) -> Ishamuhale (19), with the guides' quest ids, levels and prerequisites. At
@@ -18,7 +18,7 @@ w.level = 20
 
 const GUIDE: &str = r#"
 local function accept(q, title, qlvl, pre) return { goals = { { t = "accept", quest = q, title = title, qlvl = qlvl, pre = pre } } } end
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 10, maxLevel = 25, steps = {
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 10, maxLevel = 25, steps = {
 	accept(844, "Plainstrider Menace", 12),
 	accept(845, "The Zhevra", 13, { 844 }),
 	accept(903, "Prowlers of the Barrens", 15, { 845 }),
@@ -28,17 +28,17 @@ Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barren
 	accept(882, "Ishamuhale", 19, { 3261 }),
 } })
 XP = { [844] = 600, [845] = 700, [903] = 1000, [881] = 1100, [905] = 1200, [3261] = 1250, [882] = 1350 }
-Polestar.Codex = { IsLoaded = function() return true end, Quest = function(id) return XP[id] and { xp = XP[id] } or nil end }
+HopHopQuest.Codex = { IsLoaded = function() return true end, Quest = function(id) return XP[id] and { xp = XP[id] } or nil end }
 "#;
 
 fn run(setup: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{setup}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; PolestarCharDB = nil".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; HopHopQuestCharDB = nil".into())],
 		script: format!(
-			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\nE = Polestar.Engine\nstub.login()\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(0.6)\nE.SetGuide(\"test/barrens\"); stub.advance(0.25)\n{script}"
+			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\nE = HopHopQuest.Engine\nstub.login()\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(0.6)\nE.SetGuide(\"test/barrens\"); stub.advance(0.25)\n{script}"
 		),
 		..Default::default()
 	})
@@ -46,8 +46,8 @@ fn run(setup: &str, script: &str) -> Value {
 }
 
 const OF: &str = r#"
-local g = Polestar.Guides.Get("test/barrens")
-local function of(q, level) local xp, n = Polestar.ChainValue.Of(q, level, g) return { xp, n } end
+local g = HopHopQuest.Guides.Get("test/barrens")
+local function of(q, level) local xp, n = HopHopQuest.ChainValue.Of(q, level, g) return { xp, n } end
 local first = E.GetStepView(1).goals[1]
 emit({ opener = of(844, 20), mid = of(905, 20), last = of(882, 20), low = of(844, 14), kept = first.status ~= "na" })
 "#;

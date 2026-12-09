@@ -17,10 +17,10 @@ w.moveTo(1429, 20, 80)
 // A one-step leveling guide the login opens, a six-step route of `goto` steps (ticked and skipped by hand),
 // and fillers.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/lvl", pack = "test", title = "Northshire", faction = "Alliance", minLevel = 1, maxLevel = 6, steps = {
+HopHopQuest.RegisterGuide({ id = "test/lvl", pack = "test", title = "Northshire", faction = "Alliance", minLevel = 1, maxLevel = 6, steps = {
 	{ goals = { { t = "level", level = 6 } } },
 } })
-Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Goldshire", category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/route", pack = "test", title = "Goldshire", category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "goto", map = 1429, x = 40, y = 60 } } },
 	{ goals = { { t = "goto", map = 1429, x = 42, y = 62 } } },
 	{ goals = { { t = "goto", map = 1429, x = 44, y = 64 } } },
@@ -29,18 +29,18 @@ Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Goldshire", 
 	{ goals = { { t = "goto", map = 1429, x = 50, y = 70 } } },
 } })
 for i = 1, 5 do
-	Polestar.RegisterGuide({ id = "test/f" .. i, pack = "test", title = "Filler " .. i, category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/f" .. i, pack = "test", title = "Filler " .. i, category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
 		{ goals = { { t = "level", level = 60 } } },
 	} })
 end
-Polestar.RegisterGuide({ id = "test/start", pack = "test", title = "Crossroads", minLevel = 30, maxLevel = 40,
+HopHopQuest.RegisterGuide({ id = "test/start", pack = "test", title = "Crossroads", minLevel = 30, maxLevel = 40,
 	next = "test/route", nextChoices = { "test/route", "test/f1" }, steps = {
 	{ goals = { { t = "level", level = 40 } } },
 } })
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function ids()
 	local list, active = E.GetTabs()
@@ -61,8 +61,8 @@ function play()
 end
 -- The route tab as the player sees it: the step on screen, the live step, ticks and skips.
 function state()
-	local manual = (PolestarCharDB.manual or {})["test/route"] or {}
-	local skipped = (PolestarCharDB.skipped or {})["test/route"] or {}
+	local manual = (HopHopQuestCharDB.manual or {})["test/route"] or {}
+	local skipped = (HopHopQuestCharDB.skipped or {})["test/route"] or {}
 	local ticks, skips = {}, {}
 	for k in pairs(manual) do ticks[#ticks + 1] = tostring(k) end
 	for k in pairs(skipped) do skips[#skips + 1] = tostring(k) end
@@ -82,14 +82,14 @@ fn run_with(addons: Vec<Addon>, saved: Option<&str>, script: &str) -> Vec<Value>
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
 		addons,
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", script].join("\n"),
 		..Default::default()
 	})
 }
 
 fn run(saved: Option<&str>, script: &str) -> Value {
-	run_with(vec![Addon::files("Polestar", &["Core/Core.xml"])], saved, script).remove(0)
+	run_with(vec![Addon::files("HopHopQuest", &["Core/Core.xml"])], saved, script).remove(0)
 }
 
 #[test]
@@ -99,17 +99,17 @@ fn a_closed_tab_reopens_at_its_place_with_the_step_on_screen_the_live_step_ticks
 		r#"
 		local r = {}
 		local fired = {}
-		Polestar.On("TAB_CLOSED", function(id) fired[#fired + 1] = id end)
+		HopHopQuest.On("TAB_CLOSED", function(id) fired[#fired + 1] = id end)
 		E.OpenTab("test/route"); flush()
 		E.OpenTab("test/f1", false); flush()
 		E.SelectTab(2); flush()
 		play()
 		r.before = state()
 		E.CloseTab(at("test/route")); flush()
-		r.closed = { ids = ids(), list = closedIds(), saved = PolestarCharDB.closedTabs, pin = PolestarCharDB.pins["test/route"], fired = fired }
+		r.closed = { ids = ids(), list = closedIds(), saved = HopHopQuestCharDB.closedTabs, pin = HopHopQuestCharDB.pins["test/route"], fired = fired }
 		r.index = E.ReopenClosedTab(); flush()
 		r.after = state()
-		r.reopened = { ids = ids(), list = closedIds(), saved = PolestarCharDB.closedTabs or false }
+		r.reopened = { ids = ids(), list = closedIds(), saved = HopHopQuestCharDB.closedTabs or false }
 		r.again = E.ReopenClosedTab() or false
 		emit(r)
 	"#,
@@ -158,14 +158,14 @@ fn opening_a_closed_guide_from_the_list_or_loading_it_over_a_tab_restores_it_and
 fn closed_tabs_are_saved_with_the_step_on_screen_and_reopen_after_a_reload() {
 	let out = run(
 		Some(
-			r#"PolestarCharDB = { schema = 1, tabs = { "test/lvl" }, activeTab = 1, guide = "test/lvl",
+			r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/lvl" }, activeTab = 1, guide = "test/lvl",
 			closedTabs = { { id = "test/route", at = 2 }, { id = "gone/guide", at = 3 } },
 			pins = { ["test/route"] = { step = 3, done = false } },
 			manual = { ["test/route"] = { ["1:1"] = "tick", ["2:1"] = "tick", ["4:1"] = "tick" } },
 			skipped = { ["test/route"] = { [3] = true } } }"#,
 		),
 		r#"
-		local r = { list = closedIds(), saved = PolestarCharDB.closedTabs, pin = PolestarCharDB.pins["test/route"] }
+		local r = { list = closedIds(), saved = HopHopQuestCharDB.closedTabs, pin = HopHopQuestCharDB.pins["test/route"] }
 		r.index = E.ReopenClosedTab(); flush(); stub.advance(11); flush()
 		r.after = state()
 		emit(r)
@@ -202,16 +202,16 @@ fn a_route_option_changed_for_another_is_closed_and_choosing_it_again_restores_i
 }
 
 #[test]
-fn a_tab_polestar_closes_itself_is_not_kept_and_six_tabs_leave_no_room_to_reopen() {
+fn a_tab_hophopquest_closes_itself_is_not_kept_and_six_tabs_leave_no_room_to_reopen() {
 	let out = run(
 		None,
 		r#"
 		local r = {}
 		local fired = 0
-		Polestar.On("TAB_CLOSED", function() fired = fired + 1 end)
+		HopHopQuest.On("TAB_CLOSED", function() fired = fired + 1 end)
 		E.OpenTab("test/route"); flush()
 		E.CloseTab(at("test/route"), true); flush()
-		r.quiet = { list = closedIds(), fired = fired, pin = PolestarCharDB.pins and PolestarCharDB.pins["test/route"] or false }
+		r.quiet = { list = closedIds(), fired = fired, pin = HopHopQuestCharDB.pins and HopHopQuestCharDB.pins["test/route"] or false }
 		E.OpenTab("test/route"); flush()
 		E.CloseTab(at("test/route")); flush()
 		for i = 1, 5 do E.OpenTab("test/f" .. i); flush() end
@@ -225,15 +225,15 @@ fn a_tab_polestar_closes_itself_is_not_kept_and_six_tabs_leave_no_room_to_reopen
 
 // The full addon: the tab strip's close button closes the route; the window offers "Closed Goldshire" with
 // Reopen for ten seconds, even with no tab left, and Reopen brings it back as it was; the guide list's Recent
-// leads with Recently closed; /polestar reopen and the key binding do the same.
+// leads with Recently closed; /hophopquest reopen and the key binding do the same.
 #[test]
 fn the_window_offers_reopen_after_a_close_and_the_guide_list_lists_it_under_recently_closed() {
 	let out = run_with(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		None,
 		r#"
-		local GF, UI = Polestar.UI.GuideFrame, Polestar.UI
-		Polestar.Set("ui.shown", true); flush()
+		local GF, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.UI
+		HopHopQuest.Set("ui.shown", true); flush()
 		local function closeButton(id)
 			for _, f in ipairs(stub.frames) do
 				if f.psIndex and f.psTitle and rawget(f, "Close") and f:IsShown() and E.GetTabs()[f.psIndex].guideId == id then return f.Close end
@@ -246,7 +246,7 @@ fn the_window_offers_reopen_after_a_close_and_the_guide_list_lists_it_under_rece
 		local function rows()
 			local out = {}
 			for _, f in ipairs(stub.frames) do
-				if f.psGuide and rawget(f, "Range") and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then out[#out + 1] = f end
+				if f.psGuide and rawget(f, "Range") and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then out[#out + 1] = f end
 			end
 			table.sort(out, function(a, b) return select(5, a:GetPoint(1)) > select(5, b:GetPoint(1)) end)
 			for i, f in ipairs(out) do out[i] = f.Title:GetText() end
@@ -255,7 +255,7 @@ fn the_window_offers_reopen_after_a_close_and_the_guide_list_lists_it_under_rece
 		local function folders()
 			local out = {}
 			for _, f in ipairs(stub.frames) do
-				if rawget(f, "Count") and rawget(f, "Rule") and not rawget(f, "Range") and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then out[#out + 1] = f end
+				if rawget(f, "Count") and rawget(f, "Rule") and not rawget(f, "Range") and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then out[#out + 1] = f end
 			end
 			table.sort(out, function(a, b) return select(5, a:GetPoint(1)) > select(5, b:GetPoint(1)) end)
 			for i, f in ipairs(out) do out[i] = f.Text:GetText() .. " " .. f.Count:GetText() end
@@ -275,10 +275,10 @@ fn the_window_offers_reopen_after_a_close_and_the_guide_list_lists_it_under_rece
 		stub.advance(10.5)
 		r.expired = banner()
 		UI.ShowPicker()
-		Polestar.UI.Picker.SetView("recent")
+		HopHopQuest.UI.Picker.SetView("recent")
 		r.recent = { folders(), rows() }
-		PolestarPicker:Hide()
-		Polestar.Bindings.ReopenTab(); flush()
+		HopHopQuestPicker:Hide()
+		HopHopQuest.Bindings.ReopenTab(); flush()
 		r.binding = { ids(), state() }
 		emit(r)
 	"#,
@@ -301,10 +301,10 @@ fn the_window_offers_reopen_after_a_close_and_the_guide_list_lists_it_under_rece
 #[test]
 fn a_tabs_tooltip_counts_its_done_steps_on_hover_and_a_step_change_counts_none() {
 	let out = run_with(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		None,
 		r#"
-		Polestar.Set("ui.shown", true); flush()
+		HopHopQuest.Set("ui.shown", true); flush()
 		E.OpenTab("test/route"); flush()
 		-- play() without its look back: the window stays on the live step, 4.
 		E.ToggleGoal(1, 1); flush()
@@ -314,7 +314,7 @@ fn a_tabs_tooltip_counts_its_done_steps_on_hover_and_a_step_change_counts_none()
 		local asked, sent = {}, nil
 		local get = E.GetTabs
 		E.GetTabs = function(counts) asked[#asked + 1] = counts == true; return get(counts) end
-		Polestar.On("TABS_CHANGED", function(list)
+		HopHopQuest.On("TABS_CHANGED", function(list)
 			for _, t in ipairs(list) do if t.guideId == "test/route" then sent = t end end
 		end)
 		-- Step 4 done: the route moves on to step 5, the window and the strip repaint.

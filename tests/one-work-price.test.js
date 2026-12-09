@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ADDON = path.join(__dirname, '..', 'addon');
-const ENGINE = path.join(ADDON, 'Polestar', 'Core', 'Engine.lua');
+const ENGINE = path.join(ADDON, 'HopHopQuest', 'Core', 'Engine.lua');
 
 function luaFiles(dir, out = []) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -24,7 +24,7 @@ test('only Own.workSecs calls Score.Work', () => {
 	const calls = [];
 	for (const file of luaFiles(ADDON)) {
 		const rel = path.relative(ADDON, file).split(path.sep).join('/');
-		if (rel.startsWith('Polestar_Guides') || rel === 'Polestar/Core/Course/Score.lua') continue;
+		if (rel.startsWith('HopHopQuest_Guides') || rel === 'HopHopQuest/Core/Course/Score.lua') continue;
 		fs.readFileSync(file, 'utf8').split('\n').forEach((text, i) => {
 			if (!/Score\.Work\s*\(/.test(text) || /^\s*--/.test(text)) return;
 			if (/^\treturn ns\.Course\.Score\.Work\(kills, ends, extra\), extra$/.test(text)) return; // the price itself

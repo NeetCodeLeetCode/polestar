@@ -1,6 +1,6 @@
 'use strict';
-// The new settings page's folder tabs (W.FolderTabs in addon/Polestar/Theme/
-// Widgets.lua, drawn by addon/Polestar_Options/UI/Grouped.lua): a boxed tab
+// The new settings page's folder tabs (W.FolderTabs in addon/HopHopQuest/Theme/
+// Widgets.lua, drawn by addon/HopHopQuest_Options/UI/Grouped.lua): a boxed tab
 // with an icon before its label, every icon in a bar unique and one of the
 // addon's own glyphs (Media/UI); the active tab raised and joined to the body
 // with no line under it; a filled dot for a changed row on the tab, a hollow
@@ -18,18 +18,18 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 	'QoL/QoL.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml', 'Rares/Rares.xml', 'Alts/Alts.xml'];
 
 // The addon's fixed icon set: the glyphs under Media/UI, by name.
-const GLYPHS = new Set(fs.readdirSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'UI'))
+const GLYPHS = new Set(fs.readdirSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Media', 'UI'))
 	.map((f) => f.replace(/\.[^.]+$/, '')));
 
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
 			-- The folder tabs on screen: { icons, labels, active button }.
 			local function bar()
@@ -51,7 +51,7 @@ function run(script, saved) {
 
 test('folder tabs: an icon before each label, unique in the bar, the active one raised', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		local bars, activeOn, activeLine, raised, iconLeft, skinBar = {}, nil, nil, nil, true, nil
 		for _, g in ipairs(G.Tree()) do
 			for _, p in ipairs(g.pages) do
@@ -98,14 +98,14 @@ test('folder tabs: an icon before each label, unique in the bar, the active one 
 
 test('the dot follows the changed state of the tab', () => {
 	const [out] = run(`
-		assert(Polestar.RegisterOptions({ page = "Kids", key = "kids", tab = "Tab", section = "Section", controls = {
+		assert(HopHopQuest.RegisterOptions({ page = "Kids", key = "kids", tab = "Tab", section = "Section", controls = {
 			{ kind = "toggle", key = "ui.locked", label = "Parent" },
 			{ kind = "toggle", key = "ui.notesOpen", label = "Partner" },
 		} }))
-		assert(Polestar.RegisterOptions({ page = "Kids", key = "kids", tab = "Other", section = "Section", controls = {
+		assert(HopHopQuest.RegisterOptions({ page = "Kids", key = "kids", tab = "Other", section = "Section", controls = {
 			{ kind = "toggle", key = "ui.wholeStep", label = "Elsewhere" },
 		} }))
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("kids", "Tab")
 		local _, t = G.Current()
 		local dots, shown = {}, {}
@@ -116,9 +116,9 @@ test('the dot follows the changed state of the tab', () => {
 			shown[#shown + 1] = { b.Dot:IsShown(), b.psDot or "none" }
 		end
 		look()
-		Polestar.Set("ui.notesOpen", true)
+		HopHopQuest.Set("ui.notesOpen", true)
 		look()
-		Polestar.Set("ui.notesOpen", false)
+		HopHopQuest.Set("ui.notesOpen", false)
 		look()
 		emit({ dots = dots, shown = shown })`);
 	assert.deepEqual(out.dots.map((d) => (d === 'none' ? null : d)), [null, 'filled', null]);
@@ -127,7 +127,7 @@ test('the dot follows the changed state of the tab', () => {
 
 test('at 860 wide the tabs that do not fit show icons only, the label in the tooltip', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("alerts")
 		local f = O.frame.FolderTabs
 		local wideCompact = f.compact
@@ -140,11 +140,11 @@ test('at 860 wide the tabs that do not fit show icons only, the label in the too
 		O.Select("alerts")
 		local b = f.buttons[1]
 		local tip
-		local real = Polestar.Widgets.Tooltip
-		Polestar.Widgets.Tooltip = function(_, _, title) tip = title end
+		local real = HopHopQuest.Widgets.Tooltip
+		HopHopQuest.Widgets.Tooltip = function(_, _, title) tip = title end
 		b:GetScript("OnEnter")(b)
 		b:GetScript("OnLeave")(b)
-		Polestar.Widgets.Tooltip = real
+		HopHopQuest.Widgets.Tooltip = real
 		emit({ wide = wideCompact, fits = fits, rightW = f.psOpts.rightWidth, compact = f.compact, labelShown = b.Label:IsShown(),
 			iconShown = b.Icon:IsShown(), tip = tip, psTip = b.psTip, label = b.Label:GetText() })`);
 	assert.equal(out.wide, false, 'the default window has room for the labels');
@@ -159,7 +159,7 @@ test('at 860 wide the tabs that do not fit show icons only, the label in the too
 
 test('the filter at the right end takes its room: the tabs give way to icons for it', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.frame:SetWidth(1000)
 		O.Select("alerts")
 		local f = O.frame.FolderTabs
@@ -183,8 +183,8 @@ test('the filter at the right end takes its room: the tabs give way to icons for
 
 test('under a game look a folder tab takes no kit tab art: the box is the layout\'s', () => {
 	const [out] = run(`
-		Polestar.Set("ui.skin", "forever")
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.skin", "forever")
+		HopHopQuest.UI.ShowOptions()
 		O.Select("alerts")
 		local f = O.frame.FolderTabs
 		local art, n = false, 0
@@ -195,7 +195,7 @@ test('under a game look a folder tab takes no kit tab art: the box is the layout
 			end
 		end
 		local b = f.buttons[1]
-		emit({ kit = Polestar.Theme.Kit() ~= nil, art = art, n = n, edges = b.Left:IsShown() and b.Right:IsShown() and b.Top:IsShown() })`);
+		emit({ kit = HopHopQuest.Theme.Kit() ~= nil, art = art, n = n, edges = b.Left:IsShown() and b.Right:IsShown() and b.Top:IsShown() })`);
 	assert.equal(out.kit, true, 'a game look is in use');
 	assert.ok(out.n > 1);
 	assert.equal(out.art, false, 'no kit tab host or art on a folder tab');
@@ -204,7 +204,7 @@ test('under a game look a folder tab takes no kit tab art: the box is the layout
 
 test('the current page builds no folder tabs', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local classic = rawget(O.frame, "FolderTabs") == nil
 		-- Built on the new page, then switched off: hidden with the rest of it.
@@ -212,7 +212,7 @@ test('the current page builds no folder tabs', () => {
 		O.Select("guidewindow")
 		local built = rawget(O.frame, "FolderTabs") ~= nil and O.frame.FolderTabs:IsShown()
 		G.SetOn(false)
-		emit({ folder = not classic, built = built, after = O.frame.FolderTabs:IsShown() })`, 'PolestarDB = { settings = {} }');
+		emit({ folder = not classic, built = built, after = O.frame.FolderTabs:IsShown() })`, 'HopHopQuestDB = { settings = {} }');
 	assert.equal(out.folder, false);
 	assert.equal(out.built, true);
 	assert.equal(out.after, false);

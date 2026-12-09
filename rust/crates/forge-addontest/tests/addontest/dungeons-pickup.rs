@@ -1,4 +1,4 @@
-//! "Pick up the quests" for a dungeon (addon/Polestar/Dungeons/Pickup.lua over Lookup's guide machinery):
+//! "Pick up the quests" for a dungeon (addon/HopHopQuest/Dungeons/Pickup.lua over Lookup's guide machinery):
 //! which of a page's quests this character can take before the run, their open prerequisites first, the
 //! givers on a travel route from where the player stands, the entrance last; the guide opens in a new tab,
 //! comes back after /reload, and plays to the end in the real engine. Each quest's giver link points at the
@@ -182,12 +182,12 @@ local function describe(g)
 end
 -- The route's travel: from where the player stands through every goal with a place, in order (Lookup.Travel).
 local function routeSeconds(g)
-	local at, t = Polestar.PlayerPoint(), 0
+	local at, t = HopHopQuest.PlayerPoint(), 0
 	for _, s in ipairs(g and g.steps or {}) do
 		for _, goal in ipairs(s.goals) do
 			if goal.map and goal.x and goal.y then
 				local p = { map = goal.map, x = goal.x, y = goal.y, f = goal.f }
-				if at then t = t + (Polestar.Lookup.Travel(at, p) or 0) end
+				if at then t = t + (HopHopQuest.Lookup.Travel(at, p) or 0) end
 				at = p
 			end
 		end
@@ -196,7 +196,7 @@ local function routeSeconds(g)
 end
 local function tabIds()
 	local ids = {}
-	for i, t in ipairs(Polestar.Engine.GetTabs()) do ids[i] = t.guideId end
+	for i, t in ipairs(HopHopQuest.Engine.GetTabs()) do ids[i] = t.guideId end
 	return ids
 end
 "#;
@@ -242,15 +242,15 @@ fn run(pack: &CodexPack, script: &str, o: Opts) -> Vec<Value> {
 		stubs: vec!["stub_world.lua"],
 		before,
 		addons: vec![if o.whole {
-			Addon::name("Polestar")
+			Addon::name("HopHopQuest")
 		} else if o.questdb {
-			Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml", "Quests/QuestDB.lua", "Dungeons/Dungeons.xml"])
+			Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml", "Quests/QuestDB.lua", "Dungeons/Dungeons.xml"])
 		} else {
-			Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])
+			Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])
 		}],
-		saved: o.saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		saved: o.saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		login: true,
-		script: format!("{DESCRIBE}\nlocal D = Polestar.Dungeons\n{script}"),
+		script: format!("{DESCRIBE}\nlocal D = HopHopQuest.Dungeons\n{script}"),
 	})
 }
 
@@ -332,7 +332,7 @@ local inside = false
 function GetBindingKey(action) if action == "TOGGLEGROUPFINDER" then return "I" end end
 function IsInInstance() return inside end
 D.PickUp("{KEY}")
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 E.Goto(E.GetStepCount())
 stub.advance(0.6)
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
@@ -479,7 +479,7 @@ local turnin
 for _, s in ipairs(D.HandinGuide("{KEY}").steps) do
 	for _, g in ipairs(s.goals) do if g.t == "turnin" and g.quest == 90300 then turnin = g.npcName end end
 end
-local e = D.Ender and D.Ender(D.Quest("{KEY}", 90300), Polestar.PlayerPoint())
+local e = D.Ender and D.Ender(D.Quest("{KEY}", 90300), HopHopQuest.PlayerPoint())
 emit({ plan = ender or false, guide = turnin or false, ender = e and e.name or false })"#);
 	let shaman = run(&own, &script, Opts { race: "Dwarf", faction: "Alliance", cls: "SHAMAN", level: 40, ready: vec![90300], ..Default::default() }).remove(0);
 	assert_eq!(shaman, json!({ "plan": "Veyric Thunderhame", "guide": "Veyric Thunderhame", "ender": "Veyric Thunderhame" }), "an Alliance Shaman hands it in to Veyric");
@@ -655,7 +655,7 @@ fn a_follow_up_that_asks_for_a_profession_the_character_has_not_learned_is_not_o
 	// Layout: title, level, minLevel, races, classes, faction, start, finish, startItem, pre, excl, objectives, zone,
 	// events, skill.
 	let records = format!(
-		"{}\nAddRecords(\"quests\", {{ [90701] = {{ \"Reagent Run II\", 26, 15, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 171 }} }})\nPolestar.QuestDB.SetMeta({{}})\n",
+		"{}\nAddRecords(\"quests\", {{ [90701] = {{ \"Reagent Run II\", 26, 15, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 171 }} }})\nHopHopQuest.QuestDB.SetMeta({{}})\n",
 		forge_addontest::questdb::ADD_RECORDS_LUA
 	);
 	let script = |learn: &str| {
@@ -668,7 +668,7 @@ local accepts = {}
 for _, s in ipairs((D.HandinGuide("{KEY}") or { steps = {} }).steps) do
 	for _, g in ipairs(s.goals) do if g.t == "accept" then accepts[#accepts + 1] = g.quest end end
 end
-local why, text = Polestar.Lookup.QuestBlock(Polestar.Codex.Quest(90701), Polestar.Lookup.PlayerInfo())
+local why, text = HopHopQuest.Lookup.QuestBlock(HopHopQuest.Codex.Quest(90701), HopHopQuest.Lookup.PlayerInfo())
 emit({ ups = ups, accepts = accepts, why = why or false, text = text or false })"#)
 		)
 	};
@@ -699,7 +699,7 @@ fn a_page_quest_that_asks_for_a_profession_the_character_has_not_learned_is_not_
 	// Layout: title, level, minLevel, races, classes, faction, start, finish, startItem, pre, excl, objectives, zone,
 	// events, skill.
 	let records = format!(
-		"{}\nAddRecords(\"quests\", {{ [90710] = {{ \"The Demon Forge\", 24, 18, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 164 }} }})\nPolestar.QuestDB.SetMeta({{}})\n",
+		"{}\nAddRecords(\"quests\", {{ [90710] = {{ \"The Demon Forge\", 24, 18, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 164 }} }})\nHopHopQuest.QuestDB.SetMeta({{}})\n",
 		forge_addontest::questdb::ADD_RECORDS_LUA
 	);
 	let warlock = run(&own, &format!("{records}{}", k(TAKE)), Opts { questdb: true, ..Default::default() }).remove(0);
@@ -726,7 +726,7 @@ fn a_page_quest_is_not_picked_up_below_the_profession_rank_it_needs_2752_snakest
 	let own = pack_of(&c, &i);
 	let at = |learn: &str| {
 		let script = format!(
-			"{learn}\n{}\nlocal why, text = Polestar.Lookup.QuestBlock(Polestar.Codex.Quest(90711), Polestar.Lookup.PlayerInfo())\nemit({{ why = why or false, text = text or false }})",
+			"{learn}\n{}\nlocal why, text = HopHopQuest.Lookup.QuestBlock(HopHopQuest.Codex.Quest(90711), HopHopQuest.Lookup.PlayerInfo())\nemit({{ why = why or false, text = text or false }})",
 			k(TAKE)
 		);
 		run(&own, &script, Opts::default())
@@ -862,14 +862,14 @@ fn a_page_quest_that_pays_only_money_is_not_picked_up_nor_the_chain_before_it_20
 fn pickup_opens_the_guide_in_a_new_tab_and_it_plays_to_the_end_the_giver_link_points_at_the_first_prerequisite_still_to_do() {
 	let pack = default_pack();
 	let script = k(r#"
-local before = #Polestar.Engine.GetTabs()
+local before = #HopHopQuest.Engine.GetTabs()
 local function target(id)
 	local p, label, first, turnIn = D.GiverTarget("{KEY}", id)
 	return { p and p.map or false, label or false, first or false, turnIn or false }
 end
 local links = { arugal = target(1014), orb = target(1740) }
 local id, why = D.PickUp("{KEY}")
-emit({ id = id or false, why = why or false, tabs = tabIds(), before = before, active = Polestar.Engine.GetGuide() and Polestar.Engine.GetGuide().id or false })
+emit({ id = id or false, why = why or false, tabs = tabIds(), before = before, active = HopHopQuest.Engine.GetGuide() and HopHopQuest.Engine.GetGuide().id or false })
 stub.world.accept(1010, { 1 })
 links.arugalAfter = target(1014)
 stub.world.abandon(1010)
@@ -904,8 +904,8 @@ fn an_accept_whose_prerequisite_step_was_skipped_says_what_it_requires_and_the_g
 		&pack,
 		&k(r#"
 D.PickUp("{KEY}")
-local E = Polestar.Engine
-Polestar.Set("behavior.autoAccept", false)
+local E = HopHopQuest.Engine
+HopHopQuest.Set("behavior.autoAccept", false)
 stub.advance(0.25)
 local function marks(i)
 	local out = {}
@@ -954,8 +954,8 @@ fn an_accept_above_the_character_s_level_waits_on_its_step_until_the_level_up_33
 		&pack,
 		&k(r#"
 D.PickUp("{KEY}")
-local E = Polestar.Engine
-Polestar.Set("behavior.autoAccept", false)
+local E = HopHopQuest.Engine
+HopHopQuest.Set("behavior.autoAccept", false)
 stub.advance(0.25)
 local g = E.GetGuide()
 local at
@@ -988,14 +988,14 @@ fn the_tab_survives_reload_rebuilt_before_the_engine_reopens_it_in_the_same_rout
 		&pack,
 		&k(r#"
 D.PickUp("{KEY}")
-local s = Polestar.CharState()
-emit({ tabs = s.tabs, order = s.dungeonPickup and s.dungeonPickup["{KEY}"] or false, steps = describe(Polestar.Guides.Get("{GID}")) })"#),
+local s = HopHopQuest.CharState()
+emit({ tabs = s.tabs, order = s.dungeonPickup and s.dungeonPickup["{KEY}"] or false, steps = describe(HopHopQuest.Guides.Get("{GID}")) })"#),
 		Opts::default(),
 	)
 	.remove(0);
 	assert!(first["order"].as_array().is_some_and(|a| !a.is_empty()), "the route is kept");
 	let saved = format!(
-		"PolestarCharDB = {{ schema = 1, tabs = {}, activeTab = {}, dungeonPickup = {{ [{}] = {} }} }}",
+		"HopHopQuestCharDB = {{ schema = 1, tabs = {}, activeTab = {}, dungeonPickup = {{ [{}] = {} }} }}",
 		lua_value(&first["tabs"]),
 		first["tabs"].as_array().unwrap().len(),
 		serde_json::to_string(KEY).unwrap(),
@@ -1003,7 +1003,7 @@ emit({ tabs = s.tabs, order = s.dungeonPickup and s.dungeonPickup["{KEY}"] or fa
 	);
 	let after = run(
 		&pack,
-		&k(r#"emit({ tabs = tabIds(), active = Polestar.Engine.GetGuide() and Polestar.Engine.GetGuide().id or false, steps = describe(Polestar.Guides.Get("{GID}")) })"#),
+		&k(r#"emit({ tabs = tabIds(), active = HopHopQuest.Engine.GetGuide() and HopHopQuest.Engine.GetGuide().id or false, steps = describe(HopHopQuest.Guides.Get("{GID}")) })"#),
 		Opts { at: None, saved: Some(saved), ..Default::default() },
 	)
 	.remove(0);
@@ -1021,7 +1021,7 @@ fn nothing_left_to_pick_up_pickup_says_so_and_builds_no_guide() {
 		&k(r#"
 local before = tabIds()
 local id, why = D.PickUp("{KEY}")
-emit({ id = id or false, why = why or false, guide = Polestar.Guides.Get("{GID}") ~= nil, same = #tabIds() == #before, carried = #D.PickupPlan("{KEY}").carried })"#),
+emit({ id = id or false, why = why or false, guide = HopHopQuest.Guides.Get("{GID}") ~= nil, same = #tabIds() == #before, carried = #D.PickupPlan("{KEY}").carried })"#),
 		Opts { done: vec![1098, 1740, 1014, 1016], log: vec![1013], ..Default::default() },
 	)
 	.remove(0);
@@ -1201,7 +1201,7 @@ fn a_quest_the_codex_gives_no_side_takes_the_quest_database_s_the_horde_never_pi
 	let own = pack_of(&c, &i);
 	// Layout: title, level, minLevel, races, classes, faction: 90410 the Alliance's, 90411 both sides'.
 	let script = format!(
-		"{}\nAddRecords(\"quests\", {{ [90410] = {{ \"Argent Errand\", 24, 18, 77, nil, 1 }}, [90411] = {{ \"Argent Call\", 24, 18 }} }})\nPolestar.QuestDB.SetMeta({{}})\n{}",
+		"{}\nAddRecords(\"quests\", {{ [90410] = {{ \"Argent Errand\", 24, 18, 77, nil, 1 }}, [90411] = {{ \"Argent Call\", 24, 18 }} }})\nHopHopQuest.QuestDB.SetMeta({{}})\n{}",
 		forge_addontest::questdb::ADD_RECORDS_LUA,
 		k(TAKE)
 	);
@@ -1543,7 +1543,7 @@ fn a_prerequisite_whose_objective_is_to_speak_to_an_npc_sends_the_player_to_that
 	i["forever"]["quests"]["90503"] = json!({ "area": 209 });
 	let own = pack_of(&c, &i);
 	let script = k(r#"
-local q = Polestar.Codex.Quest(90501)
+local q = HopHopQuest.Codex.Quest(90501)
 local plan = D.PickupPlan("{KEY}")
 local take, pre = {}, {}
 for _, t in ipairs(plan.take) do
@@ -1781,7 +1781,7 @@ for _, t in ipairs(plan.take) do
 end
 table.sort(take)
 local chain = {}
-for n, q in ipairs(Polestar.Lookup.QuestChain(90678, Polestar.Lookup.PlayerInfo())) do chain[n] = q.id end
+for n, q in ipairs(HopHopQuest.Lookup.QuestChain(90678, HopHopQuest.Lookup.PlayerInfo())) do chain[n] = q.id end
 emit({ take = take, pre = pre, later = plan.later, chain = chain })"#);
 	let any = pack_of(&c, &i);
 	let low = run(&any, &script, Opts::default()).remove(0);
@@ -1825,7 +1825,7 @@ fn of_a_quests_one_of_prerequisites_the_chain_takes_the_one_in_the_log_3081() {
 	let pack = pack_of(&c, &inputs);
 	let script = r#"
 local chain = {}
-for n, q in ipairs(Polestar.Lookup.QuestChain(90693, Polestar.Lookup.PlayerInfo())) do chain[n] = q.id end
+for n, q in ipairs(HopHopQuest.Lookup.QuestChain(90693, HopHopQuest.Lookup.PlayerInfo())) do chain[n] = q.id end
 emit(chain)"#;
 	let fresh = run(&pack, script, Opts { log: vec![], ..Default::default() }).remove(0);
 	assert_eq!(fresh, json!([90691, 90693]), "none in the log: the first it can take");
@@ -1870,7 +1870,7 @@ table.sort(waiting, function(a, b) return a[1] < b[1] end)
 local lines = D.WaitingLines(plan)
 table.sort(lines)
 D.PickUp("{KEY}")
-local g = Polestar.Engine.GetGuide()
+local g = HopHopQuest.Engine.GetGuide()
 local last = g.steps[#g.steps]
 local notes = {}
 for _, goal in ipairs(last.goals) do
@@ -1878,8 +1878,8 @@ for _, goal in ipairs(last.goals) do
 end
 table.sort(notes)
 local printed, layers = {}, {}
-Polestar.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
-Polestar.Pins = {
+HopHopQuest.Print = function(...) printed[#printed + 1] = table.concat({ ... }, " ") end
+HopHopQuest.Pins = {
 	SetLayer = function(name, pins) local o = {} for n, p in ipairs(pins) do o[n] = { p.map, p.x, p.y, p.icon } end layers[#layers + 1] = { name, o } end,
 	ClearLayer = function(name) layers[#layers + 1] = { name, "clear" } end,
 }
@@ -1890,7 +1890,7 @@ stub.world.setLevel(25)
 local at25 = #printed
 stub.world.setLevel(26)
 emit({ waiting = waiting, lines = lines, take = #plan.take, label = D.PickupLabel(plan), notes = notes, guide = guide,
-	at24 = at24, at25 = at25, at26 = #printed, printed = printed, layers = layers, still = Polestar.Engine.GetGuide().id })"#),
+	at24 = at24, at25 = at25, at26 = #printed, printed = printed, layers = layers, still = HopHopQuest.Engine.GetGuide().id })"#),
 		Opts::default(),
 	)
 	.remove(0);
@@ -1934,7 +1934,7 @@ fn a_waiting_quest_s_line_is_plain_text_marked_accent_never_a_colour_code_the_wi
 		&pack,
 		&k(r#"
 D.PickUp("{KEY}")
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local g = E.GetGuide()
 local n = #g.steps
 local raw, viewed = {}, {}
@@ -1945,7 +1945,7 @@ local view = E.GetStepView(n)
 for _, goal in ipairs(view and view.goals or {}) do
 	if goal.t == "note" and tostring(goal.text):find("Comes back", 1, true) then viewed[#viewed + 1] = goal.accent == true end
 end
-emit({ raw = raw, viewed = viewed, hex = Polestar.Theme and Polestar.Theme.Hex and Polestar.Theme.Hex("accent") or false })"#),
+emit({ raw = raw, viewed = viewed, hex = HopHopQuest.Theme and HopHopQuest.Theme.Hex and HopHopQuest.Theme.Hex("accent") or false })"#),
 		Opts { whole: true, ..Default::default() },
 	)
 	.remove(0);
@@ -2025,7 +2025,7 @@ emit({{ take = take, pre = pre, later = plan.later, accepts = table.concat(accep
 const CRUMB_TRAVEL: &str = r#"
 local ZONES = { [1458] = "uc", [1421] = "sp", [1413] = "b", [1424] = "hb" }
 local COST = { ["uc-sp"] = 120, ["uc-b"] = 250, ["sp-b"] = 370, ["sp-hb"] = 400, ["uc-hb"] = 450, ["b-hb"] = 700 }
-Polestar.TravelCost = function(a, b)
+HopHopQuest.TravelCost = function(a, b)
 	local za, zb = ZONES[a.map], ZONES[b.map]
 	if not (za and zb) then return nil end
 	if za == zb then return 20 + math.abs(a.x - b.x) + math.abs(a.y - b.y) end
@@ -2192,7 +2192,7 @@ emit({{ take = take, crumbs = crumbs, accepts = accepts }})"#
 const ZONE_TRAVEL: &str = r#"
 local ZONES = { [1458] = "uc", [1421] = "sp", [1413] = "b" }
 local COST = { ["uc-sp"] = 120, ["uc-b"] = 250, ["sp-b"] = 370 }
-Polestar.TravelCost = function(a, b)
+HopHopQuest.TravelCost = function(a, b)
 	local za, zb = ZONES[a.map], ZONES[b.map]
 	if not (za and zb) then return nil end
 	if za == zb then return 20 + math.abs(a.x - b.x) + math.abs(a.y - b.y) end
@@ -2352,7 +2352,7 @@ fn after_the_run_a_follow_up_from_a_giver_next_door_is_a_stop_of_its_own_one_far
 local function follow() local o = {} for i, f in ipairs(D.HandinFollowUps(D.HandinPlan("{KEY}"))) do o[i] = f.rec.id end return o end
 emit(follow())
 -- Held, so the Codex keeps this record while its giver is moved.
-local dalar = Polestar.Codex.Quest(1016)
+local dalar = HopHopQuest.Codex.Quest(1016)
 dalar.start.npc = { 1952 } -- High Executor Hadrec, next to Dalar
 emit(describe(D.HandinGuide("{KEY}")))
 dalar.start.npc = { 6247 } -- Doan Karhan, in the Barrens
@@ -2432,7 +2432,7 @@ fn nothing_to_hand_in_handin_says_so_and_builds_no_guide_the_text_names_what_is_
 		&k(r#"
 local before = tabIds()
 local id, why = D.HandIn("{KEY}")
-emit({ id = id or false, why = why or false, guide = Polestar.Guides.Get("lookup/handin/{KEY}") ~= nil, same = #tabIds() == #before,
+emit({ id = id or false, why = why or false, guide = HopHopQuest.Guides.Get("lookup/handin/{KEY}") ~= nil, same = #tabIds() == #before,
 	text = D.HandinText(D.HandinPlan("{KEY}")) })
 stub.world.abandon(1013)
 emit(D.HandinText(D.HandinPlan("{KEY}")))"#),
@@ -2449,14 +2449,14 @@ fn handin_takes_the_place_of_the_pick_up_guide_once_that_one_is_at_the_entrance_
 	let script = k(r#"
 -- Return to Dalar is all that is left to pick up: its step, then the entrance.
 D.PickUp("{KEY}")
-Polestar.Engine.OpenTab("lookup/pickup/{KEY}")
+HopHopQuest.Engine.OpenTab("lookup/pickup/{KEY}")
 local early = { D.HandIn("{KEY}") }
 local kept = tabIds()
 stub.world.accept(1016, { 1 })
 stub.advance(0.6)
 local id = D.HandIn("{KEY}")
-local s = Polestar.CharState()
-emit({ early = early[1] or false, kept = kept, id = id or false, tabs = tabIds(), active = Polestar.Engine.GetGuide().id,
+local s = HopHopQuest.CharState()
+emit({ early = early[1] or false, kept = kept, id = id or false, tabs = tabIds(), active = HopHopQuest.Engine.GetGuide().id,
 	order = s.dungeonHandin and s.dungeonHandin["{KEY}"] or false, saved = s.tabs })
 stub.advance(0.6)
 {SIMULATE}"#)
@@ -2473,12 +2473,12 @@ stub.advance(0.6)
 	assert_eq!(out["done"], true);
 	assert_eq!(out["missing"], json!({}));
 	let saved = format!(
-		"PolestarCharDB = {{ schema = 1, tabs = {}, activeTab = 1, dungeonHandin = {{ [{}] = {} }} }}",
+		"HopHopQuestCharDB = {{ schema = 1, tabs = {}, activeTab = 1, dungeonHandin = {{ [{}] = {} }} }}",
 		lua_value(&first["saved"]),
 		serde_json::to_string(KEY).unwrap(),
 		lua_value(&first["order"])
 	);
-	let after = run(&pack, &k(r#"emit({ tabs = tabIds(), steps = describe(Polestar.Guides.Get("lookup/handin/{KEY}")) })"#), Opts { at: None, saved: Some(saved), ..opts() }).remove(0);
+	let after = run(&pack, &k(r#"emit({ tabs = tabIds(), steps = describe(HopHopQuest.Guides.Get("lookup/handin/{KEY}")) })"#), Opts { at: None, saved: Some(saved), ..opts() }).remove(0);
 	assert_eq!(after, json!({ "tabs": ["lookup/handin/shadowfang-keep"], "steps": [{ "title": "Keeper Bel'dugur", "goals": "turnin:1013" }] }));
 }
 
@@ -2489,10 +2489,10 @@ stub.advance(0.6)
 #[test]
 fn a_saved_pick_up_tab_with_nothing_left_to_take_comes_back_after_reload_as_the_hand_in_guide_in_its_place_2765() {
 	let pack = default_pack();
-	let saved = format!("PolestarCharDB = {{ schema = 1, tabs = {{ {} }}, activeTab = 1 }}", serde_json::to_string(GID).unwrap());
+	let saved = format!("HopHopQuestCharDB = {{ schema = 1, tabs = {{ {} }}, activeTab = 1 }}", serde_json::to_string(GID).unwrap());
 	let after = run(
 		&pack,
-		&k(r#"emit({ tabs = tabIds(), active = Polestar.Engine.GetGuide() and Polestar.Engine.GetGuide().id or false, pickup = D.PickupGuide("{KEY}") ~= nil, steps = describe(Polestar.Guides.Get("lookup/handin/{KEY}")) })"#),
+		&k(r#"emit({ tabs = tabIds(), active = HopHopQuest.Engine.GetGuide() and HopHopQuest.Engine.GetGuide().id or false, pickup = D.PickupGuide("{KEY}") ~= nil, steps = describe(HopHopQuest.Guides.Get("lookup/handin/{KEY}")) })"#),
 		Opts { at: None, saved: Some(saved), ..after_run() },
 	)
 	.remove(0);
@@ -2525,11 +2525,11 @@ emit({ page = { d.entrance.map, d.entrance.x, d.entrance.y }, arrow = { D.Entran
 // line for this. It is refused now and no tab changes; a hand-in still takes the tab of a pick-up guide at its
 // last step, whichever tab is active.
 const SIX_TABS: &str = r#"
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 for i = 1, 6 do
-	Polestar.RegisterGuide({ id = "test/f" .. i, pack = "test", title = "Filler " .. i, minLevel = 1, maxLevel = 60, steps = { { goals = { { t = "level", level = 60 } } } } })
+	HopHopQuest.RegisterGuide({ id = "test/f" .. i, pack = "test", title = "Filler " .. i, minLevel = 1, maxLevel = 60, steps = { { goals = { { t = "level", level = 60 } } } } })
 end
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 while #E.GetTabs() > 0 do E.CloseTab(1) end
 "#;
 
@@ -2631,7 +2631,7 @@ fn a_lookup_step_names_the_mobs_that_drop_its_quest_item_and_a_talk_objective_sa
 	c["quests"]["90603"] = quest(90603, "The Dungeon Quest", &[90602], json!([{ "type": "kill", "id": 90621, "count": 1, "text": "Boss" }]));
 	i["forever"]["quests"]["90603"] = json!({ "area": 209 });
 	let script = k(r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 D.PickUp("{KEY}")
 local g = E.GetGuide()
 local out = {}
@@ -2701,7 +2701,7 @@ fn a_lookup_step_collects_its_item_from_mobs_that_need_no_group_before_elites_th
 	c["quests"]["90603"] = quest(90603, "The Dungeon Quest", &[90601], json!([{ "type": "kill", "id": 90621, "count": 1, "text": "Boss" }]));
 	i["forever"]["quests"]["90603"] = json!({ "area": 209 });
 	let script = k(r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 D.PickUp("{KEY}")
 local g = E.GetGuide()
 local out = {}
@@ -2841,7 +2841,7 @@ for i, s in ipairs(def.steps) do
 	end
 end
 D.PickUp("{KEY}")
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 -- The view of the first step with a collect (the objectives' step).
 local vi = 1
 for i, s in ipairs(E.GetGuide().steps) do
@@ -2966,7 +2966,7 @@ fn a_dungeon_quest_and_its_nearest_three_prerequisites_carry_the_dungeon_mark_on
 	c["quests"]["90706"] = quest(90706, "The Dungeon Quest", &[90705]);
 	i["forever"]["quests"]["90706"] = json!({ "area": 209 });
 	let script = r#"
-local D, UI = Polestar.Dungeons, Polestar.UI
+local D, UI = HopHopQuest.Dungeons, HopHopQuest.UI
 D.Load()
 local marks = {}
 for id = 90701, 90706 do
@@ -2980,7 +2980,7 @@ emit({ marks = marks, row = UI.GoalLine(goal, nil, true), plain = UI.GoalLine(go
 	let out = run(&pack_of(&c, &i), script, Opts { whole: true, ..Default::default() }).remove(0);
 	let dungeon = "shadowfang-keep / 90706";
 	assert_eq!(out["marks"], json!([false, false, dungeon, dungeon, dungeon, "shadowfang-keep / -"]), "the nearest three before the dungeon quest");
-	let glyph = "|TInterface\\AddOns\\Polestar\\Media\\UI\\icon-dungeon:0:0:0:0:32:32:0:32:0:32:";
+	let glyph = "|TInterface\\AddOns\\HopHopQuest\\Media\\UI\\icon-dungeon:0:0:0:0:32:32:0:32:0:32:";
 	let row = out["row"].as_str().unwrap();
 	assert!(row.contains("Errand 5") && row.contains(glyph), "the goal row carries it after the name: {row}");
 	assert!(!out["plain"].as_str().unwrap().contains("icon-dungeon"), "only where asked for (not the Then: lines or the step list)");
@@ -3016,7 +3016,7 @@ fn a_breadcrumb_s_dungeon_mark_says_it_leads_to_the_dungeon_quest() {
 	c["quests"]["90707"] = quest(90707, "Rumours", &[]);
 	i["forever"]["quests"]["90706"] = json!({ "area": 209, "breadcrumbs": [90707] });
 	let script = r#"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local m = D.QuestMark(90707)
 emit({ crumb = m and m.breadcrumb or false, needed = D.MarkTooltip(90705), leads = D.MarkTooltip(90707) })"#;
@@ -3039,18 +3039,18 @@ fn a_delivery_taken_on_the_route_is_handed_in_and_a_quest_finished_later_joins_t
 	let out = run(
 		&pack,
 		&k(r#"
-local function guideSteps() return describe(Polestar.Engine.GetGuide()) end
+local function guideSteps() return describe(HopHopQuest.Engine.GetGuide()) end
 local id = D.HandIn("{KEY}")
 local before = guideSteps()
 stub.world.finish(1013)
 stub.advance(1)
 local after = guideSteps()
-local same = Polestar.Engine.GetGuide().id
+local same = HopHopQuest.Engine.GetGuide().id
 -- Return to Dalar handed in to Doan Karhan, in the Barrens: across the sea from Dalar, taken only.
-local dalar = Polestar.Codex.Quest(1016)
+local dalar = HopHopQuest.Codex.Quest(1016)
 dalar["end"].npc = { 6247 }
 emit({ id = id, before = before, after = after, same = same, tabs = tabIds(), far = describe(D.HandinGuide("{KEY}")),
-	stale = D.HandinStale("{KEY}", Polestar.Engine.GetGuide()) })"#),
+	stale = D.HandinStale("{KEY}", HopHopQuest.Engine.GetGuide()) })"#),
 		after_run(),
 	)
 	.remove(0);
@@ -3075,7 +3075,7 @@ emit({ id = id, before = before, after = after, same = same, tabs = tabIds(), fa
 fn a_delivery_across_the_sea_is_handed_in_when_the_hand_in_guide_goes_to_that_continent_anyway_2841() {
 	let pack = default_pack();
 	let script = k(r#"
-local dalar = Polestar.Codex.Quest(1016)
+local dalar = HopHopQuest.Codex.Quest(1016)
 dalar["end"].npc = { 6247 }
 emit({ steps = describe(D.HandinGuide("{KEY}")) })"#);
 	let goals = |out: &Value| -> Vec<String> { out["steps"].as_array().unwrap().iter().map(|s| text(&s["goals"]).to_string()).collect() };
@@ -3128,7 +3128,7 @@ fn a_follow_up_asking_only_for_an_item_in_the_bags_is_handed_in_at_its_ender_aft
 		&own,
 		&k(r#"
 -- The era frame the guides pack gives Wetlands in game (Ironforge's comes with the addon).
-Polestar.RegisterMapFrames({ era = { [1437] = { c = 0, left = -389.583, right = -4525, top = -2147.917, bottom = -4904.167 } } })
+HopHopQuest.RegisterMapFrames({ era = { [1437] = { c = 0, left = -389.583, right = -4525, top = -2147.917, bottom = -4904.167 } } })
 local function at(def)
 	for _, s in ipairs(def.steps) do
 		for _, g in ipairs(s.goals) do
@@ -3144,7 +3144,7 @@ stub.world.removeItem(270865)
 local without = describe(D.HandinGuide("{KEY}"))
 stub.world.addItem(270865, 1)
 -- Held, so the Codex keeps this record while its ender is changed to an NPC it does not know.
-local prism = Polestar.Codex.Quest(98824)
+local prism = HopHopQuest.Codex.Quest(98824)
 prism["end"].npc = { 99999 }
 emit({ carried = carried, magellas = magellas, without = without, unknown = describe(D.HandinGuide("{KEY}")) })"#),
 		Opts { level: 28, race: "Dwarf", faction: "Alliance", cls: "PALADIN", at: None, done: vec![], log: vec![], ready: vec![95810], ..Default::default() },
@@ -3221,7 +3221,7 @@ end
 local def = D.HandinGuide("{KEY}")
 local errand, items = describe(def), goals(def)
 -- Held, so the Codex keeps this record while nobody sells its skullcap any more.
-local skullcap = Polestar.Codex.Item(981246)
+local skullcap = HopHopQuest.Codex.Item(981246)
 skullcap.sources = {}
 emit({ errand = errand, items = items, unplaced = describe(D.HandinGuide("{KEY}")) })"#);
 	let after =
@@ -3468,7 +3468,7 @@ local stops = {
 	{ inP = at("sw", "town 2"), outP = at("sw"), deps = { 5 } },
 }
 for i = 1, 7 do stops[#stops + 1] = { inP = at("hl", "hinterlands " .. i), outP = at("hl"), deps = {} } end
-local order, cost = Polestar.Dungeons.PlanStops(stops, at("start"), at("hl", "entrance"), travel)
+local order, cost = HopHopQuest.Dungeons.PlanStops(stops, at("start"), at("hl", "entrance"), travel)
 local names = {}
 for i, s in ipairs(order) do names[i] = stops[s].inP.name end
 emit({ route = names, cost = cost })"#;
@@ -3550,8 +3550,8 @@ local function peak(order)
 	for _, i in ipairs(order) do open = open + stops[i].log; top = math.max(top, open) end
 	return top
 end
-local free = Polestar.Dungeons.PlanStops(stops, at("a"), at("a", "entrance"), travel)
-local held = Polestar.Dungeons.PlanStops(stops, at("a"), at("a", "entrance"), travel, { cap = 2 })
+local free = HopHopQuest.Dungeons.PlanStops(stops, at("a"), at("a", "entrance"), travel)
+local held = HopHopQuest.Dungeons.PlanStops(stops, at("a"), at("a", "entrance"), travel, { cap = 2 })
 emit({ free = peak(free), held = peak(held), n = #held })"#;
 	let out = run(&pack, script, Opts::default()).remove(0);
 	assert_eq!(out["free"], 3, "with no limit all three go together: {out}");
@@ -3663,8 +3663,8 @@ fn a_pick_up_guide_step_for_a_story_from_a_friendly_npc_says_talk_to_not_kill_25
 	c["quests"]["90703"] = quest(90703, "The Dungeon Quest", &[90701], json!([{ "type": "item", "id": 90521, "count": 1, "text": "Gem of Test" }]));
 	i["forever"]["quests"]["90703"] = json!({ "area": 209 });
 	let script = k(r#"
-local E, B = Polestar.Engine, Polestar.QoL.Buttons
-Polestar.Set("qol.guideNameTarget", true) -- clicking a guide name targets it (opt in)
+local E, B = HopHopQuest.Engine, HopHopQuest.QoL.Buttons
+HopHopQuest.Set("qol.guideNameTarget", true) -- clicking a guide name targets it (opt in)
 D.PickUp("{KEY}")
 local g = E.GetGuide()
 local out = {}
@@ -3683,7 +3683,7 @@ for s, step in ipairs(g.steps) do
 		end
 	end
 end
-local page = Polestar.Lookup.QuestStep(Polestar.Codex.Quest(90701))
+local page = HopHopQuest.Lookup.QuestStep(HopHopQuest.Codex.Quest(90701))
 for _, goal in ipairs(page and page.goals or {}) do
 	if goal.npc == 90711 then out.page = goal.t end
 end
@@ -3725,8 +3725,8 @@ fn an_ender_who_stands_only_inside_a_dungeon_is_its_entrance_2582() {
 	let out = run(
 		&pack,
 		r#"
-		Polestar.Codex.Load()
-		local e = Polestar.RoutePlan.Ender(9101)
+		HopHopQuest.Codex.Load()
+		local e = HopHopQuest.RoutePlan.Ender(9101)
 		emit(e and { name = e.name, zone = e.zone, map = e.map, x = e.x, y = e.y, inside = e.inside or false } or false)"#,
 		Opts::default(),
 	);
@@ -3748,10 +3748,10 @@ fn a_hand_in_line_to_an_ender_inside_a_dungeon_says_he_is_inside_3774() {
 	let out = run(
 		&pack,
 		r#"
-		Polestar.Codex.Load(); stub.advance(1)
+		HopHopQuest.Codex.Load(); stub.advance(1)
 		-- The quest is finished and no open route hands it in (RoutePlan.Carried's list, settled).
-		Polestar.RoutePlan.Carried = function() return { { quest = 9101, title = "Handed In Inside" } } end
-		local def, why = Polestar.Lookup.BuildGuide("carried", "log")
+		HopHopQuest.RoutePlan.Carried = function() return { { quest = 9101, title = "Handed In Inside" } } end
+		local def, why = HopHopQuest.Lookup.BuildGuide("carried", "log")
 		local notes = {}
 		for _, s in ipairs(def and def.steps or {}) do
 			for _, g in ipairs(s.goals) do if g.quest == 9101 then notes[#notes + 1] = g.note or false end end
@@ -3827,7 +3827,7 @@ end
 -- Another accept keeps whatever note it had (a prerequisite line, #2709): only the ghost's note and optional are checked.
 local function ghostly(g) return g.optional or (type(g.note) == "string" and g.note:find("while dead", 1, true) and g.note) or false end
 emit({ found = accept ~= nil, optional = accept and accept.optional or false, note = accept and accept.note or false,
-	ghost = Polestar.Codex.Npc(9080).ghostOnly or false, other = other == nil and "none" or ghostly(other) })"#),
+	ghost = HopHopQuest.Codex.Npc(9080).ghostOnly or false, other = other == nil and "none" or ghostly(other) })"#),
 		Opts::default(),
 	)
 	.remove(0);
@@ -3865,7 +3865,7 @@ for _, s in ipairs((D.PickupGuide("{KEY}") or { steps = {} }).steps) do
 	end
 end
 table.sort(got, function(a, b) return a[1] < b[1] end)
-emit({ got = got, other = other, rotation = Polestar.Codex.Quest(90900).rotation or false })"#),
+emit({ got = got, other = other, rotation = HopHopQuest.Codex.Quest(90900).rotation or false })"#),
 		Opts::default(),
 	)
 	.remove(0);
@@ -3891,7 +3891,7 @@ fn a_vendor_whose_shop_waits_on_a_quest_is_no_vendor_until_it_is_handed_in_3138(
 	let out = run(
 		&own,
 		r#"
-local X = Polestar.Codex
+local X = HopHopQuest.Codex
 local function has(id) for _, v in ipairs(X.WithRole("vendor")) do if v == id then return true end end return false end
 local r = { before = has(9091), plain = has(9092), after = X.Npc(9091).vendorAfter or false }
 stub.world.complete({ 7003 })
@@ -3973,14 +3973,14 @@ emit({{ hand = hand, unfinished = unfinished, steps = steps, event = event }})"#
 // Silverpine asks for it. The travel estimate: 1500 s into Silverpine from elsewhere (the way without the pad), 400 s
 // into the Barrens, 30 s and 20 s within each: the pad saves 1500 - (400 + 5 + 30) s, about 18 minutes.
 const PAD: &str = r#"
-Polestar.Nav = Polestar.Nav or {}
-Polestar.Nav.travel = Polestar.Nav.travel or { PlaceName = function(p) return p.name end }
-Polestar.Nav.GetTravelData = function()
+HopHopQuest.Nav = HopHopQuest.Nav or {}
+HopHopQuest.Nav.travel = HopHopQuest.Nav.travel or { PlaceName = function(p) return p.name end }
+HopHopQuest.Nav.GetTravelData = function()
 	return { portals = { { id = "pad", kind = "portal", name = "Shadowfang Keep", item = 9173, seconds = 5,
 		a = { name = "Ratchet", map = 1413, x = 62, y = 39 }, b = { name = "Shadowfang Keep", map = 1421, x = 45, y = 67 } } } }
 end
-Polestar.Nav.EstimateTravel = function(a, b)
-	a = a or Polestar.PlayerPoint()
+HopHopQuest.Nav.EstimateTravel = function(a, b)
+	a = a or HopHopQuest.PlayerPoint()
 	if b.map == 1421 then return a.map == 1421 and 30 or 1500 end
 	if b.map == 1413 then return a.map == 1413 and 20 or 400 end
 	return 300
@@ -4068,7 +4068,7 @@ fn the_skipped_quests_list_is_kept_until_what_it_reads_changes() {
 	let out = &run(
 		&pack,
 		&k(r#"
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 local view = { guide = { lookup = { kind = "pickup", id = "{KEY}" } } }
 local builds = 0
 local plan = D.PickupPlan
@@ -4115,9 +4115,9 @@ out.weapon = region()
 w.learnSkill(197, "Tailoring", 1, 75); stub.advance(0.1)
 out.profession = region()
 -- The quest database or the Codex loading (sides, profession lines the Codex lacks).
-Polestar.Fire("QUESTDB_LOADED"); stub.advance(0.1)
+HopHopQuest.Fire("QUESTDB_LOADED"); stub.advance(0.1)
 out.questdb = region()
-Polestar.Fire("CODEX_LOADED"); stub.advance(0.1)
+HopHopQuest.Fire("CODEX_LOADED"); stub.advance(0.1)
 out.codex = region()
 emit(out)"#),
 		Opts::default(),
@@ -4150,16 +4150,16 @@ emit(out)"#),
 // ---------------------------------------------------------------------------
 
 const HUNT_DRIVER: &str = r#"
-local E, w, D = Polestar.Engine, stub.world, Polestar.Dungeons
-local CT = Polestar.UI and Polestar.UI.ClassToast
+local E, w, D = HopHopQuest.Engine, stub.world, HopHopQuest.Dungeons
+local CT = HopHopQuest.UI and HopHopQuest.UI.ClassToast
 local seed, broke, log = SEED, {}, {}
 local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
 local dead, aloft = false, false
 -- The real candidates need a character the codex pays for; here every level-up finds the keep until it is told.
-local DT, real = Polestar.UI.DungeonToast, Polestar.UI.DungeonToast.Candidates
+local DT, real = HopHopQuest.UI.DungeonToast, HopHopQuest.UI.DungeonToast.Candidates
 DT.Candidates = function(level, mode, q)
 	local r = real(level, mode, q)
-	local told = Polestar.CharState().dungeonToastSeen
+	local told = HopHopQuest.CharState().dungeonToastSeen
 	if #r == 0 and not (told and told["{KEY}"]) then
 		r = { { key = "{KEY}", name = "Shadowfang Keep", zoneName = "Silverpine Forest", minLevel = 22, maxLevel = 30, best = 22, take = 2, level = level or w.level, due = 22 } }
 	end
@@ -4169,12 +4169,12 @@ local cards, lastCard = 0, nil
 -- The Warlock's class quest card at each level-up would sit in front of the dungeon card all evening.
 if CT then CT.Check = function() return false end end
 UnitIsDeadOrGhost = function(u) return u == "player" and dead end
-Polestar.RegisterGuide({ id = "test/level", pack = "test", title = "Level", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/level", pack = "test", title = "Level", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "A", goals = { { t = "goto", map = 1413, x = 50, y = 57, r = 10 } } },
 	{ title = "B", goals = { { t = "goto", map = 1413, x = 55, y = 60, r = 10 } } },
 	{ title = "C", goals = { { t = "goto", map = 1413, x = 45, y = 50, r = 10 } } },
 } })
-Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "D", goals = { { t = "goto", map = 1421, x = 45, y = 40, r = 10 } } },
 	{ title = "E", goals = { { t = "goto", map = 1421, x = 50, y = 45, r = 10 } } },
 } })
@@ -4206,7 +4206,7 @@ local function check(act)
 	-- A card that was up when the player died stays; a new one waits.
 	if cur and cur.dungeon and cur ~= lastCard then
 		cards = cards + 1
-		local why = (dead and "dead") or (aloft and "on a flight") or (Polestar.Busy.Why())
+		local why = (dead and "dead") or (aloft and "on a flight") or (HopHopQuest.Busy.Why())
 		if why then bad("the dungeon card came up while " .. why) end
 	end
 	lastCard = cur
@@ -4235,7 +4235,7 @@ local ACTS = {
 	-- Another leveling guide from the menu, and back.
 	other = function() E.SetGuide("test/other") end,
 	home = function() E.SetGuide("test/level") end,
-	autopilot = function() Polestar.Set("behavior.fastestXp", not Polestar.Get("behavior.fastestXp")) end,
+	autopilot = function() HopHopQuest.Set("behavior.fastestXp", not HopHopQuest.Get("behavior.fastestXp")) end,
 	restart = function() if E.GetGuide() then E.Goto(1) end end,
 }
 local NAMES = {}
@@ -4275,7 +4275,7 @@ fn random_evenings_with_a_pick_up_guide_keep_the_tabs_the_step_and_the_cards_in_
 // too until the player is inside; the guide completes again once the run is over: the last encounter boss down,
 // no quest of the dungeon left with objectives open, an hour out (the instance has reset), or another guide opened.
 const BACK_IN: &str = r#"
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 D.PickUp("{KEY}")
 w.accept(1016, { 1 })
 stub.advance(0.6)
@@ -4352,8 +4352,8 @@ fn the_way_back_in_ends_an_hour_out_with_the_dungeon_s_quests_done_or_with_anoth
 		&k(&format!(
 			"{BACK_IN}{}",
 			r#"
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, steps = { { goals = { { t = "level", level = 60 } } } } })
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, steps = { { goals = { { t = "level", level = 60 } } } } })
 local r = {}
 door(); enter(); leave()
 r.out = now()
@@ -4460,7 +4460,7 @@ fn the_elite_questions_follow_the_group_quest_setting_ask_stops_there_skip_drops
 	let (c, i) = elite_chain();
 	let script = k(r#"
 D.PickUp("{KEY}")
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 stub.advance(0.6)
 local function where()
 	local status = {}
@@ -4472,7 +4472,7 @@ E.AnswerGroup(90601, "skip"); stub.advance(0.6)
 r.skip = where()
 E.AnswerGroup(90601, "do"); stub.advance(0.6)
 r["do"] = where()
-E.AnswerGroup(90601, nil); Polestar.Set("behavior.groupQuests", "skip"); stub.advance(0.6)
+E.AnswerGroup(90601, nil); HopHopQuest.Set("behavior.groupQuests", "skip"); stub.advance(0.6)
 r.setting = where()
 emit(r)"#);
 	let out = run(&pack_of(&c, &i), &script, Opts { whole: true, done: vec![1098, 1010, 1740], level: 30, ..Default::default() }).remove(0);

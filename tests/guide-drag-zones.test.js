@@ -13,12 +13,12 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF = Polestar.UI.GuideFrame
-local F = PolestarGuideFrame
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF = HopHopQuest.UI.GuideFrame
+local F = HopHopQuestGuideFrame
 uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 1)
 GF.Layout()
--- A drag (Polestar.DragWindow): the press at the first point, the pointer's travel, the release.
+-- A drag (HopHopQuest.DragWindow): the press at the first point, the pointer's travel, the release.
 local function drag(part, dx, dy)
 	-- The stub lays a window out by its x and y, not its anchors: stand it, press, and read where the drag anchored it.
 	F.x, F.y = 300, 400
@@ -41,7 +41,7 @@ ${script}`,
 test('the blank of the window moves it, and the switch off leaves it where it is', () => {
 	const [out] = run(`
 		local on = { drag(F, 40, -25) }
-		Polestar.Set("fork.dragAnywhere", false)
+		HopHopQuest.Set("fork.dragAnywhere", false)
 		local off = { drag(F, 40, -25) }
 		emit({ on = on, off = off })`);
 	assert.deepEqual(out.on, [40, -25], 'moves with the pointer');
@@ -71,7 +71,7 @@ test('a tab moves the window when dragged and switches to the guide when only cl
 
 test('a tab still switches on a click with the switch off, and does not move the window', () => {
 	const [out] = run(`
-		Polestar.Set("fork.dragAnywhere", false)
+		HopHopQuest.Set("fork.dragAnywhere", false)
 		local tab = GF.tabs[2]
 		local dx, dy = drag(tab, 30, 15)
 		uistub.calls = {}
@@ -86,17 +86,17 @@ test('a right click after a drag still opens the tab menu', () => {
 		local tab = GF.tabs[1]
 		drag(tab, 30, 15)
 		local opened = false
-		local show = Polestar.Widgets.ShowMenu
-		Polestar.Widgets.ShowMenu = function() opened = true end
+		local show = HopHopQuest.Widgets.ShowMenu
+		HopHopQuest.Widgets.ShowMenu = function() opened = true end
 		stub.RunScript(tab, "OnClick", "RightButton")
-		Polestar.Widgets.ShowMenu = show
+		HopHopQuest.Widgets.ShowMenu = show
 		emit({ opened = opened })`);
 	assert.equal(out.opened, true);
 });
 
 test('a locked window stays put and says why when a drag is tried, from the bars and the blank alike', () => {
 	const [out] = run(`
-		Polestar.Set("ui.locked", true)
+		HopHopQuest.Set("ui.locked", true)
 		local nav, tab = GF.parts.nav, GF.tabs[1]
 		local moved = { (drag(F, 40, -25)), (drag(nav, 40, -25)), (drag(tab, 40, -25)) }
 		-- The press alone says nothing; the pointer moving with the button held does.
@@ -121,7 +121,7 @@ test('a locked window stays put and says why when a drag is tried, from the bars
 
 test('a plain click on a tab of a locked window switches to it and shows no lock tooltip', () => {
 	const [out] = run(`
-		Polestar.Set("ui.locked", true)
+		HopHopQuest.Set("ui.locked", true)
 		local tab = GF.tabs[2]
 		GameTooltip:Hide(); GameTooltip:ClearLines()
 		stub.cursor = { 700, 400 }
@@ -140,8 +140,8 @@ test('a plain click on a tab of a locked window switches to it and shows no lock
 
 test('with the switch off a locked window says nothing', () => {
 	const [out] = run(`
-		Polestar.Set("ui.locked", true)
-		Polestar.Set("fork.dragAnywhere", false)
+		HopHopQuest.Set("ui.locked", true)
+		HopHopQuest.Set("fork.dragAnywhere", false)
 		stub.cursor = { 900, 500 }
 		stub.RunScript(GF.parts.nav, "OnMouseDown", "LeftButton")
 		stub.cursor = { 930, 520 }
@@ -153,7 +153,7 @@ test('with the switch off a locked window says nothing', () => {
 test('the XP pace row moves the window when dragged, and the switch off leaves it', () => {
 	const [out] = run(`
 		local on = { drag(GF.xp, 30, -10) }
-		Polestar.Set("fork.dragAnywhere", false)
+		HopHopQuest.Set("fork.dragAnywhere", false)
 		local off = { drag(GF.xp, 30, -10) }
 		emit({ on = on, off = off, mouse = GF.xp:IsMouseEnabled() })`);
 	assert.deepEqual(out.on, [30, -10]);

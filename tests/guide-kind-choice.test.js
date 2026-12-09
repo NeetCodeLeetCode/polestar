@@ -27,25 +27,25 @@ const GUIDE = `{ id = "test/smith", pack = "test", title = "Blacksmithing 1-300"
 		{ title = "Everyone", section = 1, goals = { { t = "task", text = "Go on" } } },
 	} }`;
 
-// `atlas`: with Polestar_Skins' Atlas skin and layout loaded (tests/layout-atlas.test.js loads them the same way).
-const ATLAS = { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
-const run = (body, guide = GUIDE, atlas = false) => runAddon({ stubs: ['stub_world.lua'], addons: atlas ? ['Polestar', ATLAS] : ['Polestar'], script: `
+// `atlas`: with HopHopQuest_Skins' Atlas skin and layout loaded (tests/layout-atlas.test.js loads them the same way).
+const ATLAS = { name: 'HopHopQuest_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
+const run = (body, guide = GUIDE, atlas = false) => runAddon({ stubs: ['stub_world.lua'], addons: atlas ? ['HopHopQuest', ATLAS] : ['HopHopQuest'], script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(40)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 12, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${guide})
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 12, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide(${guide})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+HopHopQuest.Set("ui.shown", true)
+local C = HopHopQuest.Compat
 C.SpellIcon = function(id) return "Interface/Icons/spell_" .. tostring(id) end
 C.GetSkillRank = function(line) if line == 164 or line == "Blacksmithing" or line == 165 or line == "Leatherworking" then return 210, 300 end return nil end
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide("test/smith")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " ")) or s end
 local function rows()
 	local f, out = GF.RegionFrame("choice"), {}
@@ -65,7 +65,7 @@ end
 ${body}` }).emitted[0];
 
 test('the choice step: title, Pick one way, a row per specialisation with what it gives, Not now, the note once', () => {
-	const out = run(`Polestar.Set("ui.width", 480); stub.advance(0.5); GF.Layout(); stub.advance(1)
+	const out = run(`HopHopQuest.Set("ui.width", 480); stub.advance(0.5); GF.Layout(); stub.advance(1)
 local f = GF.RegionFrame("choice")
 local skip = f and f.List[5]
 emit({ shown = f and f:IsShown() or false, rows = rows(), person = GF.parts.person:IsShown(),
@@ -85,7 +85,7 @@ emit({ shown = f and f:IsShown() or false, rows = rows(), person = GF.parts.pers
 // (The stub measures text wider than the client: what gives way at 480 here gives way nearer 340 in the game; the
 // renders judge the real widths.)
 test('in a narrow window the options\' Guide me give way to their glyph alike, never pushing a row past two lines', () => {
-	const out = run(`Polestar.Set("ui.width", 340); stub.advance(0.5); GF.Layout(); stub.advance(1)
+	const out = run(`HopHopQuest.Set("ui.width", 340); stub.advance(0.5); GF.Layout(); stub.advance(1)
 local lines = {}
 for _, r in ipairs(GF.RegionFrame("choice").List) do
 	if r:IsShown() and not rawget(r, "psMeasure") then lines[#lines + 1] = r.Text:GetNumLines() end
@@ -131,10 +131,10 @@ emit({ before = before, after = wp and wp.map or false })`);
 });
 
 test('in Atlas the note is said once, under the choice: never again on the card of notes and optional goals', () => {
-	const out = run(`Polestar.Theme.SetLayout("atlas")
+	const out = run(`HopHopQuest.Theme.SetLayout("atlas")
 GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1); GF.Layout(); stub.advance(1)
 local notes = {}
-local opt = PolestarGuideFrameCards and PolestarGuideFrameCards.opt
+local opt = HopHopQuestGuideFrameCards and HopHopQuestGuideFrameCards.opt
 for _, fs in ipairs(opt and opt:IsShown() and opt.Notes or {}) do if fs:IsShown() then notes[#notes + 1] = fs:GetText() end end
 emit({ rows = rows(), notes = #notes, first = notes[1] or false })`, GUIDE, true);
 	assert.ok(out.rows.some((r) => r.line === 'Its quest makes it final; only unlearning Blacksmithing undoes it.'), 'under the choice');

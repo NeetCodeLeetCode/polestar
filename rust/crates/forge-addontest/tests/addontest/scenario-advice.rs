@@ -1,4 +1,4 @@
-//! Scenarios of the Route advice card (addon/Polestar/UI/RouteAdviceCard.lua, docs/ROUTE-ADVICE.md; forge_addontest::scenario).
+//! Scenarios of the Route advice card (addon/HopHopQuest/UI/RouteAdviceCard.lua, docs/ROUTE-ADVICE.md; forge_addontest::scenario).
 //! A simulated evening in Hale's Reach: quests come and go in the log, the player levels up, changes zone, fights, dies,
 //! flies, reloads the UI and answers the card, while the rules of tests/lua/scenario_rules.lua check every frame: the
 //! pacing (10 minutes apart, 2 an hour), once for each level, Keep it kept, no finished or fresh quest told to be
@@ -8,7 +8,7 @@ use forge_addontest::scenario::{played_in, scale, seeds, Hunt, Scene, HANDS_OFF,
 
 // The advice on, in the guide next door (as ui-route-advice-card.rs). `extra` is more Lua.
 fn setup(extra: &str) -> String {
-	format!("local E = Polestar.Engine\nPolestar.Set(\"behavior.routeAdvice\", true)\nE.SetGuide(\"test/near\"); stub.advance(1)\n{extra}\nstub.advance(0.5)")
+	format!("local E = HopHopQuest.Engine\nHopHopQuest.Set(\"behavior.routeAdvice\", true)\nE.SetGuide(\"test/near\"); stub.advance(1)\n{extra}\nstub.advance(0.5)")
 }
 
 #[test]
@@ -75,11 +75,11 @@ fn a_missed_pickup_and_a_quest_of_the_list_are_told_with_their_own_heads() {
 // Autopilot's hands off never asks about a quest the player carries; a Hardcore character keeps the card.
 #[test]
 fn with_autopilot_on_no_card_asks_and_a_hardcore_character_keeps_it() {
-	let on = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1)"#;
+	let on = r#"HopHopQuest.Set("behavior.fastestXp", true); stub.advance(1)"#;
 	let p = played_in(&Scene::advice(), &setup(on), "events = {}, dt = 1", 120);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 	assert_eq!(p.stats["advised"], 0, "Autopilot's hands off: {}", p.stats);
-	let hardcore = format!("{HARDCORE}\n{HANDS_OFF}\nPolestar.Set(\"behavior.nextStop\", false)\nPolestar.Set(\"behavior.routeAdvice\", true)");
+	let hardcore = format!("{HARDCORE}\n{HANDS_OFF}\nHopHopQuest.Set(\"behavior.nextStop\", false)\nHopHopQuest.Set(\"behavior.routeAdvice\", true)");
 	let p = played_in(&Scene::advice(), &setup(&hardcore), "events = {}, dt = 1", 120);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 	assert!(p.stats["advised"].as_u64().unwrap() > 0, "Hardcore keeps the card: {}", p.stats);

@@ -1,6 +1,6 @@
 # Setup page
 
-The setup page is a page of the Install window (`addon/Polestar/UI/WelcomeSetup.lua`).
+The setup page is a page of the Install window (`addon/HopHopQuest/UI/WelcomeSetup.lua`).
 It has three choices. The switch `fork.setupPage` (My features) turns the page off.
 
 ## The choices
@@ -30,7 +30,7 @@ The switch `fork.setupPage` turns it off with the page.
 ## The starting look
 
 A new account starts on the Aurora skin (`UI/NewAccountSkin.lua`). It writes `ui.skin` once, when the account is new.
-An account Polestar knew before keeps its look. A pick in Settings or Install replaces it. Without the skin installed the house style draws.
+An account HopHopQuest knew before keeps its look. A pick in Settings or Install replaces it. Without the skin installed the house style draws.
 
 ## The quiet helpers
 
@@ -41,7 +41,7 @@ A pick of the Autopilot mode also turns on a helper that shows more where the pl
 | `qol.questDropChance` | How often a mob drops the quest item, on its tooltip |
 
 - A helper turns on only if it has its default (off). A helper the player turned on stays as it is.
-- `PolestarDB.setupHelpers` holds the settings the pick turned on. A later pick of Free mode puts those back. Custom changes nothing.
+- `HopHopQuestDB.setupHelpers` holds the settings the pick turned on. A later pick of Free mode puts those back. Custom changes nothing.
 - An account that picked a mode before the helpers came reads `"kept"`: a pick of Autopilot never writes the helpers there.
 - The list is `WS.HELPERS` in `UI/WelcomeSetup.lua`. The Quests page of Settings still turns each one off.
 
@@ -63,7 +63,7 @@ A pick of the Autopilot mode also turns on a helper that shows more where the pl
 - An account that had its Install: the page alone, once, 30 seconds or more after login.
   It waits for combat, a cinematic, an instance, the Install window, What's new and the route choice.
   Power user is marked, so closing the page changes nothing.
-- The account keeps `PolestarDB.setupSeen` (the page was shown) and `PolestarDB.setupChoice` (the last pick).
+- The account keeps `HopHopQuestDB.setupSeen` (the page was shown) and `HopHopQuestDB.setupChoice` (the last pick).
 
 ## The hook in Welcome.lua
 
@@ -73,7 +73,7 @@ A pick of the Autopilot mode also turns on a helper that shows more where the pl
 
 ## The layout page
 
-The layout page comes after the mode pages (`addon/Polestar/UI/WelcomeLayout.lua`). It has one card for each layout.
+The layout page comes after the mode pages (`addon/HopHopQuest/UI/WelcomeLayout.lua`). It has one card for each layout.
 The switch `fork.setupPage` turns it off with the setup page.
 
 - Standard is first and in use by default. It puts the On the way block under the step.

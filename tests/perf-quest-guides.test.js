@@ -1,6 +1,6 @@
 'use strict';
-// The quest guides index (addon/Polestar/Quests/QuestGuides.lua) after login
-// and after a pack loads, with our guides (Polestar_Guides) as in game, for a
+// The quest guides index (addon/HopHopQuest/Quests/QuestGuides.lua) after login
+// and after a pack loads, with our guides (HopHopQuest_Guides) as in game, for a
 // level 30 Orc Warrior: the CPU time and the Lua memory it allocates (the
 // collector stopped, so every byte made counts, garbage included). Through
 // 0.4.4.2 every build read every guide's steps in and prepared them, right
@@ -24,13 +24,13 @@ test('the quest guides index: the first build and a rebuild stay within their bu
 		before: `local w = stub.world
 w.faction, w.race, w.raceName, w.class, w.className = "Horde", "Orc", "Orc", "WARRIOR", "Warrior"
 w.level = 30`,
-		addons: ['Polestar', 'Polestar_Guides'],
+		addons: ['HopHopQuest', 'HopHopQuest_Guides'],
 		script: `
-local QG = Polestar.QuestGuides
+local QG = HopHopQuest.QuestGuides
 -- off through the login, so the first build below is the login's own
-Polestar.Set("qol.questGuides", false)
+HopHopQuest.Set("qol.questGuides", false)
 stub.login()
-Polestar.Set("qol.questGuides", true)
+HopHopQuest.Set("qol.questGuides", true)
 local function measure(fn)
 	collectgarbage("collect")
 	collectgarbage("stop")
@@ -43,7 +43,7 @@ end
 local out = {}
 out.firstMs, out.firstKB = measure(QG.BuildNow)
 -- a pack loads: the index is built again
-out.againMs, out.againKB = measure(function() Polestar.Fire("PACKS_CHANGED", "guides") QG.BuildNow() end)
+out.againMs, out.againKB = measure(function() HopHopQuest.Fire("PACKS_CHANGED", "guides") QG.BuildNow() end)
 out.quests = 0
 for q = 1, 100000 do local l = QG.For(q) if l and #l > 0 then out.quests = out.quests + 1 end end
 emit(out)`,

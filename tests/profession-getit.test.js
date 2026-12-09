@@ -68,16 +68,16 @@ w.level = ${who.level}
 w.moveTo(${at.map}, ${at.x}, ${at.y})
 w.zone, w.subzone = ${lua(zone ? zone.name : '')}, ""
 `,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
-Polestar.RegisterGuide({ id = "test/getit", pack = "test", title = "Get it", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/getit", pack = "test", title = "Get it", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Get it", goals = { { t = "collect", item = ${item}, itemName = "Cloth", count = ${count}, candidates = {
 ${cands}
 	} } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 ${navStub}
 stub.login()
@@ -289,7 +289,7 @@ test('a crafting guide\'s herb or ore that grows in one zone only has a Get it a
 test('the farm is ranked by the travel planner from where the player stands (flights, Hearthstone), not from a point', { skip }, () => {
 	// The planner says only the Westfall camp is close by its own way (a flight, the Hearthstone), and only when asked
 	// for the player's own trip (no `from`): that camp wins over the camps a straight line puts nearer.
-	const nav = `Polestar.Nav = { EstimateTravel = function(from, to) if from == nil and to.map == 1436 then return 1 end return 100000 end }`;
+	const nav = `HopHopQuest.Nav = { EstimateTravel = function(from, to) if from == nil and to.map == 1436 then return 1 end return 100000 end }`;
 	const out = pick(LINEN, 60, { ...HUMAN, level: 12 }, at(1429, 42.1, 65.9), [], nav);
 	assert.equal(out.map, 1436, JSON.stringify(out));
 });

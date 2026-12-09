@@ -1,7 +1,7 @@
 'use strict';
-// A language folder (Polestar_<locale>) holding only a Names.lua, as
+// A language folder (HopHopQuest_<locale>) holding only a Names.lua, as
 // `forge data names` writes it, built from a few names, for the addon's
-// tests: the stubbed client loads it when Polestar asks (C_AddOns.LoadAddOn),
+// tests: the stubbed client loads it when HopHopQuest asks (C_AddOns.LoadAddOn),
 // the way the game loads a load-on-demand addon, and counts every language
 // folder it is asked for in __namesLoads.
 //
@@ -27,7 +27,7 @@ function longString(text) {
 }
 function namesLua(locale, names) {
 	const lines = [
-		'local N = Polestar and Polestar.Names',
+		'local N = HopHopQuest and HopHopQuest.Names',
 		'if not (N and N.AddChunk) then return end',
 		`local function R(kind, lo, hi, text) N.AddChunk(${luaString(locale)}, kind, lo, hi, text) end`,
 	];
@@ -43,14 +43,14 @@ function namesLua(locale, names) {
 function namesPack(locale, names) {
 	const files = { 'Names.lua': namesLua(locale, names) };
 	const name = languageAddon(locale);
-	const dir = path.join(tmpdir('polestar-names-'), name);
+	const dir = path.join(tmpdir('hophopquest-names-'), name);
 	fs.mkdirSync(dir);
 	for (const [f, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, f), text);
 	const stubLua = `__namesLoads = 0
 do
   local __load = C_AddOns.LoadAddOn
   function C_AddOns.LoadAddOn(name)
-    if type(name) == "string" and name:find("^Polestar_%l%l%u%u$") then __namesLoads = __namesLoads + 1 end
+    if type(name) == "string" and name:find("^HopHopQuest_%l%l%u%u$") then __namesLoads = __namesLoads + 1 end
     if name ~= ${JSON.stringify(name)} then return __load(name) end
     if not stub.addonsLoaded[name] then
       dofile(${JSON.stringify(path.join(dir, 'Names.lua'))})

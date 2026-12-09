@@ -1,39 +1,39 @@
-//! Route telemetry and movement in the recorder (addon/Polestar_Recorder/Route.lua, World.lua, Trail.lua):
+//! Route telemetry and movement in the recorder (addon/HopHopQuest_Recorder/Route.lua, World.lua, Trail.lua):
 //! `step` records with the reason the step changed, the session's packs, combat, AFK, deaths with their killer
 //! and revives, breadcrumbs, rides, flights, services, casts, eating, zones and levels, and running with
-//! Polestar absent or late.
+//! HopHopQuest absent or late.
 
 use crate::recorder::{run, run_with};
 use serde_json::json;
 
-// A stand-in for Polestar's bus, Engine and guide registry (docs/ARCHITECTURE.md "Message bus", "Tabs"):
-// __fire(msg, ...) delivers a message; __polestar.guide/step is the active tab; the Engine's actions move
+// A stand-in for HopHopQuest's bus, Engine and guide registry (docs/ARCHITECTURE.md "Message bus", "Tabs"):
+// __fire(msg, ...) delivers a message; __hophopquest.guide/step is the active tab; the Engine's actions move
 // the step and fire STEP_CHANGED inside, as the real one does.
-const FAKE_POLESTAR: &str = r#"
-__polestar = {
+const FAKE_HOPHOPQUEST: &str = r#"
+__hophopquest = {
 	handlers = {},
 	guides = {
 		g1 = { id = "forever/alliance/human/01-elwynn", title = "Elwynn Forest", steps = { {}, {}, {}, {} } },
 		g2 = { id = "professions/mining", title = "Mining 1-75", steps = { {} } },
 	},
 }
-__polestar.guide, __polestar.step = __polestar.guides.g1, 2
-local function fire(msg, ...) for _, fn in ipairs(__polestar.handlers[msg] or {}) do fn(...) end end
+__hophopquest.guide, __hophopquest.step = __hophopquest.guides.g1, 2
+local function fire(msg, ...) for _, fn in ipairs(__hophopquest.handlers[msg] or {}) do fn(...) end end
 __fire = fire
-function __installPolestar()
-	Polestar = {
+function __installHopHopQuest()
+	HopHopQuest = {
 		On = function(msg, fn)
-			__polestar.handlers[msg] = __polestar.handlers[msg] or {}
-			table.insert(__polestar.handlers[msg], fn)
+			__hophopquest.handlers[msg] = __hophopquest.handlers[msg] or {}
+			table.insert(__hophopquest.handlers[msg], fn)
 			return {}
 		end,
 		Engine = {
-			GetGuide = function() return __polestar.guide end,
-			GetStepIndex = function() return __polestar.step end,
-			Next = function() __polestar.step = __polestar.step + 1; fire("STEP_CHANGED", __polestar.step) end,
-			Prev = function() __polestar.step = __polestar.step - 1; fire("STEP_CHANGED", __polestar.step) end,
-			Skip = function() __polestar.step = __polestar.step + 1; fire("STEP_CHANGED", __polestar.step) end,
-			Goto = function(i) __polestar.step = i; fire("STEP_CHANGED", i) end,
+			GetGuide = function() return __hophopquest.guide end,
+			GetStepIndex = function() return __hophopquest.step end,
+			Next = function() __hophopquest.step = __hophopquest.step + 1; fire("STEP_CHANGED", __hophopquest.step) end,
+			Prev = function() __hophopquest.step = __hophopquest.step - 1; fire("STEP_CHANGED", __hophopquest.step) end,
+			Skip = function() __hophopquest.step = __hophopquest.step + 1; fire("STEP_CHANGED", __hophopquest.step) end,
+			Goto = function(i) __hophopquest.step = i; fire("STEP_CHANGED", i) end,
 		},
 		Guides = { Packs = function() return { { id = "guides", version = "0.4.2", status = "on" }, { id = "leffe", version = "1.2", status = "off" } } end },
 	}
@@ -44,27 +44,27 @@ end
 fn step_records_say_why_the_step_changed_the_session_names_the_packs_and_the_active_guide() {
 	let out = run_with(
 		r#"
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		stub.moveTo(48.2, 41.9)
 		stub.advance(1)
 		E.Next(); stub.advance(1)                      -- next
-		__polestar.step = 4; __fire("STEP_CHANGED", 4) -- the engine moving on: auto
+		__hophopquest.step = 4; __fire("STEP_CHANGED", 4) -- the engine moving on: auto
 		stub.advance(1)
 		E.Prev(); stub.advance(1)                      -- back
 		E.Skip(); stub.advance(1)                      -- skip
 		E.Goto(1); stub.advance(1)                     -- pick
 		-- the engine steps past an unavailable quest: STEP_SKIPPED then STEP_CHANGED
-		__fire("STEP_SKIPPED", 1, 2, {}); __polestar.step = 2; __fire("STEP_CHANGED", 2)
+		__fire("STEP_SKIPPED", 1, 2, {}); __hophopquest.step = 2; __fire("STEP_CHANGED", 2)
 		stub.advance(1)
 		-- a tab switch: GUIDE_CHANGED then STEP_CHANGED for the same state, one record
-		__polestar.guide, __polestar.step = __polestar.guides.g2, 1
+		__hophopquest.guide, __hophopquest.step = __hophopquest.guides.g2, 1
 		__fire("GUIDE_CHANGED", "professions/mining")
 		__fire("STEP_CHANGED", 1)
 		stub.advance(1)
 		__fire("GUIDE_COMPLETED", "professions/mining")
 		logout()
 		emit({ steps = recs("step"), session = recs("session")[1] })"#,
-		&format!("{FAKE_POLESTAR}__installPolestar()"),
+		&format!("{FAKE_HOPHOPQUEST}__installHopHopQuest()"),
 		true,
 		None,
 	);
@@ -87,24 +87,24 @@ fn step_records_say_why_the_step_changed_the_session_names_the_packs_and_the_act
 }
 
 #[test]
-fn without_polestar_nothing_is_stepped_and_nothing_errors_a_late_or_broken_polestar_is_handled() {
+fn without_hophopquest_nothing_is_stepped_and_nothing_errors_a_late_or_broken_hophopquest_is_handled() {
 	let absent = run(r#"
 		stub.fire("PLAYER_REGEN_DISABLED")
 		logout()
 		emit({ steps = #recs("step"), combat = #recs("combat") })"#);
 	assert_eq!(absent, json!({ "steps": 0, "combat": 1 }));
 
-	// Polestar loads after the recorder: attached on its ADDON_LOADED.
+	// HopHopQuest loads after the recorder: attached on its ADDON_LOADED.
 	let late = run_with(
 		r#"
-		__installPolestar()
-		stub.addonLoaded("Polestar")
-		__polestar.step = 3
+		__installHopHopQuest()
+		stub.addonLoaded("HopHopQuest")
+		__hophopquest.step = 3
 		__fire("STEP_CHANGED", 3)
 		stub.advance(1)
 		logout()
 		emit(recs("step"))"#,
-		FAKE_POLESTAR,
+		FAKE_HOPHOPQUEST,
 		true,
 		None,
 	);
@@ -113,14 +113,14 @@ fn without_polestar_nothing_is_stepped_and_nothing_errors_a_late_or_broken_poles
 	// An Engine that errors or returns junk: records carry what is known.
 	let broken = run_with(
 		r#"
-		Polestar.Engine.GetGuide = function() error("boom") end
+		HopHopQuest.Engine.GetGuide = function() error("boom") end
 		__fire("STEP_CHANGED", 2)
 		stub.advance(1)
 		__fire("GUIDE_CHANGED", { id = "x/y" })
 		__fire("GUIDE_COMPLETED", nil)
 		logout()
 		emit({ steps = recs("step"), bad = malformed() })"#,
-		&format!("{FAKE_POLESTAR}__installPolestar()"),
+		&format!("{FAKE_HOPHOPQUEST}__installHopHopQuest()"),
 		true,
 		None,
 	);

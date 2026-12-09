@@ -20,31 +20,31 @@ w.titles[277] = "Fire Taboo"; w.titles[192] = "Panther Mastery"; w.titles[464] =
 
 const GUIDES: &str = r#"
 local W, S = 1437, 1434
-Polestar.RegisterGuide({ id = "test/ashenvale", pack = "test", title = "Ashenvale & Wetlands", faction = "Alliance", minLevel = 20, maxLevel = 25, next = "test/wetlands", steps = {
+HopHopQuest.RegisterGuide({ id = "test/ashenvale", pack = "test", title = "Ashenvale & Wetlands", faction = "Alliance", minLevel = 20, maxLevel = 25, next = "test/wetlands", steps = {
 	{ title = "Menethil Harbor", goals = { { t = "accept", quest = 277, title = "Fire Taboo", map = W, x = 10.8, y = 59.6 } } },
 	{ title = "Mosshide gnolls", goals = {
 		{ t = "collect", item = 2611, itemName = "Crude Flint", count = 9, quest = 277, oi = 1, map = W, x = 51.2, y = 30.9 },
 		{ t = "accept", quest = 464, title = "War Banners", map = W, x = 49.4, y = 46.8 },
 	} },
 } })
-Polestar.RegisterGuide({ id = "test/wetlands", pack = "test", title = "Wetlands", faction = "Alliance", minLevel = 25, maxLevel = 28, steps = {
+HopHopQuest.RegisterGuide({ id = "test/wetlands", pack = "test", title = "Wetlands", faction = "Alliance", minLevel = 25, maxLevel = 28, steps = {
 	{ title = "Angerfang Encampment", goals = { { t = "goto", map = W, x = 49.4, y = 46.8 } } },
 	{ title = "Rethiel the Greenwarden", goals = { { t = "turnin", quest = 277, title = "Fire Taboo", map = W, x = 56.3, y = 40.4 } } },
 } })
-Polestar.RegisterGuide({ id = "test/stv30", pack = "test", title = "Stranglethorn Vale", faction = "Horde", minLevel = 30, maxLevel = 40, next = "test/stv40", steps = {
+HopHopQuest.RegisterGuide({ id = "test/stv30", pack = "test", title = "Stranglethorn Vale", faction = "Horde", minLevel = 30, maxLevel = 40, next = "test/stv40", steps = {
 	{ title = "Nesingwary's Expedition", goals = { { t = "accept", quest = 192, title = "Panther Mastery", map = S, x = 35.6, y = 10.8 } } },
 	{ title = "Stranglethorn Vale: kill these as you meet them", goals = {
 		{ t = "kill", target = "Shadowmaw Panther", npc = 684, count = 10, quest = 192, oi = 1, map = S, x = 41.3, y = 34.8 },
 	} },
 } })
-Polestar.RegisterGuide({ id = "test/stv40", pack = "test", title = "Stranglethorn Vale", faction = "Horde", minLevel = 40, maxLevel = 50, steps = {
+HopHopQuest.RegisterGuide({ id = "test/stv40", pack = "test", title = "Stranglethorn Vale", faction = "Horde", minLevel = 40, maxLevel = 50, steps = {
 	{ title = "Venture Co. Base Camp", goals = { { t = "accept", quest = 201, title = "Investigate the Camp", map = S, x = 43.9, y = 20.0 } } },
 	{ title = "Nesingwary's Expedition", goals = { { t = "turnin", quest = 192, title = "Panther Mastery", map = S, x = 35.6, y = 10.8 } } },
 } })
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- Each step: its title, where it comes from, its goals.
 function shape()
@@ -57,7 +57,7 @@ function shape()
 	return out
 end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 stub.fire("QUEST_LOG_UPDATE"); flush()
 "#;
 
@@ -65,7 +65,7 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDES}\n{HELPERS}\n{script}"),
 		..Default::default()
 	})

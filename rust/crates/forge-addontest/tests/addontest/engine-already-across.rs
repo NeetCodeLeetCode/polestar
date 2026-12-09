@@ -1,5 +1,5 @@
 //! A walk to a boat, zeppelin or portal the player is already across passes (#1971, #1978, #1983, #3906;
-//! addon/Polestar/Core/Engine.lua, Own.alreadyAcross). 0.3.7.2's Thousand Needles & Desolace opens with "Zeppelin
+//! addon/HopHopQuest/Core/Engine.lua, Own.alreadyAcross). 0.3.7.2's Thousand Needles & Desolace opens with "Zeppelin
 //! to Orgrimmar", a walk to the Undercity's tower in Tirisfal Glades, because the previous guide ends in the
 //! Undercity. A Scourge Warrior who loaded it at Freewind Post was sent to Orgrimmar, onto the zeppelin to the
 //! Undercity, and back to Orgrimmar for Craven Drok (#1971); Dustwallow Marsh & Desolace opens the same way at
@@ -32,21 +32,21 @@ NODES = {
 	[30] = { id = 30, name = "Freewind Post, Thousand Needles", c = 1, map = 1441, x = 45.0, y = 49.1, f = "e" },
 }
 KNOWN = { [23] = true, [30] = true }
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	GetTaxiNode = function(id) return id and NODES[id] end,
 	GetKnownTaxiNodes = function() return KNOWN end,
 	EstimateTravel = function() return nil end,
 	HandedOff = function() return false end,
 	UsingTomTomArrow = function() return false end,
 }
-Polestar.Set("nav.travel", true)
-Polestar.CharState().flags.taxi = { [23] = true, [30] = true }
+HopHopQuest.Set("nav.travel", true)
+HopHopQuest.CharState().flags.taxi = { [23] = true, [30] = true }
 stub.fire("QUEST_LOG_UPDATE")
 "#;
 
 // Steps 1-3 of 0.3.7.2's forever/horde/30-40/02-thousand-needles, as the compiler writes them.
 const NEEDLES: &str = r#"
-Polestar.RegisterGuide({ id = "test/tn", pack = "test", title = "Thousand Needles & Desolace", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/tn", pack = "test", title = "Thousand Needles & Desolace", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Zeppelin to Orgrimmar", goals = { { t = "goto", map = 1420, x = 60.7, y = 58.8, text = "Zeppelin to Orgrimmar" } } },
 	{ title = "Alliance Relations", goals = {
 		{ t = "accept", quest = 1431, title = "Alliance Relations", npc = 5639, map = 1454, x = 51.3, y = 45.9 },
@@ -58,7 +58,7 @@ Polestar.RegisterGuide({ id = "test/tn", pack = "test", title = "Thousand Needle
 
 // Steps 1-3 of 0.3.7.2's forever/horde/30-40/04-dustwallow-marsh: the walk to Grom'gol, then a walk in Orgrimmar.
 const DUSTWALLOW: &str = r#"
-Polestar.RegisterGuide({ id = "test/dw", pack = "test", title = "Dustwallow Marsh & Desolace", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/dw", pack = "test", title = "Dustwallow Marsh & Desolace", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Zeppelin to Orgrimmar", goals = { { t = "goto", map = 1434, x = 31.4, y = 29.9, text = "Zeppelin to Orgrimmar" } } },
 	{ title = "Orgrimmar", goals = { { t = "goto", map = 1454, x = 51.5, y = 45.6, text = "The middle of Orgrimmar" } } },
 	{ title = "Sorek", goals = { { t = "accept", quest = 1718, title = "The Islander", npc = 3354, map = 1454, x = 80.4, y = 32.4 } } },
@@ -68,33 +68,33 @@ Polestar.RegisterGuide({ id = "test/dw", pack = "test", title = "Dustwallow Mars
 // Steps 3-4 of 0.4.0.1's forever/alliance/40-50/03-feralas: the walk to the Forgotten Coast's dock, then the
 // Feathermoon Stronghold stop (Pratt McGrubben by the flight master).
 const FERALAS: &str = r#"
-Polestar.RegisterGuide({ id = "test/fe", pack = "test", title = "Feralas", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/fe", pack = "test", title = "Feralas", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Boat to Feathermoon Stronghold", goals = { { t = "goto", map = 1444, x = 43.3, y = 42.7, text = "Boat to Feathermoon Stronghold" } } },
 	{ title = "Feathermoon Stronghold", goals = { { t = "accept", quest = 2821, title = "The Mark of Quality", npc = 7854, map = 1444, x = 30.6, y = 42.7 } } },
 } })
 -- Nav/Travel.lua's Feathermoon boat: Feathermoon Stronghold's end, the Forgotten Coast's dock.
 FEATHERMOON = { a = { c = 1, wx = -4197.3, wy = 3286.6 }, b = { c = 1, wx = -4347.8, wy = 2444.4 } }
-function boats() Polestar.Nav.GetTravelData = function() return { transports = { FEATHERMOON } } end end
+function boats() HopHopQuest.Nav.GetTravelData = function() return { transports = { FEATHERMOON } } end end
 "#;
 
 // Steps 33-34 of 0.4.2.2's forever/alliance/40-50/04-tanaris: the walk to the portal into Darnassus in Rut'theran
 // Village, then Tyrande Whisperwind's hand-in in the Temple of the Moon.
 const TANARIS: &str = r#"
-Polestar.RegisterGuide({ id = "test/ta", pack = "test", title = "Tanaris", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/ta", pack = "test", title = "Tanaris", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Portal to Darnassus", goals = { { t = "goto", map = 1438, x = 55.9, y = 89.3, text = "Portal to Darnassus" } } },
 	{ title = "Temple of the Moon", goals = { { t = "turnin", quest = 2972, title = "Doling Justice", npc = 7999, map = 1457, x = 38.81, y = 81.1 } } },
 } })
 -- Nav/Travel.lua's walk-in portal from Rut'theran Village (a, its mouth) into Darnassus (b, where it lands).
 RUTTHERAN = { kind = "portal", a = { c = 1, wx = 8799.4, wy = 969.8 }, b = { c = 1, wx = 9946.3, wy = 2613 } }
-function portals() Polestar.Nav.GetTravelData = function() return { portals = { RUTTHERAN } } end end
+function portals() HopHopQuest.Nav.GetTravelData = function() return { portals = { RUTTHERAN } } end end
 "#;
 
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{NEEDLES}\n{DUSTWALLOW}\n{FERALAS}\n{TANARIS}\nE = Polestar.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{NAV}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{NEEDLES}\n{DUSTWALLOW}\n{FERALAS}\n{TANARIS}\nE = HopHopQuest.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{NAV}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -121,7 +121,7 @@ fn t_1971_at_freewind_post_the_walk_to_the_undercity_zeppelin_passes_and_craven_
 
 #[test]
 fn t_1971_the_walk_passes_with_the_planner_off_too() {
-	assert_eq!(at(FREEWIND, "Polestar.Set(\"nav.travel\", false)", "test/tn"), json!([2, 1454, "accept"]));
+	assert_eq!(at(FREEWIND, "HopHopQuest.Set(\"nav.travel\", false)", "test/tn"), json!([2, 1454, "accept"]));
 }
 
 #[test]

@@ -15,8 +15,8 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal UI, P = Polestar.UI, Polestar.UI.Picker\n${script}`,
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal UI, P = HopHopQuest.UI, HopHopQuest.UI.Picker\n${script}`,
 	}).emitted;
 }
 
@@ -26,13 +26,13 @@ const HEAD = `
 	local function count(root, text, inList)
 		local n = 0
 		local function walk(f)
-			if inList == false and f == PolestarPicker.Body then return end
+			if inList == false and f == HopHopQuestPicker.Body then return end
 			for _, r in ipairs(f.regions or {}) do
 				if r.kind == "FontString" and r.text == text and stub.Methods.IsVisible(r) then n = n + 1 end
 			end
 			for _, c in ipairs(f.children or {}) do walk(c) end
 		end
-		walk(PolestarPicker)
+		walk(HopHopQuestPicker)
 		return n
 	end
 	local function card()
@@ -41,7 +41,7 @@ const HEAD = `
 			if f.psPlayNext and stub.Methods.IsVisible(f) then found = f end
 			for _, c in ipairs(f.children or {}) do walk(c) end
 		end
-		walk(PolestarPicker)
+		walk(HopHopQuestPicker)
 		return found
 	end
 	local function hero() return P.hero and stub.Methods.IsVisible(P.hero) and P.hero or nil end
@@ -49,13 +49,13 @@ const HEAD = `
 		local pn = P.PlayNext()
 		local c = card()
 		return { pn = pn and pn.guide.id, why = pn and pn.why, card = c ~= nil, title = c and c.Title:GetText(),
-			cardWhy = c and c.Why:GetText(), tag = count(PolestarPicker, "Suggested"), lead = count(PolestarPicker, "Suggested for you", false) }
+			cardWhy = c and c.Why:GetText(), tag = count(HopHopQuestPicker, "Suggested"), lead = count(HopHopQuestPicker, "Suggested for you", false) }
 	end
 `;
 
 test('Home with nothing open: Start here is the card (no second one); the details lead with why', () => {
 	const [out] = run(`${HEAD}
-		Polestar.Engine.SetGuide(nil)
+		HopHopQuest.Engine.SetGuide(nil)
 		UI.ShowPicker()
 		local s = state()
 		emit({ s = s, eyebrow = hero() and hero().Eyebrow:GetText(), heroGuide = hero() and hero().psGuide.id })`);
@@ -74,13 +74,13 @@ test('Home with tabs open: the card sits under the active tab card, ahead of Oth
 		local before = state()
 		local c = card()
 		local rows = {}
-		for _, f in ipairs({ PolestarPicker.Body:GetChildren() }) do
+		for _, f in ipairs({ HopHopQuestPicker.Body:GetChildren() }) do
 			if f:IsShown() and rawget(f, "psGuide") and rawget(f, "Note") and not rawget(f, "Front") and not f.psPlayNext then rows[#rows + 1] = f.psGuide.id end
 		end
 		local _, _, _, _, cardY = c:GetPoint(1)
 		local _, _, _, _, heroY = P.hero:GetPoint(1)
 		c.Start:Click()
-		emit({ before = before, rows = rows, cardY = cardY, heroY = heroY, tabs = #Polestar.Engine.GetTabs() })`);
+		emit({ before = before, rows = rows, cardY = cardY, heroY = heroY, tabs = #HopHopQuest.Engine.GetTabs() })`);
 	assert.equal(out.before.card, true);
 	assert.equal(out.before.cardWhy, out.before.why);
 	assert.equal(out.before.lead, 1);
@@ -115,7 +115,7 @@ test('the top suggestion already open, or nothing that fits: no card, no mark, n
 
 test('Browse: the card above the list, the suggested row marked; a folded band is marked instead of unfolded', () => {
 	const [out] = run(`${HEAD}
-		Polestar.Engine.SetGuide(nil)
+		HopHopQuest.Engine.SetGuide(nil)
 		UI.ShowPicker()
 		P.SetCategory("Leveling")
 		local open = state()

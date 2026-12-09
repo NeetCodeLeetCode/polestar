@@ -3,7 +3,7 @@
 // look at the game's UI scales 0.64, 1.0 and 1.5: the guide's card when the
 // guide opens ("Auction house buys for this guide"), the reminder at
 // Orgrimmar's auction house ("N quest items to buy in Orgrimmar", Show me the
-// auctioneer) and the list window (the guide window's menu, /polestar ah).
+// auctioneer) and the list window (the guide window's menu, /hophopquest ah).
 // An Orc Warrior at 37 on the shipped Whirlwind Weapon guide, whose cauldron
 // takes eight of each exile's charm: a long farm no vendor serves.
 // The looks are the built-in six and the skin addons in the download
@@ -20,7 +20,7 @@ const path = require('node:path');
 const { ROOT } = require('../../lib/paths');
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 const SCALES = ['0.64', '1.0', '1.5'];
@@ -54,13 +54,13 @@ function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end`;
 
 // The guide's card: the guide opened afresh (told once per guide), past its catch-up.
-const GUIDE_CARD = `Polestar.CharState().auctionGuides = {}
+const GUIDE_CARD = `HopHopQuest.CharState().auctionGuides = {}
 studio.clearHeadsUps()
-Polestar.UI.AuctionBuys.CheckGuide(${JSON.stringify(GUIDE)})
+HopHopQuest.UI.AuctionBuys.CheckGuide(${JSON.stringify(GUIDE)})
 stub.advance(1)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)
-local m = Polestar.UI.ClassToast.current
+local m = HopHopQuest.UI.ClassToast.current
 return m and m.giver`;
 
 // The reminder: at Orgrimmar's auction house, resting, a new visit.
@@ -69,28 +69,28 @@ w.resting = true
 w.moveTo(1454, 54.6, 65.2)
 play.syncZone()
 w.zone, w.subzone = "Orgrimmar", "The Drag"
-Polestar.CharState().auctionVisit = nil
+HopHopQuest.CharState().auctionVisit = nil
 studio.clearHeadsUps()
-Polestar.UI.AuctionBuys.CheckTown()
+HopHopQuest.UI.AuctionBuys.CheckTown()
 stub.advance(1)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)
-local m = Polestar.UI.ClassToast.current
+local m = HopHopQuest.UI.ClassToast.current
 return m and m.title`;
 
 // The list window, from the guide window's menu.
 const LIST = `studio.clearHeadsUps()
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-local item = Polestar.UI.AuctionBuys.MenuItem()
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+local item = HopHopQuest.UI.AuctionBuys.MenuItem()
 if item then item.onClick() end
 stub.advance(1)
 return item and item.text`;
 
 const PROBE = `local out = {}
 for _, id in ipairs(${JSON.stringify(PROBED).replace(/^\[/, '{').replace(/\]$/, '}')}) do
-	Polestar.Engine.SetGuide(id)
+	HopHopQuest.Engine.SetGuide(id)
 	stub.advance(4)
-	local list, pending = Polestar.AuctionBuys.List("guide")
+	local list, pending = HopHopQuest.AuctionBuys.List("guide")
 	local names = {}
 	for i, e in ipairs(list) do
 		names[i] = e.need .. " " .. e.name .. " (" .. e.why .. (e.kills and (" " .. e.kills) or "") .. ") for " .. e.quests[1].title
@@ -103,9 +103,9 @@ const shots = { probe: { title: 'What some shipped guides ask the auction house 
 for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	const base = skins.pick(id, folder, variant);
 	for (const scale of SCALES) {
-		shots[`${name}-guide-${scale}`] = { title: `${name} at UI scale ${scale}: the guide's card`, capture: ['PolestarGuideFrame', 'PolestarClassToast'], lua: `${base}\n${SCALE(scale)}\n${GUIDE_CARD}` };
-		shots[`${name}-town-${scale}`] = { title: `${name} at UI scale ${scale}: the reminder at Orgrimmar's auction house`, capture: ['PolestarGuideFrame', 'PolestarClassToast'], lua: `${base}\n${SCALE(scale)}\n${TOWN_CARD}` };
-		shots[`${name}-list-${scale}`] = { title: `${name} at UI scale ${scale}: the list window`, capture: ['PolestarAuctionBuys'], lua: `${base}\n${SCALE(scale)}\n${LIST}` };
+		shots[`${name}-guide-${scale}`] = { title: `${name} at UI scale ${scale}: the guide's card`, capture: ['HopHopQuestGuideFrame', 'HopHopQuestClassToast'], lua: `${base}\n${SCALE(scale)}\n${GUIDE_CARD}` };
+		shots[`${name}-town-${scale}`] = { title: `${name} at UI scale ${scale}: the reminder at Orgrimmar's auction house`, capture: ['HopHopQuestGuideFrame', 'HopHopQuestClassToast'], lua: `${base}\n${SCALE(scale)}\n${TOWN_CARD}` };
+		shots[`${name}-list-${scale}`] = { title: `${name} at UI scale ${scale}: the list window`, capture: ['HopHopQuestAuctionBuys'], lua: `${base}\n${SCALE(scale)}\n${LIST}` };
 	}
 }
 
@@ -119,7 +119,7 @@ module.exports = {
 	data: { items: collected(PROBED) },
 	// skins.js's: the client's map tree (a skin may read the continent) and Waymark's pictures.
 	art: skins.art,
-	capture: ['PolestarGuideFrame', 'PolestarClassToast'],
+	capture: ['HopHopQuestGuideFrame', 'HopHopQuestClassToast'],
 	LOOKS,
 	shots,
 };

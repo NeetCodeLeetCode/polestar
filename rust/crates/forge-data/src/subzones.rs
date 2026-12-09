@@ -1,9 +1,9 @@
 //! `forge data subzones`: the subzone names of the walking maps' areas in each client language,
-//! Subzones.lua in the language folders addon/Polestar_<locale> (beside Names.lua; docs/ARCHITECTURE.md,
-//! "Names"). The runtime side: Polestar.Names' kind "subzone" (addon/Polestar/Core/Names.lua), which the
-//! arrow's floor by subzone reads (addon/Polestar/Nav/Walk.lua, named).
+//! Subzones.lua in the language folders addon/HopHopQuest_<locale> (beside Names.lua; docs/ARCHITECTURE.md,
+//! "Names"). The runtime side: HopHopQuest.Names' kind "subzone" (addon/HopHopQuest/Core/Names.lua), which the
+//! arrow's floor by subzone reads (addon/HopHopQuest/Nav/Walk.lua, named).
 //!
-//! A walking map's area (maps format 3: Polestar_Nav's `areaNames`, `forge nav pack`) is a WMOAreaTable
+//! A walking map's area (maps format 3: HopHopQuest_Nav's `areaNames`, `forge nav pack`) is a WMOAreaTable
 //! row, and the walking maps name it as the client names the subzone there, in English: the row's
 //! AreaName, else the AreaTable name of its AreaTableID (forge-navbuild's geom::Tables::from_csv). The
 //! client tells addons only that name, in its own language (GetSubZoneText), and no Lua API names a
@@ -28,7 +28,7 @@ use crate::sources::Http;
 pub const COMMAND: &str = "forge data subzones";
 /// The file in each language folder.
 pub const FILE: &str = "Subzones.lua";
-/// The Polestar.Names kind the file fills.
+/// The HopHopQuest.Names kind the file fills.
 pub const KIND: &str = "subzone";
 /// The Forever client build of the tables: the one the data is built from, the build data/forever's
 /// meta.json names in its client tables source (data_pin; tests/data/subzones.rs holds the two equal). The
@@ -40,7 +40,7 @@ pub const TABLES: [&str; 2] = ["WMOAreaTable", "AreaTable"];
 /// The walking maps' areas collected from their metadata files.
 const AREAS: &str = r#"
 local out = {}
-for _, d in pairs(PolestarPathData or {}) do
+for _, d in pairs(HopHopQuestPathData or {}) do
   if type(d) == "table" and type(d.areaNames) == "table" then
     for id, name in pairs(d.areaNames) do
       if type(id) == "number" and type(name) == "string" then out[#out + 1] = { id, name } end
@@ -55,7 +55,7 @@ fn is_meta(file: &str) -> bool {
 }
 
 /// The walking maps' areas: each WMOAreaTable row id their metadata (Nav<map>.lua in `nav`, the folder
-/// addon/Polestar_Nav/Nav) names in `areaNames`, with that English name. An error when no map has one.
+/// addon/HopHopQuest_Nav/Nav) names in `areaNames`, with that English name. An error when no map has one.
 pub fn walking_areas(nav: &Path) -> Result<BTreeMap<i64, String>, String> {
 	let rd = std::fs::read_dir(nav).map_err(|e| format!("{}: {e}", nav.display()))?;
 	let mut files: Vec<PathBuf> = rd.flatten().filter(|e| is_meta(&e.file_name().to_string_lossy())).map(|e| e.path()).collect();
@@ -100,14 +100,14 @@ pub fn translated(areas: &BTreeMap<i64, String>, names: &BTreeMap<i64, String>) 
 }
 
 /// One language's Subzones.lua: LuaChunks text (forge-core luachunks) of "<id>\t<name>" lines, the name
-/// luachunks::field-escaped, registered through Polestar.Names.AddChunk with the language's locale under
+/// luachunks::field-escaped, registered through HopHopQuest.Names.AddChunk with the language's locale under
 /// the kind "subzone", as Names.lua registers its kinds (names::names_lua). `sources`: what the header
 /// names as its sources.
 pub fn subzones_lua(locale: &str, names: &BTreeMap<i64, String>, sources: &str) -> Result<String, String> {
 	use forge_core::luachunks;
 	let language = locale_info(locale).ok_or_else(|| format!("unknown locale {locale}"))?.language;
 	let mut out = format!(
-		"{}\n-- The subzone names of the walking maps' areas in {language} ({locale}), for Polestar.Names' kind \"{KIND}\"\n-- (addon/Polestar/Core/Names.lua), which the arrow's floor by subzone reads (addon/Polestar/Nav/Walk.lua):\n-- one a line, \"<WMOAreaTable row id>\\t<name>\" (% ; , : | tab and line breaks as %XX), the rows whose name\n-- here is not the English one Polestar_Nav's walking maps carry. Names of the game belong to Blizzard\n-- Entertainment.\n\nlocal N = Polestar and Polestar.Names\nif not (N and N.AddChunk) then return end\nlocal function R(kind, lo, hi, text) N.AddChunk({}, kind, lo, hi, text) end\n",
+		"{}\n-- The subzone names of the walking maps' areas in {language} ({locale}), for HopHopQuest.Names' kind \"{KIND}\"\n-- (addon/HopHopQuest/Core/Names.lua), which the arrow's floor by subzone reads (addon/HopHopQuest/Nav/Walk.lua):\n-- one a line, \"<WMOAreaTable row id>\\t<name>\" (% ; , : | tab and line breaks as %XX), the rows whose name\n-- here is not the English one HopHopQuest_Nav's walking maps carry. Names of the game belong to Blizzard\n-- Entertainment.\n\nlocal N = HopHopQuest and HopHopQuest.Names\nif not (N and N.AddChunk) then return end\nlocal function R(kind, lo, hi, text) N.AddChunk({}, kind, lo, hi, text) end\n",
 		forge_guide::emit::header("lua", COMMAND, sources),
 		lua_string(locale)
 	);
@@ -119,7 +119,7 @@ pub fn subzones_lua(locale: &str, names: &BTreeMap<i64, String>, sources: &str) 
 }
 
 pub struct Options {
-	/// The checkout (package.json, addon/Polestar/Polestar.toc).
+	/// The checkout (package.json, addon/HopHopQuest/HopHopQuest.toc).
 	pub root: PathBuf,
 	pub locales: Vec<String>,
 	pub offline: bool,
@@ -128,7 +128,7 @@ pub struct Options {
 	pub sources: PathBuf,
 	/// The data whose client build the tables must be (data/forever).
 	pub data: PathBuf,
-	/// The walking maps' metadata (addon/Polestar_Nav/Nav).
+	/// The walking maps' metadata (addon/HopHopQuest_Nav/Nav).
 	pub nav: PathBuf,
 	pub out: PathBuf,
 }
@@ -143,7 +143,7 @@ impl Options {
 			build: BUILD.to_string(),
 			sources: root.join("data/sources"),
 			data: root.join("data/forever"),
-			nav: root.join("addon/Polestar_Nav/Nav"),
+			nav: root.join("addon/HopHopQuest_Nav/Nav"),
 			out: root.join("addon"),
 		}
 	}

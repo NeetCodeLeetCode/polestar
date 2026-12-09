@@ -2,7 +2,7 @@
 // Community guides, end to end. The packs are built by the CLI into a temp AddOns
 // folder:
 //
-//   acceptance-good                         made by `polestar new --yes` in
+//   acceptance-good                         made by `hophopquest new --yes` in
 //                                           before(), then a second guide
 //                                           (tests/fixtures/packs/acceptance-farms.guide)
 //   tests/fixtures/packs/acceptance-bad/    imposter/: a pack source reusing the
@@ -11,7 +11,7 @@
 //                                           addons the CLI would never write: a
 //                                           guide under forever/, and format 2
 //
-// Then the real Polestar (every module), our committed pack and those addons
+// Then the real HopHopQuest (every module), our committed pack and those addons
 // load through their TOCs on the Lua harness, the AddOns list (stub.addons)
 // and TOC fields (stub.addonMeta) as the client reports them. Needs
 // data/forever (the build) and Lua 5.1; skips without them.
@@ -37,15 +37,15 @@ function hasLua() {
 
 const skip = needs('races.json') || (!process.env.LUA && !hasLua() && 'no Lua 5.1');
 
-const GOOD = 'PolestarPack_AcceptanceGood';
-const IMPOSTER = 'PolestarPack_AcceptanceImposter';
-const STRAY = 'PolestarPack_AcceptanceStray';
-const FUTURE = 'PolestarPack_AcceptanceFuture';
+const GOOD = 'HopHopQuestPack_AcceptanceGood';
+const IMPOSTER = 'HopHopQuestPack_AcceptanceImposter';
+const STRAY = 'HopHopQuestPack_AcceptanceStray';
+const FUTURE = 'HopHopQuestPack_AcceptanceFuture';
 const WESTFALL = 'forever/alliance/02-westfall';
 
-function polestar(args, cwd, env = {}) {
-	const r = cli.polestar(args, { cwd, env });
-	assert.equal(r.status, 0, `polestar ${args.join(' ')}:\n${r.stdout}${r.stderr}`);
+function hophopquest(args, cwd, env = {}) {
+	const r = cli.hophopquest(args, { cwd, env });
+	assert.equal(r.status, 0, `hophopquest ${args.join(' ')}:\n${r.stdout}${r.stderr}`);
 	return r;
 }
 
@@ -70,41 +70,41 @@ let tmp;
 
 before(() => {
 	if (skip) return;
-	tmp = tmpdir('polestar-acceptance-');
+	tmp = tmpdir('hophopquest-acceptance-');
 	const dest = path.join(tmp, 'AddOns');
 	fs.mkdirSync(dest);
 	// The pack `new` makes (no origin: no workflow), plus a second guide; it
 	// lints clean, playtests, packs and installs with --dest.
 	goodSrc = path.join(tmp, 'acceptance-good');
-	polestar(['new', goodSrc, '--yes', '--id', 'acceptance-good', '--title', 'Acceptance Good', '--author', 'Ann Example', '--license', 'CC-BY-4.0'], tmp, { POLESTAR_ORIGIN_URL: '' });
+	hophopquest(['new', goodSrc, '--yes', '--id', 'acceptance-good', '--title', 'Acceptance Good', '--author', 'Ann Example', '--license', 'CC-BY-4.0'], tmp, { HOPHOPQUEST_ORIGIN_URL: '' });
 	fs.copyFileSync(path.join(FIXTURES, 'acceptance-farms.guide'), path.join(goodSrc, 'guides', 'farms.guide'));
 	// Lint moved to forge: checked when this checkout has a forge build.
 	const lint = cli.forge(['guide', 'lint'], { cwd: goodSrc });
 	if (lint) assert.match(lint.stdout, /lint ok: 2 files, 2 guides: 0 errors, 0 warnings/, lint.stderr);
-	const play = polestar(['playtest'], goodSrc);
+	const play = hophopquest(['playtest'], goodSrc);
 	assert.match(play.stdout, /ok {2}acceptance-good\/example/);
 	// Packing moved to forge too: checked when this checkout has a forge build.
 	const packed = cli.forge(['release', 'pack'], { cwd: goodSrc });
 	if (packed) assert.equal(packed.status, 0, packed.stdout + packed.stderr);
 	zip = packed && path.join(goodSrc, 'dist', `${GOOD}-0.1.0.zip`);
-	polestar(['install', '--dest', dest], goodSrc);
+	hophopquest(['install', '--dest', dest], goodSrc);
 	const imposterSrc = path.join(tmp, 'imposter');
 	fs.cpSync(path.join(FIXTURES, 'acceptance-bad', 'imposter'), imposterSrc, { recursive: true });
-	polestar(['install', imposterSrc, '--dest', dest], ROOT);
+	hophopquest(['install', imposterSrc, '--dest', dest], ROOT);
 	for (const name of [STRAY, FUTURE]) fs.cpSync(path.join(FIXTURES, 'acceptance-bad', name), path.join(dest, name), { recursive: true });
 	good = path.join(dest, GOOD);
 	addons = [
-		{ name: 'Polestar', dir: path.join(ADDONS, 'Polestar') },
-		{ name: 'Polestar_Guides', dir: path.join(ADDONS, 'Polestar_Guides') },
-		// Both faction parts (Polestar loads only the player's in game): Alliance and Horde characters play here.
-		{ name: 'Polestar_Guides_Alliance', dir: path.join(ADDONS, 'Polestar_Guides_Alliance') },
-		{ name: 'Polestar_Guides_Horde', dir: path.join(ADDONS, 'Polestar_Guides_Horde') },
+		{ name: 'HopHopQuest', dir: path.join(ADDONS, 'HopHopQuest') },
+		{ name: 'HopHopQuest_Guides', dir: path.join(ADDONS, 'HopHopQuest_Guides') },
+		// Both faction parts (HopHopQuest loads only the player's in game): Alliance and Horde characters play here.
+		{ name: 'HopHopQuest_Guides_Alliance', dir: path.join(ADDONS, 'HopHopQuest_Guides_Alliance') },
+		{ name: 'HopHopQuest_Guides_Horde', dir: path.join(ADDONS, 'HopHopQuest_Guides_Horde') },
 		...fs.readdirSync(dest).sort().map((name) => ({ name, dir: path.join(dest, name) })),
 	];
 });
 
 // A level-5 Human in Goldshire, every addon loaded (the too-new one too: the
-// client loads it, Polestar refuses it) plus `extra` ([{ name, dir }]), logged in.
+// client loads it, HopHopQuest refuses it) plus `extra` ([{ name, dir }]), logged in.
 function run(script, { saved, world = '', extra = [] } = {}) {
 	const all = [...addons, ...extra];
 	const list = all.map((a) => `{ name = ${luaStr(a.name)}, loaded = true }`).join(', ');
@@ -124,10 +124,10 @@ w.moveTo(1429, 42.9, 65.6)
 w.level = 5
 ${world}`,
 		addons: all.map(({ name, dir }) => ({ name, dir })),
-		saved: saved ? { Polestar: saved } : undefined,
+		saved: saved ? { HopHopQuest: saved } : undefined,
 		login: true,
 		script: `stub.advance(0.5)
-G, E, UI = Polestar.Guides, Polestar.Engine, Polestar.UI
+G, E, UI = HopHopQuest.Guides, HopHopQuest.Engine, HopHopQuest.UI
 function flush() stub.advance(0.25) end
 function rowOf(addon)
 	for _, r in ipairs(UI.Packs.view.rows) do if r:IsShown() and r.psRecord.addon == addon then return r end end
@@ -140,7 +140,7 @@ function titles(entries)
 end
 function nav()
 	local out = {}
-	for _, b in ipairs(PolestarPicker.navButtons) do
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do
 		if b:IsShown() then out[#out + 1] = (b.psHeading and "# " or "") .. b.Label:GetText() end
 	end
 	return out
@@ -158,7 +158,7 @@ test('the pack made by `new` lints, playtests, packs and installs with --dest', 
 	if (zip) assert.ok(fs.existsSync(zip), zip);
 	assert.deepEqual(fs.readdirSync(good).sort(), ['Guides.lua', 'LICENSE-DATA.txt', 'LICENSE.txt', `${GOOD}.toc`, 'MapFrames.lua', 'Pack.lua'].sort());
 	assert.equal(fs.readFileSync(path.join(good, 'LICENSE.txt'), 'utf8'), fs.readFileSync(path.join(goodSrc, 'LICENSE'), 'utf8'));
-	assert.equal(tocMeta(good)['X-Polestar-Pack'], 'acceptance-good');
+	assert.equal(tocMeta(good)['X-HopHopQuest-Pack'], 'acceptance-good');
 });
 
 test('beside ours: a row with its credits, its own picker entry, credits in the details, and a hand-over to our guide', { skip }, () => {
@@ -170,7 +170,7 @@ test('beside ours: a row with its credits, its own picker entry, credits in the 
 		UI.ShowPicker()
 		local P = UI.Picker
 		P.SetCategory("pack:acceptance-good")
-		local picker = { nav = nav(), title = PolestarPicker.Title:GetText(), entries = titles(P.Entries("", "pack:acceptance-good")),
+		local picker = { nav = nav(), title = HopHopQuestPicker.Title:GetText(), entries = titles(P.Entries("", "pack:acceptance-good")),
 			leveling = titles(P.Entries("", "Leveling")) }
 		P.Select("acceptance-good/example")
 		local credits = shownText(P.details.Credits)
@@ -186,7 +186,7 @@ test('beside ours: a row with its credits, its own picker entry, credits in the 
 	assert.ok(!out.picker.leveling.some((e) => e.startsWith('acceptance-good/')), 'our categories list only our guides');
 	assert.ok(out.picker.leveling.includes(WESTFALL));
 	assert.equal(out.credits, 'By Ann Example  ·  Acceptance Good 0.1.0  ·  CC-BY-4.0');
-	assert.equal(out.ours, 'By Polestar');
+	assert.equal(out.ours, 'By HopHopQuest');
 	assert.equal(out.next, WESTFALL);
 });
 
@@ -196,7 +196,7 @@ test('beside ours: a row with its credits, its own picker entry, credits in the 
 // step, which stays a step), ends it.
 test('the example guide played to its end hands over to our Westfall guide', { skip }, () => {
 	const [out] = run(`
-		Polestar.Set("behavior.guideEnd", "continue")
+		HopHopQuest.Set("behavior.guideEnd", "continue")
 		E.OpenTab("acceptance-good/example"); flush()
 		local start = { guide = E.GetGuide().id, step = E.GetStepIndex() }
 		local w = stub.world
@@ -227,7 +227,7 @@ test('the bad addons\' refusals show on the page and our guides are untouched', 
 			westfall = { title = westfall.title, pack = westfall.pack }, example = { title = example.title, pack = example.pack },
 			stray_walk = G.Get("acceptance-stray/walk") ~= nil, future_guide = G.Get("acceptance-future/a") ~= nil,
 			count = G.Pack("acceptance-good").guideCount, ours = G.Pack("guides").guideCount, oursProblems = #G.Pack("guides").problems })`);
-	assert.match(out.imposter.status, /^refused: Pack id acceptance-good is already taken by PolestarPack_AcceptanceGood; PolestarPack_AcceptanceImposter was refused\. 1 guide dropped\.$/);
+	assert.match(out.imposter.status, /^refused: Pack id acceptance-good is already taken by HopHopQuestPack_AcceptanceGood; HopHopQuestPack_AcceptanceImposter was refused\. 1 guide dropped\.$/);
 	assert.equal(out.imposter.switch, false);
 	assert.equal(out.stray.problems, '1 problem');
 	assert.match(out.stray.list, /Guide forever\/alliance\/02-westfall was refused: its id must start with acceptance-stray\//);
@@ -278,7 +278,7 @@ test('switching the pack off and on hides and restores its guides and its open t
 test('suggestions come from the chosen pack and fall back to ours for a character it does not cover', { skip }, () => {
 	const script = `
 		local r = { default = G.Suggest() }
-		Polestar.Set("behavior.suggestFrom", "acceptance-good")
+		HopHopQuest.Set("behavior.suggestFrom", "acceptance-good")
 		r.source = G.SuggestSource()
 		r.chosen = G.Suggest()
 		emit(r)`;
@@ -297,25 +297,25 @@ w.race, w.raceName, w.faction, w.class, w.className = "Orc", "Orc", "Horde", "WA
 });
 
 test('Install greets a new character on a profile that saw the beta notice, walks its pages and reopens from About', { skip }, () => {
-	const saved = 'PolestarDB = { schema = 1, settings = {}, betaNoticeSeen = true }';
+	const saved = 'HopHopQuestDB = { schema = 1, settings = {}, betaNoticeSeen = true }';
 	const [out] = run(`
 		stub.advance(3)
 		local Wel = UI.Welcome
-		local first = PolestarWelcome ~= nil and PolestarWelcome:IsShown()
+		local first = HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown()
 		local pages = {}
 		repeat
 			pages[#pages + 1] = select(4, Wel.Page())
-			local more = PolestarWelcome.Next:IsShown()
-			if more then PolestarWelcome.Next:Click() end
+			local more = HopHopQuestWelcome.Next:IsShown()
+			if more then HopHopQuestWelcome.Next:Click() end
 		until not more or #pages > 8
-		local next = PolestarWelcome.Next:IsShown()
-		PolestarWelcome.Browse:Click()
-		local closed = not PolestarWelcome:IsShown()
+		local next = HopHopQuestWelcome.Next:IsShown()
+		HopHopQuestWelcome.Browse:Click()
+		local closed = not HopHopQuestWelcome:IsShown()
 		UI.ShowOptions("about")
 		UI.Options.view.Install:Click()
 		emit({ first = first, guide = G.Get(G.Suggest()).title, pages = pages, next = next, closed = closed,
-			seen = PolestarDB.welcomeSeen, char = PolestarCharDB.welcomeSeen, old = PolestarDB.betaNoticeSeen or false,
-			reopened = PolestarWelcome:IsShown(), title = select(4, Wel.Page()) })`, { saved });
+			seen = HopHopQuestDB.welcomeSeen, char = HopHopQuestCharDB.welcomeSeen, old = HopHopQuestDB.betaNoticeSeen or false,
+			reopened = HopHopQuestWelcome:IsShown(), title = select(4, Wel.Page()) })`, { saved });
 	assert.equal(out.first, true);
 	// Groups and dungeons: group quests, and the fork's Dungeon quests row (UI/DungeonOffer.lua) while dungeons in the
 	// route are held back (Core/Init.lua's ns.dungeonRoute).
@@ -328,8 +328,8 @@ test('Install greets a new character on a profile that saw the beta notice, walk
 	assert.equal(out.reopened, true);
 	assert.equal(out.title, 'Hello, Testchar');
 
-	const [again] = run('stub.advance(10)\nemit({ shown = PolestarWelcome ~= nil and PolestarWelcome:IsShown() })', {
-		saved: 'PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }',
+	const [again] = run('stub.advance(10)\nemit({ shown = HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown() })', {
+		saved: 'HopHopQuestDB = { schema = 1, settings = {}, welcomeSeen = 1 }\nHopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }',
 	});
 	assert.equal(again.shown, false, 'the next login of that character does not show it');
 });
@@ -337,12 +337,12 @@ test('Install greets a new character on a profile that saw the beta notice, walk
 test('a "|" in a pack and its guide prints literally in the guide window and the picker, escaped exactly once', { skip }, () => {
 	const src = path.join(tmp, 'pipe');
 	fs.mkdirSync(path.join(src, 'guides'), { recursive: true });
-	fs.writeFileSync(path.join(src, 'pack.json'), JSON.stringify({ id: 'pipe', title: 'Pipe |cffff0000Red|r', author: 'Pi|pe', version: '1.0.0', license: 'CC0-1.0', source: 'My |Hitem:1|h notes', folder: 'PolestarPack_Pipe' }));
+	fs.writeFileSync(path.join(src, 'pack.json'), JSON.stringify({ id: 'pipe', title: 'Pipe |cffff0000Red|r', author: 'Pi|pe', version: '1.0.0', license: 'CC0-1.0', source: 'My |Hitem:1|h notes', folder: 'HopHopQuestPack_Pipe' }));
 	fs.writeFileSync(path.join(src, 'guides', 'walk.guide'), [
 		'guide pipe/walk', 'title Walk |cffff0000Red|r', 'faction Alliance', 'levels 5-10', 'zone Elwynn Forest', '',
 		'step Step |Hone', '  tip Mind the |cffff0000red|r sign.', '  goto 24.2,74.5 "Mill |cffgold" r 30', '',
 	].join('\n'));
-	const out = path.join(tmp, 'pipe-out', 'PolestarPack_Pipe');
+	const out = path.join(tmp, 'pipe-out', 'HopHopQuestPack_Pipe');
 	// The pack built as `forge guide compile` builds it (the JS library both compilers match byte for byte).
 	const { buildPack } = require('../tools/lib/pack/build');
 	const { commandPack } = require('../tools/lib/pack/locate');
@@ -357,12 +357,12 @@ test('a "|" in a pack and its guide prints literally in the guide window and the
 			end
 			for _, c in ipairs(f.children or {}) do walk(c) end
 		end
-		walk(PolestarGuideFrame)
+		walk(HopHopQuestGuideFrame)
 		UI.ShowPicker()
 		UI.Picker.SetCategory("pack:pipe")
 		UI.Picker.Select("pipe/walk")
-		emit({ guide = E.GetGuide() and E.GetGuide().id, texts = texts, header = PolestarPicker.Title:GetText(),
-			credits = UI.Picker.details.Credits:GetText(), source = UI.Picker.details.Source:GetText() })`, { extra: [{ name: 'PolestarPack_Pipe', dir: out }] });
+		emit({ guide = E.GetGuide() and E.GetGuide().id, texts = texts, header = HopHopQuestPicker.Title:GetText(),
+			credits = UI.Picker.details.Credits:GetText(), source = UI.Picker.details.Source:GetText() })`, { extra: [{ name: 'HopHopQuestPack_Pipe', dir: out }] });
 	assert.equal(r.guide, 'pipe/walk');
 	const all = r.texts.join('\n');
 	for (const want of ['Walk ||cffff0000Red||r', 'Mind the ||cffff0000red||r sign.']) assert.ok(all.includes(want), `${want} in:\n${all}`);

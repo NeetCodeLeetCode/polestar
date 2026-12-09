@@ -8,4 +8,4 @@ section: players
   line comes back only when the live step changes, not when you pin or skip
   to another step. Riders who learn their land speed no longer walk at a
   slower speed than the plan's own. The On the way toast no longer follows
-  the arrow while Polestar is hidden.
+  the arrow while HopHopQuest is hidden.

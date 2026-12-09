@@ -28,7 +28,7 @@ use sha2::{Digest, Sha256};
 use crate::tables::{self, compare_versions, is_build, Product};
 
 pub const BUILDS_URL: &str = "https://wago.tools/api/builds";
-const USER_AGENT: &str = "polestar-data-build";
+const USER_AGENT: &str = "hophopquest-data-build";
 /// The pfQuest commit the data is built from.
 pub const PFQUEST_COMMIT: &str = "104f35678ca39ab1fb78b655f815cc7016f5e0c8";
 pub const DEFS_REPO: &str = "https://github.com/wowdev/WoWDBDefs";
@@ -488,7 +488,7 @@ pub fn web_xp(sources: &Path, ids: &[f64], log: &dyn Fn(&str)) -> Result<Vec<Str
 		return Ok(warnings);
 	}
 	log(&format!("looking up quest XP for {} quests on the two web quest databases", todo.len()));
-	let http = Http::new(Duration::from_secs(30), "Mozilla/5.0 (polestar-data-build)");
+	let http = Http::new(Duration::from_secs(30), "Mozilla/5.0 (hophopquest-data-build)");
 	let host = wft_host();
 	let pages: Option<rustc_hash::FxHashMap<i64, String>> = match http.get(&format!("https://{host}/sitemap-0.xml"), JSON_MAX_BYTES) {
 		Ok(sm) => {

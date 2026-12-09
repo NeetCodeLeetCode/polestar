@@ -19,7 +19,7 @@ const row = (extra) => ({ quests: [701], name: 'x', code: 'low-drop', why: 'why'
 
 test('the committed list is the one data/codex/slow-quests.json builds (slowquests check)', () => {
 	const lua = SQ.toLua(SQ.buildSlowList(LIST, db, classQuests));
-	assert.equal(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Core', 'SlowQuestList.lua'), 'utf8'), lua, 'run node tools/polestar.js slowquests build');
+	assert.equal(fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Core', 'SlowQuestList.lua'), 'utf8'), lua, 'run node tools/hophopquest.js slowquests build');
 });
 
 test('every slow row has 2 sources, a review date and a reason, and is no class quest', () => {
@@ -73,12 +73,12 @@ test('the list judges no kill count, drop chance or time: a row stays whatever t
 	}
 	// And the list names no score, level or margin setting.
 	for (const key of ['margin', 'level']) assert.equal(key in LIST, false, `${key} is gone`);
-	const lua = fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Core', 'SlowQuestList.lua'), 'utf8');
+	const lua = fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Core', 'SlowQuestList.lua'), 'utf8');
 	assert.equal(/SlowAt|outlevelled/.test(lua), false, 'the build writes no level table');
 });
 
 test('the report names each row with its age and when a review is due', () => {
-	const out = require('node:child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'polestar.js'), 'slowquests', 'report', '--today', '2026-12-30'], { encoding: 'utf8' });
+	const out = require('node:child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'hophopquest.js'), 'slowquests', 'report', '--today', '2026-12-30'], { encoding: 'utf8' });
 	assert.match(out, /Guile of the Raptor \(701 702 847\) \| low-drop \| 32 days \(review due\)/);
 	assert.match(out, /keep Consumed by Hatred/);
 });

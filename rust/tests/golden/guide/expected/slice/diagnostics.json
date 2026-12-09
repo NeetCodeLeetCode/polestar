@@ -8,7 +8,7 @@
 			"line": 7,
 			"severity": "error",
 			"message": "`next` points to unknown guide \"forever/alliance/02-westfall\"",
-			"hint": "list guide ids with `polestar find --kind guide <text>`"
+			"hint": "list guide ids with `hophopquest find --kind guide <text>`"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -21,7 +21,7 @@
 			"line": 152,
 			"severity": "error",
 			"message": "item 247834 is not in data; give its name: `collect 247834 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -35,49 +35,49 @@
 			"line": 153,
 			"severity": "error",
 			"message": "quest 91741 is not in data; give its title: `accept 91741 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 156,
 			"severity": "error",
 			"message": "quest 91741 is not in data; give its title: `turnin 91741 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 157,
 			"severity": "error",
 			"message": "quest 92124 is not in data; give its title: `accept 92124 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 158,
 			"severity": "error",
 			"message": "quest 92124 is not in data; give its title: `turnin 92124 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 159,
 			"severity": "error",
 			"message": "quest 91743 is not in data; give its title: `accept 91743 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 164,
 			"severity": "error",
 			"message": "quest 92479 is not in data; give its title: `accept 92479 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 173,
 			"severity": "error",
 			"message": "item 247839 is not in data; give its name: `collect 247839 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -97,42 +97,42 @@
 			"line": 178,
 			"severity": "error",
 			"message": "quest 91743 is not in data; give its title: `turnin 91743 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 179,
 			"severity": "error",
 			"message": "quest 91745 is not in data; give its title: `accept 91745 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 182,
 			"severity": "error",
 			"message": "quest 92479 is not in data; give its title: `turnin 92479 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 216,
 			"severity": "error",
 			"message": "quest 91745 is not in data; give its title: `turnin 91745 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 217,
 			"severity": "error",
 			"message": "quest 91752 is not in data; give its title: `accept 91752 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 222,
 			"severity": "error",
 			"message": "item 247886 is not in data; give its name: `collect 247886 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -152,112 +152,112 @@
 			"line": 230,
 			"severity": "error",
 			"message": "quest 96627 is not in data; give its title: `accept 96627 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 231,
 			"severity": "error",
 			"message": "quest 91752 is not in data; give its title: `turnin 91752 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 232,
 			"severity": "error",
 			"message": "quest 91758 is not in data; give its title: `accept 91758 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 233,
 			"severity": "error",
 			"message": "quest 91758 is not in data; give its title: `turnin 91758 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 234,
 			"severity": "error",
 			"message": "quest 91772 is not in data; give its title: `accept 91772 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 244,
 			"severity": "error",
 			"message": "quest 91772 is not in data; give its title: `turnin 91772 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 247,
 			"severity": "error",
 			"message": "quest 91775 is not in data; give its title: `accept 91775 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 253,
 			"severity": "error",
 			"message": "quest 96627 is not in data; give its title: `turnin 96627 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 254,
 			"severity": "error",
 			"message": "quest 95998 is not in data; give its title: `accept 95998 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 255,
 			"severity": "error",
 			"message": "quest 95998 is not in data; give its title: `complete 95998 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 256,
 			"severity": "error",
 			"message": "quest 95998 is not in data; give its title: `turnin 95998 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 257,
 			"severity": "error",
 			"message": "quest 96626 is not in data; give its title: `accept 96626 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 258,
 			"severity": "error",
 			"message": "quest 91751 is not in data; give its title: `accept 91751 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 259,
 			"severity": "error",
 			"message": "quest 99127 is not in data; give its title: `accept 99127 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 260,
 			"severity": "error",
 			"message": "quest 99143 is not in data; give its title: `accept 99143 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 264,
 			"severity": "error",
 			"message": "item 286205 is not in data; give its name: `collect 286205 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -277,14 +277,14 @@
 			"line": 267,
 			"severity": "error",
 			"message": "quest 99127 is not in data; give its title: `turnin 99127 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 268,
 			"severity": "error",
 			"message": "quest 99128 is not in data; give its title: `accept 99128 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -303,7 +303,7 @@
 			"line": 274,
 			"severity": "error",
 			"message": "item 286209 is not in data; give its name: `collect 286209 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -323,56 +323,56 @@
 			"line": 277,
 			"severity": "error",
 			"message": "quest 99128 is not in data; give its title: `turnin 99128 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 278,
 			"severity": "error",
 			"message": "quest 99129 is not in data; give its title: `accept 99129 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 279,
 			"severity": "error",
 			"message": "quest 99143 is not in data; give its title: `turnin 99143 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 283,
 			"severity": "error",
 			"message": "quest 96626 is not in data; give its title: `complete 96626 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 284,
 			"severity": "error",
 			"message": "quest 96626 is not in data; give its title: `turnin 96626 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 285,
 			"severity": "error",
 			"message": "quest 99129 is not in data; give its title: `turnin 99129 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 286,
 			"severity": "error",
 			"message": "quest 99130 is not in data; give its title: `accept 99130 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 300,
 			"severity": "error",
 			"message": "item 248001 is not in data; give its name: `collect 248001 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -392,7 +392,7 @@
 			"line": 301,
 			"severity": "error",
 			"message": "item 248002 is not in data; give its name: `collect 248002 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -412,7 +412,7 @@
 			"line": 305,
 			"severity": "error",
 			"message": "item 286214 is not in data; give its name: `collect 286214 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -432,7 +432,7 @@
 			"line": 306,
 			"severity": "error",
 			"message": "item 286215 is not in data; give its name: `collect 286215 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -452,7 +452,7 @@
 			"line": 353,
 			"severity": "error",
 			"message": "item 1972 is not in data; give its name: `collect 1972 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -466,28 +466,28 @@
 			"line": 354,
 			"severity": "error",
 			"message": "quest 184 is not in data; give its title: `accept 184 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 358,
 			"severity": "error",
 			"message": "quest 99130 is not in data; give its title: `turnin 99130 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 359,
 			"severity": "error",
 			"message": "quest 99131 is not in data; give its title: `accept 99131 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 364,
 			"severity": "error",
 			"message": "quest 91775 is not in data; give its title: `turnin 91775 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -501,7 +501,7 @@
 			"line": 377,
 			"severity": "error",
 			"message": "item 247877 is not in data; give its name: `collect 247877 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -521,28 +521,28 @@
 			"line": 381,
 			"severity": "error",
 			"message": "quest 91723 is not in data; give its title: `accept 91723 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 382,
 			"severity": "error",
 			"message": "quest 91725 is not in data; give its title: `accept 91725 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 389,
 			"severity": "error",
 			"message": "quest 91733 is not in data; give its title: `accept 91733 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 393,
 			"severity": "error",
 			"message": "item 247813 is not in data; give its name: `collect 247813 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -562,7 +562,7 @@
 			"line": 394,
 			"severity": "error",
 			"message": "item 247817 is not in data; give its name: `collect 247817 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -582,7 +582,7 @@
 			"line": 395,
 			"severity": "error",
 			"message": "item 247818 is not in data; give its name: `collect 247818 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -602,21 +602,21 @@
 			"line": 401,
 			"severity": "error",
 			"message": "quest 91733 is not in data; give its title: `turnin 91733 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 407,
 			"severity": "error",
 			"message": "quest 91732 is not in data; give its title: `accept 91732 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 426,
 			"severity": "error",
 			"message": "item 247805 is not in data; give its name: `collect 247805 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -642,7 +642,7 @@
 			"line": 436,
 			"severity": "error",
 			"message": "item 247816 is not in data; give its name: `collect 247816 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -662,84 +662,84 @@
 			"line": 440,
 			"severity": "error",
 			"message": "quest 91723 is not in data; give its title: `turnin 91723 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 441,
 			"severity": "error",
 			"message": "quest 91724 is not in data; give its title: `accept 91724 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 442,
 			"severity": "error",
 			"message": "quest 91725 is not in data; give its title: `turnin 91725 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 452,
 			"severity": "error",
 			"message": "quest 91751 is not in data; give its title: `turnin 91751 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 453,
 			"severity": "error",
 			"message": "quest 99131 is not in data; give its title: `turnin 99131 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 469,
 			"severity": "error",
 			"message": "item 4536 is not in data; give its name: `buy 4536 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 473,
 			"severity": "error",
 			"message": "quest 91736 is not in data; give its title: `accept 91736 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 474,
 			"severity": "error",
 			"message": "quest 91736 is not in data; give its title: `turnin 91736 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 475,
 			"severity": "error",
 			"message": "item 247824 is not in data; give its name: `collect 247824 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 481,
 			"severity": "error",
 			"message": "quest 91738 is not in data; give its title: `accept 91738 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 482,
 			"severity": "error",
 			"message": "quest 91738 is not in data; give its title: `turnin 91738 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 513,
 			"severity": "error",
 			"message": "item 247826 is not in data; give its name: `collect 247826 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -753,21 +753,21 @@
 			"line": 514,
 			"severity": "error",
 			"message": "quest 91740 is not in data; give its title: `accept 91740 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 518,
 			"severity": "error",
 			"message": "quest 91740 is not in data; give its title: `turnin 91740 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 527,
 			"severity": "error",
 			"message": "quest 91732 is not in data; give its title: `turnin 91732 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -780,7 +780,7 @@
 			"line": 535,
 			"severity": "error",
 			"message": "quest 91724 is not in data; give its title: `turnin 91724 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -794,7 +794,7 @@
 			"line": 542,
 			"severity": "error",
 			"message": "quest 94774 is not in data; give its title: `accept 94774 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -808,7 +808,7 @@
 			"line": 553,
 			"severity": "error",
 			"message": "quest 94792 is not in data; give its title: `accept 94792 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -821,14 +821,14 @@
 			"line": 555,
 			"severity": "error",
 			"message": "quest 94792 is not in data; give its title: `turnin 94792 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 556,
 			"severity": "error",
 			"message": "quest 94863 is not in data; give its title: `accept 94863 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -841,14 +841,14 @@
 			"line": 558,
 			"severity": "error",
 			"message": "quest 94863 is not in data; give its title: `turnin 94863 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 559,
 			"severity": "error",
 			"message": "quest 94864 is not in data; give its title: `accept 94864 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -861,21 +861,21 @@
 			"line": 561,
 			"severity": "error",
 			"message": "quest 94864 is not in data; give its title: `turnin 94864 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 562,
 			"severity": "error",
 			"message": "quest 94793 is not in data; give its title: `accept 94793 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
 			"line": 563,
 			"severity": "error",
 			"message": "quest 94793 is not in data; give its title: `turnin 94793 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/alliance/human/01-elwynn-forest.guide",
@@ -916,7 +916,7 @@
 			"line": 6,
 			"severity": "error",
 			"message": "`next` points to unknown guide \"forever/horde/03-silverpine-forest\"",
-			"hint": "list guide ids with `polestar find --kind guide <text>`"
+			"hint": "list guide ids with `hophopquest find --kind guide <text>`"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/02-the-barrens.guide",
@@ -956,14 +956,14 @@
 			"line": 188,
 			"severity": "error",
 			"message": "quest 97253 is not in data; give its title: `accept 97253 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/02-the-barrens.guide",
 			"line": 196,
 			"severity": "error",
 			"message": "item 277331 is not in data; give its name: `collect 277331 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/02-the-barrens.guide",
@@ -983,7 +983,7 @@
 			"line": 199,
 			"severity": "error",
 			"message": "quest 97253 is not in data; give its title: `turnin 97253 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/02-the-barrens.guide",
@@ -1004,14 +1004,14 @@
 			"line": 246,
 			"severity": "error",
 			"message": "reward item 5176 is not in data; give its name: `5176 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/02-the-barrens.guide",
 			"line": 246,
 			"severity": "error",
 			"message": "reward item 263412 is not in data; give its name: `263412 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/02-the-barrens.guide",
@@ -1074,14 +1074,14 @@
 			"line": 120,
 			"severity": "error",
 			"message": "quest 97279 is not in data; give its title: `accept 97279 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 133,
 			"severity": "error",
 			"message": "item 277653 is not in data; give its name: `collect 277653 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1101,56 +1101,56 @@
 			"line": 149,
 			"severity": "error",
 			"message": "quest 98576 is not in data; give its title: `accept 98576 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 152,
 			"severity": "error",
 			"message": "quest 98575 is not in data; give its title: `accept 98575 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 154,
 			"severity": "error",
 			"message": "quest 97279 is not in data; give its title: `turnin 97279 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 156,
 			"severity": "error",
 			"message": "quest 98575 is not in data; give its title: `turnin 98575 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 166,
 			"severity": "error",
 			"message": "quest 98576 is not in data; give its title: `turnin 98576 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 248,
 			"severity": "error",
 			"message": "quest 96652 is not in data; give its title: `accept 96652 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 269,
 			"severity": "error",
 			"message": "quest 96821 is not in data; give its title: `accept 96821 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 273,
 			"severity": "error",
 			"message": "npc 266850 is not in data; give its name: `kill 266850 \"Target name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1170,7 +1170,7 @@
 			"line": 274,
 			"severity": "error",
 			"message": "npc 266849 is not in data; give its name: `kill 266849 \"Target name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1190,77 +1190,77 @@
 			"line": 278,
 			"severity": "error",
 			"message": "quest 96652 is not in data; give its title: `turnin 96652 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 279,
 			"severity": "error",
 			"message": "quest 96604 is not in data; give its title: `accept 96604 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 280,
 			"severity": "error",
 			"message": "quest 96604 is not in data; give its title: `complete 96604 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 281,
 			"severity": "error",
 			"message": "quest 96604 is not in data; give its title: `turnin 96604 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 282,
 			"severity": "error",
 			"message": "quest 96655 is not in data; give its title: `accept 96655 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 285,
 			"severity": "error",
 			"message": "quest 96822 is not in data; give its title: `accept 96822 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 286,
 			"severity": "error",
 			"message": "quest 96821 is not in data; give its title: `turnin 96821 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 288,
 			"severity": "error",
 			"message": "quest 96655 is not in data; give its title: `complete 96655 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 289,
 			"severity": "error",
 			"message": "quest 96655 is not in data; give its title: `turnin 96655 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 290,
 			"severity": "error",
 			"message": "quest 96825 is not in data; give its title: `accept 96825 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 297,
 			"severity": "error",
 			"message": "item 275718 is not in data; give its name: `collect 275718 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1280,14 +1280,14 @@
 			"line": 300,
 			"severity": "error",
 			"message": "quest 96825 is not in data; give its title: `turnin 96825 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 305,
 			"severity": "error",
 			"message": "item 275716 is not in data; give its name: `collect 275716 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1300,7 +1300,7 @@
 			"line": 306,
 			"severity": "error",
 			"message": "item 275713 is not in data; give its name: `collect 275713 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1313,7 +1313,7 @@
 			"line": 307,
 			"severity": "error",
 			"message": "item 275717 is not in data; give its name: `collect 275717 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1326,21 +1326,21 @@
 			"line": 316,
 			"severity": "error",
 			"message": "quest 96822 is not in data; give its title: `turnin 96822 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 330,
 			"severity": "error",
 			"message": "quest 96873 is not in data; give its title: `accept 96873 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 333,
 			"severity": "error",
 			"message": "quest 97225 is not in data; give its title: `accept 97225 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1353,14 +1353,14 @@
 			"line": 338,
 			"severity": "error",
 			"message": "quest 97223 is not in data; give its title: `accept 97223 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 347,
 			"severity": "error",
 			"message": "item 277128 is not in data; give its name: `collect 277128 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1380,7 +1380,7 @@
 			"line": 351,
 			"severity": "error",
 			"message": "item 277135 is not in data; give its name: `collect 277135 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1414,56 +1414,56 @@
 			"line": 354,
 			"severity": "error",
 			"message": "quest 96873 is not in data; give its title: `complete 96873 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 364,
 			"severity": "error",
 			"message": "quest 96873 is not in data; give its title: `turnin 96873 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 367,
 			"severity": "error",
 			"message": "quest 97225 is not in data; give its title: `turnin 97225 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 370,
 			"severity": "error",
 			"message": "quest 97223 is not in data; give its title: `turnin 97223 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 377,
 			"severity": "error",
 			"message": "quest 99123 is not in data; give its title: `accept 99123 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 379,
 			"severity": "error",
 			"message": "quest 99123 is not in data; give its title: `complete 99123 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 383,
 			"severity": "error",
 			"message": "quest 99123 is not in data; give its title: `turnin 99123 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 393,
 			"severity": "error",
 			"message": "quest 99048 is not in data; give its title: `accept 99048 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1496,28 +1496,28 @@
 			"line": 424,
 			"severity": "error",
 			"message": "quest 97281 is not in data; give its title: `accept 97281 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 428,
 			"severity": "error",
 			"message": "quest 97281 is not in data; give its title: `turnin 97281 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 429,
 			"severity": "error",
 			"message": "quest 97282 is not in data; give its title: `accept 97282 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 433,
 			"severity": "error",
 			"message": "item 277665 is not in data; give its name: `collect 277665 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1537,7 +1537,7 @@
 			"line": 436,
 			"severity": "error",
 			"message": "quest 97282 is not in data; give its title: `turnin 97282 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1551,21 +1551,21 @@
 			"line": 458,
 			"severity": "error",
 			"message": "quest 99048 is not in data; give its title: `turnin 99048 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 459,
 			"severity": "error",
 			"message": "quest 99049 is not in data; give its title: `accept 99049 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 460,
 			"severity": "error",
 			"message": "item 286010 is not in data; give its name: `collect 286010 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1578,7 +1578,7 @@
 			"line": 461,
 			"severity": "error",
 			"message": "item 286011 is not in data; give its name: `collect 286011 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1591,7 +1591,7 @@
 			"line": 462,
 			"severity": "error",
 			"message": "item 286012 is not in data; give its name: `collect 286012 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1611,28 +1611,28 @@
 			"line": 500,
 			"severity": "error",
 			"message": "item 7464 is not in data; give its name: `use 7464 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 510,
 			"severity": "error",
 			"message": "quest 99049 is not in data; give its title: `turnin 99049 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 511,
 			"severity": "error",
 			"message": "quest 99051 is not in data; give its title: `accept 99051 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 516,
 			"severity": "error",
 			"message": "item 286008 is not in data; give its name: `collect 286008 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1659,21 +1659,21 @@
 			"line": 521,
 			"severity": "error",
 			"message": "quest 99051 is not in data; give its title: `turnin 99051 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 522,
 			"severity": "error",
 			"message": "quest 99052 is not in data; give its title: `accept 99052 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
 			"line": 528,
 			"severity": "error",
 			"message": "item 286009 is not in data; give its name: `collect 286009 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1693,7 +1693,7 @@
 			"line": 529,
 			"severity": "error",
 			"message": "quest 99052 is not in data; give its title: `turnin 99052 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/01-durotar.guide",
@@ -1734,28 +1734,28 @@
 			"line": 162,
 			"severity": "error",
 			"message": "reward item 5176 is not in data; give its name: `5176 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/02-the-barrens.guide",
 			"line": 162,
 			"severity": "error",
 			"message": "reward item 263412 is not in data; give its name: `263412 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/02-the-barrens.guide",
 			"line": 175,
 			"severity": "error",
 			"message": "quest 97253 is not in data; give its title: `accept 97253 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/02-the-barrens.guide",
 			"line": 183,
 			"severity": "error",
 			"message": "item 277331 is not in data; give its name: `collect 277331 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/02-the-barrens.guide",
@@ -1775,7 +1775,7 @@
 			"line": 186,
 			"severity": "error",
 			"message": "quest 97253 is not in data; give its title: `turnin 97253 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/tests/golden/guide/slice/forever/horde/orc-troll/02-the-barrens.guide",

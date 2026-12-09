@@ -1,7 +1,7 @@
-//! The layout page of Install (addon/Polestar/UI/WelcomeLayout.lua, fork switch fork.setupPage): "Pick a window layout",
+//! The layout page of Install (addon/HopHopQuest/UI/WelcomeLayout.lua, fork switch fork.setupPage): "Pick a window layout",
 //! one card per layout (Standard first, the default, then each layout an addon brings), each the real guide window drawn
 //! in that layout with its On the way block filled, and one line on the player it fits. It comes after the mode pages,
-//! only in the full Install and only while a layout besides Polestar's own is installed. One click writes ui.layout
+//! only in the full Install and only while a layout besides HopHopQuest's own is installed. One click writes ui.layout
 //! through Theme.SetLayout; right-click puts Standard back; the look page's own layout group leaves its list out.
 
 use forge_addontest::{emitted, lua_string, Addon, RunAddon};
@@ -21,16 +21,16 @@ const ALL: [&str; 11] = [
 	"Rares/Rares.xml",
 ];
 
-const HEAD: &str = r#"local savedSeen = PolestarDB and PolestarDB.welcomeSeen
-local savedChar = PolestarCharDB and PolestarCharDB.welcomeSeen
+const HEAD: &str = r#"local savedSeen = HopHopQuestDB and HopHopQuestDB.welcomeSeen
+local savedChar = HopHopQuestCharDB and HopHopQuestCharDB.welcomeSeen
 uistub.install()
-Polestar.DB().welcomeSeen = savedSeen
-Polestar.CharState().welcomeSeen = savedChar"#;
+HopHopQuest.DB().welcomeSeen = savedSeen
+HopHopQuest.CharState().welcomeSeen = savedChar"#;
 
 const TAIL: &str = r#"stub.login()
-local Wel = Polestar.UI.Welcome
-local WL = Polestar.UI.WelcomeLayout
-local T = Polestar.Theme
+local Wel = HopHopQuest.UI.Welcome
+local WL = HopHopQuest.UI.WelcomeLayout
+local T = HopHopQuest.Theme
 function key() return (Wel.Page()) end
 -- The keys of the pages Install lists now, in order.
 function keys()
@@ -53,37 +53,37 @@ function card(name)
 	for _, c in ipairs(WL.Cards()) do if c.Name:GetText() == name then return c end end
 end"#;
 
-// Polestar alone: no layout installed.
+// HopHopQuest alone: no layout installed.
 fn run_plain(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &ALL)], script: format!("Polestar.UI.LoadOptions()\n{HEAD}\n{TAIL}\n{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &ALL)], script: format!("HopHopQuest.UI.LoadOptions()\n{HEAD}\n{TAIL}\n{script}"), ..Default::default() })
 		.remove(0)
 }
 
 // Atlas installed as the release ships it: our skins' folder, load on demand, named in its TOC (as settings-essentials.rs).
 fn run_with_atlas(script: &str) -> Value {
-	let files = forge_addontest::run::toc_files("Polestar_Skins").unwrap().iter().map(|f| lua_string(&f.display().to_string())).collect::<Vec<_>>().join(", ");
-	let toc = std::fs::read_to_string(forge_addontest::run::addons_dir().join("Polestar_Skins/Polestar_Skins.toc")).unwrap();
+	let files = forge_addontest::run::toc_files("HopHopQuest_Skins").unwrap().iter().map(|f| lua_string(&f.display().to_string())).collect::<Vec<_>>().join(", ");
+	let toc = std::fs::read_to_string(forge_addontest::run::addons_dir().join("HopHopQuest_Skins/HopHopQuest_Skins.toc")).unwrap();
 	let meta: Vec<String> = toc
 		.lines()
 		.filter_map(|l| l.strip_prefix("## ")?.split_once(':'))
-		.filter(|(k, _)| k.starts_with("X-Polestar-"))
+		.filter(|(k, _)| k.starts_with("X-HopHopQuest-"))
 		.map(|(k, v)| format!("[{}] = {}", lua_string(k.trim()), lua_string(v.trim())))
 		.collect();
 	let before = format!(
 		r#"
 stub.addons = {{
-	{{ name = "Polestar" }},
-	{{ name = "Polestar_Skins", title = "Polestar Skins", notes = "Polestar's skins and the Atlas layout.", demand = true }},
+	{{ name = "HopHopQuest" }},
+	{{ name = "HopHopQuest_Skins", title = "HopHopQuest Skins", notes = "HopHopQuest's skins and the Atlas layout.", demand = true }},
 }}
-stub.addonMeta["Polestar_Skins"] = {{ {} }}
-stub.packs.Polestar_Skins = {{ {files} }}"#,
+stub.addonMeta["HopHopQuest_Skins"] = {{ {} }}
+stub.packs.HopHopQuest_Skins = {{ {files} }}"#,
 		meta.join(", ")
 	);
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_packs.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &ALL)],
-		script: format!("Polestar.UI.LoadOptions()\n{HEAD}\n{TAIL}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &ALL)],
+		script: format!("HopHopQuest.UI.LoadOptions()\n{HEAD}\n{TAIL}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -106,8 +106,8 @@ fn with_atlas_installed_the_page_comes_after_the_mode_page_with_standard_first_a
 		r#"
 		stub.advance(3)
 		local r = { keys = keys(), owns = WL.Owns() }
-		PolestarWelcome.Next:Click() -- setup
-		PolestarWelcome.Next:Click() -- layout
+		HopHopQuestWelcome.Next:Click() -- setup
+		HopHopQuestWelcome.Next:Click() -- layout
 		r.page = key()
 		r.title = select(4, Wel.Page())
 		r.names = names()
@@ -138,16 +138,16 @@ fn a_click_writes_the_layout_through_theme_set_layout_and_right_click_puts_stand
 	let out = run_with_atlas(
 		r#"
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local r = {}
 		card("Atlas (Beta)"):Click()
-		r.atlas = { Polestar.Get("ui.layout") or false, T.LayoutId() or false, picked() }
+		r.atlas = { HopHopQuest.Get("ui.layout") or false, T.LayoutId() or false, picked() }
 		card("Standard (default)"):Click()
-		r.standard = { Polestar.Get("ui.layout") or false, T.LayoutId() or false, picked() }
+		r.standard = { HopHopQuest.Get("ui.layout") or false, T.LayoutId() or false, picked() }
 		card("Atlas (Beta)"):Click()
 		card("Atlas (Beta)"):Click("RightButton")
-		r.right = { Polestar.Get("ui.layout") or false, picked() }
+		r.right = { HopHopQuest.Get("ui.layout") or false, picked() }
 		-- A change made elsewhere (Settings, What's new) moves the mark.
 		T.SetLayout("atlas")
 		r.elsewhere = picked()
@@ -166,8 +166,8 @@ fn each_card_draws_the_window_in_its_layout_with_the_on_the_way_block_filled() {
 	let out = run_with_atlas(
 		r#"
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local r = { drawn = {} }
 		for _, c in ipairs(WL.Cards()) do
 			local copy = c.Art.psCopy
@@ -196,14 +196,14 @@ fn the_look_page_leaves_its_own_layout_group_out_while_this_page_picks_and_has_i
 		r#"
 		stub.advance(3)
 		local function groupShown()
-			for _, g in ipairs(PolestarWelcome.Groups) do
+			for _, g in ipairs(HopHopQuestWelcome.Groups) do
 				if g.Title:GetText() == "Guide window layout" then return g.Title:IsShown() end
 			end
 			return "no group"
 		end
 		Wel.Show("look")
 		local r = { look = key(), on = groupShown() }
-		Polestar.Set("fork.setupPage", false)
+		HopHopQuest.Set("fork.setupPage", false)
 		r.keysOff = keys()
 		r.ownsOff = WL.Owns()
 		Wel.Show("look")

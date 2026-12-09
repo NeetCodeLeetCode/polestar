@@ -7,12 +7,12 @@ const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
 const FILES = {
-	name: 'Polestar',
+	name: 'HopHopQuest',
 	files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Theme/Theme.xml', 'QoL/QoL.xml', 'Core/ForkFlags.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua', 'Quests/QuestLeftovers.lua'],
 };
 
 const SETUP = `
-	local Q, q = Polestar.QuestDB, stub.qol
+	local Q, q = HopHopQuest.QuestDB, stub.qol
 	state = { done = {}, log = {} }
 	C_QuestLog = {
 		IsOnQuest = function(id) return state.log[id] == true end,
@@ -92,7 +92,7 @@ test('Delete takes two presses on the same slot; a changed slot or a late second
 test('with the switch off a press deletes nothing', () => {
 	const out = run(`
 		state.done[33] = true
-		Polestar.Set("fork.questItemCleanup", false)
+		HopHopQuest.Set("fork.questItemCleanup", false)
 		local e = Q.LeftoverSlots()[1]
 		emit({ Q.PressLeftover(e), Q.PressLeftover(e), #(q.deleted or {}) })`);
 	assert.deepEqual(out[0], ['changed', 'changed', 0]);

@@ -17,7 +17,7 @@ w.moveTo(1413, 49.04, 84.32)
 
 // The Tear of the Moons as 0.3.5's Barrens guide wrote it: Feegly's accept, the strongbox, Feegly's turn-in.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/tear", pack = "test", title = "Barrens", faction = "Horde", minLevel = 24, maxLevel = 27, zone = 1413, steps = {
+HopHopQuest.RegisterGuide({ id = "test/tear", pack = "test", title = "Barrens", faction = "Horde", minLevel = 24, maxLevel = 27, zone = 1413, steps = {
 	{ title = "Tear of the Moons", goals = {
 		{ t = "accept", quest = 857, title = "The Tear of the Moons", npc = 3421, npcName = "Feegly the Exiled", minLevel = 22, map = 1413, x = 48.97, y = 86.31 },
 		{ t = "collect", quest = 857, title = "The Tear of the Moons", item = 5038, itemName = "Tear of the Moons", count = 1, oi = 1, map = 1413, x = 49.1, y = 84.3,
@@ -31,14 +31,14 @@ Polestar.RegisterGuide({ id = "test/tear", pack = "test", title = "Barrens", fac
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
-GF = Polestar.UI.GuideFrame
+GF = HopHopQuest.UI.GuideFrame
 function wpGoal() local wp = E.GetWaypoint(); return wp and wp.goalIndex or false end
 -- The report's goal lines, up to their first fact.
 function goalLines()
 	local out = {}
-	for _, l in ipairs(Polestar.UI.Report.Details().lines) do
+	for _, l in ipairs(HopHopQuest.UI.Report.Details().lines) do
 		if l:find("^%[") then out[#out + 1] = l:match("^(.-) \194\183 ") or l end
 	end
 	return out
@@ -49,8 +49,8 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/tear" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/tear" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -63,10 +63,10 @@ fn a_goal_picked_before_its_quest_is_taken_leaves_the_arrow_on_the_accept_and_th
 		local r = { start = wpGoal() }
 		r.click = { E.AimGoal(1, 2) }; stub.advance(0.6)
 		r.afterClick = wpGoal()
-		r.override = Polestar.Nav.IsOverride() or false
+		r.override = HopHopQuest.Nav.IsOverride() or false
 		r.turnin = { E.AimGoal(1, 3) }; stub.advance(0.6)
 		r.afterTurnin = wpGoal()
-		r.key = Polestar.Engine.CycleWaypoint(1); stub.advance(0.6)
+		r.key = HopHopQuest.Engine.CycleWaypoint(1); stub.advance(0.6)
 		r.afterKey = wpGoal()
 		r.report = goalLines()
 		emit(r)"#);

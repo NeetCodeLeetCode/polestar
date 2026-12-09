@@ -15,7 +15,7 @@ const { roadMask, STRONG, WEAK } = require('../tools/lib/nav/roadmask');
 const CELL = ADT / 256;
 
 async function navOf(scene) {
-	const dir = tmpdir('polestar-roadmask-');
+	const dir = tmpdir('hophopquest-roadmask-');
 	await buildGrid({
 		outDir: dir, workers: 0,
 		continents: [{ c: 0, name: 'test', tiles: [{ col: scene.col, row: scene.row }] }],
@@ -76,7 +76,7 @@ test('roadmask: a gap over a river is never bridged', async () => {
 	// either side of it.
 	const river = (y) => y > 205 && y < 255;
 	const s = new Scene({ height: (x, y) => (river(y) ? -6 : 0) }).water(-1, 205, ADT + 1, 255, 0);
-	const dir = tmpdir('polestar-roadmask-river-');
+	const dir = tmpdir('hophopquest-roadmask-river-');
 	await buildGrid({ outDir: dir, workers: 0, continents: [{ c: 0, name: 'test', tiles: [{ col: 32, row: 32 }] }], geometryJob: () => ({ geom: s.geom() }) });
 	const w = weights([100, 106, 10, 96, 200], [100, 106, 124, 200, 200], [140, 146, 10, 200, 200]);
 	const m = maskOf(w, openNav({ dir }));

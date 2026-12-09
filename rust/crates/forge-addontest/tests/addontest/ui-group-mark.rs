@@ -20,7 +20,7 @@ local function kill(name, extra)
 end
 local ID = "test/group-mark"
 uistub.guides[ID] = { id = ID, pack = "guides", title = "Marks", faction = "Alliance", minLevel = 1, maxLevel = 10, category = "Leveling",
-	zone = 0, zoneName = "Elwynn Forest", author = "Polestar", version = 1, steps = {
+	zone = 0, zoneName = "Elwynn Forest", author = "HopHopQuest", version = 1, steps = {
 		{ title = "Mokk", when = { { k = "group", q = 1 } }, goals = { kill("Mokk") } },
 		{ title = "The escort", goals = { G("complete", { verb = "Complete", subject = "Escort", subjectKind = "quest", quest = 2, escort = true, status = "active" }) } },
 		{ title = "Elites over you", goals = { kill("Brute", { party = { kind = "elite", rank = 1, lvl = 10 } }) } },
@@ -33,13 +33,13 @@ uistub.guides[ID] = { id = ID, pack = "guides", title = "Marks", faction = "Alli
 		{ title = "A party of 3", goals = { kill("Prince", { party = { kind = "group", size = 3 } }) } },
 	} }
 table.insert(uistub.order, ID)
-local UI, GF, SL = Polestar.UI, Polestar.UI.GuideFrame, Polestar.UI.StepList
+local UI, GF, SL = HopHopQuest.UI, HopHopQuest.UI.GuideFrame, HopHopQuest.UI.StepList
 local GLYPH = "icon%-group"
 local function marked(s) return s ~= nil and s:find(GLYPH) ~= nil end
 -- The glyph's colour in a text: its r:g:b against a theme token's.
 local function tinted(s, token)
 	local r, g, b = (s or ""):match("icon%-group[^|]*:(%d+):(%d+):(%d+)|t")
-	local R, G2, B = Polestar.Theme.Color(token)
+	local R, G2, B = HopHopQuest.Theme.Color(token)
 	return r ~= nil and tonumber(r) == math.floor(R * 255 + 0.5) and tonumber(g) == math.floor(G2 * 255 + 0.5) and tonumber(b) == math.floor(B * 255 + 0.5)
 end
 local function header() return GF.parts.person.Name:GetText() end
@@ -51,7 +51,7 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES), Addon::files("Polestar_Skins", &["Layouts/Atlas/Atlas.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &FILES), Addon::files("HopHopQuest_Skins", &["Layouts/Atlas/Atlas.lua"])],
 		script: format!("uistub.install()\nstub.login()\n{SETUP}\n{script}"),
 		..Default::default()
 	})
@@ -62,7 +62,7 @@ fn run(script: &str) -> Value {
 fn each_case_takes_its_state_and_reason() {
 	let out = run(r#"
 		uistub.setGuide(ID, 1)
-		local E, got = Polestar.Engine, {}
+		local E, got = HopHopQuest.Engine, {}
 		for i = 1, 10 do
 			local state, why = UI.StepMark(E.GetStepView(i), E.GetGuide().steps[i])
 			got[i] = state and (state .. ": " .. why) or "none"
@@ -132,14 +132,14 @@ fn it_reads_in_every_look_and_the_atlas_layout() {
 			local c = card(2)
 			got[key] = marked(h) and tinted(h, "warning") and c ~= nil and tinted(c.Tab:GetText(), "warning") or false
 		end
-		for _, skin in ipairs(Polestar.Theme.SKIN_ORDER) do
-			Polestar.Set("ui.skin", skin)
+		for _, skin in ipairs(HopHopQuest.Theme.SKIN_ORDER) do
+			HopHopQuest.Set("ui.skin", skin)
 			look(skin)
 		end
-		Polestar.Set("ui.skin", "polestar")
-		Polestar.Set("ui.layout", "atlas")
+		HopHopQuest.Set("ui.skin", "hophopquest")
+		HopHopQuest.Set("ui.layout", "atlas")
 		look("atlas")
-		got.layout = Polestar.Get("ui.layout")
+		got.layout = HopHopQuest.Get("ui.layout")
 		emit(got)"#);
 	let looks = out.as_object().unwrap();
 	assert!(looks.len() >= 7, "{out}");

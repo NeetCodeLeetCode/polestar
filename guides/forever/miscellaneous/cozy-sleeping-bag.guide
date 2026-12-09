@@ -14,7 +14,7 @@ zone Westfall
 # objectives, so each step is a hand-in at the next hiding place.
 # Every quest of the chain needs level 14 (minLevel in data/forever), so each
 # faction's first step waits for it with `level 14` before the player sets
-# out; Polestar starts only Class guides at their gate by itself (#698).
+# out; HopHopQuest starts only Class guides at their gate by itself (#698).
 # Sources:
 # - Quests, objects and their spawns: data/forever (QuestieDB Forever):
 #   79008 / 79007 ... and that note you found, 79192 Stepping Stones, 79980

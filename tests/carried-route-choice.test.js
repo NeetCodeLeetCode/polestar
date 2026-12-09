@@ -10,22 +10,22 @@ function run(extra = '', quests = [50, 60, 70], open = [80], inspect = '') {
 	const pack = writeCodexPack(sampleCodex());
 	try {
 		return runAddon({
-			stubs: ['stub_world.lua'], addons: ['Polestar'], before: pack.stubLua,
+			stubs: ['stub_world.lua'], addons: ['HopHopQuest'], before: pack.stubLua,
 			script: `
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(19)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", category = "Leveling", minLevel = 1, maxLevel = 20, next = "test/b",
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", category = "Leveling", minLevel = 1, maxLevel = 20, next = "test/b",
 	steps = { { goals = { { t = "note", text = "Here" } } }, { goals = { { t = "turnin", quest = 70, title = "Ahead" } } } } })
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "B", category = "Leveling", minLevel = 1, maxLevel = 30,
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "B", category = "Leveling", minLevel = 1, maxLevel = 30,
 	next = "test/c1", nextChoices = { "test/c1", "test/c2" },
 	steps = { { goals = { { t = "note", text = "Fork" } } } } })
-Polestar.RegisterGuide({ id = "test/c1", pack = "test", title = "C1", category = "Leveling", minLevel = 1, maxLevel = 40,
+HopHopQuest.RegisterGuide({ id = "test/c1", pack = "test", title = "C1", category = "Leveling", minLevel = 1, maxLevel = 40,
 	steps = { { goals = { { t = "turnin", quest = 50, title = "Branch quest" } } } } })
-Polestar.RegisterGuide({ id = "test/c2", pack = "test", title = "C2", category = "Leveling", minLevel = 1, maxLevel = 40,
+HopHopQuest.RegisterGuide({ id = "test/c2", pack = "test", title = "C2", category = "Leveling", minLevel = 1, maxLevel = 40,
 	steps = { { goals = { { t = "accept", quest = 80, title = "Worked on the other way" } } } } })
 -- 50: only C1 hands it in. 60: no option uses it. 70: the active guide.
 -- 80: C2 takes it, but no guide hands it in; it still waits for the choice.
@@ -38,7 +38,7 @@ for _, q in ipairs({ ${open.join(', ')} }) do
 end
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local E, P, UI = Polestar.Engine, Polestar.RoutePlan, Polestar.UI
+local E, P, UI = HopHopQuest.Engine, HopHopQuest.RoutePlan, HopHopQuest.UI
 E.OpenTab("test/a", true)
 stub.advance(0.6)
 ${extra}
@@ -81,14 +81,14 @@ test('with no log quest an option uses, the clean-up lists the quests no option 
 });
 
 test('choosing a branch keeps its later hand-in; the all-ready list retains that status', () => {
-	const c1 = run('Polestar.CharState().routes = { ["test/b"] = "test/c1" }', undefined, undefined,
+	const c1 = run('HopHopQuest.CharState().routes = { ["test/b"] = "test/c1" }', undefined, undefined,
 		'result.kept = { P.KeptFor(50) }; result.allStatus = P.Carried(true)[1].status');
 	assert.equal(c1.s50, 'later');
 	assert.deepEqual(c1.carried, [60]);
 	assert.equal(c1.waiting, 0);
 	assert.deepEqual(c1.kept, ['test/c1', 'C1']);
 	assert.equal(c1.allStatus, 'later');
-	const c2 = run('Polestar.CharState().routes = { ["test/b"] = "test/c2" }');
+	const c2 = run('HopHopQuest.CharState().routes = { ["test/b"] = "test/c2" }');
 	assert.equal(c2.s50, 'unplanned');
 	assert.deepEqual(c2.carried, [50, 60]);
 	assert.equal(c2.waiting, 0);
@@ -97,13 +97,13 @@ test('choosing a branch keeps its later hand-in; the all-ready list retains that
 test('the elsewhere view explains when only choice-held quests remain, but the menu opens all of them', () => {
 	const out = run('', [50], [], `
 UI.ShowQuestRoom("elsewhere")
-local F = PolestarQuestRoom
+local F = HopHopQuestQuestRoom
 result.hint, result.guideMe = F.Hint:GetText(), F.GuideMe:IsShown()
 local items
-local show = Polestar.Widgets.ShowMenu
-Polestar.Widgets.ShowMenu = function(_, rows) items = rows end
+local show = HopHopQuest.Widgets.ShowMenu
+HopHopQuest.Widgets.ShowMenu = function(_, rows) items = rows end
 UI.GuideFrame.OpenMenu(CreateFrame("Button", nil, UIParent))
-Polestar.Widgets.ShowMenu = show
+HopHopQuest.Widgets.ShowMenu = show
 local action
 for _, row in ipairs(items) do if row.icon == "icon-turnin" then action = row end end
 assert(action and not action.disabled, "the ready quest is available from the menu")
@@ -121,9 +121,9 @@ end`);
 });
 
 test('the all-ready Quest room shows who a quest is kept for and the guide still includes it', () => {
-	const out = run('Polestar.CharState().routes = { ["test/b"] = "test/c1" }', undefined, undefined, `
+	const out = run('HopHopQuest.CharState().routes = { ["test/b"] = "test/c1" }', undefined, undefined, `
 UI.ShowQuestRoom("carried")
-local F = PolestarQuestRoom
+local F = HopHopQuestQuestRoom
 result.rows = {}
 for _, row in ipairs(F.rows) do
 	if row:IsShown() then result.rows[#result.rows + 1] = row.psQuest end
@@ -145,7 +145,7 @@ table.sort(result.quests)`);
 test('all-ready reads cannot acknowledge a change in the number waiting on a route choice', () => {
 	const out = run('', undefined, undefined, `
 local changed = 0
-Polestar.On("CARRIED_CHANGED", function() changed = changed + 1 end)
+HopHopQuest.On("CARRIED_CHANGED", function() changed = changed + 1 end)
 P.Carried(true); P.CheckCarried(); result.stable = changed
 -- No quest-log notification redraws the row before its own change check.
 w.log[50] = nil

@@ -1,7 +1,7 @@
 'use strict';
 // The Feature Studio's runner: one shot of a scenario (tools/studio/scenarios)
 // rendered with the REAL addons. A shot runs the playground's Lua session
-// (tools/play/session.js: Polestar, Polestar_Guides and the faction's guide
+// (tools/play/session.js: HopHopQuest, HopHopQuest_Guides and the faction's guide
 // part loaded by their TOCs, the local data packs on demand, over the test
 // client stub and the stub world) plus tools/studio/client.lua (client data
 // from the Forever client's tables), sets the scenario's character, place,
@@ -38,7 +38,7 @@ const EARLY_LUA = path.join(__dirname, 'early.lua');
 const CONTINENTS_LUA = path.join(__dirname, 'continents.lua');
 const RACE_BITS = { Human: 1, Orc: 2, Dwarf: 4, NightElf: 8, Scourge: 16, Tauren: 32, Gnome: 64, Troll: 128 };
 
-// Required late: tests/helpers/lua reads POLESTAR_ADDON_DIR when first loaded
+// Required late: tests/helpers/lua reads HOPHOPQUEST_ADDON_DIR when first loaded
 // (the command sets it for --checkout before anything here runs).
 const late = () => ({
 	...require('../play/session'),
@@ -71,15 +71,15 @@ function withClientFonts(L) {
 	const faces = [];
 	const file = art.font('FRIZQT__.TTF');
 	if (file) faces.push(['FRIZQT__.TTF', file]);
-	// Polestar's own faces beyond the playground's three Inter weights (Open
+	// HopHopQuest's own faces beyond the playground's three Inter weights (Open
 	// Sans, Fira Sans: the skins' and the ui.font choices) and a skin addon's
-	// own fonts (addon/Polestar_Skin_*/Fonts, the Skin API's `font = { regular
+	// own fonts (addon/HopHopQuest_Skin_*/Fonts, the Skin API's `font = { regular
 	// = path, ... }`), by file name, as the preview does: else they are
 	// measured and drawn in the fallback face.
 	const addons = L.ADDONS;
-	const fontDirs = [path.join(addons, 'Polestar', 'Media', 'Fonts')];
+	const fontDirs = [path.join(addons, 'HopHopQuest', 'Media', 'Fonts')];
 	for (const folder of fs.existsSync(addons) ? fs.readdirSync(addons) : []) {
-		if (folder.startsWith('Polestar_Skin_')) fontDirs.push(path.join(addons, folder, 'Fonts'));
+		if (folder.startsWith('HopHopQuest_Skin_')) fontDirs.push(path.join(addons, folder, 'Fonts'));
 	}
 	for (const dir of fontDirs) {
 		if (!fs.existsSync(dir)) continue;
@@ -100,7 +100,7 @@ function withClientFonts(L) {
 	return d;
 }
 
-// Textures: Polestar's media from the checkout being rendered, client art
+// Textures: HopHopQuest's media from the checkout being rendered, client art
 // from the cache, a placeholder for client art the cache lacks.
 function textureCache(L) {
 	const placeholder = (() => {
@@ -122,7 +122,7 @@ function textureCache(L) {
 			return placeholder;
 		}
 	}
-	return new StudioTextures(path.join(L.ADDONS, 'Polestar', 'Media', 'UI'), art.dir());
+	return new StudioTextures(path.join(L.ADDONS, 'HopHopQuest', 'Media', 'UI'), art.dir());
 }
 
 // The class trainer's spells below `level` that the race may learn, and the
@@ -177,7 +177,7 @@ async function prepare(sc, offline) {
 
 function setupLua(sc, book) {
 	const ch = sc.character, p = sc.place || {}, g = sc.guide;
-	const settings = Object.entries(sc.settings || {}).map(([k, v]) => `Polestar.Set(${q(k)}, ${luaValue(v)})`).join('\n');
+	const settings = Object.entries(sc.settings || {}).map(([k, v]) => `HopHopQuest.Set(${q(k)}, ${luaValue(v)})`).join('\n');
 	return `local w = stub.world
 ${settings}
 w.setLevel(${ch.level})
@@ -189,18 +189,18 @@ ${p.map ? `w.moveTo(${p.map}, ${p.x}, ${p.y}); play.syncZone()` : ''}
 ${p.zone ? `w.zone, w.subzone = ${q(p.zone)}, ${q(p.subzone || '')}` : ''}
 -- The data packs load as the client loads them when asked (the quest database
 -- answers a member's level and class; the Codex the dungeons and levels).
-for _, pack in ipairs({ "Polestar_QuestDB", "Polestar_Codex", "Polestar_ItemDB" }) do
-	if Polestar.Data and Polestar.Data.Pack then pcall(Polestar.Data.Pack, pack) end
+for _, pack in ipairs({ "HopHopQuest_QuestDB", "HopHopQuest_Codex", "HopHopQuest_ItemDB" }) do
+	if HopHopQuest.Data and HopHopQuest.Data.Pack then pcall(HopHopQuest.Data.Pack, pack) end
 end
-Polestar.Set("ui.shown", true)
-if Polestar.UI.Welcome and Polestar.UI.Welcome.IsShown() then Polestar.UI.Welcome.Hide() end
-${sc.window ? `Polestar.Set("ui.pos", { ${sc.window[0]}, ${sc.window[1]} })` : ''}
-${g ? `Polestar.Engine.SetGuide(${q(g.id)})
+HopHopQuest.Set("ui.shown", true)
+if HopHopQuest.UI.Welcome and HopHopQuest.UI.Welcome.IsShown() then HopHopQuest.UI.Welcome.Hide() end
+${sc.window ? `HopHopQuest.Set("ui.pos", { ${sc.window[0]}, ${sc.window[1]} })` : ''}
+${g ? `HopHopQuest.Engine.SetGuide(${q(g.id)})
 stub.advance(1)
-${g.step ? `Polestar.Engine.Goto(${g.step})` : ''}
+${g.step ? `HopHopQuest.Engine.Goto(${g.step})` : ''}
 ${g.play ? `for _ = 1, ${g.play} do
 	local r = play.playStep()
-	if r == "noguide" then break elseif r == "stuck" then Polestar.Engine.Next(); stub.advance(0.6) end
+	if r == "noguide" then break elseif r == "stuck" then HopHopQuest.Engine.Next(); stub.advance(0.6) end
 end
 -- The simulator's XP may have levelled the character: back to the scenario's level.
 w.level = ${ch.level}` : ''}
@@ -211,7 +211,7 @@ studio.clearHeadsUps()
 -- The chat stand-in shows what the scenario says, not the stub's start-up lines.
 stub.messages = {}
 ${sc.setup || ''}
-return Polestar.Engine.GetStepIndex()`;
+return HopHopQuest.Engine.GetStepIndex()`;
 }
 
 // The screen box of the frames named and everything drawn inside them
@@ -256,8 +256,8 @@ function hasRsvg() {
 }
 
 // A client language (--locale): GetLocale answers it and its language folder
-// (addon/Polestar_<locale>: the interface strings, the game's names and the
-// guide texts) loads when Polestar asks for it, as the client loads it;
+// (addon/HopHopQuest_<locale>: the interface strings, the game's names and the
+// guide texts) loads when HopHopQuest asks for it, as the client loads it;
 // string.format takes positional arguments (%1$s) as the client's does. The
 // preview's faces have no CJK or Hangul: those measure 1em (tools/preview/fit.js),
 // in the Lua (what the addon sizes by) from the moment the preview stub loads.
@@ -267,7 +267,7 @@ const WIDE_LUA = `local function wide(cp)
 end`;
 function localeStub(locale, dir) {
 	const L = late();
-	const folder = `Polestar_${locale}`;
+	const folder = `HopHopQuest_${locale}`;
 	const lua = `${require('../preview/fit').clientLocaleLua(locale)}
 stub.packs[${q(folder)}] = { ${L.tocFiles(folder).map(q).join(', ')} }
 ${WIDE_LUA}
@@ -323,7 +323,7 @@ async function runShot(sc, shotName, { outDir, world = null, offline = false, st
 	const d = withClientFonts(L);
 	const prep = await prepare(sc, offline);
 	if (prep.missingArt.length) log(`client art not found (drawn as placeholders): ${prep.missingArt.join(', ')}`);
-	const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'polestar-studio-'));
+	const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hophopquest-studio-'));
 	// The client data and the studio's client load with the stubs, before the
 	// addons, as the game's are there before any addon.
 	const dataFile = path.join(dataDir, 'studio-data.lua');
@@ -361,7 +361,7 @@ async function runShot(sc, shotName, { outDir, world = null, offline = false, st
 		fs.mkdirSync(outDir, { recursive: true });
 		const base = path.join(outDir, `${sc.name}-${shotName}${locale && locale !== 'enUS' ? `-${locale}` : ''}`);
 		const out = { svg: `${base}.svg`, png: null, closeup: null, errors, step, result, fit: null };
-		const capture = shot.capture || sc.capture || ['PolestarGuideFrame'];
+		const capture = shot.capture || sc.capture || ['HopHopQuestGuideFrame'];
 		if (fit) {
 			const F = require('../preview/fit');
 			out.fit = F.audit(snap.dump, capture, wideFonts(d.fonts)).map(F.describe);

@@ -60,7 +60,7 @@ preview.entryExtra = function(o, e)
 	if rawget(o, "psScroll") and rawget(o, "psThumb") then e.role = "scroll bar" end
 	-- A shell's sidebar row (Theme/Widgets.lua navRow: psShell and psItem).
 	if rawget(o, "psShell") and rawget(o, "psItem") then e.navRow = true end
-	-- A settings preview's hotspot (Polestar_Options/UI/Preview.lua P.Hotspot:
+	-- A settings preview's hotspot (HopHopQuest_Options/UI/Preview.lua P.Hotspot:
 	-- psKey with psPadSkip): click to find a part's settings, the smaller
 	-- parts' over the whole by design.
 	if rawget(o, "psKey") ~= nil and rawget(o, "psPadSkip") then e.hotspot = true end
@@ -88,14 +88,14 @@ end
 -- What the look in use is: its id, the kit (a game look's closes), the sizes
 -- the guide window gives its icon buttons.
 local function lookInfo()
-	local T = Polestar.Theme
+	local T = HopHopQuest.Theme
 	local kit = T.Kit and T.Kit()
 	return {
 		skin = T.SkinId and T.SkinId() or T.SkinKey(),
 		layout = T.LayoutId and T.LayoutId() or nil,
 		base = T.SkinKey(),
 		-- The guide window's tab style while it draws tabs (GF.TabStyle), else false.
-		tabStyle = (function() local GF = Polestar.UI and Polestar.UI.GuideFrame; return GF and GF.TabStyle and GF.TabStyle() or false end)(),
+		tabStyle = (function() local GF = HopHopQuest.UI and HopHopQuest.UI.GuideFrame; return GF and GF.TabStyle and GF.TabStyle() or false end)(),
 		kit = kit and { ink = kit.closeInk or 1, bare = kit.bareIcons and true or false } or false,
 		iconBtn = T.Metric("guideIconBtnW", 24),
 		guideIcon = T.Metric("guideIcon", 14),

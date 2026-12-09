@@ -16,7 +16,7 @@ w.moveTo(1441, 67.6, 63.9)
 
 // guides/forever/horde/30-40/02-thousand-needles.guide's Moktar Krin step, the dig site after it and the raceway.
 const GUIDE: &str = r#"
-assert(Polestar.RegisterGuide({ id = "test/swarm", pack = "test", title = "Thousand Needles", minLevel = 1, maxLevel = 60, steps = {
+assert(HopHopQuest.RegisterGuide({ id = "test/swarm", pack = "test", title = "Thousand Needles", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Moktar Krin", when = { { k = "onquest", q = { 1146 } } }, goals = {
 		{ t = "turnin", quest = 1146, title = "The Swarm Grows", npc = 4483, map = 1441, x = 67.6, y = 63.9 },
 		{ t = "accept", quest = 1147, title = "The Swarm Grows", npc = 4483, map = 1441, x = 67.6, y = 63.9 },
@@ -32,9 +32,9 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
-			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\nE = Polestar.Engine\nw = stub.world\nfunction flush() stub.advance(0.25) end\nstub.login()\n\
+			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\nE = HopHopQuest.Engine\nw = stub.world\nfunction flush() stub.advance(0.25) end\nstub.login()\n\
 			function snap()\n\
 				local v = E.GetStepView(1)\n\
 				local st = {{}}\n\

@@ -32,17 +32,17 @@ test('performance budgets retain load calibration and reject invalid timing read
 
 test('a reading over its timing budget fails where budgets are enforced and only warns where CI says warn', () => {
 	assert.equal(assertTiming(true, 'unused', {}), null);
-	assert.equal(assertTiming(true, 'unused', { POLESTAR_TIMING_BUDGETS: 'warn' }), null);
+	assert.equal(assertTiming(true, 'unused', { HOPHOPQUEST_TIMING_BUDGETS: 'warn' }), null);
 	assert.throws(() => assertTiming(false, 'burst over budget', {}), { message: 'burst over budget' });
-	assert.throws(() => assertTiming(false, 'burst over budget', { POLESTAR_TIMING_BUDGETS: 'enforce' }), { message: 'burst over budget' });
+	assert.throws(() => assertTiming(false, 'burst over budget', { HOPHOPQUEST_TIMING_BUDGETS: 'enforce' }), { message: 'burst over budget' });
 	assert.equal(
-		assertTiming(false, '50% over\nbudget', { POLESTAR_TIMING_BUDGETS: 'warn' }),
-		'::warning title=Timing budget (POLESTAR_TIMING_BUDGETS=warn)::50%25 over%0Abudget',
+		assertTiming(false, '50% over\nbudget', { HOPHOPQUEST_TIMING_BUDGETS: 'warn' }),
+		'::warning title=Timing budget (HOPHOPQUEST_TIMING_BUDGETS=warn)::50%25 over%0Abudget',
 	);
 });
 
 test("CI's timing budgets only warn: the workflows running forge-addontest and the Node suite say so", () => {
-	for (const f of ['ci.yml', 'forge.yml', 'ondemand-suites.yml']) assert.match(workflow(f), /^\s+POLESTAR_TIMING_BUDGETS: warn$/m, f);
+	for (const f of ['ci.yml', 'forge.yml', 'ondemand-suites.yml']) assert.match(workflow(f), /^\s+HOPHOPQUEST_TIMING_BUDGETS: warn$/m, f);
 });
 
 // The post-merge gates' steps by name: name -> the step's text.
@@ -54,11 +54,11 @@ test("the post-merge gates enforce perf.test.js's budgets on their own and keep 
 	const s = steps('next-gates.yml');
 	const perf = s['Perf budgets'];
 	assert.ok(perf, Object.keys(s).join(', '));
-	assert.match(perf, /^\s+POLESTAR_TIMING_BUDGETS: enforce$/m);
+	assert.match(perf, /^\s+HOPHOPQUEST_TIMING_BUDGETS: enforce$/m);
 	assert.match(perf, /node --test .*tests\/perf\.test\.js/);
 	// A figure that only warns there names its open issue beside it.
-	const warn = perf.match(/^\s+POLESTAR_PERF_WARN: (\S*)(.*)$/m);
-	if (warn && warn[1]) assert.match(warn[2], /#\d+/, 'POLESTAR_PERF_WARN without its issue');
+	const warn = perf.match(/^\s+HOPHOPQUEST_PERF_WARN: (\S*)(.*)$/m);
+	if (warn && warn[1]) assert.match(warn[2], /#\d+/, 'HOPHOPQUEST_PERF_WARN without its issue');
 	assert.match(s['Node suite on the release data'], /grep -vx tests\/perf\.test\.js/);
 	assert.match(s.Summary, /PERF: \$\{\{ steps\.perf\.outcome \}\}/);
 	assert.match(s.Summary, /row "Perf budgets" "\$PERF"/);

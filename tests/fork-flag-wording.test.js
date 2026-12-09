@@ -10,10 +10,10 @@ const IDS = ['killMark', 'killPing', 'plateLoud', 'plateRange'];
 test('the quest marker switches do not call the marker a skull or a red one', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `local out = {}
-for _, s in ipairs(Polestar.Fork.List()) do out[s.id] = { label = s.label, help = s.help } end
+for _, s in ipairs(HopHopQuest.Fork.List()) do out[s.id] = { label = s.label, help = s.help } end
 emit(out)`,
 	}).emitted;
 	for (const id of IDS) {

@@ -1,5 +1,5 @@
 -- env: nav
--- The Arrow page (Polestar_Options/Nav/ArrowOptions.lua, Nav/Arrow.lua): every setting on the live arrow, which
+-- The Arrow page (HopHopQuest_Options/Nav/ArrowOptions.lua, Nav/Arrow.lua): every setting on the live arrow, which
 -- points at a target 300 yd away (arrival and "no goal" where a setting draws them).
 local N, A, nav
 local function target(wx, wy) local m, x, y = nav.mapPoint(wx, wy); N.SetTarget(m, x, y, "Marshal Dughan, by the gate of the keep") end
@@ -10,7 +10,7 @@ local function far() nav.place(0, 0); stub.advance(0.5) end
 local function arrived() nav.place(0, 299); stub.advance(0.3) end
 return {
 	setup = function()
-		N, A, nav = Polestar.Nav, Polestar.Nav.arrow, stub.nav
+		N, A, nav = HopHopQuest.Nav, HopHopQuest.Nav.arrow, stub.nav
 		target(0, 300)
 		far()
 	end,
@@ -57,7 +57,7 @@ return {
 			probe = function() return A.frame:GetAlpha() end,
 			cleanup = function() stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED") end },
 		-- Reset position: the arrow back at the top of the screen.
-		["Arrow:Position"] = { press = true, prepare = function() Polestar.Set("nav.arrowPos", { point = "CENTER", relPoint = "CENTER", x = 120, y = -40 }) end,
+		["Arrow:Position"] = { press = true, prepare = function() HopHopQuest.Set("nav.arrowPos", { point = "CENTER", relPoint = "CENTER", x = 120, y = -40 }) end,
 			probe = function() return { A.frame:GetPoint(1) } end },
 		["nav.arrowDistSize"] = function() return font(A.distText)[2] end,
 		["nav.arrowDistance"] = function() return A.distText:IsShown() end,

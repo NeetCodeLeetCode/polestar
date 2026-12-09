@@ -19,17 +19,17 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function walk(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
-			local W = Polestar.Widgets
-			local P = Polestar.UI.Preview
-			Polestar.Set("ui.optionsSize", { 1500, 900 })
-			Polestar.UI.ShowOptions()
+			local W = HopHopQuest.Widgets
+			local P = HopHopQuest.UI.Preview
+			HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+			HopHopQuest.UI.ShowOptions()
 			-- The previews shown in the side panel (the stub lists a child
 			-- set under the same parent twice: counted once).
 			local function sideHosts()
@@ -115,17 +115,17 @@ test('every Look tab keeps its preview in the side panel, at its width and heigh
 		local h = select(2, band())
 		if f and f.psWatch and f.psWatch[1] then
 			h:SetHeight(1)
-			Polestar.Fire("SETTING_CHANGED", f.psWatch[1] .. "lookPreviewsTest")
+			HopHopQuest.Fire("SETTING_CHANGED", f.psWatch[1] .. "lookPreviewsTest")
 			r.watch = state()
 		else r.watch = "-" end
 		f, h = band()
 		if f then
 			h:SetHeight(1)
-			Polestar.Theme.Refresh()
+			HopHopQuest.Theme.Refresh()
 			r.theme = state()
 		else r.theme = "-" end
-		Polestar.Set("ui.optionsSize", { 1300, 820 }); G.Relayout(); r.resize = state()
-		Polestar.Set("ui.optionsSize", { 1500, 900 }); G.Relayout()
+		HopHopQuest.Set("ui.optionsSize", { 1300, 820 }); G.Relayout(); r.resize = state()
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 }); G.Relayout()
 		G.SetPreviewHidden(true); G.SetPreviewHidden(false); r.toggle = state()`);
 	const pages = new Set(rows.map((r) => r.page));
 	assert.deepEqual([...pages], ['guidewindow', 'theme', 'arrow', 'mappins', 'routelines', 'buttons', 'alerts', 'trackers']);

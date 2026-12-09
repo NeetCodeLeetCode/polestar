@@ -40,7 +40,7 @@ const optional = (p) => p.catch(() => null);
 
 function idb() {
 	return new Promise((resolve, reject) => {
-		const r = indexedDB.open('polestar-planner', 1);
+		const r = indexedDB.open('hophopquest-planner', 1);
 		r.onupgradeneeded = () => r.result.createObjectStore('files');
 		r.onsuccess = () => resolve(r.result);
 		r.onerror = () => reject(r.error);
@@ -206,7 +206,7 @@ function exportChanges() {
 	}
 	if (deleted.length) files.push(['DELETED.txt', deleted.join('\n') + '\n']);
 	const blob = new Blob([zip(files)], { type: 'application/zip' });
-	return { download: { url: URL.createObjectURL(blob), name: `polestar-${setName}-changes.zip`, bytes: blob.size }, files: files.length - (deleted.length ? 1 : 0), deleted };
+	return { download: { url: URL.createObjectURL(blob), name: `hophopquest-${setName}-changes.zip`, bytes: blob.size }, files: files.length - (deleted.length ? 1 : 0), deleted };
 }
 
 function serial(fn) {

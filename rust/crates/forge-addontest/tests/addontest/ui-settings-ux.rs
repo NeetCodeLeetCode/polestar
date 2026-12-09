@@ -1,4 +1,4 @@
-//! The settings window's ways around (addon/Polestar_Options/UI/Options.lua and its kit): a setting's Move into
+//! The settings window's ways around (addon/HopHopQuest_Options/UI/Options.lua and its kit): a setting's Move into
 //! Move frames, against the real addon's modules.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -19,7 +19,7 @@ const ALL: [&str; 11] = [
 ];
 
 const HELPERS: &str = r#"
-local W, M = Polestar.Widgets, Polestar.Movers
+local W, M = HopHopQuest.Widgets, HopHopQuest.Movers
 -- A setting's widget wherever its page and tab are: its page opened there.
 local function ctl(key)
 	for _, c in ipairs(O.AllControls()) do
@@ -36,7 +36,7 @@ end
 -- A shown footer button by its label.
 local function footerButton(text)
 	for _, side in ipairs({ "left", "right" }) do
-		for _, b in ipairs(PolestarOptions.footerButtons[side]) do if b:IsShown() and b.Label:GetText() == text then return b end end
+		for _, b in ipairs(HopHopQuestOptions.footerButtons[side]) do if b:IsShown() and b.Label:GetText() == text then return b end end
 	end
 end
 "#;
@@ -45,8 +45,8 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &ALL)],
-		script: format!("Polestar.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O = Polestar.UI, Polestar.UI.Options\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &ALL)],
+		script: format!("HopHopQuest.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -59,7 +59,7 @@ fn run(script: &str) -> Value {
 #[test]
 fn a_settings_move_opens_move_frames_with_its_frame_picked_and_pulsing_and_brings_the_window_back() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcher", true)
 		UI.ShowOptions("guide")
 		local w = ctl("ui.launcher")
 		local move = rawget(w, "MoveButton")
@@ -69,31 +69,31 @@ fn a_settings_move_opens_move_frames_with_its_frame_picked_and_pulsing_and_bring
 		local page = O.page.key
 		move:Click()
 		local box = M.Box("launcher")
-		local during = { settings = PolestarOptions:IsShown(), unlocked = M.IsUnlocked(), selected = M.Selected() or false,
+		local during = { settings = HopHopQuestOptions:IsShown(), unlocked = M.IsUnlocked(), selected = M.Selected() or false,
 			pulse = box.PulseLayer:IsShown() }
 		stub.advance(4)
 		local pulsed = not box.PulseLayer:IsShown()
 		M.Save()
-		local after = { settings = PolestarOptions:IsShown(), page = O.page.key == page, lit = rawget(w, "psFlash") ~= nil and w.psFlash:IsShown() }
-		Polestar.Set("ui.launcher", false)
+		local after = { settings = HopHopQuestOptions:IsShown(), page = O.page.key == page, lit = rawget(w, "psFlash") ~= nil and w.psFlash:IsShown() }
+		HopHopQuest.Set("ui.launcher", false)
 		local off = move:IsEnabled()
-		Polestar.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcher", true)
 		-- A section's Move, in its header after its switch.
-		Polestar.Set("maps.flightTimer", true)
+		HopHopQuest.Set("maps.flightTimer", true)
 		O.Select("trackers", "Travel")
 		local card = cardOf("Flight timer")
 		local header = { shown = card.Move:IsShown(), on = card.Move:IsEnabled(), right = select(2, card.Move:GetPoint(1)) == card.Header }
 		card.Move:Click()
-		local section = { settings = PolestarOptions:IsShown(), selected = M.Selected() or false }
+		local section = { settings = HopHopQuestOptions:IsShown(), selected = M.Selected() or false }
 		M.Save()
 		-- The alerts lined up: the rare alert's Move picks their line.
-		Polestar.Set("toasts.stack", true)
+		HopHopQuest.Set("toasts.stack", true)
 		O.MoveFrame("rareAlert")
 		local line = M.Selected() or false
 		M.Save()
 		-- In a fight: nothing opens, the window stays.
 		stub.inCombat = true
-		local fought = { O.MoveFrame("launcher"), PolestarOptions:IsShown(), M.IsUnlocked() }
+		local fought = { O.MoveFrame("launcher"), HopHopQuestOptions:IsShown(), M.IsUnlocked() }
 		stub.inCombat = false
 		emit({ row = row, during = during, pulsed = pulsed, after = after, off = off, header = header, section = section, line = line, fought = fought })"#);
 	assert_eq!(out["row"], json!({ "has": true, "shown": true, "on": true, "glyph": true, "inExtras": true }), "the row's Move, a glyph in its extras' Move column");
@@ -113,33 +113,33 @@ fn a_settings_move_opens_move_frames_with_its_frame_picked_and_pulsing_and_bring
 #[test]
 fn a_reset_offers_one_undo_in_the_footer_for_a_while() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcher", true)
 		UI.ShowOptions("guide")
 		local w = ctl("ui.launcher")
 		w:Click("RightButton")
-		local chip = PolestarOptions.UndoChip
-		local row = { value = Polestar.Get("ui.launcher"), shown = chip:IsShown(), text = chip.Text:GetText() }
+		local chip = HopHopQuestOptions.UndoChip
+		local row = { value = HopHopQuest.Get("ui.launcher"), shown = chip:IsShown(), text = chip.Text:GetText() }
 		chip.Undo:Click()
-		local undone = { Polestar.Get("ui.launcher"), chip:IsShown() }
+		local undone = { HopHopQuest.Get("ui.launcher"), chip:IsShown() }
 		-- Already at its default: nothing to undo.
 		ctl("ui.combat"):Click("RightButton")
 		local idle = chip:IsShown()
 		-- A section's Reset (three settings or fewer: at once), the guide window's Behaviour.
-		Polestar.Set("ui.launcher", false)
-		Polestar.Set("ui.combat", "hide")
-		Polestar.Set("ui.instance", "show")
+		HopHopQuest.Set("ui.launcher", false)
+		HopHopQuest.Set("ui.combat", "hide")
+		HopHopQuest.Set("ui.instance", "show")
 		ctl("ui.combat")
 		cardOf("Behaviour").Reset:Click()
-		local section = { Polestar.Get("ui.combat"), Polestar.Get("ui.instance"), chip.Text:GetText() }
+		local section = { HopHopQuest.Get("ui.combat"), HopHopQuest.Get("ui.instance"), chip.Text:GetText() }
 		stub.advance(11)
-		local gone = { chip:IsShown(), O.Undo(), Polestar.Get("ui.combat") }
+		local gone = { chip:IsShown(), O.Undo(), HopHopQuest.Get("ui.combat") }
 		-- The page's Reset, through its question.
-		Polestar.Set("ui.combat", "fade")
+		HopHopQuest.Set("ui.combat", "fade")
 		footerButton("Reset page"):Click()
-		PolestarModal.Box.Action:Click()
-		local page = { Polestar.Get("ui.combat"), chip:IsShown() }
+		HopHopQuestModal.Box.Action:Click()
+		local page = { HopHopQuest.Get("ui.combat"), chip:IsShown() }
 		O.Undo()
-		emit({ row = row, undone = undone, idle = idle, section = section, gone = gone, page = page, back = Polestar.Get("ui.combat") })"#);
+		emit({ row = row, undone = undone, idle = idle, section = section, gone = gone, page = page, back = HopHopQuest.Get("ui.combat") })"#);
 	assert_eq!(out["row"], json!({ "value": false, "shown": true, "text": "Floating button reset." }));
 	assert_eq!(out["undone"], json!([true, false]), "Undo puts it back and the chip goes");
 	assert_eq!(out["idle"], false, "a row at its default: no Undo");
@@ -154,20 +154,20 @@ fn a_reset_offers_one_undo_in_the_footer_for_a_while() {
 #[test]
 fn a_sound_lists_choices_play_from_their_speaker_without_being_picked() {
 	let out = run(r#"
-		Polestar.Set("rares.enabled", true)
-		Polestar.Set("rares.alerts", true)
-		Polestar.Set("rares.sound", true)
-		Polestar.Set("rares.soundKit", "raid")
+		HopHopQuest.Set("rares.enabled", true)
+		HopHopQuest.Set("rares.alerts", true)
+		HopHopQuest.Set("rares.sound", true)
+		HopHopQuest.Set("rares.soundKit", "raid")
 		UI.ShowOptions("alerts")
 		local row = ctl("rares.soundKit")
 		row.Button:Click()
 		local rows = {}
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then rows[#rows + 1] = r end end
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() then rows[#rows + 1] = r end end
 		local speakers = 0
 		for _, r in ipairs(rows) do if rawget(r, "Speaker") and r.Speaker:IsShown() then speakers = speakers + 1 end end
 		stub.sounds = {}
 		rows[3].Speaker:Click()
-		local played = { #stub.sounds, Polestar.Get("rares.soundKit"), PolestarMenu:IsShown() }
+		local played = { #stub.sounds, HopHopQuest.Get("rares.soundKit"), HopHopQuestMenu:IsShown() }
 		stub.sounds = {}
 		stub.RunScript(rows[2], "OnEnter")
 		stub.advance(0.7)
@@ -177,12 +177,12 @@ fn a_sound_lists_choices_play_from_their_speaker_without_being_picked() {
 		stub.RunScript(rows[1], "OnLeave")
 		stub.advance(0.7)
 		local left = #stub.sounds
-		Polestar.Widgets.HideMenu()
+		HopHopQuest.Widgets.HideMenu()
 		-- A list of no sounds: no speakers.
 		local other = ctl("toasts.headsup.place")
 		other.Button:Click()
 		local none = 0
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and rawget(r, "Speaker") and r.Speaker:IsShown() then none = none + 1 end end
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and rawget(r, "Speaker") and r.Speaker:IsShown() then none = none + 1 end end
 		emit({ rows = #rows, speakers = speakers, played = played, dwelt = dwelt, left = left, none = none })"#);
 	assert_eq!(out["rows"], 3);
 	assert_eq!(out["speakers"], 3, "a speaker on each sound");
@@ -200,7 +200,7 @@ fn a_sound_lists_choices_play_from_their_speaker_without_being_picked() {
 fn peek_fades_the_window_fold_leaves_its_header_and_shift_wheel_scales_it() {
 	let out = run(r#"
 		UI.ShowOptions("guide")
-		local F = PolestarOptions
+		local F = HopHopQuestOptions
 		local peek, fold = F.PeekButton, F.FoldButton
 		local order = { select(2, fold:GetPoint(1)) == F.HeaderTools, select(2, peek:GetPoint(1)) == fold,
 			select(2, F.MoveButton:GetPoint(1)) == peek, select(2, F.Search:GetPoint(1)) == F.MoveButton }
@@ -222,11 +222,11 @@ fn peek_fades_the_window_fold_leaves_its_header_and_shift_wheel_scales_it() {
 		O.Select("map")
 		local another = { F.Content:IsVisible(), F.Footer:IsVisible(), F:GetHeight() == h }
 		O.Select("guide")
-		local scale = Polestar.Get("ui.menuScale")
+		local scale = HopHopQuest.Get("ui.menuScale")
 		stub.keys.shift = true
 		stub.RunScript(F.Scroll, "OnMouseWheel", 1)
 		stub.keys.shift = false
-		local shifted = Polestar.Get("ui.menuScale")
+		local shifted = HopHopQuest.Get("ui.menuScale")
 		local lit = rawget(F.HeaderTools, "psFlash") ~= nil and F.HeaderTools.psFlash:IsShown()
 		-- Guide fits its view since the Settings Overhaul gave the guide window's settings a page of their own:
 		-- the plain wheel is tried on Theme, taller than its view.
@@ -237,13 +237,13 @@ fn peek_fades_the_window_fold_leaves_its_header_and_shift_wheel_scales_it() {
 		stub.advance(0.5)
 		local scrolled = F.Scroll:GetVerticalScroll() > top
 		local slider = ctl("ui.scale")
-		local guideScale = Polestar.Get("ui.scale")
+		local guideScale = HopHopQuest.Get("ui.scale")
 		stub.keys.shift = true
 		stub.RunScript(slider.Slider, "OnMouseWheel", 1)
 		stub.keys.shift = false
-		local overSlider = { Polestar.Get("ui.menuScale"), Polestar.Get("ui.scale") == guideScale }
+		local overSlider = { HopHopQuest.Get("ui.menuScale"), HopHopQuest.Get("ui.scale") == guideScale }
 		stub.RunScript(slider.Slider, "OnMouseWheel", 1)
-		local stepped = Polestar.Get("ui.scale") > guideScale
+		local stepped = HopHopQuest.Get("ui.scale") > guideScale
 		emit({ order = order, peeking = peeking, whole = whole, folded = folded, unfolded = unfolded, another = another,
 			scale = scale, shifted = shifted, lit = lit, scrolled = scrolled, overSlider = overSlider, stepped = stepped })"#);
 	assert_eq!(out["order"], json!([true, true, true, true]), "Fold, Peek and Move frames between the search and the scale");
@@ -271,17 +271,17 @@ fn a_dragged_slider_lands_on_its_default_zero_or_100_percent_when_near_it() {
 		local s = row.Slider
 		stub.RunScript(s, "OnMouseDown", "LeftButton")
 		stub.RunScript(s, "OnValueChanged", 30, true)
-		local near = { Polestar.Get("ui.launcherSize"), s:GetValue() }
+		local near = { HopHopQuest.Get("ui.launcherSize"), s:GetValue() }
 		stub.RunScript(s, "OnValueChanged", 41, true)
-		local far = Polestar.Get("ui.launcherSize")
+		local far = HopHopQuest.Get("ui.launcherSize")
 		stub.RunScript(s, "OnMouseUp", "LeftButton")
-		Polestar.Set("ui.launcherSize", 32)
+		HopHopQuest.Set("ui.launcherSize", 32)
 		stub.RunScript(s, "OnMouseWheel", -1)
-		local wheel = Polestar.Get("ui.launcherSize")
+		local wheel = HopHopQuest.Get("ui.launcherSize")
 		W.EditSliderValue(row)
 		row.Entry:SetText("30")
 		stub.RunScript(row.Entry, "OnEnterPressed")
-		local typed = Polestar.Get("ui.launcherSize")
+		local typed = HopHopQuest.Get("ui.launcherSize")
 		-- The points themselves, on rows of their own: zero, 100%, and a coarse track.
 		local pct = function(v) return math.floor(v * 100 + 0.5) .. "%" end
 		local zero = W.SliderSnap({ psMin = -10, psMax = 10, psStep = 1, psTrackW = 120, psFormat = "%d" }, 1)
@@ -309,14 +309,14 @@ fn the_settings_scroll_glides_on_whole_pixels_and_the_sidebar_nudges_to_its_bott
 			defaults["row" .. i] = true
 			rows[i] = { kind = "toggle", key = "many.row" .. i, label = "Row " .. i }
 		end
-		Polestar.RegisterDefaults("many", defaults)
-		Polestar.RegisterOptions({ page = "Long page", key = "longpage", order = 60, controls = rows })
+		HopHopQuest.RegisterDefaults("many", defaults)
+		HopHopQuest.RegisterOptions({ page = "Long page", key = "longpage", order = 60, controls = rows })
 		for i = 1, 20 do
-			Polestar.RegisterOptions({ page = "Module " .. i, order = 60 + i, controls = { { kind = "toggle", key = "many.on", label = "On" } } })
+			HopHopQuest.RegisterOptions({ page = "Module " .. i, order = 60 + i, controls = { { kind = "toggle", key = "many.on", label = "On" } } })
 		end
 		UI.ShowOptions("longpage")
 		stub.advance(1)
-		local F = PolestarOptions
+		local F = HopHopQuestOptions
 		local sf = F.Scroll
 		stub.RunScript(sf, "OnMouseWheel", -1)
 		local start = { sf:GetVerticalScroll(), sf.psGlideTo }
@@ -325,11 +325,11 @@ fn the_settings_scroll_glides_on_whole_pixels_and_the_sidebar_nudges_to_its_bott
 		stub.RunScript(sf, "OnMouseWheel", -1)
 		local target = sf.psGlideTo
 		stub.advance(0.5)
-		local landed = { sf:GetVerticalScroll(), sf.psGlideTo or false, Polestar.Anim.Active() }
-		Polestar.Set("ui.reduceMotion", true)
+		local landed = { sf:GetVerticalScroll(), sf.psGlideTo or false, HopHopQuest.Anim.Active() }
+		HopHopQuest.Set("ui.reduceMotion", true)
 		stub.RunScript(sf, "OnMouseWheel", -1)
 		local jumped = sf:GetVerticalScroll() == math.min(180, sf.psContent - sf.psView)
-		Polestar.Set("ui.reduceMotion", false)
+		HopHopQuest.Set("ui.reduceMotion", false)
 		stub.RunScript(sf, "OnMouseWheel", 1)
 		W.ScrollTo(sf, 0)
 		stub.advance(0.5)
@@ -372,7 +372,7 @@ fn a_long_list_scrolls_under_a_filter_that_narrows_it_and_enter_picks_the_first_
 		local items = {}
 		for i = 1, 20 do items[i] = { text = "Choice " .. i, checked = i == 15, onClick = function() picked = i end } end
 		W.ShowMenu(anchor, items, { current = true })
-		local m = PolestarMenu
+		local m = HopHopQuestMenu
 		local function shown()
 			local n = 0
 			for _, r in ipairs(m.rows) do if r:IsShown() then n = n + 1 end end
@@ -435,7 +435,7 @@ fn a_long_action_menu_opens_at_its_top_though_rows_are_ticked() {
 		local items = { { text = "Choose guide" } }
 		for i = 2, 16 do items[i] = { text = "Action " .. i, checked = i == 12 or i == 13 } end
 		W.ShowMenu(anchor, items)
-		local m = PolestarMenu
+		local m = HopHopQuestMenu
 		local top = { long = m.Scroll:IsShown(), at = m.Scroll:GetVerticalScroll() }
 		m.Scroll:SetVerticalScroll(100)
 		W.HideMenu()
@@ -455,8 +455,8 @@ fn a_colour_row_keeps_favourites_and_offers_the_colour_it_held_before() {
 	let out = run(r#"
 		UI.ShowOptions("arrow")
 		local row = ctl("nav.arrowNearColor")
-		PolestarDB.recentColors = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }
-		PolestarDB.pinnedColors = nil
+		HopHopQuestDB.recentColors = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }
+		HopHopQuestDB.pinnedColors = nil
 		row:Refresh()
 		local function squares()
 			local out = {}
@@ -471,12 +471,12 @@ fn a_colour_row_keeps_favourites_and_offers_the_colour_it_held_before() {
 		for i = 1, 8 do W.PushRecentColor({ i / 10, 0.5, 0.5 }) end
 		local turnover = squares()[1]
 		stub.RunScript(row.Recent[1], "OnClick", "RightButton")
-		local unpinned = { #PolestarDB.pinnedColors, squares()[1] }
+		local unpinned = { #HopHopQuestDB.pinnedColors, squares()[1] }
 		local noPrev = row.Prev:IsShown()
 		stub.RunScript(row.Recent[1], "OnClick", "LeftButton")
-		local picked = { Polestar.GetStored("nav.arrowNearColor") ~= nil, row.Prev:IsShown() }
+		local picked = { HopHopQuest.GetStored("nav.arrowNearColor") ~= nil, row.Prev:IsShown() }
 		stub.RunScript(row.Prev, "OnClick", "LeftButton")
-		local back = { Polestar.GetStored("nav.arrowNearColor") or false, row.Prev:IsShown() }
+		local back = { HopHopQuest.GetStored("nav.arrowNearColor") or false, row.Prev:IsShown() }
 		emit({ start = start, pinned = pinned, turnover = turnover, unpinned = unpinned, noPrev = noPrev, picked = picked, back = back })"#);
 	assert_eq!(out["start"], json!(["#FF0000", "#00FF00", "#0000FF"]));
 	assert_eq!(out["pinned"], json!(["*#00FF00", "#FF0000", "#0000FF"]), "the favourite first, the others after");
@@ -493,23 +493,23 @@ fn a_colour_row_keeps_favourites_and_offers_the_colour_it_held_before() {
 fn the_first_change_of_a_setting_with_a_cog_points_out_the_cog_once() {
 	let out = run(r#"
 		UI.ShowOptions("arrow")
-		PolestarDB.optionsCogHint = nil
+		HopHopQuestDB.optionsCogHint = nil
 		local row = ctl("nav.arrowNearColor")
 		local cog = row.Cog
-		Polestar.Set("nav.arrowNearColor", { 1, 0, 0 })
-		local cue = rawget(PolestarOptions, "psCallout")
+		HopHopQuest.Set("nav.arrowNearColor", { 1, 0, 0 })
+		local cue = rawget(HopHopQuestOptions, "psCallout")
 		local first = { cue ~= nil and cue:IsShown(), cue and cue.Title:GetText() or false, cue and cue.Text:GetText() or false,
-			PolestarDB.optionsCogHint or false, cue and select(2, cue:GetPoint(1)) == cog, cog.Dot:IsShown() }
+			HopHopQuestDB.optionsCogHint or false, cue and select(2, cue:GetPoint(1)) == cog, cog.Dot:IsShown() }
 		stub.advance(3)
 		local settled = { cog.Dot:IsShown(), math.floor(cog.Dot:GetWidth() + 0.5) }
 		cue.Close:Click()
-		Polestar.Set("nav.arrowNearColor", { 0, 1, 0 })
+		HopHopQuest.Set("nav.arrowNearColor", { 0, 1, 0 })
 		local again = cue:IsShown()
 		-- An account that opened a cog first is never told.
-		PolestarDB.optionsCogHint = nil
+		HopHopQuestDB.optionsCogHint = nil
 		cog:Click()
-		local opened = PolestarDB.optionsCogHint or false
-		Polestar.Widgets.HideMenu()
+		local opened = HopHopQuestDB.optionsCogHint or false
+		HopHopQuest.Widgets.HideMenu()
 		O.HideMore()
 		emit({ first = first, settled = settled, again = again, opened = opened })"#);
 	assert_eq!(out["first"], json!([true, "More settings here", "Near colour has more settings behind its gear.", true, true, true]));
@@ -523,19 +523,19 @@ fn the_first_change_of_a_setting_with_a_cog_points_out_the_cog_once() {
 #[test]
 fn ticking_hand_picked_quests_on_asks_first_and_cancel_leaves_it_off() {
 	let out = run(r#"
-		Polestar.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		UI.ShowOptions("guide")
 		local row = ctl("behavior.handPicked")
 		row:Click()
-		local box = PolestarModal.Box
-		local asked = { W.ModalShown(), box.Title:GetText(), Polestar.Get("behavior.handPicked"), box.Text:GetText() }
+		local box = HopHopQuestModal.Box
+		local asked = { W.ModalShown(), box.Title:GetText(), HopHopQuest.Get("behavior.handPicked"), box.Text:GetText() }
 		box.Cancel:Click()
-		local cancelled = { W.ModalShown(), Polestar.Get("behavior.handPicked") }
+		local cancelled = { W.ModalShown(), HopHopQuest.Get("behavior.handPicked") }
 		row:Click()
 		box.Action:Click()
-		local accepted = { W.ModalShown(), Polestar.Get("behavior.handPicked") }
+		local accepted = { W.ModalShown(), HopHopQuest.Get("behavior.handPicked") }
 		row:Click()
-		local off = { W.ModalShown(), Polestar.Get("behavior.handPicked") }
+		local off = { W.ModalShown(), HopHopQuest.Get("behavior.handPicked") }
 		emit({ asked = asked, cancelled = cancelled, accepted = accepted, off = off })"#);
 	assert_eq!(out["asked"][0], true, "{out}");
 	assert_eq!(out["asked"][1], "Are you sure?");
@@ -554,22 +554,22 @@ fn enter_takes_a_safe_dialog_and_a_wide_reset_asks_for_a_word_first() {
 	let out = run(r#"
 		local accepted
 		W.Modal({ title = "Apply?", action = "Apply", onAccept = function() accepted = true end })
-		stub.RunScript(PolestarModal.Box, "OnKeyDown", "ENTER")
+		stub.RunScript(HopHopQuestModal.Box, "OnKeyDown", "ENTER")
 		local enter = { accepted == true, W.ModalShown() }
 		accepted = nil
 		W.Modal({ title = "Reset?", action = "Reset", danger = true, onAccept = function() accepted = true end })
-		stub.RunScript(PolestarModal.Box, "OnKeyDown", "ENTER")
+		stub.RunScript(HopHopQuestModal.Box, "OnKeyDown", "ENTER")
 		local danger = { accepted or false, W.ModalShown() }
 		W.HideModal()
-		Polestar.Set("ui.scale", 1.4)
+		HopHopQuest.Set("ui.scale", 1.4)
 		UI.ShowOptions("about")
 		O.view.ResetAll:Click()
-		local box = PolestarModal.Box
+		local box = HopHopQuestModal.Box
 		local gated = { box.Word:IsShown(), box.Word:HasFocus(), box.Action:IsEnabled(), box.Word.Hint:GetText(),
 			(box.Text:GetText():find("every character on the account", 1, true)) ~= nil }
 		box.Action:Click()
-		stub.RunScript(PolestarModal.Box, "OnKeyDown", "ENTER")
-		local held = { Polestar.Get("ui.scale"), W.ModalShown() }
+		stub.RunScript(HopHopQuestModal.Box, "OnKeyDown", "ENTER")
+		local held = { HopHopQuest.Get("ui.scale"), W.ModalShown() }
 		box.Word:SetText("RES")
 		stub.RunScript(box.Word, "OnTextChanged", true)
 		local partial = box.Action:IsEnabled()
@@ -577,9 +577,9 @@ fn enter_takes_a_safe_dialog_and_a_wide_reset_asks_for_a_word_first() {
 		stub.RunScript(box.Word, "OnTextChanged", true)
 		local typed = box.Action:IsEnabled()
 		stub.RunScript(box.Word, "OnEnterPressed")
-		local done = { Polestar.Get("ui.scale"), W.ModalShown() }
+		local done = { HopHopQuest.Get("ui.scale"), W.ModalShown() }
 		-- A character's own profile: no word.
-		local P = Polestar.Profiles
+		local P = HopHopQuest.Profiles
 		P.New("Mine")
 		P.UseForCharacter(true)
 		P.Switch("Mine")
@@ -610,30 +610,30 @@ fn a_profile_key_switches_to_its_profile_and_follows_it() {
 			if override and overrides[key] then return "CLICK " .. overrides[key] end
 			return saved[key] or ""
 		end
-		local P = Polestar.Profiles
+		local P = HopHopQuest.Profiles
 		P.New("Raid")
 		UI.ShowOptions("profiles")
 		UI.Profiles.Select("Raid")
 		local v = UI.Profiles.views["Profiles"]
 		local unset = v.Key.Label:GetText()
 		v.Key:Click()
-		local waiting = { v.Key.Label:GetText(), PolestarPadCapture:IsShown() }
-		stub.RunScript(PolestarPadCapture, "OnKeyDown", "W")
-		local refused = { P.Key("Raid") or false, v.NameError:IsShown() and v.NameError:GetText() or false, PolestarPadCapture:IsShown() }
+		local waiting = { v.Key.Label:GetText(), HopHopQuestPadCapture:IsShown() }
+		stub.RunScript(HopHopQuestPadCapture, "OnKeyDown", "W")
+		local refused = { P.Key("Raid") or false, v.NameError:IsShown() and v.NameError:GetText() or false, HopHopQuestPadCapture:IsShown() }
 		stub.keys.ctrl = true
-		stub.RunScript(PolestarPadCapture, "OnKeyDown", "F5")
+		stub.RunScript(HopHopQuestPadCapture, "OnKeyDown", "F5")
 		stub.keys.ctrl = false
-		local set = { P.Key("Raid"), overrides["CTRL-F5"] or false, v.Key.Label:GetText(), PolestarPadCapture:IsShown() }
-		stub.RunScript(PolestarProfileKey, "OnClick", "p1", true)
+		local set = { P.Key("Raid"), overrides["CTRL-F5"] or false, v.Key.Label:GetText(), HopHopQuestPadCapture:IsShown() }
+		stub.RunScript(HopHopQuestProfileKey, "OnClick", "p1", true)
 		local switched = { P.Active(), stub.messages[#stub.messages] }
 		P.Switch("Default")
 		stub.inCombat = true
-		stub.RunScript(PolestarProfileKey, "OnClick", "p1", true)
+		stub.RunScript(HopHopQuestProfileKey, "OnClick", "p1", true)
 		local fight = { P.Active(), stub.messages[#stub.messages] }
 		stub.inCombat = false
 		P.Rename("Raid", "Dungeons")
 		local renamed = { P.Key("Dungeons") or false, P.Key("Raid") or false }
-		stub.RunScript(PolestarProfileKey, "OnClick", "p1", true)
+		stub.RunScript(HopHopQuestProfileKey, "OnClick", "p1", true)
 		local follows = P.Active()
 		P.Switch("Default")
 		UI.Profiles.Select("Dungeons")
@@ -642,11 +642,11 @@ fn a_profile_key_switches_to_its_profile_and_follows_it() {
 		P.SetKey("Dungeons", "CTRL-F6")
 		P.Delete("Dungeons")
 		emit({ unset = unset, waiting = waiting, refused = refused, set = set, switched = switched, fight = fight, renamed = renamed,
-			follows = follows, cleared = cleared, deleted = { PolestarDB.profileKeys == nil, next(overrides) == nil } })"#);
+			follows = follows, cleared = cleared, deleted = { HopHopQuestDB.profileKeys == nil, next(overrides) == nil } })"#);
 	assert_eq!(out["unset"], "Set a key");
 	assert_eq!(out["waiting"], json!(["Press a key...", true]));
 	assert_eq!(out["refused"], json!([false, "W is taken (MOVEFORWARD): press another key, or Escape.", true]), "a key the game binds is refused, the capture goes on");
-	assert_eq!(out["set"], json!(["CTRL-F5", "PolestarProfileKey:p1", "Key: Ctrl + F5", false]));
+	assert_eq!(out["set"], json!(["CTRL-F5", "HopHopQuestProfileKey:p1", "Key: Ctrl + F5", false]));
 	assert_eq!(out["switched"], json!(["Raid", "|cff4fd1c5HopHopQuest|r: Profile: Raid"]), "the key switches to it");
 	assert_eq!(out["fight"], json!(["Default", "|cff4fd1c5HopHopQuest|r: Profiles switch out of combat."]));
 	assert_eq!(out["renamed"], json!(["CTRL-F5", false]), "the key follows a rename");
@@ -664,9 +664,9 @@ fn a_profile_key_switches_to_its_profile_and_follows_it() {
 #[test]
 fn a_long_title_takes_room_from_the_header_search_before_it_is_cut() {
 	let out = run(r#"
-		Polestar.Set("ui.optionsSize", { 960, 700 })
+		HopHopQuest.Set("ui.optionsSize", { 960, 700 })
 		UI.ShowOptions("guide")
-		local F = PolestarOptions
+		local F = HopHopQuestOptions
 		local function header()
 			local edge
 			for i = 1, F.Title:GetNumPoints() do
@@ -702,7 +702,7 @@ fn a_changed_row_shows_a_reset_button_that_puts_its_setting_back_with_undo() {
 	let out = run(r#"
 		UI.ShowOptions("guide")
 		local function other(key, w)
-			local d = Polestar.GetDefault(key)
+			local d = HopHopQuest.GetDefault(key)
 			if type(d) == "boolean" then return not d end
 			if type(d) == "number" then return d ~= 0.5 and 0.5 or 0.6 end
 			if type(d) == "table" then return { 1, 0, 0 } end
@@ -716,16 +716,16 @@ fn a_changed_row_shows_a_reset_button_that_puts_its_setting_back_with_undo() {
 			local kind, key = case[1], case[2]
 			local w = ctl(key)
 			local atDefault = rawget(w, "ResetB") ~= nil and w.ResetB:IsShown() or false
-			Polestar.Set(key, other(key, w))
+			HopHopQuest.Set(key, other(key, w))
 			w = ctl(key)
 			local b = rawget(w, "ResetB")
 			local shown = { b ~= nil and b:IsShown() or false, w.ModDot:IsShown(), b and b.psPadSkip or false }
 			local tip = b and b.psTip or false
 			if b then b:Click() end
-			local reset = { Polestar.GetStored(key) == nil, b and b:IsShown() or false, PolestarOptions.UndoChip:IsShown() }
+			local reset = { HopHopQuest.GetStored(key) == nil, b and b:IsShown() or false, HopHopQuestOptions.UndoChip:IsShown() }
 			O.Undo()
-			local undone = { Polestar.GetStored(key) ~= nil, b and b:IsShown() or false }
-			Polestar.Set(key, nil)
+			local undone = { HopHopQuest.GetStored(key) ~= nil, b and b:IsShown() or false }
+			HopHopQuest.Set(key, nil)
 			res[kind] = { atDefault = atDefault, shown = shown, tip = tip, reset = reset, undone = undone }
 		end
 		emit(res)"#);

@@ -1,6 +1,6 @@
 'use strict';
 // The class quest card's Show setting (toasts.classcard.mode,
-// addon/Polestar/UI/ClassCard.lua): "full" is the whole card (compact with
+// addon/HopHopQuest/UI/ClassCard.lua): "full" is the whole card (compact with
 // the window), "compact" a smaller one with no trip or note, "off" no card:
 // the accept is then no longer folded into it and reads as a row of its own
 // (#2483).
@@ -14,14 +14,14 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function card(mode, windowCompact) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, CC = Polestar.UI.GuideFrame, Polestar.UI.ClassCard
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF, CC = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.ClassCard
 			uistub.setGuide(uistub.elwynn, 3)
 			GF.Layout()
 			-- A warrior quest (class bit 1) of its own chain, giving nothing listed.
-			Polestar.ClassRewards = { rewards = {}, quests = { [90001] = { 1, 90001, 0 } } }
-			${mode ? `Polestar.Set("toasts.classcard.mode", "${mode}")` : ''}
-			Polestar.Set("ui.compact", ${windowCompact ? 'true' : 'false'})
+			HopHopQuest.ClassRewards = { rewards = {}, quests = { [90001] = { 1, 90001, 0 } } }
+			${mode ? `HopHopQuest.Set("toasts.classcard.mode", "${mode}")` : ''}
+			HopHopQuest.Set("ui.compact", ${windowCompact ? 'true' : 'false'})
 			local guide = { id = "test/classcard", steps = {
 				{ title = "Trainer", goals = { { t = "accept", quest = 90001, title = "Simple Letter", npcName = "Llane Beshere" } } },
 			} }
@@ -29,7 +29,7 @@ function card(mode, windowCompact) {
 			local hex = CC.Fill(guide, 1, view)
 			local F = CC.Frame()
 			emit({
-				default = Polestar.UI.Toasts.Get("classcard", "mode"),
+				default = HopHopQuest.UI.Toasts.Get("classcard", "mode"),
 				hex = hex ~= nil, shown = F ~= nil and F:IsShown() or false,
 				compact = F ~= nil and F.psCompact or false,
 				trip = F ~= nil and F.Trip:IsShown() or false,

@@ -9,12 +9,12 @@ const { runAddon } = require('./helpers/lua');
 test('hovering an item goal shows its item tooltip, the guide lines under it', () => {
 	const { emitted } = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `
 			uistub.install()
 			stub.login()
 			uistub.setGuide(uistub.elwynn, 3)
-			local GF = Polestar.UI.GuideFrame
+			local GF = HopHopQuest.UI.GuideFrame
 			GF.Update()
 			local links = {}
 			GameTooltip.SetHyperlink = function(self, link) links[#links + 1] = link; self.lines = { "ITEM " .. link } end

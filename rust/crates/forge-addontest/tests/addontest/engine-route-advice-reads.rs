@@ -1,4 +1,4 @@
-//! What the route advice reads of the route (addon/Polestar/Core/Engine.lua: QuestDetour, PickupDetour, AdviceHold),
+//! What the route advice reads of the route (addon/HopHopQuest/Core/Engine.lua: QuestDetour, PickupDetour, AdviceHold),
 //! and the card built on them (UI/RouteAdviceCard.lua), on the stub world with the fixture quest database. Kobold
 //! Camp Cleanup (7) asks for kobold vermin, which stand at about (47-51, 35-36) and at (70, 70) in Elwynn Forest, a map
 //! 3000 yd across (30 yd per map percent on x) and 2000 yd high (20 yd per percent on y). The guide's next stop is
@@ -19,7 +19,7 @@ w.onQuest(7, { 10 })
 
 // A leveling guide: step 1 goes to a point (the player's), step 2 takes Orcish Errand, far from the vermin.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/advice", pack = "test", title = "Advice", minLevel = 1, maxLevel = 10, steps = {
 		{ title = "Next door", goals = { { t = "goto", map = 1429, x = POSX, y = POSY, text = "Camp" } } },
 		{ title = "Errand", goals = { { t = "accept", quest = 9, title = "Orcish Errand", npc = 3100, npcName = "Grimtak", map = 1429, x = 22, y = 78 } } },
@@ -28,7 +28,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 "#;
 
@@ -42,8 +42,8 @@ fn run(db: &QuestDb, x: f64, y: f64, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}\nstub.world.moveTo(1429, {x}, {y})", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/advice" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/advice" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -86,8 +86,8 @@ fn the_card_tells_a_far_quest_off_the_route_to_be_abandoned_and_a_near_one_nothi
 		20.0,
 		80.0,
 		r#"
-		Polestar.Set("behavior.routeAdvice", true); stub.advance(0.3)
-		local RAC, CT = Polestar.UI.RouteAdviceCard, Polestar.UI.ClassToast
+		HopHopQuest.Set("behavior.routeAdvice", true); stub.advance(0.3)
+		local RAC, CT = HopHopQuest.UI.RouteAdviceCard, HopHopQuest.UI.ClassToast
 		RAC.Look(); stub.advance(0.1)
 		local m = CT.current
 		emit({ title = m and m.title or false, lines = m and m.giver or false })"#,
@@ -99,8 +99,8 @@ fn the_card_tells_a_far_quest_off_the_route_to_be_abandoned_and_a_near_one_nothi
 		48.0,
 		38.0,
 		r#"
-		Polestar.Set("behavior.routeAdvice", true); stub.advance(0.3)
-		local RAC, CT = Polestar.UI.RouteAdviceCard, Polestar.UI.ClassToast
+		HopHopQuest.Set("behavior.routeAdvice", true); stub.advance(0.3)
+		local RAC, CT = HopHopQuest.UI.RouteAdviceCard, HopHopQuest.UI.ClassToast
 		RAC.Look(); stub.advance(0.1)
 		emit({ card = CT.current and CT.current.title or false })"#,
 	);

@@ -3,15 +3,15 @@
 Gear advice scores an item by adding up its stats, each times a weight: how
 many points of the spec's main stat one point (or 1%) of that stat is worth to
 a character of that spec at that level. This page says where the weights come
-from, which game formulas make the ones Polestar works out itself, and gives
+from, which game formulas make the ones HopHopQuest works out itself, and gives
 every spec's weights at levels 10 to 60.
 
 ```mermaid
 flowchart LR
   q{"Forever Leveling BiS installed,<br/>its setting on,<br/>Stat weights on Automatic?"}
   q -- "its API version 2" --> v2["its gains, scores, weights<br/>and the spec it scores for<br/>(Scored by Forever Leveling BiS)"]
-  q -- "its API version 1" --> v1["its bag arrows;<br/>the rest Polestar's own"]
-  q -- no --> own["Polestar's own weights"]
+  q -- "its API version 1" --> v1["its bag arrows;<br/>the rest HopHopQuest's own"]
+  q -- no --> own["HopHopQuest's own weights"]
   v1 --> own
   own --> band["the level band<br/>(Weights.lua, SpecData.lua)"] --> formula["formula weights<br/>at your level"] --> md["Mental Dexterity<br/>ranks"] --> adj["your Adjust weights"]
 ```
@@ -19,8 +19,8 @@ flowchart LR
 ## With Forever Leveling BiS installed
 
 Gear scores from Forever Leveling BiS by Timearc when it is installed, through
-its public API. Polestar copies nothing of it: it asks the copy the player
-runs (`ForeverLevelingBiS_API`, `addon/Polestar/Gear/FLB.lua`; the API's
+its public API. HopHopQuest copies nothing of it: it asks the copy the player
+runs (`ForeverLevelingBiS_API`, `addon/HopHopQuest/Gear/FLB.lua`; the API's
 reference: <https://github.com/thunder426/ForeverLevelingBiS-API>), while
 Settings > Questing > Rewards & gear > Use Forever Leveling BiS when installed
 is on (the default) and Stat weights is Automatic. What it takes, by the API's
@@ -28,16 +28,16 @@ is on (the default) and Stat weights is Automatic. What it takes, by the API's
 
 | Its API | What gear advice takes from it |
 |---|---|
-| version 1 (Forever Leveling BiS 1.2.1 to 1.2.8) | The upgrade arrows in your bags: its own bag arrow's answer (IsUpgrade), its "no" included (it says no while its Bag upgrades switch is off). Its OnChanged tells Polestar when to look again. Tooltips, reward picks and the rest stay Polestar's own. |
-| version 2 (1.2.9 and later) | Its gain (GetGain: is this an upgrade for me now, over what is worn) as the upgrade amount on tooltips, the bag arrows, the reward panel and reward picks; its score (ScoreItem) for ranking reward choices and wherever Polestar needs an item's whole score; its weights (GetWeights) wherever Gear weighs stats itself (pairing a one-hander with a bag shield against a worn two-hander, say); the spec it scores for (GetSpec: the one picked in it, else its class's first) as Automatic's spec. The line under the advice says "Scored by Forever Leveling BiS (Arms)". |
+| version 1 (Forever Leveling BiS 1.2.1 to 1.2.8) | The upgrade arrows in your bags: its own bag arrow's answer (IsUpgrade), its "no" included (it says no while its Bag upgrades switch is off). Its OnChanged tells HopHopQuest when to look again. Tooltips, reward picks and the rest stay HopHopQuest's own. |
+| version 2 (1.2.9 and later) | Its gain (GetGain: is this an upgrade for me now, over what is worn) as the upgrade amount on tooltips, the bag arrows, the reward panel and reward picks; its score (ScoreItem) for ranking reward choices and wherever HopHopQuest needs an item's whole score; its weights (GetWeights) wherever Gear weighs stats itself (pairing a one-hander with a bag shield against a worn two-hander, say); the spec it scores for (GetSpec: the one picked in it, else its class's first) as Automatic's spec. The line under the advice says "Scored by Forever Leveling BiS (Arms)". |
 
 - **Its gain is in its score points**, the green or red number its own
-  tooltip shows, so Polestar's tooltip shows it the same way, with its share
+  tooltip shows, so HopHopQuest's tooltip shows it the same way, with its share
   of the score of the worn piece it measures against: "+6.1 (+8%) upgrade".
   That piece is the one where its own scores (ScoreItem of the item, less
   that of what it takes the place of) give the gain, so for rings, trinkets
   and one-handers it is the ring or trinket it would replace and the hand it
-  measured, whatever Polestar's own weights would pick. With an empty slot,
+  measured, whatever HopHopQuest's own weights would pick. With an empty slot,
   a worn piece it gives no score (or 0), or no piece its scores agree with,
   there is no share: "+6.1 upgrade", "+3.0 upgrade (empty slot)". Under 0.05
   a gain reads 0.0 at one decimal, so "same as equipped". The reward panel
@@ -47,7 +47,7 @@ is on (the default) and Stat weights is Automatic. What it takes, by the API's
   arrow, except an item for a later level, which gets its score against the
   worn gear's, for "upgrade at level 40".
 - **Still loading** (its second answer true, for the item or the worn gear):
-  no line, no arrow and no reward pick yet, rather than Polestar's own for a
+  no line, no arrow and no reward pick yet, rather than HopHopQuest's own for a
   moment; asked again when it says its answers changed, or when the item's
   data arrives.
 - **Item links** are passed wherever there is one, so a random suffix
@@ -57,30 +57,30 @@ is on (the default) and Stat weights is Automatic. What it takes, by the API's
   for casters and healers, as crit and hit for the rest; spell power splits
   into damage and healing; expertise per rating point becomes per 1%. Feral
   attack power, spell penetration, bonus armor and its weapon speed weights
-  have no place in Polestar's scoring and are left aside. They are asked for
+  have no place in HopHopQuest's scoring and are left aside. They are asked for
   its spec and weapon setup (only Enhancement's differ by setup).
-- **Its Bear and melee Survival** are Polestar's Feral and Survival, and keep
+- **Its Bear and melee Survival** are HopHopQuest's Feral and Survival, and keep
   their own names in "Scored by Forever Leveling BiS (Bear)".
 - **Values it adds later** (a spec, a weapon setup, a stat, a weights source)
-  are left aside: a spec Polestar does not know leaves Automatic's own pick,
+  are left aside: a spec HopHopQuest does not know leaves Automatic's own pick,
   an unknown weapon setup its default weights.
-- A spec or custom weights chosen in Polestar's Stat weights, or the setting
-  off, keep Polestar's own advice.
-- Your Adjust weights and Mental Dexterity's ranks change Polestar's own
+- A spec or custom weights chosen in HopHopQuest's Stat weights, or the setting
+  off, keep HopHopQuest's own advice.
+- Your Adjust weights and Mental Dexterity's ranks change HopHopQuest's own
   weights only; Forever Leveling BiS's answers are used as it gives them.
 - Every call is guarded: an API that errors, is missing a function or answers
-  with a value of another kind (not a number, not finite) leaves Polestar's
-  own answer for that item. `/polestar gear spec` says what of it gear advice
+  with a value of another kind (not a number, not finite) leaves HopHopQuest's
+  own answer for that item. `/hophopquest gear spec` says what of it gear advice
   uses.
 
-## Polestar's own weights
+## HopHopQuest's own weights
 
-- **The authored table** (`addon/Polestar/Gear/Weights.lua`, `Gear.WEIGHTS`):
+- **The authored table** (`addon/HopHopQuest/Gear/Weights.lua`, `Gear.WEIGHTS`):
   per spec, set from Classic's stat formulas for levelling (solo questing
   first, dungeons second), with Forever's own ratings (haste, expertise,
   armor penetration) set from the spec's crit and hit weights (#1529). Its
   header says how each kind of weight was set.
-- **The level bands** (`addon/Polestar/Gear/SpecData.lua`,
+- **The level bands** (`addon/HopHopQuest/Gear/SpecData.lua`,
   `Gear.WEIGHT_BANDS`, written by `forge data gear`): for levels 25-39,
   40-49, 50-59 and 60, the authored table blended with wowsims simulations of
   the spec where one exists (each band names its simulation and share), the
@@ -128,10 +128,10 @@ Mental Dexterity (Shaman, 3 ranks, talent spell 415140, the Enhancement
 column's second row) turns a share of Intellect into attack power. Forever's
 hotfix of 12 November 2026 set the share to 33%, 66% and 100% for one, two and
 three ranks (it was 50%, 100% and 150%); the client's hotfix data carries it
-(talent curve 85272, read with `forge gamedata hotfix`). Polestar's weights
+(talent curve 85272, read with `forge gamedata hotfix`). HopHopQuest's weights
 come from Classic formulas and simulations that know no Forever talent, so
 `Gear.TALENT_STATS` adds the share times the attack power weight to Intellect
-for the ranks on the talent config the talent frame shows (`/polestar gear
+for the ranks on the talent config the talent frame shows (`/hophopquest gear
 spec` prints what it added). Enhancement at 60, in Strength:
 
 | Mental Dexterity | Intellect |
@@ -218,7 +218,7 @@ A same-level melee mob's armor and the share of a physical hit it takes:
 
 ## The weights at levels 10 to 60
 
-Polestar's own weights, without talents or Adjust weights: each spec's band
+HopHopQuest's own weights, without talents or Adjust weights: each spec's band
 for that level, with the formula weights (`*`). Crit, hit, haste, expertise,
 armor penetration, dodge, parry and block are per 1%; weapon DPS per 1 DPS.
 

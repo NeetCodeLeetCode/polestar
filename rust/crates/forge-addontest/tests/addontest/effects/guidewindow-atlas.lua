@@ -6,20 +6,20 @@ local J
 -- The card is shown before it is handed over, as the window's Journey shows itself before the layout places it.
 local function journeyShown()
 	J:Show()
-	Polestar.ThemeInternal.LAYOUTS.atlas.hooks.guidePlace("journey", J, 300, 40)
+	HopHopQuest.ThemeInternal.LAYOUTS.atlas.hooks.guidePlace("journey", J, 300, 40)
 	return J:IsShown()
 end
 return {
 	setup = function()
-		Polestar.Theme.SetLayout("atlas")
+		HopHopQuest.Theme.SetLayout("atlas")
 		uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
-		J = CreateFrame("Frame", nil, PolestarGuideFrame)
+		J = CreateFrame("Frame", nil, HopHopQuestGuideFrame)
 		J:SetHeight(40)
 	end,
 	settle = 0.3,
 	probes = {
 		["guideWindow.journeyStyle"] = { value = "foot", probe = journeyShown },
 		-- Fold finished goals (#4450): the layout's answer whether done goals keep their rows in full mode.
-		["guideWindow.foldDone"] = function() return Polestar.UI.GuideFrame.Shows("done", false) end,
+		["guideWindow.foldDone"] = function() return HopHopQuest.UI.GuideFrame.Shows("done", false) end,
 	},
 }

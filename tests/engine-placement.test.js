@@ -84,13 +84,13 @@ function applies(persona, s) {
 
 function savedState(persona, { manual = [], skipped = [] } = {}) {
 	const id = PERSONAS[persona].id;
-	return `PolestarCharDB = { schema = 1, tabs = { "${id}" }, activeTab = 1,
+	return `HopHopQuestCharDB = { schema = 1, tabs = { "${id}" }, activeTab = 1,
 		manual = { ["${id}"] = { ${manual.map((k) => `["${k}"] = true`).join(', ')} } },
 		skipped = { ["${id}"] = { ${skipped.map((s) => `[${s}] = true`).join(', ')} } } }`;
 }
 
-const FRESH = 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }';
-const LOST = 'PolestarDB = nil; PolestarCharDB = nil';
+const FRESH = 'HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }';
+const LOST = 'HopHopQuestDB = nil; HopHopQuestCharDB = nil';
 // Quests placement passed as skipped earlier (Engine.SkippedEarlier), as a Lua `l`.
 const SKIPPED_LIST = 'local l = {}; for _, o in ipairs(E.SkippedEarlier()) do l[#l + 1] = o.quest end';
 // An empty Lua table is emitted as {}.
@@ -114,8 +114,8 @@ function play({ persona = 'warlock', done = DONE, log = LOG, level = 20, at, sav
 			: '';
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
-		saved: saved ? { Polestar: saved } : undefined,
+		addons: ['HopHopQuest'],
+		saved: saved ? { HopHopQuest: saved } : undefined,
 		before: `
 			local w = stub.world
 			${pack.maps}
@@ -129,7 +129,7 @@ function play({ persona = 'warlock', done = DONE, log = LOG, level = 20, at, sav
 			${pack.loads}
 			stub.login()
 			stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-			E = Polestar.Engine
+			E = HopHopQuest.Engine
 			${load}
 			${script}`,
 	}).emitted;
@@ -196,7 +196,7 @@ test('Prev visits every step that applies to a Warlock, Next walks back to where
 			for k = 1, ${before.length + 1} do E.Prev(); stub.advance(0.6); back[k] = E.GetStepIndex() end
 			for k = 1, ${before.length} do E.Next(); stub.advance(0.6); forward[k] = E.GetStepIndex() end
 			local skips = {}
-			for s in pairs(PolestarCharDB.skipped["${PERSONAS.warlock.id}"]) do skips[#skips + 1] = s end
+			for s in pairs(HopHopQuestCharDB.skipped["${PERSONAS.warlock.id}"]) do skips[#skips + 1] = s end
 			table.sort(skips)
 			emit({ at = ${start}, back = back, forward = forward, skips = skips })
 		`,
@@ -261,7 +261,7 @@ function warriorJumped() {
 			local n = 0
 			while E.GetStepIndex() and E.GetStepIndex() < ${mound} and n < 100 do E.Skip(); stub.advance(0.3); n = n + 1 end
 			local skips = {}
-			for s in pairs(PolestarCharDB.skipped["${PERSONAS.warrior.id}"]) do skips[#skips + 1] = s end
+			for s in pairs(HopHopQuestCharDB.skipped["${PERSONAS.warrior.id}"]) do skips[#skips + 1] = s end
 			table.sort(skips)
 			emit({ at = E.GetStepIndex(), skips = skips })
 		`,
@@ -277,7 +277,7 @@ test('a reload keeps the Warrior at the mound they skipped to: skips stand even 
 		saved: jumped.saved,
 		script: `
 			local skips = {}
-			for s in pairs(PolestarCharDB.skipped["${PERSONAS.warrior.id}"]) do skips[#skips + 1] = s end
+			for s in pairs(HopHopQuestCharDB.skipped["${PERSONAS.warrior.id}"]) do skips[#skips + 1] = s end
 			table.sort(skips)
 			emit({ at = E.GetStepIndex(), skips = skips })
 		`,
@@ -341,7 +341,7 @@ test('placement: accepts the character cannot take yet are not the start, and th
 	const [there] = play({ ...opts, at: [1454, 37.2, 59.6], script });
 	assert.deepEqual({ ...there, travel: undefined }, { at: orgrimmar, bat: 'done', zeppelin: 'done', travel: undefined });
 	assert.doesNotMatch(String(there.travel), /Undercity|zeppelin/, 'at the work: no trip');
-	// The bat lands at Undercity's flight master, one Polestar doesn't know this Undead has: it may have it, having
+	// The bat lands at Undercity's flight master, one HopHopQuest doesn't know this Undead has: it may have it, having
 	// been in Tirisfal Glades (Travel.TaxiExplored).
 	const [tarren] = play({ ...opts, at: [1424, 56, 20], explored: [1420], script });
 	assert.equal(tarren.at, orgrimmar, 'far from the work: still Orgrimmar\'s step, never a via');
@@ -386,7 +386,7 @@ test('a quest skipped before the player\'s real progress is no start: it is list
 			local r = { dismiss = E.DismissEarlier(868) }
 			stub.advance(0.6)
 			${SKIPPED_LIST}
-			r.at, r.list, r.saved = E.GetStepIndex(), l, PolestarCharDB.earlier["${PERSONAS.warlock.id}"][868]
+			r.at, r.list, r.saved = E.GetStepIndex(), l, HopHopQuestCharDB.earlier["${PERSONAS.warlock.id}"][868]
 			emit(r)
 		`,
 	});
@@ -395,7 +395,7 @@ test('a quest skipped before the player\'s real progress is no start: it is list
 	// The list is saved: a reload keeps it, and a quest taken by hand leaves it.
 	const [reload] = play({
 		...opts,
-		saved: `PolestarCharDB = { schema = 1, tabs = { "${PERSONAS.warlock.id}" }, activeTab = 1, earlier = { ["${PERSONAS.warlock.id}"] = { [868] = true } } }`,
+		saved: `HopHopQuestCharDB = { schema = 1, tabs = { "${PERSONAS.warlock.id}" }, activeTab = 1, earlier = { ["${PERSONAS.warlock.id}"] = { [868] = true } } }`,
 		log: [...MID_LOG, [868, [{ required: 12, fulfilled: 0 }]]],
 		script: `${SKIPPED_LIST}; emit({ at = E.GetStepIndex(), list = l })`,
 	});
@@ -404,11 +404,11 @@ test('a quest skipped before the player\'s real progress is no start: it is list
 
 test('turning Skip grey quests off brings back the catch-up\'s quests, not the ones skipped earlier', { skip }, () => {
 	const fortress = stepOf('warlock', { t: 'collect', quest: 846, oi: 1 });
-	const grey = 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false, skipGrey = true } } }';
+	const grey = 'HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false, skipGrey = true } } }';
 	const [out] = play({
 		done: MID_DONE, log: MID_LOG, level: 22, saved: grey, open: 'tab',
 		script: `
-			Polestar.Set("behavior.skipGrey", false); stub.advance(0.6)
+			HopHopQuest.Set("behavior.skipGrey", false); stub.advance(0.6)
 			${SKIPPED_LIST}
 			emit({ at = E.GetStepIndex(), list = l })
 		`,
@@ -464,7 +464,7 @@ test('Guides.Suggestions ranks by the share of a guide\'s quests done or held, a
 	const barrens = routeOf(PERSONAS.suggest.id);
 	const hillsbrad = routeOf('forever/horde/03-hillsbrad');
 	assert.ok(barrens.length > 4 && hillsbrad.length > 4, 'both routes have quests');
-	const script = 'emit(Polestar.Guides.Suggestions())';
+	const script = 'emit(HopHopQuest.Guides.Suggestions())';
 	// No guide opened: the registry's guides as shipped, without a plan's feeder steps.
 	const suggest = (done) => play({ persona: 'suggest', done, log: [], level: 22, saved: FRESH, script })[0];
 	const share = (route) => route.slice(0, Math.ceil(route.length * 0.6));

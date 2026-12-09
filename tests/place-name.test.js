@@ -8,11 +8,11 @@ const assert = require('node:assert/strict');
 const { runAddon, ADDONS } = require('./helpers/lua');
 
 test('a place on the continent map near a dungeon\'s way in is named by the dungeon, a zone\'s place by its zone', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: `
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: `
 local w = stub.world
 w.addMap(1443, { name = "Desolace", c = 1, left = 1000, right = -1000, top = 1000, bottom = -1000 })
 w.addMap(1414, { name = "Kalimdor", c = 1, left = 10000, right = -10000, top = 10000, bottom = -10000 })
-local C, UI = Polestar.Compat, Polestar.UI
+local C, UI = HopHopQuest.Compat, HopHopQuest.UI
 C.IsWideMap = function(map) return map == 1414 end
 -- Desolace 29, 62 (the way in) and Kalimdor 38.3, 57.3 (the outer caves) 100 yards apart; Kalimdor 60, 20 far away.
 C.MapToWorld = function(map, x, y)
@@ -20,8 +20,8 @@ C.MapToWorld = function(map, x, y)
 	if x == 38.3 then return 1, 60, 80 end
 	return 1, 5000, 5000
 end
-Polestar.Dungeons.Get = function(key) return key == "maraudon" and { name = "Maraudon", entrance = { map = 1443, x = 29, y = 62 } } or nil end
-Polestar.Engine.GetGuide = function() return { dungeon = "maraudon", steps = {} } end
+HopHopQuest.Dungeons.Get = function(key) return key == "maraudon" and { name = "Maraudon", entrance = { map = 1443, x = 29, y = 62 } } or nil end
+HopHopQuest.Engine.GetGuide = function() return { dungeon = "maraudon", steps = {} } end
 local cave, far, zone = { map = 1414, x = 38.3, y = 57.3 }, { map = 1414, x = 60, y = 20 }, { map = 1443, x = 29, y = 62 }
 local n1, xy1 = UI.PlaceName(cave)
 local n2, xy2 = UI.PlaceName(zone)
@@ -33,9 +33,9 @@ emit({ n1, xy1, UI.PlaceLocation(cave), n2, xy2, UI.PlaceLocation(zone), (UI.Pla
 // by the dungeon, never by the zone the door stands in (Onyxia's attunement: Warlord's Command's work in Lower
 // Blackrock Spire read "Searing Gorge"), and its Location line leaves out the door's coordinates.
 test('a place within a dungeon is named by the dungeon, not the zone its door stands in', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: `
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: `
 stub.world.addMap(1427, { name = "Searing Gorge", c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 })
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 local door = { map = 1427, x = 41.5, y = 38.5, within = "Lower Blackrock Spire" }
 local plain = { map = 1427, x = 41.5, y = 38.5 }
 local n1, xy1 = UI.PlaceName(door)
@@ -51,7 +51,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { localPacks } = require('./helpers/profile');
-const skip = !fs.existsSync(path.join(ADDONS, 'Polestar_Codex', 'Dungeons1.lua')) && 'needs the built Codex';
+const skip = !fs.existsSync(path.join(ADDONS, 'HopHopQuest_Codex', 'Dungeons1.lua')) && 'needs the built Codex';
 const CLIENT_MAPS = `
 local w = stub.world
 w.addMap(1414, { name = "Kalimdor", c = 1, left = 17066.6, right = -19733.211, top = 12799.9, bottom = -11733.3, mapType = 2 })
@@ -74,17 +74,17 @@ for (const [faction, race, key, level, want] of [
 ]) {
 	test(`${key} (${faction}): its steps on the continent's map are named by the dungeon`, { skip }, () => {
 		const packs = localPacks();
-		const [names] = runAddon({ stubs: ['stub_world.lua', ...packs.stubs], before: packs.before, addons: ['Polestar'], login: true, script: `
+		const [names] = runAddon({ stubs: ['stub_world.lua', ...packs.stubs], before: packs.before, addons: ['HopHopQuest'], login: true, script: `
 ${CLIENT_MAPS}
 w.level, w.race, w.raceName, w.faction = ${level}, "${race}", "${race}", "${faction}"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 D.PickUp("${key}")
 stub.advance(0.5)
 local out = {}
-for _, s in ipairs(Polestar.Engine.GetGuide().steps) do
+for _, s in ipairs(HopHopQuest.Engine.GetGuide().steps) do
 	for _, g in ipairs(s.goals) do
-		if g.map == 1414 or g.map == 1415 then out[#out + 1] = Polestar.UI.PlaceLocation(g) end
+		if g.map == 1414 or g.map == 1415 then out[#out + 1] = HopHopQuest.UI.PlaceLocation(g) end
 	end
 end
 emit(out)` }).emitted;

@@ -1,4 +1,4 @@
-//! What a list of quests is worth in levels (addon/Polestar/Core/Levels.lua): the quests still to do in turn-in
+//! What a list of quests is worth in levels (addon/HopHopQuest/Core/Levels.lua): the quests still to do in turn-in
 //! order, with the client's reduction for quests far below, against the tools' own XP rules
 //! (tools/lib/game/xp.js); and a guide's turn-ins for this character, their XP from the Codex.
 //! ui-dungeons.rs and ui-picker-levels.rs cover the chips and their tooltip.
@@ -12,13 +12,18 @@ use std::path::{Path, PathBuf};
 const FILES: &[&str] = &["Core/Core.xml"];
 
 fn lua(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("Polestar", FILES)], script: format!("stub.login()\nlocal Lv = Polestar.Levels\n{script}"), ..Default::default() })
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
+		script: format!("stub.login()\nlocal Lv = HopHopQuest.Levels\n{script}"),
+		..Default::default()
+	})
 }
 
 // quests: { id, level, xp (null: none known), classes } in turn-in order; done: the ids done.
 fn run(player: Value, quests: Value, done: &[i64]) -> Value {
 	let script = format!(
-		"local done = {{}}\nfor _, id in ipairs({}) do done[id] = true end\nPolestar.Compat.IsQuestCompleted = function(id) return done[id] or false end\nemit(Lv.Run({}, {}))",
+		"local done = {{}}\nfor _, id in ipairs({}) do done[id] = true end\nHopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end\nemit(Lv.Run({}, {}))",
 		lua_value(&json!(done)),
 		lua_value(&quests),
 		lua_value(&player)
@@ -167,9 +172,9 @@ local guide = { id = "sample", steps = {
 	{ only = { classes = { "WARRIOR" } }, goals = { { t = "turnin", quest = 3 } } },
 	{ goals = { { t = "turnin", quest = 4 }, { t = "turnin", quest = 1 }, { t = "turnin", quest = 9 } } },
 } }
-Polestar.Guides.Get = function(id) return id == "sample" and guide or nil end
+HopHopQuest.Guides.Get = function(id) return id == "sample" and guide or nil end
 local CODEX = { [1] = { level = 10, xp = 1000 }, [2] = { level = 10, xp = 2000 }, [3] = { level = 10, xp = 4000 }, [4] = { level = 12, xp = 500 }, [9] = { level = 12 } }
-Polestar.Codex = { IsLoaded = function() return true end, Load = function() return true end, Quest = function(id) return CODEX[id] end }
+HopHopQuest.Codex = { IsLoaded = function() return true end, Load = function() return true end, Quest = function(id) return CODEX[id] end }
 "#;
 
 #[test]
@@ -182,8 +187,8 @@ emit(brief(Lv.ForGuide("sample", p("Orc", "SHAMAN"))))
 emit(brief(Lv.ForGuide("sample", p("Tauren", "DRUID"))))
 emit(brief(Lv.ForGuide("sample", p("Orc", "WARRIOR"))))
 emit(Lv.ForGuide("nowhere", p("Orc", "SHAMAN")) == nil)
-Polestar.Codex.IsLoaded = function() return false end
-Polestar.Codex.Load = function() return false, "missing" end
+HopHopQuest.Codex.IsLoaded = function() return false end
+HopHopQuest.Codex.Load = function() return false, "missing" end
 emit(Lv.ForGuide("sample", p("Orc", "SHAMAN")) == nil)"#,
 	]
 	.join("\n"));
@@ -256,15 +261,15 @@ local guide = { id = "hunt", minLevel = 10, steps = {
 	{ goals = { { t = "collect", quest = 23, oi = 1, item = 501, count = 6 } } },
 	{ goals = { { t = "kill", quest = 24, oi = 1, npc = 999, count = 2 } } },
 } }
-Polestar.Guides.Get = function(id) return id == "hunt" and guide or nil end
+HopHopQuest.Guides.Get = function(id) return id == "hunt" and guide or nil end
 local NPCS = { [100] = { level = 10, levelMax = 12 }, [101] = { level = 10, elite = true }, [102] = { level = 10 } }
 local ITEMS = {
 	[500] = { sources = { { type = "drop", npc = 102, chance = 90 }, { type = "drop", npc = 101, chance = 50 } } },
 	[501] = { sources = { { type = "drop", npc = 102, chance = 50 }, { type = "object", object = 7 } } },
 }
-Polestar.Codex = { IsLoaded = function() return true end, Quest = function() return nil end,
+HopHopQuest.Codex = { IsLoaded = function() return true end, Quest = function() return nil end,
 	Npc = function(id) return NPCS[id] end, Item = function(id) return ITEMS[id] end }
-Polestar.Compat.IsQuestCompleted = function(id) return id == 21 end
+HopHopQuest.Compat.IsQuestCompleted = function(id) return id == 21 end
 "#;
 
 #[test]
@@ -300,7 +305,7 @@ local guide = { id = "silk", minLevel = 30, steps = {
 	{ goals = { { t = "collect", quest = 33, oi = 1, item = 603, count = 1, fromKind = "npc", fromId = 201 } } },
 	{ goals = { { t = "collect", quest = 34, oi = 1, item = 604, count = 4 } } },
 } }
-Polestar.Guides.Get = function(id) return id == "silk" and guide or nil end
+HopHopQuest.Guides.Get = function(id) return id == "silk" and guide or nil end
 local NPCS = { [200] = { level = 30 }, [201] = { level = 30 }, [202] = { level = 30 } }
 local ITEMS = {
 	[600] = { sources = { { type = "drop", npc = 200, chance = 0.01 }, { type = "drop", npc = 201 } } },
@@ -309,7 +314,7 @@ local ITEMS = {
 	[603] = { sources = { { type = "drop", npc = 202 }, { type = "drop", npc = 201, chance = 2 } } },
 	[604] = { sources = { { type = "drop", npc = 202 }, { type = "drop", npc = 200, chance = 40 } } },
 }
-Polestar.Codex = { IsLoaded = function() return true end, Quest = function() return nil end,
+HopHopQuest.Codex = { IsLoaded = function() return true end, Quest = function() return nil end,
 	Npc = function(id) return NPCS[id] end, Item = function(id) return ITEMS[id] end }
 "#;
 
@@ -336,7 +341,7 @@ local guide = { id = "carry", minLevel = 38, steps = {
 	{ when = { { k = "has", n = 1, item = 702, neg = true } }, goals = { { t = "collect", quest = 42, oi = 1, item = 702, count = 1 } } },
 	{ when = { { k = "has", n = 1, item = 700 } }, goals = { { t = "collect", quest = 43, oi = 1, item = 703, count = 2 } } },
 } }
-Polestar.Guides.Get = function(id) return id == "carry" and guide or nil end
+HopHopQuest.Guides.Get = function(id) return id == "carry" and guide or nil end
 local NPCS = { [200] = { level = 38 } }
 local ITEMS = {
 	[700] = { sources = { { type = "drop", npc = 200, chance = 0.02 } } },
@@ -344,7 +349,7 @@ local ITEMS = {
 	[702] = { sources = { { type = "drop", npc = 200, chance = 50 } } },
 	[703] = { sources = { { type = "drop", npc = 200, chance = 20 } } },
 }
-Polestar.Codex = { IsLoaded = function() return true end, Quest = function() return nil end,
+HopHopQuest.Codex = { IsLoaded = function() return true end, Quest = function() return nil end,
 	Npc = function(id) return NPCS[id] end, Item = function(id) return ITEMS[id] end }
 "#,
 		r#"emit(Lv.ForGuide("carry", { level = 38, xp = 0, class = "WARRIOR", race = "Orc", faction = "Horde" }))"#,
@@ -365,9 +370,9 @@ fn spans_from_a_later_start_read_no_codex_record_again_and_sum_as_a_fresh_one() 
 	let out = lua(&[
 		KILLS,
 		r#"local reads = 0
-local npc, item = Polestar.Codex.Npc, Polestar.Codex.Item
-Polestar.Codex.Npc = function(id) reads = reads + 1; return npc(id) end
-Polestar.Codex.Item = function(id) reads = reads + 1; return item(id) end
+local npc, item = HopHopQuest.Codex.Npc, HopHopQuest.Codex.Item
+HopHopQuest.Codex.Npc = function(id) reads = reads + 1; return npc(id) end
+HopHopQuest.Codex.Item = function(id) reads = reads + 1; return item(id) end
 local p = { level = 10, xp = 0, class = "MAGE", race = "Human", faction = "Alliance" }
 local function sum(s) return { s.kills, s.killXP, s.killsUnknown, s.to.level, s.to.xp } end
 local first = sum(Lv.ForGuide("hunt", p, 1, nil))
@@ -375,14 +380,14 @@ local r1 = reads
 local later = { sum(Lv.ForGuide("hunt", p, 2, nil)), sum(Lv.ForGuide("hunt", p, 3, 5)), sum(Lv.ForGuide("hunt", p, 1, 3)) }
 local r2 = reads - r1
 -- Quest 20 done now: the spans go (QUEST_TURNED_IN), the rows stay; and the same spans from nothing.
-Polestar.Compat.IsQuestCompleted = function(id) return id == 21 or id == 20 end
+HopHopQuest.Compat.IsQuestCompleted = function(id) return id == 21 or id == 20 end
 stub.fire("QUEST_TURNED_IN", 20)
 local again = sum(Lv.ForGuide("hunt", p, 1, nil))
 local r3 = reads - r1 - r2
-Polestar.Fire("CODEX_LOADED")
+HopHopQuest.Fire("CODEX_LOADED")
 local fresh = { sum(Lv.ForGuide("hunt", p, 1, nil)) }
-Polestar.Compat.IsQuestCompleted = function(id) return id == 21 end
-Polestar.Fire("CODEX_LOADED")
+HopHopQuest.Compat.IsQuestCompleted = function(id) return id == 21 end
+HopHopQuest.Fire("CODEX_LOADED")
 for _, span in ipairs({ { 2 }, { 3, 5 }, { 1, 3 } }) do fresh[#fresh + 1] = sum(Lv.ForGuide("hunt", p, span[1], span[2])) end
 emit({ first = first, reads = { r1, r2, r3 }, later = later, again = again, fresh = fresh })"#,
 	]
@@ -402,7 +407,7 @@ emit({ first = first, reads = { r1, r2, r3 }, later = later, again = again, fres
 fn pace_the_route_from_the_live_step_to_the_next_level_target_says_how_many_bars_short_or_on_pace() {
 	let out = lua(&[
 		GUIDE,
-		r#"local E = Polestar.Engine
+		r#"local E = HopHopQuest.Engine
 local target, frac = 11, nil
 E.GetGuide = function() return { id = "sample" } end
 E.GetLiveStep = function() return 1 end
@@ -434,10 +439,10 @@ local guide = { id = "ridge", category = "Leveling", minLevel = 20, maxLevel = 2
 	{ goals = { { t = "accept", quest = 25, qlvl = 25, title = "Missing In Action" }, { t = "complete", quest = 25, title = "Missing In Action" } } },
 	{ goals = { { t = "turnin", quest = 25 } } },
 } }
-Polestar.Guides.Get = function(id) return id == "ridge" and guide or nil end
+HopHopQuest.Guides.Get = function(id) return id == "ridge" and guide or nil end
 local CODEX = { [11] = { level = 20, xp = 2000 }, [12] = { level = 21, xp = 2500 }, [25] = { level = 25, xp = 3000 } }
-Polestar.Codex = { IsLoaded = function() return true end, Load = function() return true end, Quest = function(id) return CODEX[id] end }
-local E = Polestar.Engine
+HopHopQuest.Codex = { IsLoaded = function() return true end, Load = function() return true end, Quest = function(id) return CODEX[id] end }
+local E = HopHopQuest.Engine
 local target, frac
 E.GetGuide = function() return guide end
 E.GetLiveStep = function() return 1 end
@@ -445,7 +450,7 @@ E.LevelTarget = function() if target then return target, 4, frac end end
 E.Applies = function() return true end
 E.StepNumber = function(i) return i, false end
 local done = {}
-Polestar.Compat.IsQuestCompleted = function(id) return done[id] or false end
+HopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end
 local p = { level = 19, xp = 14550, xpMax = 19400, class = "WARRIOR", race = "Human", faction = "Alliance" }
 "#;
 
@@ -458,8 +463,8 @@ fn pace_a_kill_s_xp_reruns_the_sums_a_turn_in_or_a_level_sums_again_from_the_rec
 	let out = lua(&[
 		RIDGE,
 		r#"local reads = 0
-local quest = Polestar.Codex.Quest
-Polestar.Codex.Quest = function(id) reads = reads + 1 return quest(id) end
+local quest = HopHopQuest.Codex.Quest
+HopHopQuest.Codex.Quest = function(id) reads = reads + 1 return quest(id) end
 local function line(s) return { s.reach, s.short, s.xp } end
 local first = Lv.Pace(p)
 local scan = reads
@@ -477,7 +482,7 @@ p.level, p.xp, p.xpMax = 20, 100, 20800
 stub.fire("PLAYER_LEVEL_UP", 20)
 local afterLevel = line(Lv.Pace(p))
 local levelup = reads - before
-Polestar.Fire("CODEX_LOADED")
+HopHopQuest.Fire("CODEX_LOADED")
 local fresh = line(Lv.Pace(p))
 emit({ scan = scan, kill = kill, turnin = turnin, levelup = levelup, moved = second.reach > first.reach,
 	afterLevel = afterLevel, fresh = fresh, freshReads = reads - before - levelup, turnedIn = afterTurnin[1] ~= line(second)[1] })"#,
@@ -546,7 +551,7 @@ fn pace_behind_with_no_grind_step_measures_against_the_guide_s_end_level() {
 }
 
 // #3438 (Foomix, 0.4.2): "Level 38 quest: you're 35.7" on a normal Stranglethorn step read as a warning, and the pace
-// line's "On pace, but <quest> (38) at step 13 is hard" said the same. Polestar doesn't tell players what level a
+// line's "On pace, but <quest> (38) at step 13 is hard" said the same. HopHopQuest doesn't tell players what level a
 // quest is: no step line (Levels.StepHint is gone) and no hard quest on the pace line, even for a level 25 escort a
 // level 19 works on (step 4) or a delivery (#1333's Calling in the Reserves).
 #[test]
@@ -571,9 +576,9 @@ fn pace_at_or_past_the_guide_s_top_is_on_pace_and_reaches_beyond_it() {
 	assert_eq!(out, json!({ "kind": "end", "target": 24, "bars": 0, "past": true }));
 }
 
-/// The Codex: $POLESTAR_CODEX_DIR (a Polestar_Codex folder), else addon/Polestar_Codex (`forge data codex`).
+/// The Codex: $HOPHOPQUEST_CODEX_DIR (a HopHopQuest_Codex folder), else addon/HopHopQuest_Codex (`forge data codex`).
 fn codex_dir() -> PathBuf {
-	std::env::var_os("POLESTAR_CODEX_DIR").map_or_else(|| addons_dir().join("Polestar_Codex"), PathBuf::from)
+	std::env::var_os("HOPHOPQUEST_CODEX_DIR").map_or_else(|| addons_dir().join("HopHopQuest_Codex"), PathBuf::from)
 }
 
 /// A pack folder's TOC files, as absolute paths.
@@ -585,18 +590,18 @@ fn toc_files(dir: &Path, toc: &str) -> Vec<String> {
 // Every leveling guide the addon ships, on the real Codex, for a character of its faction (its first race when it
 // names races) at its start level: the "If you finish this guide" card's kills and the level it ends at.
 const SHIPPED: &str = r#"
-assert(loadfile(@CODEX_LUA@))("Polestar", Polestar)
-for _, f in ipairs(@CODEX@) do assert(loadfile(f))("Polestar_Codex", {}) end
+assert(loadfile(@CODEX_LUA@))("HopHopQuest", HopHopQuest)
+for _, f in ipairs(@CODEX@) do assert(loadfile(f))("HopHopQuest_Codex", {}) end
 local guides, order = {}, {}
-Polestar.RegisterGuide = function(g)
+HopHopQuest.RegisterGuide = function(g)
 	if not guides[g.id] then order[#order + 1] = g.id end
 	guides[g.id] = g
 	return true
 end
-Polestar.RetireGuides = function() end
-for _, f in ipairs(@GUIDES@) do assert(loadfile(f))("Polestar_Guides", {}) end
-Polestar.Guides.Get = function(id) return guides[id] end
-Polestar.Compat.IsQuestCompleted = function() return false end
+HopHopQuest.RetireGuides = function() end
+for _, f in ipairs(@GUIDES@) do assert(loadfile(f))("HopHopQuest_Guides", {}) end
+HopHopQuest.Guides.Get = function(id) return guides[id] end
+HopHopQuest.Compat.IsQuestCompleted = function() return false end
 local out = {}
 for _, id in ipairs(order) do
 	local g = guides[id]
@@ -609,7 +614,7 @@ for _, id in ipairs(order) do
 		end
 	end
 end
-emit({ loaded = Polestar.Codex.IsLoaded(), guides = out })
+emit({ loaded = HopHopQuest.Codex.IsLoaded(), guides = out })
 "#;
 
 /// #1697: 120,188 kills and +12 levels on the 29-33 Hillsbrad guide, from one stray drop chance. No leveling guide
@@ -617,21 +622,21 @@ emit({ loaded = Polestar.Codex.IsLoaded(), guides = out })
 #[test]
 fn every_shipped_leveling_guide_s_estimate_stays_sane_on_the_real_codex_1697() {
 	let dir = codex_dir();
-	if !dir.join("Polestar_Codex.toc").exists() {
-		eprintln!("skipped: no Codex pack at {} (forge data codex, or POLESTAR_CODEX_DIR)", dir.display());
+	if !dir.join("HopHopQuest_Codex.toc").exists() {
+		eprintln!("skipped: no Codex pack at {} (forge data codex, or HOPHOPQUEST_CODEX_DIR)", dir.display());
 		return;
 	}
 	let mut guides = Vec::new();
 	for pack in std::fs::read_dir(addons_dir()).unwrap().flatten() {
 		let name = pack.file_name().to_string_lossy().into_owned();
-		if name.starts_with("Polestar_Guides") {
+		if name.starts_with("HopHopQuest_Guides") {
 			guides.extend(toc_files(&pack.path(), &format!("{name}.toc")).into_iter().filter(|f| f.ends_with("Guides.lua")));
 		}
 	}
 	guides.sort();
 	let script = SHIPPED
-		.replace("@CODEX_LUA@", &lua_value(&json!(addons_dir().join("Polestar/Lookup/Codex.lua").to_string_lossy())))
-		.replace("@CODEX@", &lua_value(&json!(toc_files(&dir, "Polestar_Codex.toc"))))
+		.replace("@CODEX_LUA@", &lua_value(&json!(addons_dir().join("HopHopQuest/Lookup/Codex.lua").to_string_lossy())))
+		.replace("@CODEX@", &lua_value(&json!(toc_files(&dir, "HopHopQuest_Codex.toc"))))
 		.replace("@GUIDES@", &lua_value(&json!(guides)));
 	let out = lua(&script).remove(0);
 	assert_eq!(out["loaded"], true, "the Codex pack at {} loads", dir.display());

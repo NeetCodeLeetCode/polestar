@@ -8,5 +8,5 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=${2:-$here/expected}
 mkdir -p "$out"
 cd "$js"
-node tools/polestar.js trainers build --data "$here/../data/expected" --guides "$here/input/guides" \
+node tools/hophopquest.js trainers build --data "$here/../data/expected" --guides "$here/input/guides" \
 	--recordings "$here/input/recordings" --out "$out/trainers.json" --lua "$out/ClassTrainers.lua"

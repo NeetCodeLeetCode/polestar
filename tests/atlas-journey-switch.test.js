@@ -15,25 +15,25 @@ local LEGS = {
 	{ kind = "boat", label = "Take the boat", rideLabel = "Riding", seconds = 60, wait = 30, ride = 30, rest = 0, yards = 1000,
 		transport = { id = "b1" }, side = "a", from = { c = 0, wx = 200, wy = 0 }, to = { c = 1, wx = -200, wy = 0 } },
 }
-Polestar.Nav.GetRoute = function() return LEGS, 1 end
-Polestar.Nav.travel = { Active = function() return true end, Progress = function() return 25, 180 end }
+HopHopQuest.Nav.GetRoute = function() return LEGS, 1 end
+HopHopQuest.Nav.travel = { Active = function() return true end, Progress = function() return 25, 180 end }
 `;
 
 test('Atlas clears the folded Journey header when switching directly to inside or rail while collapsed', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = { ui = { skin = "atlas", layout = "atlas", shown = true }, nav = { journeySteps = true, journeyOpen = false } } }' },
-		addons: ['Polestar', 'Polestar_Skins'],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = { ui = { skin = "atlas", layout = "atlas", shown = true }, nav = { journeySteps = true, journeyOpen = false } } }' },
+		addons: ['HopHopQuest', 'HopHopQuest_Skins'],
 		script: `uistub.install()
 			stub.login()
-			if not Polestar.Theme.LayoutId() then Polestar.Theme.SetLayout("atlas") end
+			if not HopHopQuest.Theme.LayoutId() then HopHopQuest.Theme.SetLayout("atlas") end
 			uistub.setGuide("forever/alliance/human/01-elwynn-forest", 2)
 			${LEGS}
-			Polestar.Fire("ROUTE_CHANGED", LEGS)
-			Polestar.UI.GuideFrame.Render()
+			HopHopQuest.Fire("ROUTE_CHANGED", LEGS)
+			HopHopQuest.UI.GuideFrame.Render()
 			stub.advance(0.2)
 
-			local JP = Polestar.UI.JourneyPanel
+			local JP = HopHopQuest.UI.JourneyPanel
 			local function extraShown()
 				for _, r in ipairs({ JP.head:GetRegions() }) do
 					if r ~= JP.head.Label and r ~= JP.head.Time and r ~= JP.head.Dist and r ~= JP.head.Dot and r:IsShown() then
@@ -44,7 +44,7 @@ test('Atlas clears the folded Journey header when switching directly to inside o
 			end
 			local res = {}
 			for _, st in ipairs({ "folded", "inside", "rail", "folded", "foot", "joined", "folded" }) do
-				Polestar.Set("guideWindow.journeyStyle", st)
+				HopHopQuest.Set("guideWindow.journeyStyle", st)
 				stub.advance(0.1)
 				res[#res + 1] = {
 					st = st,
@@ -75,25 +75,25 @@ test('Atlas clears the folded Journey header when switching directly to inside o
 test('Atlas guidePlace re-shows a Journey frame hidden by foot when switching back to joined or folded', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: ['Polestar', 'Polestar_Skins'],
+		addons: ['HopHopQuest', 'HopHopQuest_Skins'],
 		script: `uistub.install()
 			stub.login()
-			Polestar.Set("ui.skin", "atlas")
-			Polestar.Theme.SetLayout("atlas")
+			HopHopQuest.Set("ui.skin", "atlas")
+			HopHopQuest.Theme.SetLayout("atlas")
 			uistub.setGuide("forever/alliance/human/01-elwynn-forest", 2)
-			local hooks = Polestar.ThemeInternal.LAYOUTS.atlas.hooks
-			local J = CreateFrame("Frame", nil, PolestarGuideFrame)
+			local hooks = HopHopQuest.ThemeInternal.LAYOUTS.atlas.hooks
+			local J = CreateFrame("Frame", nil, HopHopQuestGuideFrame)
 			J:SetHeight(40)
 			J:Show()
-			Polestar.Set("guideWindow.journeyStyle", "foot")
+			HopHopQuest.Set("guideWindow.journeyStyle", "foot")
 			hooks.guidePlace("journey", J, 300, 40)
 			local inFoot = J:IsShown()
-			Polestar.Set("guideWindow.journeyStyle", "joined")
+			HopHopQuest.Set("guideWindow.journeyStyle", "joined")
 			hooks.guidePlace("journey", J, 300, 40)
 			local inJoined = J:IsShown()
-			Polestar.Set("guideWindow.journeyStyle", "foot")
+			HopHopQuest.Set("guideWindow.journeyStyle", "foot")
 			hooks.guidePlace("journey", J, 300, 40)
-			Polestar.Set("guideWindow.journeyStyle", "folded")
+			HopHopQuest.Set("guideWindow.journeyStyle", "folded")
 			hooks.guidePlace("journey", J, 300, 40)
 			local inFolded = J:IsShown()
 			emit({ inFoot = inFoot, inJoined = inJoined, inFolded = inFolded })`,

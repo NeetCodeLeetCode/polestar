@@ -1,10 +1,10 @@
 {
-  "name": "polestar",
+  "name": "hophopquest",
   "version": "0.4.4.2",
   "private": true,
   "description": "Leveling guides for World of Warcraft: Forever: the addon, its data pipeline and the authoring toolchain",
   "bin": {
-    "polestar": "tools/polestar.js"
+    "hophopquest": "tools/hophopquest.js"
   },
   "keywords": [
     "world-of-warcraft",

@@ -13,20 +13,20 @@ const { runAddon } = require('./helpers/lua');
 const PRE = `
 uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
-local CT = Polestar.UI.ClassToast
-local F = PolestarGuideFrame
+local GF = HopHopQuest.UI.GuideFrame
+local CT = HopHopQuest.UI.ClassToast
+local F = HopHopQuestGuideFrame
 GetSpellTexture = function(id) return "Interface\\\\Icons\\\\spell-" .. id end
-Polestar.Compat.GetMapName = function(id) return ({ [1411] = "Durotar", [1454] = "Orgrimmar" })[id] end
+HopHopQuest.Compat.GetMapName = function(id) return ({ [1411] = "Durotar", [1454] = "Orgrimmar" })[id] end
 IsPlayerSpell = function() return false end
 GetItemCount = function() return 0 end
-Polestar.Compat.IsQuestCompleted = function() return false end
-Polestar.Compat.IsOnQuest = function() return false end
+HopHopQuest.Compat.IsQuestCompleted = function() return false end
+HopHopQuest.Compat.IsOnQuest = function() return false end
 local function G(t, f) f.t = t; return f end
 local function q(t, id, title, npc, status) return G(t, { verb = t == "accept" and "Accept" or "Turn in", subject = title, subjectKind = "quest", quest = id, npcName = npc, status = status or "pending" }) end
 local function add(g) uistub.guides[g.id] = g; table.insert(uistub.order, g.id) end
 add({ id = "test/class/warlock", pack = "guides", title = "Warlock demons", category = "Class", classes = { "WARLOCK" }, minLevel = 1, maxLevel = 30,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = {
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Ophek", goals = { q("accept", 1506, "Gan'rul's Summons", "Ophek") } },
 	{ title = "Creature of the Void", goals = { q("turnin", 1506, "Gan'rul's Summons", "Gan'rul Bloodeye") } },
 } })
@@ -37,10 +37,10 @@ for i = 1, 14 do
 	busy[#busy + 1] = G("kill", { verb = "Kill", subject = subject, subjectKind = "npc", npc = 3098 + i, progress = { cur = 0, max = 8 }, status = i == 12 and "active" or "pending" })
 end
 add({ id = "test/durotar", pack = "guides", title = "Durotar", faction = "Horde", category = "Leveling", minLevel = 1, maxLevel = 12,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = { { title = "Valley of Trials", goals = busy } } })
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = { { title = "Valley of Trials", goals = busy } } })
 uistub.player.class, uistub.player.race, uistub.player.faction, uistub.player.level = "WARLOCK", "Orc", "Horde", 10
-Polestar.Set("ui.wholeStep", true)
-Polestar.Set("ui.maxHeight", 0.4)
+HopHopQuest.Set("ui.wholeStep", true)
+HopHopQuest.Set("ui.maxHeight", 0.4)
 uistub.setGuide("test/durotar", 1)
 stub.advance(1)
 local goals = GF.parts.goals
@@ -53,7 +53,7 @@ local function short() uistub.setGuide("test/class/warlock", 1); stub.advance(1)
 function run(script, extra = []) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }, ...extra],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }, ...extra],
 		script: PRE + script,
 	}).emitted;
 }
@@ -64,8 +64,8 @@ const TOP = `F.GetTop = function() return 460 end`;
 test('the default (Follows the step) is as before: the slider sets the cap and a short step keeps the window short', () => {
 	const [a, b, s] = run(`
 		${TOP}
-		emit({ mode = Polestar.Get("ui.heightMode"), cap = GF.CapHeight(), h = F:GetHeight() })
-		Polestar.Set("ui.maxHeight", 0.9)
+		emit({ mode = HopHopQuest.Get("ui.heightMode"), cap = GF.CapHeight(), h = F:GetHeight() })
+		HopHopQuest.Set("ui.maxHeight", 0.9)
 		emit({ cap = GF.CapHeight() })
 		short()
 		emit({ h = F:GetHeight(), cap = GF.CapHeight() })`);
@@ -77,13 +77,13 @@ test('the default (Follows the step) is as before: the slider sets the cap and a
 
 test('Fixed: the window is the height, for a short step and a long one, and follows a new height', () => {
 	const [shortStep, tall, longStep] = run(`
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.maxHeight", 0.7)
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.maxHeight", 0.7)
 		short()
 		emit({ h = F:GetHeight(), cap = GF.CapHeight() - CT.Reserved(), over = goals.psOver })
-		Polestar.Set("ui.maxHeight", 0.8)
+		HopHopQuest.Set("ui.maxHeight", 0.8)
 		emit({ h = F:GetHeight(), cap = GF.CapHeight() - CT.Reserved() })
-		Polestar.Set("ui.maxHeight", 0.5)
+		HopHopQuest.Set("ui.maxHeight", 0.5)
 		uistub.setGuide("test/durotar", 1)
 		stub.advance(1)
 		emit({ h = F:GetHeight(), cap = GF.CapHeight() - CT.Reserved(), over = goals.psOver })`);
@@ -96,10 +96,10 @@ test('Fixed: the window is the height, for a short step and a long one, and foll
 
 test('Fixed with Grow upward never passes the top of the screen (#666)', () => {
 	const [c] = run(`
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.maxHeight", 0.9)
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.pos", { 100, 600 })
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.maxHeight", 0.9)
+		HopHopQuest.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.pos", { 100, 600 })
 		emit({ h = F:GetHeight(), top = UIParent:GetTop() })`);
 	assert.ok(c.h <= c.top - 600 + 0.5, 'the window ends at the top of the screen at most: ' + JSON.stringify(c));
 });
@@ -107,13 +107,13 @@ test('Fixed with Grow upward never passes the top of the screen (#666)', () => {
 test('Automatic: the cap is the room under the top edge less the margin, and the slider is ignored', () => {
 	const [on, moved, fitted] = run(`
 		${TOP}
-		Polestar.Set("ui.maxHeight", 0.9)
-		Polestar.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.maxHeight", 0.9)
+		HopHopQuest.Set("ui.heightMode", "auto")
 		emit({ cap = GF.CapHeight(), h = F:GetHeight(), over = goals.psOver })
 		F.GetTop = function() return 700 end
-		Polestar.Set("ui.pos", { 100, 700 })
+		HopHopQuest.Set("ui.pos", { 100, 700 })
 		emit({ cap = GF.CapHeight(), h = F:GetHeight() })
-		Polestar.Set("ui.heightMode", "fit")
+		HopHopQuest.Set("ui.heightMode", "fit")
 		emit({ cap = GF.CapHeight() })`);
 	assert.equal(on.cap, 460 - 24);
 	assert.equal(on.over, true, 'the busy step is longer than the room, so it scrolls');
@@ -125,9 +125,9 @@ test('Automatic: the cap is the room under the top edge less the margin, and the
 
 test('Automatic with Grow upward: the room is the one over the pinned bottom edge', () => {
 	const [c] = run(`
-		Polestar.Set("ui.heightMode", "auto")
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.pos", { 100, 200 })
+		HopHopQuest.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.pos", { 100, 200 })
 		emit({ cap = GF.CapHeight(), point = (F:GetPoint(1)) })`);
 	assert.equal(c.point, 'BOTTOMLEFT');
 	assert.equal(c.cap, 1080 - 200 - 24);
@@ -136,8 +136,8 @@ test('Automatic with Grow upward: the room is the one over the pinned bottom edg
 test('Automatic: the class card still comes off the room', () => {
 	const [before, shown, gone] = run(`
 		${TOP}
-		Polestar.Set("ui.maxHeight", 0.9)
-		Polestar.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.maxHeight", 0.9)
+		HopHopQuest.Set("ui.heightMode", "auto")
 		emit({ h = F:GetHeight(), cap = GF.CapHeight() })
 		CT.Show(1506)
 		stub.advance(1)
@@ -155,19 +155,19 @@ test('Automatic: the class card still comes off the room', () => {
 test('Automatic near the bottom of the screen keeps a floor of 30% of it', () => {
 	const [c] = run(`
 		F.GetTop = function() return 100 end
-		Polestar.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.heightMode", "auto")
 		emit({ cap = GF.CapHeight() })`);
 	assert.equal(c.cap, 324);
 });
 
 test('setting a height under Automatic switches to Fixed; under the other modes the mode stays', () => {
 	const [auto, fit] = run(`
-		Polestar.Set("ui.heightMode", "auto")
-		Polestar.Set("ui.maxHeight", 0.7)
-		emit({ mode = Polestar.Get("ui.heightMode"), cap = GF.CapHeight() })
-		Polestar.Set("ui.heightMode", "fit")
-		Polestar.Set("ui.maxHeight", 0.6)
-		emit({ mode = Polestar.Get("ui.heightMode") })`);
+		HopHopQuest.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.maxHeight", 0.7)
+		emit({ mode = HopHopQuest.Get("ui.heightMode"), cap = GF.CapHeight() })
+		HopHopQuest.Set("ui.heightMode", "fit")
+		HopHopQuest.Set("ui.maxHeight", 0.6)
+		emit({ mode = HopHopQuest.Get("ui.heightMode") })`);
 	assert.equal(auto.mode, 'fixed');
 	assert.equal(auto.cap, 756);
 	assert.equal(fit.mode, 'fit');
@@ -190,16 +190,16 @@ local function gripAt() local p, rel, rp = grip:GetPoint(1); return { p = p, rp 
 test('the grip sits on the edge that moves while it drags the height: with Grow upward just over the top right under Fixed and Automatic; under Follows the step it keeps the bottom-right corner and widens the window', () => {
 	const [down, fit, fitDrag, fixed, auto, back] = run(`${DRAG}
 		emit(gripAt())
-		Polestar.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.growUp", true)
 		emit(gripAt())
 		drag(500, 600, 560, 500)
 		drop()
-		emit({ w = F:GetWidth(), saved = Polestar.Get("ui.width"), max = Polestar.Get("ui.maxHeight") })
-		Polestar.Set("ui.heightMode", "fixed")
+		emit({ w = F:GetWidth(), saved = HopHopQuest.Get("ui.width"), max = HopHopQuest.Get("ui.maxHeight") })
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		emit(gripAt())
-		Polestar.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.heightMode", "auto")
 		emit(gripAt())
-		Polestar.Set("ui.heightMode", "fit")
+		HopHopQuest.Set("ui.heightMode", "fit")
 		emit(gripAt())`);
 	assert.deepEqual(down, { p: 'BOTTOMRIGHT', rp: 'BOTTOMRIGHT', onF: true }, 'grows down: the grip stands in the corner under every mode');
 	assert.deepEqual(fit, down, 'Follows the step with Grow upward: the grip sets the width alone and stays in the corner');
@@ -213,9 +213,9 @@ test('Follows the step: dragging the grip down raises the height the window grow
 	const [mid, done] = run(`${DRAG}
 		drag(500, 600, 500, 500)
 		local line = GF.limitLine
-		emit({ mode = Polestar.Get("ui.heightMode"), max = Polestar.Get("ui.maxHeight"), cap = GF.CapHeight(), line = line:IsShown(), text = line.Text:GetText() })
+		emit({ mode = HopHopQuest.Get("ui.heightMode"), max = HopHopQuest.Get("ui.maxHeight"), cap = GF.CapHeight(), line = line:IsShown(), text = line.Text:GetText() })
 		drop()
-		emit({ mode = Polestar.Get("ui.heightMode"), line = line:IsShown(), max = Polestar.Get("ui.maxHeight"), cap = GF.CapHeight() })`);
+		emit({ mode = HopHopQuest.Get("ui.heightMode"), line = line:IsShown(), max = HopHopQuest.Get("ui.maxHeight"), cap = GF.CapHeight() })`);
 	assert.equal(mid.mode, 'fit');
 	assert.equal(mid.cap, 532, 'the 432 px height grew by the 100 px drag');
 	assert.equal(mid.max, 0.4, 'nothing written while dragging');
@@ -229,7 +229,7 @@ test('Follows the step: dragging the grip down raises the height the window grow
 
 test('Follows the step with Grow upward: the grip stays in the corner and a drag sets the width alone', () => {
 	const [c] = run(`${DRAG}
-		Polestar.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.growUp", true)
 		drag(500, 600, 560, 500)
 		emit({ cap = GF.CapHeight(), line = GF.limitLine and GF.limitLine:IsShown() or false, w = F:GetWidth() })
 		drop()`);
@@ -255,13 +255,13 @@ test('Follows the step: the height drag keeps within 30% and 100% of the screen 
 	const [lo, hi, locked] = run(`${DRAG}
 		drag(500, 600, 500, 900)
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight") })
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })
 		drag(500, 600, 500, -900)
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight") })
-		Polestar.Set("ui.locked", true)
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })
+		HopHopQuest.Set("ui.locked", true)
 		drag(500, 600, 500, 400)
-		emit({ max = Polestar.Get("ui.maxHeight") })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })`);
 	assert.equal(lo.max, 0.3);
 	assert.equal(hi.max, 1);
 	assert.equal(locked.max, 1);
@@ -269,12 +269,12 @@ test('Follows the step: the height drag keeps within 30% and 100% of the screen 
 
 test('Fixed: dragging the grip down sets the height by how far it moved, the top edge pinned, the line shows it, and ui.maxHeight is written on release', () => {
 	const [mid, done] = run(`${DRAG}
-		Polestar.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		drag(500, 600, 500, 500)
 		local line = GF.limitLine
-		emit({ max = Polestar.Get("ui.maxHeight"), cap = GF.CapHeight(), line = line:IsShown(), text = line.Text:GetText() })
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), cap = GF.CapHeight(), line = line:IsShown(), text = line.Text:GetText() })
 		drop()
-		emit({ line = line:IsShown(), max = Polestar.Get("ui.maxHeight") })`);
+		emit({ line = line:IsShown(), max = HopHopQuest.Get("ui.maxHeight") })`);
 	assert.equal(mid.cap, 532, 'the 432 px height grew by the 100 px drag');
 	assert.equal(mid.max, 0.4, 'nothing written while dragging: ' + JSON.stringify(mid));
 	assert.equal(mid.line, true);
@@ -285,7 +285,7 @@ test('Fixed: dragging the grip down sets the height by how far it moved, the top
 
 test('Fixed: the window follows the grip while it is dragged, even on a short step', () => {
 	const [c] = run(`${DRAG}
-		Polestar.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		short()
 		drag(500, 600, 500, 500)
 		emit({ h = F:GetHeight(), cap = GF.CapHeight(), card = CT.Reserved() })
@@ -296,9 +296,9 @@ test('Fixed: the window follows the grip while it is dragged, even on a short st
 
 test('with Grow upward the height grows by dragging up, and the line sits over the pinned bottom edge', () => {
 	const [c] = run(`${DRAG}
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.pos", { 100, 200 })
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.pos", { 100, 200 })
 		drag(500, 600, 500, 700)
 		local _, _, _, _, y = GF.limitLine:GetPoint(1)
 		emit({ cap = GF.CapHeight(), point = (GF.limitLine:GetPoint(1)), y = y })
@@ -310,22 +310,22 @@ test('with Grow upward the height grows by dragging up, and the line sits over t
 
 test('the height stays between 30% and 100% of the screen', () => {
 	const [lo, hi] = run(`${DRAG}
-		Polestar.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		drag(500, 600, 500, 900)
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight") })
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })
 		drag(500, 600, 500, -900)
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight") })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })`);
 	assert.equal(lo.max, 0.3);
 	assert.equal(hi.max, 1);
 });
 
 test('Fixed: only a vertical drag changes the height; a sideways one leaves it as it was', () => {
 	const [c] = run(`${DRAG}
-		Polestar.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		drag(500, 600, 560, 601)
-		emit({ max = Polestar.Get("ui.maxHeight"), w = F:GetWidth() })
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), w = F:GetWidth() })
 		drop()`);
 	assert.equal(c.max, 0.4);
 	assert.ok(c.w > 340, 'the width still follows: ' + c.w);
@@ -334,12 +334,12 @@ test('Fixed: only a vertical drag changes the height; a sideways one leaves it a
 test('a vertical drag under Automatic switches to Fixed from the room it had; a sideways drag does not', () => {
 	const [side, vert] = run(`${DRAG}
 		${TOP}
-		Polestar.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.heightMode", "auto")
 		drag(500, 600, 560, 600)
-		emit({ mode = Polestar.Get("ui.heightMode") })
+		emit({ mode = HopHopQuest.Get("ui.heightMode") })
 		drop()
 		drag(500, 600, 500, 700)
-		emit({ mode = Polestar.Get("ui.heightMode"), cap = GF.CapHeight() })
+		emit({ mode = HopHopQuest.Get("ui.heightMode"), cap = GF.CapHeight() })
 		drop()`);
 	assert.equal(side.mode, 'auto');
 	assert.equal(vert.mode, 'fixed');
@@ -348,9 +348,9 @@ test('a vertical drag under Automatic switches to Fixed from the room it had; a 
 
 test('Lock window locks the height drag too', () => {
 	const [c] = run(`${DRAG}
-		Polestar.Set("ui.locked", true)
+		HopHopQuest.Set("ui.locked", true)
 		drag(500, 600, 500, 400)
-		emit({ max = Polestar.Get("ui.maxHeight"), line = GF.limitLine and GF.limitLine:IsShown() or false, grip = GF.grip:IsShown() })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), line = GF.limitLine and GF.limitLine:IsShown() or false, grip = GF.grip:IsShown() })`);
 	assert.equal(c.max, 0.4);
 	assert.equal(c.line, false);
 	assert.equal(c.grip, false);
@@ -361,11 +361,11 @@ test('Follows the step (the default): a diagonal drag sets the width and the hei
 		drag(500, 600, 560, 500)
 		emit({ cap = GF.CapHeight(), line = GF.limitLine and GF.limitLine:IsShown() or false, w = F:GetWidth() })
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight"), mode = Polestar.Get("ui.heightMode") })
-		Polestar.Set("ui.maxHeight", 0.4)
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), mode = HopHopQuest.Get("ui.heightMode") })
+		HopHopQuest.Set("ui.maxHeight", 0.4)
 		drag(500, 600, 560, 602)
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight") })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })`);
 	assert.equal(mid.cap, 532, 'the height grew by the 100 px drag');
 	assert.equal(mid.line, true);
 	assert.ok(mid.w > 340, 'the width follows: ' + mid.w);
@@ -377,8 +377,8 @@ test('Follows the step (the default): a diagonal drag sets the width and the hei
 test('Fixed never runs off the bottom of the screen: capped by the room under its top edge, as Automatic', () => {
 	const [c] = run(`
 		F.GetTop = function() return 600 end
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.maxHeight", 0.8)
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.maxHeight", 0.8)
 		emit({ cap = GF.CapHeight(), h = F:GetHeight() + CT.Reserved() })`);
 	assert.equal(c.cap, 600 - 24, 'not the 864 px of 80%');
 	assert.ok(c.h <= c.cap, JSON.stringify(c));
@@ -386,7 +386,7 @@ test('Fixed never runs off the bottom of the screen: capped by the room under it
 
 test('with the class quest card up, the line shows the height the window can reach: the cap less the card', () => {
 	const [c] = run(`${DRAG}
-		Polestar.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		short()
 		-- Room for the card under the window, which stands at the top of the screen.
 		F.GetBottom = function(self) return self:GetTop() - self:GetHeight() end
@@ -404,8 +404,8 @@ test('with the class quest card up, the line shows the height the window can rea
 // The Options row on the height (#2542): the slider shows the pixels and the
 // share; a click on the number types a height in pixels (W.EditSliderValue).
 const ROWS = `
-Polestar.UI.ShowOptions("guidewindow")
-Polestar.UI.Options.Select("guidewindow", Polestar.L["Window"])
+HopHopQuest.UI.ShowOptions("guidewindow")
+HopHopQuest.UI.Options.Select("guidewindow", HopHopQuest.L["Window"])
 local function find(f, key, out) for _, c in ipairs({ f:GetChildren() }) do if c.psPath == key then out[#out + 1] = c end find(c, key, out) end return out end
 local function rowOf(key) for _, r in ipairs(find(UIParent, key, {})) do if rawget(r, "Slider") then return r end end end
 local slider = rowOf("ui.maxHeight")
@@ -422,13 +422,13 @@ test('the height reads in pixels and as a share; a click on it types the pixels,
 	const [start, b, px, lo, hi] = run(`${ROWS}
 		emit({ label = slider.Value:GetText() })
 		typeIn("600")
-		emit({ max = Polestar.Get("ui.maxHeight"), label = slider.Value:GetText(), slider = slider.Slider:GetValue() })
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), label = slider.Value:GetText(), slider = slider.Slider:GetValue() })
 		typeIn("540 px")
-		emit({ max = Polestar.Get("ui.maxHeight") })
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })
 		typeIn("50")
-		emit({ max = Polestar.Get("ui.maxHeight"), label = slider.Value:GetText() })
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), label = slider.Value:GetText() })
 		typeIn("5000")
-		emit({ max = Polestar.Get("ui.maxHeight"), label = slider.Value:GetText() })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), label = slider.Value:GetText() })`);
 	assert.match(start.label, /^432 px .* 40%$/, start.label);
 	assert.ok(Math.abs(b.max - 600 / 1080) < 1e-9, String(b.max));
 	assert.match(b.label, /^600 px .* 56%$/, b.label);
@@ -443,9 +443,9 @@ test('the height reads in pixels and as a share; a click on it types the pixels,
 test('a height between two 1% steps (402 px) is kept and still reads 402 px; a share typed with its sign reads as one', () => {
 	const [c, share] = run(`${ROWS}
 		typeIn("402")
-		emit({ label = slider.Value:GetText(), max = Polestar.Get("ui.maxHeight") })
+		emit({ label = slider.Value:GetText(), max = HopHopQuest.Get("ui.maxHeight") })
 		typeIn("45%")
-		emit({ max = Polestar.Get("ui.maxHeight") })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight") })`);
 	assert.ok(Math.abs(c.max - 402 / 1080) < 1e-9, 'the typed height is kept: ' + c.max);
 	assert.match(c.label, /^402 px .* 37%$/, c.label);
 	assert.equal(share.max, 0.45);
@@ -457,11 +457,11 @@ test('Escape, an empty or a non-numeric entry keeps the height', () => {
 		slider.Entry:SetText("900")
 		stub.RunScript(slider.Entry, "OnEscapePressed")
 		stub.RunScript(slider.Entry, "OnEditFocusLost")
-		emit({ max = Polestar.Get("ui.maxHeight"), label = slider.Value:GetText() })
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), label = slider.Value:GetText() })
 		typeIn("")
-		emit({ max = Polestar.Get("ui.maxHeight"), label = slider.Value:GetText() })
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), label = slider.Value:GetText() })
 		typeIn("abc")
-		emit({ max = Polestar.Get("ui.maxHeight"), label = slider.Value:GetText() })`);
+		emit({ max = HopHopQuest.Get("ui.maxHeight"), label = slider.Value:GetText() })`);
 	for (const r of [esc, empty, junk]) {
 		assert.equal(r.max, 0.4);
 		assert.match(r.label, /^432 px/);
@@ -470,13 +470,13 @@ test('Escape, an empty or a non-numeric entry keeps the height', () => {
 
 test('the number follows a drag of the grip, and typing a height under Automatic switches to Fixed', () => {
 	const [dragged, typed] = run(`${DRAG}${ROWS}
-		Polestar.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.heightMode", "fixed")
 		drag(500, 600, 500, 500)
 		drop()
 		emit({ label = slider.Value:GetText() })
-		Polestar.Set("ui.heightMode", "auto")
+		HopHopQuest.Set("ui.heightMode", "auto")
 		typeIn("700")
-		emit({ mode = Polestar.Get("ui.heightMode"), max = Polestar.Get("ui.maxHeight") })`);
+		emit({ mode = HopHopQuest.Get("ui.heightMode"), max = HopHopQuest.Get("ui.maxHeight") })`);
 	assert.match(dragged.label, /^532 px/, dragged.label);
 	assert.equal(typed.mode, 'fixed');
 	assert.ok(Math.abs(typed.max - 700 / 1080) < 1e-9);
@@ -488,7 +488,7 @@ test('another slider reads a typed value as before, on its own terms and step', 
 		other.ValueHit:Click()
 		other.Entry:SetText("401")
 		stub.RunScript(other.Entry, "OnEnterPressed")
-		emit({ width = Polestar.Get("ui.width"), parse = rawget(other, "psParse") ~= nil })`);
+		emit({ width = HopHopQuest.Get("ui.width"), parse = rawget(other, "psParse") ~= nil })`);
 	assert.equal(c.parse, false);
 	assert.equal(c.width, 400, 'on the width slider\'s 10 px step');
 });
@@ -499,7 +499,7 @@ test('another slider reads a typed value as before, on its own terms and step', 
 function onScreen(w, h, uiScale, script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `function GetPhysicalScreenSize() return ${w}, ${h} end
 UIParent.height = 768 / ${uiScale}; UIParent.width = 768 / ${uiScale} * ${w / h}; UIParent:SetScale(${uiScale})
 ${PRE}
@@ -518,7 +518,7 @@ test('the height reads and types the screen\'s own pixels at any UI scale: 432 p
 				emit({ label = slider.Value:GetText(), px = capPx() })
 				typeIn("540")
 				stub.advance(1)
-				emit({ label = slider.Value:GetText(), max = Polestar.Get("ui.maxHeight"), px = capPx() })`);
+				emit({ label = slider.Value:GetText(), max = HopHopQuest.Get("ui.maxHeight"), px = capPx() })`);
 			assert.ok(Math.abs(start.px - 0.4 * h) < 1e-6, `${what}: 40% draws ${start.px}`);
 			assert.match(start.label, new RegExp(`^${Math.round(0.4 * h)} px .* 40%$`), `${what}: ${start.label}`);
 			assert.ok(Math.abs(typed.max - 540 / h) < 1e-9, `${what}: ${typed.max}`);
@@ -532,12 +532,12 @@ test('the grip\'s line names the screen\'s pixels at any UI scale, and the heigh
 	for (const [w, h, ui] of [[1920, 1080, 0.64], [2560, 1440, 768 / 1440]]) {
 		const what = `${w}x${h} at UI scale ${ui}`;
 		const [mid, done] = onScreen(w, h, ui, `${DRAG}${ROWS}
-			Polestar.Set("ui.heightMode", "fixed")
+			HopHopQuest.Set("ui.heightMode", "fixed")
 			drag(500, 600, 500, 500)
 			emit({ text = GF.limitLine.Text:GetText(), px = capPx() })
 			drop()
 			stub.advance(1)
-			emit({ label = slider.Value:GetText(), max = Polestar.Get("ui.maxHeight"), px = capPx() })`);
+			emit({ label = slider.Value:GetText(), max = HopHopQuest.Get("ui.maxHeight"), px = capPx() })`);
 		const px = Number(mid.text.match(/^(\d+) px$/)[1]);
 		assert.ok(Math.abs(mid.px - px) <= 0.5, `${what}: the line says ${mid.text}, the window is ${mid.px}`);
 		assert.ok(px > 0.4 * h, `${what}: the drag grew it: ${mid.text}`);
@@ -555,8 +555,8 @@ local function snap() return { h = F:GetHeight(), cap = GF.CapHeight() - CT.Rese
 
 test('Fixed: on a short step the progress bar sits right under the last goal, the free room below it, the window still the height', () => {
 	const [c] = run(`${ANCHORS}
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.maxHeight", 0.8)
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.maxHeight", 0.8)
 		short()
 		emit(snap())`);
 	assert.deepEqual(c.foot, { p: 'TOPLEFT', rp: 'BOTTOMLEFT', rel: 'body' }, 'the bar hangs from the goals');
@@ -566,9 +566,9 @@ test('Fixed: on a short step the progress bar sits right under the last goal, th
 
 test('Fixed with Grow upward: the goals sit on the bar at the pinned bottom edge, the free room above them', () => {
 	const [c] = run(`${ANCHORS}
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.maxHeight", 0.8)
-		Polestar.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.maxHeight", 0.8)
+		HopHopQuest.Set("ui.growUp", true)
 		short()
 		emit(snap())`);
 	assert.deepEqual(c.foot, { p: 'BOTTOMLEFT', rp: 'BOTTOMLEFT', rel: 'F' }, 'the bar on the pinned edge');
@@ -578,13 +578,13 @@ test('Fixed with Grow upward: the goals sit on the bar at the pinned bottom edge
 
 test('Fixed with the bar on the edge, and Follows the step: the bar on the window edge as before', () => {
 	const [edge, fit] = run(`${ANCHORS}
-		Polestar.Set("ui.heightMode", "fixed")
-		Polestar.Set("ui.maxHeight", 0.8)
-		Polestar.Set("ui.footAt", "edge")
+		HopHopQuest.Set("ui.heightMode", "fixed")
+		HopHopQuest.Set("ui.maxHeight", 0.8)
+		HopHopQuest.Set("ui.footAt", "edge")
 		short()
 		emit(snap())
-		Polestar.Set("ui.footAt", "goals")
-		Polestar.Set("ui.heightMode", "fit")
+		HopHopQuest.Set("ui.footAt", "goals")
+		HopHopQuest.Set("ui.heightMode", "fit")
 		emit(snap())`);
 	assert.deepEqual(edge.foot, { p: 'BOTTOMLEFT', rp: 'BOTTOMLEFT', rel: 'F' });
 	assert.equal(edge.h, edge.cap);
@@ -593,16 +593,16 @@ test('Fixed with the bar on the edge, and Follows the step: the bar on the windo
 });
 
 // One layout rule for both looks: the Atlas layout draws the same goals area under the same cap.
-const ATLAS = [{ name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] }];
+const ATLAS = [{ name: 'HopHopQuest_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] }];
 test('Atlas: Follows the step takes the same grip drag, and the window grows to the dragged height', () => {
 	const [before, after] = run(`${DRAG}
-		Polestar.Theme.SetLayout("atlas")
+		HopHopQuest.Theme.SetLayout("atlas")
 		GF.Layout(); stub.advance(1)
-		emit({ h = F:GetHeight(), over = goals.psOver, mode = Polestar.Get("ui.heightMode") })
+		emit({ h = F:GetHeight(), over = goals.psOver, mode = HopHopQuest.Get("ui.heightMode") })
 		drag(500, 600, 500, 400)
 		drop()
 		GF.Layout(); stub.advance(1)
-		emit({ h = F:GetHeight(), over = goals.psOver, mode = Polestar.Get("ui.heightMode"), max = Polestar.Get("ui.maxHeight") })`, ATLAS);
+		emit({ h = F:GetHeight(), over = goals.psOver, mode = HopHopQuest.Get("ui.heightMode"), max = HopHopQuest.Get("ui.maxHeight") })`, ATLAS);
 	assert.equal(before.mode, 'fit');
 	assert.equal(after.mode, 'fit');
 	assert.ok(after.h > before.h + 100, 'the Atlas window grew with the drag: ' + JSON.stringify([before, after]));

@@ -1,4 +1,4 @@
-//! Zone art overlays (tools/lib/maps/overlays.js -> addon/Polestar/UI/ZoneArtOverlays.lua): the table built
+//! Zone art overlays (tools/lib/maps/overlays.js -> addon/HopHopQuest/UI/ZoneArtOverlays.lua): the table built
 //! from synthetic DB2 rows (keyed by art, tiles row-major, partial tiles, bad rows dropped), the generated Lua,
 //! and the addon reading it.
 
@@ -120,15 +120,15 @@ fn the_generated_lua_registers_the_table_with_zoneart_byte_identical_for_the_sam
 	assert_eq!(lua, emit_overlays(&build(), "9.9.9.1"));
 	assert!(is_match(&lua, r#"ZA\.RegisterOverlays\("9\.9\.9\.1", \{"#));
 	assert!(is_match(&lua, r"\[100\] = \{ 256, 256, -- Greenvale \(10\)\n\t\t\{ 600, 300, 10, 20, 1001, 1002, 1003, 1004, 1005, 1006 \},"));
-	let dir = TempDir::new("polestar-overlays-");
+	let dir = TempDir::new("hophopquest-overlays-");
 	let file = dir.path().join("ZoneArtOverlays.lua");
 	std::fs::write(&file, &lua).unwrap();
 	let script = r#"uistub.install()
-			local ZA = Polestar.UI.ZoneArt
-			assert(loadfile(FILE))("Polestar", { UI = Polestar.UI })
+			local ZA = HopHopQuest.UI.ZoneArt
+			assert(loadfile(FILE))("HopHopQuest", { UI = HopHopQuest.UI })
 			emit({ ZA.overlaysBuild, ZA.overlays[100], ZA.overlays[101][2] })"#
 		.replace("FILE", &lua_string(file.to_str().unwrap()));
-	let out = emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])], script, ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])], script, ..Default::default() }).remove(0);
 	assert_eq!(out[0], "9.9.9.1");
 	assert_eq!(out[1], json!([256, 256, [600, 300, 10, 20, 1001, 1002, 1003, 1004, 1005, 1006], [128, 128, 400, 400, 2001]]));
 	assert_eq!(out[2], 512);
@@ -136,7 +136,7 @@ fn the_generated_lua_registers_the_table_with_zoneart_byte_identical_for_the_sam
 
 #[test]
 fn tables_come_from_the_source_cache_fetched_once_when_missing_offline_never_fetches() {
-	let dir = TempDir::new("polestar-wago-");
+	let dir = TempDir::new("hophopquest-wago-");
 	assert_eq!(OVERLAY_TABLES.len(), 6);
 	let e = overlay_tables(dir.path(), "1.2.3.4", true, &|_| {}).unwrap_err();
 	assert!(is_match(&e, r"--offline: missing cached"));

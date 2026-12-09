@@ -86,7 +86,7 @@ fn quests_that_close_each_other_are_no_warning_as_an_either_set_and_still_one_a_
 }
 
 #[test]
-fn a_guide_with_an_either_goal_is_written_in_format_11_read_by_polestar_0_4_1_and_later() {
+fn a_guide_with_an_either_goal_is_written_in_format_11_read_by_hophopquest_0_4_1_and_later() {
 	assert_eq!((EITHER_FORMAT, needs(EITHER_FORMAT)), (11, Some("0.4.1")));
 	let set = compile(&guide_text(&["step One", "  accept 783 either", "  accept 7 either"]));
 	assert_eq!(format_for(&set.guides), EITHER_FORMAT);

@@ -3188,7 +3188,7 @@ mod tests {
 		for gone in ["recorder:level", "recorder:start", "recorder:objectives", "recorder:xp-base"] {
 			assert!(!src.iter().any(|s| s == gone), "{gone} in {src:?}");
 		}
-		for kept in ["recorder:title", "recorder:end", "recorder:rewards", "polestar-correction"] {
+		for kept in ["recorder:title", "recorder:end", "recorder:rewards", "hophopquest-correction"] {
 			assert!(src.iter().any(|s| s == kept), "{kept} not in {src:?}");
 		}
 	}
@@ -3962,8 +3962,8 @@ mod tests {
 	#[test]
 	fn a_recorded_quest_loses_its_unseen_flag() {
 		let quests = parse_json(
-			r#"{ "1": { "id": 1, "unseen": true, "source": ["questie-forever", "polestar-correction"] },
-			"2": { "id": 2, "unseen": true, "source": ["questie-forever", "polestar-correction", "recorder-gap:objectives"] },
+			r#"{ "1": { "id": 1, "unseen": true, "source": ["questie-forever", "hophopquest-correction"] },
+			"2": { "id": 2, "unseen": true, "source": ["questie-forever", "hophopquest-correction", "recorder-gap:objectives"] },
 			"3": { "id": 3, "unseen": true, "source": ["questie-forever", "recorder:title"] },
 			"4": { "id": 4, "source": ["recorder"] } }"#,
 		)

@@ -1,6 +1,6 @@
-//! A language folder (Polestar_<locale>) holding only a Names.lua as `forge data names` writes it, built
+//! A language folder (HopHopQuest_<locale>) holding only a Names.lua as `forge data names` writes it, built
 //! from a few names, and with subzone names a Subzones.lua as `forge data subzones` writes it, for the
-//! addon's tests (tests/helpers/names.js): the stubbed client loads it when Polestar asks
+//! addon's tests (tests/helpers/names.js): the stubbed client loads it when HopHopQuest asks
 //! (C_AddOns.LoadAddOn), the way the game loads a load-on-demand addon, and counts every language folder
 //! it is asked for in `__namesLoads`.
 //!
@@ -32,7 +32,7 @@ pub fn names_pack(locale: &str, names: &[(&str, &[(i64, &str)])]) -> NamesPack {
 /// that language, `subzones` (WMOAreaTable row id, name: forge_data::subzones's Subzones.lua).
 pub fn language_pack(locale: &str, names: &[(&str, &[(i64, &str)])], subzones: &[(i64, &str)]) -> NamesPack {
 	let name = forge_guide::toc::language_addon(locale);
-	let tmp = TempDir::new("polestar-names-");
+	let tmp = TempDir::new("hophopquest-names-");
 	let dir = tmp.path().join(&name);
 	std::fs::create_dir_all(&dir).unwrap();
 	// Names.lua as forge data names writes it (forge_data::names::names_lua).
@@ -55,7 +55,7 @@ pub fn language_pack(locale: &str, names: &[(&str, &[(i64, &str)])], subzones: &
 do
   local __load = C_AddOns.LoadAddOn
   function C_AddOns.LoadAddOn(name)
-    if type(name) == "string" and name:find("^Polestar_%l%l%u%u$") then __namesLoads = __namesLoads + 1 end
+    if type(name) == "string" and name:find("^HopHopQuest_%l%l%u%u$") then __namesLoads = __namesLoads + 1 end
     if name ~= {} then return __load(name) end
     if not stub.addonsLoaded[name] then
 {load}      stub.addonsLoaded[name] = true

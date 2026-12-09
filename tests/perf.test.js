@@ -1,7 +1,7 @@
 'use strict';
 // Performance budgets: the whole addon, every module on, against the stubbed
 // world (tests/lua/stub_world.lua) with the local data packs loadable on demand
-// when built (Polestar_QuestDB, Polestar_Codex, Polestar_ItemDB). Only game
+// when built (HopHopQuest_QuestDB, HopHopQuest_Codex, HopHopQuest_ItemDB). Only game
 // event handlers, message listeners, OnUpdate scripts and C_Timer callbacks
 // are timed (tests/lua/profile.lua). os.clock is elapsed time on Windows,
 // CPU time elsewhere; harness work is excluded in either case.
@@ -29,7 +29,7 @@
 //
 // Every round also times a reference (REFERENCE below) before each
 // measurement: 500 events through the same event path to a plain handler
-// doing what a Polestar handler does (parses quest objective text, builds and
+// doing what a HopHopQuest handler does (parses quest objective text, builds and
 // sorts rows, formats a line). Its fastest timing over every round is refNow.
 // A slower computer than the one the budgets were set on, or one busy through
 // every round, runs the addon and the reference alike slower, so each budget
@@ -90,7 +90,7 @@ const ALL_ON = {
 // out.refs.
 const REFERENCE = `
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = {
 	"Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads",
@@ -113,7 +113,7 @@ local function reference()
 	collectgarbage("collect")
 	local t = stub.profile.total()
 	-- Keep the 500-event unit; a longer sample reduces whole-ms rounding.
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	out.refs[#out.refs + 1] = (stub.profile.total() - t) / 10
 end
 `;
@@ -137,8 +137,8 @@ function measureRound(p, leveling, gathering) {
 		stubs: [...packs.stubs, 'profile.lua'],
 		before: `${packs.before}\nstub.profile.start()`,
 		script: `
-local P, E, w = stub.profile, Polestar.Engine, stub.world
-for k, v in pairs(${luaValue(ALL_ON)}) do Polestar.Set(k, v) end
+local P, E, w = stub.profile, HopHopQuest.Engine, stub.world
+for k, v in pairs(${luaValue(ALL_ON)}) do HopHopQuest.Set(k, v) end
 -- Every pack present, loaded once (what a session pays the first time a
 -- feature needs one), then the delayed work after login.
 local out = { packs = {}, packMs = {} }
@@ -146,7 +146,7 @@ local c0, c1 = os.clock(), os.clock()
 while c1 == c0 do c1 = os.clock() end
 out.resolution = math.min((c1 - c0) * 1000, 1)
 for _, name in ipairs(${luaValue(packs.present)}) do
-	out.packMs[name] = P.measure(function() Polestar.Data.Pack(name) end)
+	out.packMs[name] = P.measure(function() HopHopQuest.Data.Pack(name) end)
 end
 for name in pairs(stub.packLoads) do out.packs[#out.packs + 1] = name end
 table.sort(out.packs)
@@ -166,7 +166,7 @@ out.idle = idle
 -- The guide window's catch-up (GUIDE_PLACED: the window goes over the steps
 -- before the one placed, up to 2.5 s, CATCH_UP true ... false).
 local catching = false
-Polestar.On("CATCH_UP", function(on) catching = on and true or false end)
+HopHopQuest.On("CATCH_UP", function(on) catching = on and true or false end)
 local function withFrames(fn)
 	collectgarbage("collect")
 	local t = P.total()
@@ -297,14 +297,14 @@ function within(m, k, value) {
 	return withinBudget(value, BUDGET[k], m.scale, k === 'gatherSeconds' ? m.resolution / 1000 : m.resolution);
 }
 
-// POLESTAR_PERF_WARN: BUDGET's figures, comma-separated, that only warn where
+// HOPHOPQUEST_PERF_WARN: BUDGET's figures, comma-separated, that only warn where
 // the budgets are otherwise enforced. The post-merge gates enforce this file
 // (next-gates.yml, docs/CI.md "Timing budgets") and name there a figure known
 // to be over, with its issue open, until that is fixed; nothing else sets it.
-const WARN_ONLY = (process.env.POLESTAR_PERF_WARN || '').split(',').map((s) => s.trim()).filter(Boolean);
+const WARN_ONLY = (process.env.HOPHOPQUEST_PERF_WARN || '').split(',').map((s) => s.trim()).filter(Boolean);
 function assertFigure(k, ok, message) {
-	assert.ok(WARN_ONLY.every((w) => w in BUDGET), `POLESTAR_PERF_WARN names a figure perf.test.js does not have: ${WARN_ONLY.join(',')}`);
-	return assertTiming(ok, message, WARN_ONLY.includes(k) ? { ...process.env, POLESTAR_TIMING_BUDGETS: 'warn' } : process.env);
+	assert.ok(WARN_ONLY.every((w) => w in BUDGET), `HOPHOPQUEST_PERF_WARN names a figure perf.test.js does not have: ${WARN_ONLY.join(',')}`);
+	return assertTiming(ok, message, WARN_ONLY.includes(k) ? { ...process.env, HOPHOPQUEST_TIMING_BUDGETS: 'warn' } : process.env);
 }
 
 test('event bursts, walking frames and step changes stay within budget with every module on', { skip }, () => {

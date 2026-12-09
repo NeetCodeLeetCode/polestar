@@ -1,6 +1,6 @@
-# Contributing to Polestar
+# Contributing to HopHopQuest
 
-Polestar is a guide addon for WoW: Forever: a Lua 5.1 addon in `addon/`, the
+HopHopQuest is a guide addon for WoW: Forever: a Lua 5.1 addon in `addon/`, the
 guides in `guides/`, and Node tools in `tools/` that check, compile, play and
 package them. You can help without touching any code.
 
@@ -8,7 +8,7 @@ package them. You can help without touching any code.
 
 - **Report a wrong step.** A quest that is not where the guide says, a step
   that never checks off, an order that wastes a trip. In the game, click the
-  bug in the guide window (or type `/polestar report`), say what is wrong and
+  bug in the guide window (or type `/hophopquest report`), say what is wrong and
   paste the report on the [Polestar Discord](https://discord.gg/polestar);
   or open an issue with the "Wrong step" form.
 - **Fix a guide.** Guides are plain text files; a fix is often one line. See
@@ -16,21 +16,21 @@ package them. You can help without touching any code.
   [good first issue](https://github.com/fitzforge/polestar/labels/good%20first%20issue)
   or `confirmed`: small issues to start on, and confirmed guide-only fixes with
   the evidence on the issue.
-- **Record a session.** The Polestar Recorder addon (its own download beside
-  Polestar on the GitHub release; it runs with or without Polestar) logs your
+- **Record a session.** The HopHopQuest Recorder addon (its own download beside
+  HopHopQuest on the GitHub release; it runs with or without HopHopQuest) logs your
   play: quests, routes, rares you see, what creatures and chests drop, the
   dungeons you enter. Turn it on with `/psrec on` and play. No tools needed to
   share it: after logging out, send the file
-  `WTF/Account/<your account>/SavedVariables/Polestar_Recorder.lua` on Discord
+  `WTF/Account/<your account>/SavedVariables/HopHopQuest_Recorder.lua` on Discord
   or attach it to an issue. We import it with
   `forge record import --wtf <file> --anonymize`, which counts it as its own
   contributor. With the tools set up you can measure a route
   yourself: `forge record import`, then
-  `node tools/polestar.js record report` gives per step times, XP per hour,
+  `node tools/hophopquest.js record report` gives per step times, XP per hour,
   deaths and detours.
 - **Code.** Bugs in the addon or the tools; see [Code changes](#code-changes).
   For a Lua error, use the "Bug report" form.
-- **Translate.** Polestar's interface is in German, Latin American Spanish
+- **Translate.** HopHopQuest's interface is in German, Latin American Spanish
   and French, and AI-made languages need native speakers to check them.
   [docs/TRANSLATING.md](docs/TRANSLATING.md) shows the file to edit: a text
   editor is enough.
@@ -42,16 +42,16 @@ package them. You can help without touching any code.
 The in-game report (the bug in the guide window) fills in most of this for
 you: the guide, the step and its goals, your position, your race, class and
 level, the versions, the settings you changed from their defaults and any
-errors Polestar caught. Add what is wrong.
+errors HopHopQuest caught. Add what is wrong.
 
 - The guide and the step as the guide window shows them (the guide's title
   and the step's number and text).
 - What is wrong: what the step says, and what you found in the game.
-- The right spot: stand there and type `/polestar where`. It prints your map
+- The right spot: stand there and type `/hophopquest where`. It prints your map
   and position as guide lines (`zone map <id>` and `goto <x>,<y> live`) and
   opens them in a box you can copy from.
 - Your race, class and level.
-- Your Polestar version (shown at the foot of the Options sidebar and in the
+- Your HopHopQuest version (shown at the foot of the Options sidebar and in the
   game's AddOns list).
 
 ## How a report is handled
@@ -61,12 +61,12 @@ have an incomplete install, misread a step or meet another addon's lines. Each
 report goes through the same steps before anything changes:
 
 1. **Check the version and install.** The report's first line names the
-   Polestar version. Is the step still the same on the coming release?
+   HopHopQuest version. Is the step still the same on the coming release?
 2. **Rule out a setting they changed.** The report's Settings section, at
    the end of its details, lists every setting that differs from its
    default in the profile the player uses (and whether that profile is the
    character's own, its class's or the account's), the ones that change
-   what Polestar does first, the looks summed up in one line. "Settings:
+   what HopHopQuest does first, the looks summed up in one line. "Settings:
    all defaults" rules settings out. A long list ends with "+N more" and a
    packed line; on an issue filed from Discord the bot unfolds every
    setting, with its default, under "Settings". Try the step with the
@@ -119,7 +119,7 @@ steps keep two of you from fixing the same thing without knowing:
    pull request that fixes the pattern and lists every issue it closes.
 6. **A claim that went quiet** (no commit or reply for a week) is free:
    say on the issue that you are taking it over, and go ahead.
-7. **A new guide is a community guide.** Polestar's own guide list holds the
+7. **A new guide is a community guide.** HopHopQuest's own guide list holds the
    guides the maintainer plans and keeps. A guide you wrote yourself (a new
    route, a dungeon walkthrough, a collection) is published as your own
    community guide on [polestar.guide](https://polestar.guide/community),
@@ -210,7 +210,7 @@ below.
   ```sh
   forge i18n guides sync    # guides/locales/<locale>/: the texts your change added, changed or removed
                             # (--only forever/alliance/02-westfall: just the guides you changed)
-  forge guide compile       # addon/Polestar_Guides*/ and each language's Texts.lua
+  forge guide compile       # addon/HopHopQuest_Guides*/ and each language's Texts.lua
   ```
 
   (`forge guide compile experimental` too for a guide in `experimental/`)
@@ -223,7 +223,7 @@ below.
 
   ```sh
   forge guide lint                        # every compile check, writes nothing
-  node tools/polestar.js playtest --filter westfall  # play the matching guides to the end for every class
+  node tools/hophopquest.js playtest --filter westfall  # play the matching guides to the end for every class
   node --test tests/guides-reported.test.js          # or tests/guides-caves.test.js for a cave mouth
   ```
 
@@ -232,7 +232,7 @@ below.
   suite; CI runs it on your pull request.
 - A pull request that moves a quest (to a later step, into another guide,
   into a new step) shows its flow diff:
-  `node tools/polestar.js flow-diff --base origin/next --guides <guide> --md flow.md`
+  `node tools/hophopquest.js flow-diff --base origin/next --guides <guide> --md flow.md`
   plays the route before and after your change and lists, per guide that
   plays differently, the zones in order, any new trip back into a zone the
   route had left, steps that send the player far for one quest (or to a
@@ -248,11 +248,11 @@ checks, and they are run before it is merged.
 
 ## Setup
 
-- `forge`, Polestar's Rust tool (`cargo build --release -p forge` in
+- `forge`, HopHopQuest's Rust tool (`cargo build --release -p forge` in
   `rust/`, or a prebuilt one from the Releases page): compiling and linting
   guides (`forge guide compile|lint|check`), the data (`forge data ...`), the
   walking maps (`forge nav pack|check`), releases (`forge release ...`) and
-  the changelog (`forge changelog`). The old `node tools/polestar.js`
+  the changelog (`forge changelog`). The old `node tools/hophopquest.js`
   versions of these only print the forge command.
 - Node 24 or newer: the tests and the tools that have not moved to forge
   yet (`playtest`, `find`, `record`, `new`, `dev`, `install`, `play`,
@@ -269,9 +269,9 @@ checks, and they are run before it is merged.
   without it). `forge data build --help` lists the options;
   [docs/PACKS.md](docs/PACKS.md) has the install commands per system.
 
-`node tools/polestar.js doctor` checks Node, Lua, the reference data, the
+`node tools/hophopquest.js doctor` checks Node, Lua, the reference data, the
 AddOns folder and `pack.json`; `forge doctor` checks what Forge finds (the
-game, the data, Leffe's maps, the walking grid). `node tools/polestar.js
+game, the data, Leffe's maps, the walking grid). `node tools/hophopquest.js
 help` and `forge --help` list their commands.
 
 **Generating routes and guides with `forge build`.** Leffe's navigation maps
@@ -315,9 +315,9 @@ else broke ([docs/CI.md](docs/CI.md#lanes), "Lanes").
 |---|---|
 | A guide step (`.guide` file, existing guide) | `forge guide lint` and `playtest --filter <guide>` (need reference data; say so in the PR if unavailable); for a fix to a reported bug, also `node --test tests/guides-reported.test.js` (or `tests/guides-caves.test.js` for a cave mouth); then `forge i18n guides sync` and `forge guide compile`, committed with the change ([Fixing a guide](#fixing-a-guide)) |
 | A new or renamed guide file | The same lint, playtest, sync and compile, committed with the change |
-| The addon's Lua (`addon/Polestar/`) | The test file(s) for the area you changed: `node --test tests/<area>.test.js`. Find it with `grep -rl <module-name> tests/*.test.js`; for example, a change to `Theme/` → `node --test tests/theme.test.js`. For a UI change, optionally run `node tools/polestar.js preview` to review the renders |
+| The addon's Lua (`addon/HopHopQuest/`) | The test file(s) for the area you changed: `node --test tests/<area>.test.js`. Find it with `grep -rl <module-name> tests/*.test.js`; for example, a change to `Theme/` → `node --test tests/theme.test.js`. For a UI change, optionally run `node tools/hophopquest.js preview` to review the renders |
 | A tool or its library (`tools/`) | That tool's tests: `node --test "tests/<tool>*.test.js"` (e.g. `node --test tests/compile.test.js`) |
-| `tools/media/` (texture generators) | `node tools/polestar.js media` to see the textures locally; CI verifies the generators work |
+| `tools/media/` (texture generators) | `node tools/hophopquest.js media` to see the textures locally; CI verifies the generators work |
 | Player-facing English strings (`L["..."]`) | The area's tests (see addon Lua row above); translations are handled by the maintainer after merge — nothing extra from you |
 | `forever-db/corrections/` | `forge data check-corrections` and `node --test tests/data-corrections.test.js` |
 | A changelog fragment in `changes/` | `forge changelog check` |
@@ -328,11 +328,11 @@ Lua 5.1 is missing. [tests/README.md](tests/README.md) describes the suite;
 [docs/SUITE.md](docs/SUITE.md) what is in and out of scope.
 
 **A guide change commits its compiled guides and translation files**
-(`addon/Polestar_Guides*/`, `addon/Polestar/Experimental/`, the languages'
+(`addon/HopHopQuest_Guides*/`, `addon/HopHopQuest/Experimental/`, the languages'
 `Texts.lua`, `guides/locales/`; see [Fixing a guide](#fixing-a-guide)).
 **You do not commit** `docs/preview/*.svg`, the interface translation files
-(`Interface.lua` in `addon/Polestar_<locale>/`) or
-`addon/Polestar/Media/*.tga` unless your change is to the generator itself
+(`Interface.lua` in `addon/HopHopQuest_<locale>/`) or
+`addon/HopHopQuest/Media/*.tga` unless your change is to the generator itself
 (a texture generator in `tools/media/`, the preview renderer in
 `tools/preview/`, or the English string set). The maintainer regenerates
 those after merging your PR.
@@ -345,7 +345,7 @@ those after merging your PR.
   for what you changed (see [Checks](#checks) above); CI runs the full suite
   on every PR that changes code, data or guides and tells you if anything
   else broke.
-- For UI changes, `node tools/polestar.js preview` renders the guide window,
+- For UI changes, `node tools/hophopquest.js preview` renders the guide window,
   menu and options to `docs/preview/*.svg`. Run it to review your change
   visually; CI runs it on every PR to verify the renderer still works.
   [docs/DESIGN.md](docs/DESIGN.md) describes the visual system. The renders
@@ -404,9 +404,9 @@ None of them needs a hand merge:
 
 | Files | How |
 |---|---|
-| The interface translations, `addon/Polestar_<locale>/Interface.lua` | Merged for you: `.gitattributes` gives them `merge=union`, which keeps both sides' lines. Each translation is one `L["..."] = "..."` line in no meaningful order, so that is safe: a key both sides changed (set twice) or one side retired fails `forge i18n check` (CI); keep the right line and run `forge i18n sync`. GitHub's merge button ignores the attribute, so a conflict shown there goes away when you merge `next` into your branch locally and push. |
+| The interface translations, `addon/HopHopQuest_<locale>/Interface.lua` | Merged for you: `.gitattributes` gives them `merge=union`, which keeps both sides' lines. Each translation is one `L["..."] = "..."` line in no meaningful order, so that is safe: a key both sides changed (set twice) or one side retired fails `forge i18n check` (CI); keep the right line and run `forge i18n sync`. GitHub's merge button ignores the attribute, so a conflict shown there goes away when you merge `next` into your branch locally and push. |
 | `guides/GENERATED.json`, `forge/seed/SEED.json` (the maintainers' hand edits to generated guides) | Resolve the guides themselves first, then take either side of the manifests and recompute them from the files: `git checkout --theirs guides/GENERATED.json forge/seed/SEED.json && forge guide rehash && git add guides/GENERATED.json forge/seed/SEED.json` |
-| Compiled guides (`addon/Polestar_Guides*/`, the locales' `Texts.lua`) | Compile again from the merged guides, which rewrites them whole: `forge guide compile`, then `git add` what it wrote. It needs the reference data; without it, take either side (`git checkout --theirs <file>`) and say so in the pull request. |
+| Compiled guides (`addon/HopHopQuest_Guides*/`, the locales' `Texts.lua`) | Compile again from the merged guides, which rewrites them whole: `forge guide compile`, then `git add` what it wrote. It needs the reference data; without it, take either side (`git checkout --theirs <file>`) and say so in the pull request. |
 | Changelog fragments (`changes/`) | They never conflict: each change has its own file. Give yours a name no one else will pick (`forge changelog add ... --name <issue>-<slug>`). |
 
 `merge=union` is only for files where every entry is one self-contained
@@ -418,9 +418,9 @@ line and the order does not matter; never for JSON, the compiled
 
 Agents are welcome. [AGENTS.md](AGENTS.md), which most coding agents read
 on their own, sends them to the skill for their task in `skills/`:
-`polestar-contributing` for any change or pull request, `polestar-triage`
-for checking a report, `polestar-guide-fix` for fixing a guide step and
-`polestar-guide-pack` for writing a community addon. Your own agent settings and
+`hophopquest-contributing` for any change or pull request, `hophopquest-triage`
+for checking a report, `hophopquest-guide-fix` for fixing a guide step and
+`hophopquest-guide-pack` for writing a community addon. Your own agent settings and
 notes stay yours: keep them out of commits. Claude Code reads AGENTS.md only
 while you have no `CLAUDE.md` or `CLAUDE.local.md` of your own; if you write
 one, start it with `@AGENTS.md`. The rules that matter most:
@@ -446,13 +446,13 @@ not the whole repository:
 
 | Agent | Install | Update |
 |---|---|---|
-| Claude Code | `claude plugin marketplace add fitzforge/polestar --sparse .claude-plugin skills`, then `claude plugin install polestar@polestar` | `claude plugin update polestar@polestar` |
-| Codex | `codex plugin marketplace add fitzforge/polestar --sparse .agents/plugins --sparse skills`, then `codex plugin add polestar@polestar` | `codex plugin marketplace upgrade polestar` |
+| Claude Code | `claude plugin marketplace add fitzforge/polestar --sparse .claude-plugin skills`, then `claude plugin install hophopquest@hophopquest` | `claude plugin update hophopquest@hophopquest` |
+| Codex | `codex plugin marketplace add fitzforge/polestar --sparse .agents/plugins --sparse skills`, then `codex plugin add hophopquest@hophopquest` | `codex plugin marketplace upgrade hophopquest` |
 | Any other (Cursor, Hermes Agent, OpenCode, Gemini CLI and more) | `npx skills add fitzforge/polestar -g` (`-a hermes-agent` for one agent) | `npx skills update` |
 
 Run `npx skills` with `-g`: without it, it writes the skills into the folder
 you are in. Start a new session after installing. An agent picks a skill when
-your request matches it; to be sure, name it: "use polestar-triage on #123".
+your request matches it; to be sure, name it: "use hophopquest-triage on #123".
 
 ## Commits and pull requests
 
@@ -544,6 +544,6 @@ merge; pull requests that leave the line blank are treated the same way.
 
 ## Licence
 
-Contributions to Polestar are under GPL-3.0 ([LICENSE](LICENSE)). Community
+Contributions to HopHopQuest are under GPL-3.0 ([LICENSE](LICENSE)). Community
 addons written by others are separate works; see
 [LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md).

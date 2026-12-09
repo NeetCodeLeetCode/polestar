@@ -1,22 +1,22 @@
-//! `forge diag report`: the report of a session Polestar Diagnostics recorded (forge-diag,
+//! `forge diag report`: the report of a session HopHopQuest Diagnostics recorded (forge-diag,
 //! addon/README.md).
 
 use std::path::{Path, PathBuf};
 
 use forge_diag::{Options, FILE_NAME};
-use polestar_recording::install;
+use hophopquest_recording::install;
 
 use super::{check_args, usage, Fail};
 
 pub const USAGE: &str = "usage: forge diag report [<file or folder>] [--session N] [--worst N] [--all]
 
-report: the report of a play session Polestar Diagnostics recorded (addon/Polestar_Diagnostics, a
+report: the report of a play session HopHopQuest Diagnostics recorded (addon/HopHopQuest_Diagnostics, a
 maintainer's addon, not in the release zip; addon/README.md): the frame times, every frame of 50 ms or
-more put down to its cause (Polestar, another addon by name, the game: a loading screen, a zone change, a
+more put down to its cause (HopHopQuest, another addon by name, the game: a loading screen, a zone change, a
 flight, a fight), how much of those frames each had, the worst of them with the events that ran in them, and
 each addon's slow frames and memory.
-<file or folder>: its saved variables file (Polestar_Diagnostics.lua), or a WTF, game or _forever_ folder;
-default ($POLESTAR_WTF names a folder too) the newest such file of every account of every WoW: Forever
+<file or folder>: its saved variables file (HopHopQuest_Diagnostics.lua), or a WTF, game or _forever_ folder;
+default ($HOPHOPQUEST_WTF names a folder too) the newest such file of every account of every WoW: Forever
 install found.
 --session N  the session, 1 the oldest of the five kept (default the last)
 --worst N    how many of the worst frames are listed (default 20)
@@ -51,7 +51,7 @@ fn files_in(dir: &Path) -> Result<Vec<PathBuf>, Fail> {
 
 /// The file to read: the one named, the newest under the folder named, or the newest of this PC's installs.
 fn file(args: &[String]) -> Result<PathBuf, Fail> {
-	let named = args.iter().skip(1).find(|a| !a.starts_with("--") && !is_value(args, a)).cloned().or_else(|| std::env::var("POLESTAR_WTF").ok().filter(|s| !s.is_empty()));
+	let named = args.iter().skip(1).find(|a| !a.starts_with("--") && !is_value(args, a)).cloned().or_else(|| std::env::var("HOPHOPQUEST_WTF").ok().filter(|s| !s.is_empty()));
 	let candidates = match &named {
 		Some(p) if Path::new(p).is_file() => return Ok(PathBuf::from(p)),
 		Some(p) if Path::new(p).join(FILE_NAME).is_file() => return Ok(Path::new(p).join(FILE_NAME)),

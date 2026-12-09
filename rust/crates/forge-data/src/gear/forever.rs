@@ -1,5 +1,5 @@
 //! Forever's item stats from the Forever client's own tables, in Items.lua's record form, and the
-//! overlay of those that differ from Classic Era's (addon/Polestar_ItemDB/Items.lua).
+//! overlay of those that differ from Classic Era's (addon/HopHopQuest_ItemDB/Items.lua).
 //!
 //! Forever's ItemSparse has no stat amounts, weapon damage or armor columns: the client computes them
 //! from the item level, quality and slot, as its tooltips do.
@@ -7,11 +7,11 @@
 //!            (Good for poor to uncommon, Superior for rare, Epic above); the slot groups are
 //!            0 head/chest/legs/two-hand/robe, 1 shoulder/waist/feet/hands/trinket, 2 neck/wrist/
 //!            finger/shield/back/held in off-hand, 3 one-hand weapons, 4 ranged/thrown/relic.
-//!   ratings  crit, hit, dodge, parry and block come as ratings: converted to the percent Polestar's
+//!   ratings  crit, hit, dodge, parry and block come as ratings: converted to the percent HopHopQuest's
 //!            weights use at the client's rates, the same at every level (gametables/combatratings.txt,
 //!            and combatratingsmultbyilvl.txt is 1 for every item level): 14 crit = 1%, 10 hit, 12 dodge,
 //!            15 parry, 5 block. Crit and hit ratings count for spells too. Haste and expertise (10 per
-//!            1%) are left out: Polestar's weights have no key for them.
+//!            1%) are left out: HopHopQuest's weights have no key for them.
 //!   armor    ItemArmorTotal[ilvl].<material> x ArmorLocation[slot] x ItemArmorQuality[ilvl], rounded;
 //!            shields ItemArmorShield[ilvl]; plus any bonus armor stat.
 //!   weapons  DPS from ItemDamageOneHand/TwoHand/Ranged/Thrown/Wand[ilvl][quality]; min = floor(DPS x
@@ -34,7 +34,7 @@ use super::leveling::{encode, Rec};
 use crate::itemdb::{add, equip_stats, index_tables, int, skip_name, Stats, EQUIPPABLE};
 use crate::jsv::{col_num, col_str, Row, Rows};
 
-/// Forever stat types (ItemModType) -> Polestar stat keys.
+/// Forever stat types (ItemModType) -> HopHopQuest stat keys.
 fn stat_key(t: i64) -> Option<&'static [&'static str]> {
 	Some(match t {
 		0 => &["mana"],
@@ -64,7 +64,7 @@ fn stat_key(t: i64) -> Option<&'static [&'static str]> {
 	})
 }
 
-/// Rating stat types -> (Polestar keys, rating per 1%).
+/// Rating stat types -> (HopHopQuest keys, rating per 1%).
 fn rating(t: i64) -> Option<(&'static [&'static str], f64)> {
 	Some(match t {
 		13 => (&["dodge"], 12.0),
@@ -76,7 +76,7 @@ fn rating(t: i64) -> Option<(&'static [&'static str], f64)> {
 	})
 }
 
-/// Stat types Polestar's weights have no use for (resistances, profession skills): not counted as gaps.
+/// Stat types HopHopQuest's weights have no use for (resistances, profession skills): not counted as gaps.
 fn ignored(t: i64) -> bool {
 	(51..=56).contains(&t) || t == 124
 }

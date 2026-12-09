@@ -774,7 +774,7 @@ mod grid {
 	}
 
 	impl GridSubzones {
-		/// gridDir: data/local/nav4 (or $POLESTAR_GRID); sources: data/sources (newest Forever
+		/// gridDir: data/local/nav4 (or $HOPHOPQUEST_GRID); sources: data/sources (newest Forever
 		/// AreaTable.csv).
 		pub fn open(grid_dir: &Path, sources: &Path) -> GridSubzones {
 			let mut table = FxHashMap::default();

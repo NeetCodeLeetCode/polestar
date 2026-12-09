@@ -1,6 +1,6 @@
-//! Hiding HopHopQuest (the minimap button's click, the addon compartment, the POLESTAR_HIDE binding, /polestar
-//! hide): one state per character (PolestarCharDB.hidden) under which nothing of HopHopQuest shows and its sounds
-//! are silent while the engine runs on; "Keep the arrow when hidden" (PolestarCharDB.hideKeepsArrow) leaves the
+//! Hiding HopHopQuest (the minimap button's click, the addon compartment, the HOPHOPQUEST_HIDE binding, /hophopquest
+//! hide): one state per character (HopHopQuestCharDB.hidden) under which nothing of HopHopQuest shows and its sounds
+//! are silent while the engine runs on; "Keep the arrow when hidden" (HopHopQuestCharDB.hideKeepsArrow) leaves the
 //! arrow, its travel button and its arrival chime. docs/ARCHITECTURE.md, "Hiding HopHopQuest".
 //!
 //! The runtime tests load the whole addon on the stub world with two pieces of the client the stub leaves out
@@ -24,8 +24,8 @@ w.addMap(1429, { name = "Elwynn Forest", c = 1415, left = 1535.4166, right = -19
 w.moveTo(1429, 40, 60)
 "#;
 
-// The client's combat lockdown, and who made each frame (made[frame] = "Polestar/<file>:<line>": the addon
-// line that called CreateFrame or Polestar.CreateFrameUnder).
+// The client's combat lockdown, and who made each frame (made[frame] = "HopHopQuest/<file>:<line>": the addon
+// line that called CreateFrame or HopHopQuest.CreateFrameUnder).
 const CLIENT: &str = r#"
 made = {}
 local secure = {}
@@ -39,7 +39,7 @@ function CreateFrame(kind, name, parent, template, ...)
 	for level = 2, 12 do
 		local info = debug.getinfo(level, "Slf")
 		if not info then break end
-		if stub.addonSources[info.source] and not (Polestar and info.func == Polestar.CreateFrameUnder) then
+		if stub.addonSources[info.source] and not (HopHopQuest and info.func == HopHopQuest.CreateFrameUnder) then
 			made[f] = info.source:match("addon/(.*)$") .. ":" .. info.currentline
 			break
 		end
@@ -96,14 +96,14 @@ function C_Timer.NewTicker(seconds, fn, n)
 		end
 	end
 	return newTicker(seconds, function(...)
-		if Polestar.Hidden() then tickedHidden[site] = true end
+		if HopHopQuest.Hidden() then tickedHidden[site] = true end
 		return fn(...)
 	end, n)
 end
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/hide", pack = "test", title = "Hide", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Camp", goals = {
@@ -119,7 +119,7 @@ Polestar.RegisterGuide({
 const SETUP: &str = r#"
 stub.cascadeVisibility = true
 stub.login(); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.1)
-P = Polestar
+P = HopHopQuest
 P.Engine.SetGuide("test/hide"); stub.advance(1.1)
 -- The frames addon code made that draw now: shown on screen, a region of their own showing.
 function drawing()
@@ -156,8 +156,8 @@ fn run(saved: Option<&str>, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{CLIENT}"),
-		addons: vec![Addon::name("Polestar")],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{SETUP}\n{script}"),
 		..Default::default()
 	})
@@ -168,7 +168,7 @@ fn strings(v: &Value) -> Vec<String> {
 }
 
 #[test]
-fn hiding_polestar_hides_every_surface_and_showing_it_brings_each_back_as_it_was() {
+fn hiding_hophopquest_hides_every_surface_and_showing_it_brings_each_back_as_it_was() {
 	let out = run(
 		None,
 		r#"
@@ -180,12 +180,12 @@ fn hiding_polestar_hides_every_surface_and_showing_it_brings_each_back_as_it_was
 		P.Set("maps.coords", true)
 		P.Set("ui.launcher", true)
 		WorldMapFrame:Show()
-		if PolestarWelcome then PolestarWelcome:Hide() end
+		if HopHopQuestWelcome then HopHopQuestWelcome:Hide() end
 		P.UI.ShowOptions()
 		P.Rares.ShowSample()
 		P.Nav.alerts.ShowNotice("Notice", "A line", 12)
 		stub.advance(0.5)
-		local toasts = { PolestarRareToast, PolestarAlert }
+		local toasts = { HopHopQuestRareToast, HopHopQuestAlert }
 		local function toast(f)
 			for _, t in ipairs(toasts) do if within(f, t) then return true end end
 			return false
@@ -213,23 +213,23 @@ fn hiding_polestar_hides_every_surface_and_showing_it_brings_each_back_as_it_was
 		end
 		emit({
 			shown = #shown, hidden = hidden, ticking = sites(ticking), ticked = ticked, changed = sites(changed),
-			options = PolestarOptions:IsVisible(), welcome = PolestarWelcome ~= nil and PolestarWelcome:IsVisible(),
-			guide = PolestarGuideFrame:IsVisible(), arrow = PolestarNavArrow:IsVisible(), target = PolestarTargetButton:IsShown(),
-			toasts = { PolestarRareToast:IsShown(), PolestarAlert:IsShown() },
+			options = HopHopQuestOptions:IsVisible(), welcome = HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsVisible(),
+			guide = HopHopQuestGuideFrame:IsVisible(), arrow = HopHopQuestNavArrow:IsVisible(), target = HopHopQuestTargetButton:IsShown(),
+			toasts = { HopHopQuestRareToast:IsShown(), HopHopQuestAlert:IsShown() },
 		})"#,
 	)
 	.remove(0);
 	assert!(out["shown"].as_u64().unwrap() > 10, "the scene draws a good part of HopHopQuest: {out}");
 	for site in strings(&out["hidden"]) {
-		assert!(is_match(&site, r"^Polestar/(Maps/MinimapButton|UI/Launcher)\.lua:"), "{site} still draws while HopHopQuest is hidden: {out}");
+		assert!(is_match(&site, r"^HopHopQuest/(Maps/MinimapButton|UI/Launcher)\.lua:"), "{site} still draws while HopHopQuest is hidden: {out}");
 	}
-	assert!(strings(&out["hidden"]).iter().any(|s| s.starts_with("Polestar/Maps/MinimapButton.lua")), "the minimap button stays: {out}");
-	assert!(strings(&out["hidden"]).iter().any(|s| s.starts_with("Polestar/UI/Launcher.lua")), "the floating button stays: {out}");
+	assert!(strings(&out["hidden"]).iter().any(|s| s.starts_with("HopHopQuest/Maps/MinimapButton.lua")), "the minimap button stays: {out}");
+	assert!(strings(&out["hidden"]).iter().any(|s| s.starts_with("HopHopQuest/UI/Launcher.lua")), "the floating button stays: {out}");
 	assert!(strings(&out["ticking"]).is_empty() && out["ticking"].as_object().is_none_or(|o| o.is_empty()), "no frame of HopHopQuest's runs an OnUpdate while it is hidden: {out}");
 	// What may tick while hidden: the engine's arrival poll, Nav's once-a-second tick (the travel planner and the
 	// walking engine) and the transports' sampler; nothing that draws.
 	for site in strings(&out["ticked"]) {
-		assert!(["Polestar/Core/Engine.lua", "Polestar/Nav/Nav.lua", "Polestar/Nav/Transit.lua"].contains(&site.as_str()), "{site} ticks while HopHopQuest is hidden");
+		assert!(["HopHopQuest/Core/Engine.lua", "HopHopQuest/Nav/Nav.lua", "HopHopQuest/Nav/Transit.lua"].contains(&site.as_str()), "{site} ticks while HopHopQuest is hidden");
 	}
 	assert!(strings(&out["changed"]).is_empty() && out["changed"].as_object().is_none_or(|o| o.is_empty()), "every frame is back as it was: {out}");
 	assert_eq!(out["options"], true, "the window the player opened is open again");
@@ -239,12 +239,12 @@ fn hiding_polestar_hides_every_surface_and_showing_it_brings_each_back_as_it_was
 }
 
 #[test]
-fn a_hidden_polestar_stays_hidden_after_a_reload_and_its_buttons_look_off() {
+fn a_hidden_hophopquest_stays_hidden_after_a_reload_and_its_buttons_look_off() {
 	let out = run(
-		Some(r#"PolestarCharDB = { schema = 1, hidden = true }"#),
+		Some(r#"HopHopQuestCharDB = { schema = 1, hidden = true }"#),
 		r#"
-		local b = PolestarMinimapButton
-		local function look() return { P.Hidden(), P.UIParent:IsShown(), PolestarGuideFrame:IsVisible(), PolestarNavArrow:IsShown(),
+		local b = HopHopQuestMinimapButton
+		local function look() return { P.Hidden(), P.UIParent:IsShown(), HopHopQuestGuideFrame:IsVisible(), HopHopQuestNavArrow:IsShown(),
 			b.Icon.desaturated == true, b.Icon:GetAlpha() < 1, P.CharState().hidden == true } end
 		emit(look())
 		P.ToggleHidden()
@@ -265,7 +265,7 @@ fn in_a_fight_hiding_takes_the_rest_at_once_and_the_secure_buttons_when_it_ends_
 		P.Set("qol.targetSimple", true) -- the single button this checks; the list: the_target_list_s_rows_and_mark_...
 		stub.advance(0.5)
 		local function look()
-			return { PolestarGuideFrame:IsVisible(), PolestarNavArrow:IsVisible(), PolestarTargetButton:IsShown(), #stub.blocked }
+			return { HopHopQuestGuideFrame:IsVisible(), HopHopQuestNavArrow:IsVisible(), HopHopQuestTargetButton:IsShown(), #stub.blocked }
 		end
 		emit(look())
 		fight(true)
@@ -289,12 +289,12 @@ fn in_a_fight_hiding_takes_the_rest_at_once_and_the_secure_buttons_when_it_ends_
 // The target list (the default beside the target button): its rows are secure, so like the button they go and come
 // back once a fight ends; the HopHopQuest mark beside them goes and comes with them.
 #[test]
-fn the_target_list_s_rows_and_mark_hide_with_polestar_the_rows_out_of_combat_with_nothing_blocked() {
+fn the_target_list_s_rows_and_mark_hide_with_hophopquest_the_rows_out_of_combat_with_nothing_blocked() {
 	let out = run(
 		None,
 		r#"
 		local function look()
-			return { PolestarTargetRow1 ~= nil and PolestarTargetRow1:IsShown(), PolestarTargetAnchor:IsShown(), PolestarTargetButton:IsShown(), #stub.blocked }
+			return { HopHopQuestTargetRow1 ~= nil and HopHopQuestTargetRow1:IsShown(), HopHopQuestTargetAnchor:IsShown(), HopHopQuestTargetButton:IsShown(), #stub.blocked }
 		end
 		emit(look())
 		P.SetHidden(true); stub.advance(0.5)
@@ -322,52 +322,52 @@ fn the_target_list_s_rows_and_mark_hide_with_polestar_the_rows_out_of_combat_wit
 }
 
 #[test]
-fn the_minimap_button_the_compartment_the_key_and_polestar_hide_each_toggle_it() {
+fn the_minimap_button_the_compartment_the_key_and_hophopquest_hide_each_toggle_it() {
 	let out = run(
 		None,
 		r#"
-		local b = PolestarMinimapButton
+		local b = HopHopQuestMinimapButton
 		local seen = {}
 		local function note() seen[#seen + 1] = P.Hidden() end
 		b:GetScript("OnClick")(b, "LeftButton"); note()
 		b:GetScript("OnClick")(b, "LeftButton"); note()
-		Polestar_OnAddonCompartmentClick("Polestar", "LeftButton"); note()
-		Polestar_OnAddonCompartmentClick("Polestar", "LeftButton"); note()
+		HopHopQuest_OnAddonCompartmentClick("HopHopQuest", "LeftButton"); note()
+		HopHopQuest_OnAddonCompartmentClick("HopHopQuest", "LeftButton"); note()
 		P.Bindings.Hide(); note()
 		P.Bindings.Hide(); note()
 		local said = #stub.messages
-		SlashCmdList.POLESTAR("hide"); note()
+		SlashCmdList.HOPHOPQUEST("hide"); note()
 		local told = stub.messages[said + 1] or ""
-		SlashCmdList.POLESTAR("hide"); note()
+		SlashCmdList.HOPHOPQUEST("hide"); note()
 		-- The tooltip says what a click does now.
 		P.SetHidden(true)
 		b:GetScript("OnEnter")(b)
 		local tip = GameTooltip.lines[2]
 		P.SetHidden(false)
 		b:GetScript("OnEnter")(b)
-		emit({ seen = seen, told = told, hiddenTip = tip, shownTip = GameTooltip.lines[2], label = BINDING_NAME_POLESTAR_HIDE })"#,
+		emit({ seen = seen, told = told, hiddenTip = tip, shownTip = GameTooltip.lines[2], label = BINDING_NAME_HOPHOPQUEST_HIDE })"#,
 	)
 	.remove(0);
 	assert_eq!(out["seen"], json!([true, false, true, false, true, false, true, false]));
-	assert!(is_match(out["told"].as_str().unwrap(), r"HopHopQuest is hidden: /polestar hide or the minimap button shows it again\."), "{out}");
+	assert!(is_match(out["told"].as_str().unwrap(), r"HopHopQuest is hidden: /hophopquest hide or the minimap button shows it again\."), "{out}");
 	assert_eq!(out["hiddenTip"], "HopHopQuest is hidden: click to show");
 	assert_eq!(out["shownTip"], "Click: hide HopHopQuest");
 	assert_eq!(out["label"], "Hide/show HopHopQuest");
 	// The key binding, in HopHopQuest's own category of the Key Bindings, right after the window's toggle.
-	let xml = std::fs::read_to_string(addons_dir().join("Polestar/Bindings.xml")).unwrap();
+	let xml = std::fs::read_to_string(addons_dir().join("HopHopQuest/Bindings.xml")).unwrap();
 	assert!(
 		is_match(
 			&xml,
-			r#"(?s)<Binding name="POLESTAR_TOGGLE"[^>]*>\s*Polestar\.Bindings\.Toggle\(\)\s*</Binding>\s*<Binding name="POLESTAR_HIDE" category="HopHopQuest"[^>]*>\s*Polestar\.Bindings\.Hide\(\)\s*</Binding>"#
+			r#"(?s)<Binding name="HOPHOPQUEST_TOGGLE"[^>]*>\s*HopHopQuest\.Bindings\.Toggle\(\)\s*</Binding>\s*<Binding name="HOPHOPQUEST_HIDE" category="HopHopQuest"[^>]*>\s*HopHopQuest\.Bindings\.Hide\(\)\s*</Binding>"#
 		),
 		"{xml}"
 	);
 }
 
-// While hidden, the guide window's toggle (its key, /polestar, the menu's Guide window) brings HopHopQuest back
+// While hidden, the guide window's toggle (its key, /hophopquest, the menu's Guide window) brings HopHopQuest back
 // with the window on; a command that shows something brings it back first; one that only prints does not.
 #[test]
-fn asking_for_the_guide_window_or_a_polestar_window_brings_polestar_back() {
+fn asking_for_the_guide_window_or_a_hophopquest_window_brings_hophopquest_back() {
 	let out = run(
 		None,
 		r#"
@@ -375,12 +375,12 @@ fn asking_for_the_guide_window_or_a_polestar_window_brings_polestar_back() {
 		P.Set("ui.shown", false)
 		P.SetHidden(true)
 		P.Bindings.Toggle()
-		seen[#seen + 1] = { P.Hidden(), P.Get("ui.shown") == true, PolestarGuideFrame:IsVisible() }
+		seen[#seen + 1] = { P.Hidden(), P.Get("ui.shown") == true, HopHopQuestGuideFrame:IsVisible() }
 		P.SetHidden(true)
-		SlashCmdList.POLESTAR("status")
+		SlashCmdList.HOPHOPQUEST("status")
 		seen[#seen + 1] = P.Hidden()
-		SlashCmdList.POLESTAR("options")
-		seen[#seen + 1] = { P.Hidden(), PolestarOptions:IsVisible() }
+		SlashCmdList.HOPHOPQUEST("options")
+		seen[#seen + 1] = { P.Hidden(), HopHopQuestOptions:IsVisible() }
 		emit(seen)"#,
 	)
 	.remove(0);
@@ -388,7 +388,7 @@ fn asking_for_the_guide_window_or_a_polestar_window_brings_polestar_back() {
 }
 
 #[test]
-fn while_hidden_polestar_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert_for_later() {
+fn while_hidden_hophopquest_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert_for_later() {
 	let out = run(
 		None,
 		r#"
@@ -420,7 +420,7 @@ fn while_hidden_polestar_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert
 		stub.advance(1)
 		P.SetHidden(false)
 		stub.advance(1)
-		seen.after = { PolestarRareToast ~= nil and PolestarRareToast:IsShown(), PolestarWhileHereToast ~= nil and PolestarWhileHereToast:IsShown(),
+		seen.after = { HopHopQuestRareToast ~= nil and HopHopQuestRareToast:IsShown(), HopHopQuestWhileHereToast ~= nil and HopHopQuestWhileHereToast:IsShown(),
 			P.Nav.alerts.banner:IsShown() }
 		emit(seen)"#,
 	)
@@ -435,7 +435,7 @@ fn while_hidden_polestar_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert
 fn run_nav(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])],
 		login: true,
 		script: script.into(),
 		..Default::default()
@@ -446,7 +446,7 @@ fn run_nav(script: &str) -> Vec<Value> {
 fn keep_the_arrow_when_hidden_keeps_the_arrow_its_travel_button_and_chime_and_takes_effect_at_once() {
 	let out = run_nav(
 		r#"
-		local P, N, nav = Polestar.Nav.prompts, Polestar.Nav, stub.nav
+		local P, N, nav = HopHopQuest.Nav.prompts, HopHopQuest.Nav, stub.nav
 		nav.items[6948] = 1
 		local route = N.GetRoute
 		N.GetRoute = function() return { { kind = "hearth" }, { kind = "walk" } }, 1 end
@@ -460,27 +460,27 @@ fn keep_the_arrow_when_hidden_keeps_the_arrow_its_travel_button_and_chime_and_ta
 		nav.setWaypoint({ map = 9000, x = 50, y = 20, label = "Somewhere", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 })
 		N.Refresh()
 		emit(look())
-		Polestar.SetHidden(true)
+		HopHopQuest.SetHidden(true)
 		emit(look())
-		Polestar.SetHideKeepsArrow(true)
-		emit({ look(), Polestar.CharState().hideKeepsArrow == true })
-		Polestar.SetHideKeepsArrow(false)
+		HopHopQuest.SetHideKeepsArrow(true)
+		emit({ look(), HopHopQuest.CharState().hideKeepsArrow == true })
+		HopHopQuest.SetHideKeepsArrow(false)
 		emit(look())
-		Polestar.SetHidden(false)
+		HopHopQuest.SetHidden(false)
 		emit(look())
 		N.GetRoute, N.arrow.GetMode = route, mode
 		-- The chime: none from a hidden arrow, one from a kept one; every other sound stays silent.
 		local function target(wx, wy) local m, x, y = nav.mapPoint(wx, wy); N.SetTarget(m, x, y, "T") end
-		Polestar.SetHidden(true)
+		HopHopQuest.SetHidden(true)
 		target(20, 0); stub.advance(0.2)
 		nav.place(15, 0); stub.advance(0.2)
 		local quiet = #stub.sounds
 		nav.place(0, 0); stub.advance(0.2)
-		Polestar.SetHideKeepsArrow(true)
+		HopHopQuest.SetHideKeepsArrow(true)
 		stub.advance(0.2)
 		nav.place(15, 0); stub.advance(0.2)
 		local kept = #stub.sounds
-		Polestar.PlaySound(8959, "Master")
+		HopHopQuest.PlaySound(8959, "Master")
 		emit({ quiet, kept, #stub.sounds })"#,
 	);
 	assert_eq!(out[0], json!([true, true, true]), "the travel button and the arrow, HopHopQuest shown");
@@ -499,11 +499,11 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 	let out = run(
 		None,
 		r#"
-		local b = PolestarMinimapButton
+		local b = HopHopQuestMinimapButton
 		local function items()
 			P.Maps.ShowMenu(b)
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do
+			for _, r in ipairs(HopHopQuestMenu.rows) do
 				if r:IsShown() then out[#out + 1] = (r.psItem.checked and "[x] " or "") .. r.Text:GetText() end
 			end
 			P.Widgets.HideMenu()
@@ -511,7 +511,7 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 		end
 		local function click(text)
 			P.Maps.ShowMenu(b)
-			for _, r in ipairs(PolestarMenu.rows) do
+			for _, r in ipairs(HopHopQuestMenu.rows) do
 				if r:IsShown() and r.Text:GetText() == text then r:GetScript("OnClick")(r) return end
 			end
 			error("no menu row " .. text)
@@ -522,11 +522,11 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 		click("Hide HopHopQuest")
 		seen[#seen + 1] = items()
 		click("Hide arrow")
-		seen[#seen + 1] = { P.Get("nav.arrow") == true, PolestarNavArrow:IsShown() }
+		seen[#seen + 1] = { P.Get("nav.arrow") == true, HopHopQuestNavArrow:IsShown() }
 		click("Show arrow")
-		seen[#seen + 1] = { P.Get("nav.arrow") == true, PolestarNavArrow:IsShown(), P.Hidden() }
+		seen[#seen + 1] = { P.Get("nav.arrow") == true, HopHopQuestNavArrow:IsShown(), P.Hidden() }
 		click("Guides")
-		seen[#seen + 1] = { P.Hidden(), PolestarPicker ~= nil and PolestarPicker:IsVisible() }
+		seen[#seen + 1] = { P.Hidden(), HopHopQuestPicker ~= nil and HopHopQuestPicker:IsVisible() }
 		emit(seen)"#,
 	)
 	.remove(0);
@@ -543,91 +543,91 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 // ------------------------------------------------------------------------------------------------------------
 
 // (file, parent, lines, a word the file must hold: its hidden gate, how it goes)
-// Every frame made on UIParent outside HopHopQuest's layer (Polestar.UIParent), on the minimap, or under one of the
-// game's frames. Frames made on Polestar.UIParent hide with the layer, and frames under a map view's frame
+// Every frame made on UIParent outside HopHopQuest's layer (HopHopQuest.UIParent), on the minimap, or under one of the
+// game's frames. Frames made on HopHopQuest.UIParent hide with the layer, and frames under a map view's frame
 // (view.frame, Nav/MapCanvas.lua) with that view: they need no listing.
 const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
-	("Polestar/Core/Init.lua", "UIParent", 1, "applyLayer", "the layer itself: hiding is its Hide()"),
-	("Polestar/Nav/Arrow.lua", "UIParent", 1, "ArrowHidden", "the arrow: hidden unless Keep the arrow when hidden is on"),
-	("Polestar/Nav/Prompts.lua", "UIParent", 1, "ArrowHidden", "the travel button (secure): with the arrow, changed out of combat"),
+	("HopHopQuest/Core/Init.lua", "UIParent", 1, "applyLayer", "the layer itself: hiding is its Hide()"),
+	("HopHopQuest/Nav/Arrow.lua", "UIParent", 1, "ArrowHidden", "the arrow: hidden unless Keep the arrow when hidden is on"),
+	("HopHopQuest/Nav/Prompts.lua", "UIParent", 1, "ArrowHidden", "the travel button (secure): with the arrow, changed out of combat"),
 	(
-		"Polestar/QoL/Buttons.lua",
+		"HopHopQuest/QoL/Buttons.lua",
 		"UIParent",
 		5,
 		"GuideShown",
 		"the quest item, Hearthstone, target, rare and bag buttons, their holder, the step key, the target list's rows (secure) and its HopHopQuest mark: with ns.GuideShown, changed out of combat; the step key draws nothing",
 	),
-	("Polestar/Rares/Toast.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the rare card's secure Target button: let go of with the card"),
-	("Polestar/Quests/KillMark.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the skull beside the cursor on a quest kill target: hidden while HopHopQuest is"),
-	("Polestar/UI/NameTargets.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the guide's clickable names (secure): hidden with the window, out of combat (in a fight their driver hides them)"),
+	("HopHopQuest/Rares/Toast.lua", "UIParent", 1, "HOPHOPQUEST_HIDDEN", "the rare card's secure Target button: let go of with the card"),
+	("HopHopQuest/Quests/KillMark.lua", "UIParent", 1, "HOPHOPQUEST_HIDDEN", "the skull beside the cursor on a quest kill target: hidden while HopHopQuest is"),
+	("HopHopQuest/UI/NameTargets.lua", "UIParent", 1, "HOPHOPQUEST_HIDDEN", "the guide's clickable names (secure): hidden with the window, out of combat (in a fight their driver hides them)"),
 	(
-		"Polestar/UI/RowItems.lua",
+		"HopHopQuest/UI/RowItems.lua",
 		"UIParent",
 		2,
-		"POLESTAR_HIDDEN",
+		"HOPHOPQUEST_HIDDEN",
 		"the guide rows' item buttons (secure) and the frames blocking a stale one in a fight: over the icon under the pointer, let go of with the window out of combat",
 	),
 	(
-		"Polestar/UI/GuideFrameKindCraft.lua",
+		"HopHopQuest/UI/GuideFrameKindCraft.lua",
 		"UIParent",
 		1,
-		"POLESTAR_HIDDEN",
+		"HOPHOPQUEST_HIDDEN",
 		"the profession window's Open <Profession> button's holder (secure): hidden with its row, out of combat (in a fight its driver hides it)",
 	),
-	("Polestar/Theme/Widgets.lua", "UIParent", 2, "POLESTAR_HIDDEN", "the menu and its click-catcher: the ways back open it; one open as HopHopQuest hides closes"),
-	("Polestar/UI/GuideFrameKindCraft.lua", "UIParent", 1, "secure:Hide()", "the profession card's Open button (secure): over the card out of combat, hidden with it"),
-	("Polestar/UI/Launcher.lua", "UIParent", 1, "PaintHidden", "the floating button: a way back, dimmed"),
-	("Polestar/UI/GameMenu.lua", "UIParent", 3, "SetHidden", "the game menu's HopHopQuest button: a way back, in the game's own menu"),
+	("HopHopQuest/Theme/Widgets.lua", "UIParent", 2, "HOPHOPQUEST_HIDDEN", "the menu and its click-catcher: the ways back open it; one open as HopHopQuest hides closes"),
+	("HopHopQuest/UI/GuideFrameKindCraft.lua", "UIParent", 1, "secure:Hide()", "the profession card's Open button (secure): over the card out of combat, hidden with it"),
+	("HopHopQuest/UI/Launcher.lua", "UIParent", 1, "PaintHidden", "the floating button: a way back, dimmed"),
+	("HopHopQuest/UI/GameMenu.lua", "UIParent", 3, "SetHidden", "the game menu's HopHopQuest button: a way back, in the game's own menu"),
 	(
-		"Polestar/UI/Gamepad.lua",
+		"HopHopQuest/UI/Gamepad.lua",
 		"UIParent",
 		6,
 		"G.Close",
 		"the gamepad's input frames, the buttons its bindings click, focus ring and hints: they follow the window holding the gamepad (the menu included)",
 	),
-	("Polestar/Maps/MinimapButton.lua", "Minimap", 1, "PaintHidden", "the minimap button: a way back, dimmed"),
-	("Polestar/Maps/Coords.lua", "Minimap", 1, "Hidden", "the minimap coordinates: off while hidden"),
-	("Polestar/Nav/Pins.lua", "Minimap", 3, "Hidden", "the minimap's pins, trail and areas: nothing drawn while hidden"),
-	("Polestar/Maps/RouteLines.lua", "Minimap", 1, "Hidden", "the minimap's route line: off while hidden"),
-	("Polestar/Nav/Nodes.lua", "Minimap", 1, "Hidden", "the gathering spawn rings on the minimap: none while hidden"),
-	("Polestar/Maps/MobMarkers.lua", "parent", 1, "GuideShown", "the spawn markers on the minimap and the legend's swatches (on the world map, under its view's frame): drawn only with ns.GuideShown"),
-	("Polestar/Maps/MobMarkers.lua", "map", 1, "GuideShown", "the spawn markers' legend on the world map: shown only with ns.GuideShown"),
-	("Polestar/Maps/MobMarkers.lua", "legend", 1, "GuideShown", "the legend's rows: with the legend"),
-	("Polestar/Maps/MobMarkers.lua", "r", 1, "GuideShown", "a legend row's chevron: with its row"),
-	("Polestar/Maps/RouteLines.lua", "mm", 1, "Hidden", "its driver, under the line's frame"),
-	("Polestar/Nav/MapCanvas.lua", "canvas", 1, "POLESTAR_HIDDEN", "a map's view frame, every map drawing's parent: hidden while HopHopQuest is"),
-	("Polestar/Nav/MapCanvas.lua", "c", 1, "drop", "the frame on OpenMap's own view: hidden with the world map's view (so while HopHopQuest is)"),
-	("Polestar/Maps/WorldMap.lua", "owner", 1, "Hidden", "the world map's info bar: off while hidden"),
-	("Polestar/QoL/XPMark.lua", "bar", 1, "Hidden", "the guide level on the XP bar: off while hidden"),
-	("Polestar/QoL/QuestXP.lua", "bar", 1, "Hidden", "the completed quest XP overlay: off while hidden"),
-	("Polestar/QoL/QuestXP.lua", "frame", 1, "Hidden", "the rested pip, under the quest XP overlay"),
-	("Polestar/QoL/Rewards.lua", "button", 1, "Hidden", "the quest reward marks: off while hidden"),
-	("Polestar/QoL/Rewards.lua", "frame", 1, "Hidden", "the reward panel's weights line beside its heading: off while hidden"),
-	("Polestar/UI/QuestLinks.lua", "header", 1, "POLESTAR_HIDDEN", "the quest details button: off while hidden"),
-	("Polestar/Talents/Overlay.lua", "button", 1, "Hidden", "the talent marks: off while hidden"),
-	("Polestar/Talents/Overlay.lua", "m", 2, "Hidden", "their ring and badge, under the mark"),
+	("HopHopQuest/Maps/MinimapButton.lua", "Minimap", 1, "PaintHidden", "the minimap button: a way back, dimmed"),
+	("HopHopQuest/Maps/Coords.lua", "Minimap", 1, "Hidden", "the minimap coordinates: off while hidden"),
+	("HopHopQuest/Nav/Pins.lua", "Minimap", 3, "Hidden", "the minimap's pins, trail and areas: nothing drawn while hidden"),
+	("HopHopQuest/Maps/RouteLines.lua", "Minimap", 1, "Hidden", "the minimap's route line: off while hidden"),
+	("HopHopQuest/Nav/Nodes.lua", "Minimap", 1, "Hidden", "the gathering spawn rings on the minimap: none while hidden"),
+	("HopHopQuest/Maps/MobMarkers.lua", "parent", 1, "GuideShown", "the spawn markers on the minimap and the legend's swatches (on the world map, under its view's frame): drawn only with ns.GuideShown"),
+	("HopHopQuest/Maps/MobMarkers.lua", "map", 1, "GuideShown", "the spawn markers' legend on the world map: shown only with ns.GuideShown"),
+	("HopHopQuest/Maps/MobMarkers.lua", "legend", 1, "GuideShown", "the legend's rows: with the legend"),
+	("HopHopQuest/Maps/MobMarkers.lua", "r", 1, "GuideShown", "a legend row's chevron: with its row"),
+	("HopHopQuest/Maps/RouteLines.lua", "mm", 1, "Hidden", "its driver, under the line's frame"),
+	("HopHopQuest/Nav/MapCanvas.lua", "canvas", 1, "HOPHOPQUEST_HIDDEN", "a map's view frame, every map drawing's parent: hidden while HopHopQuest is"),
+	("HopHopQuest/Nav/MapCanvas.lua", "c", 1, "drop", "the frame on OpenMap's own view: hidden with the world map's view (so while HopHopQuest is)"),
+	("HopHopQuest/Maps/WorldMap.lua", "owner", 1, "Hidden", "the world map's info bar: off while hidden"),
+	("HopHopQuest/QoL/XPMark.lua", "bar", 1, "Hidden", "the guide level on the XP bar: off while hidden"),
+	("HopHopQuest/QoL/QuestXP.lua", "bar", 1, "Hidden", "the completed quest XP overlay: off while hidden"),
+	("HopHopQuest/QoL/QuestXP.lua", "frame", 1, "Hidden", "the rested pip, under the quest XP overlay"),
+	("HopHopQuest/QoL/Rewards.lua", "button", 1, "Hidden", "the quest reward marks: off while hidden"),
+	("HopHopQuest/QoL/Rewards.lua", "frame", 1, "Hidden", "the reward panel's weights line beside its heading: off while hidden"),
+	("HopHopQuest/UI/QuestLinks.lua", "header", 1, "HOPHOPQUEST_HIDDEN", "the quest details button: off while hidden"),
+	("HopHopQuest/Talents/Overlay.lua", "button", 1, "Hidden", "the talent marks: off while hidden"),
+	("HopHopQuest/Talents/Overlay.lua", "m", 2, "Hidden", "their ring and badge, under the mark"),
 ];
 
 // Marks HopHopQuest puts on the game's frames without a frame of their own (textures on the game's buttons,
-// menu entries, nameplate icons, text it changes): each file asks Polestar.Hidden().
+// menu entries, nameplate icons, text it changes): each file asks HopHopQuest.Hidden().
 const MARKS: &[(&str, &str)] = &[
-	("Polestar/Core/Hooks.lua", "every tooltip line of every module, and modified item clicks"),
-	("Polestar/QoL/QuestXP.lua", "completed quest XP in the XP bar's tooltip"),
-	("Polestar/Gear/Bags.lua", "upgrade arrows on bag items"),
-	("Polestar/QoL/BagGlow.lua", "the step's item glowing in the bags"),
-	("Polestar/Quests/BagMarks.lua", "quest marks on bag items"),
-	("Polestar/Quests/QuestLevels.lua", "quest levels before quest titles (the text put back)"),
-	("Polestar/Quests/KeptFor.lua", "\"kept for <guide>\" after quest titles (the text put back)"),
-	("Polestar/Quests/Tooltips.lua", "quest icons on nameplates"),
-	("Polestar/UI/QuestieTurnIns.lua", "turn-in captions in another addon's quest tracker"),
-	("Polestar/UI/QuestLinks.lua", "Show in Guides in the quest log's menus"),
-	("Polestar/UI/GuideFrameMenu.lua", "Pin as along the way in the quest log's menu"),
-	("Polestar/Maps/Services.lua", "NPC services in the map's tracking menus"),
-	("Polestar/Nav/Nearby.lua", "Nearby services in the map's tracking menus"),
-	("Polestar/QoL/Flight.lua", "the flight map's mark and route"),
-	("Polestar/QoL/Restock.lua", "the Restock button under the merchant window"),
-	("Polestar/Nav/Bridges.lua", "the target mirrored to TomTom and the game's waypoint (with the arrow)"),
-	("Polestar/Nav/Handoff.lua", "the target handed to Shortest Path Forever (with the arrow)"),
+	("HopHopQuest/Core/Hooks.lua", "every tooltip line of every module, and modified item clicks"),
+	("HopHopQuest/QoL/QuestXP.lua", "completed quest XP in the XP bar's tooltip"),
+	("HopHopQuest/Gear/Bags.lua", "upgrade arrows on bag items"),
+	("HopHopQuest/QoL/BagGlow.lua", "the step's item glowing in the bags"),
+	("HopHopQuest/Quests/BagMarks.lua", "quest marks on bag items"),
+	("HopHopQuest/Quests/QuestLevels.lua", "quest levels before quest titles (the text put back)"),
+	("HopHopQuest/Quests/KeptFor.lua", "\"kept for <guide>\" after quest titles (the text put back)"),
+	("HopHopQuest/Quests/Tooltips.lua", "quest icons on nameplates"),
+	("HopHopQuest/UI/QuestieTurnIns.lua", "turn-in captions in another addon's quest tracker"),
+	("HopHopQuest/UI/QuestLinks.lua", "Show in Guides in the quest log's menus"),
+	("HopHopQuest/UI/GuideFrameMenu.lua", "Pin as along the way in the quest log's menu"),
+	("HopHopQuest/Maps/Services.lua", "NPC services in the map's tracking menus"),
+	("HopHopQuest/Nav/Nearby.lua", "Nearby services in the map's tracking menus"),
+	("HopHopQuest/QoL/Flight.lua", "the flight map's mark and route"),
+	("HopHopQuest/QoL/Restock.lua", "the Restock button under the merchant window"),
+	("HopHopQuest/Nav/Bridges.lua", "the target mirrored to TomTom and the game's waypoint (with the arrow)"),
+	("HopHopQuest/Nav/Handoff.lua", "the target handed to Shortest Path Forever (with the arrow)"),
 ];
 
 fn lua_files(dir: &Path) -> Vec<PathBuf> {
@@ -644,12 +644,12 @@ fn lua_files(dir: &Path) -> Vec<PathBuf> {
 	out
 }
 
-// HopHopQuest's own files (addon/Polestar), relative to addon/, with their code (comments dropped), line by line.
-fn polestar_code() -> Vec<(String, Vec<String>)> {
+// HopHopQuest's own files (addon/HopHopQuest), relative to addon/, with their code (comments dropped), line by line.
+fn hophopquest_code() -> Vec<(String, Vec<String>)> {
 	let addons = addons_dir();
 	let comment = regex::Regex::new(r"(^|\s)--.*$").unwrap();
 	let mut out = Vec::new();
-	for file in lua_files(&addons.join("Polestar")) {
+	for file in lua_files(&addons.join("HopHopQuest")) {
 		let rel = file.strip_prefix(&addons).unwrap().components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/");
 		let src = String::from_utf8_lossy(&std::fs::read(&file).unwrap()).into_owned();
 		out.push((rel, src.split('\n').map(|l| comment.replacen(l, 1, "").into_owned()).collect()));
@@ -659,13 +659,13 @@ fn polestar_code() -> Vec<(String, Vec<String>)> {
 }
 
 #[test]
-fn every_frame_polestar_makes_on_the_game_s_ui_hides_with_polestar_and_is_listed() {
-	// CreateFrame(kind, name, UIParent ...) and Polestar.CreateFrameUnder(kind, name, <parent> ...): a parent
+fn every_frame_hophopquest_makes_on_the_game_s_ui_hides_with_hophopquest_and_is_listed() {
+	// CreateFrame(kind, name, UIParent ...) and HopHopQuest.CreateFrameUnder(kind, name, <parent> ...): a parent
 	// that is the game's, or under it, not HopHopQuest's layer or a map view's frame.
 	let on_ui = regex::Regex::new(r#"\bCreateFrame\(\s*(?:"[^"]*"|\w+)\s*,\s*(?:"[^"]*"(?:\s*\.\.\s*\w+)?|[\w.]+|nil)\s*,\s*UIParent\b"#).unwrap();
 	let under = regex::Regex::new(r#"\bCreateFrameUnder\(\s*(?:"[^"]*"|\w+)\s*,\s*(?:"[^"]*"|\w+|nil)\s*,\s*([\w.]+)"#).unwrap();
 	let mut found: BTreeMap<(String, String), usize> = BTreeMap::new();
-	for (file, lines) in polestar_code() {
+	for (file, lines) in hophopquest_code() {
 		for line in &lines {
 			if line.contains("function ns.CreateFrameUnder") {
 				continue; // its definition
@@ -683,7 +683,10 @@ fn every_frame_polestar_makes_on_the_game_s_ui_hides_with_polestar_and_is_listed
 		}
 	}
 	let listed: BTreeMap<(String, String), usize> = SURFACES.iter().map(|(f, p, n, _, _)| ((f.to_string(), p.to_string()), *n)).collect();
-	assert_eq!(found, listed, "a frame on the game's UI was added or removed: put it on Polestar.UIParent (or under a map view's frame), or make it go with Polestar.Hidden() and list it in SURFACES");
+	assert_eq!(
+		found, listed,
+		"a frame on the game's UI was added or removed: put it on HopHopQuest.UIParent (or under a map view's frame), or make it go with HopHopQuest.Hidden() and list it in SURFACES"
+	);
 	let addons = addons_dir();
 	for (file, _, _, gate, how) in SURFACES {
 		let src = std::fs::read_to_string(addons.join(file)).unwrap();
@@ -696,13 +699,13 @@ fn every_frame_polestar_makes_on_the_game_s_ui_hides_with_polestar_and_is_listed
 }
 
 #[test]
-fn every_sound_polestar_plays_goes_through_polestar_play_sound() {
+fn every_sound_hophopquest_plays_goes_through_hophopquest_play_sound() {
 	// A direct call, or one handed to pcall.
 	let call = regex::Regex::new(r"(^|[^.\w])PlaySound(File)?\s*[(,]").unwrap();
 	let mut direct = Vec::new();
-	for (file, lines) in polestar_code() {
-		if file == "Polestar/Core/Init.lua" {
-			continue; // Polestar.PlaySound / PlaySoundFile themselves
+	for (file, lines) in hophopquest_code() {
+		if file == "HopHopQuest/Core/Init.lua" {
+			continue; // HopHopQuest.PlaySound / PlaySoundFile themselves
 		}
 		for (i, line) in lines.iter().enumerate() {
 			if call.is_match(line) && !line.contains("ns.PlaySound") {
@@ -710,14 +713,14 @@ fn every_sound_polestar_plays_goes_through_polestar_play_sound() {
 			}
 		}
 	}
-	assert_eq!(direct, Vec::<String>::new(), "a sound played around Polestar.PlaySound: it would play while HopHopQuest is hidden");
+	assert_eq!(direct, Vec::<String>::new(), "a sound played around HopHopQuest.PlaySound: it would play while HopHopQuest is hidden");
 }
 
 #[test]
-fn every_entry_polestar_adds_to_the_game_s_menus_asks_whether_polestar_is_hidden() {
-	for (file, lines) in polestar_code() {
+fn every_entry_hophopquest_adds_to_the_game_s_menus_asks_whether_hophopquest_is_hidden() {
+	for (file, lines) in hophopquest_code() {
 		if lines.iter().any(|l| l.contains("Menu.ModifyMenu(")) {
-			assert!(MARKS.iter().any(|(f, _)| *f == file), "{file} adds to a game menu: make its entries ask Polestar.Hidden() and list it in MARKS");
+			assert!(MARKS.iter().any(|(f, _)| *f == file), "{file} adds to a game menu: make its entries ask HopHopQuest.Hidden() and list it in MARKS");
 		}
 	}
 }

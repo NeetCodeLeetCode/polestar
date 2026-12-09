@@ -1,5 +1,5 @@
 'use strict';
-// Land speed (fork switch fork.landSpeed, addon/Polestar/Nav/LandSpeed.lua): the travel planner times its walks at
+// Land speed (fork switch fork.landSpeed, addon/HopHopQuest/Nav/LandSpeed.lua): the travel planner times its walks at
 // the speed the player keeps on land. The Barrens report (Tauren Druid, level 23, cat form with Feline Swiftness):
 // the walk from the Crossroads to Ishamuhale beat the flight to Ratchet at a plain run already; a goal a little
 // further east flew at a plain run and walks at the druid's speed. The planner runs on the shipped travel data
@@ -62,9 +62,9 @@ w.moveTo(1413, 52.15, 31.0)
 RUN, SWIM = 7, false
 function GetUnitSpeed(unit) if unit == "player" then return RUN, RUN, 0, 4.72 end end
 function IsSwimming() return SWIM end`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Nav/Nav.xml'] }],
 		script: `stub.login()
-LS = Polestar.Nav.LandSpeed
+LS = HopHopQuest.Nav.LandSpeed
 X = 52.15
 function walk(n) for _ = 1, n do X = X + 0.05; stub.world.moveTo(1413, X, 31.0); LS.Sample() end end
 ${script}`,
@@ -106,11 +106,11 @@ test('the switch off keeps the readings but counts a plain run', () => {
 	const [out] = land(`local s = {}
 RUN = 9.1; walk(20)
 s.on = LS.Speeds().walk
-Polestar.Set("fork.landSpeed", false)
+HopHopQuest.Set("fork.landSpeed", false)
 s.off = { LS.Speeds() or false, LS.Get() or false }
 walk(5)
 s.offReadings = LS.State().samples
-Polestar.Set("fork.landSpeed", true)
+HopHopQuest.Set("fork.landSpeed", true)
 s.back = LS.Get()
 emit(s)`);
 	assert.deepEqual(out, { on: 9.1, off: [false, false], offReadings: 19, back: 9.1 });
@@ -121,19 +121,19 @@ emit(s)`);
 function reportLine(script) {
 	const [out] = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml', 'Nav/Nav.xml'] }],
-		script: `local LS = Polestar.Nav.LandSpeed
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml', 'Nav/Nav.xml'] }],
+		script: `local LS = HopHopQuest.Nav.LandSpeed
 uistub.install() -- its own Nav fake: the real LandSpeed goes on it
 stub.login()
-Polestar.Nav.LandSpeed = LS
-local C = Polestar.Compat
+HopHopQuest.Nav.LandSpeed = LS
+local C = HopHopQuest.Compat
 X, RUN = 0, 7
 C.GetPlayerWorldPosition = function() return 1, X, 0 end
 C.IsOnTaxi, C.IsSwimming = function() return false end, function() return false end
 C.GetRunSpeed = function() return RUN end
 function walk(n) for _ = 1, n do X = X + 5; LS.Sample() end end
 local function line()
-	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^Land speed") then return l end end
+	for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do if l:find("^Land speed") then return l end end
 	return false
 end
 ${script}
@@ -154,5 +154,5 @@ test('the report says the run speed now, the speed kept on land and what the pla
 	// The report of 2026-11-29: ninety plain readings, then cat form. The median holds back; a form held for 8 readings counts.
 	assert.equal(reportLine('RUN = 7; walk(91); RUN = 9.1; walk(3)'),
 		'Land speed: on · run speed now 9.1 yd/s · kept on land 7.0 yd/s (90 readings, 3 faster than a plain run) · the latest 9.1 yd/s held 3 readings in a row, the median counts until it holds 8 · the planner counts a plain run, 7.0 yd/s');
-	assert.equal(reportLine('Polestar.Set("fork.landSpeed", false)'), 'Land speed: off · the planner counts a plain run, 7.0 yd/s');
+	assert.equal(reportLine('HopHopQuest.Set("fork.landSpeed", false)'), 'Land speed: off · the planner counts a plain run, 7.0 yd/s');
 });

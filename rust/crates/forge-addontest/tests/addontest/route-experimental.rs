@@ -1,15 +1,15 @@
-//! Experimental route options (Engine "Route choice"; Core/Guides.lua, Polestar.RegisterExperimental): a guide of
-//! ours whose `next` also names one of Polestar's experimental guides offers it in the route choice. Its pack is
-//! inside Polestar (Polestar/Experimental since 0.4.3, #3507) and its guides come in on demand
-//! (Polestar.DeferGuides): at login while it is shown (the default, Guides.OWN_EXTRA), and not at all once the
-//! player switched it off, when the option comes from the experimental index Polestar_Guides carries (levels to the
+//! Experimental route options (Engine "Route choice"; Core/Guides.lua, HopHopQuest.RegisterExperimental): a guide of
+//! ours whose `next` also names one of HopHopQuest's experimental guides offers it in the route choice. Its pack is
+//! inside HopHopQuest (HopHopQuest/Experimental since 0.4.3, #3507) and its guides come in on demand
+//! (HopHopQuest.DeferGuides): at login while it is shown (the default, Guides.OWN_EXTRA), and not at all once the
+//! player switched it off, when the option comes from the experimental index HopHopQuest_Guides carries (levels to the
 //! route's top, travel, quests, pitch, the guide of ours it rejoins); choosing it then switches the pack on, which
 //! brings them in, and the route goes on there and back to ours where its last guide hands over. It is never
 //! recommended and never taken by itself, on or off: with behavior.routeChoice "recommended", with only it left, in
 //! the hand-in plan and in the chain's needs the route is the same as without it. Each option says where it goes on
 //! ("Then"), a detour names the zone it travels through, and a shared guide goes on by the character's faction. The
 //! real compiled guides' default route is the same with the offers as without them, and every zone is offered to
-//! each side it is for. Real Core manifest, stub world; the experimental pack is a fixture of Polestar's files.
+//! each side it is for. Real Core manifest, stub world; the experimental pack is a fixture of HopHopQuest's files.
 
 use forge_addontest::dsl::{compile_with, our_manifest, write_test_pack_offering};
 use forge_addontest::run::{addons_dir, lua_string, root};
@@ -38,48 +38,48 @@ w.race, w.raceName, w.faction, w.class = "Orc", "Orc", "Horde", "WARRIOR"
 // meet again in Feralas; Stranglethorn Vale has a dungeon run); Feralas offers Shen'dralas beside Tanaris (a detour back to Tanaris). Tanaris's
 // own `next` names the Alliance's guide first, as a shared guide's lines may.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/badlands", pack = "test", title = "Badlands", faction = "Horde", minLevel = 39, maxLevel = 40, zone = 1418,
-	next = "test/stv", nextChoices = { "test/stv", "polestar-experimental/glades-1" }, nextWhen = STV_WHEN, steps = {
+HopHopQuest.RegisterGuide({ id = "test/badlands", pack = "test", title = "Badlands", faction = "Horde", minLevel = 39, maxLevel = 40, zone = 1418,
+	next = "test/stv", nextChoices = { "test/stv", "hophopquest-experimental/glades-1" }, nextWhen = STV_WHEN, steps = {
 	{ goals = { { t = "accept", quest = 1, title = "Into the Badlands", map = 1418, x = 40, y = 40 }, { t = "accept", quest = 60, title = "Jungle Errand", map = 1418, x = 40, y = 40 } } },
 	{ goals = { { t = "turnin", quest = 1, title = "Into the Badlands", map = 1418, x = 4, y = 45 } } },
 } })
-Polestar.RegisterGuide({ id = "test/stv", pack = "test", title = "Stranglethorn Vale", faction = "Horde", minLevel = 39, maxLevel = 43, zone = 1434,
+HopHopQuest.RegisterGuide({ id = "test/stv", pack = "test", title = "Stranglethorn Vale", faction = "Horde", minLevel = 39, maxLevel = 43, zone = 1434,
 	zoneName = "Stranglethorn Vale", next = "test/feralas", pitch = "Jungle camps from Grom'gol.", steps = {
 	{ goals = { { t = "turnin", quest = 60, title = "Jungle Errand", map = 1434, x = 30, y = 30 } } },
 	{ goals = { { t = "accept", quest = 71, title = "Jungle Hunt", map = 1434, x = 32, y = 32 } } },
 	{ when = { { k = "dungeon", name = "Zul'Gurub", map = 309 } }, goals = { { t = "accept", quest = 72, title = "Into the Temple", map = 1434, x = 33, y = 33 } } },
 	{ goals = { { t = "level", level = 43 } } },
 } })
-Polestar.RegisterGuide({ id = "test/feralas", pack = "test", title = "Feralas", faction = "Horde", minLevel = 43, maxLevel = 45, zone = 1444, steps = {
+HopHopQuest.RegisterGuide({ id = "test/feralas", pack = "test", title = "Feralas", faction = "Horde", minLevel = 43, maxLevel = 45, zone = 1444, steps = {
 	{ goals = { { t = "level", level = 45 } } },
 } })
-Polestar.RegisterGuide({ id = "test/feralas3", pack = "test", title = "Feralas Again", faction = "Horde", minLevel = 45, maxLevel = 47, zone = 1444,
-	next = "test/tanaris", nextChoices = { "test/tanaris", "polestar-experimental/shen" }, steps = {
+HopHopQuest.RegisterGuide({ id = "test/feralas3", pack = "test", title = "Feralas Again", faction = "Horde", minLevel = 45, maxLevel = 47, zone = 1444,
+	next = "test/tanaris", nextChoices = { "test/tanaris", "hophopquest-experimental/shen" }, steps = {
 	{ goals = { { t = "accept", quest = 3, title = "Camp Mojache", map = 1444, x = 75, y = 44 } } },
 	{ goals = { { t = "turnin", quest = 3, title = "Camp Mojache", map = 1444, x = 75, y = 45 } } },
 } })
-Polestar.RegisterGuide({ id = "test/tanaris", pack = "test", title = "Tanaris", faction = "Horde", minLevel = 46, maxLevel = 48, zone = 1446,
+HopHopQuest.RegisterGuide({ id = "test/tanaris", pack = "test", title = "Tanaris", faction = "Horde", minLevel = 46, maxLevel = 48, zone = 1446,
 	zoneName = "Tanaris", next = "test/alliance-feathermoon", nextChoices = { "test/alliance-feathermoon", "test/hinterlands" }, pitch = "Gadgetzan.", steps = {
 	{ goals = { { t = "level", level = 48 } } },
 } })
-Polestar.RegisterGuide({ id = "test/hinterlands", pack = "test", title = "The Hinterlands", faction = "Horde", minLevel = 48, maxLevel = 50, zone = 1425, steps = {
+HopHopQuest.RegisterGuide({ id = "test/hinterlands", pack = "test", title = "The Hinterlands", faction = "Horde", minLevel = 48, maxLevel = 50, zone = 1425, steps = {
 	{ goals = { { t = "level", level = 50 } } },
 } })
-Polestar.RegisterGuide({ id = "test/alliance-feathermoon", pack = "test", title = "Feathermoon", faction = "Alliance", minLevel = 46, maxLevel = 48, zone = 1444, steps = {
+HopHopQuest.RegisterGuide({ id = "test/alliance-feathermoon", pack = "test", title = "Feathermoon", faction = "Alliance", minLevel = 46, maxLevel = 48, zone = 1444, steps = {
 	{ goals = { { t = "level", level = 48 } } },
 } })
 "#;
 
-// The experimental index Polestar_Guides' Guides.lua carries (forge's experimental_index writes it): the
+// The experimental index HopHopQuest_Guides' Guides.lua carries (forge's experimental_index writes it): the
 // Riverglades' first guide, its route to 43 rejoining at Feralas; Shen'dralas, shared by both factions,
 // rejoining at the Alliance's Feathermoon or the Horde's Tanaris, in through Desolace.
 const INDEX: &str = r#"
-Polestar.RegisterExperimental({
-	{ id = "polestar-experimental/glades-1", pack = "polestar-experimental", title = "Riverglades 1 (experimental)", faction = "Horde",
+HopHopQuest.RegisterExperimental({
+	{ id = "hophopquest-experimental/glades-1", pack = "hophopquest-experimental", title = "Riverglades 1 (experimental)", faction = "Horde",
 		minLevel = 37, maxLevel = 40, topLevel = 43, zone = 2548, zoneName = "Riverglades",
 		pitch = "Forever's new zone south of the Badlands.", pros = { "About 70 quests" }, cons = { "Experimental: written from players' recordings" },
 		questIds = { 9501, 9502, 9503 }, joins = { "test/feralas" }, start = { map = 2548, x = 50, y = 20 }, focus = { map = 2548, x = 50, y = 20 } },
-	{ id = "polestar-experimental/shen", pack = "polestar-experimental", title = "Shen'dralas (experimental)",
+	{ id = "hophopquest-experimental/shen", pack = "hophopquest-experimental", title = "Shen'dralas (experimental)",
 		minLevel = 41, maxLevel = 45, topLevel = 45, zone = 2652, zoneName = "Shen'dralas", pitch = "A detour south of Desolace.",
 		questIds = { 9601, 9602 }, joins = { "test/alliance-feathermoon", "test/tanaris" }, start = { map = 2652, x = 20, y = 20 },
 		focus = { map = 2652, x = 20, y = 20 }, viaMap = 1443, via = "Desolace" },
@@ -87,24 +87,24 @@ Polestar.RegisterExperimental({
 "#;
 
 // The experimental pack's own files: its registration and its guides, as `forge guide compile experimental`
-// writes them in shape (its guides handed to Polestar.DeferGuides, counted here as they come in).
+// writes them in shape (its guides handed to HopHopQuest.DeferGuides, counted here as they come in).
 const EXP_PACK: &str = r#"local ADDON = ...
-Polestar.RegisterPack({ addon = ADDON, id = "polestar-experimental", format = 5, title = "Polestar Experimental", author = "Polestar", version = "1.0.0", license = "GPL-3.0-only" })
+HopHopQuest.RegisterPack({ addon = ADDON, id = "hophopquest-experimental", format = 5, title = "HopHopQuest Experimental", author = "HopHopQuest", version = "1.0.0", license = "GPL-3.0-only" })
 "#;
 const EXP_GUIDES: &str = r#"
-Polestar.DeferGuides("polestar-experimental", function()
+HopHopQuest.DeferGuides("hophopquest-experimental", function()
 EXP_LOADS = (EXP_LOADS or 0) + 1
-Polestar.RegisterGuide({ id = "polestar-experimental/glades-1", pack = "polestar-experimental", title = "Riverglades 1 (experimental)", faction = "Horde",
-	minLevel = 37, maxLevel = 40, zone = 2548, zoneName = "Riverglades", next = "polestar-experimental/glades-2", pitch = "Forever's new zone south of the Badlands.", steps = {
+HopHopQuest.RegisterGuide({ id = "hophopquest-experimental/glades-1", pack = "hophopquest-experimental", title = "Riverglades 1 (experimental)", faction = "Horde",
+	minLevel = 37, maxLevel = 40, zone = 2548, zoneName = "Riverglades", next = "hophopquest-experimental/glades-2", pitch = "Forever's new zone south of the Badlands.", steps = {
 	{ goals = { { t = "accept", quest = 9501, title = "Rog'mar", map = 2548, x = 50, y = 20 } } },
 	{ goals = { { t = "turnin", quest = 9501, title = "Rog'mar", map = 2548, x = 51, y = 20 } } },
 } })
-Polestar.RegisterGuide({ id = "polestar-experimental/glades-2", pack = "polestar-experimental", title = "Riverglades 2 (experimental)", faction = "Horde",
+HopHopQuest.RegisterGuide({ id = "hophopquest-experimental/glades-2", pack = "hophopquest-experimental", title = "Riverglades 2 (experimental)", faction = "Horde",
 	minLevel = 40, maxLevel = 43, zone = 2548, zoneName = "Riverglades", next = "test/feralas", steps = {
 	{ goals = { { t = "accept", quest = 9502, title = "Sunnyglade", map = 2548, x = 40, y = 60 } } },
 	{ goals = { { t = "turnin", quest = 9502, title = "Sunnyglade", map = 2548, x = 41, y = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "polestar-experimental/shen", pack = "polestar-experimental", title = "Shen'dralas (experimental)", minLevel = 41, maxLevel = 45,
+HopHopQuest.RegisterGuide({ id = "hophopquest-experimental/shen", pack = "hophopquest-experimental", title = "Shen'dralas (experimental)", minLevel = 41, maxLevel = 45,
 	zone = 2652, zoneName = "Shen'dralas", next = "test/alliance-feathermoon", nextChoices = { "test/alliance-feathermoon", "test/tanaris" }, steps = {
 	{ goals = { { t = "accept", quest = 9601, title = "Strange Pylons", map = 2652, x = 20, y = 20 } } },
 	{ goals = { { t = "turnin", quest = 9601, title = "Strange Pylons", map = 2652, x = 21, y = 20 } } },
@@ -113,15 +113,15 @@ end)
 "#;
 
 // The experimental guides switched off by the player (Options, Guide: Show experimental guides), saved.
-const OFF: &str = "PolestarDB = { schema = 1, settings = { behavior = { experimentalGuides = false } } }\n";
+const OFF: &str = "HopHopQuestDB = { schema = 1, settings = { behavior = { experimentalGuides = false } } }\n";
 
 const HELPERS: &str = r#"
-E, G, w = Polestar.Engine, Polestar.Guides, stub.world
-GLADES, SHEN = "polestar-experimental/glades-1", "polestar-experimental/shen"
+E, G, w = HopHopQuest.Engine, HopHopQuest.Guides, stub.world
+GLADES, SHEN = "hophopquest-experimental/glades-1", "hophopquest-experimental/shen"
 function flush() stub.advance(0.25) end
 LOG = {}
 for _, m in ipairs({ "ROUTE_CHOICE", "ROUTE_CHOSEN", "GUIDE_CHANGED" }) do
-	Polestar.On(m, function(a, b) LOG[#LOG + 1] = m .. " " .. tostring(a) .. (b and (" " .. tostring(b)) or "") end)
+	HopHopQuest.On(m, function(a, b) LOG[#LOG + 1] = m .. " " .. tostring(a) .. (b and (" " .. tostring(b)) or "") end)
 end
 function takeLog() local l = LOG; LOG = {}; return l end
 function finish(q)
@@ -140,8 +140,8 @@ function option(c, id)
 end
 function loads() return EXP_LOADS or 0 end
 -- Forever's own quests, as Quests/NewQuestIds.lua lists them: the fixture's 9500s and 9600s.
-Polestar.NewQuests = Polestar.NewQuests or {}
-Polestar.NewQuests.IsNew = function(q) return q >= 9500 and q < 9700 end
+HopHopQuest.NewQuests = HopHopQuest.NewQuests or {}
+HopHopQuest.NewQuests.IsNew = function(q) return q >= 9500 and q < 9700 end
 "#;
 
 /// A list's lines (an empty Lua table comes out as an object: no lines).
@@ -149,33 +149,33 @@ fn lines(v: &Value) -> Vec<String> {
 	v.as_array().map(|a| a.iter().map(|l| l.as_str().unwrap_or("").to_string()).collect()).unwrap_or_default()
 }
 
-/// The experimental pack written into a temp folder: its Pack.lua and Guides.lua (Polestar's TOC lists them).
+/// The experimental pack written into a temp folder: its Pack.lua and Guides.lua (HopHopQuest's TOC lists them).
 fn exp_pack() -> TempDir {
-	let tmp = TempDir::new("polestar-exp-");
+	let tmp = TempDir::new("hophopquest-exp-");
 	std::fs::write(tmp.path().join("Pack.lua"), EXP_PACK).unwrap();
 	std::fs::write(tmp.path().join("Guides.lua"), EXP_GUIDES).unwrap();
 	tmp
 }
 
-/// Polestar's files: the Core manifest and (when `installed`) the experimental pack's, which load with it.
-fn polestar(pack: &TempDir, installed: bool) -> Addon {
+/// HopHopQuest's files: the Core manifest and (when `installed`) the experimental pack's, which load with it.
+fn hophopquest(pack: &TempDir, installed: bool) -> Addon {
 	let mut files = vec!["Core/Core.xml".to_string()];
 	if installed {
 		files.extend(["Pack.lua", "Guides.lua"].map(|f| pack.path().join(f).to_string_lossy().into_owned()));
 	}
-	Addon::Files("Polestar".into(), files)
+	Addon::Files("HopHopQuest".into(), files)
 }
 
-/// One run: the world, Polestar (with the experimental pack when `installed`), our guides (Stranglethorn Vale
+/// One run: the world, HopHopQuest (with the experimental pack when `installed`), our guides (Stranglethorn Vale
 /// offered only `stv_when`), the index, the hand-off by itself (behavior.guideEnd "continue", where these choices
 /// are made at a guide's end).
 fn run(installed: bool, stv_when: &str, before: &str, script: &str) -> Value {
 	let pack = exp_pack();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
-		before: format!("{WORLD}stub.addonMeta.Polestar = {{ Version = \"1.0.0\" }}\nstub.addons = {{ {{ name = \"Polestar\", loaded = true }} }}\n{before}"),
-		addons: vec![polestar(&pack, installed)],
-		script: [TEST_PACK, TEST_SOURCE, &format!("STV_WHEN = {stv_when}"), GUIDES, INDEX, HELPERS, "stub.login()", r#"Polestar.Set("behavior.guideEnd", "continue")"#, script].join("\n"),
+		before: format!("{WORLD}stub.addonMeta.HopHopQuest = {{ Version = \"1.0.0\" }}\nstub.addons = {{ {{ name = \"HopHopQuest\", loaded = true }} }}\n{before}"),
+		addons: vec![hophopquest(&pack, installed)],
+		script: [TEST_PACK, TEST_SOURCE, &format!("STV_WHEN = {stv_when}"), GUIDES, INDEX, HELPERS, "stub.login()", r#"HopHopQuest.Set("behavior.guideEnd", "continue")"#, script].join("\n"),
 		..Default::default()
 	})
 	.remove(0)
@@ -207,7 +207,7 @@ fn offered_from_the_index_while_its_pack_is_off_beside_the_one_other_option() {
 	assert_eq!(out["guide"], "test/badlands");
 	assert_eq!(out["pending"], "test/badlands");
 	assert_eq!(out["loads"], 0, "switched off, nothing of the pack comes in to offer it");
-	assert_eq!(out["options"], json!(["test/stv*", "polestar-experimental/glades-1 (experimental)"]));
+	assert_eq!(out["options"], json!(["test/stv*", "hophopquest-experimental/glades-1 (experimental)"]));
 	assert_eq!(out["recommended"], "test/stv");
 	assert_eq!(out["joinsAt"], "Feralas", "both meet again in Feralas: the Riverglades' route rejoins where Stranglethorn Vale goes on");
 	// The card's facts from the index: the route's levels to its top, its quests, its travel, pitch, pros and cons.
@@ -220,7 +220,7 @@ fn offered_from_the_index_while_its_pack_is_off_beside_the_one_other_option() {
 	);
 	// Its quests: Jungle Hunt, not the dungeon run's Into the Temple (the count reads the same with dungeons off).
 	assert_eq!(out["stv"], json!({ "experimental": false, "newInForever": false, "thenId": "test/feralas", "quests": 1 }));
-	assert_eq!(out["offeredBy"], "test/badlands", "/polestar path can offer it again from Stranglethorn Vale");
+	assert_eq!(out["offeredBy"], "test/badlands", "/hophopquest path can offer it again from Stranglethorn Vale");
 
 	// Not installed (a source checkout without it): nothing to offer, the route goes on as before.
 	let none = run(false, "nil", OFF, script);
@@ -238,7 +238,7 @@ fn on_by_default_its_guides_are_in_and_the_choice_is_the_same() {
 		"nil",
 		"",
 		r#"
-		local r = { loadedAtLogin = loads(), shown = G.PackShown("polestar-experimental"), inMenu = G.Get(GLADES) ~= nil }
+		local r = { loadedAtLogin = loads(), shown = G.PackShown("hophopquest-experimental"), inMenu = G.Get(GLADES) ~= nil }
 		w.setLevel(40); w.moveTo(1418, 4, 45)
 		E.SetGuide("test/badlands"); flush(); takeLog()
 		endBadlands()
@@ -246,14 +246,14 @@ fn on_by_default_its_guides_are_in_and_the_choice_is_the_same() {
 		r.asked, r.options, r.recommended = takeLog(), optionIds(c), c.recommended
 		local g = option(c, GLADES)
 		r.levels, r.guide = { g.minLevel, g.maxLevel }, E.GetGuide().id
-		Polestar.Set("behavior.routeChoice", "recommended")
+		HopHopQuest.Set("behavior.routeChoice", "recommended")
 		E.SetGuide("test/badlands"); flush(); takeLog()
 		r.recommendedNext = E.NextGuide("test/badlands") or false
 		emit(r)"#,
 	);
 	assert_eq!((out["loadedAtLogin"].clone(), out["shown"].clone(), out["inMenu"].clone()), (json!(1), json!(true), json!(true)), "{out}");
 	assert_eq!(out["asked"], json!(["ROUTE_CHOICE test/badlands"]), "{out}");
-	assert_eq!(out["options"], json!(["test/stv*", "polestar-experimental/glades-1 (experimental)"]));
+	assert_eq!(out["options"], json!(["test/stv*", "hophopquest-experimental/glades-1 (experimental)"]));
 	assert_eq!(out["recommended"], "test/stv");
 	assert_eq!(out["levels"], json!([37, 43]));
 	assert_eq!(out["guide"], "test/badlands", "asked, never taken by itself");
@@ -270,15 +270,15 @@ fn choosing_it_switches_the_pack_on_loads_it_and_continues_there_in_a_fight_once
 		w.setLevel(40); w.moveTo(1418, 4, 45)
 		E.SetGuide("test/badlands"); flush(); finish(1); takeLog()
 		local r = { chose = E.ChooseRoute("test/badlands", GLADES) }; flush()
-		r.after = { guide = E.GetGuide().id, loads = loads(), on = Polestar.Get("behavior.experimentalGuides"), saved = PolestarCharDB.routes["test/badlands"],
+		r.after = { guide = E.GetGuide().id, loads = loads(), on = HopHopQuest.Get("behavior.experimentalGuides"), saved = HopHopQuestCharDB.routes["test/badlands"],
 			log = takeLog(), pending = E.PendingRouteChoice() or false }
 		emit(r)"#,
 	);
 	assert_eq!(out["chose"], true);
 	assert_eq!(
 		out["after"],
-		json!({ "guide": "polestar-experimental/glades-1", "loads": 1, "on": true, "saved": "polestar-experimental/glades-1",
-			"log": ["GUIDE_CHANGED polestar-experimental/glades-1", "ROUTE_CHOSEN test/badlands polestar-experimental/glades-1"], "pending": false }),
+		json!({ "guide": "hophopquest-experimental/glades-1", "loads": 1, "on": true, "saved": "hophopquest-experimental/glades-1",
+			"log": ["GUIDE_CHANGED hophopquest-experimental/glades-1", "ROUTE_CHOSEN test/badlands hophopquest-experimental/glades-1"], "pending": false }),
 		"switched off, no install, no setting: the choice switches the guides on, brings them in and opens its guide"
 	);
 
@@ -299,7 +299,7 @@ fn choosing_it_switches_the_pack_on_loads_it_and_continues_there_in_a_fight_once
 	);
 	assert_eq!(fight["chose"], true);
 	assert_eq!(fight["during"], json!({ "guide": "test/badlands", "loads": 0 }), "never brought in during a fight");
-	assert_eq!(fight["after"], json!({ "guide": "polestar-experimental/glades-1", "loads": 1, "chosen": "ROUTE_CHOSEN test/badlands polestar-experimental/glades-1" }));
+	assert_eq!(fight["after"], json!({ "guide": "hophopquest-experimental/glades-1", "loads": 1, "chosen": "ROUTE_CHOSEN test/badlands hophopquest-experimental/glades-1" }));
 }
 
 #[test]
@@ -317,7 +317,7 @@ fn its_route_rejoins_ours_where_its_last_guide_hands_over() {
 		finish(9502)
 		emit({ second = second, rejoined = E.GetGuide().id, log = takeLog() })"#,
 	);
-	assert_eq!(out["second"], "polestar-experimental/glades-2");
+	assert_eq!(out["second"], "hophopquest-experimental/glades-2");
 	assert_eq!(out["rejoined"], "test/feralas", "{out}");
 }
 
@@ -330,7 +330,7 @@ fn never_recommended_never_taken_by_itself_and_never_in_the_plan_until_chosen() 
 		"nil",
 		OFF,
 		r#"
-		Polestar.Set("behavior.routeChoice", "recommended")
+		HopHopQuest.Set("behavior.routeChoice", "recommended")
 		w.setLevel(43); w.moveTo(2548, 50, 20)
 		E.SetGuide("test/badlands"); flush()
 		local c = E.GetRouteChoice("test/badlands")
@@ -373,10 +373,10 @@ fn never_recommended_never_taken_by_itself_and_never_in_the_plan_until_chosen() 
 		w.setLevel(40); w.moveTo(1418, 40, 40)
 		E.SetGuide("test/badlands"); flush()
 		w.accept(60, {}); flush()
-		local t = Polestar.RoutePlan.GetTurnIn(60)
+		local t = HopHopQuest.RoutePlan.GetTurnIn(60)
 		local r = { before = { status = t.status, guide = t.guide or false } }
 		finish(1); E.ChooseRoute("test/badlands", GLADES); flush()
-		t = Polestar.RoutePlan.GetTurnIn(60)
+		t = HopHopQuest.RoutePlan.GetTurnIn(60)
 		r.chosen = { status = t.status, guide = t.guide or false }
 		emit(r)"#,
 	);
@@ -398,27 +398,27 @@ fn a_detour_names_the_zone_it_goes_through_each_card_says_where_it_goes_on_and_a
 		emit(r)"#;
 	let feralas = run(true, "nil", "HERE = 1444", script);
 	assert_eq!(feralas["asked"], json!(["ROUTE_CHOICE test/feralas3"]));
-	assert_eq!(feralas["options"], json!(["test/tanaris*", "polestar-experimental/shen (experimental)"]));
+	assert_eq!(feralas["options"], json!(["test/tanaris*", "hophopquest-experimental/shen (experimental)"]));
 	assert_eq!(feralas["joinsAt"], false, "a detour comes back to the other option: no one guide to meet again in");
 	// Tanaris goes on to the Hinterlands, not the Alliance's guide its first `next` line names.
 	assert_eq!(feralas["test/tanaris"], json!({ "thenId": "test/hinterlands", "thenGuideTitle": "The Hinterlands", "thenLevel": 48, "detour": false }));
 	// Shen'dralas comes back to Tanaris (the Horde's rejoin, not the Alliance's), through Desolace.
-	assert_eq!(feralas["polestar-experimental/shen"], json!({ "thenId": "test/tanaris", "thenGuideTitle": "Tanaris", "thenLevel": 45, "detour": "Desolace" }));
+	assert_eq!(feralas["hophopquest-experimental/shen"], json!({ "thenId": "test/tanaris", "thenGuideTitle": "Tanaris", "thenLevel": 45, "detour": "Desolace" }));
 	// Standing in Desolace already, the way in is no detour through it.
 	let desolace = run(true, "nil", "HERE = 1443", script);
-	assert_eq!(desolace["polestar-experimental/shen"]["detour"], false);
+	assert_eq!(desolace["hophopquest-experimental/shen"]["detour"], false);
 }
 
 /// Our guides (guides/) compiled with the reference data, with their experimental `next` lines (and the index of
 /// the experimental guides they offer, from experimental/) or with those lines taken out, built into a pack
-/// folder as `forge guide compile` builds Polestar_Guides.
+/// folder as `forge guide compile` builds HopHopQuest_Guides.
 fn our_route(data: &forge_guide::data::Data, offers: bool) -> forge_addontest::dsl::TestPack {
 	let dir = root().join("guides");
 	let texts: Vec<(String, String)> = find_guide_files(&dir, false)
 		.iter()
 		.map(|f| {
 			let text = std::fs::read_to_string(dir.join(f)).unwrap();
-			let text = if offers { text } else { text.split_inclusive('\n').filter(|l| !l.starts_with("next polestar-experimental/")).collect() };
+			let text = if offers { text } else { text.split_inclusive('\n').filter(|l| !l.starts_with("next hophopquest-experimental/")).collect() };
 			(format!("guides/{f}"), text)
 		})
 		.collect();
@@ -440,14 +440,14 @@ fn our_route(data: &forge_guide::data::Data, offers: bool) -> forge_addontest::d
 	write_test_pack_offering(&compiled.guides, data, &our_manifest(), &index)
 }
 
-/// The checkout's experimental pack, inside Polestar (addon/Polestar/Experimental): Polestar's files with its
+/// The checkout's experimental pack, inside HopHopQuest (addon/HopHopQuest/Experimental): HopHopQuest's files with its
 /// Pack.lua, MapFrames.lua and Guides.lua, as its TOC lists them. Shown by default, its guides come in at login,
 /// and the route choices offer them.
 fn exp_installed() -> Addon {
-	let toc = std::fs::read_to_string(addons_dir().join("Polestar/Polestar.toc")).unwrap();
+	let toc = std::fs::read_to_string(addons_dir().join("HopHopQuest/HopHopQuest.toc")).unwrap();
 	let own: Vec<&str> = toc.lines().map(str::trim).filter(|l| l.starts_with("Experimental\\")).collect();
-	assert_eq!(own, ["Experimental\\Pack.lua", "Experimental\\MapFrames.lua", "Experimental\\Guides.lua"], "Polestar's TOC lists the experimental pack's files");
-	Addon::Files("Polestar".into(), std::iter::once("Core/Core.xml".to_string()).chain(own.iter().map(|f| f.replace('\\', "/"))).collect())
+	assert_eq!(own, ["Experimental\\Pack.lua", "Experimental\\MapFrames.lua", "Experimental\\Guides.lua"], "HopHopQuest's TOC lists the experimental pack's files");
+	Addon::Files("HopHopQuest".into(), std::iter::once("Core/Core.xml".to_string()).chain(own.iter().map(|f| f.replace('\\', "/"))).collect())
 }
 
 /// For a character of `race` (faction `faction`) and the pack built in `pack`: for every leveling guide of ours they
@@ -455,10 +455,10 @@ fn exp_installed() -> Addon {
 /// quests may leave quest 1 out at 60 (Engine.GreyLeftOut: false while a guide down the chain is not known); the
 /// guides whose route choice asks with "ask"; and the experimental offers of their `next` lines.
 fn route_of(pack: &forge_addontest::dsl::TestPack, race: &str, faction: &str) -> Value {
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", lua_string(&f.to_string_lossy()))).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", lua_string(&f.to_string_lossy()))).collect();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
-		before: format!("stub.addonMeta.Polestar = {{ Version = \"1.0.0\" }}\nstub.addons = {{ {{ name = \"Polestar\", loaded = true }} }}\nstub.world.race, stub.world.raceName, stub.world.faction = {r}, {r}, {}", lua_string(faction), r = lua_string(race)),
+		before: format!("stub.addonMeta.HopHopQuest = {{ Version = \"1.0.0\" }}\nstub.addons = {{ {{ name = \"HopHopQuest\", loaded = true }} }}\nstub.world.race, stub.world.raceName, stub.world.faction = {r}, {r}, {}", lua_string(faction), r = lua_string(race)),
 		addons: vec![exp_installed()],
 		script: format!(
 			r#"
@@ -466,16 +466,16 @@ fn route_of(pack: &forge_addontest::dsl::TestPack, race: &str, faction: &str) ->
 			{}
 			end
 			stub.login()
-			local E, G = Polestar.Engine, Polestar.Guides
-			Polestar.Set("behavior.skipGrey", true)
-			local player = Polestar.Compat.GetPlayerInfo()
+			local E, G = HopHopQuest.Engine, HopHopQuest.Guides
+			HopHopQuest.Set("behavior.skipGrey", true)
+			local player = HopHopQuest.Compat.GetPlayerInfo()
 			local out = {{ route = {{}}, asks = {{}}, offers = {{}} }}
 			local list = {{}}
 			for _, h in ipairs(G.List()) do
 				local g = G.Get(h.id)
 				if g and (g.category == nil or g.category == "Leveling") and not G.IsExperimental(g) and G.GuideMatches(g, player) then list[#list + 1] = g end
 			end
-			Polestar.Set("behavior.routeChoice", "ask")
+			HopHopQuest.Set("behavior.routeChoice", "ask")
 			for _, g in ipairs(list) do
 				local c = E.GetRouteChoice(g.id)
 				if c and #c.options >= 2 and not E.NextGuide(g.id) then out.asks[#out.asks + 1] = g.id end
@@ -484,7 +484,7 @@ fn route_of(pack: &forge_addontest::dsl::TestPack, race: &str, faction: &str) ->
 				end
 			end
 			table.sort(out.asks); table.sort(out.offers)
-			Polestar.Set("behavior.routeChoice", "recommended")
+			HopHopQuest.Set("behavior.routeChoice", "recommended")
 			for _, g in ipairs(list) do out.route[g.id] = (E.NextGuide(g.id) or "-") .. " / " .. tostring(E.GreyLeftOut(g.id, 1, 60)) end
 			emit(out)"#,
 			loads.join("\n\t\t\t")
@@ -495,7 +495,7 @@ fn route_of(pack: &forge_addontest::dsl::TestPack, race: &str, faction: &str) ->
 }
 
 // The whole route compiled both ways, with the experimental `next` lines and without them: the files are the same
-// but for the offering guides' `nextChoices` lines and the index after Polestar_Guides' guides; loaded by the
+// but for the offering guides' `nextChoices` lines and the index after HopHopQuest_Guides' guides; loaded by the
 // addon, the default route (behavior.routeChoice "recommended": every guide's next guide, and the chain Skip grey
 // quests reads) is the same for both factions, and with "ask" the offering guides ask at their end.
 #[test]
@@ -521,12 +521,12 @@ fn the_real_route_compiled_with_the_offers_and_without_them_has_the_same_default
 		let a_lines: Vec<&str> = a.lines().collect();
 		assert!(b_lines.iter().all(|l| a_lines.contains(l)), "{name}: nothing of the route without the offers goes");
 		if name == "Guides.lua" {
-			assert!(a.starts_with(b.as_str()) && a[b.len()..].starts_with("\nPolestar.RegisterExperimental({\n"), "{name}: only the index, after the guides");
+			assert!(a.starts_with(b.as_str()) && a[b.len()..].starts_with("\nHopHopQuest.RegisterExperimental({\n"), "{name}: only the index, after the guides");
 		} else if name == "MapFrames.lua" {
 			assert!(a_lines.iter().filter(|l| !b_lines.contains(l)).all(|l| l.starts_with("\t\t[")), "{name}: only the frames of the index's points");
 		} else {
 			for l in a_lines.iter().filter(|l| !b_lines.contains(l)) {
-				assert!(l.starts_with("\t\t\tnextChoices = { ") && l.contains("\"polestar-experimental/"), "{name}: only the offering guides' route choices, not {l}");
+				assert!(l.starts_with("\t\t\tnextChoices = { ") && l.contains("\"hophopquest-experimental/"), "{name}: only the offering guides' route choices, not {l}");
 				offered.push(l.to_string());
 			}
 		}
@@ -549,17 +549,17 @@ fn the_real_route_compiled_with_the_offers_and_without_them_has_the_same_default
 }
 
 // What players read about the experimental pack: its notes (from experimental/pack.json, the pack's registration
-// in Polestar/Experimental/Pack.lua) say its guides are listed with Polestar's own, so there is nothing to install
+// in HopHopQuest/Experimental/Pack.lua) say its guides are listed with HopHopQuest's own, so there is nothing to install
 // or switch on first.
 #[test]
 fn the_experimental_pack_says_no_install_or_setting_is_needed() {
 	let pack: Value = serde_json::from_str(&std::fs::read_to_string(root().join("experimental/pack.json")).unwrap()).unwrap();
 	let notes = pack["notes"].as_str().unwrap();
-	assert!(notes.contains("listed with Polestar's own guides"), "{notes}");
+	assert!(notes.contains("listed with HopHopQuest's own guides"), "{notes}");
 	assert!(!notes.contains("Community guides"), "no switch to find: {notes}");
-	let registration = std::fs::read_to_string(addons_dir().join("Polestar/Experimental/Pack.lua")).unwrap();
+	let registration = std::fs::read_to_string(addons_dir().join("HopHopQuest/Experimental/Pack.lua")).unwrap();
 	assert!(
 		registration.contains(&format!("notes = {}", lua_string(notes))),
-		"addon/Polestar/Experimental/Pack.lua carries experimental/pack.json's notes: rebuild it with `forge guide compile experimental`"
+		"addon/HopHopQuest/Experimental/Pack.lua carries experimental/pack.json's notes: rebuild it with `forge guide compile experimental`"
 	);
 }

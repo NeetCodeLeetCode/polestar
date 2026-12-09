@@ -11,7 +11,7 @@
 // gives each zone and node kind the expected number of nodes up at a time
 // (`up`), from the pools' sizes and chances:
 //
-//   node tools/polestar.js profession gathering abundance   # rewrite node-abundance.json
+//   node tools/hophopquest.js profession gathering abundance   # rewrite node-abundance.json
 //
 // A spawn outside every pool is always up. A pool keeps max_limit of its
 // members up (all of them when 0); a member with a chance takes that share of
@@ -24,7 +24,7 @@ const path = require('node:path');
 const { MINING_NODES, HERB_NODES } = require('./tables');
 
 const FILE = path.join(__dirname, 'node-abundance.json');
-const ABOUT = 'Gathering nodes a zone holds at once, per node kind (up), and their spawn points (spawns), from the spawn pools of the Forever TrinityCore world database; keyed by the zone map of objects.json. Written by `node tools/polestar.js profession gathering abundance` (tools/lib/professions/gathering/abundance.js); read by the gathering guides to weigh node spawns.';
+const ABOUT = 'Gathering nodes a zone holds at once, per node kind (up), and their spawn points (spawns), from the spawn pools of the Forever TrinityCore world database; keyed by the zone map of objects.json. Written by `node tools/hophopquest.js profession gathering abundance` (tools/lib/professions/gathering/abundance.js); read by the gathering guides to weigh node spawns.';
 const NEAR_YARDS = 200;
 const CELL = 100;
 

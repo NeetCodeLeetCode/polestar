@@ -1,4 +1,4 @@
-//! Sell and repair before heading out in While you're here (#2344; addon/Polestar/Core/Engine.lua, Own.hereVendor*;
+//! Sell and repair before heading out in While you're here (#2344; addon/HopHopQuest/Core/Engine.lua, Own.hereVendor*;
 //! Nav/Nearby.lua's Nearby.PlacesOn; option behavior.whileHereVendors, on by default): when the route heads out of
 //! town with the bags nearly full (fewer free slots than behavior.whileHereSellSlots or than the next steps' loot)
 //! or the gear worn (under behavior.whileHereRepairPercent), the nearest friendly merchant or repairer on the way is
@@ -35,7 +35,7 @@ end
 // 1 (live) a goto in town · 2 the wolves at the farm, 690 yd out · 3 and 4 collect an item each for 33, at the farm.
 // SELLS: a step after the farm's that sells (a `vendor` goal): the route sells itself.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/sell", pack = "test", title = "Sell", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ title = "In town", goals = { { t = "goto", map = 1429, x = 42.6, y = 65 } } },
@@ -48,17 +48,17 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E, w = Polestar.Engine, stub.world
+E, w = HopHopQuest.Engine, stub.world
 function flush() stub.advance(0.25) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(0.6) end
-Polestar.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
+HopHopQuest.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
 local npcs = {
 	[101] = { id = 101, name = "Corina Steele", subName = "Weaponsmith", faction = "A", spawns = { { map = 1429, x = 41.5, y = 65 } } },
 	[102] = { id = 102, name = "Brog Hamfist", subName = "General Supplies", faction = "A", spawns = { { map = 1429, x = 43, y = 65 } } },
 	[103] = { id = 103, name = "Grunt Trader", faction = "H", spawns = { { map = 1429, x = 42, y = 65.3 } } },
 }
 local roles = { repair = { 101, 103 }, vendor = { 102, 103 } }
-Polestar.Codex = {
+HopHopQuest.Codex = {
 	IsLoaded = function() return true end,
 	Load = function() return true end,
 	WithRole = function(r) return roles[r] or {} end,
@@ -72,7 +72,7 @@ function vendors()
 	local out = {}
 	for _, v in ipairs(E.GetWhileHereList()) do
 		if v.here == "sell" or v.here == "repair" then
-			local icon = Polestar.Theme.VerbIcon(v.t):match("[^\\]+$")
+			local icon = HopHopQuest.Theme.VerbIcon(v.t):match("[^\\]+$")
 			out[#out + 1] = { v.here, v.hereText, v.hereSub or false, v.yards or false, icon }
 		end
 	end
@@ -87,8 +87,8 @@ fn run_with(guide: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/sell" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/sell" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script, "emit(r)"].join("\n"),
 		..Default::default()
 	})
@@ -187,10 +187,10 @@ fn never_in_combat_an_instance_with_the_option_off_or_when_the_route_sells_itsel
 		at(42, 90); w.inInstance = true; at(42, 65)
 		r.instance = #vendors()
 		w.inInstance = false
-		Polestar.Set("behavior.whileHereVendors", false); flush()
+		HopHopQuest.Set("behavior.whileHereVendors", false); flush()
 		at(42, 90); at(42, 65)
 		r.off = #vendors()
-		r.default = Polestar.GetDefault("behavior.whileHereVendors")
+		r.default = HopHopQuest.GetDefault("behavior.whileHereVendors")
 		"#);
 	assert_eq!(out["combatLive"], json!(2));
 	assert_eq!(out["combat"], json!(0));
@@ -218,12 +218,12 @@ fn the_next_steps_loot_raises_the_free_slots_wanted() {
 		bags(4)
 		headOut()
 		r.four = #vendors()
-		Polestar.Set("behavior.whileHereSellSlots", 0); flush()
+		HopHopQuest.Set("behavior.whileHereSellSlots", 0); flush()
 		at(42, 90); at(42, 65)
 		bags(1)
 		at(42.05, 65)
 		r.loot = vendors()
-		Polestar.Set("behavior.whileHereSellSlots", 8); flush()
+		HopHopQuest.Set("behavior.whileHereSellSlots", 8); flush()
 		at(42, 90); at(42, 65); bags(4); at(42.05, 65)
 		r.eight = #vendors()
 		"#);
@@ -260,7 +260,7 @@ fn a_flight_out_of_town_heads_out_too() {
 fn the_reminder_poll_allocates_nothing_per_tick() {
 	let out = run(r#"
 		local function ticks(n)
-			local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+			local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 			for _ = 1, 20 do E.WhileHereTick(c, px, py) end
 			return stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 0.4, py) end, n)
 		end
@@ -283,12 +283,12 @@ fn the_reminder_poll_allocates_nothing_per_tick() {
 fn a_rune_stop_is_a_while_you_re_here_line_a_click_leads_to_the_vendor_and_it_goes_with_the_offer() {
 	let out = run(r#"
 		bags(16)
-		local c, wx, wy = Polestar.Compat.MapToWorld(1429, 43, 65)
+		local c, wx, wy = HopHopQuest.Compat.MapToWorld(1429, 43, 65)
 		local place = { id = 102, name = "Brog Hamfist", sub = "General Supplies", map = 1429, x = 43, y = 65, c = c, wx = wx, wy = wy }
 		local function offer(saves) return { seller = place, places = { place }, teleport = { spell = 3561, name = "Teleport: Stormwind" }, saves = saves } end
 		local function line()
 			for _, v in ipairs(E.GetWhileHereList()) do
-				if v.here == "rune" then return { v.hereText, v.hereSub or false, v.yards or false, Polestar.Theme.VerbIcon(v.t):match("[^\\]+$") } end
+				if v.here == "rune" then return { v.hereText, v.hereSub or false, v.yards or false, HopHopQuest.Theme.VerbIcon(v.t):match("[^\\]+$") } end
 			end
 			return false
 		end
@@ -398,10 +398,10 @@ fn with_the_local_codex_pexmit_is_never_a_vendor_place_at_the_mount_hyjal_spot_h
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{}\n{WORLD}\n{maps}", pack.stub_lua),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: r#"
 			stub.login()
-			local N, C = Polestar.Nav.nearby, Polestar.Compat
+			local N, C = HopHopQuest.Nav.nearby, HopHopQuest.Compat
 			local function ids(list)
 				local out = {}
 				for _, p in ipairs(list or {}) do out[p.id] = (out[p.id] or 0) + 1 end

@@ -5,17 +5,17 @@ const { runAddon } = require('./helpers/lua');
 test('the auction shopping list stays below bags when opened manually or docked', () => {
 	runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
-			local P = Polestar
+			local P = HopHopQuest
 			P.AuctionBuys.On = function() return true end
 			P.AuctionBuys.List = function()
 				return { { item = 4306, name = "Silk Cloth", need = 5, have = 0, quests = {} } }
 			end
 
 			P.UI.AuctionBuys.Show()
-			local list = PolestarAuctionBuys
+			local list = HopHopQuestAuctionBuys
 			assert(list:IsShown() and list:GetFrameStrata() == "LOW", "the floating list must sit below bag windows")
 
 			P.UI.AuctionBuys.Hide()

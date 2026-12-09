@@ -1,4 +1,4 @@
-//! Free mode in the main window (addon/Polestar/UI/FreeMode.lua, Polestar_FreeMode/Page.lua): its menu item right under
+//! Free mode in the main window (addon/HopHopQuest/UI/FreeMode.lua, HopHopQuest_FreeMode/Page.lua): its menu item right under
 //! Guides with its running figure, and its three pages, the sidebar's three entries whether Free mode is on or off:
 //! Main page (the hero: the log's first quests in Free mode's order as stars; off one Activate at its centre, every
 //! time, used before or not, how it works left to the About page; on the same hero with "Free mode is on" over one
@@ -49,7 +49,7 @@ fn maps() -> String {
 
 // The quests as the log takes them, the step titles in order, the page and its rows.
 const HELPERS: &str = r#"
-local E, F, UI = Polestar.Engine, Polestar.Free, Polestar.UI
+local E, F, UI = HopHopQuest.Engine, HopHopQuest.Free, HopHopQuest.UI
 local Q = {
 	[7001] = { { text = "Ridge Gnoll slain: 0/5", required = 5 } },
 	[7002] = { { text = "Boar Tusk: 0/4", required = 4, type = "item" } },
@@ -62,8 +62,8 @@ local Q = {
 local TITLE = { [7001] = "Gnoll Trouble", [7002] = "Boar Hunt", [7003] = "Lurkers in the Marsh", [7004] = "Ogre Menace",
 	[7101] = "Merrow's Errand", [7102] = "Oake's Fields", [7007] = "Gnoll Bounty" }
 local function route()
-	Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-	assert(Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
+	HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+	assert(HopHopQuest.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
 		{ title = "Go west", goals = { { t = "goto", map = 9001, x = 10, y = 90, text = "West camp" } } },
 	} }))
 	E.SetGuide("test/route")
@@ -104,7 +104,7 @@ fn run_with(script: &str, stubs: Vec<&'static str>) -> Vec<Value> {
 		"{pack}\nlocal w = stub.world\n{}\nw.level, w.race, w.raceName, w.faction = 20, \"Human\", \"Human\", \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\nw.moveTo(9001, 50, 50)\n",
 		maps()
 	);
-	emitted(&RunAddon { stubs, before, addons: vec![Addon::name("Polestar")], login: true, script: format!("{HELPERS}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs, before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("{HELPERS}{script}"), ..Default::default() })
 }
 
 fn run(script: &str) -> Vec<Value> {
@@ -132,17 +132,17 @@ for _, s in ipairs(P.Sections()) do
 	if s.key == "FreeMode" then icon, label = s.icon, s.label end
 end
 local rail = {}
-for _, b in ipairs(PolestarPicker.railButtons or {}) do
+for _, b in ipairs(HopHopQuestPicker.railButtons or {}) do
 	if b:IsShown() and b.psKey ~= "Options" then rail[#rail + 1] = b.psKey end
 end
 P.ShowSection("FreeMode")
 stub.advance(0.3)
 local nav = {}
-for _, b in ipairs(PolestarPicker.navButtons or {}) do if b:IsShown() then nav[#nav + 1] = b.psKey end end
+for _, b in ipairs(HopHopQuestPicker.navButtons or {}) do if b:IsShown() then nav[#nav + 1] = b.psKey end end
 local labels = {}
 for _, it in ipairs((F.Page.Nav())) do labels[#labels + 1] = it.label end
-emit({ keys = keys, rail = rail, icon = icon, label = label, section = P.Section(), page = F.Page ~= nil, title = PolestarPicker.Title:GetText(),
-	subtitle = PolestarPicker.Subtitle:GetText(), nav = nav, labels = labels, shown = F.Page.Shown().page })
+emit({ keys = keys, rail = rail, icon = icon, label = label, section = P.Section(), page = F.Page ~= nil, title = HopHopQuestPicker.Title:GetText(),
+	subtitle = HopHopQuestPicker.Subtitle:GetText(), nav = nav, labels = labels, shown = F.Page.Shown().page })
 "#);
 	let o = &out[0];
 	let keys = strs(&o["keys"]);
@@ -248,21 +248,21 @@ emit({ first = first, on = on, again = again, kept = F.Used ~= nil or F.MarkUsed
 	assert_eq!(o["kept"], false, "nothing remembers a first use any more");
 }
 
-// The hero's three compositions (the dev switch PolestarDB.devFreeHero), and with an empty log: Activate is centred in the column, the emblem in the accent, the preview the first three quests.
+// The hero's three compositions (the dev switch HopHopQuestDB.devFreeHero), and with an empty log: Activate is centred in the column, the emblem in the accent, the preview the first three quests.
 #[test]
 fn every_hero_composition_centres_activate_under_the_emblem_in_the_accent() {
 	let out = run(r#"
 take(7001, 7002, 7003, 7101)
 local P = page()
 local H = F.Hero.parts
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local function same(a, b)
 	for i = 1, 3 do if math.abs(a[i] - b[i]) > 0.002 then return false end end
 	return true
 end
 local out = {}
 for _, d in ipairs({ "sky", "polaris", "seal", "nope" }) do
-	Polestar.DB().devFreeHero = d
+	HopHopQuest.DB().devFreeHero = d
 	P.Render()
 	local s = P.Shown()
 	local b = P.parts.Start
@@ -272,7 +272,7 @@ for _, d in ipairs({ "sky", "polaris", "seal", "nope" }) do
 		centred = math.abs(x + b:GetWidth() / 2 - mid) < 1, accent = same({ H.Emblem:GetVertexColor() }, { T.Color("accent") }),
 		rows = #s, lead = s.lead or false }
 end
-Polestar.DB().devFreeHero = nil
+HopHopQuest.DB().devFreeHero = nil
 for _, q in ipairs({ 7001, 7002, 7003, 7101 }) do stub.world.abandon(q) end
 stub.advance(1)
 P.Render()
@@ -308,7 +308,7 @@ local P = page()
 local H = F.Hero.parts
 local out = { looks = {} }
 for _, d in ipairs({ "sky", "polaris", "seal" }) do
-	Polestar.DB().devFreeHero = d
+	HopHopQuest.DB().devFreeHero = d
 	P.Render()
 	local s = P.Shown()
 	local b = P.parts.Stop
@@ -318,7 +318,7 @@ for _, d in ipairs({ "sky", "polaris", "seal" }) do
 		label = b:IsShown() and b.Label:GetText() or false, h = b:GetHeight(), centred = math.abs(x + b:GetWidth() / 2 - mid) < 1,
 		activate = P.parts.Start:IsShown(), statusShown = H.Status:IsShown() and H.StatusIcon:IsShown(), stars = #s, lead = s.lead or false }
 end
-Polestar.DB().devFreeHero = nil
+HopHopQuest.DB().devFreeHero = nil
 local backs = {}
 for k, f in pairs(P.parts) do
 	if type(f) == "table" and f.Label and f:IsShown() and (f.Label:GetText() or ""):find("^Back to") then backs[#backs + 1] = k end
@@ -367,7 +367,7 @@ end
 local out = {}
 local function measure(tag)
 	for _, w in ipairs({ 860, 1600 }) do
-		PolestarPicker:SetSize(w, 760)
+		HopHopQuestPicker:SetSize(w, 760)
 		P.Render()
 		local s = P.Shown()
 		local b = F.IsOn() and P.parts.Stop or P.parts.Start
@@ -385,12 +385,12 @@ take(7002)
 measure("2")
 take(7003)
 measure("3")
-Polestar.Set("ui.pickerScale", 0.64)
-Polestar.Set("ui.skin", "blizzard")
+HopHopQuest.Set("ui.pickerScale", 0.64)
+HopHopQuest.Set("ui.skin", "blizzard")
 stub.advance(0.3)
 measure("3 at 0.64, blizzard")
-Polestar.Set("ui.pickerScale", 1)
-Polestar.Set("ui.skin", "polestar")
+HopHopQuest.Set("ui.pickerScale", 1)
+HopHopQuest.Set("ui.skin", "hophopquest")
 take(7101)
 measure("4")
 assert(F.Start())
@@ -515,7 +515,7 @@ emit(got)
 #[test]
 fn the_route_s_why_lines_say_only_what_tells_a_row_from_the_others() {
 	let out = run(r#"
-Polestar.Set("free.pick", "balanced") -- the order whose reasons the rows give; it is not in the menu
+HopHopQuest.Set("free.pick", "balanced") -- the order whose reasons the rows give; it is not in the menu
 take(7001, 7007, 7002, 7003, 7101)
 finish(7001, 5)
 finish(7007, 3)
@@ -584,17 +584,17 @@ local function measure()
 end
 local got = { hub = {}, looks = {}, long = {} }
 for _, w in ipairs({ 1244, 900 }) do
-	PolestarPicker:SetSize(w, 760)
+	HopHopQuestPicker:SetSize(w, 760)
 	got.hub[#got.hub + 1] = { w = w, rows = measure() }
 end
-for _, look in ipairs({ "polestar", "halo", "hearth", "forever", "blizzard", "classic" }) do
-	Polestar.Set("ui.skin", look)
+for _, look in ipairs({ "hophopquest", "halo", "hearth", "forever", "blizzard", "classic" }) do
+	HopHopQuest.Set("ui.skin", look)
 	stub.advance(0.3)
 	got.looks[#got.looks + 1] = { look = look, rows = measure() }
 end
-Polestar.L["Ready"] = "Ready to hand in now"
+HopHopQuest.L["Ready"] = "Ready to hand in now"
 got.long = measure()
-rawset(Polestar.L, "Ready", nil)
+rawset(HopHopQuest.L, "Ready", nil)
 emit(got)
 "#);
 	let o = &out[0];
@@ -658,10 +658,10 @@ stub.advance(1)
 local P = quests()
 P.parts.XP:Click()
 stub.advance(0.5)
-local xp = { Polestar.Get("free.pick"), P.Shown().pick, P.Shown().rule }
+local xp = { HopHopQuest.Get("free.pick"), P.Shown().pick, P.Shown().rule }
 P.parts.Near:Click()
 stub.advance(0.5)
-emit({ xp = xp, near = { Polestar.Get("free.pick"), P.Shown().pick, P.Shown().rule } })
+emit({ xp = xp, near = { HopHopQuest.Get("free.pick"), P.Shown().pick, P.Shown().rule } })
 "#);
 	assert_eq!(out[0]["xp"], json!(["xp", "xp", "The most XP for each minute of walking and work first."]));
 	assert_eq!(out[0]["near"], json!(["near", "near", "The quest you reach soonest first, its neighbours after it."]));
@@ -692,7 +692,7 @@ local back = { titles = titles(), out = F.LeftOut(), shown = shownTitles() }
 rowOf(7003).Pin:Click()
 stub.advance(1)
 local pinned = { titles = titles(), pinned = F.Pinned(), first = P.Shown()[1].title, flag = P.Shown()[1].pinned }
-local saved = Polestar.CharState().free
+local saved = HopHopQuest.CharState().free
 local state = { pin = saved.pin, out = saved.out[7001] }
 rowOf(7003):Click()
 stub.advance(1)
@@ -737,8 +737,8 @@ local group = { out = F.LeftOut(), titles = titles(), actions = P.Shown().action
 -- The zone action: the zone's menu, then its row.
 P.parts.Zone:Click()
 local items = {}
-for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
-for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText():find("Merrow", 1, true) then r:Click() break end end
+for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
+for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText():find("Merrow", 1, true) then r:Click() break end end
 stub.advance(1)
 local zone = { out = F.LeftOut(), titles = titles(), actions = P.Shown().actions, back = P.parts.BackAll.Label:GetText() }
 P.parts.BackAll:Click()
@@ -822,16 +822,16 @@ take(7001, 7002)
 finish(7001, 5)
 local function nav()
 	local items = {}
-	for _, b in ipairs(PolestarPicker.navButtons) do
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do
 		if b:IsShown() then items[#items + 1] = { b.psKey, b.Count:IsShown() and b.Count:GetText() or "" } end
 	end
 	return items
 end
 local function click(key)
-	for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() and b.psKey == key then b:Click() end end
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do if b:IsShown() and b.psKey == key then b:Click() end end
 	stub.advance(0.1)
 	local active
-	for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() and b.psOn then active = b.psKey end end
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do if b:IsShown() and b.psOn then active = b.psKey end end
 	local s = F.Page.Shown()
 	return { active = active, page = s.page, hero = F.Hero.parts.Title:IsShown(), rows = #s, near = F.Page.parts.Near:IsShown(), beats = s.beats and #s.beats or 0 }
 end
@@ -865,17 +865,17 @@ emit({ off = off, on = on })
 fn a_gamepad_reaches_activate_then_the_order_and_every_row_a_pins_a_row_x_leaves_it_out_and_its_focus_shows_the_tooltip() {
 	let out = run_with(
 		r#"
-Polestar.Set("gamepad.withMouse", true)
+HopHopQuest.Set("gamepad.withMouse", true)
 stub.advance(3)
-if PolestarWelcome then PolestarWelcome:Hide() end
+if HopHopQuestWelcome then HopHopQuestWelcome:Hide() end
 take(7001, 7002, 7003)
-local G = Polestar.Gamepad
+local G = HopHopQuest.Gamepad
 page()
 stub.advance(0.3)
 local owner = G.owner and G.owner:GetName()
 local function collect()
 	local reach = {}
-	for _, c in ipairs(G.Collect(PolestarPicker)) do
+	for _, c in ipairs(G.Collect(HopHopQuestPicker)) do
 		if c.psQuest then reach[#reach + 1] = c.psQuest elseif c == F.Page.parts.Start then reach[#reach + 1] = "start"
 		elseif c == F.Page.parts.Activate then reach[#reach + 1] = "activate" elseif c == F.Page.parts.Near then reach[#reach + 1] = "near" end
 	end
@@ -891,15 +891,15 @@ stub.advance(0.3)
 local reach = collect()
 stub.press("PADDDOWN")
 local row = rowOf(7002)
-G.SetFocus(PolestarPicker, row)
+G.SetFocus(HopHopQuestPicker, row)
 stub.advance(0.1)
-local focused = G.Focused(PolestarPicker) == row
+local focused = G.Focused(HopHopQuestPicker) == row
 local tip = GameTooltip:GetOwner() == row
 local label = row.psPadLabel
 stub.press("PAD1")
 stub.advance(0.5)
 local pinned = F.Pinned()
-local still = G.Focused(PolestarPicker) == rowOf(7002)
+local still = G.Focused(HopHopQuestPicker) == rowOf(7002)
 stub.press("PAD1")
 stub.advance(0.5)
 local unpinned = F.Pinned() or false
@@ -920,7 +920,7 @@ emit({ off = off, offQuests = offQuests, reach = reach, focused = focused, tip =
 	for want in ["\"near\"", "7001", "7002", "7003"] {
 		assert!(reach.contains(&want.to_string()), "the page is in the gamepad's reach, {want} too: {o}");
 	}
-	assert_eq!(text(&o["owner"]), "PolestarPicker");
+	assert_eq!(text(&o["owner"]), "HopHopQuestPicker");
 	assert_eq!(o["focused"], true);
 	assert_eq!(o["tip"], true, "the focus shows the quest's tooltip");
 	assert_eq!(text(&o["label"]), "Pin to the top");
@@ -937,7 +937,7 @@ fn the_free_mode_tab_and_header_wear_the_running_figure_the_hand_in_tab_its_ques
 route()
 take(7001)
 finish(7001, 5)
-assert(Polestar.Handins.Start())
+assert(HopHopQuest.Handins.Start())
 stub.advance(1)
 assert(F.Start())
 stub.advance(1)
@@ -960,7 +960,7 @@ emit({ icons = icons, header = UI.GuideGlyph() or false, leveling = UI.GuideGlyp
 fn the_running_figure_is_one_32_px_glyph_wherever_free_mode_shows() {
 	// The texture: drawn in tools/media/ui.js, 32×32 (a power of two), 32-bit, white and tinted at runtime; the dotted
 	// route it replaces is gone.
-	let media = forge_addontest::run::root().join("addon/Polestar/Media/UI");
+	let media = forge_addontest::run::root().join("addon/HopHopQuest/Media/UI");
 	let tga = std::fs::read(media.join("icon-freemode.tga")).expect("icon-freemode.tga");
 	let (w, h, bpp) = (u16::from_le_bytes([tga[12], tga[13]]), u16::from_le_bytes([tga[14], tga[15]]), tga[16]);
 	assert_eq!((w, h, bpp), (32, 32, 32));
@@ -977,10 +977,10 @@ local banner = tostring(GF.parts.banner.Icon:GetTexture())
 local menuOn = F.MenuItems()[1].icon
 local section
 for _, s in ipairs(UI.Picker.Sections()) do if s.key == "FreeMode" then section = s.icon end end
-Polestar.Fire("SHOW_OPTIONS")
+HopHopQuest.Fire("SHOW_OPTIONS")
 stub.advance(0.3)
 local settings
-for _, x in ipairs(Polestar.UI.Options.AllControls()) do if x.kind == "button" and x.label == "Free mode" then settings = x.icon end end
+for _, x in ipairs(HopHopQuest.UI.Options.AllControls()) do if x.kind == "button" and x.label == "Free mode" then settings = x.icon end end
 local P = page()
 emit({ menuOff = menuOff, menuOn = menuOn, banner = banner, section = section, settings = settings, start = tostring(P.parts.Start.Icon:GetTexture()) })
 "#);
@@ -1004,10 +1004,10 @@ fn a_click_on_a_held_quest_s_pin_on_the_world_map_makes_it_free_mode_s_first_que
 			"stub.quests.dbFiles = {}\nlocal w = stub.world\nw.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }})\nw.moveTo(1429, 48, 40)\nfor q, t in pairs({{ [7] = \"Kobold Camp Cleanup\", [18] = \"Gathering Wood\" }}) do w.titles[q] = t end",
 			db.lua_files()
 		),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { qol = { mapObjectives = true, turnInMarkers = true } } }".into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { qol = { mapObjectives = true, turnInMarkers = true } } }".into())],
 		script: r#"
-local w, sq, F = stub.world, stub.quests, Polestar.Free
+local w, sq, F = stub.world, stub.quests, HopHopQuest.Free
 sq.installPins()
 stub.login()
 stub.advance(0.3)

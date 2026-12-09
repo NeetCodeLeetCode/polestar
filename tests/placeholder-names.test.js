@@ -23,19 +23,19 @@ function placeholder(name) {
 // The fields of a compiled goal or step a player reads.
 const SHOWN = /\b(title|target|npcName|objName|itemName|from|fromAlso|startItemName|text|note) = "((?:[^"\\]|\\.)*)"/g;
 
-// Every guides file shipped: each Polestar_Guides* part's Guides.lua and, in the faction parts since 0.4.3,
-// its races' Guides_<race>.lua; and the experimental guides inside Polestar (Polestar/Experimental).
+// Every guides file shipped: each HopHopQuest_Guides* part's Guides.lua and, in the faction parts since 0.4.3,
+// its races' Guides_<race>.lua; and the experimental guides inside HopHopQuest (HopHopQuest/Experimental).
 function packs() {
 	const files = fs
 		.readdirSync(ADDON)
-		.filter((d) => d.startsWith('Polestar_Guides'))
+		.filter((d) => d.startsWith('HopHopQuest_Guides'))
 		.flatMap((d) => fs.readdirSync(path.join(ADDON, d)).filter((f) => /^Guides(_\w+)?\.lua$/.test(f)).sort().map((f) => path.join(ADDON, d, f)));
-	return [...files, path.join(ADDON, 'Polestar', 'Experimental', 'Guides.lua')].filter((f) => fs.existsSync(f));
+	return [...files, path.join(ADDON, 'HopHopQuest', 'Experimental', 'Guides.lua')].filter((f) => fs.existsSync(f));
 }
 
 test('the placeholder test reads the shipped guide packs', () => {
 	const names = packs().map((f) => path.basename(path.dirname(f)));
-	for (const p of ['Polestar_Guides', 'Polestar_Guides_Alliance', 'Polestar_Guides_Horde']) assert.ok(names.includes(p), p);
+	for (const p of ['HopHopQuest_Guides', 'HopHopQuest_Guides_Alliance', 'HopHopQuest_Guides_Horde']) assert.ok(names.includes(p), p);
 	assert.ok(placeholder('[DNT] Kill Credit') && placeholder('Credit') && placeholder('PvP Tower Credit Marker') && placeholder('Trigger Ichman'));
 	assert.ok(!placeholder('Credit Union') && !placeholder('Mulgore Trigger') && !placeholder('Farholde Scouts rescued'));
 });

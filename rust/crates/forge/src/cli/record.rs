@@ -6,7 +6,7 @@
 //! pulled chunks, when the server received each), so one contributor's chunks never land in, or
 //! overwrite, another's even when both claim the same install id. Then every (contributor, install)
 //! that got a new chunk is normalised again from its whole archive into `<session>.json` files
-//! (polestar-recording's normalize; the session id names the install, and the contributor when it
+//! (hophopquest-recording's normalize; the session id names the install, and the contributor when it
 //! is not `local`), one archive at a time per worker (an archive's sessions depend on its own
 //! chunks only); a session file of that archive the new normalisation no longer has (two
 //! sessions joined by a late chunk) is removed. The archive's install.json is then stamped with
@@ -30,9 +30,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use polestar_recording::api::{ExportLine, Tombstone};
-use polestar_recording::normalize::{self, Source};
-use polestar_recording::{install, record, scrub, sv};
+use hophopquest_recording::api::{ExportLine, Tombstone};
+use hophopquest_recording::normalize::{self, Source};
+use hophopquest_recording::{install, record, scrub, sv};
 use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::Value;
@@ -48,11 +48,11 @@ pub const USAGE: &str = "usage: forge record import [--wtf <path>] [--vouch <nam
        forge record walked --out <private dir> [--archive <dir>] [--verdicts <verdict.json>] [--builds <from>-<to>]
                            [--jobs <n>] [--root <checkout>]
 
-import: read the Recorder's file (WTF/Account/<account>/SavedVariables/Polestar_Recorder.lua) of every
+import: read the Recorder's file (WTF/Account/<account>/SavedVariables/HopHopQuest_Recorder.lua) of every
 account of every WoW: Forever install found (or of --wtf: a WTF folder, a game folder or its _forever_
-folder, or a Polestar_Recorder.lua a player sent in, or the folder holding it; $POLESTAR_WTF does the
+folder, or a HopHopQuest_Recorder.lua a player sent in, or the folder holding it; $HOPHOPQUEST_WTF does the
 same), archive its chunks in <out>/raw/<contributor>/<install>/ and write the sessions as
-<out>/<session>.json. The contributor is `local` (this PC's own installs). A Polestar_Recorder.lua that
+<out>/<session>.json. The contributor is `local` (this PC's own installs). A HopHopQuest_Recorder.lua that
 is not inside this PC's own game folders is a file someone sent in and needs one of:
   --vouch <name>  you vouch for the sender: the contributor is `sent-<name>` (a-z, 0-9 and -, up to 32,
                   your choice, never taken from the file), trusted like your own recordings;
@@ -72,7 +72,7 @@ their sessions are removed. A contributor's archive holds at most maxContributor
 default 200) MB; chunks past it are skipped and reported. Last, with all of it on disk, the pull is
 acknowledged (POST /v1/export/ack): the server deletes the chunks up to there once they are past its
 retention period (the server is a buffer; this folder is the archive). --server: the recording server's
-base URL, https:// (http:// only for localhost; default: $POLESTAR_INGEST_URL, else the public recording
+base URL, https:// (http:// only for localhost; default: $HOPHOPQUEST_INGEST_URL, else the public recording
 server); --key-file: the maintainer key (default <root>/data/local/ingest/maintainer.key). Lines the
 server flagged (a build it does not accept) or found suspect are skipped, and so are malformed ones and
 ones whose install folder another contributor owns.
@@ -89,7 +89,7 @@ stamped or not.
 --jobs: archives normalised at once by pull and resession (default: the cores, at most 12; more is
 capped at 12). Each holds one archive in memory at a time, never all of them.
 
---out: the recordings folder (default <root>/data/recordings); --root: the Polestar checkout (default:
+--out: the recordings folder (default <root>/data/recordings); --root: the HopHopQuest checkout (default:
 the one above the current folder). A recordings folder of the older layout (raw/<install>/) is moved to
 raw/<contributor>/<install>/ and its sessions rewritten first.
 
@@ -157,7 +157,7 @@ fn run() -> Result<(), Fail> {
 	match sub.as_str() {
 		"import" => {
 			check_args(rest, &["--wtf", "--vouch", "--root", "--out"], &["--anonymize"], 0).map_err(usage)?;
-			let wtf = opt(rest, "--wtf").or_else(|| std::env::var("POLESTAR_WTF").ok().filter(|s| !s.is_empty()));
+			let wtf = opt(rest, "--wtf").or_else(|| std::env::var("HOPHOPQUEST_WTF").ok().filter(|s| !s.is_empty()));
 			let who = match (opt(rest, "--vouch"), rest.iter().any(|x| x == "--anonymize")) {
 				(Some(_), true) => return Err(usage("--vouch and --anonymize exclude each other")),
 				(Some(n), false) if valid_vouch(&n) => Who::Vouch(n),
@@ -330,7 +330,7 @@ struct InstallMeta {
 	sessioned: Option<Sessioned>,
 }
 
-/// The normaliser this forge sessions with: a hash of polestar-recording and this file (build.rs).
+/// The normaliser this forge sessions with: a hash of hophopquest-recording and this file (build.rs).
 const NORMALIZER: &str = env!("FORGE_RECORDING_HASH");
 
 /// What an archive's sessions were made from, stamped in its install.json once they are written:
@@ -741,7 +741,7 @@ fn sha16(s: &str) -> String {
 }
 
 /// The accounts to read, the folders searched, and the loose file when --wtf names a
-/// Polestar_Recorder.lua (or the folder holding it) rather than a WTF or game folder.
+/// HopHopQuest_Recorder.lua (or the folder holding it) rather than a WTF or game folder.
 fn accounts_of(wtf: Option<&Path>) -> Result<(Vec<install::Account>, Vec<String>, Option<PathBuf>), Fail> {
 	if let Some(dir) = wtf {
 		// A file a player sent in: the file itself, or a folder holding it.
@@ -1194,7 +1194,7 @@ fn resession(out: &Path, jobs: usize, all: bool) -> Result<(), Fail> {
 fn pull(out: &Path, server: Option<String>, key_file: &Path, jobs: usize) -> Result<(), Fail> {
 	let state_file = out.join(".pull-state.json");
 	let mut state: PullState = read_json(&state_file)?;
-	let server = server.or_else(|| std::env::var("POLESTAR_INGEST_URL").ok().filter(|s| !s.is_empty())).unwrap_or_else(|| DEFAULT_SERVER.to_string());
+	let server = server.or_else(|| std::env::var("HOPHOPQUEST_INGEST_URL").ok().filter(|s| !s.is_empty())).unwrap_or_else(|| DEFAULT_SERVER.to_string());
 	let server = server.trim_end_matches('/').trim_end_matches("/v1").to_string();
 	check_server(&server)?;
 	if state.server.as_deref().is_some_and(|s| s != server) {

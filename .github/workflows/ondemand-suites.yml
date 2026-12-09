@@ -85,7 +85,7 @@ env:
   RUST_BACKTRACE: "1"
   # Timing budgets only warn on GitHub's shared runners; the release gate enforces them on a quiet
   # machine (docs/RELEASING.md, step 3).
-  POLESTAR_TIMING_BUDGETS: warn
+  HOPHOPQUEST_TIMING_BUDGETS: warn
 
 jobs:
   # The code under test pinned (.github/actions/ondemand-ref), forge for the Node tests
@@ -391,4 +391,4 @@ jobs:
 
       - name: Previews build clean
         if: ${{ !cancelled() }}
-        run: node tools/polestar.js preview
+        run: node tools/hophopquest.js preview

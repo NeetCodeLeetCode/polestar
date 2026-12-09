@@ -1,11 +1,11 @@
 'use strict';
-// node tools/polestar.js codex parity|attune [options] (codex build: retired, forge data codex)
+// node tools/hophopquest.js codex parity|attune [options] (codex build: retired, forge data codex)
 
 const path = require('node:path');
 const { parseArgs } = require('node:util');
 
-const usage = `usage: node tools/polestar.js codex parity [--ours <dir>] [--against <dir>]
-       node tools/polestar.js codex attune [--addons <dir>] [--ours <dir>]
+const usage = `usage: node tools/hophopquest.js codex parity [--ours <dir>] [--against <dir>]
+       node tools/hophopquest.js codex attune [--addons <dir>] [--ours <dir>]
 
 \`codex build\` was retired: forge data codex [--addons DIR] [--build V] [--out DIR] [--pack DIR]
 [--local-extras] builds the Codex (docs/forge/data.md).
@@ -30,7 +30,7 @@ function fail(msg) {
 
 // `codex build` was retired for Forge, the --local-extras build too.
 function runBuild() {
-	console.error('polestar codex build was retired: forge data codex [--addons DIR] [--build V] [--out DIR] [--pack DIR] [--local-extras]');
+	console.error('hophopquest codex build was retired: forge data codex [--addons DIR] [--build V] [--out DIR] [--pack DIR] [--local-extras]');
 	return 2;
 }
 

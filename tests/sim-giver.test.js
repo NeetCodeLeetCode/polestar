@@ -15,11 +15,11 @@ const { compileRun, makeTables, K_ACCEPT, K_TURNIN } = require('../tools/lib/sim
 const { Evaluator } = require('../tools/lib/sim/evaluate');
 const { compileSequence } = require('../tools/lib/sim/sequence');
 const { effective, means } = require('../tools/lib/sim/params');
-const { loadPolestarRoutes } = require('../tools/lib/sim/baselines/polestar');
+const { loadHopHopQuestRoutes } = require('../tools/lib/sim/baselines/hophopquest');
 const syn = require('./fixtures/sim/synthetic');
 const { tmpdir } = require('./helpers/tmp');
 
-const FIX = path.join(__dirname, 'fixtures', 'sim', 'polestar');
+const FIX = path.join(__dirname, 'fixtures', 'sim', 'hophopquest');
 
 // Errand (509) is given and taken back by Elder Testa in Testvale (listed
 // first) and by Warden Fieldy in Farfield, 1000 yards east.
@@ -78,7 +78,7 @@ test('a guide that takes the quest where it already stands scores no trip back t
 	assert.ok(named < first, `travel with Errand at Warden Fieldy ${named.toFixed(0)} s, at Elder Testa ${first.toFixed(0)} s`);
 });
 
-test('polestar: accept and turn-in events carry the npc the guide names', () => {
+test('hophopquest: accept and turn-in events carry the npc the guide names', () => {
 	const dir = tmpdir('sim-giver-');
 	fs.cpSync(path.join(FIX, 'guides'), dir, { recursive: true });
 	const file = path.join(dir, 'forever', 'horde', 'orc', '01-start.guide');
@@ -86,7 +86,7 @@ test('polestar: accept and turn-in events carry the npc the guide names', () => 
 		.replace('  accept 90001 "Synthetic Task"\n', '  accept 90001 "Synthetic Task" npc 99010\n')
 		.replace('  turnin 90001 "Synthetic Task"\n', '  turnin 90001 "Synthetic Task" npc 99011\n');
 	fs.writeFileSync(file, text);
-	const r = loadPolestarRoutes({ guidesDir: dir, dataDir: path.join(FIX, 'data'), race: 'Orc' });
+	const r = loadHopHopQuestRoutes({ guidesDir: dir, dataDir: path.join(FIX, 'data'), race: 'Orc' });
 	const ev = r.default.events.filter((e) => e.q === 90001 && e.t !== 'complete');
 	assert.deepEqual(ev, [{ t: 'accept', q: 90001, npc: 99010 }, { t: 'turnin', q: 90001, npc: 99011 }]);
 });

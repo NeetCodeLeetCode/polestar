@@ -1,5 +1,5 @@
 'use strict';
-// Fastest XP (addon/Polestar/Core/FastestXP.lua) writes settings other modules own, by key. When the maintainer
+// Fastest XP (addon/HopHopQuest/Core/FastestXP.lua) writes settings other modules own, by key. When the maintainer
 // renames or removes one of them, this test names it, so the fix is one line in FX.LEVERS.
 // Against the real addon's modules and the fakes of tests/lua/stub_ui.lua.
 
@@ -18,14 +18,14 @@ function survey() {
 	if (cached) return cached;
 	cached = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
 		script: `uistub.install()
 			stub.login()
-			local FX = Polestar.FastestXP
+			local FX = HopHopQuest.FastestXP
 			local missing, wrongType, repeated, seen = {}, {}, {}, {}
 			for _, lv in ipairs(FX.LEVERS) do
-				local default = Polestar.GetBaseDefault(lv.key)
+				local default = HopHopQuest.GetBaseDefault(lv.key)
 				if default == nil then missing[#missing + 1] = lv.key
 				elseif type(default) ~= type(lv.value) then wrongType[#wrongType + 1] = lv.key end
 				if seen[lv.key] then repeated[#repeated + 1] = lv.key end
@@ -34,7 +34,7 @@ function survey() {
 			local values = 0
 			for _ in pairs(FX.Values()) do values = values + 1 end
 			emit({ levers = #FX.LEVERS, values = values, missing = missing, wrongType = wrongType, repeated = repeated,
-				row = Polestar.UI.QuickSettings.ROWS[1].key, picked = Polestar.UI.QuickSettings.ROWS[2].key, button = Polestar.UI.QuickSettings.ROWS[3].id })`,
+				row = HopHopQuest.UI.QuickSettings.ROWS[1].key, picked = HopHopQuest.UI.QuickSettings.ROWS[2].key, button = HopHopQuest.UI.QuickSettings.ROWS[3].id })`,
 	});
 	return cached;
 }
@@ -60,11 +60,11 @@ test('Quick settings lists the switch first, the hand-picked quests box under it
 test('a Hardcore character keeps its own Route advice, nearby objectives and deathskips: Autopilot writes none of them', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
 		script: `uistub.install()
 			stub.login()
-			local FX = Polestar.FastestXP
+			local FX = HopHopQuest.FastestXP
 			local plain = FX.Values()
 			C_GameRules = { IsHardcoreActive = function() return true end }
 			local hc = FX.Values()
@@ -81,26 +81,26 @@ test('a Hardcore character keeps its own Route advice, nearby objectives and dea
 test('Autopilot on from an older table is brought up to date once, and a hand change holds', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
 		script: `uistub.install()
 			stub.login()
-			local FX = Polestar.FastestXP
-			Polestar.Set("behavior.fastestXp", true)
+			local FX = HopHopQuest.FastestXP
+			HopHopQuest.Set("behavior.fastestXp", true)
 			-- what an older build wrote: the order by XP and Route advice on, no table version; the reorder changed by hand
-			Polestar.Set("behavior.stepReorderXp", true)
-			Polestar.Set("behavior.routeAdvice", true)
-			Polestar.Set("behavior.stepReorder", false)
-			Polestar.Set("fastest.levers", nil)
+			HopHopQuest.Set("behavior.stepReorderXp", true)
+			HopHopQuest.Set("behavior.routeAdvice", true)
+			HopHopQuest.Set("behavior.stepReorder", false)
+			HopHopQuest.Set("fastest.levers", nil)
 			local before = FX.State()
 			local done = FX.Upgrade()
 			local changed = {}
 			for _, lv in ipairs(FX.Changed()) do changed[#changed + 1] = lv.key end
-			local out = { before = before, done = #done, xp = Polestar.Get("behavior.stepReorderXp"),
-				advice = Polestar.Get("behavior.routeAdvice"), reorder = Polestar.Get("behavior.stepReorder"), changed = changed }
-			Polestar.Set("behavior.routeAdvice", true) -- a hand change after the upgrade
+			local out = { before = before, done = #done, xp = HopHopQuest.Get("behavior.stepReorderXp"),
+				advice = HopHopQuest.Get("behavior.routeAdvice"), reorder = HopHopQuest.Get("behavior.stepReorder"), changed = changed }
+			HopHopQuest.Set("behavior.routeAdvice", true) -- a hand change after the upgrade
 			out.again = #FX.Upgrade()
-			out.adviceAfter = Polestar.Get("behavior.routeAdvice")
+			out.adviceAfter = HopHopQuest.Get("behavior.routeAdvice")
 			emit(out)`,
 	}).emitted[0];
 	assert.equal(out.before, 'customized');

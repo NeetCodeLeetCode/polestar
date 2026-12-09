@@ -1,4 +1,4 @@
-//! Maps module (addon/Polestar/Maps): travel pin layers built from the travel data, the flight timer (learning
+//! Maps module (addon/HopHopQuest/Maps): travel pin layers built from the travel data, the flight timer (learning
 //! real durations, falling back to estimates), the instance tracker (hourly window, runs, lockouts) and its
 //! options. Runs Core, Theme, Nav and Maps against stub_world.lua + stub_maps.lua with the small travel world in
 //! stub.maps.travel.
@@ -6,17 +6,17 @@
 use forge_addontest::{emitted, is_match, text, Addon, RunAddon};
 use serde_json::{json, Value};
 
-// The rows are the settings' addon's (Polestar_Options/Maps/Options.lua).
-const FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/Maps.xml", "../Polestar_Options/Maps/Options.lua"];
+// The rows are the settings' addon's (HopHopQuest_Options/Maps/Options.lua).
+const FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/Maps.xml", "../HopHopQuest_Options/Maps/Options.lua"];
 
 const PRELUDE: &str = r#"
-local M = Polestar.Maps
+local M = HopHopQuest.Maps
 local m = stub.maps
 local w = stub.world
-Polestar.Nav.RegisterTravelData(m.travel, true)
+HopHopQuest.Nav.RegisterTravelData(m.travel, true)
 -- Known flight paths, on a continent where a flight map has opened before (#1795: else none is called undiscovered).
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	flags.taxiSeen = { [0] = true }
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
@@ -34,14 +34,14 @@ end
 "#;
 
 // travelPins: turn the travel icon layers on (they are off by default).
-const TRAVEL_PINS: &str = "PolestarDB = { schema = 1, settings = { maps = { taxiPins = true, dockPins = true, innPins = true } } }";
+const TRAVEL_PINS: &str = "HopHopQuestDB = { schema = 1, settings = { maps = { taxiPins = true, dockPins = true, innPins = true } } }";
 
 fn run_with(script: &str, faction: &str, travel_pins: bool) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: format!("stub.maps.useWorld(); stub.maps.place(0, 800); stub.world.faction = \"{faction}\""),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: if travel_pins { vec![("Polestar".into(), TRAVEL_PINS.into())] } else { vec![] },
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: if travel_pins { vec![("HopHopQuest".into(), TRAVEL_PINS.into())] } else { vec![] },
 		login: true,
 		script: format!("{PRELUDE}{script}"),
 	})
@@ -63,7 +63,7 @@ fn pin_layers_come_from_the_travel_data_own_faction_and_neutral_flight_masters_k
 		known(1)
 		w.bind("West Hold")
 		M.RefreshTravelPins()
-		local P = Polestar.Pins
+		local P = HopHopQuest.Pins
 		local taxi = {}
 		for _, p in ipairs(P.GetLayer("maps.taxi")) do
 			taxi[#taxi + 1] = { id = p.nodeID, known = p.known, icon = p.icon, badge = p.badge or false, c = p.c, wx = p.wx, wy = p.wy }
@@ -72,8 +72,8 @@ fn pin_layers_come_from_the_travel_data_own_faction_and_neutral_flight_masters_k
 		for _, p in ipairs(P.GetLayer("maps.docks")) do docks[#docks + 1] = p.transport .. ">" .. p.dest end
 		local inns = {}
 		for _, p in ipairs(P.GetLayer("maps.inns")) do inns[#inns + 1] = { bound = p.bound, ring = p.ring ~= nil, glow = p.glow or false, icon = p.icon, size = p.size } end
-		local g = { Polestar.Theme.Color("success") }
-		local a = { Polestar.Theme.Color("warning") }
+		local g = { HopHopQuest.Theme.Color("success") }
+		local a = { HopHopQuest.Theme.Color("warning") }
 		local layer = P.GetLayer("maps.taxi")
 		emit({ taxi = taxi, docks = docks, inns = inns,
 			knownColor = layer[1].color[1] == g[1] and layer[1].color[2] == g[2],
@@ -109,7 +109,7 @@ fn tooltips_name_destinations_with_learned_or_estimated_flight_times_and_where_b
 		known(1, 3)
 		M.LearnFlight(1, 3, nil, nil, 41.4)
 		M.RefreshTravelPins()
-		local P = Polestar.Pins
+		local P = HopHopQuest.Pins
 		local west = P.GetLayer("maps.taxi")[1]
 		local dock = P.GetLayer("maps.docks")[1]
 		local inn = P.GetLayer("maps.inns")[2]
@@ -138,16 +138,16 @@ fn the_horde_sees_its_own_and_neutral_nodes_settings_drop_and_restore_layers() {
 		r#"
 		known()
 		M.RefreshTravelPins()
-		local P = Polestar.Pins
+		local P = HopHopQuest.Pins
 		local ids = {}
 		for _, p in ipairs(P.GetLayer("maps.taxi")) do ids[#ids + 1] = p.nodeID end
 		local docks = {}
 		for _, p in ipairs(P.GetLayer("maps.docks")) do docks[#docks + 1] = p.transport end
-		Polestar.Set("maps.taxiPins", false)
+		HopHopQuest.Set("maps.taxiPins", false)
 		stub.runTimers()
 		local off = P.GetLayer("maps.taxi") == nil
-		Polestar.Set("maps.taxiPins", true)
-		Polestar.Set("maps.travelMinimap", true)
+		HopHopQuest.Set("maps.taxiPins", true)
+		HopHopQuest.Set("maps.travelMinimap", true)
 		stub.runTimers()
 		emit({ ids = ids, docks = docks, off = off, back = #P.GetLayer("maps.taxi") })"#,
 		"Horde",
@@ -165,10 +165,10 @@ fn discovering_a_flight_master_on_the_taxi_map_recolours_its_pin() {
 		r#"
 		known(1)
 		M.RefreshTravelPins()
-		local before = Polestar.Pins.GetLayer("maps.taxi")[3].known
+		local before = HopHopQuest.Pins.GetLayer("maps.taxi")[3].known
 		m.openTaxi(3, { 1 })
 		stub.runTimers()
-		emit({ before = before, after = Polestar.Pins.GetLayer("maps.taxi")[3].known })"#,
+		emit({ before = before, after = HopHopQuest.Pins.GetLayer("maps.taxi")[3].known })"#,
 		"Alliance",
 		true,
 	);
@@ -176,22 +176,22 @@ fn discovering_a_flight_master_on_the_taxi_map_recolours_its_pin() {
 }
 
 // #1795: on a continent where no flight map has opened yet for this character, a flight master it doesn't know may
-// be one it learnt before Polestar ran: its pin keeps the amber "?", but no tooltip calls it undiscovered. Once a
+// be one it learnt before HopHopQuest ran: its pin keeps the amber "?", but no tooltip calls it undiscovered. Once a
 // flight map has opened there, it is undiscovered again.
 #[test]
 fn no_flight_master_is_called_undiscovered_on_a_continent_without_a_flight_map_opened() {
 	let out = run_with(
 		r#"
 		known(1)
-		Polestar.CharState().flags.taxiSeen = {}
+		HopHopQuest.CharState().flags.taxiSeen = {}
 		M.LearnFlight(1, 3, nil, nil, 41.4)
 		M.RefreshTravelPins()
-		local layer = Polestar.Pins.GetLayer("maps.taxi")
+		local layer = HopHopQuest.Pins.GetLayer("maps.taxi")
 		local east = tip(layer[2].tooltip)
 		local r = { west = tip(layer[1].tooltip), east = { east[1], east[2] }, badge = layer[2].badge or false }
-		Polestar.CharState().flags.taxiSeen = { [0] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true }
 		M.RefreshTravelPins()
-		r.seen = tip(Polestar.Pins.GetLayer("maps.taxi")[2].tooltip)[2]
+		r.seen = tip(HopHopQuest.Pins.GetLayer("maps.taxi")[2].tooltip)[2]
 		emit(r)"#,
 		"Alliance",
 		true,
@@ -212,15 +212,15 @@ fn moonglade_pins(race: &str, class: &str, class_name: &str, faction: &str) -> V
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: format!("stub.maps.useWorld(); local w = stub.world; w.faction, w.race, w.raceName = \"{faction}\", \"{race}\", \"{race}\"; w.class, w.className = \"{class}\", \"{class_name}\""),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: vec![("Polestar".into(), TRAVEL_PINS.into())],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: vec![("HopHopQuest".into(), TRAVEL_PINS.into())],
 		login: true,
 		script: r#"
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi, flags.taxiSeen = { [27] = true, [22] = true }, { [1] = true }
-		Polestar.Maps.RefreshTravelPins()
+		HopHopQuest.Maps.RefreshTravelPins()
 		local out = {}
-		for _, p in ipairs(Polestar.Pins.GetLayer("maps.taxi") or {}) do
+		for _, p in ipairs(HopHopQuest.Pins.GetLayer("maps.taxi") or {}) do
 			if p.map == 1450 then
 				local lines = {}
 				local t = {}
@@ -260,7 +260,7 @@ local function fly(from, slotTo, reach, wx, wy, seconds)
 	m.board()
 	stub.advance(0.5)
 	local dest, left, source = M.GetFlight()
-	local f = stub.frame("PolestarFlightTimer")
+	local f = stub.frame("HopHopQuestFlightTimer")
 	local shown = { dest = dest, left = left and math.floor(left + 0.5), source = source,
 		text = f and f.Time:GetText(), title = f and f.Dest:GetText(), visible = f and f:IsShown() }
 	stub.advance(seconds - 0.5)
@@ -280,7 +280,7 @@ fn the_flight_timer_estimates_an_unflown_route_then_learns_and_prefers_the_real_
 		r#"
 		known(1, 2, 3)
 		local first = fly(1, 2, { 3, 2 }, 600, 0, 40)      -- West Hold -> Mid Camp, 40 s
-		local learned = Polestar.CharState().flightTimes["1>3"]
+		local learned = HopHopQuest.CharState().flightTimes["1>3"]
 		local second = fly(1, 2, { 3, 2 }, 600, 0, 40)
 		emit({ first = first, learned = learned, second = second })"#,
 	]
@@ -320,13 +320,13 @@ fn a_flight_that_does_not_end_at_its_destination_is_not_learned_the_timer_counts
 		r#"
 		known(1, 2, 3)
 		local f = fly(1, 2, { 3, 2 }, 0, -800, 50)        -- landed at East Hold instead
-		local times = Polestar.CharState().flightTimes or {}
+		local times = HopHopQuest.CharState().flightTimes or {}
 		m.openTaxi(1, { 3 })
 		TakeTaxiNode(2)
 		m.board()
 		stub.advance(36)
-		local late = stub.frame("PolestarFlightTimer").Time:GetText()
-		local during = Polestar.CharState().flightNow
+		local late = stub.frame("HopHopQuestFlightTimer").Time:GetText()
+		local during = HopHopQuest.CharState().flightNow
 		emit({ learned = times["1>3"] or false, late = late, during = during and during.to or false })"#,
 	]
 	.concat());
@@ -343,27 +343,27 @@ fn nighthaven_flight(race: &str, class: &str, faction: &str, at: (f64, f64), lan
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: format!("local w = stub.world; w.faction, w.race, w.raceName = \"{faction}\", \"{race}\", \"{race}\"; w.class = \"{class}\""),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		saved: vec![],
 		login: true,
 		script: format!(
 			r#"
-		local M, m, w = Polestar.Maps, stub.maps, stub.world
+		local M, m, w = HopHopQuest.Maps, stub.maps, stub.world
 		-- One map over all of Kalimdor (c 1), to stand at world points.
 		w.addMap(9100, {{ name = "Kalimdor", c = 1, top = 10000, bottom = -10000, left = 5000, right = -5000 }})
 		local function stand(wx, wy) w.moveTo(9100, (wy - 5000) / -10000 * 100, (wx - 10000) / -20000 * 100) end
-		Polestar.CharState().flags.taxi, Polestar.CharState().flags.taxiSeen = {{ [22] = true, [27] = true }}, {{ [1] = true }}
+		HopHopQuest.CharState().flags.taxi, HopHopQuest.CharState().flags.taxiSeen = {{ [22] = true, [27] = true }}, {{ [1] = true }}
 		stand({}, {})
 		m.board()
 		stub.advance(0.5)
 		local dest, left, source = M.GetFlight()
-		local now = Polestar.CharState().flightNow or {{}}
+		local now = HopHopQuest.CharState().flightNow or {{}}
 		stub.advance(30)
 		stand({}, {})
 		m.land()
 		stub.advance(0.5)
 		emit({{ dest = dest or false, left = left and math.floor(left + 0.5) or false, source = source or false,
-			arcade = left ~= nil and left >= Polestar.Arcade.MIN_LEFT, saved = {{ now.from or false, now.to or false }}, learned = Polestar.CharState().flightTimes or {{}} }})"#,
+			arcade = left ~= nil and left >= HopHopQuest.Arcade.MIN_LEFT, saved = {{ now.from or false, now.to or false }}, learned = HopHopQuest.CharState().flightTimes or {{}} }})"#,
 			at.0, at.1, land.0, land.1
 		),
 	})
@@ -398,10 +398,10 @@ fn the_flight_timer_stays_out_of_the_way_when_disabled() {
 	let out = run(&[
 		FLY,
 		r#"
-		Polestar.Set("maps.flightTimer", false)
+		HopHopQuest.Set("maps.flightTimer", false)
 		known(1, 3)
 		local f = fly(1, 1, { 3 }, 600, 0, 40)
-		emit({ visible = f.visible or false, learned = (Polestar.CharState().flightTimes or {})["1>3"] or false })"#,
+		emit({ visible = f.visible or false, learned = (HopHopQuest.CharState().flightTimes or {})["1>3"] or false })"#,
 	]
 	.concat());
 	assert_eq!(out, json!({ "visible": false, "learned": false }));
@@ -458,9 +458,9 @@ fn entering_counts_once_per_instance_re_entering_continues_the_run_a_reset_start
 		steps[#steps + 1] = st()
 		m.jump(3600)
 		steps[#steps + 1] = st()
-		local runs = Polestar.CharState().instanceRuns
+		local runs = HopHopQuest.CharState().instanceRuns
 		emit({ steps = steps, runs = #runs, firstTime = runs[1].time, firstReset = runs[1].reset or false,
-			entries = #PolestarDB.instances.entries, char = PolestarDB.instances.entries[1].char })"#);
+			entries = #HopHopQuestDB.instances.entries, char = HopHopQuestDB.instances.entries[1].char })"#);
 	assert_eq!(out["steps"][0], json!([1, 0]));
 	assert_eq!(out["steps"][1], json!([1, 0]), "going back into the same instance does not count");
 	assert_eq!(out["steps"][2], json!([2, 0]), "after a reset it is a new instance");
@@ -485,7 +485,7 @@ fn a_run_records_its_time_and_experience_across_a_level_up() {
 		local live = M.RunSeconds(M.GetInstanceStatus().run)
 		m.leave()
 		m.addXP(40)                 -- outside: not part of the run
-		local run = Polestar.CharState().instanceRuns[1]
+		local run = HopHopQuest.CharState().instanceRuns[1]
 		emit({ xp = run.xp, time = run.time, live = live, level = run.level })"#);
 	assert_eq!(out, json!({ "xp": 170, "time": 900, "live": 900, "level": 20 }));
 }
@@ -507,7 +507,7 @@ fn a_different_instance_copy_seen_in_a_creature_guid_splits_a_resumed_run_and_co
 		w.units.target = "Creature-0-4372-34-200-1707-0000BBBC"
 		stub.fire("PLAYER_TARGET_CHANGED")      -- ...but it is another copy
 		local s = M.GetInstanceStatus()
-		local runs = Polestar.CharState().instanceRuns
+		local runs = HopHopQuest.CharState().instanceRuns
 		emit({ inHour = s.inHour, runs = #runs, firstTime = runs[1].time, zones = { runs[1].zone, runs[2].zone } })"#);
 	assert_eq!(out, json!({ "inHour": 2, "runs": 2, "firstTime": 600, "zones": ["100", "200"] }));
 }
@@ -523,7 +523,7 @@ fn saved_raid_lockouts_count_down_and_the_slash_command_reports_everything() {
 		local locks = M.GetSavedLockouts()
 		m.enter("Ragefire Chasm", 389)
 		stub.messages = {}
-		SlashCmdList.POLESTAR("instances")
+		SlashCmdList.HOPHOPQUEST("instances")
 		stub.runTimers()
 		emit({ locks = locks, messages = stub.messages })"#);
 	assert_eq!(out["locks"].as_array().unwrap().len(), 1, "only locked instances");
@@ -540,17 +540,17 @@ fn saved_raid_lockouts_count_down_and_the_slash_command_reports_everything() {
 #[test]
 fn the_compact_tracker_is_off_until_a_player_turns_it_on_then_shows_while_it_matters_and_follows_its_settings() {
 	let out = run(r#"
-		local f = stub.frame("PolestarInstanceTracker")
+		local f = stub.frame("HopHopQuestInstanceTracker")
 		m.enter("Ragefire Chasm", 389)
 		local default = f:IsShown()
-		Polestar.Set("maps.instanceDisplay", true)
+		HopHopQuest.Set("maps.instanceDisplay", true)
 		local inside = { shown = f:IsShown(), count = f.Count:GetText(), run = f.Run:GetText() }
 		m.leave()
 		local after = f:IsShown()
-		Polestar.Set("maps.instanceDisplay", false)
+		HopHopQuest.Set("maps.instanceDisplay", false)
 		local off = f:IsShown()
-		Polestar.Set("maps.instanceDisplay", true)
-		Polestar.Set("maps.perHour", 1)
+		HopHopQuest.Set("maps.instanceDisplay", true)
+		HopHopQuest.Set("maps.perHour", 1)
 		local capped = f.Wait:GetText()
 		m.jump(3601)
 		stub.advance(1.1)
@@ -577,15 +577,15 @@ fn with_the_lock_on_only_a_shift_drag_moves_the_flight_timer_and_the_instance_tr
 			stub.cursor = { 910, 490 }
 			stub.advance(0.02)
 			stub.RunScript(f, "OnMouseUp", "LeftButton")
-			return Polestar.DragMoved(f)
+			return HopHopQuest.DragMoved(f)
 		end
 		local r = {}
-		for _, name in ipairs({ "PolestarFlightTimer", "PolestarInstanceTracker" }) do
+		for _, name in ipairs({ "HopHopQuestFlightTimer", "HopHopQuestInstanceTracker" }) do
 			local f = stub.frame(name)
-			Polestar.Set("ui.lockHud", false)
+			HopHopQuest.Set("ui.lockHud", false)
 			stub.keys.shift = false
 			local unlocked = drag(f)
-			Polestar.Set("ui.lockHud", true)
+			HopHopQuest.Set("ui.lockHud", true)
 			local locked = drag(f)
 			stub.keys.shift = true
 			r[name] = { unlocked, locked, drag(f), f:IsMouseEnabled() }
@@ -596,8 +596,8 @@ fn with_the_lock_on_only_a_shift_drag_moves_the_flight_timer_and_the_instance_tr
 	assert_eq!(
 		out,
 		json!({
-			"PolestarFlightTimer": [true, false, true, true],
-			"PolestarInstanceTracker": [true, false, true, true],
+			"HopHopQuestFlightTimer": [true, false, true, true],
+			"HopHopQuestInstanceTracker": [true, false, true, true],
 		}),
 		"unlocked: a plain drag; locked: only with Shift held"
 	);
@@ -610,9 +610,9 @@ fn with_the_lock_on_a_drag_that_does_not_move_the_flight_timer_or_the_instance_t
 		r#"
 		known(1, 3)
 		fly(1, 1, { 3 }, 600, 0, 40)
-		Polestar.Set("ui.lockHud", true)
+		HopHopQuest.Set("ui.lockHud", true)
 		local r = {}
-		for name, key in pairs({ PolestarFlightTimer = "maps.timerPos", PolestarInstanceTracker = "maps.trackerPos" }) do
+		for name, key in pairs({ HopHopQuestFlightTimer = "maps.timerPos", HopHopQuestInstanceTracker = "maps.trackerPos" }) do
 			local f = stub.frame(name)
 			local function drag()
 				stub.cursor = { 900, 500 }
@@ -622,10 +622,10 @@ fn with_the_lock_on_a_drag_that_does_not_move_the_flight_timer_or_the_instance_t
 			end
 			stub.keys.shift = false
 			drag()
-			local refused = Polestar.Get(key)
+			local refused = HopHopQuest.Get(key)
 			stub.keys.shift = true
 			drag()
-			r[name] = { refused, type(Polestar.Get(key)) }
+			r[name] = { refused, type(HopHopQuest.Get(key)) }
 		end
 		emit(r)"#,
 	]
@@ -633,8 +633,8 @@ fn with_the_lock_on_a_drag_that_does_not_move_the_flight_timer_or_the_instance_t
 	assert_eq!(
 		out,
 		json!({
-			"PolestarFlightTimer": [false, "table"],
-			"PolestarInstanceTracker": [false, "table"],
+			"HopHopQuestFlightTimer": [false, "table"],
+			"HopHopQuestInstanceTracker": [false, "table"],
 		}),
 		"a plain drag leaves the saved spot alone; a Shift-drag still saves it"
 	);
@@ -649,12 +649,12 @@ fn the_world_map_shows_zone_ranges_on_the_continent_the_hovered_zone_and_player_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: "stub.maps.useWorld(); stub.maps.withMapCanvas(); stub.maps.place(0, 800); stub.world.level = 8".into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
 		script: r#"
-			local M, m = Polestar.Maps, stub.maps
+			local M, m = HopHopQuest.Maps, stub.maps
 			M.RegisterZoneLevels({ [9000] = { 10, 20, 50, 50 } })
-			-- The zone labels: Polestar's frames under the canvas (in the map's view frame).
+			-- The zone labels: HopHopQuest's frames under the canvas (in the map's view frame).
 			local function onCanvas(f)
 				local p = f.parent
 				while p do
@@ -673,7 +673,7 @@ fn the_world_map_shows_zone_ranges_on_the_continent_the_hovered_zone_and_player_
 				end
 				return out
 			end
-			local bar = stub.frame("PolestarMapInfo")
+			local bar = stub.frame("HopHopQuestMapInfo")
 			m.showMap(9100)
 			m.cursor = { 0.4, 0.3 }
 			stub.advance(0.2)
@@ -685,8 +685,8 @@ fn the_world_map_shows_zone_ranges_on_the_continent_the_hovered_zone_and_player_
 			m.showMap(9000)
 			stub.advance(0.2)
 			local zone = { labels = #labels(), zone = bar.Zone:GetText(), coords = bar.Coords:GetText() }
-			Polestar.Set("maps.coords", false)
-			Polestar.Set("maps.zoneLevels", false)
+			HopHopQuest.Set("maps.coords", false)
+			HopHopQuest.Set("maps.zoneLevels", false)
 			emit({ continent = continent, zoomed = zoomed, zone = zone, hidden = not bar:IsShown() })"#
 			.into(),
 		..Default::default()
@@ -711,10 +711,10 @@ fn the_world_map_info_bar_keeps_its_text_clear_of_buttons_in_the_corners_of_the_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: "stub.maps.useWorld(); stub.maps.withMapCanvas(); stub.maps.place(0, 800); stub.world.level = 8".into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
 		script: r#"
-			local M, m = Polestar.Maps, stub.maps
+			local M, m = HopHopQuest.Maps, stub.maps
 			M.RegisterZoneLevels({ [9000] = { 10, 20, 50, 50 } })
 			local sc = WorldMapFrame.ScrollContainer
 			sc.x, sc.y = 100, 100
@@ -729,7 +729,7 @@ fn the_world_map_info_bar_keeps_its_text_clear_of_buttons_in_the_corners_of_the_
 			local toggle = button(800 - 2 - 32, 100 + 1)       -- BOTTOMRIGHT, -2, 1
 			local left = button(100 + 14, 100 + 14)            -- BOTTOMLEFT, 14, 14
 			toggle:Hide(); left:Hide()
-			local bar = stub.frame("PolestarMapInfo")
+			local bar = stub.frame("HopHopQuestMapInfo")
 			-- A font string's rect, from its one anchor on the bar (the bar: the view's foot, 22 high).
 			local function rect(fs)
 				local p, _, _, x = fs:GetPoint(1)
@@ -796,10 +796,10 @@ fn the_world_map_info_bar_keeps_its_text_clear_of_buttons_in_the_corners_of_the_
 fn get_zone_levels_returns_a_zone_s_danger_floor_third_and_its_lowest_level_without_one() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
 		script: r#"
-			local M = Polestar.Maps
+			local M = HopHopQuest.Maps
 			M.RegisterZoneLevels({ [9000] = { 10, 20, 50, 50 }, [9001] = { 24, 39, 44.9, 63.3, 30 } })
 			local floors = {}
 			for id, lo, hi in M.EachZoneLevels() do if id == 9001 then floors.each = { lo, hi } end end
@@ -826,7 +826,7 @@ fn sorted_strings(v: &Value) -> Vec<String> {
 fn every_maps_setting_is_registered_with_a_label_and_help_map_features_on_the_map_page_flights_and_instances_under_quality_of_life_the_flight_games_under_integrations() {
 	let out = run(r#"
 		local pages, missing = {}, {}
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			-- A section's on/off in its header (spec.toggle) is a control too.
 			local list = { unpack(spec.controls or {}) }
 			if spec.toggle then table.insert(list, 1, spec.toggle) end
@@ -844,7 +844,7 @@ fn every_maps_setting_is_registered_with_a_label_and_help_map_features_on_the_ma
 	let mut pages: Vec<&str> = out["pages"].as_object().unwrap().keys().map(String::as_str).collect();
 	pages.sort();
 	assert_eq!(pages, vec!["Integrations", "Map", "Quality of Life"]);
-	// The game on flights is with the other addons Polestar works with (Maps/Arcade.lua).
+	// The game on flights is with the other addons HopHopQuest works with (Maps/Arcade.lua).
 	assert_eq!(sorted_strings(&out["pages"]["Integrations"]), vec!["arcade.game"]);
 	let mut want: Vec<String> = [
 		"maps.coords",

@@ -1,6 +1,6 @@
 'use strict';
 // The guide order tool (tools/guide-order.js, tools/lib/guide-order/): the runs it moves on made-up guides, the
-// quest rules it keeps, and the committed Lua data (addon/Polestar/Core/GuideOrderData.lua) held to the guides.
+// quest rules it keeps, and the committed Lua data (addon/HopHopQuest/Core/GuideOrderData.lua) held to the guides.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -56,8 +56,8 @@ test('the guard hashes the signatures the way the addon does', () => {
 });
 
 test('the committed data is what the tool writes for the shipped guides', () => {
-	const file = path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'GuideOrderData.lua');
+	const file = path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Core', 'GuideOrderData.lua');
 	const guides = loadCompiled();
 	const fresh = lua(shipped(analyse({ guides, ref: loadRef() }), guides));
-	assert.equal(fs.readFileSync(file, 'utf8'), fresh, 'run `node tools/guide-order.js --lua addon/Polestar/Core/GuideOrderData.lua`');
+	assert.equal(fs.readFileSync(file, 'utf8'), fresh, 'run `node tools/guide-order.js --lua addon/HopHopQuest/Core/GuideOrderData.lua`');
 });

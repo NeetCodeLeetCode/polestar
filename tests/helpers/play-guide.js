@@ -12,7 +12,7 @@
 // once the guide is loaded, with `w` the stub world, `E` the Engine and `snap()`, which lets the
 // Engine catch up and emits { live, steps = { { status, applies, goals = { { status, manual,
 // cur, max } } } } }. `before` is Lua run on the stub world before the character logs in;
-// `saved` is Lua that sets PolestarCharDB (what an earlier session left: SAVED_ID is the guide's
+// `saved` is Lua that sets HopHopQuestCharDB (what an earlier session left: SAVED_ID is the guide's
 // id). A table the script emits itself comes back as it is.
 // -> the snapshots, in order.
 
@@ -24,26 +24,26 @@ const { guideText, compile, writeTestPack, fixtureData } = require('./dsl');
 const SAVED_ID = 'forever/test/main';
 
 function playGuide(lines, script, before = '', saved = '') {
-	// The test pack is Polestar's own (`guides`), which owns the `forever/` ids.
+	// The test pack is HopHopQuest's own (`guides`), which owns the `forever/` ids.
 	const r = compile(guideText(['guide forever/test/main', 'title Test', 'faction Alliance', 'levels 1-10', 'zone Elwynn Forest', '', ...lines]));
 	assert.deepEqual(r.errors, []);
 	const [guide] = r.guides;
 	const { dir, scripts } = writeTestPack([guide], fixtureData());
 	try {
-		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 		const { emitted } = runAddon({
 			stubs: ['stub_world.lua'],
 			before: `local w = stub.world
 				w.race, w.raceName, w.faction, w.class, w.className = "Human", "Human", "Alliance", "WARRIOR", "Warrior"
 				w.level = 5
 				${before}`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-			saved: { Polestar: `PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }\n${saved}` },
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+			saved: { HopHopQuest: `HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }\n${saved}` },
 			script: `do local ns = {}
 				${loads}
 				end
 				stub.login(); stub.advance(0.5)
-				local w, E = stub.world, Polestar.Engine
+				local w, E = stub.world, HopHopQuest.Engine
 				E.SetGuide(${JSON.stringify(guide.id)})
 				stub.advance(0.5)
 				local function snap()

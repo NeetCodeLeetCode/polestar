@@ -1,6 +1,6 @@
 'use strict';
 // Gathering areas (Core/Engine.lua pickFor, Own.areaEntry, Own.areaInside, Own.areaTick, Engine.AreaChoices /
-// PickArea / AreaRoam / InArea; Nav/Nav.lua's rest in an area; docs/GUIDE_FORMAT.md "Gathering areas"; Polestar 0.4.4,
+// PickArea / AreaRoam / InArea; Nav/Nav.lua's rest in an area; docs/GUIDE_FORMAT.md "Gathering areas"; HopHopQuest 0.4.4,
 // Fitz: "areas, not circuits"). Which areas a character is offered (safe for their level and rank, a safe trip, a
 // starting area's own only while they are new, their own map first, the one they stand in first while it is close to
 // the best), where the arrow
@@ -54,20 +54,20 @@ end
 C_Map.GetAreaInfo = function(id) if id == 404 then return "Red Cloud Mesa" end end
 ${before}
 `,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
-Polestar.Set("nav.travel", false)
+HopHopQuest.Set("nav.travel", false)
 -- The zones by world position (the walking maps' answer) and their levels.
-Polestar.Nav.danger.ZoneAt = function(c, wx, wy) return wy > -5000 and 1412 or wy > -10000 and 1413 or 1411 end
+HopHopQuest.Nav.danger.ZoneAt = function(c, wx, wy) return wy > -5000 and 1412 or wy > -10000 and 1413 or 1411 end
 local levels = { [1412] = { 1, 10 }, [1413] = { 10, 25 }, [1411] = { 1, 10 } }
-Polestar.Maps.GetZoneLevels = function(id) local l = levels[id]; if l then return l[1], l[2], l[1] end end
-Polestar.RegisterGuide({ id = "test/areas", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.Maps.GetZoneLevels = function(id) local l = levels[id]; if l then return l[1], l[2], l[1] end end
+HopHopQuest.RegisterGuide({ id = "test/areas", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Mine 140 Copper Ore", goals = { { t = "collect", item = 2770, itemName = "Copper Ore", count = 140, gather = { rank = 1, skill = "Mining", skillLine = 186 }, candidates = { ${cands.join(', ')} } } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-E = Polestar.Engine
-N = Polestar.Nav
+E = HopHopQuest.Engine
+N = HopHopQuest.Nav
 ${spawns ? '' : '-- No spawn data: the builder\'s count and the idle time alone.\nN.nodes.SpawnsIn = function() return nil end'}
 local w = stub.world
 stub.login()
@@ -155,9 +155,9 @@ test('a level 3 Tauren is never offered another continent\'s starting area (Deat
 test('an area across a zone too high comes once the character knows a flight to it: the walks to and from the flight are safe', () => {
 	const script = `local before = choices()
 -- Flight masters at Thunder Bluff (Mulgore 45,80) and in Durotar (40,20); the character knows both.
-Polestar.Nav.RegisterTravelData({ taxi = { { 1, 1, -4000, -2250, 1412, 45, 80, 3, "Thunder Bluff" }, { 2, 1, -1000, -12000, 1411, 40, 20, 3, "Durotar" } } }, true)
+HopHopQuest.Nav.RegisterTravelData({ taxi = { { 1, 1, -4000, -2250, 1412, 45, 80, 3, "Thunder Bluff" }, { 2, 1, -1000, -12000, 1411, 40, 20, 3, "Durotar" } } }, true)
 local known = { [1] = true }
-Polestar.CharState().flags.taxi = known
+HopHopQuest.CharState().flags.taxi = known
 -- A zone change ranks the areas again (a subzone change where the last one was made does not: #5019).
 stub.fire("ZONE_CHANGED_NEW_AREA")
 stub.advance(0.6)
@@ -291,7 +291,7 @@ local function dialOf()
 	return { glyph = tostring(A.legIcon:GetTexture() or ""):match("([^\\\\/]+)$") or false, shown = A.legIcon:IsShown(),
 		ring = tostring(A.ring:GetTexture() or ""):match("([^\\\\/]+)$") or false, check = A.skinCheck and A.skinCheck:IsShown() or false }
 end
-local r = { house = dialOf(), tab = Polestar.UI.PROFESSION_GLYPH[186] }
+local r = { house = dialOf(), tab = HopHopQuest.UI.PROFESSION_GLYPH[186] }
 emit(r)`);
 	assert.equal(out.house.glyph, `prof-${out.tab}`, 'the Mining tab\'s glyph (UI.PROFESSION_GLYPH)');
 	assert.equal(out.house.shown, true);
@@ -310,18 +310,18 @@ emit({ label = t and t.label or false, place = t and t.place or false })`);
 test('a skill step is named one way: the arrow\'s label takes its action row\'s words, never its title\'s', () => {
 	const skill = RED_CLOUD.replace('aid = 404', 'aid = 404, nodes = "Copper Vein,Chunk of Amber"');
 	const out = engine([RED_CLOUD], { level: 3, at: [1412, 45, 60] }, `
-Polestar.Compat.GetSkillRank = function(line) if line == 186 then return 20, 75 end end
-Polestar.RegisterGuide({ id = "test/skill", pack = "test", title = "Mining 1-75", category = "Professions", minLevel = 1, maxLevel = 60,
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 186 then return 20, 75 end end
+HopHopQuest.RegisterGuide({ id = "test/skill", pack = "test", title = "Mining 1-75", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Mining", skillLine = 186, from = 1, to = 75 } }, steps = {
 	{ title = "Mine Chunk of Amber and Copper until 65", section = 1, goals = { { t = "skill", skill = "Mining", skillLine = 186, level = 65, candidates = { ${skill} } } } },
 } })
 E.SetGuide("test/skill"); stub.advance(0.6)
-local row = Polestar.KindCraft.GatherAction(E.GetStepView(1), E.GetGuide().steps[1].goals[1])
+local row = HopHopQuest.KindCraft.GatherAction(E.GetStepView(1), E.GetGuide().steps[1].goals[1])
 local t = N.GetTarget()
 -- Evaluations that change nothing the words say (bag and quest log updates) build the label no more. The window
 -- closed: its rows read the action words too, and a bag update repaints them (the auction buys' AUCTION_BUYS_CHANGED).
-Polestar.Set("ui.shown", false); stub.advance(0.4)
-local KC, calls = Polestar.KindCraft, 0
+HopHopQuest.Set("ui.shown", false); stub.advance(0.4)
+local KC, calls = HopHopQuest.KindCraft, 0
 local gather = KC.GatherObject
 KC.GatherObject = function(...) calls = calls + 1; return gather(...) end
 for _ = 1, 5 do
@@ -416,10 +416,10 @@ emit(r)`);
 
 test('a flight master inside the area that gets there sooner than the walk: the arrow leads to it', () => {
 	const out = engine([RED_CLOUD], { level: 3, at: [1412, 45, 20] }, `
-local C = Polestar.Compat
+local C = HopHopQuest.Compat
 local _, fx, fy = C.MapToWorld(1412, 47, 86)
 N.AreaLandings = function() return { { wx = fx, wy = fy } } end
-Polestar.Nav.EstimateTravel = function(from, to)
+HopHopQuest.Nav.EstimateTravel = function(from, to)
 	if math.abs(to.x - 47) < 0.2 and math.abs(to.y - 86) < 0.2 then return 60 end -- a flight
 	return 600 -- the walk
 end
@@ -494,7 +494,7 @@ w.setLevel(9); stub.advance(0.6)
 r.level = choices()
 E.SetGuide(nil); stub.advance(0.1); E.SetGuide("test/areas"); stub.advance(0.6)
 r.reload = choices()
-r.saved = Polestar.CharState().areaPicks["test/areas#1#1"].area
+r.saved = HopHopQuest.CharState().areaPicks["test/areas#1#1"].area
 emit(r)`);
 	assert.equal(out.picked.names[0], 'Skywatcher Plateau');
 	assert.equal(out.picked.picked, 1);
@@ -509,10 +509,10 @@ emit(r)`);
 // out, and never holds the step.
 test('a lure row shows only at the step\'s water while the pole wears no lure: travelling no, arrived yes, lured no, run out yes', () => {
 	const out = engine([RED_CLOUD], { level: 3, at: [1412, 45, 60] }, `
-Polestar.Compat.GetSkillRank = function(line) if line == 356 then return 90, 150 end end
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 356 then return 90, 150 end end
 local lure = false
 GetWeaponEnchantInfo = function() return lure, lure and 600000 or nil, lure and 0 or nil end
-Polestar.RegisterGuide({ id = "test/fish", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterGuide({ id = "test/fish", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Fishing", skillLine = 356, from = 75, to = 150 } }, steps = {
 	{ title = "Fish lakes and coasts until 150", section = 1, goals = {
 		{ t = "skill", skill = "Fishing", skillLine = 356, level = 150, candidates = { ${RED_CLOUD} } },
@@ -527,9 +527,9 @@ stub.advance(0.6); r.away = row()
 w.moveTo(1412, 45, 84); stub.advance(0.6); stub.advance(0.6); r.at = row(); r.state = N.Sample()
 local v = E.GetStepView(1).goals[2]
 r.text, r.lureView = v.text, v.lure or false
-r.line = Polestar.UI.GoalLine and Polestar.UI.GoalLine(v) or false
+r.line = HopHopQuest.UI.GoalLine and HopHopQuest.UI.GoalLine(v) or false
 w.items = w.items or {}; w.items[6530] = 5
-r.button = Polestar.QoL.Buttons.ChooseQuestItem() or false
+r.button = HopHopQuest.QoL.Buttons.ChooseQuestItem() or false
 lure = true; stub.advance(0.6); r.lured = row()
 lure = false; stub.advance(0.6); r.expired = row()
 r.step = E.GetStepIndex()
@@ -557,8 +557,8 @@ test('fishing: a capital\'s water ranks after the outdoor ones, "here" means at 
 	const SHORE = withMiddle(area(1411, 'Durotar', 1, box(70, 70, 72, 72), ', near = true'));
 	const org = 'w.addMap(1454, { name = "Orgrimmar", c = 1, left = -10000, right = -11000, top = 0, bottom = -1000 })';
 	const out = engine([COAST], { level: 20, at: [1411, 10, 10], race: 'Orc' }, `
-Polestar.Compat.GetSkillRank = function(line) if line == 356 then return 135, 150 end end
-Polestar.RegisterGuide({ id = "test/fish2", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 356 then return 135, 150 end end
+HopHopQuest.RegisterGuide({ id = "test/fish2", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Fishing", skillLine = 356, from = 75, to = 150 } }, steps = {
 	{ title = "Fish lakes and coasts until 150", section = 1, goals = {
 		{ t = "skill", skill = "Fishing", skillLine = 356, level = 150, candidates = { ${ORG}, ${COAST}, ${SHORE} } },
@@ -594,12 +594,12 @@ emit(r)`, org);
 test('fishing stands: the arrow leads to the planner\'s best stand, rests at the nearest inside; here within 20 yards of one', () => {
 	const LAKE = withMiddle(area(1412, 'Red Cloud Mesa', 1, box(40, 78, 50, 90), ', aid = 404, stands = "40,80;50,88"'));
 	const out = engine([LAKE], { level: 10, at: [1412, 45, 60] }, `
-Polestar.Compat.GetSkillRank = function(line) if line == 356 then return 112, 150 end end
-Polestar.Nav.EstimateTravel = function(from, to)
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 356 then return 112, 150 end end
+HopHopQuest.Nav.EstimateTravel = function(from, to)
 	if math.abs(to.x - 50) < 0.2 and math.abs(to.y - 88) < 0.2 then return 120 end -- a road to the far stand
 	return 600
 end
-Polestar.RegisterGuide({ id = "test/stands", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterGuide({ id = "test/stands", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Fishing", skillLine = 356, from = 75, to = 150 } }, steps = {
 	{ title = "Fish lakes and coasts until 150", section = 1, goals = {
 		{ t = "skill", skill = "Fishing", skillLine = 356, level = 150, candidates = { ${LAKE} } },
@@ -629,7 +629,7 @@ emit(r)`);
 // it takes 10% again to come back. A pick of theirs always comes first. The arrow follows the first row.
 test('you\'re here vs Best: the area stood in leads within 10% of the best, keeps the lead until 25% behind, and a pick always wins', () => {
 	const out = engine([SKYWATCH, RED_CLOUD], { level: 2, at: [1412, 45, 84] }, `
-local cands = Polestar.Guides.Get("test/areas").steps[1].goals[1].candidates
+local cands = HopHopQuest.Guides.Get("test/areas").steps[1].goals[1].candidates
 local sky, red
 for _, c in ipairs(cands) do if c.area == "Skywatcher Plateau" then sky = c else red = c end end
 red.yield = 10 * 2 -- twice as fast where they stand: first for sure

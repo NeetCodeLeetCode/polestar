@@ -8,22 +8,22 @@
 // look is also shot in each colour scheme at 1.0. The looks are the
 // built-in six and the skin addons in the download (skins.js's list,
 // without its variants), each picked as skins.js picks it. Shots:
-// <look>-<scale> and polestar-<scheme> (studio switches/hearth-0.64 ...).
+// <look>-<scale> and hophopquest-<scheme> (studio switches/hearth-0.64 ...).
 // What a shot returns is the first card's box in screen pixels (x, y, w, h,
 // the second card included), for close-ups cut from the 1x render.
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 const SCALES = ['0.64', '1.0', '1.5'];
 const SCHEMES = ['dusk', 'night', 'graphite'];
 
-const PAGE = `Polestar.RegisterDefaults("studio", { on = true, off = false, hoverOn = true, hoverOff = false, pressOn = true, focusOff = false,
+const PAGE = `HopHopQuest.RegisterDefaults("studio", { on = true, off = false, hoverOn = true, hoverOff = false, pressOn = true, focusOff = false,
 	disabledOn = true, disabledOff = false, section = true, size = 1, extra = true, child = false })
 local off = function() return true end
-Polestar.RegisterOptions({ page = "Switches", key = "switches", icon = "qol-toggles", order = 5, tab = "States", section = "Every state", controls = {
+HopHopQuest.RegisterOptions({ page = "Switches", key = "switches", icon = "qol-toggles", order = 5, tab = "States", section = "Every state", controls = {
 	{ kind = "toggle", key = "studio.on", label = "On" },
 	{ kind = "toggle", key = "studio.off", label = "Off" },
 	{ kind = "toggle", key = "studio.hoverOn", label = "Hover, on" },
@@ -33,7 +33,7 @@ Polestar.RegisterOptions({ page = "Switches", key = "switches", icon = "qol-togg
 	{ kind = "toggle", key = "studio.disabledOn", label = "Disabled, on", disabled = off },
 	{ kind = "toggle", key = "studio.disabledOff", label = "Disabled, off", disabled = off },
 } })
-Polestar.RegisterOptions({ page = "Switches", tab = "States", section = "Header switch",
+HopHopQuest.RegisterOptions({ page = "Switches", tab = "States", section = "Header switch",
 	toggle = { kind = "toggle", key = "studio.section", label = "Header switch" },
 	controls = {
 		{ kind = "slider", key = "studio.size", label = "Size", min = 0.5, max = 2, step = 0.05, format = "%.2f",
@@ -46,10 +46,10 @@ function shot(scale) {
 UIParent:SetScale(s)
 function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
 ${PAGE}
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 UI.ShowOptions("switches")
 stub.advance(1)
 local O = UI.Options
@@ -67,7 +67,7 @@ if focused and focused.psOnPadFocus then focused:psOnPadFocus(true) end
 stub.advance(0.5)
 -- The rows' tooltips out of the picture (the cursor stays on them).
 for _, key in ipairs({ "studio.hoverOn", "studio.hoverOff" }) do
-	if rows[key] then Polestar.Widgets.HideTooltip(rows[key]); Polestar.Widgets.TipHide(rows[key]) end
+	if rows[key] then HopHopQuest.Widgets.HideTooltip(rows[key]); HopHopQuest.Widgets.TipHide(rows[key]) end
 end
 if GameTooltip then GameTooltip:Hide() end
 -- The rows' box on the screen (y down), the cards' headers above them inside the margin the cut adds.
@@ -90,9 +90,9 @@ for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	}
 }
 for (const scheme of SCHEMES) {
-	shots[`polestar-${scheme}`] = {
+	shots[`hophopquest-${scheme}`] = {
 		title: `The house look in ${scheme} at UI scale 1.0: every switch state`,
-		lua: `${skins.pick('polestar', null)}\nPolestar.Set("ui.scheme", "${scheme}")\nstub.advance(0.5)\n${shot('1.0')}`,
+		lua: `${skins.pick('hophopquest', null)}\nHopHopQuest.Set("ui.scheme", "${scheme}")\nstub.advance(0.5)\n${shot('1.0')}`,
 	};
 }
 
@@ -102,7 +102,7 @@ module.exports = {
 	place: skins.place,
 	settings: {},
 	art: skins.art,
-	capture: ['PolestarOptions'],
+	capture: ['HopHopQuestOptions'],
 	pad: 0,
 	LOOKS,
 	shots,

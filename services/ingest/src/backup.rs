@@ -1,4 +1,4 @@
-//! `polestar-ingest backup <path>`: a consistent copy of the live database (SQLite's online
+//! `hophopquest-ingest backup <path>`: a consistent copy of the live database (SQLite's online
 //! backup, safe while the server writes), gzipped to `<path>`. The copy leaves out today's
 //! network salt and registration counts (with the salt, an IPv4 address could be recovered from
 //! its HMAC by trying them all) and the database's instance id (a restored backup is a new

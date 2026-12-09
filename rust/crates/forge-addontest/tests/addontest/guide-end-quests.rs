@@ -30,7 +30,7 @@ w.complete({ 51, 52 })
 // test/a (1-10) -> test/b (8-11) -> test/c (11-15).
 const GUIDES: &str = r#"
 local E1 = 1429
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 1, maxLevel = 10, next = "test/b", steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 1, maxLevel = 10, next = "test/b", steps = {
 	{ title = "Errands", goals = {
 		{ t = "accept", quest = 50, title = "Kept Errand", npc = 240, npcName = "Someone", map = E1, x = 42, y = 35, carriedTo = "test/c" },
 		{ t = "accept", quest = 51, title = "Done Errand", npc = 240, npcName = "Someone", map = E1, x = 42, y = 35, carriedTo = "test/c" } } },
@@ -41,16 +41,16 @@ Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "A
 	{ title = "Mage", only = { classes = { "MAGE" } }, goals = {
 		{ t = "accept", quest = 33, title = "Wolves Across the Border", npc = 240, npcName = "Someone", map = E1, x = 42, y = 35 } } },
 } })
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "B", faction = "Alliance", minLevel = 8, maxLevel = 11, next = "test/c", steps = {
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "B", faction = "Alliance", minLevel = 8, maxLevel = 11, next = "test/c", steps = {
 	{ title = "Next", goals = { { t = "turnin", quest = 44, title = "Next Guide's", npc = 997, npcName = "Other", map = E1, x = 80, y = 80 } } },
 } })
-Polestar.RegisterGuide({ id = "test/c", pack = "test", title = "C", faction = "Alliance", minLevel = 11, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/c", pack = "test", title = "C", faction = "Alliance", minLevel = 11, maxLevel = 15, steps = {
 	{ title = "Kept", goals = { { t = "turnin", quest = 50, title = "Kept Errand", npc = 998, npcName = "Third", map = E1, x = 10, y = 10 } } },
 } })
 "#;
 
 const STUBS: &str = r#"
-E, UI, w, P = Polestar.Engine, Polestar.UI, stub.world, Polestar.RoutePlan
+E, UI, w, P = HopHopQuest.Engine, HopHopQuest.UI, stub.world, HopHopQuest.RoutePlan
 function flush() stub.advance(0.6) end
 function plain(t) return t and (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or nil end
 function ids(list)
@@ -61,7 +61,7 @@ function ids(list)
 end
 -- The Quest room's rows as shown: { title, why, Abandon shown }, sorted by title.
 function room()
-	local F, out = PolestarQuestRoom, {}
+	local F, out = HopHopQuestQuestRoom, {}
 	for _, r in ipairs(F.rows) do
 		if r:IsShown() then out[#out + 1] = { plain(r.Title:GetText()), plain(r.Why:GetText()), r.Abandon:IsShown() } end
 	end
@@ -74,14 +74,14 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDES,
 			STUBS,
 			"stub.login()",
-			r#"Polestar.Set("behavior.autoAccept", false); Polestar.Set("ui.shown", true)"#,
+			r#"HopHopQuest.Set("behavior.autoAccept", false); HopHopQuest.Set("ui.shown", true)"#,
 			r#"stub.fire("QUEST_LOG_UPDATE"); flush()"#,
 			r#"E.SetGuide("test/a"); flush(); flush()"#,
 			script,
@@ -102,16 +102,16 @@ fn the_route_lists_carried_quests_and_the_ones_no_guide_of_the_route_uses_the_du
 		table.sort(r.off, function(a, b) return a[1] < b[1] end)
 		-- Dungeons in the route held back (Core/Init.lua's switch off, as it ships): Run them saved changes nothing,
 		-- the Deadmines quest stays off the route.
-		Polestar.Set("behavior.dungeons", "run")
+		HopHopQuest.Set("behavior.dungeons", "run")
 		r.held = ids(P.OffRoute("test/a"))
-		Polestar.Set("behavior.dungeons", "skip")
+		HopHopQuest.Set("behavior.dungeons", "skip")
 		-- With the switch on, "Dungeons in my route": Run them makes the Deadmines quest the route's.
-		Polestar.dungeonRoute = true
-		Polestar.Set("behavior.dungeons", "run")
+		HopHopQuest.dungeonRoute = true
+		HopHopQuest.Set("behavior.dungeons", "run")
 		r.run = ids(P.OffRoute("test/a"))
-		Polestar.Set("behavior.dungeons", "skip")
+		HopHopQuest.Set("behavior.dungeons", "skip")
 		-- One dungeon answered Skip while every dungeon runs: its quest is not the route's again.
-		Polestar.Set("behavior.dungeons", "run")
+		HopHopQuest.Set("behavior.dungeons", "run")
 		E.ChooseDungeon(36, false)
 		r.answered = ids(P.OffRoute("test/a"))
 		emit(r)
@@ -147,7 +147,7 @@ fn the_end_card_counts_both_kinds_and_each_line_opens_its_list() {
 		empty.Carried:Click(); flush()
 		r.later = room()
 		-- Abandoned: the list and the card follow the log.
-		PolestarQuestRoom:Hide()
+		HopHopQuestQuestRoom:Hide()
 		w.abandon(19); w.abandon(304); w.abandon(33); w.abandon(60); flush()
 		GF.Layout(); flush()
 		r.after = { carried = empty.Carried:IsShown() and plain(empty.Carried.Label:GetText()) or false, stray = empty.Stray:IsShown() }
@@ -186,9 +186,9 @@ fn the_end_card_s_off_route_line_turns_off_with_the_quest_log_notices_and_the_ca
 				stray = empty.Stray:IsShown() and plain(empty.Stray.Label:GetText()) or false }
 		end
 		local r = { on = card() }
-		Polestar.Set("guideWindow.questLogNotices", false); flush()
+		HopHopQuest.Set("guideWindow.questLogNotices", false); flush()
 		r.off = card()
-		Polestar.Set("guideWindow.questLogNotices", true); flush()
+		HopHopQuest.Set("guideWindow.questLogNotices", true); flush()
 		r.back = card()
 		emit(r)
 	"#);
@@ -203,7 +203,7 @@ fn the_guide_end_window_lists_the_quests_not_part_of_the_route_and_opens_their_l
 	let out = run(r#"
 		UI.GuideEnd.Show({ guideId = "test/a", next = "test/b", undone = 0 })
 		flush()
-		local F = PolestarGuideEnd
+		local F = HopHopQuestGuideEnd
 		local r = { head = F.OffHead:IsShown() and F.OffHead:GetText() or false, list = F.Off:IsShown() and F.Off:GetText() or false,
 			link = F.OffLink:IsShown() and F.OffLink.Label:GetText() or false, carried = F.Carried:IsShown() and F.Carried:GetText() or false,
 			tall = F:GetHeight() }
@@ -213,7 +213,7 @@ fn the_guide_end_window_lists_the_quests_not_part_of_the_route_and_opens_their_l
 		F.OffLink:Click(); flush()
 		r.room = room().title
 		r.stillShown = F:IsShown()
-		PolestarQuestRoom:Hide()
+		HopHopQuestQuestRoom:Hide()
 		UI.GuideEnd.Hide()
 		w.abandon(19); w.abandon(304); w.abandon(33); w.abandon(60); flush()
 		UI.GuideEnd.Show({ guideId = "test/a", next = "test/b", undone = 0 })

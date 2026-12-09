@@ -1,4 +1,4 @@
-//! `when dungeon` during play (addon/Polestar/Core/Engine.lua): the step applies while the character has chosen
+//! `when dungeon` during play (addon/HopHopQuest/Core/Engine.lua): the step applies while the character has chosen
 //! to run the dungeon (CharState().dungeons[map], Engine.ChooseDungeon; Options, Discovery, Dungeons),
 //! `!dungeon` while they have not. None is chosen by default. A choice re-evaluates the guide at once; a step
 //! the route has passed keeps its stored outcome. Real Core manifest, stub world (a level 1 Human Warrior in
@@ -18,7 +18,7 @@ w.onQuest(783, {})
 // Step 2 is the conditional one, between taking and handing in A Threat Within: @WHEN@ is Lua for its
 // predicates.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/dungeon", pack = "test", title = "Dungeon", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -36,35 +36,35 @@ Polestar.RegisterGuide({
 
 // Dungeons in the route are held back while Core/Init.lua's switch is off (engine-dungeon-route.rs): turned on here.
 const HELPERS: &str = r#"
-Polestar.dungeonRoute = true
-E = Polestar.Engine
+HopHopQuest.dungeonRoute = true
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function state() local v = E.GetStepView(2); return { live = E.GetLiveStep(), status = v.status } end
 "#;
 
 const BFD: &str = r#"{ { k = "dungeon", name = "Blackfathom Deeps", map = 48 } }"#;
 const NOT_BFD: &str = r#"{ { k = "dungeon", name = "Blackfathom Deeps", map = 48, neg = true } }"#;
-const DEFAULT_SAVED: &str = r#"PolestarCharDB = { schema = 1, guide = "test/dungeon" }"#;
+const DEFAULT_SAVED: &str = r#"HopHopQuestCharDB = { schema = 1, guide = "test/dungeon" }"#;
 
 fn run(when: &str, saved: &str, login: &str, script: &str) -> Vec<Value> {
 	let guide = GUIDE.replace("@WHEN@", when);
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), saved.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), saved.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide, HELPERS, "stub.login()", login, r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 }
 
 fn chosen_saved() -> String {
-	format!("PolestarCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/dungeon", "dungeons": { "48": true } })))
+	format!("HopHopQuestCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/dungeon", "dungeons": { "48": true } })))
 }
 
 #[test]
 fn by_default_no_dungeon_is_chosen_a_when_dungeon_step_is_passed_a_when_dungeon_step_applies() {
-	let out = run(BFD, DEFAULT_SAVED, "", "emit(state()); emit({ dungeons = PolestarCharDB.dungeons, chosen = E.DungeonChosen(48) })");
+	let out = run(BFD, DEFAULT_SAVED, "", "emit(state()); emit({ dungeons = HopHopQuestCharDB.dungeons, chosen = E.DungeonChosen(48) })");
 	assert_eq!(out[0], json!({ "live": 3, "status": "skipped" }));
 	assert_eq!(out[1], json!({ "dungeons": {}, "chosen": false }));
 	let not = run(NOT_BFD, DEFAULT_SAVED, "", "emit(state())");
@@ -73,7 +73,7 @@ fn by_default_no_dungeon_is_chosen_a_when_dungeon_step_is_passed_a_when_dungeon_
 
 #[test]
 fn choosing_the_dungeon_before_the_route_reaches_the_step_makes_it_apply_and_the_choice_is_saved_per_character() {
-	let out = run(BFD, &chosen_saved(), "", r#"emit(state()); stub.fire("PLAYER_LOGOUT"); emit(PolestarCharDB.dungeons)"#);
+	let out = run(BFD, &chosen_saved(), "", r#"emit(state()); stub.fire("PLAYER_LOGOUT"); emit(HopHopQuestCharDB.dungeons)"#);
 	assert_eq!(out[0], json!({ "live": 2, "status": "current" }));
 	assert_eq!(out[1], json!({ "48": true }));
 	let not = run(NOT_BFD, &chosen_saved(), "", "emit(state())");
@@ -100,7 +100,7 @@ fn a_step_the_route_has_passed_keeps_its_stored_outcome_when_the_choice_changes_
 			E.ChooseDungeon(48, true); flush()
 			emit(state())
 			stub.fire("PLAYER_LOGOUT")
-			emit({ skipped = PolestarCharDB.skipped, dungeons = PolestarCharDB.dungeons })
+			emit({ skipped = HopHopQuestCharDB.skipped, dungeons = HopHopQuestCharDB.dungeons })
 		"#,
 	);
 	assert_eq!(out[0], json!({ "live": 3, "status": "skipped" }));
@@ -116,9 +116,9 @@ fn a_dungeon_the_compiler_found_no_map_id_for_is_never_chosen_dungeon_never_hold
 		&saved,
 		"",
 		r#"
-			local G = Polestar.Guides.Get("test/dungeon")
+			local G = HopHopQuest.Guides.Get("test/dungeon")
 			local out = {}
-			local function check(label, pred) PolestarCharDB.when["test/dungeon"] = nil; PolestarCharDB.skipped["test/dungeon"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
+			local function check(label, pred) HopHopQuestCharDB.when["test/dungeon"] = nil; HopHopQuestCharDB.skipped["test/dungeon"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
 			check("chosen", { k = "dungeon", name = "Blackfathom Deeps", map = 48 })
 			check("other", { k = "dungeon", name = "The Deadmines", map = 36 })
 			check("!other", { k = "dungeon", name = "The Deadmines", map = 36, neg = true })
@@ -137,30 +137,30 @@ fn a_dungeon_the_compiler_found_no_map_id_for_is_never_chosen_dungeon_never_hold
 #[test]
 fn guide_dungeons_are_the_maps_of_this_characters_guides_when_dungeon_steps_read_from_compiled_source_too() {
 	let guides = r#"
-Polestar.RegisterGuide({ id = "test/read", pack = "test", title = "Read", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/read", pack = "test", title = "Read", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Run", when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 } }, goals = { { t = "note", text = "in" } } },
 	{ title = "Solo", when = { { k = "dungeon", neg = true, name = "Wailing Caverns", map = 43 } }, goals = { { t = "note", text = "out" } } },
 } })
-Polestar.RegisterGuide({ id = "test/deferred", pack = "test", title = "Deferred", faction = "Alliance", minLevel = 1, maxLevel = 20, stepCount = 2,
+HopHopQuest.RegisterGuide({ id = "test/deferred", pack = "test", title = "Deferred", faction = "Alliance", minLevel = 1, maxLevel = 20, stepCount = 2,
 	stepsSrc = 'return {\n{ title = "Run", when = { { k = "dungeon", name = "The Deadmines", map = 36 } }, goals = { { t = "note", text = "in" } } },\n{ title = "Solo", when = { { k = "dungeon", neg = true, name = "Wailing Caverns", map = 43 } }, goals = { { t = "note", text = "out" } } },\n}' })
-Polestar.RegisterGuide({ id = "test/horde", pack = "test", title = "Horde", faction = "Horde", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/horde", pack = "test", title = "Horde", faction = "Horde", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Run", when = { { k = "dungeon", name = "Gnomeregan", map = 90 } }, goals = { { t = "note", text = "in" } } },
 } })
 "#;
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [
 			TEST_PACK,
 			guides,
-			"Polestar.dungeonRoute = true",
+			"HopHopQuest.dungeonRoute = true",
 			"stub.login()",
 			r#"
 local maps = {}
-for m in pairs(Polestar.Engine.GuideDungeons()) do maps[#maps + 1] = m end
+for m in pairs(HopHopQuest.Engine.GuideDungeons()) do maps[#maps + 1] = m end
 table.sort(maps)
-emit({ maps = maps, read = rawget(Polestar.Guides.Get("test/deferred"), "steps") ~= nil })"#,
+emit({ maps = maps, read = rawget(HopHopQuest.Guides.Get("test/deferred"), "steps") ~= nil })"#,
 		]
 		.join("\n"),
 		..Default::default()
@@ -175,15 +175,15 @@ emit({ maps = maps, read = rawget(Polestar.Guides.Get("test/deferred"), "steps")
 #[test]
 fn held_back_no_dungeon_is_listed_and_a_chosen_one_is_passed() {
 	let guides = r#"
-Polestar.RegisterGuide({ id = "test/read", pack = "test", title = "Read", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/read", pack = "test", title = "Read", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Run", when = { { k = "dungeon", name = "Blackfathom Deeps", map = 48 } }, goals = { { t = "note", text = "in" } } },
 } })
 "#;
 	let listed = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: [TEST_PACK, guides, "stub.login()", "emit({ listed = next(Polestar.Engine.GuideDungeons()) or false })"].join("\n"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: [TEST_PACK, guides, "stub.login()", "emit({ listed = next(HopHopQuest.Engine.GuideDungeons()) or false })"].join("\n"),
 		..Default::default()
 	})
 	.remove(0);
@@ -192,13 +192,13 @@ Polestar.RegisterGuide({ id = "test/read", pack = "test", title = "Read", factio
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), chosen_saved())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), chosen_saved())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			&guide,
-			"E = Polestar.Engine",
+			"E = HopHopQuest.Engine",
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 			"local v = E.GetStepView(2); emit({ live = E.GetLiveStep(), status = v.status })",

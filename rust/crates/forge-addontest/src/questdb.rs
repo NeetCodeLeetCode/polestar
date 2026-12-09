@@ -11,7 +11,7 @@ pub fn fixture_dir() -> PathBuf {
 	root().join("tests/fixtures/questdb")
 }
 
-/// The data files of the Polestar_QuestDB addon, in the TOC's order.
+/// The data files of the HopHopQuest_QuestDB addon, in the TOC's order.
 pub const FILES: [&str; 5] = ["MapFrames.lua", "Quests.lua", "Npcs.lua", "Objects.lua", "Items.lua"];
 
 /// A built quest database in a temp folder (removed when dropped).
@@ -38,7 +38,7 @@ pub fn build_db(data: &Path) -> QuestDb {
 
 pub fn build_db_with(data: &Path, o: &forge_data::questdb::Options) -> QuestDb {
 	let out = forge_data::questdb::build(data, root(), o).unwrap_or_else(|e| panic!("questdb build: {e}"));
-	let dir = TempDir::new("polestar-questdb-");
+	let dir = TempDir::new("hophopquest-questdb-");
 	forge_data::questdb::write(&out, dir.path()).unwrap_or_else(|e| panic!("questdb write: {e}"));
 	QuestDb { dir, out }
 }
@@ -55,7 +55,7 @@ pub fn data_with(edit: impl FnOnce(&mut std::collections::BTreeMap<String, serde
 		}
 	}
 	edit(&mut raw);
-	let dir = TempDir::new("polestar-questdb-data-");
+	let dir = TempDir::new("hophopquest-questdb-data-");
 	for (name, v) in raw {
 		std::fs::write(dir.path().join(name), serde_json::to_string(&v).unwrap()).unwrap();
 	}
@@ -63,7 +63,7 @@ pub fn data_with(edit: impl FnOnce(&mut std::collections::BTreeMap<String, serde
 }
 
 /// Lua for a test script: `AddRecords(kind, { [id] = { field, ... }, ... })` registers hand-written records
-/// with Polestar.QuestDB in the database's layout (one chunk of `forge data questdb` payload lines: fields
+/// with HopHopQuest.QuestDB in the database's layout (one chunk of `forge data questdb` payload lines: fields
 /// by ";", nil empty, "'" and the escaped text for a string, "{" and the elements by "," for a list).
 pub const ADD_RECORDS_LUA: &str = r#"
 local function questdbField(v)
@@ -85,6 +85,6 @@ function AddRecords(kind, recs)
 		lines[#lines + 1] = id .. "\t" .. table.concat(fields, ";")
 	end
 	lines[#lines + 1] = ""
-	Polestar.QuestDB.AddChunk(kind, ids[1], ids[#ids], table.concat(lines, "\n"))
+	HopHopQuest.QuestDB.AddChunk(kind, ids[1], ids[#ids], table.concat(lines, "\n"))
 end
 "#;

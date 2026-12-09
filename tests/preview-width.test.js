@@ -10,7 +10,7 @@ const { audit, describe, fontsFor } = require('../tools/preview/fit');
 
 const fonts = fontsFor(1);
 const FONT = ['Inter-Regular.ttf', 12];
-const frame = { id: 1, kind: 'Frame', name: 'PolestarMenu', shown: true, w: 300, h: 40, points: [{ point: 'TOPLEFT', rel: null, relPoint: 'TOPLEFT', x: 100, y: -100 }] };
+const frame = { id: 1, kind: 'Frame', name: 'HopHopQuestMenu', shown: true, w: 300, h: 40, points: [{ point: 'TOPLEFT', rel: null, relPoint: 'TOPLEFT', x: 100, y: -100 }] };
 const fs = (id, text, extra) => ({ id, kind: 'FontString', parent: 1, shown: true, text, font: FONT, points: [], ...extra });
 
 test('a FontString at width 0 without a second anchor is as wide as its text, and what is anchored to its right lands after the text', () => {
@@ -44,8 +44,8 @@ test('text-fit finds text drawn over other text only when asked for overlap', ()
 		fs(3, 'Right', { justifyH: 'LEFT', points: [{ point: 'LEFT', rel: 1, relPoint: 'LEFT', x: 40, y: 0 }] }),
 		fs(4, 'Far away', { justifyH: 'LEFT', points: [{ point: 'RIGHT', rel: 1, relPoint: 'RIGHT', x: -5, y: 0 }] }),
 	];
-	assert.deepEqual(audit({ objects: objects() }, ['PolestarMenu'], fonts), [], 'not a default check');
-	const found = audit({ objects: objects() }, ['PolestarMenu'], fonts, ['overlap']);
+	assert.deepEqual(audit({ objects: objects() }, ['HopHopQuestMenu'], fonts), [], 'not a default check');
+	const found = audit({ objects: objects() }, ['HopHopQuestMenu'], fonts, ['overlap']);
 	assert.equal(found.length, 1, JSON.stringify(found));
 	assert.equal(found[0].text, 'A long left label here');
 	assert.match(describe(found[0]), /^"A long left label here" overlaps "Right" by [\d.]+px in width$/);

@@ -1,5 +1,5 @@
 //! The Dungeons section's data: the builder (tools/lib/codex/journal.js, ported as forge_data::codex::journal) on
-//! the synthetic fixture tests/fixtures/codex/dungeons.json, and the runtime (addon/Polestar/Dungeons/Dungeons.lua)
+//! the synthetic fixture tests/fixtures/codex/dungeons.json, and the runtime (addon/HopHopQuest/Dungeons/Dungeons.lua)
 //! reading its pack file inside a Codex pack, the way the client loads it.
 
 use forge_addontest::codex::{fixture, write_codex_pack, CodexOpts, CodexPack};
@@ -588,7 +588,7 @@ fn buildjournal_tolerates_missing_inputs_emitjournal_writes_one_file_of_summarie
 	// lists it among the pack's files.
 	let p = write_codex_pack(&codex(), &CodexOpts { extra_files: vec![("Dungeons1.lua".into(), file.clone())], ..Default::default() });
 	assert!(p.files.iter().any(|f| f.ends_with("Dungeons1.lua")));
-	assert!(is_match(&file, r"(?m)^local D = Polestar and Polestar\.Dungeons$"));
+	assert!(is_match(&file, r"(?m)^local D = HopHopQuest and HopHopQuest\.Dungeons$"));
 	assert!(is_match(&file, r#"\["wailing-caverns"\]="return \{"#));
 	let empty = emit_journal(&journal(&json!({}), &json!({})));
 	let p = write_codex_pack(&codex(), &CodexOpts { extra_files: vec![("Dungeons1.lua".into(), empty)], ..Default::default() });
@@ -611,8 +611,8 @@ fn run_with(script: &str, with_pack: bool) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: pack.as_ref().map(|p| p.stub_lua.clone()).unwrap_or_default(),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("stub.login()\nlocal D = Polestar.Dungeons\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("stub.login()\nlocal D = HopHopQuest.Dungeons\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -685,14 +685,14 @@ fn runtime_another_language_reads_the_objective_line_in_its_own_words_and_names(
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{}\n{}", pack.stub_lua, fake_locale("itIT", &[("Collect %s", "Raccogli %s")])),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: r#"stub.login()
-local D = Polestar.Dungeons
-Polestar.Names.AddChunk("itIT", "item", 5423, 5423, "\n5423\tGemma di Cobrahn\n")
+local D = HopHopQuest.Dungeons
+HopHopQuest.Names.AddChunk("itIT", "item", 5423, 5423, "\n5423\tGemma di Cobrahn\n")
 local fang = D.Quest("wailing-caverns", 914)
 local ids = {}
 for i, o in ipairs(fang.objectives) do ids[i] = o.id end
-Polestar.Names.AddChunk("itIT", "objective", 777, 777, "\n777\tScorta$B$Bil mercante%2C $N.\n")
+HopHopQuest.Names.AddChunk("itIT", "objective", 777, 777, "\n777\tScorta$B$Bil mercante%2C $N.\n")
 emit({ D.ObjectiveText(fang), ids, D.ObjectiveText({ id = 777, objectives = { { k = "event", name = "Escort the merchant" } } }) })"#
 			.into(),
 		..Default::default()
@@ -707,18 +707,18 @@ emit({ D.ObjectiveText(fang), ids, D.ObjectiveText({ id = 777, objectives = { { 
 fn runtime_open_fires_show_dungeon_guideto_and_guidetopoint_set_the_arrow_an_entrance_is_a_trip_the_setting_stops_it_without_the_pack_it_says_why() {
 	let out = run(r#"
 local nav, trips = {}, {}
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	SetTarget = function(map, x, y, label) nav[#nav + 1] = { map, x, y, label } return true end,
 	StartTrip = function(t, name, label, ends) trips[#trips + 1] = { name, label, ends } end,
 }
 local fired = {}
-Polestar.On("SHOW_DUNGEON", function(key) fired[#fired + 1] = key or "home" end)
+HopHopQuest.On("SHOW_DUNGEON", function(key) fired[#fired + 1] = key or "home" end)
 D.Open("deadmines")
 D.Open()
 local g1 = D.GuideTo("wailing-caverns")
 local g2 = D.GuideToPoint(D.Quest("wailing-caverns", 1486).start)
 local g3 = D.GuideTo("blackmaw-hold")
-Polestar.Set("dungeons.enabled", false)
+HopHopQuest.Set("dungeons.enabled", false)
 local opened = D.Open("deadmines")
 local ok, reason = D.Load()
 emit({ fired = fired, nav = nav, trips = trips, g = { g1, g2, g3 }, opened = opened, reason = reason, list = #D.List() })"#);
@@ -748,7 +748,7 @@ fn an_entrance_s_door_floor_rides_into_the_journal_and_the_arrow_to_it() {
 	assert!(j["dungeons"]["deadmines"]["entrance"].get("z").is_none(), "none without one");
 	let out = run(r#"
 local nav = {}
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	SetTarget = function(map, x, y, label, f, stop, z) nav[#nav + 1] = { label, z or false } return true end,
 	StartTrip = function() end,
 }
@@ -774,14 +774,14 @@ fn the_arrow_takes_the_entrance_door_nearer_the_player_3348() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: pack.stub_lua.clone(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: r#"stub.login()
-local D, w = Polestar.Dungeons, stub.world
+local D, w = HopHopQuest.Dungeons, stub.world
 w.addMap(1436, { name = "Westfall", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.addMap(1413, { name = "The Barrens", c = 1, left = 1500, right = -1500, top = 500, bottom = -1500 })
 D.Load()
 local nav = {}
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	SetTarget = function(map, x, y, label) nav[#nav + 1] = { map, x, y } return true end,
 	StartTrip = function() end,
 }
@@ -838,7 +838,7 @@ emit({ old, none })"#);
 fn runtime_an_entrance_in_the_other_faction_s_land_warns_that_faction_only_and_the_arrow_carries_it() {
 	let out = run(r#"
 local nav = {}
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	SetTarget = function(map, x, y, label, f, stop, z, warning) nav[#nav + 1] = { label, stop, warning or false } return true end,
 	StartTrip = function() end,
 }

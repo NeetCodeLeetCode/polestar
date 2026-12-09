@@ -22,7 +22,7 @@ local function panel(slots, pct)
 end
 return {
 	setup = function()
-		w, GF = stub.world, Polestar.UI.GuideFrame
+		w, GF = stub.world, HopHopQuest.UI.GuideFrame
 		H = GF.parts.here
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.setLevel(10)
@@ -38,18 +38,18 @@ return {
 			[102] = { id = 102, name = "Brog Hamfist", subName = "General Supplies", faction = "A", spawns = { { map = 1429, x = 43, y = 65 } } },
 		}
 		local roles = { repair = { 101 }, vendor = { 102 } }
-		Polestar.Codex = {
+		HopHopQuest.Codex = {
 			IsLoaded = function() return true end,
 			Load = function() return true end,
 			WithRole = function(r) return roles[r] or {} end,
 			Npc = function(id) return npcs[id] end,
 		}
-		Polestar.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/sell", pack = "test", title = "Sell", minLevel = 1, maxLevel = 20, steps = {
+		HopHopQuest.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/sell", pack = "test", title = "Sell", minLevel = 1, maxLevel = 20, steps = {
 			{ title = "The farm", goals = { { t = "goto", map = 1429, x = 60, y = 40 } } },
 		} })
-		Polestar.Engine.SetGuide("test/sell")
+		HopHopQuest.Engine.SetGuide("test/sell")
 		stub.fire("QUEST_LOG_UPDATE")
 		stub.advance(0.6)
 	end,

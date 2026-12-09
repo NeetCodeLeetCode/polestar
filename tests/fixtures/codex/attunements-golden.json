@@ -1,5 +1,5 @@
 {
-  "_about": "Every attunement and key our pipeline builds from the Codex (tools/lib/codex/attunements.js, forge_data::codex::attune), one line per step, reviewed in the 0.4.3 audit. The dungeons-attune addontest compares the build with it; POLESTAR_WRITE_GOLDEN=1 rewrites it after a reviewed change.",
+  "_about": "Every attunement and key our pipeline builds from the Codex (tools/lib/codex/attunements.js, forge_data::codex::attune), one line per step, reviewed in the 0.4.3 audit. The dungeons-attune addontest compares the build with it; HOPHOPQUEST_WRITE_GOLDEN=1 rewrites it after a reviewed change.",
   "attunements": {
     "onyxias-lair:drakefire-h": {
       "head": "key each faction=\"H\" level=55 item=16309",

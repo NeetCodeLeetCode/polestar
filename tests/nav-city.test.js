@@ -21,8 +21,8 @@ function folder(doc) {
 	const cg = new CellGrid({ C: 16, NX: 1, NY: 1, CX0: 0, CY0: 0 });
 	cg.cluster(0).val.fill(1);
 	cg.finish();
-	const { files } = packFiles({ map: 0, cg, maps: encodeMaps(cg, buildHpa(cg)), global: 'PolestarPathData', gen: '-- nav-city test map' });
-	const dir = tmpdir('polestar-city-');
+	const { files } = packFiles({ map: 0, cg, maps: encodeMaps(cg, buildHpa(cg)), global: 'HopHopQuestPathData', gen: '-- nav-city test map' });
+	const dir = tmpdir('hophopquest-city-');
 	fs.mkdirSync(path.join(dir, 'Nav'));
 	for (const [name, text] of files) fs.writeFileSync(path.join(dir, 'Nav', name), text);
 	fs.writeFileSync(path.join(dir, 'Nav', 'Nav.xml'), `<Ui>\n${files.map(([name]) => `\t<Script file="${name}"/>`).join('\n')}\n</Ui>\n`);
@@ -77,14 +77,14 @@ test('trail tiles: negative heights, many levels and long cell gaps round-trip t
 test('a held-out replay refuses shipped trails when the training-only layer is missing', async () => {
 	const { gate } = require('../tools/lib/nav/city/gate');
 	const nav = folder({ format: 1, k: 3, cells: 128, maps: {} });
-	const priv = tmpdir('polestar-city-private-');
+	const priv = tmpdir('hophopquest-city-private-');
 	const replay = () => gate({ nav, priv, maps: [] });
 	await assert.rejects(replay(), /Trails-train\.lua/);
 	// A maps-only pack inherits the repository TOC and its shipped trail data.
 	fs.rmSync(path.join(nav, 'Trails'), { recursive: true });
 	await assert.rejects(replay(), /Trails-train\.lua/);
 	// A baseline from before trails existed has no training-layer prerequisite.
-	fs.writeFileSync(path.join(nav, 'Polestar_Nav.toc'), 'Nav/Nav.xml\n');
+	fs.writeFileSync(path.join(nav, 'HopHopQuest_Nav.toc'), 'Nav/Nav.xml\n');
 	assert.equal((await replay()).trails, "the folder's own");
 });
 

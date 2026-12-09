@@ -1,8 +1,8 @@
 //! What every scene shares: the release under test (an unpacked release zip), installed the way the client
 //! installs it, and the counters of what the player sees, hears and has done for them.
 //!
-//! - [`release`]: `$POLESTAR_ADDON_DIR`, the AddOns folder an unpacked `Polestar-<v>.zip` (and the Recorder's)
-//!   made; [`previous`]: `$POLESTAR_PREVIOUS_ADDON_DIR`, the live release's, for the update scene.
+//! - [`release`]: `$HOPHOPQUEST_ADDON_DIR`, the AddOns folder an unpacked `HopHopQuest-<v>.zip` (and the Recorder's)
+//!   made; [`previous`]: `$HOPHOPQUEST_PREVIOUS_ADDON_DIR`, the live release's, for the update scene.
 //!   `rust/scripts/scenes.sh` sets both. Without them every scene skips with a line saying so (the workspace
 //!   test run has no release zip); the script refuses to call a run that skipped a pass.
 //! - [`play`]: one run on the client stub. The addons that load at login (no `## LoadOnDemand: 1`) load at
@@ -22,27 +22,27 @@ use forge_addontest::{lua_string, run_addon_output, Addon, Output, RunAddon};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
-/// The release under test, None (the scene skips) when `$POLESTAR_ADDON_DIR` is unset.
+/// The release under test, None (the scene skips) when `$HOPHOPQUEST_ADDON_DIR` is unset.
 pub fn release() -> Option<PathBuf> {
-	folder("POLESTAR_ADDON_DIR")
+	folder("HOPHOPQUEST_ADDON_DIR")
 }
 
-/// The live release (the update scene's "before"), None when `$POLESTAR_PREVIOUS_ADDON_DIR` is unset.
+/// The live release (the update scene's "before"), None when `$HOPHOPQUEST_PREVIOUS_ADDON_DIR` is unset.
 pub fn previous() -> Option<PathBuf> {
-	folder("POLESTAR_PREVIOUS_ADDON_DIR")
+	folder("HOPHOPQUEST_PREVIOUS_ADDON_DIR")
 }
 
 fn folder(var: &str) -> Option<PathBuf> {
 	let dir = PathBuf::from(std::env::var_os(var)?);
-	assert!(dir.join("Polestar/Polestar.toc").exists(), "${var}={}: no Polestar/Polestar.toc there (an unpacked release zip's AddOns folder)", dir.display());
+	assert!(dir.join("HopHopQuest/HopHopQuest.toc").exists(), "${var}={}: no HopHopQuest/HopHopQuest.toc there (an unpacked release zip's AddOns folder)", dir.display());
 	Some(dir)
 }
 
-/// The release, or None after a line saying the scene skipped (no `$POLESTAR_ADDON_DIR`).
+/// The release, or None after a line saying the scene skipped (no `$HOPHOPQUEST_ADDON_DIR`).
 pub fn release_or_skip() -> Option<PathBuf> {
 	let dir = release();
 	if dir.is_none() {
-		skip("POLESTAR_ADDON_DIR is unset (run rust/scripts/scenes.sh <release zip>)");
+		skip("HOPHOPQUEST_ADDON_DIR is unset (run rust/scripts/scenes.sh <release zip>)");
 	}
 	dir
 }
@@ -59,10 +59,10 @@ pub fn load_on_demand(dir: &Path, name: &str) -> bool {
 	std::fs::read_to_string(dir.join(name).join(format!("{name}.toc"))).is_ok_and(|t| t.lines().any(|l| l.trim().replace(' ', "").eq_ignore_ascii_case("##LoadOnDemand:1")))
 }
 
-/// A release folder, installed: the addons the client loads at login (in the client's order: Polestar
+/// A release folder, installed: the addons the client loads at login (in the client's order: HopHopQuest
 /// first, then the rest as the release lists them, then the Recorder), and the Lua that registers every
 /// load-on-demand folder with the stubbed client (stub.packs, stub.addons), with the TOC fields the Skin API reads
-/// (`X-Polestar-Skin`, `X-Polestar-Layout…`: Polestar_Skins' skins and layout, which load when one is wanted).
+/// (`X-HopHopQuest-Skin`, `X-HopHopQuest-Layout…`: HopHopQuest_Skins' skins and layout, which load when one is wanted).
 pub struct Install {
 	pub login: Vec<Addon>,
 	pub names: Vec<String>,
@@ -73,12 +73,12 @@ pub struct Install {
 pub fn install(dir: &Path) -> Install {
 	let mut all = forge_release::addons::release_addons(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())).names;
 	// The previous release (the update scene's "before") has only the folders it shipped: a folder this release
-	// added (Polestar_FreeMode after 0.4.3) is not there. The release under test must have every one.
+	// added (HopHopQuest_FreeMode after 0.4.3) is not there. The release under test must have every one.
 	if previous().as_deref() == Some(dir) {
 		all.retain(|n| dir.join(n).join(format!("{n}.toc")).exists());
 	}
-	if dir.join("Polestar_Recorder/Polestar_Recorder.toc").exists() {
-		all.push("Polestar_Recorder".into());
+	if dir.join("HopHopQuest_Recorder/HopHopQuest_Recorder.toc").exists() {
+		all.push("HopHopQuest_Recorder".into());
 	}
 	let (demand, login): (Vec<String>, Vec<String>) = all.into_iter().partition(|n| load_on_demand(dir, n));
 	let mut lua = vec!["stub.packs = stub.packs or {}".to_string()];
@@ -95,7 +95,7 @@ pub fn install(dir: &Path) -> Install {
 		let skin_api: Vec<String> = toc
 			.lines()
 			.filter_map(|l| l.strip_prefix("##")?.split_once(':'))
-			.filter(|(k, _)| k.trim().starts_with("X-Polestar-Skin") || k.trim().starts_with("X-Polestar-Layout"))
+			.filter(|(k, _)| k.trim().starts_with("X-HopHopQuest-Skin") || k.trim().starts_with("X-HopHopQuest-Layout"))
 			.map(|(k, v)| format!("[{}] = {}", lua_string(k.trim()), lua_string(v.trim())))
 			.collect();
 		if !skin_api.is_empty() {
@@ -143,12 +143,12 @@ end
 local function copy(t) local o = {} for k, v in pairs(t) do o[k] = v end return o end
 local function sum(t) local n = 0 for _, v in pairs(t) do n = n + v end return n end
 
--- After login (Polestar is loaded): count rare alerts and rare cards.
+-- After login (HopHopQuest is loaded): count rare alerts and rare cards.
 function Scene.watch()
 	if Scene.watching then return end
 	Scene.watching = true
-	if Polestar and Polestar.On then Polestar.On("RARE_SPOTTED", function() Scene.rares = Scene.rares + 1 end) end
-	local toast = Polestar and Polestar.Rares and Polestar.Rares.Toast
+	if HopHopQuest and HopHopQuest.On then HopHopQuest.On("RARE_SPOTTED", function() Scene.rares = Scene.rares + 1 end) end
+	local toast = HopHopQuest and HopHopQuest.Rares and HopHopQuest.Rares.Toast
 	if toast and toast.Show then
 		local show = toast.Show
 		toast.Show = function(...) Scene.cards = Scene.cards + 1; return show(...) end

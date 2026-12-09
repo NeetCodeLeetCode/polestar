@@ -1,7 +1,7 @@
 -- env: ui
--- The Theme page (Polestar_Options/UI/Looks/Theme.lua; Theme/Theme.lua, SkinApi.lua, Widgets.lua): every setting on
--- live Polestar text and windows: strings in each role and subject colour, a panel, the starlit band, the guide
--- window with a guide open, an animation, the game menu's Polestar button.
+-- The Theme page (HopHopQuest_Options/UI/Looks/Theme.lua; Theme/Theme.lua, SkinApi.lua, Widgets.lua): every setting on
+-- live HopHopQuest text and windows: strings in each role and subject colour, a panel, the starlit band, the guide
+-- window with a guide open, an animation, the game menu's HopHopQuest button.
 local T, W, GF
 local body, heading, small, muted, dim, panel, sky
 local subjects = {}
@@ -15,13 +15,13 @@ local function frame()
 	local e = GF.psBorder and GF.psBorder[1]
 	local on = e ~= nil and e:IsShown()
 	return { border = on, colour = on and rgba(e) or false, px = on and e:GetHeight() or false,
-		band = select(4, Polestar.UI.GuideFrame.parts.band:GetVertexColor()), shadow = GF.psShadow ~= nil and GF.psShadow:IsShown() and select(4, GF.psShadow:GetVertexColor()) or false,
+		band = select(4, HopHopQuest.UI.GuideFrame.parts.band:GetVertexColor()), shadow = GF.psShadow ~= nil and GF.psShadow:IsShown() and select(4, GF.psShadow:GetVertexColor()) or false,
 		ground = ground(GF) }
 end
 local function subject(name) return function() return textRgb(subjects[name]) end end
 return {
 	setup = function()
-		T, W = Polestar.Theme, Polestar.Widgets
+		T, W = HopHopQuest.Theme, HopHopQuest.Widgets
 		-- The UI stub's player has no class: a Warrior's, for the class accent.
 		if not UnitClass then
 			UnitClass = function(unit) if unit == "player" then return "Warrior", "WARRIOR", 1 end end
@@ -29,7 +29,7 @@ return {
 			T.Refresh()
 		end
 		uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
-		GF = PolestarGuideFrame
+		GF = HopHopQuestGuideFrame
 		body, heading = W.Text(UIParent, "body", "text"), W.Text(UIParent, "heading", "text")
 		small, muted, dim = W.Text(UIParent, "small", "textDim"), W.Text(UIParent, "small", "textMuted"), W.Text(UIParent, "body", "textDim")
 		body:SetText("Hello"); heading:SetText("Title")
@@ -44,9 +44,9 @@ return {
 		["ui.skin"] = { value = "halo", probe = function() return { T.SkinId(), ground(GF), font(body) } end },
 		["Theme:Variant"] = { with = { ["ui.skin"] = "duo" }, value = "deep", probe = function() return { T.Accent() } end },
 		["Theme:Apply HopHopQuest's layout"] = { press = true, with = { ["ui.skin"] = "duo" }, probe = function() return font(body)[3] end,
-			cleanup = function() Polestar.Set("ui.fontOutline", nil) end },
+			cleanup = function() HopHopQuest.Set("ui.fontOutline", nil) end },
 		["Theme:Undo layout"] = { press = true, with = { ["ui.skin"] = "duo" }, prepare = function() T.ApplySkinPreset("duo") end,
-			probe = function() return font(body)[3] end, cleanup = function() Polestar.Set("ui.fontOutline", nil) end },
+			probe = function() return font(body)[3] end, cleanup = function() HopHopQuest.Set("ui.fontOutline", nil) end },
 		["ui.accent"] = function() return { T.Accent() } end,
 		["ui.classAccent"] = function() return { T.Accent() } end,
 		["ui.scheme"] = { value = "graphite", probe = function() return ground(GF) end },
@@ -82,17 +82,17 @@ return {
 		["ui.haze"] = function() return { T.Color("haze") } end,
 		["ui.hairlineOpacity"] = function() return frame() end,
 		["ui.rim"] = function() return T.ShowsRim() end,
-		-- The game menu (Esc) open: its Polestar button.
+		-- The game menu (Esc) open: its HopHopQuest button.
 		["ui.gameMenuButton"] = function()
 			GameMenuFrame:Show(); stub.advance(0.1)
-			local shown = _G.PolestarGameMenuButton ~= nil and PolestarGameMenuButton:IsVisible()
+			local shown = _G.HopHopQuestGameMenuButton ~= nil and HopHopQuestGameMenuButton:IsVisible()
 			GameMenuFrame:Hide()
 			return shown
 		end,
-		["ui.reduceMotion"] = function() return Polestar.Anim.Reduced() end,
+		["ui.reduceMotion"] = function() return HopHopQuest.Anim.Reduced() end,
 		["ui.animSpeed"] = function()
 			local o = CreateFrame("Frame", nil, UIParent)
-			Polestar.Anim.To(o, "alpha", 0, 1, 0.2)
+			HopHopQuest.Anim.To(o, "alpha", 0, 1, 0.2)
 			return o.psTweens.alpha.dur
 		end,
 	},

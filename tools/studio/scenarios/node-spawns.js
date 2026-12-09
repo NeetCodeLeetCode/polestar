@@ -5,7 +5,7 @@
 //   <case>-mm-<scale>    the minimap at UI scale 1 and 0.64: the hollow rings over the zone's painting (a stand-in for
 //                        the minimap's ground: the studio has no minimap tiles), some with a tracking blip inside
 //                        (gold dots, simulated: the game draws them)
-//   <case>-window        the guide window on the step (polestar look) at 340 px, -window-260 at its narrowest,
+//   <case>-window        the guide window on the step (hophopquest look) at 340 px, -window-260 at its narrowest,
 //                        -atlas and -atlas-260 the same in Atlas, and -compact
 //   arrow-approach       the arrow on the way to the Mining step's picked area: the step's row's words and the place
 //   arrow-rest           the arrow resting inside that area: the profession's glyph and the roam line
@@ -24,7 +24,7 @@ const BLACKSMITHING = 164;
 
 // The guide opened at its first step with a gathering area goal of kind `t` whose title starts with `title` (else its
 // first such step), the player at `at`, the skills given.
-const OPEN = ({ guide, title, t = 'skill', at, skills, extra = '' }) => `local w, E = stub.world, Polestar.Engine
+const OPEN = ({ guide, title, t = 'skill', at, skills, extra = '' }) => `local w, E = stub.world, HopHopQuest.Engine
 ${skills.map(([line, name, rank]) => `w.learnSkill(${line}, ${JSON.stringify(name)}, ${rank}, 75)`).join('\n')}
 stub.fire("SKILL_LINES_CHANGED")
 w.moveTo(${at[0]}, ${at[1]}, ${at[2]}); play.syncZone()
@@ -43,12 +43,12 @@ for i, s in ipairs(G.steps) do
 end
 if titled or first then E.Goto(titled or first) end
 stub.advance(2)
-Polestar.Fire("AREA_CHANGED")
+HopHopQuest.Fire("AREA_CHANGED")
 stub.advance(1)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)
-Polestar.Nav.layers.Update()
+HopHopQuest.Nav.layers.Update()
 stub.advance(0.5)`;
 
 const CASES = {
@@ -60,20 +60,20 @@ const CASES = {
 		skills: [[SKINNING, 'Skinning', 5]] }),
 	'smith-get': OPEN({ guide: 'forever/professions/blacksmithing', title: 'Get', t: 'collect', at: [1412, 45.5, 80.5, 'Mulgore', 'Red Cloud Mesa'],
 		skills: [[BLACKSMITHING, 'Blacksmithing', 1], [MINING, 'Mining', 20]],
-		extra: 'Polestar.Materials.SetWay("forever/professions/blacksmithing", 2835, "gather")' }),
+		extra: 'HopHopQuest.Materials.SetWay("forever/professions/blacksmithing", 2835, "gather")' }),
 	fishing: OPEN({ guide: 'forever/professions/fishing', title: 'Fish', at: [1412, 44.0, 63.0, 'Mulgore', 'Stonebull Lake'],
 		skills: [[356, 'Fishing', 1]] }),
 };
 
 const SCALE = (s) => `UIParent:SetScale(${s})
-Polestar.UI.GuideFrame.Layout()
-Polestar.Nav.layers.Update()
+HopHopQuest.UI.GuideFrame.Layout()
+HopHopQuest.Nav.layers.Update()
 stub.advance(0.5)`;
 
 // The zone's painting under the minimap's disc, at the minimap's yards (Pins.MinimapView), the player at its middle;
 // then a gold dot (the tracking blip, simulated) inside every third ring within tracking range.
 const GROUND = `do
-	local C, P = Polestar.Compat, Polestar.Pins
+	local C, P = HopHopQuest.Compat, HopHopQuest.Pins
 	local map = stub.world.map
 	local radius = P.MinimapView()
 	local half = Minimap:GetWidth() / 2
@@ -94,7 +94,7 @@ const GROUND = `do
 	ground:SetFrameLevel(math.max(0, Minimap:GetFrameLevel() - 1))
 	ground:SetClipsChildren(true)
 	local mask = ground:CreateMaskTexture()
-	mask:SetTexture("Interface\\\\AddOns\\\\Polestar\\\\Media\\\\Nav\\\\pin-fill")
+	mask:SetTexture("Interface\\\\AddOns\\\\HopHopQuest\\\\Media\\\\Nav\\\\pin-fill")
 	mask:SetPoint("CENTER")
 	mask:SetSize(140 * 64 / 42, 140 * 64 / 42)
 	if info and tex then
@@ -120,7 +120,7 @@ const GROUND = `do
 					n = n + 1
 					if n % 3 == 1 then
 						local b = ground:CreateTexture(nil, "ARTWORK")
-						b:SetTexture("Interface\\\\AddOns\\\\Polestar\\\\Media\\\\Nav\\\\pin-fill")
+						b:SetTexture("Interface\\\\AddOns\\\\HopHopQuest\\\\Media\\\\Nav\\\\pin-fill")
 						b:SetVertexColor(1, 0.82, 0.1, 1)
 						b:SetSize(10 * 64 / 42 * 0.6, 10 * 64 / 42 * 0.6)
 						b:SetPoint("CENTER", Minimap, "CENTER", x, y)
@@ -136,12 +136,12 @@ const MAP = (map) => `play.openMap(${map})
 stub.advance(0.5)`;
 
 const shots = {};
-const look = skins.pick('polestar', null);
+const look = skins.pick('hophopquest', null);
 // Where the minimap shots stand: among the step's spawns (the window's and the map's shots stand in the area).
 const MM_AT = { 'mulgore-copper': [1412, 52.0, 86.0], 'durotar-herbs': [1411, 44.0, 62.0], skinning: [1412, 48.0, 64.0], 'smith-get': [1412, 52.0, 86.0], fishing: [1412, 44.0, 63.0] };
 const MOVE = ([map, x, y]) => `stub.world.moveTo(${map}, ${x}, ${y})
 stub.advance(0.5)
-Polestar.Nav.layers.Update()
+HopHopQuest.Nav.layers.Update()
 stub.advance(0.5)`;
 for (const [name, lua] of Object.entries(CASES)) {
 	const map = name === 'durotar-herbs' ? 1411 : 1412;
@@ -154,35 +154,35 @@ for (const [name, lua] of Object.entries(CASES)) {
 			capture: ['Minimap'], pad: 12, lua: `${look}\n${lua}\n${MOVE(MM_AT[name])}\n${SCALE(s)}\n${GROUND}`,
 		};
 	}
-	// The window at its default width (340) and its narrowest (260), polestar and Atlas: the spawns line keeps one line.
-	const ATLAS = `${skins.loadSkin('Polestar_Skins')}\nPolestar.Set("ui.layout", "atlas")\nstub.advance(0.5)`;
-	const WIDTH = (w) => `Polestar.Set("ui.width", ${w})\nstub.advance(0.5)\nPolestar.UI.GuideFrame.Layout()\nstub.advance(0.5)`;
-	for (const [tag, w] of [['', 340], ['-260', 'Polestar.UI.MIN_WIDTH']]) {
-		shots[`${name}-window${tag}`] = { title: `${name}: the guide window on the step (${tag ? 'narrowest' : 'default width'})`, capture: ['PolestarGuideFrame'], lua: `${look}\n${lua}\n${WIDTH(w)}` };
+	// The window at its default width (340) and its narrowest (260), hophopquest and Atlas: the spawns line keeps one line.
+	const ATLAS = `${skins.loadSkin('HopHopQuest_Skins')}\nHopHopQuest.Set("ui.layout", "atlas")\nstub.advance(0.5)`;
+	const WIDTH = (w) => `HopHopQuest.Set("ui.width", ${w})\nstub.advance(0.5)\nHopHopQuest.UI.GuideFrame.Layout()\nstub.advance(0.5)`;
+	for (const [tag, w] of [['', 340], ['-260', 'HopHopQuest.UI.MIN_WIDTH']]) {
+		shots[`${name}-window${tag}`] = { title: `${name}: the guide window on the step (${tag ? 'narrowest' : 'default width'})`, capture: ['HopHopQuestGuideFrame'], lua: `${look}\n${lua}\n${WIDTH(w)}` };
 		shots[`${name}-atlas${tag}`] = {
-			title: `${name}: the guide window on the step, Atlas (${tag ? 'narrowest' : 'default width'})`, capture: ['PolestarGuideFrame', 'PolestarGuideFrameCards'],
+			title: `${name}: the guide window on the step, Atlas (${tag ? 'narrowest' : 'default width'})`, capture: ['HopHopQuestGuideFrame', 'HopHopQuestGuideFrameCards'],
 			lua: `${look}\n${ATLAS}\n${lua}\n${WIDTH(w)}`,
 		};
 	}
 	shots[`${name}-compact`] = {
-		title: `${name}: the guide window on the step, compact`, capture: ['PolestarGuideFrame'],
-		lua: `${look}\n${lua}\nPolestar.Set("ui.compact", true)\nstub.advance(0.5)\nPolestar.UI.GuideFrame.Layout()\nstub.advance(0.5)`,
+		title: `${name}: the guide window on the step, compact`, capture: ['HopHopQuestGuideFrame'],
+		lua: `${look}\n${lua}\nHopHopQuest.Set("ui.compact", true)\nstub.advance(0.5)\nHopHopQuest.UI.GuideFrame.Layout()\nstub.advance(0.5)`,
 	};
 }
 // The arrow on the way to the Mining step's picked area: "Mine Copper Veins in <area>", the step's row's words.
 shots['arrow-approach'] = {
 	title: 'The arrow on the way to the picked area: the action row\'s words and the place',
-	capture: ['PolestarNavArrow'], pad: 30,
-	lua: `${look}\n${CASES['mulgore-copper']}\nPolestar.Set("ui.reduceMotion", true)\nstub.advance(2)`,
+	capture: ['HopHopQuestNavArrow'], pad: 30,
+	lua: `${look}\n${CASES['mulgore-copper']}\nHopHopQuest.Set("ui.reduceMotion", true)\nstub.advance(2)`,
 };
 // The arrow resting inside that area (the player in its subzone): the Mining glyph in the dial (Reduce Motion holds
 // its swell still) and the roam line, "Roam <area> for Copper Veins" over "Veins show on your minimap".
 shots['arrow-rest'] = {
 	title: 'The arrow resting in the picked area: the profession\'s glyph, "Roam <area> for …", "Veins show on your minimap"',
-	capture: ['PolestarNavArrow'], pad: 30,
-	lua: `${look}\n${CASES['mulgore-copper']}\nPolestar.Set("ui.reduceMotion", true)
+	capture: ['HopHopQuestNavArrow'], pad: 30,
+	lua: `${look}\n${CASES['mulgore-copper']}\nHopHopQuest.Set("ui.reduceMotion", true)
 do
-	local t = Polestar.Nav.GetTarget()
+	local t = HopHopQuest.Nav.GetTarget()
 	local c = assert(t and t.areaCand, "no area target")
 	local w = stub.world
 	-- The studio's client has no AreaTable names (C_Map.GetAreaInfo): the area's subzone is named as the game names it.
@@ -191,7 +191,7 @@ do
 	w.moveTo(c.map, c.x, c.y); play.syncZone()
 	w.subzone = t.place or c.area or ""
 	stub.advance(1)
-	Polestar.Fire("AREA_CHANGED")
+	HopHopQuest.Fire("AREA_CHANGED")
 	stub.advance(2)
 end`,
 };
@@ -199,12 +199,12 @@ end`,
 // words and the place ("To Mine Copper Veins in <area>"), its legs the walks.
 shots.journey = {
 	title: 'The journey to the picked area from Thunder Bluff: "To Mine Copper Veins in <area>" over its legs',
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	lua: `${look}\n${CASES['mulgore-copper']}
 stub.world.moveTo(1456, 37.0, 60.0); play.syncZone()
 stub.world.zone, stub.world.subzone = "Thunder Bluff", ""
 stub.advance(3)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)`,
 };
 
@@ -218,6 +218,6 @@ module.exports = {
 	// The kinds' items (their icons mark the zone maps): ores, herbs, leathers, the Barrens' pools' fish; Fishing's row
 	// item (Raw Brilliant Smallfish). The professions' spells: the skill lines wear their icons (UI.ProfessionIcon).
 	data: { spells: [2575, 2366, 8613, 7620, 2018], items: [2770, 2771, 2835, 2447, 765, 785, 2449, 2318, 2934, 6359, 6256, 6358, 21071, 6522, 6291] },
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots,
 };

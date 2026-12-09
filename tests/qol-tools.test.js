@@ -1,6 +1,6 @@
 'use strict';
 // Quality of Life toolchain: `qol build` (Spirit Healers and flight masters
-// -> addon/Polestar/QoL/Data.lua) and the qol media generator.
+// -> addon/HopHopQuest/QoL/Data.lua) and the qol media generator.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -56,7 +56,7 @@ test('qol build: generated Lua loads into the addon namespace', () => {
 			script: `
 				local ns = { QoL = {} }
 				function ns.QoL.SetData(t) ns.data = t end
-				loadfile(${JSON.stringify(file)})("Polestar", ns)
+				loadfile(${JSON.stringify(file)})("HopHopQuest", ns)
 				emit({ healers = #ns.data.spiritHealers, first = ns.data.spiritHealers[1], fm = ns.data.flightMasters, reagents = ns.data.reagentVendors })
 			`,
 		}).emitted;
@@ -84,13 +84,13 @@ test('qol media: power-of-two TGA glyphs under Media/UI with the qol- prefix', (
 
 test('qol media: every glyph the addon references is generated and committed', () => {
 	// The QoL module's files, and its rows in the settings window's addon.
-	const src = ['Polestar/QoL/Buttons.lua', 'Polestar/QoL/Rewards.lua', 'Polestar/QoL/Flight.lua', 'Polestar/QoL/Death.lua',
-		'Polestar_Options/QoL/Options.lua', 'Polestar_Options/QoL/ButtonsOptions.lua']
+	const src = ['HopHopQuest/QoL/Buttons.lua', 'HopHopQuest/QoL/Rewards.lua', 'HopHopQuest/QoL/Flight.lua', 'HopHopQuest/QoL/Death.lua',
+		'HopHopQuest_Options/QoL/Options.lua', 'HopHopQuest_Options/QoL/ButtonsOptions.lua']
 		.map((f) => fs.readFileSync(path.join(__dirname, '..', 'addon', f), 'utf8'))
 		.join('\n');
 	const used = new Set(src.match(/qol-[a-z]+(?:-[a-z]+)*/g));
 	for (const name of used) {
 		assert.ok(media.textures.includes(name), `${name} generated`);
-		assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'UI', `${name}.tga`)), `${name}.tga committed`);
+		assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Media', 'UI', `${name}.tga`)), `${name}.tga committed`);
 	}
 });

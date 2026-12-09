@@ -16,7 +16,7 @@ const { dist } = require('../../route/geo');
 const { allPoints } = require('./route');
 
 const SKINNABLE_FILE = path.join(__dirname, 'skinnable.json');
-const SKINNABLE_ABOUT = 'The creatures of npcs.json the Forever TrinityCore world database lets a player skin: creature_template type 1 (Beast), or a SkinLootID in creature_template_difficulty (difficulty 0). Written by `node tools/polestar.js profession gathering skinnable`; read by the Skinning loops (tools/lib/professions/gathering/skinning.js).';
+const SKINNABLE_ABOUT = 'The creatures of npcs.json the Forever TrinityCore world database lets a player skin: creature_template type 1 (Beast), or a SkinLootID in creature_template_difficulty (difficulty 0). Written by `node tools/hophopquest.js profession gathering skinnable`; read by the Skinning loops (tools/lib/professions/gathering/skinning.js).';
 let skinnableSet = null;
 function skinnable() {
 	if (!skinnableSet) skinnableSet = new Set(fs.existsSync(SKINNABLE_FILE) ? JSON.parse(fs.readFileSync(SKINNABLE_FILE, 'utf8')).ids : []);

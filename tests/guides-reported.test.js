@@ -65,7 +65,7 @@ for (const [verb, quest] of [['accept', 98393], ['turnin', 98397]]) {
 		if (verb === 'accept') assert.ok(approach.goals.some((g) => g.t === 'level' && g.level === 20));
 		const pack = writeTestPack(compiled.guides, maps);
 		try {
-			const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+			const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 			const states = ['untaken', 'held', 'turnedIn'].map((state) => ({ state, level: 20 }));
 			if (verb === 'accept') states.push({ state: 'untaken', level: 19 });
 			for (const race of ['NightElf', 'Skyborne']) {
@@ -79,8 +79,8 @@ for (const [verb, quest] of [['accept', 98393], ['turnin', 98397]]) {
 								w.addMap(1450, {name="Moonglade", c=1, left=-1381.25, right=-3689.583, top=8491.666, bottom=6952.083})
 								w.addMap(1457, {name="Darnassus", c=1, left=2938.363, right=1880.03, top=10238.316, bottom=9532.587})
 								w.moveTo(1450, 40, 60)`,
-							addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-							saved: { Polestar: 'PolestarDB = {schema=1, settings={behavior={autoSelectGuide=false}}}' },
+							addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+							saved: { HopHopQuest: 'HopHopQuestDB = {schema=1, settings={behavior={autoSelectGuide=false}}}' },
 							script: `do local ns = {}
 								${loads}
 								end
@@ -88,7 +88,7 @@ for (const [verb, quest] of [['accept', 98393], ['turnin', 98397]]) {
 								${state !== 'untaken' ? `w.accept(${quest}, {})` : ''}
 								${state === 'turnedIn' ? `w.turnIn(${quest})` : ''}
 								stub.login(); stub.advance(0.5)
-								local E = Polestar.Engine
+								local E = HopHopQuest.Engine
 								E.SetGuide("forever/class/druid/cat-form"); stub.advance(0.5)
 								emit({step=E.GetStepIndex(), point=E.GetWaypoint(), firstDone=E.GetStepView(1).goals[1].status=="done"})`,
 						}).emitted;
@@ -149,9 +149,9 @@ for (const [side, race] of [['Alliance', 'Dwarf'], ['Horde', 'Orc']]) {
 					w.race, w.raceName, w.faction = "${race}", "${race}", "${side}"
 					w.class, w.className, w.classID, w.level = "SHAMAN", "Shaman", 7, 30
 					${codex.stubLua}`,
-				addons: ['Polestar', { name: 'Polestar_Guides', files: pack.scripts }],
+				addons: ['HopHopQuest', { name: 'HopHopQuest_Guides', files: pack.scripts }],
 				login: true,
-				script: `local L, E, G = Polestar.Lookup, Polestar.Engine, Polestar.Guides
+				script: `local L, E, G = HopHopQuest.Lookup, HopHopQuest.Engine, HopHopQuest.Guides
 					local result = {}
 					for _, item in ipairs({5175, 5176, 5177, 5178}) do
 						local id, reason = L.Guide("item", item)
@@ -164,7 +164,7 @@ for (const [side, race] of [['Alliance', 'Dwarf'], ['Horde', 'Orc']]) {
 					local curated = L.CuratedGuide("item", 5177)
 					local id = L.Guide("item", 5177)
 					emit({ curated = curated or false, opened = id or false,
-						matches = curated and G.GuideMatches(G.Get(curated), Polestar.Compat.GetPlayerInfo()) or false,
+						matches = curated and G.GuideMatches(G.Get(curated), HopHopQuest.Compat.GetPlayerInfo()) or false,
 						active = E.GetGuide() and E.GetGuide().id or false })`,
 			}).emitted;
 			assert.deepEqual(opened.map((r) => r.opened), TOTEMS.map(([, element]) => `forever/class/shaman/call-of-${element}-${side.toLowerCase()}`));
@@ -218,12 +218,12 @@ test('Paladin Warhorse (Forsaken): only Undead Paladins see it, and it ends hand
 		const [seen] = runAddon({
 			stubs: ['stub_world.lua'],
 			before: 'stub.world.level = 40',
-			addons: ['Polestar', { name: 'Polestar_Guides', files: pack.scripts }],
+			addons: ['HopHopQuest', { name: 'HopHopQuest_Guides', files: pack.scripts }],
 			login: true,
-			script: `local G, w, out = Polestar.Guides, stub.world, {}
+			script: `local G, w, out = HopHopQuest.Guides, stub.world, {}
 				for _, p in ipairs(${JSON.stringify(players).replace(/\[/g, '{').replace(/\]/g, '}')}) do
 					w.race, w.raceName, w.faction, w.class, w.className = p[1], p[1], p[2], p[3], p[4]
-					out[#out + 1] = G.GuideMatches(G.Get("${id}"), Polestar.Compat.GetPlayerInfo()) and true or false
+					out[#out + 1] = G.GuideMatches(G.Get("${id}"), HopHopQuest.Compat.GetPlayerInfo()) and true or false
 				end
 				emit(out)`,
 		}).emitted;
@@ -318,7 +318,7 @@ for (const [name, verb, quest, level, races] of [
 		if (verb === 'accept') assert.ok(approach.goals.some((g) => g.t === 'level' && g.level === level));
 		const pack = writeTestPack(compiled.guides, maps);
 		try {
-			const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+			const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 			const states = ['untaken', 'held', 'turnedIn'].map((state) => ({ state, playerLevel: level }));
 			if (verb === 'accept') states.push({ state: 'untaken', playerLevel: level - 1 });
 			for (const race of races) {
@@ -332,8 +332,8 @@ for (const [name, verb, quest, level, races] of [
 								w.addMap(1450, {name="Moonglade", c=1, left=-1381.25, right=-3689.583, top=8491.666, bottom=6952.083})
 								w.addMap(1457, {name="Darnassus", c=1, left=2938.363, right=1880.03, top=10238.316, bottom=9532.587})
 								w.moveTo(1450, 40, 60)`,
-							addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-							saved: { Polestar: 'PolestarDB = {schema=1, settings={behavior={autoSelectGuide=false}}}' },
+							addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+							saved: { HopHopQuest: 'HopHopQuestDB = {schema=1, settings={behavior={autoSelectGuide=false}}}' },
 							script: `do local ns = {}
 								${loads}
 								end
@@ -341,7 +341,7 @@ for (const [name, verb, quest, level, races] of [
 								${state !== 'untaken' ? `w.accept(${quest}, {})` : ''}
 								${state === 'turnedIn' ? `w.turnIn(${quest})` : ''}
 								stub.login(); stub.advance(0.5)
-								local E = Polestar.Engine
+								local E = HopHopQuest.Engine
 								E.SetGuide("forever/class/druid/${name}"); stub.advance(0.5)
 								emit({step=E.GetStepIndex(), point=E.GetWaypoint(), firstDone=E.GetStepView(1).goals[1].status=="done"})`,
 						}).emitted;
@@ -445,7 +445,7 @@ test(`${MULGORE}: Sharing the Land leads to each gnoll objective and resumes par
 				race: 'Tauren', faction: 'Horde', cls,
 				before: 'w.level=12;w.onQuest(745,{{required=10},{required=8},{required=5}})',
 				script: `
-local E=Polestar.Engine;E.Goto(${si})
+local E=HopHopQuest.Engine;E.Goto(${si})
 local function snap()
  local p=E.GetWaypoint();local v=p and E.GetGuide().steps[p.stepIndex].goals[p.goalIndex]
  return p and {map=p.map,x=p.x,y=p.y,quest=v.quest,npc=v.npc,oi=v.oi}or false
@@ -1660,19 +1660,19 @@ function greyInDarkshore(level) {
 	const { guides } = compileSources(files.map((file) => ({ file, text: fs.readFileSync(file, 'utf8') })), data);
 	const { dir, scripts } = writeTestPack(guides, data);
 	try {
-		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 		const { emitted } = runAddon({
 			stubs: ['stub_world.lua'],
 			before: `local w = stub.world
 				w.race, w.raceName, w.faction, w.class, w.className = "Human", "Human", "Alliance", "WARRIOR", "Warrior"
 				w.level = ${level}`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-			saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true, autoSelectGuide = false } } }' },
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+			saved: { HopHopQuest: 'HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true, autoSelectGuide = false } } }' },
 			script: `do local ns = {}
 				${loads}
 				end
 				stub.login(); stub.advance(0.5)
-				local E = Polestar.Engine
+				local E = HopHopQuest.Engine
 				E.SetGuide("forever/alliance/03-darkshore")
 				local skipped, kept = {}, {}
 				for i = 1, #E.GetGuide().steps do
@@ -1782,20 +1782,20 @@ function engineRun(guide, who, { before = '', after = '', script, data: own, tex
 	const { guides } = compileSources([{ file, text: text ?? fs.readFileSync(file, 'utf8') }], ref);
 	const { dir, scripts } = writeTestPack(guides, ref);
 	try {
-		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 		const { emitted } = runAddon({
 			stubs: ['stub_world.lua'],
 			before: `local w = stub.world
 				w.race, w.raceName, w.faction, w.class, w.className = "${who.race}", "${who.raceName}", "${who.faction}", "${who.cls}", "${who.className}"
 				w.level = ${who.level}
 				${before}`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-			saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+			saved: { HopHopQuest: 'HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
 			script: `do local ns = {}
 				${loads}
 				end
 				stub.login(); stub.advance(0.5)
-				local E = Polestar.Engine
+				local E = HopHopQuest.Engine
 				E.SetGuide("${guide.replace(/\.guide$/, '')}")
 				${after}
 				stub.advance(0.5)
@@ -4724,7 +4724,7 @@ const navIndex = fs.existsSync(path.join(NAV, 'index.json')) ? JSON.parse(fs.rea
 const navSkip =
 	skip ||
 	needs('travel.json', 'zones.json') ||
-	(!navIndex ? 'no navigation build in data/local/nav (node tools/polestar.js nav build)' : navIndex.version !== require('../tools/lib/nav/grid/format').VERSION ? `data/local/nav is tile version ${navIndex.version}: rebuild it (node tools/polestar.js nav build)` : false);
+	(!navIndex ? 'no navigation build in data/local/nav (node tools/hophopquest.js nav build)' : navIndex.version !== require('../tools/lib/nav/grid/format').VERSION ? `data/local/nav is tile version ${navIndex.version}: rebuild it (node tools/hophopquest.js nav build)` : false);
 
 test("Fitz's playtest: every goto at a boat, zeppelin or tram stop is on its deck or pier, not in the water", { skip: navSkip }, () => {
 	const { openNav } = require('../tools/lib/nav/path');
@@ -5031,7 +5031,7 @@ test(`${ELWYNN}: Syfin's report (#221): Croaky's Head is an optional extra; Ridg
 		// Croaky's Head (the step it is handed in from, and where the arrow
 		// leads). The game takes no turn-in for a quest the player does not hold.
 		const watch = (head) => `
-			local E, w = Polestar.Engine, stub.world
+			local E, w = HopHopQuest.Engine, stub.world
 			local murlocs, ridge = false, false
 			local progress, turnIn = w.progress, w.turnIn
 			w.progress = function(q, ...)
@@ -5150,7 +5150,7 @@ test('#246: every goal with Tirion leads to Tirion Fordring at his hut, never to
 // standing beside it through the crossing to the other zone and back (the
 // travel planner takes the target's zone from its map). Drops count when no
 // dropper is listed in the goal's zone. Needs Forever's list cache
-// (data/sources/web/codex, `polestar codex build`).
+// (data/sources/web/codex, `hophopquest codex build`).
 const NEIGHBOUR_MAP = new Set([
 	// The optional hand-in at Garush shares a step with the Alliance's at Pureheart in Western Plaguelands.
 	'forever/reputation/argent-dawn.guide talk npc 10839',
@@ -5369,7 +5369,7 @@ test(`${WESTFALL}: Smuve's report (#298): the Molsen Farm step does not wait for
 		// right-clicked there. Recorded: the farm step's goals for the Assembly
 		// and its quest, and where Harvesting the Harvesters is handed in.
 		const watch = (assembly) => `
-			local E, w = Polestar.Engine, stub.world
+			local E, w = HopHopQuest.Engine, stub.world
 			local farm, turnedIn = false, false
 			local addItem, progress, turnIn = w.addItem, w.progress, w.turnIn
 			w.addItem = function(item, ...)
@@ -6165,10 +6165,10 @@ test("forever/miscellaneous/cozy-sleeping-bag.guide: dgc1980's report (#563): Al
 	const horde = before.filter(side('Horde'));
 	const [hubs] = runAddon({
 		stubs: ['stub_encoding.lua'],
-		addons: ['Polestar_Nav'],
+		addons: ['HopHopQuest_Nav'],
 		script: `
 local out = {}
-for _, h in ipairs(PolestarPathData[1].hubs) do
+for _, h in ipairs(HopHopQuestPathData[1].hubs) do
 	if h.id == "horde-honors-stand" or h.id == "horde-sun-rock-retreat" then
 		for _, d in ipairs(h.disks) do out[#out + 1] = { d[1], d[2], d[3], h.id } end
 	end
@@ -6555,7 +6555,7 @@ test(`${LOCH_MODAN}: Human Paladins' Tome of Divinity on the Elwynn walk, Redemp
 
 // --- Cozy Sleeping Bag (Hotline, #698): every quest of the chain needs level
 // 14, and a level 13 Horde Paladin was sent to the Barrens for a note it could
-// not take yet. Polestar holds back only Class guides at their gate by itself,
+// not take yet. HopHopQuest holds back only Class guides at their gate by itself,
 // so the guide waits for the level before each faction sets out.
 test(`Hotline's report (#698): the Cozy Sleeping Bag chain waits for level 14 before either faction sets out`, { skip }, () => {
 	const list = goals('forever/miscellaneous/cozy-sleeping-bag.guide');
@@ -6974,9 +6974,9 @@ test('Alliance 40-50 (0.4.3): Hostile Takeover rides with Kebok\'s tusks, the cr
 	assert.ok(list.some(({ s: step, goal }) => step === s('turnin', 209) + 1 && is('turnin', 213)(goal)), 'the ordinary hand-in stays with the tusks');
 });
 
-// Where a written step is played: the Polestar Plus guide (Core/GuideOrderData.lua) may move it inside its run.
+// Where a written step is played: the HopHopQuest Plus guide (Core/GuideOrderData.lua) may move it inside its run.
 const playedStep = (file, raw, race = 'Human') => {
-	const data = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'GuideOrderData.lua'), 'utf8');
+	const data = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Core', 'GuideOrderData.lua'), 'utf8');
 	const block = data.split('\n\t["').find(b => b.startsWith(`${file.replace(/\.guide$/, '')}"]`)) || '';
 	for (const run of block.split('{ from = ').slice(1)) {
 		const from = Number(run.match(/^\d+/)[0]);
@@ -7006,7 +7006,7 @@ test('Alliance Booty Bay: pay a carried Hostile Takeover at the first visit only
 			['skipped', '', []], ['rewarded', 'w.complete({213})', []],
 		]) {
 			const play = playGuide(pack, g, { race: 'Human', faction: 'Alliance', cls: 'WARRIOR',
-				before: `w.level=40;w.complete({189});${setup}`, script: (state === 'skipped' ? 'Polestar.Engine.SkipQuest(213,true);stub.advance(.6);' : '') + tracked });
+				before: `w.level=40;w.complete({189});${setup}`, script: (state === 'skipped' ? 'HopHopQuest.Engine.SkipQuest(213,true);stub.advance(.6);' : '') + tracked });
 			const result = play.pop();
 			assert.ok(result.done && !result.stuck, `${state}: ${JSON.stringify(result.stuck)}`);
 			assert.deepEqual(play.filter(x => x.q === 213).map(x => [x.s, x.t]), expected, state);
@@ -7147,7 +7147,7 @@ test('Alliance Hyjal return: the Everlook opener uses the character’s own leve
 		]) {
 			const [first] = playGuide(pack, guide, { race: 'Human', faction: 'Alliance', cls: 'WARRIOR',
 				before: `w.level=${level}; w.moveTo(${map}, 61, 38); w.zone=${JSON.stringify(zone)}; w.complete({93197})`,
-				script: 'local E = Polestar.Engine; local wp = E.GetWaypoint(); emit({ E.GetStepIndex(), wp and wp.via or false })',
+				script: 'local E = HopHopQuest.Engine; local wp = E.GetWaypoint(); emit({ E.GetStepIndex(), wp and wp.via or false })',
 			});
 			assert.deepEqual([first[0], first[1] || null], expected, `level ${level}, ${zone}`);
 		}
@@ -7179,9 +7179,9 @@ test('Alliance Ratchet boarding: a learned departure leads by the flight before 
 			["Un'Goro Crater", 1449, 43.7, 8.3, 5],
 		]) {
 			const [v] = playGuide(pack, pack.guides[0], { race: 'Human', faction: 'Alliance', cls: 'WARRIOR',
-				saved: 'PolestarCharDB={flags={taxi={[52]=true,[79]=true}}}',
+				saved: 'HopHopQuestCharDB={flags={taxi={[52]=true,[79]=true}}}',
 				before: `w.level=59; w.moveTo(${map},${x},${y}); w.zone=${JSON.stringify(zone)}`,
-				script: 'local E = Polestar.Engine; local wp = E.GetWaypoint(); emit({ step = E.GetStepIndex(), via = wp and wp.via or false })',
+				script: 'local E = HopHopQuest.Engine; local wp = E.GetWaypoint(); emit({ step = E.GetStepIndex(), via = wp and wp.via or false })',
 			});
 			assert.deepEqual(v, { step: 6, via }, zone);
 		}
@@ -7198,10 +7198,10 @@ test("Alliance later Stranglethorn: Sin'Dall is a carried hunt, not a new camp t
 	assert.deepEqual(camp.step.goals.map((g) => g.quest), [188], 'other hunters’ hand-ins must not share the paw gate');
 	const pack = writeTestPack([guide], data);
 	try {
-		const loads = pack.scripts.map((p) => `assert(loadfile(${JSON.stringify(p)}))("Polestar_Guides", ns)`).join('\n');
-		const { emitted } = runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		const loads = pack.scripts.map((p) => `assert(loadfile(${JSON.stringify(p)}))("HopHopQuest_Guides", ns)`).join('\n');
+		const { emitted } = runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 			before: `local w=stub.world; w.level=40; w.race='Human'; w.faction='Alliance'; w.class='WARRIOR'; w.complete({187})`,
-			script: `do local ns={} ${loads} end; stub.login(); stub.advance(.5); local E,w=Polestar.Engine,stub.world; E.SetGuide(${JSON.stringify(guide.id)})
+			script: `do local ns={} ${loads} end; stub.login(); stub.advance(.5); local E,w=HopHopQuest.Engine,stub.world; E.SetGuide(${JSON.stringify(guide.id)})
 				local function snap() stub.advance(.5);emit({hunt=E.Applies(${hunt.s}),handIn=E.Applies(${camp.s})}) end
 				snap(); w.accept(188,{{type='item',text="Paw of Sin'Dall",required=1}}); snap(); w.finish(188); snap(); w.turnIn(188); snap()`,
 		});
@@ -8302,7 +8302,7 @@ test("Erá's report (#1160): The Eye of Bhossca opens at 30 and holds its level 
 	assert.equal(gate && gate.goal.level, 34, 'a level 34 gate before the Dead Drop');
 	const corrections = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'forever-db', 'corrections', 'quests.json'), 'utf8'));
 	assert.equal(corrections[78676].set.minLevel, 30, 'the correction a data build applies');
-	const lua = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'UI', 'ClassRewards.lua'), 'utf8');
+	const lua = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'UI', 'ClassRewards.lua'), 'utf8');
 	const start = lua.slice(lua.indexOf('\tstarts = {')).match(/\[78676\] = \{ (\d+), /);
 	assert.ok(!start || Number(start[1]) >= 34, `the heads-up waits for the guide's hold at 34 (${start && start[1]})`);
 });
@@ -9857,7 +9857,7 @@ test("Alliance: Ajeck's optional hand-in only appears at the hunters' camp once 
 		const [seen] = playGuide(pack, guide, { race: 'Human', cls: 'WARRIOR', faction: 'Alliance',
 			before: `w.setLevel(36); w.complete({187,194}); w.accept(195,{10},"Raptor Mastery")
 				w.accept(188,{{type="item",text="Paw of Sin'Dall",required=1}},"Tiger Mastery")`,
-			script: `local E, w = Polestar.Engine, stub.world
+			script: `local E, w = HopHopQuest.Engine, stub.world
 				local function settle() stub.advance(.6); stub.advance(.6) end
 				local function listed(verb)
 					for _,row in ipairs(E.GetAlong()) do
@@ -9890,14 +9890,14 @@ test("Alliance: Ajeck's optional hand-in only appears at the hunters' camp once 
 			ready: true, canAim: true, giver: 717, after: false });
 		const [left] = playGuide(pack, guide, { race: 'Human', cls: 'WARRIOR', faction: 'Alliance',
 			before: `w.setLevel(36); w.complete({187,194}); w.accept(195,{10}); w.accept(188,{1}); w.moveTo(1434,24.8,13)`,
-			script: `local E,w=Polestar.Engine,stub.world
+			script: `local E,w=HopHopQuest.Engine,stub.world
 				E.SkipUpTo(${hill}); stub.advance(1); local a=E.GetWaypoint(); assert(a and E.GetLiveStep()==${hill})
 				w.moveTo(a.map,a.x,a.y); stub.advance(1); assert(E.GetLiveStep()==${hunt})
 				w.moveTo(1434,28.3,77.6); E.SkipUpTo(${port}); stub.advance(1)
 				for _,s in ipairs(E.GetAlong()) do for _,g in ipairs(s.goals) do
 					assert(g.quest~=188, "no tiger hunt or unpaid paw follows the player to Booty Bay")
 				end end
-				emit(Polestar.Compat.IsOnQuest(188))` });
+				emit(HopHopQuest.Compat.IsOnQuest(188))` });
 		assert.equal(left, true, 'leaving without a paw keeps Tiger Mastery for the later visit');
 	} finally { pack.dispose(); }
 });
@@ -10974,7 +10974,7 @@ test('Every Alliance route (Fyurie, #977): Fangore and the Shadowhide gnolls of 
 // while its accept came before Defeat Nek'rosh.
 test('every leveling path hands in each accept\'s prerequisites before the accept, for every start, race and class', { skip }, () => {
 	const { prereqOrder, recordedPrereqs } = require('../tools/lib/route/prereq-order');
-	const { guides, data: all } = compileProject({ packDir: OFFICIAL_DIR, manifest: { id: 'guides', author: 'Polestar' }, dataDir: DATA });
+	const { guides, data: all } = compileProject({ packDir: OFFICIAL_DIR, manifest: { id: 'guides', author: 'HopHopQuest' }, dataDir: DATA });
 	const learned = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'recorded', 'quests.json'), 'utf8'));
 	const recorded = recordedPrereqs(learned, loadCorrections().quests);
 	const found = prereqOrder(guides, all, { recorded }).map(
@@ -12347,13 +12347,13 @@ test('Bear Form approaches follow completed visits without dropping carried work
 		const compiled = compileSources([{ file, text: source }], zones);
 		assert.deepEqual(compiled.diag.list, []);
 		const pack = writeTestPack(compiled.guides, zones);
-		const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 		const continuation = compiled.guides[0].steps.length;
 		const snapshot = 'emit({step=E.GetStepIndex(), point=E.GetWaypoint()})';
 		const runState = (held, completed, after = '') => runAddon({
 			stubs: ['stub_world.lua'],
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-			saved: { Polestar: 'PolestarDB = {schema=1, settings={behavior={autoSelectGuide=false}}}' },
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+			saved: { HopHopQuest: 'HopHopQuestDB = {schema=1, settings={behavior={autoSelectGuide=false}}}' },
 			before: `local w = stub.world
 				w.race, w.raceName, w.faction, w.class, w.className = "${visit.race}", "${visit.race}", "${visit.faction}", "DRUID", "Druid"
 				w.level = 10
@@ -12367,7 +12367,7 @@ test('Bear Form approaches follow completed visits without dropping carried work
 				${held.map((q) => `w.accept(${q}, {})`).join('\n')}
 				w.complete({${completed.join(',')}})
 				stub.login(); stub.advance(0.5)
-				local E = Polestar.Engine
+				local E = HopHopQuest.Engine
 				E.SetGuide("forever/class/druid/bear-form"); stub.advance(0.5)
 				${snapshot}
 				${after}`,
@@ -13218,12 +13218,12 @@ test('Bear Form hands in each carried alternative trainer letter (#2310)', async
 	].join('\n') }], data);
 	assert.deepEqual(compiled.diag.list, []);
 	const pack = writeTestPack(compiled.guides, data);
-	const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+	const loads = pack.scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 	const sentinel = compiled.guides[0].steps.length;
 	const run = (side, q, { state = 'held', race = side.race, mode = 'gossip', auto = true, action = '' } = {}) => runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-		saved: { Polestar: 'PolestarDB={schema=1,settings={behavior={autoSelectGuide=false,autoAccept=false,autoTurnin=true}}}' },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+		saved: { HopHopQuest: 'HopHopQuestDB={schema=1,settings={behavior={autoSelectGuide=false,autoAccept=false,autoTurnin=true}}}' },
 		before: `local w = stub.world
 			w.race, w.raceName, w.faction, w.class, w.className = "${race}", "${race}", "${race === 'NightElf' ? 'Alliance' : 'Horde'}", "DRUID", "Druid"
 			w.level = 10
@@ -13233,11 +13233,11 @@ test('Bear Form hands in each carried alternative trainer letter (#2310)', async
 		script: `do local ns = {}
 			${loads}
 			end
-			local w, E = stub.world, Polestar.Engine
+			local w, E = stub.world, HopHopQuest.Engine
 			${state === 'held' ? `w.onQuest(${q}, {})` : state === 'done' ? `w.complete({${q}})` : ''}
 			stub.login(); stub.advance(0.5)
 			E.SetGuide("forever/class/druid/bear-form"); stub.advance(0.5)
-			Polestar.Set("behavior.autoTurnin", ${auto})
+			HopHopQuest.Set("behavior.autoTurnin", ${auto})
 			${action}
 			stub.advance(0.5)
 			emit({step=E.GetStepIndex(), wanted=E.WantsQuest("turnin",${q}), wants={${letters.map((id) => `[${id}]=E.WantsQuest("turnin",${id})`).join(',')}}})
@@ -15641,7 +15641,7 @@ test("mylons's report (#1893): the Cozzle's Footlocker step waits until Goblin S
 });
 
 // The Riverglades guides, in both factions' routes since 0.4.0 (guides/forever/horde/40-50/01b-riverglades.guide and
-// guides/forever/alliance/40-50/01b-riverglades.guide; any left in Polestar Experimental, experimental/guides, too):
+// guides/forever/alliance/40-50/01b-riverglades.guide; any left in HopHopQuest Experimental, experimental/guides, too):
 // facts from players' recordings the routes stand on, read from the guide text so they hold without reference data.
 const RIVERGLADES = path.join(__dirname, '..', 'experimental', 'guides');
 const RIVERGLADES_HORDE = path.join(__dirname, '..', 'guides', 'forever', 'horde', '40-50', '01b-riverglades.guide');
@@ -15728,7 +15728,7 @@ test('Alliance route: Stranglethorn -> Riverglades -> Badlands & Hinterlands -> 
 	assert.deepEqual(nexts('alliance/40-50/02-badlands.guide'), ['forever/40-50/shendralas']);
 	assert.ok(nexts('40-50/shendralas.guide').includes('forever/alliance/40-50/03-feralas'));
 	const retired = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'guides', 'retired.json'), 'utf8'));
-	for (const id of ['polestar-experimental/riverglades-alliance-1', 'polestar-experimental/shendralas']) assert.ok(retired.includes(id), `${id}: a saved tab opens its successor`);
+	for (const id of ['hophopquest-experimental/riverglades-alliance-1', 'hophopquest-experimental/shendralas']) assert.ok(retired.includes(id), `${id}: a saved tab opens its successor`);
 	const feralas = fs.readFileSync(path.join(G, 'alliance/40-50/03-feralas.guide'), 'utf8').split(/\n(?=step\b)/);
 	for (const title of ['Into The Barrens', 'Thalanaar flight master']) {
 		assert.ok(feralas.find((s) => s.startsWith(`step ${title}\n`)).includes('\n  when !turnedin 93394\n'), `${title}: not for a player coming from Shen'dralas`);
@@ -16355,7 +16355,7 @@ test('Dwarf Paladin: carry ten linen before the Ironforge flight; farm only the 
 		]) {
 			const [r] = playGuide(pack, g, { race: 'Dwarf', faction: 'Alliance', cls: 'PALADIN',
 				before: `w.level=12;w.addItem(2589,${bags});${carried ? 'w.moveTo(1455,24.2,74.7);w.setZone("Ironforge")' : ''}\n${carried ? 'w.onQuest(1648,{{required=10,type="item"}})' : ''}\n${done ? 'w.complete({1648})' : ''}`,
-				script: `local E=Polestar.Engine;local p=E.GetWaypoint();local gate=p and p.map
+				script: `local E=HopHopQuest.Engine;local p=E.GetWaypoint();local gate=p and p.map
 					if gate==1455 then stub.world.moveTo(1426,51.6,34.0);stub.world.setZone("Dun Morogh");stub.advance(1) end
 					p=E.GetWaypoint();emit({step=E.GetStepIndex(),gate=gate,map=p and p.map,held=C_QuestLog.IsOnQuest(1648)})`,
 			});
@@ -16444,7 +16444,7 @@ test('Zephras Isle (Horde): Call of Fire finished before the East Pylon, and the
 
 // Alliance 1-12 audit (0.4.0, #2025, bind points the route never hearths back to): the Night Elves' first Auberdine
 // bind (nightelf/02-darkshore) is gone. 02-westfall binds Sentinel Hill before any return to Darkshore, and
-// 03-darkshore binds Auberdine itself; in players' recordings (Polestar 0.3.5 and later) 1 of 6 people who bound there
+// 03-darkshore binds Auberdine itself; in players' recordings (HopHopQuest 0.3.5 and later) 1 of 6 people who bound there
 // ever hearthed back to it. Teldrassil's Dolanaar bind stays the Night Elves' bind until Sentinel Hill.
 test(`${NE_DARKSHORE}: no bind before Westfall's Sentinel Hill; Teldrassil's Dolanaar bind stays`, { skip }, () => {
 	assert.deepEqual(goals(NE_DARKSHORE).filter(({ goal }) => goal.t === 'sethome').map(({ goal }) => goal.location), [], 'no sethome in the Night Elf Darkshore');
@@ -16861,7 +16861,7 @@ test("forever/alliance/30-40/04-stranglethorn-vale.guide: every class but Shaman
 // 0.4.0 route audit (Refs #2025, the #1508 pattern): 30-40/05 walked every character from Ironforge through the Dun
 // Morogh tunnel to Thelsamar, though every Alliance character has had the Thelsamar flight path since 03-loch-modan
 // (Dwarves and Gnomes since their start). Players' recordings: 3 of 8 people flew it (1-2 minutes), 5 walked (9-27).
-// The flight is for whoever knows the flight path, the walk for whoever Polestar hasn't seen learn it.
+// The flight is for whoever knows the flight path, the walk for whoever HopHopQuest hasn't seen learn it.
 test(`${ARATHI}: Ironforge to Thelsamar by flight when you know the flight path, the tunnel when you don't`, { skip }, () => {
 	const list = goals(ARATHI);
 	const fly = list[at(list, 'fly Thelsamar', (g) => g.t === 'fly' && /Thelsamar/.test(g.location || g.text || ''))];
@@ -17709,9 +17709,9 @@ test('Mount Hyjal: in both routes before the Silithus guides, no route choice fo
 	assert.match(hy, /^levels \d+-\d+ Horde$/m);
 	assert.ok(!/^(pitch|pro|con) /m.test(hy), 'no route-choice card copy: it is the route');
 	assert.ok(!/experimental|alpha/i.test(hy.split('\n').find((l) => l.startsWith('keywords '))), 'not tagged experimental');
-	assert.ok(!fs.existsSync(path.join(__dirname, '..', 'experimental', 'guides', 'hyjal-1.guide')), 'gone from Polestar Experimental');
+	assert.ok(!fs.existsSync(path.join(__dirname, '..', 'experimental', 'guides', 'hyjal-1.guide')), 'gone from HopHopQuest Experimental');
 	const retired = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'guides', 'retired.json'), 'utf8'));
-	assert.ok(retired.includes('polestar-experimental/hyjal-1'), 'a saved tab opens its successor');
+	assert.ok(retired.includes('hophopquest-experimental/hyjal-1'), 'a saved tab opens its successor');
 	const six = fs.readFileSync(path.join(G, 'horde/50-60/06-silithus.guide'), 'utf8').split(/\n(?=step\b)/);
 	const back = six.findIndex((s) => s.startsWith('step Back from Mount Hyjal\n'));
 	// (2026-11-20: the Gadgetzan errands, Linken at Marshal's Refuge and Layo moved from the end of 50-60/05 to the start of
@@ -19860,18 +19860,18 @@ test('#3823 Cooking 1-300: the recipe is bought at its vendor, then used from th
 	const { guides } = compileSources([{ file, text: fs.readFileSync(file, 'utf8') }], data);
 	const { dir, scripts } = writeTestPack(guides, data);
 	try {
-		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("Polestar_Guides", ns)`).join('\n');
+		const loads = scripts.map((f) => `assert(loadfile(${JSON.stringify(f)}))("HopHopQuest_Guides", ns)`).join('\n');
 		const { emitted } = runAddon({
 			stubs: ['stub_world.lua'],
 			before: `local w = stub.world
 				w.race, w.raceName, w.faction, w.class, w.className, w.level = "Troll", "Troll", "Horde", "WARLOCK", "Warlock", 32`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-			saved: { Polestar: 'PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+			saved: { HopHopQuest: 'HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }' },
 			script: `do local ns = {}
 				${loads}
 				end
 				stub.login(); stub.advance(0.5)
-				local E = Polestar.Engine
+				local E = HopHopQuest.Engine
 				E.SetGuide("forever/professions/cooking")
 				local function find(t, key, id)
 					for i, step in ipairs(E.GetGuide().steps) do
@@ -19939,7 +19939,7 @@ test('#3858: Feralas & Tanaris (Horde) opened fresh starts in Feralas; carrying 
 			const [out] = playGuide(pack, g, {
 				race: 'Orc', faction: 'Horde', cls: 'WARRIOR', before: `w.moveTo(1444, 75.7, 44.3)\n${before}`,
 				script: `stub.advance(11)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local i = E.GetStepIndex()
 local maps = {}
 for _, x in ipairs(E.GetGuide().steps[i].goals) do if x.map then maps[#maps + 1] = x.map end end

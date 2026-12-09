@@ -1,5 +1,5 @@
 -- env: routes
--- The Route lines page (Polestar_Options/Maps/RouteOptions.lua; Maps/RouteLines.lua, RouteStrokes.lua,
+-- The Route lines page (HopHopQuest_Options/Maps/RouteOptions.lua; Maps/RouteLines.lua, RouteStrokes.lua,
 -- RouteSparkle.lua): every setting on the live route lines of the world map and the minimap. A route with a walk
 -- (two bends), a flight, a boat, a zeppelin and a tram; the player halfway along the walk's first stretch.
 local N, R, nav, geom
@@ -81,7 +81,7 @@ local function sparkling(probe, extra)
 end
 return {
 	setup = function()
-		N, R, nav = Polestar.Nav, Polestar.RouteLines, stub.nav
+		N, R, nav = HopHopQuest.Nav, HopHopQuest.RouteLines, stub.nav
 		WorldMapFrame:GetCanvas():SetSize(1000, 1000)
 		geom = { legs = {
 			{ kind = "walk", pts = { { 0, 0, 0 }, { 0, 50, -100 }, { 0, 0, -200 }, { 0, 60, -300 } }, current = true },
@@ -91,11 +91,11 @@ return {
 			{ kind = "tram", pts = { { 0, 260, -700 }, { 0, 300, -760 } } },
 		} }
 		N.GetRouteGeometry = function() return geom end
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.viewRadius = 400
 		nav.place(25, -50)
 		target(300, -760)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		nav.showWorldMap(9000)
 		stub.advance(1)
 	end,
@@ -115,11 +115,11 @@ return {
 		["nav.drawIn"] = function()
 			local tram = geom.legs[5].pts
 			tram[2] = { 0, 300, -780 }
-			target(300, -780); Polestar.Fire("NAV_ROUTE_GEOMETRY"); stub.advance(0.1)
+			target(300, -780); HopHopQuest.Fire("NAV_ROUTE_GEOMETRY"); stub.advance(0.1)
 			stub.runMapFrame(WorldMapFrame, 0)
 			local whole = shown(R.GetMinimapFrame()) == R.GetStrokes("minimap").n and shown(worldPin()) == R.GetStrokes("world").n
 			tram[2] = { 0, 300, -760 }
-			target(300, -760); Polestar.Fire("NAV_ROUTE_GEOMETRY"); stub.advance(1)
+			target(300, -760); HopHopQuest.Fire("NAV_ROUTE_GEOMETRY"); stub.advance(1)
 			return whole
 		end,
 		["nav.laterAlpha"] = function() return look().flightAlpha end,

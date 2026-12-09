@@ -1,5 +1,5 @@
 'use strict';
-// The addon log (addon/Polestar/Core/AddonLog.lua): how the addon meets other addons, noted as states through one door,
+// The addon log (addon/HopHopQuest/Core/AddonLog.lua): how the addon meets other addons, noted as states through one door,
 // its report block (UI/RoutingReportAddons.lua) and its session log lines. The source scan keeps the door single and every
 // bridge reporting through it.
 
@@ -11,19 +11,19 @@ const { runAddon } = require('./helpers/lua');
 const { findLua } = require('../tools/lib/lua');
 
 const ADDON = path.join(__dirname, '..', 'addon');
-const DOOR = path.join('Polestar', 'Core', 'AddonLog.lua');
+const DOOR = path.join('HopHopQuest', 'Core', 'AddonLog.lua');
 
 // The files that touch another addon's code or state. Each one must report through the door; a new bridge goes in this list.
 const BRIDGES = [
-	'Polestar/Nav/Bridges.lua', // TomTom, Waypoint UI
-	'Polestar/Nav/Handoff.lua', // Shortest Path Forever
-	'Polestar/Nav/Journey.lua', // the TomTom stand-in, /way
-	'Polestar/Core/Automation.lua', // Spoken Quests
-	'Polestar/Core/OtherAutomation.lua', // Leatrix Plus
-	'Polestar/UI/QuestieTurnIns.lua', // Questie
-	'Polestar/Core/BagSlots.lua', // Baganator, BagSmith
-	'Polestar/Theme/Theme.lua', // EllesmereUI, ErgoBars
-	'Polestar/Quests/PlateRange.lua', // the nameplate CVars
+	'HopHopQuest/Nav/Bridges.lua', // TomTom, Waypoint UI
+	'HopHopQuest/Nav/Handoff.lua', // Shortest Path Forever
+	'HopHopQuest/Nav/Journey.lua', // the TomTom stand-in, /way
+	'HopHopQuest/Core/Automation.lua', // Spoken Quests
+	'HopHopQuest/Core/OtherAutomation.lua', // Leatrix Plus
+	'HopHopQuest/UI/QuestieTurnIns.lua', // Questie
+	'HopHopQuest/Core/BagSlots.lua', // Baganator, BagSmith
+	'HopHopQuest/Theme/Theme.lua', // EllesmereUI, ErgoBars
+	'HopHopQuest/Quests/PlateRange.lua', // the nameplate CVars
 ];
 
 function luaFiles(dir) {
@@ -85,9 +85,9 @@ const skip = (() => {
 function core(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local AL = Polestar.AddonLog
+local AL = HopHopQuest.AddonLog
 ${script}`,
 	}).emitted;
 }
@@ -95,7 +95,7 @@ ${script}`,
 test('a state is written once; the same words again change nothing, new words write a line', { skip }, () => {
 	const [out] = core(`
 		local fired = 0
-		Polestar.On("ROUTING_LOGGED", function(kind) if kind == "addon" then fired = fired + 1 end end)
+		HopHopQuest.On("ROUTING_LOGGED", function(kind) if kind == "addon" then fired = fired + 1 end end)
 		local a = AL.Note("TomTom", "waypoint", "mirrors the target")
 		local b = AL.Note("TomTom", "waypoint", "mirrors the target")
 		local c = AL.Note("TomTom", "waypoint", "leaves it alone")
@@ -143,7 +143,7 @@ test('a topic that changes over and over writes one line that says so, and the s
 
 test('the answer of Compat.AddOnPresent is noted when it changes, not on each ask', { skip }, () => {
 	const [out] = core(`
-		local P = Polestar.Compat.AddOnPresent
+		local P = HopHopQuest.Compat.AddOnPresent
 		P("NoSuchAddon")
 		P("NoSuchAddon")
 		stub.addonsLoaded.TomTom = true
@@ -160,21 +160,21 @@ test('the answer of Compat.AddOnPresent is noted when it changes, not on each as
 
 test('a call the game blocks is noted for any addon, with who owns it', { skip }, () => {
 	const [out] = core(`
-		stub.fire("ADDON_ACTION_BLOCKED", "Polestar", "UseAction()")
+		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UseAction()")
 		stub.fire("ADDON_ACTION_FORBIDDEN", "OtherAddon", "CastSpellByName()")
 		stub.fire("ADDON_ACTION_FORBIDDEN", "OtherAddon", "CastSpellByName()")
 		local rows = {}
 		for _, s in ipairs(AL.States()) do rows[#rows + 1] = s.addon .. "|" .. tostring(s.problem) .. "|" .. s.text .. "|" .. s.repeats end
 		emit(rows)`);
 	assert.deepEqual(out, [
+		'HopHopQuest|true|the game blocked UseAction() (ours)|1',
 		'OtherAddon|true|the game blocked CastSpellByName() (not ours)|2',
-		'Polestar|true|the game blocked UseAction() (ours)|1',
 	]);
 });
 
 test('the switch off writes nothing', { skip }, () => {
 	const [out] = core(`
-		Polestar.Set("fork.addonLog", false)
+		HopHopQuest.Set("fork.addonLog", false)
 		local a = AL.Note("TomTom", "waypoint", "mirrors the target")
 		local ok = AL.Call("TomTom", "waypoint", function() return 1 end)
 		emit({ a = a == nil, n = #AL.Entries(), ok = ok })`);
@@ -184,11 +184,11 @@ test('the switch off writes nothing', { skip }, () => {
 function withUI(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
 		script: `uistub.install({ noNav = true })
 stub.login()
-local AL, RR = Polestar.AddonLog, Polestar.UI.RoutingReport
+local AL, RR = HopHopQuest.AddonLog, HopHopQuest.UI.RoutingReport
 ${script}`,
 	}).emitted;
 }
@@ -226,14 +226,14 @@ test('Clear routing report forgets the addon lines', { skip }, () => {
 test('the session log keeps each line, and a new session first writes what was noted at the login', { skip }, () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
 		script: `uistub.install({ noNav = true })
 stub.login()
-local AL = Polestar.AddonLog
+local AL = HopHopQuest.AddonLog
 AL.Note("TomTom", "waypoint", "mirrors the target")
-Polestar.Set("fork.sessionLog", true)
-local SL = Polestar.SessionLog
+HopHopQuest.Set("fork.sessionLog", true)
+local SL = HopHopQuest.SessionLog
 AL.Note("Questie", "tracker captions", "call failed: bad argument", true)
 local rows = {}
 for _, line in ipairs(SL.Current().events) do
@@ -249,11 +249,11 @@ emit(rows)`,
 function bridges(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'] }],
 		script: `uistub.install({ noNav = true })
 stub.login()
-local AL = Polestar.AddonLog
+local AL = HopHopQuest.AddonLog
 local function state(addon, topic)
 	for _, s in ipairs(AL.States()) do if s.addon == addon and s.topic == topic then return s.text .. (s.problem and " [problem]" or "") end end
 end
@@ -264,10 +264,10 @@ ${script}`,
 test('Spoken Quests: the wait is noted, or that it is turned off', { skip }, () => {
 	const [out] = bridges(`
 		stub.addonsLoaded.Spoken_Quests = true
-		local on = Polestar.Automation.Delay()
+		local on = HopHopQuest.Automation.Delay()
 		local a = state("Spoken_Quests", "quest delay")
-		Polestar.Set("behavior.spokenDelay", false)
-		local off = Polestar.Automation.Delay()
+		HopHopQuest.Set("behavior.spokenDelay", false)
+		local off = HopHopQuest.Automation.Delay()
 		emit({ on = on, a = a, off = off, b = state("Spoken_Quests", "quest delay") })`);
 	assert.equal(out.on, 0.2);
 	assert.match(out.a, /^installed: each automatic quest action waits 0\.2 s/);
@@ -279,7 +279,7 @@ test('Leatrix Plus: its quest automation state is noted whether on or off', { sk
 	const [out] = bridges(`
 		stub.addonsLoaded.Leatrix_Plus = true
 		LeaPlusDB = { AutomateQuests = "Off" }
-		local OA = Polestar.OtherAutomation
+		local OA = HopHopQuest.OtherAutomation
 		OA.List()
 		local off = state("Leatrix_Plus", "quest automation")
 		LeaPlusDB.AutomateQuests = "On"
@@ -292,20 +292,20 @@ test('Leatrix Plus: its quest automation state is noted whether on or off', { sk
 test('Shortest Path Forever: installed with the hand-off on but no API reads as a problem', { skip }, () => {
 	const [out] = bridges(`
 		stub.addonsLoaded.ShortestPathForever = true
-		Polestar.Set("nav.spfHandoff", true)
+		HopHopQuest.Set("nav.spfHandoff", true)
 		emit({ s = state("ShortestPathForever", "hand-off") })`);
 	assert.match(out.s, /^the hand-off is on, but its API is missing or not version 1 or 2.* \[problem\]$/);
 });
 
 test('TomTom: the mirror says when TomTom is the stand-in, and a failing AddWaypoint is one problem line', { skip }, () => {
 	const [out] = bridges(`
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		N.SetTarget(1429, 50, 50, "The Barrens")
 		local standIn = state("TomTom", "bridge") or state("TomTom", "stand-in")
 		stub.addonsLoaded.TomTom = true
 		local calls = 0
 		TomTom = { AddWaypoint = function() calls = calls + 1 error("TomTom broke") end, RemoveWaypoint = function() end }
-		Polestar.Set("nav.tomtom", true)
+		HopHopQuest.Set("nav.tomtom", true)
 		N.SetTarget(1429, 52, 50, "The Barrens")
 		emit({ standIn = standIn, calls = calls, s = state("TomTom", "waypoint") })`);
 	assert.ok(!out.standIn || /stand-in|not installed/.test(out.standIn), String(out.standIn));

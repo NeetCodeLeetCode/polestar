@@ -8,7 +8,7 @@
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
-const REGISTER: &str = r#"Polestar.RegisterGuide({
+const REGISTER: &str = r#"HopHopQuest.RegisterGuide({
 	id = "test/first-aid", pack = "test", title = "First Aid 1-75", category = "Professions", minLevel = 5, maxLevel = 60,
 	sections = {
 		{ skill = "First Aid", skillLine = 129, from = 1, to = 40 },
@@ -34,14 +34,14 @@ const REGISTER: &str = r#"Polestar.RegisterGuide({
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			r#"
 {TEST_PACK}
 {TEST_SOURCE}
 {REGISTER}
 stub.login()
-E = Polestar.Engine
+E = HopHopQuest.Engine
 E.SetGuide("test/first-aid")
 function flush() stub.advance(0.25) end
 function snap()
@@ -132,11 +132,15 @@ fn shipped(file: &str, line: u32, name: &str, rank: u32, max: u32) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("local w = stub.world\nw.race, w.faction, w.class, w.className, w.level = \"Orc\", \"Horde\", \"WARRIOR\", \"Warrior\", 60\n{learn}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 E.SetGuide("forever/professions/{file}"); stub.advance(1)
 local at = E.GetStepIndex()
@@ -188,11 +192,11 @@ fn a_paired_guide_with_its_crafting_skill_ahead_starts_on_the_gathering_still_to
 			before: format!(
 				"local w = stub.world\nw.race, w.faction, w.class, w.className, w.level = \"Orc\", \"Horde\", \"WARRIOR\", \"Warrior\", 45\nw.learnSkill({gl}, \"{gn}\", 88, 150)\nw.learnSkill({cl}, \"{cn}\", 130, 150)"
 			),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 			script: format!(
 				r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 E.SetGuide("forever/professions/{file}"); stub.advance(1)
 local at = E.GetStepIndex()
@@ -212,7 +216,7 @@ emit({{ title = step and step.title or false, goals = lines }})"#
 #[test]
 fn resetting_guide_progress_clears_section_demand_memo_2611() {
 	let out = run(r#"
-		Polestar.RegisterGuide({
+		HopHopQuest.RegisterGuide({
 			id = "test/cooking-when", pack = "test", title = "Cooking 1-50", category = "Professions", minLevel = 1, maxLevel = 60,
 			sections = {
 				{ skill = "Cooking", skillLine = 185, from = 1, to = 50 },

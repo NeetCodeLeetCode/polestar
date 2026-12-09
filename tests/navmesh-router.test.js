@@ -16,7 +16,7 @@ const { open, prepare } = require('../tools/lib/nav/router');
 const { edgeCost, stepMult, ROAD, HUB, SWIM } = require('../tools/lib/nav/edgecost');
 
 async function gridOf(...scenes) {
-	const dir = tmpdir('polestar-router-');
+	const dir = tmpdir('hophopquest-router-');
 	const byKey = new Map(scenes.map((s) => [`${s.col}_${s.row}`, s]));
 	await buildGrid({
 		outDir: dir, workers: 0,
@@ -29,7 +29,7 @@ async function gridOf(...scenes) {
 // A roads layer (layers/roads.js's files) painting every column of scene s within `half` yd of the
 // polyline pts (local [x, y] pairs) at full weight.
 function roadsLayer(s, pts, half = 4) {
-	const dir = tmpdir('polestar-roads-');
+	const dir = tmpdir('hophopquest-roads-');
 	const w = Buffer.alloc(256 * 256);
 	for (let j = 0; j < 256; j++) {
 		for (let i = 0; i < 256; i++) {

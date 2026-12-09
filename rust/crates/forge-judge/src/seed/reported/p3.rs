@@ -526,11 +526,11 @@ fn transport_gotos_dry(ctx: &Ctx, c: &mut Check) {
 	let nav_dir = ctx.root.join("data/local/nav");
 	let index = std::fs::read_to_string(nav_dir.join("index.json")).ok().and_then(|t| forge_guide::js::parse_json(&t).ok());
 	let Some(index) = index else {
-		c.skip("no navigation build in data/local/nav (node tools/polestar.js nav build)");
+		c.skip("no navigation build in data/local/nav (node tools/hophopquest.js nav build)");
 		return;
 	};
 	if index.get("version").as_num() != Some(NAV_TILE_VERSION) {
-		c.skip(&format!("data/local/nav is tile version {}: rebuild it (node tools/polestar.js nav build)", index.get("version").to_js_string()));
+		c.skip(&format!("data/local/nav is tile version {}: rebuild it (node tools/hophopquest.js nav build)", index.get("version").to_js_string()));
 		return;
 	}
 	let nav = match Grid::open(&nav_dir, 256) {

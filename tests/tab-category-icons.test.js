@@ -9,29 +9,29 @@ const SCRIPT = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
 local cats = { "Class", "Collectibles", "Lookup", "Leveling" } -- six tabs at most (Engine.MAX_TABS)
 for i, c in ipairs(cats) do
-	Polestar.RegisterGuide({ id = "test/g" .. i, pack = "test", title = "Guide " .. c, category = c, minLevel = 1, maxLevel = 20,
+	HopHopQuest.RegisterGuide({ id = "test/g" .. i, pack = "test", title = "Guide " .. c, category = c, minLevel = 1, maxLevel = 20,
 		steps = { { goals = { { t = "accept", quest = 7 + i, title = "Quest " .. i } } } } })
 end
-Polestar.RegisterGuide({ id = "test/dg", pack = "test", title = "Guide dungeon", category = "Leveling", dungeon = "deadmines", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterGuide({ id = "test/dg", pack = "test", title = "Guide dungeon", category = "Leveling", dungeon = "deadmines", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 40, title = "Quest dg" } } } } })
 -- A dungeon's pick-up guide: the Lookup category, the dungeon's key (Dungeons/Pickup.lua).
-Polestar.RegisterGuide({ id = "test/pickup", pack = "test", title = "Deadmines: pick up the quests", category = "Lookup", dungeon = "deadmines", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterGuide({ id = "test/pickup", pack = "test", title = "Deadmines: pick up the quests", category = "Lookup", dungeon = "deadmines", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 41, title = "Quest pu" } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-Polestar.Set("guideWindow.tabs", true)
-local E = Polestar.Engine
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("guideWindow.tabs", true)
+local E = HopHopQuest.Engine
 for i = 1, #cats do E.OpenTab("test/g" .. i, false) end
 E.OpenTab("test/dg", false)
 E.OpenTab("test/pickup", false)
 stub.advance(0.6)
-local GF = Polestar.UI.GuideFrame
-local UI = Polestar.UI
+local GF = HopHopQuest.UI.GuideFrame
+local UI = HopHopQuest.UI
 local function draw() GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1) end
 local function icons()
 	draw()
@@ -48,7 +48,7 @@ emit({ tabs = icons(), lookupList = UI.CategoryIcon("Lookup"), lookupTab = UI.Ca
 	map = shared, fallback = UI.CategoryIcon("Nonsense"), dungeon = UI.CategoryIcon({ category = "Leveling", dungeon = "x" }) })`;
 
 test('each tab wears the picker category glyph of its guide (Lookup keeps the chevrons); a dungeon guide and its pick-up guide wear the dungeon mark', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: SCRIPT }).emitted;
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: SCRIPT }).emitted;
 	assert.equal(out.lookupList, 'search', "the picker's list: Lookup's magnifier");
 	assert.equal(out.lookupTab, 'icon-level', 'on a tab Lookup keeps the chevrons');
 	assert.equal(out.fallback, 'icon-level');

@@ -1,10 +1,10 @@
 -- env: world
 -- codex: free-mode.json
--- The Questing page's Free mode section (Polestar_Options/Quests/Options.lua; Polestar_FreeMode/Free.lua) on the
+-- The Questing page's Free mode section (HopHopQuest_Options/Quests/Options.lua; HopHopQuest_FreeMode/Free.lua) on the
 -- Free mode fixture (free-mode.rs): a level 20 human holding Gnoll Trouble (100 yd east, 1,200 XP), Boar Hunt (400 yd
 -- west, 2,400 XP) and Gnoll Ears (6 Gnoll Ears at 8%). What each row changes is what Free mode's tab lists.
 local w, E
-local function free() return Polestar.Free end
+local function free() return HopHopQuest.Free end
 -- Free mode's steps as its tab holds them: each step's title, and each collect's note.
 local function steps()
 	local out = {}
@@ -26,7 +26,7 @@ end
 return {
 	setup = function()
 		w = stub.world
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		w.addMap(9001, { name = "Hale's Reach", c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 })
 		w.addMap(9002, { name = "Merrow Fields", c = 0, left = -1000, right = -3000, top = 1000, bottom = -1000 })
 		w.setLevel(20)
@@ -62,14 +62,14 @@ return {
 		-- off; opening it turns nothing on.
 		["Questing:Free mode"] = { press = true, prepare = function()
 			if free().IsOn() then free().Stop() end
-			if PolestarPicker then PolestarPicker:Hide() end
+			if HopHopQuestPicker then HopHopQuestPicker:Hide() end
 			-- The pages load with the mode (Free.Load); start from another page than Main.
 			assert(free().Load())
 			free().Page.SetPage("about")
 			stub.advance(0.5)
 		end, probe = function()
-			local win = PolestarPicker
-			local section = win and win:IsShown() and Polestar.UI.Picker.Section() or "closed"
+			local win = HopHopQuestPicker
+			local section = win and win:IsShown() and HopHopQuest.UI.Picker.Section() or "closed"
 			if section ~= "closed" then
 				assert(section == "FreeMode", "the window opens on " .. tostring(section) .. ", not Free mode")
 				assert(free().Page.Current() == "main", "Free mode opens on its " .. tostring(free().Page.Current()) .. " page, not Main")

@@ -10,8 +10,8 @@
 
 // The bot's marker is always the body's last line; one anywhere else is
 // player text (or a stranger's) and is never read.
-const MARKER = /(?:^|\n)<!-- polestar-bot (\{[^\n]*\}) -->$/;
-const FOLLOWUP_MARK = '<!-- polestar-bot:followup -->';
+const MARKER = /(?:^|\n)<!-- hophopquest-bot (\{[^\n]*\}) -->$/;
+const FOLLOWUP_MARK = '<!-- hophopquest-bot:followup -->';
 
 const COLORS = {
 	discord: '5865F2',
@@ -38,7 +38,7 @@ const LABEL_INFO = {
 // The info for a label the bot may create: known ones, then by prefix.
 function labelInfo(name) {
 	if (LABEL_INFO[name]) return LABEL_INFO[name];
-	if (/^v\d/.test(name)) return { color: COLORS.version, description: 'Polestar version the report came from' };
+	if (/^v\d/.test(name)) return { color: COLORS.version, description: 'HopHopQuest version the report came from' };
 	if (name.startsWith('guide:')) return { color: COLORS.guide, description: 'Guide the report came from' };
 	if (name.startsWith('locale:')) return { color: COLORS.locale, description: 'Game locale of the report' };
 	if (name.startsWith('released:')) return { color: COLORS.released, description: 'The fix shipped in this release' };
@@ -86,7 +86,7 @@ function fence(text, lang = 'text') {
 }
 
 function marker(data) {
-	return `<!-- polestar-bot ${JSON.stringify(data)} -->`;
+	return `<!-- hophopquest-bot ${JSON.stringify(data)} -->`;
 }
 
 // The marker's data from an issue body's last line, or null.
@@ -187,7 +187,7 @@ function ideaLabels(forumTags = []) {
 
 function summaryTable(d) {
 	const rows = [];
-	rows.push(['Polestar', [d.version, d.stage].filter(Boolean).join(' ')]);
+	rows.push(['HopHopQuest', [d.version, d.stage].filter(Boolean).join(' ')]);
 	if (d.client) rows.push(['Client', `${d.client} (${d.build}) · ${d.locale}`]);
 	if (d.character) rows.push(['Character', d.character]);
 	if (d.guideId) {
@@ -215,7 +215,7 @@ function settingsSummary(s) {
 
 // The settings the player changed, unfolded under the summary: one a line,
 // "key = value (default d)", in the report's order (what most often changes
-// what Polestar does first, the looks last), then what the report could not
+// what HopHopQuest does first, the looks last), then what the report could not
 // carry. Null when every setting is at its default.
 function settingsSection(s) {
 	if (!s || (!s.entries.length && !s.looks)) return null;

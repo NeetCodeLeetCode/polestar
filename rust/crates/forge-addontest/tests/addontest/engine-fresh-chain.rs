@@ -1,5 +1,5 @@
-//! The fresh-start note's link (#4110; addon/Polestar/Core/Engine.lua, Engine.OpenFreshSource and Own.chainStart;
-//! `/polestar prereq`). A guide that follows on from an earlier guide offers to open it; the earlier guide opens
+//! The fresh-start note's link (#4110; addon/HopHopQuest/Core/Engine.lua, Engine.OpenFreshSource and Own.chainStart;
+//! `/hophopquest prereq`). A guide that follows on from an earlier guide offers to open it; the earlier guide opens
 //! at the first step where the character can start on the quests they lack of it, down their prerequisites, not
 //! at its first step. A hand-in counts only for a quest in the log. The steps before are skipped as a `skipto`
 //! jump skips them ("jump"), and Unskip brings one back. Real Core manifest, stub world.
@@ -27,7 +27,7 @@ local function steps(n)
 	for i = 1, n do out[i] = { title = "Stop " .. i, goals = { { t = "goto", map = 1429, x = 30 + i, y = 50 } } } end
 	return out
 end
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Unrelated", goals = { acc(844) } },
 	{ title = "Hand in the shards", goals = { { t = "turnin", quest = 5003, title = "Stale Shards", map = 1429, x = 30, y = 50 } } },
 	{ title = "First link", goals = { acc(5000) } },
@@ -36,18 +36,18 @@ Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barren
 	{ title = "Third link", goals = { acc(5002, { 5001 }) } },
 	{ title = "Stop", goals = { { t = "goto", map = 1429, x = 36, y = 50 } } },
 } })
-Polestar.RegisterGuide({ id = "test/ashenvale", pack = "test", title = "Ashenvale", faction = "Alliance", minLevel = 5, maxLevel = 12,
+HopHopQuest.RegisterGuide({ id = "test/ashenvale", pack = "test", title = "Ashenvale", faction = "Alliance", minLevel = 5, maxLevel = 12,
 	steps = steps(6), fresh = { from = "test/barrens", share = 60, xp = 10000, needs = { 5002, 5003 } } })
-Polestar.RegisterGuide({ id = "test/silverpine", pack = "test", title = "Silverpine", faction = "Alliance", minLevel = 5, maxLevel = 12,
+HopHopQuest.RegisterGuide({ id = "test/silverpine", pack = "test", title = "Silverpine", faction = "Alliance", minLevel = 5, maxLevel = 12,
 	steps = steps(3) })
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The saved skips of the earlier guide's steps 1-7, "nil" where none.
 function jumps()
-	local sk = Polestar.CharState().skipped["test/barrens"] or {}
+	local sk = HopHopQuest.CharState().skipped["test/barrens"] or {}
 	local out = {}
 	for s = 1, 7 do out[#out + 1] = tostring(sk[s]) end
 	return table.concat(out, " ")
@@ -63,7 +63,7 @@ stub.fire("QUEST_LOG_UPDATE"); flush()
 "#;
 
 fn run(script: &str) -> Value {
-	run_with(vec![Addon::files("Polestar", &["Core/Core.xml"])], script)
+	run_with(vec![Addon::files("HopHopQuest", &["Core/Core.xml"])], script)
 }
 
 fn run_with(addons: Vec<Addon>, script: &str) -> Value {
@@ -133,16 +133,16 @@ fn nothing_is_opened_for_a_character_who_lacks_nothing_and_an_open_tab_is_left_a
 	assert_eq!(open, json!([2, "test/barrens", 1, "nil nil nil nil nil nil nil"]), "{open}");
 }
 
-// `/polestar prereq`: the active guide's, or the one named.
+// `/hophopquest prereq`: the active guide's, or the one named.
 #[test]
 fn the_prereq_command_opens_the_earlier_guide_for_the_active_guide_or_the_one_named() {
 	let out = run(r#"
 		E.OpenTab("test/ashenvale"); flush()
-		Polestar.RunCommand("prereq"); flush()
+		HopHopQuest.RunCommand("prereq"); flush()
 		local r = { E.GetGuide().id, E.GetLiveStep() }
 		E.CloseTab(3); flush()
 		E.SelectTab(2); flush()
-		Polestar.RunCommand("prereq test/ashenvale"); flush()
+		HopHopQuest.RunCommand("prereq test/ashenvale"); flush()
 		emit({ r, { E.GetGuide().id, E.GetLiveStep() } })
 	"#);
 	assert_eq!(out, json!([["test/barrens", 3], ["test/barrens", 3]]), "{out}");
@@ -152,11 +152,11 @@ fn the_prereq_command_opens_the_earlier_guide_for_the_active_guide_or_the_one_na
 #[test]
 fn the_banners_link_opens_the_earlier_guide_at_the_chain() {
 	let out = run_with(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		local B = GF.parts.banner
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		E.OpenTab("test/ashenvale"); flush()
 		local r = { banner = B:IsShown() and B.psKind == "fresh" and B.Jump.Label:GetText() or false }
 		B.Jump:Click(); flush()

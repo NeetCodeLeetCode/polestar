@@ -1,5 +1,5 @@
 //! Players' recorded objective spots (#1963): where `forge record learn` found each objective line of a quest
-//! done, from the Polestar Recorder's objective ticks (docs/forge/learn.md, "Objective spots"), in
+//! done, from the HopHopQuest Recorder's objective ticks (docs/forge/learn.md, "Objective spots"), in
 //! data/recorded/quests.json beside the reference data. A goal bound to an objective (`quest Q.O`) takes the
 //! trusted ones as its spawn areas (resolve.rs, recorded_areas).
 

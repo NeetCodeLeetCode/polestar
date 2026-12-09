@@ -1,6 +1,6 @@
 'use strict';
-// The dungeon heads-up's login check (addon/Polestar/UI/DungeonToast.lua) for
-// a level 60 Orc in Silithus, with Polestar's Codex and quest database loaded
+// The dungeon heads-up's login check (addon/HopHopQuest/UI/DungeonToast.lua) for
+// a level 60 Orc in Silithus, with HopHopQuest's Codex and quest database loaded
 // as in game: the CPU its handlers take from 4 s after login (when the check
 // starts) to 20 s, and the slowest frame then (frames of 50 ms here). At level
 // 60 most dungeons came due within the last two levels; each of the check's
@@ -9,7 +9,7 @@
 // here, its last frame 1.2 s. The check keeps every answer now and queues
 // the refused plans: 0.9 s, frames under 0.2 s. It still shows the card it
 // showed before, the first of DT.Candidates' answer. Needs data/forever (the
-// maps) and the built Polestar_Codex; skips without them. Time budgets:
+// maps) and the built HopHopQuest_Codex; skips without them. Time budgets:
 // tests/helpers/timing.js.
 
 const { test } = require('node:test');
@@ -22,7 +22,7 @@ const { localPacks } = require('./helpers/profile');
 const { assertTiming } = require('./helpers/timing');
 
 const packs = localPacks();
-const skip = needs('map-frames.json', 'zones.json') || (!packs.present.includes('Polestar_Codex') && 'Polestar_Codex not built (forge build)');
+const skip = needs('map-frames.json', 'zones.json') || (!packs.present.includes('HopHopQuest_Codex') && 'HopHopQuest_Codex not built (forge build)');
 
 const BUDGET = { checkMs: 2000, worstFrameMs: 400 };
 
@@ -45,13 +45,13 @@ w.faction, w.race, w.raceName, w.class, w.className = "Horde", "Orc", "Orc", "WA
 w.level = 60
 w.moveTo(1451, 51, 38)
 w.zone, w.subzone = "Silithus", ""`,
-		addons: ['Polestar', 'Polestar_Guides'],
+		addons: ['HopHopQuest', 'HopHopQuest_Guides'],
 		script: `
 local P = stub.profile
 P.start({})
 stub.login()
 -- as the guide's engine or the hub would (the login check waits for it)
-assert(Polestar.Codex.Load())
+assert(HopHopQuest.Codex.Load())
 stub.advance(3.9)
 local worst = 0
 for _ = 1, 320 do
@@ -65,11 +65,11 @@ for _, h in ipairs(P.report(400).handlers) do
 end
 P.stop()
 -- the card's dungeon, and the first candidate once it is not told any more
-local seen = Polestar.CharState().dungeonToastSeen or {}
+local seen = HopHopQuest.CharState().dungeonToastSeen or {}
 local shown
 for key in pairs(seen) do shown = key end
 if shown then seen[shown] = nil end
-local first = Polestar.UI.DungeonToast.Candidates(nil, "login")[1]
+local first = HopHopQuest.UI.DungeonToast.Candidates(nil, "login")[1]
 emit({ check = check, worst = worst, shown = shown or false, first = first and first.key or false })`,
 	}).emitted;
 	t.diagnostic(`check ${got.check.toFixed(1)} ms, worst frame ${got.worst.toFixed(1)} ms; shown ${got.shown}, first candidate ${got.first}`);

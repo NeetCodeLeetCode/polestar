@@ -19,7 +19,7 @@ module.exports = {
 	completed: [6061, 6062, 6081, 6082, 6083, 6087, 6088, 6089, 94007, 94013, 94050, 94978, 94979],
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame', 'PolestarClassToast', 'GameTooltip'],
+	capture: ['HopHopQuestGuideFrame', 'HopHopQuestClassToast', 'GameTooltip'],
 	shots: {
 		ding: {
 			title: 'The ding with the data packs: the Shadowfang Keep heads-up comes first, the spells wait for it',
@@ -31,18 +31,18 @@ module.exports = {
 		},
 		'card-hover': {
 			title: 'The same, Serpent Sting hovered (the game\'s tooltip, the training cost)',
-			lua: 'studio.ding(18)\nstudio.cardUntil("levelUp")\nstudio.hover(Polestar.UI.ClassToast.SpellButton(2))',
+			lua: 'studio.ding(18)\nstudio.cardUntil("levelUp")\nstudio.hover(HopHopQuest.UI.ClassToast.SpellButton(2))',
 		},
 		'card-guide-stop': {
 			title: 'The training banner answered (Later): the card names the guide\'s training stop',
 			lua: `studio.ding(18)
 studio.cardUntil("levelUp")
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 if GF.BannerNotice and GF.BannerNotice() == "train" then GF.DismissBanner(true) end
-local CT = Polestar.UI.ClassToast
+local CT = HopHopQuest.UI.ClassToast
 if CT.current then CT.Hide() end
 stub.advance(1)
-Polestar.QoL.Spells.CheckLevel(18)
+HopHopQuest.QoL.Spells.CheckLevel(18)
 stub.advance(1)`,
 		},
 		ranks: {
@@ -51,8 +51,8 @@ stub.advance(1)`,
 studio.learn({ ${TRAINED.join(', ')} })
 studio.bars({ [1] = 75, [2] = 13549, [3] = 14261, [4] = 1130, [5] = 14281, [6] = 13165, [7] = 5116, [8] = 1495, [9] = 2974 })
 studio.clearHeadsUps()
-Polestar.Fire("CLASS_TRAINED")
-Polestar.QoL.Spells.CheckRanks(true)
+HopHopQuest.Fire("CLASS_TRAINED")
+HopHopQuest.QoL.Spells.CheckRanks(true)
 stub.advance(1)`,
 		},
 		'ranks-hover': {
@@ -61,10 +61,10 @@ stub.advance(1)`,
 studio.learn({ ${TRAINED.join(', ')} })
 studio.bars({ [1] = 75, [2] = 13549, [3] = 14261, [4] = 1130, [5] = 14281, [6] = 13165, [7] = 5116, [8] = 1495, [9] = 2974 })
 studio.clearHeadsUps()
-Polestar.Fire("CLASS_TRAINED")
-Polestar.QoL.Spells.CheckRanks(true)
+HopHopQuest.Fire("CLASS_TRAINED")
+HopHopQuest.QoL.Spells.CheckRanks(true)
 stub.advance(1)
-studio.hover(Polestar.UI.ClassToast.SpellButton(1))`,
+studio.hover(HopHopQuest.UI.ClassToast.SpellButton(1))`,
 		},
 		'ranks-six': {
 			title: 'Six old ranks: four lines, then "+2 more"',
@@ -72,8 +72,8 @@ studio.hover(Polestar.UI.ClassToast.SpellButton(1))`,
 studio.learn({ ${TRAINED.join(', ')} })
 studio.bars({ [1] = 75, [2] = 13549, [3] = 2973, [4] = 1130, [5] = 3044, [6] = 13165, [7] = 1978, [8] = 14260, [9] = 2974 })
 studio.clearHeadsUps()
-Polestar.Fire("CLASS_TRAINED")
-Polestar.QoL.Spells.CheckRanks(true)
+HopHopQuest.Fire("CLASS_TRAINED")
+HopHopQuest.QoL.Spells.CheckRanks(true)
 stub.advance(1)`,
 		},
 	},

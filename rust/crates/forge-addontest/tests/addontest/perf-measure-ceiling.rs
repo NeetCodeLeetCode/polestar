@@ -16,9 +16,9 @@ use serde_json::Value;
 
 const SCRIPT: &str = r#"
 stub.advance(1)
-C_AddOns.LoadAddOn("Polestar_Nav")
-local Path = Polestar_NavEngine
-C_AddOns.LoadAddOn("Polestar_Nav_Kalimdor")
+C_AddOns.LoadAddOn("HopHopQuest_Nav")
+local Path = HopHopQuest_NavEngine
+C_AddOns.LoadAddOn("HopHopQuest_Nav_Kalimdor")
 @BATCHES@
 local out = {}
 for name, b in pairs(BATCHES) do
@@ -53,17 +53,17 @@ emit(out)
 
 #[test]
 fn a_far_targets_measure_leaves_the_places_dearer_than_the_players_walk_at_a_floor_and_prices_the_rest_as_before() {
-	if !addons_dir().join("Polestar_Nav_Kalimdor").is_dir() {
+	if !addons_dir().join("HopHopQuest_Nav_Kalimdor").is_dir() {
 		eprintln!("skipped: no continent parts (the walking maps are not Leffe's)");
 		return;
 	}
-	// Polestar loaded (its walking policy prices the player's walks), Polestar_Nav as the load-on-demand pack it is.
-	let files = dir_files(&addons_dir().join("Polestar_Nav")).unwrap_or_else(|e| panic!("{e}"));
+	// HopHopQuest loaded (its walking policy prices the player's walks), HopHopQuest_Nav as the load-on-demand pack it is.
+	let files = dir_files(&addons_dir().join("HopHopQuest_Nav")).unwrap_or_else(|e| panic!("{e}"));
 	let list: Vec<String> = files.iter().map(|f| lua_string(&f.to_string_lossy())).collect();
 	let out: Value = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua", "stub_encoding.lua"],
-		before: format!("stub.packs[\"Polestar_Nav\"] = {{ {} }}\n", list.join(", ")),
-		addons: vec![Addon::name("Polestar")],
+		before: format!("stub.packs[\"HopHopQuest_Nav\"] = {{ {} }}\n", list.join(", ")),
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: SCRIPT.replace("@BATCHES@", BATCHES),
 		..Default::default()

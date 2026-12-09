@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: a trip: Next stop to Ashenvale · started 0:09 ago
 Arrow target: Ashenvale · Ashenvale (map 1440 @11.80,34.50 live) · 8582 yd straight, 791 s (13:11) by the travel planner · step 2 (guide step 3) (manual)
 Arrow state: instruction
@@ -105,9 +105,9 @@ Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.wh
   behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
   behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
   behavior.routeChoice=ask nav.routeStyle=balanced nav.navRouting=on nav.travel=on
-Polestar 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
 Tauren Druid · level 25 (73%) · Horde
-Guide: Ashenvale & Silverpine Forest (forever/horde/05-stonetalon-mountains) · pack Polestar Gui...
+Guide: Ashenvale & Silverpine Forest (forever/horde/05-stonetalon-mountains) · pack HopHopQuest Gui...
 Step 2 of 27 (guide step 3): Into Ashenvale
 [>] Go to The road north to Splintertree Post · map 1440 @71.10,68.10
 Arrow: Ashenvale · 8582 yd · a trip: Next stop to Ashenvale map 1440 @11.80,34.50 live

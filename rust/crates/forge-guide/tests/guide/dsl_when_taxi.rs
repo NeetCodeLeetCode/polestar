@@ -83,7 +83,7 @@ fn a_name_no_flight_point_has_warns_and_keeps_the_name_alone() {
 	let text = guide_text(&["step One", "  when !taxi \"Ironforgee\"", "  accept 783"]);
 	let r = compile_with(&text, &taxi_data());
 	let line = line_of(&text, "when !taxi \"Ironforgee\"");
-	assert_eq!(r.warned("no flight point has that name"), [format!("test.guide:{line}: taxi \"Ironforgee\": no flight point has that name, so Polestar never counts its flight path as known")]);
+	assert_eq!(r.warned("no flight point has that name"), [format!("test.guide:{line}: taxi \"Ironforgee\": no flight point has that name, so HopHopQuest never counts its flight path as known")]);
 	assert!(r.text.contains("did you mean \"Ironforge\"?"), "{}", r.text);
 	assert_eq!(whens(&r), [json!([{ "k": "taxi", "neg": true, "name": "Ironforgee" }])]);
 }

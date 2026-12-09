@@ -9,7 +9,7 @@
 //! 14.57 yards below a ledge is a one-way link, never climbed, its fall costing the time free fall takes at the
 //! client's gravity, run at 7 yd/s), here on our grid's falls, whose fall column and path the grid builder already
 //! checked for walls and shelves, instead of his navmesh's off-mesh connections.
-//! Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-11-13.
+//! Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-11-13.
 //!
 //! A grid fall is from one of our column's surfaces to a surface of a column up to 12 columns away (grid.rs
 //! FALL_SLIDE). Only those landing in the ledge's 4.17-yd cell or one beside it count, inside one map tile (a

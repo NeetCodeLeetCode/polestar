@@ -1,4 +1,4 @@
-//! Engine.RoutingState (addon/Polestar/Core/Engine.lua): what the arrow that takes nearby objectives and the live step
+//! Engine.RoutingState (addon/HopHopQuest/Core/Engine.lua): what the arrow that takes nearby objectives and the live step
 //! reorder weighed and chose in their last polls, for the routing report (UI/RoutingReport.lua). Nothing is computed
 //! when it is asked: the numbers are the polls'. Real Core manifest, stub world.
 //!
@@ -18,7 +18,7 @@ w.onQuest(7, { { required = 10, fulfilled = 8 } }, "Kobold Camp Cleanup")
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
@@ -32,7 +32,7 @@ fn guide(pad: usize) -> String {
 	let on = r#"{ title = "Stay", goals = { { t = "goto", map = 1429, x = 47.6, y = 85, r = 10 } } },"#.repeat(pad);
 	format!(
 		r#"
-Polestar.RegisterGuide({{
+HopHopQuest.RegisterGuide({{
 	id = "test/state", pack = "test", title = "State", minLevel = 1, maxLevel = 10,
 	steps = {{
 		{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 }} }} }},
@@ -48,8 +48,8 @@ fn run(guide: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/state" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/state" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
@@ -71,7 +71,7 @@ fn both_off_by_default_and_nothing_pressed() {
 fn the_reorder_says_which_step_it_put_first_and_what_it_saves() {
 	let out = run(
 		&guide(0),
-		r#"Polestar.Set("behavior.stepReorder", true); flush()"#,
+		r#"HopHopQuest.Set("behavior.stepReorder", true); flush()"#,
 		r#"
 		local r = E.RoutingState().reorder
 		emit({ r.on, r.shown, r.live, r.why, r.plan })
@@ -92,30 +92,30 @@ fn the_reorder_says_which_step_it_put_first_and_what_it_saves() {
 fn the_reorder_says_why_it_leaves_the_guides_order_alone() {
 	// The wolves are the nearest and the way back is short: nothing saves the 20 s a step needs.
 	let g = r#"
-Polestar.RegisterGuide({ id = "test/state", pack = "test", title = "State", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/state", pack = "test", title = "State", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Vermin", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 50 } } },
 	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 60 } } },
 } })
 "#;
-	let out = run(g, r#"Polestar.Set("behavior.stepReorder", true); flush()"#, r#"local r = E.RoutingState().reorder; emit({ r.shown == nil, r.why })"#);
+	let out = run(g, r#"HopHopQuest.Set("behavior.stepReorder", true); flush()"#, r#"local r = E.RoutingState().reorder; emit({ r.shown == nil, r.why })"#);
 	assert_eq!(out, vec![json!([true, "the guide's own order walks least"])]);
 }
 
 #[test]
 fn a_guide_that_is_not_a_leveling_one_is_not_polled_for_the_reorder_and_the_report_still_says_why() {
 	let g = r#"
-Polestar.RegisterGuide({ id = "test/state", pack = "test", title = "State", category = "Dungeons", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/state", pack = "test", title = "State", category = "Dungeons", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Vermin", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 50 } } },
 	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 60 } } },
 } })
 "#;
 	let out = run(
 		g,
-		r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHere", false); flush()"#,
+		r#"HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHere", false); flush()"#,
 		r#"
-		local before = Polestar.Course.Stats.Rows()
+		local before = HopHopQuest.Course.Stats.Rows()
 		stub.advance(5)
-		local after = Polestar.Course.Stats.Rows()
+		local after = HopHopQuest.Course.Stats.Rows()
 		local function polls(rows) for _, r in ipairs(rows) do if r.name == "reorder poll" then return r.n end end return 0 end
 		local r = E.RoutingState().reorder
 		emit({ r.on, r.why, polls(after) - polls(before) })"#,
@@ -127,7 +127,7 @@ Polestar.RegisterGuide({ id = "test/state", pack = "test", title = "State", cate
 fn the_arrow_says_which_objective_it_took_and_how_it_scored_the_lines() {
 	let out = run(
 		&guide(3),
-		r#"Polestar.Set("behavior.whileHereAim", true); flush()"#,
+		r#"HopHopQuest.Set("behavior.whileHereAim", true); flush()"#,
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		local s = E.RoutingState()
@@ -143,7 +143,7 @@ fn the_arrow_says_which_objective_it_took_and_how_it_scored_the_lines() {
 fn the_arrow_says_why_it_took_nothing() {
 	// The vermin 150 yd east of the way: a detour of about 20 s, over the 15 s limit, so the line is weighed or never shown.
 	let g = guide(3).replace("x = 47.6, y = 70 }", "x = 52.6, y = 70 }");
-	let out = run(&g, r#"Polestar.Set("behavior.whileHereAim", true); flush()"#, r#"at(47.6, 62); at(47.6, 62); local s = E.RoutingState(); emit({ s.arrowFrom, s.aim.held == nil, s.aim.why })"#);
+	let out = run(&g, r#"HopHopQuest.Set("behavior.whileHereAim", true); flush()"#, r#"at(47.6, 62); at(47.6, 62); local s = E.RoutingState(); emit({ s.arrowFrom, s.aim.held == nil, s.aim.why })"#);
 	assert_eq!(out[0][0], json!("guide"));
 	assert_eq!(out[0][1], json!(true));
 	let why = out[0][2].as_str().unwrap();
@@ -169,7 +169,7 @@ fn recalibrate_is_counted() {
 fn clearing_the_history_forgets_the_report_and_leaves_the_arrow_alone() {
 	let out = run(
 		&guide(0),
-		r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); flush(); E.Recalibrate(); stub.advance(3)"#,
+		r#"HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true); flush(); E.Recalibrate(); stub.advance(3)"#,
 		r#"
 		local before = E.RoutingState()
 		local step = E.GetStepIndex()

@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const { buildProgram, parseEmitted, ROOT } = require('./helpers/lua');
 const { findLua } = require('../tools/lib/lua');
 
-const FILES = { name: 'Polestar', files: [
+const FILES = { name: 'HopHopQuest', files: [
 	'Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/Names.lua',
 	'Theme/Theme.xml', 'QoL/QoL.lua', 'QoL/Data.lua', 'QoL/Buttons.lua',
 	'QoL/Riding.lua', 'Quests/QuestDB.lua',
@@ -19,15 +19,15 @@ function run(goal) {
 	const program = 'assert(_VERSION == "Lua 5.1", "requires Lua 5.1")\n' + buildProgram({
 		stubs: ['stub_qol.lua'], before: 'function GetLocale() return "enUS" end',
 		addons: [FILES], script: String.raw`
-			Polestar.Data = { Pack = function() return false, "missing" end }
+			HopHopQuest.Data = { Pack = function() return false, "missing" end }
 			stub.login()
-			local q, Q = stub.qol, Polestar.QuestDB
-			Polestar.Set("qol.targetSimple", true) -- the single button's name; the list hides it
+			local q, Q = stub.qol, HopHopQuest.QuestDB
+			HopHopQuest.Set("qol.targetSimple", true) -- the single button's name; the list hides it
 			Q.SetMeta({ schema = 2 })
 			Q.AddChunk("npcs", 500101, 500102, "\n500101\t'Far Ogre;9000;1;1;50;50;0\n500102\t'Near Beast;9000;1;1;50;50;0\n")
 			Q.AddChunk("items", 500100, 500100, "\n500100\t'Test Leather;1;500101;50;0\n")
 			q.step({ { ${goal} } })
-			local button = PolestarTargetButton
+			local button = HopHopQuestTargetButton
 			emit({ label = button.Label:GetText() or "", macro = button:GetAttribute("macrotext") or "" })
 		`,
 	});

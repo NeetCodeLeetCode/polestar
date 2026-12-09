@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'Engine.lua'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Core', 'Engine.lua'), 'utf8');
 
 test('only Own.hereEstimate asks the router for the budgeted walk-check estimate', () => {
 	const calls = SRC.split('\n').filter((l) => /pcall\(nav\.EstimateTravel,[^)]*true, true\)/.test(l) && !/^\s*--/.test(l));

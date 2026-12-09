@@ -12,7 +12,7 @@ const { fontsFor } = require('../tools/preview/fit');
 const fonts = fontsFor(1);
 const FONT = ['Inter-Regular.ttf', 12];
 const UI = { id: 1, seq: 0, kind: 'Frame', name: 'UIParent', points: [], w: 1920, h: 1080, shown: true, alpha: 1 };
-const GLYPH = '|TInterface\\AddOns\\Polestar\\Media\\UI\\icon-group:0:0:0:0:32:32:0:32:0:32:255:154:60|t';
+const GLYPH = '|TInterface\\AddOns\\HopHopQuest\\Media\\UI\\icon-group:0:0:0:0:32:32:0:32:0:32:255:154:60|t';
 
 test('an inline texture is drawn as its texture, one em wide, in its tint; its escape is no text', () => {
 	const uris = [];

@@ -1,4 +1,4 @@
-//! Travel planner (addon/Polestar/Nav/Travel.lua): Dijkstra over walking, known flights, transports, the
+//! Travel planner (addon/HopHopQuest/Nav/Travel.lua): Dijkstra over walking, known flights, transports, the
 //! Hearthstone and learned paths, and how the arrow follows the route. Runs the real Core/Init.lua + Nav/Nav.xml
 //! against tests/lua/stub_nav.lua with a small fixture travel world (stub.nav.useTravelWorld).
 
@@ -6,7 +6,7 @@ use forge_addontest::{emitted, fake_locale, is_match, text, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local A = N.arrow
 local nav = stub.nav
 local function target(wx, wy, label)
@@ -23,7 +23,7 @@ local function route()
 	return out
 end
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
 end
@@ -36,20 +36,20 @@ do
 	local load = loadfile
 	function loadfile(file)
 		local chunk, err = load(file)
-		if not chunk or not file:match("[/\\]Polestar[/\\]Core[/\\]Init%.lua$") then return chunk, err end
+		if not chunk or not file:match("[/\\]HopHopQuest[/\\]Core[/\\]Init%.lua$") then return chunk, err end
 		return function(...)
 			chunk(...)
-			C_AddOns.LoadAddOn("Polestar_" .. GetLocale())
+			C_AddOns.LoadAddOn("HopHopQuest_" .. GetLocale())
 		end
 	end
 end"#;
 
 fn nav() -> Addon {
-	Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])
+	Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])
 }
 
 // The character has opened a flight map on both of the travel world's continents (flags.taxiSeen): a flight master
-// Polestar doesn't know there is one it lacks, as these tests were written for. The #1795 tests say otherwise.
+// HopHopQuest doesn't know there is one it lacks, as these tests were written for. The #1795 tests say otherwise.
 fn run_with(script: &str, flight_yards: Option<i32>, before: String) -> Value {
 	let yards = flight_yards.map_or_else(|| "nil".to_string(), |y| y.to_string());
 	emitted(&RunAddon {
@@ -57,7 +57,7 @@ fn run_with(script: &str, flight_yards: Option<i32>, before: String) -> Value {
 		before,
 		addons: vec![nav()],
 		login: true,
-		script: format!("{PRELUDE}\nnav.faction = \"Alliance\"\nPolestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld({yards})\n{script}"),
+		script: format!("{PRELUDE}\nnav.faction = \"Alliance\"\nHopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld({yards})\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -78,7 +78,7 @@ fn run_real(script: &str) -> Value {
 fn every_walk_is_planned_alterac_hillsbrad_fields_and_into_stormwind_too() {
 	let out = run_real(
 		r#"
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		N.RegisterTravelData({}, true)
 		local function walk(map, x, y, X, Y, side)
 			local legs = N.PlanRoute({ c = 0, map = map, wx = x, wy = y, faction = side, level = 23, walkOnly = true,
@@ -99,7 +99,7 @@ fn every_walk_is_planned_alterac_hillsbrad_fields_and_into_stormwind_too() {
 fn the_nethergarde_flight_and_its_walks_cross_stonard() {
 	let out = run_real(
 		r#"
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		local a, b, town = N.GetTaxiNode(45), N.GetTaxiNode(71), N.GetTaxiNode(56)
 		local function trip(from, to, faction, level, foot)
 			local legs = N.PlanRoute({ c = from.c, wx = from.wx, wy = from.wy, map = from.map, target = to,
@@ -134,11 +134,11 @@ fn the_nethergarde_flight_and_its_walks_cross_stonard() {
 fn a_flight_instruction_points_at_its_flight_master_from_an_enemy_town_too() {
 	let out = run_real(
 		r#"
-		local N, nav = Polestar.Nav, stub.nav
+		local N, nav = HopHopQuest.Nav, stub.nav
 		local a, b, town = N.GetTaxiNode(45), N.GetTaxiNode(71), N.GetTaxiNode(56)
 		nav.faction = "Alliance"
-		Polestar.CharState().flags.taxi = { [45] = true, [71] = true }
-		Polestar.CharState().flags.taxiSeen = { [0] = true }
+		HopHopQuest.CharState().flags.taxi = { [45] = true, [71] = true }
+		HopHopQuest.CharState().flags.taxiSeen = { [0] = true }
 		nav.era[b.map] = { c = 0, top = -7031.25, bottom = -8983.333, left = -266.667, right = -3195.833 }
 		local function stand(node)
 			nav.place(node.wx, node.wy, node.c)
@@ -205,7 +205,7 @@ fn a_level_gap_alone_does_not_forbid_moonglade_ground_on_build_70532() {
 		addons: vec![nav()],
 		script: r#"
 			stub.nav.useGameGround()
-			local N = Polestar.Nav
+			local N = HopHopQuest.Nav
 			for x = 7800, 7990, 5 do
 				for y = -2675, -2410, 5 do
 					assert(not N.danger.Blocked(1, x, y, x, y, "Alliance"), "outside the opposing settlement")
@@ -227,7 +227,7 @@ fn a_level_gap_alone_does_not_forbid_moonglade_ground_on_build_70532() {
 fn traveldatas_own_places_are_known_departures_a_yard_off_is_not() {
 	let out = run_real(
 		r#"
-		local N, T = Polestar.Nav, Polestar.Nav.travel
+		local N, T = HopHopQuest.Nav, HopHopQuest.Nav.travel
 		local data = N.GetTravelData()
 		local function find(list, id) for _, t in ipairs(list) do if t.id == id then return t end end end
 		local fm = N.GetTaxiNode(19) -- Booty Bay
@@ -257,7 +257,7 @@ fn a_client_build_the_ground_data_was_not_paired_on_still_plans_walks() {
 			login: true,
 			script: r#"
 				stub.nav.useGameGround()
-				local N = Polestar.Nav
+				local N = HopHopQuest.Nav
 				N.RegisterTravelData({}, true)
 				local function walk(map, x, y, X, Y, side)
 					local legs = N.PlanRoute({ c = 0, map = map, wx = x, wy = y, faction = side, level = 23, walkOnly = true,
@@ -669,9 +669,9 @@ fn learned_walking_paths_change_the_route() {
 #[test]
 fn the_arrow_follows_the_legs_walk_act_at_the_flight_master_re_plan_on_landing() {
 	let out = run(r#"
-		Polestar.Set("nav.navRouting", false) -- direct compass between the test world's flight stops
+		HopHopQuest.Set("nav.navRouting", false) -- direct compass between the test world's flight stops
 		local r, changes = {}, 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		known(1, 2)
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
@@ -705,7 +705,7 @@ fn the_arrow_follows_the_legs_walk_act_at_the_flight_master_re_plan_on_landing()
 #[test]
 fn named_flight_paths_follow_additions_and_replacements_of_travel_data() {
 	let out = run(r#"
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.fp = { ["WEST HOLD, TESTSHIRE"] = true }
 		local function matches()
 			flags.taxi = {}
@@ -731,14 +731,14 @@ fn opening_the_flight_map_records_known_nodes_and_re_plans() {
 		local before = route()
 		nav.taxiMap = { mapID = 1415, nodes = { 1, 2 } }
 		stub.fire("TAXIMAP_OPENED", 1)
-		local saved = Polestar.CharState().flags.taxi
+		local saved = HopHopQuest.CharState().flags.taxi
 		emit({ before = before, after = route(), saved = { saved[1] == true, saved[2] == true, saved[3] == true } })"#);
 	assert_eq!(out["before"], json!(["walk|Target"]));
 	assert_eq!(out["after"], json!(["fly|Fly to East Hold", "walk|Target"]));
 	assert_eq!(out["saved"], json!([true, true, false]));
 }
 
-// #1795: Polestar knows a flight path only from a flight map (on Forever the world map's flight points mark none
+// #1795: HopHopQuest knows a flight path only from a flight map (on Forever the world map's flight points mark none
 // undiscovered), so on a continent where no flight map has opened yet for this character, a flight master it doesn't
 // know may be one it has: Nav.UnknownTaxiOn (While-here's "Learn the flight path" lines) lists none there. A flight
 // map on that continent lists every flight path the character has there: one it doesn't list is one it lacks, one it
@@ -746,7 +746,7 @@ fn opening_the_flight_map_records_known_nodes_and_re_plans() {
 #[test]
 fn flight_masters_not_known_count_as_missing_only_once_a_flight_map_opened_on_their_continent_1795() {
 	let out = run(r#"
-		Polestar.CharState().flags.taxiSeen = {}                    -- no flight map opened anywhere yet
+		HopHopQuest.CharState().flags.taxiSeen = {}                    -- no flight map opened anywhere yet
 		local function unknown()
 			local ids = {}
 			for _, node in ipairs(N.UnknownTaxiOn(0, {})) do ids[#ids + 1] = node.id end
@@ -755,7 +755,7 @@ fn flight_masters_not_known_count_as_missing_only_once_a_flight_map_opened_on_th
 		local before = { unknown = unknown(), seen = N.GetTaxiSeen()[0] == true }
 		nav.taxiMap = { mapID = 1415, nodes = { 1 } }               -- West Hold's flight map, without East Hold
 		stub.fire("TAXIMAP_OPENED", 1)
-		local scanned = { unknown = unknown(), seen = Polestar.CharState().flags.taxiSeen[0] == true }
+		local scanned = { unknown = unknown(), seen = HopHopQuest.CharState().flags.taxiSeen[0] == true }
 		nav.taxiMap = { mapID = 1415, nodes = { 1, 2 } }
 		stub.fire("TAXIMAP_OPENED", 1)
 		emit({ before = before, scanned = scanned, listed = unknown() })"#);
@@ -774,7 +774,7 @@ fn a_continent_is_seen_only_once_a_flight_map_opened_there_not_from_a_node_known
 		emitted(&RunAddon {
 			stubs: vec!["stub_nav.lua"],
 			addons: vec![nav()],
-			saved: vec![("Polestar".into(), saved.into())],
+			saved: vec![("HopHopQuest".into(), saved.into())],
 			login: true,
 			script: format!(
 				"{PRELUDE}\nnav.faction = \"Alliance\"\nnav.useTravelWorld(nil)\n{}",
@@ -788,12 +788,12 @@ fn a_continent_is_seen_only_once_a_flight_map_opened_there_not_from_a_node_known
 		.remove(0)
 	};
 	assert_eq!(
-		run_saved("PolestarCharDB = { schema = 1, flags = { taxi = { [1] = true } } }"),
+		run_saved("HopHopQuestCharDB = { schema = 1, flags = { taxi = { [1] = true } } }"),
 		json!({ "seen": false, "unknown": "", "maybe": true }),
 		"West Hold known without a flight map: East Hold may be known"
 	);
 	assert_eq!(
-		run_saved("PolestarCharDB = { schema = 1, flags = { taxi = { [1] = true }, taxiSeen = { [0] = true } } }"),
+		run_saved("HopHopQuestCharDB = { schema = 1, flags = { taxi = { [1] = true }, taxiSeen = { [0] = true } } }"),
 		json!({ "seen": true, "unknown": "2", "maybe": false }),
 		"a flight map opened there before: East Hold missing, as before"
 	);
@@ -812,12 +812,12 @@ fn a_landing_marks_its_flight_master_known_3632() {
 		nav.place(0, -795)
 		nav.taxi = false
 		stub.advance(1.5)
-		emit({ east = Polestar.CharState().flags.taxi[2] == true })"#);
+		emit({ east = HopHopQuest.CharState().flags.taxi[2] == true })"#);
 	assert_eq!(out["east"], true);
 }
 
 // The known flight paths live twice: in the character's saved data and account-wide by character
-// (PolestarFlightsDB[<its GUID>], its own file). A lost or reset PolestarCharDB keeps them from the second copy, and a
+// (HopHopQuestFlightsDB[<its GUID>], its own file). A lost or reset HopHopQuestCharDB keeps them from the second copy, and a
 // copy under the "Name-Realm" key of 0.4.3 and before is moved to the GUID's (#4647).
 #[test]
 fn the_known_flight_paths_survive_a_lost_character_save_from_the_account_wide_copy_3632() {
@@ -826,37 +826,37 @@ fn the_known_flight_paths_survive_a_lost_character_save_from_the_account_wide_co
 			stubs: vec!["stub_nav.lua"],
 			before: GUID.into(),
 			addons: vec![nav()],
-			saved: vec![("Polestar".into(), saved.into())],
+			saved: vec![("HopHopQuest".into(), saved.into())],
 			login: true,
 			script: format!(
 				"{PRELUDE}\nnav.faction = \"Alliance\"\nnav.useTravelWorld(nil)\n{}",
 				r#"
-				local flags = Polestar.CharState().flags
-				local m = PolestarFlightsDB and PolestarFlightsDB[stub.guid]
+				local flags = HopHopQuest.CharState().flags
+				local m = HopHopQuestFlightsDB and HopHopQuestFlightsDB[stub.guid]
 				emit({ east = flags.taxi[2] == true, seen = flags.taxiSeen[0] == true, mirrored = m ~= nil and m.known == flags.taxi,
-					byName = PolestarFlightsDB["Testchar-Test Realm"] ~= nil })"#
+					byName = HopHopQuestFlightsDB["Testchar-Test Realm"] ~= nil })"#
 			),
 		})
 		.remove(0)
 	};
 	assert_eq!(
 		run_saved(
-			r#"PolestarCharDB = { schema = 1 }
-PolestarFlightsDB = { ["Player-1-00000001"] = { known = { [2] = true }, seen = { [0] = true } } }"#
+			r#"HopHopQuestCharDB = { schema = 1 }
+HopHopQuestFlightsDB = { ["Player-1-00000001"] = { known = { [2] = true }, seen = { [0] = true } } }"#
 		),
 		json!({ "east": true, "seen": true, "mirrored": true, "byName": false }),
 		"the character's save lost: the account-wide copy fills it"
 	);
 	assert_eq!(
 		run_saved(
-			r#"PolestarCharDB = { schema = 1 }
-PolestarFlightsDB = { ["Testchar-Test Realm"] = { known = { [2] = true }, seen = { [0] = true } } }"#
+			r#"HopHopQuestCharDB = { schema = 1 }
+HopHopQuestFlightsDB = { ["Testchar-Test Realm"] = { known = { [2] = true }, seen = { [0] = true } } }"#
 		),
 		json!({ "east": true, "seen": true, "mirrored": true, "byName": false }),
 		"a copy from before, by name: taken, and moved to the character's GUID"
 	);
 	assert_eq!(
-		run_saved("PolestarCharDB = { schema = 1, flags = { taxi = { [2] = true } } }"),
+		run_saved("HopHopQuestCharDB = { schema = 1, flags = { taxi = { [2] = true } } }"),
 		json!({ "east": true, "seen": false, "mirrored": true, "byName": false }),
 		"no copy yet: made from the character's"
 	);
@@ -877,14 +877,14 @@ fn a_new_character_with_a_deleted_ones_name_starts_with_none_of_its_flight_paths
 		stubs: vec!["stub_nav.lua"],
 		before: GUID.into(),
 		addons: vec![nav()],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, flags = { taxi = { [1] = true }, taxiSeen = { [0] = true }, fp = { ["East Hold, Testshire"] = true } } }"#.into())],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, flags = { taxi = { [1] = true }, taxiSeen = { [0] = true }, fp = { ["East Hold, Testshire"] = true } } }"#.into())],
 		login: true,
 		script: format!(
 			"{PRELUDE}\nnav.faction = \"Alliance\"\nnav.useTravelWorld(nil)\n{}",
 			r#"
 			local function state()
 				local known = N.GetKnownTaxiNodes()
-				return { west = known[1] == true, east = known[2] == true, seen = Polestar.CharState().flags.taxiSeen[0] == true }
+				return { west = known[1] == true, east = known[2] == true, seen = HopHopQuest.CharState().flags.taxiSeen[0] == true }
 			end
 			local old = state()
 			-- Deleted; a new character with the same name logs in on the same saved files.
@@ -892,9 +892,9 @@ fn a_new_character_with_a_deleted_ones_name_starts_with_none_of_its_flight_paths
 			N.travel.Mirror()
 			local new = state()
 			-- What it learns from then on is its own, in both copies.
-			Polestar.CharState().flags.taxi[2] = true
+			HopHopQuest.CharState().flags.taxi[2] = true
 			N.travel.Mirror()
-			local m = PolestarFlightsDB[stub.guid]
+			local m = HopHopQuestFlightsDB[stub.guid]
 			emit({ old = old, new = new, learnt = m ~= nil and m.known[2] == true })"#
 		),
 	})
@@ -975,14 +975,14 @@ fn a_flight_map_forgets_a_known_node_one_flight_from_a_listed_one_that_it_does_n
 		known(1, 2, 3)
 		nav.taxiMap = { mapID = 1415, nodes = { 1 } }
 		stub.fire("TAXIMAP_OPENED", 1)
-		local t = Polestar.CharState().flags.taxi
+		local t = HopHopQuest.CharState().flags.taxi
 		emit({ west = t[1] == true, east = t[2] == true, third = t[3] == true })"#);
 	assert_eq!(out["west"], true);
 	assert_eq!(out["east"], false, "one flight from West Hold, not listed: missing");
 	assert_eq!(out["third"], true, "the Horde roost: not this character's, not the map's to say");
 }
 
-// A long walk a flight would beat with a flight path Polestar doesn't know of (a flight map opened there, East Hold not
+// A long walk a flight would beat with a flight path HopHopQuest doesn't know of (a flight map opened there, East Hold not
 // on it): the walk stands, and Nav.FlightHint names East Hold ("Faster if you have the flight path at East Hold").
 #[test]
 fn a_long_walk_a_flight_would_beat_names_the_flight_path_it_would_need() {
@@ -1000,15 +1000,15 @@ fn a_long_walk_a_flight_would_beat_names_the_flight_path_it_would_need() {
 	assert_eq!(out["after"], false, "known: flown, no hint");
 }
 
-// #1795, the plan: on a continent where no flight map has opened yet for this character, a flight master Polestar
-// doesn't know may be one the character learnt before Polestar ran. The plan flies there like a known one (each
+// #1795, the plan: on a continent where no flight map has opened yet for this character, a flight master HopHopQuest
+// doesn't know may be one the character learnt before HopHopQuest ran. The plan flies there like a known one (each
 // landing there costing 15 s more, never forbidden) and the leg says so (`maybe`); Auberdine to Astranaar is this,
 // here West Hold to East Hold. Once a flight map has opened on that continent without East Hold, the character lacks
 // it: walked, as before.
 #[test]
 fn an_unseen_continent_plans_a_flight_to_a_flight_master_the_player_may_have_1795() {
 	let out = run(r#"
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		local function maybe()
 			for _, l in ipairs(N.GetRoute() or {}) do if l.kind == "fly" then return l.maybe == true end end
 			return false
@@ -1033,7 +1033,7 @@ fn an_unseen_continent_plans_a_flight_to_a_flight_master_the_player_may_have_179
 #[test]
 fn an_unseen_continent_walks_to_the_near_flight_master_learns_it_and_flies_to_the_assumed_one() {
 	let out = run(r#"
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		known()
 		flags.taxiSeen = {}
 		nav.place(0, 740)
@@ -1053,7 +1053,7 @@ fn an_unseen_continent_walks_to_the_near_flight_master_learns_it_and_flies_to_th
 fn the_first_flight_map_on_a_continent_settles_a_maybe_flight_1795() {
 	let out = run(r#"
 		known(1)
-		Polestar.CharState().flags.taxiSeen = {}
+		HopHopQuest.CharState().flags.taxiSeen = {}
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
 		local before = route()
@@ -1070,9 +1070,9 @@ fn the_first_flight_map_on_a_continent_settles_a_maybe_flight_1795() {
 fn a_flight_master_in_a_zone_far_above_the_character_is_not_one_it_may_have_1795() {
 	let out = run(r#"
 		known(1)
-		Polestar.CharState().flags.taxiSeen = {}
+		HopHopQuest.CharState().flags.taxiSeen = {}
 		local zone = 30
-		Polestar.Maps = { GetZoneLevels = function(map) if map == 9000 then return zone, zone + 10 end end }
+		HopHopQuest.Maps = { GetZoneLevels = function(map) if map == 9000 then return zone, zone + 10 end end }
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
 		local far = route()
@@ -1091,7 +1091,7 @@ fn a_flight_master_in_a_zone_far_above_the_character_is_not_one_it_may_have_1795
 fn an_unseen_continent_flies_only_to_a_flight_master_where_the_character_has_been() {
 	let out = run(r#"
 		known(1)
-		Polestar.CharState().flags.taxiSeen = {}
+		HopHopQuest.CharState().flags.taxiSeen = {}
 		nav.explored = { [9000] = function(x) return x < 50 end } -- the west of Testshire only: never at East Hold
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
@@ -1110,15 +1110,15 @@ fn an_unseen_continent_flies_only_to_a_flight_master_where_the_character_has_bee
 // The report (Cozy Sleeping Bag, 0.4.4): an Alliance character with no flight paths, who had never opened a flight
 // map in the Eastern Kingdoms, was sent from Stormwind by the tram to Ironforge to fly to Menethil Harbor. Never in
 // the Wetlands, it can't have that flight path: no flight to Menethil. Explored there (a returning player whose flight
-// paths were learnt before Polestar ran, #1795): flown, as before. Once a flight map has opened (Stormwind's, without
+// paths were learnt before HopHopQuest ran, #1795): flown, as before. Once a flight map has opened (Stormwind's, without
 // Menethil Harbor), the real list: no flight there either. The shipped travel data.
 #[test]
 fn a_character_never_in_the_wetlands_is_not_flown_to_menethil_harbor() {
 	let out = run_real(
 		r#"
-		local N, nav = Polestar.Nav, stub.nav
+		local N, nav = HopHopQuest.Nav, stub.nav
 		nav.faction, nav.level = "Alliance", 20
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi, flags.taxiSeen = {}, {}
 		nav.maps[1437] = { c = 0, left = -389.583, right = -4525, top = -2147.917, bottom = -4904.167, name = "Wetlands" }
 		nav.maps[1429] = { c = 0, left = 1535.417, right = -1935.417, top = -7939.583, bottom = -10254.166, name = "Elwynn Forest" }
@@ -1168,7 +1168,7 @@ fn a_flight_path_learnt_by_the_new_flight_path_message_is_known() {
 		local before = route()
 		nav.place(0, -770)                                         -- 30 yd from East Hold's flight master
 		stub.fire("UI_INFO_MESSAGE", 0, ERR_NEWTAXIPATH)
-		local learnt = Polestar.CharState().flags.taxi[2] == true
+		local learnt = HopHopQuest.CharState().flags.taxi[2] == true
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
 		emit({ before = before, learnt = learnt, after = route() })"#);
@@ -1199,7 +1199,7 @@ fn a_flight_starts_at_an_unlearnt_flight_master_the_player_stands_next_to() {
 fn walking_past_a_flight_master_not_learnt_to_near_a_known_one_learns_it_and_flies_1795() {
 	let legs = run_real(
 		r#"
-		local legs = Polestar.Nav.PlanRoute({
+		local legs = HopHopQuest.Nav.PlanRoute({
 			c = 1, map = 1413,
 			wx = 1612.5 + (-5143.75 - 1612.5) * 0.5843,
 			wy = 2622.917 + (-7510.417 - 2622.917) * 0.4350,
@@ -1227,8 +1227,8 @@ fn walking_past_a_flight_master_not_learnt_to_near_a_known_one_learns_it_and_fli
 fn the_shipped_farholde_inn_stands_at_its_innkeeper_and_the_airship_ends_on_their_docks_2830_2832() {
 	let out = run_real(
 		r#"
-		local T = Polestar.Nav.GetTravelData()
-		local inn = Polestar.Nav.FindInn(257595)
+		local T = HopHopQuest.Nav.GetTravelData()
+		local inn = HopHopQuest.Nav.FindInn(257595)
 		local ends = {}
 		for _, t in ipairs(T.transports) do
 			if t.id == "airship-zephras-mulgore" or t.id == "airship-zephras-dalaran" then ends[t.id] = { x = t.b.x, y = t.b.y, z = t.b.z } end
@@ -1253,7 +1253,7 @@ fn binding_at_an_innkeeper_teaches_nav_what_the_bind_location_means() {
 		stub.fire("HEARTHSTONE_BOUND")
 		nav.place(0, 0, 1)
 		target(-520, -690, "Q")
-		emit({ before = before, after = route()[1], learned = Polestar.CharState().flags.inn })"#);
+		emit({ before = before, after = route()[1], learned = HopHopQuest.CharState().flags.inn })"#);
 	assert_eq!(out["before"], "walk|Walk to the boat");
 	assert_eq!(out["after"], "hearth|Hearth to Lion's Den Tavern: saves 10 min");
 	assert_eq!(out["learned"], json!({ "lion's den tavern": 900 }));
@@ -1270,15 +1270,15 @@ fn changing_the_target_replans_and_turning_travel_off_preserves_the_players_walk
 		target(0, 500)
 		r.second = route()
 		target(0, -780)
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		stub.advance(0.2)
 		r.off = { N.GetRoute() == nil, A.GetMode(), A.labelText:GetText() }
 		r.unmapped = { (N.Sample()) }
-		Polestar.Set("nav.navRouting", false)
+		HopHopQuest.Set("nav.navRouting", false)
 		stub.advance(0.2)
 		local mode, _, _, north, west = N.Sample()
 		r.compass = { N.GetRoute() == nil, mode, north, west }
-		Polestar.Set("nav.travel", true)
+		HopHopQuest.Set("nav.travel", true)
 		r.on = #route()
 		emit(r)"#);
 	assert_eq!(out["first"], 3);
@@ -1331,7 +1331,7 @@ fn a_continent_map_keeps_the_final_target_pin_and_the_route_waypoints() {
 fn estimatetravel_prices_trips_with_the_planner_caches_briefly_and_leaves_the_route_alone() {
 	let out = run(r#"
 		local r, changes = {}, 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		nav.place(0, 600)
 		local m, x, y = nav.mapPoint(0, -780)
 		local far = { map = m, x = x, y = y }
@@ -1366,13 +1366,13 @@ fn estimatetravel_stays_cheap_for_a_burst_of_candidates_on_the_real_network() {
 		addons: vec![nav()],
 		login: true,
 		script: r#"
-			local N, nav = Polestar.Nav, stub.nav
+			local N, nav = HopHopQuest.Nav, stub.nav
 			nav.useGameGround()
 			nav.faction, nav.level = "Alliance", 25
-			Polestar.RegisterMapFrames({ era = { [1436] = { c = 0, left = 3016.667, right = -483.333, top = -9400, bottom = -11733.333 },
+			HopHopQuest.RegisterMapFrames({ era = { [1436] = { c = 0, left = 3016.667, right = -483.333, top = -9400, bottom = -11733.333 },
 				[1433] = { c = 0, left = -1570.833, right = -3741.667, top = -8575, bottom = -10022.916 } } })
 			nav.place(-10500, 1046, 0)
-			Polestar.CharState().flags.taxi = { [2] = true, [4] = true, [5] = true }
+			HopHopQuest.CharState().flags.taxi = { [2] = true, [4] = true, [5] = true }
 			local t0 = os.clock()
 			local first
 			for i = 1, 10 do
@@ -1398,7 +1398,7 @@ fn only_discovered_flight_masters_are_recorded_from_the_flight_map() {
 		-- Current (0) here, East Hold listed as Unreachable (2): a pass-through node, not discovered.
 		nav.taxiMap = { mapID = 1415, nodes = { { 1, 0 }, { 2, 2 } } }
 		stub.fire("TAXIMAP_OPENED", 1)
-		local saved = Polestar.CharState().flags.taxi
+		local saved = HopHopQuest.CharState().flags.taxi
 		local r = { saved = { saved[1] == true, saved[2] == true }, route = route() }
 		nav.taxiMap = { mapID = 1415, nodes = { { 1, 0 }, { 2, 1 } } }
 		stub.fire("TAXIMAP_OPENED", 1)
@@ -1491,7 +1491,7 @@ fn under_way_the_ride_says_where_it_goes_aims_at_the_far_dock_and_counts_the_rid
 		target(-800, 100, "Docks quest")
 		stub.advance(0.2)
 		local function now()
-			local mode, c, x, y = T.Aim(Polestar.Compat.GetPlayerWorldPosition())
+			local mode, c, x, y = T.Aim(HopHopQuest.Compat.GetPlayerWorldPosition())
 			local legs, ci = N.GetRoute()
 			return { ci, T.CurrentLabel(), mode, c, x, y, math.floor(T.Remaining() + 0.5) - legs[#legs].seconds }
 		end
@@ -1527,7 +1527,7 @@ fn under_way_the_ride_says_where_it_goes_aims_at_the_far_dock_and_counts_the_rid
 #[test]
 fn on_the_tram_with_no_player_position_the_arrow_keeps_the_ride_caption_and_resumes_on_arrival() {
 	let out = run(r#"
-		Polestar.Set("nav.navRouting", false) -- no walking pack on the tram fixture's two streets
+		HopHopQuest.Set("nav.navRouting", false) -- no walking pack on the tram fixture's two streets
 		N.RegisterTravelData({ build = "test", taxi = {}, flights = {}, inns = {},
 			transports = { { id = "tram-test", kind = "tram", faction = 1, ab = 100, ba = 100, waitA = 30, waitB = 30,
 				a = { "Northgate", 0, 900, 0, 9000, 50, 5 }, b = { "Southgate", 0, -900, 0, 9000, 50, 95 } } } }, true)
@@ -1577,7 +1577,7 @@ fn walk_legs_are_priced_unmounted_so_a_fast_mount_never_swaps_a_flight_for_a_str
 fn estimatetravel_takes_a_live_frame_start_and_an_era_frame_destination_on_a_re_framed_map() {
 	let out = run(r#"
 		-- Map 9000's Era frame is shifted from the live one (like Mulgore 1412).
-		Polestar.RegisterMapFrames({ era = { [9000] = { c = 0, top = 1030, bottom = -970, left = 960, right = -1040 } } })
+		HopHopQuest.RegisterMapFrames({ era = { [9000] = { c = 0, top = 1030, bottom = -970, left = 960, right = -1040 } } })
 		nav.place(0, 0)
 		local fm, fx, fy = nav.mapPoint(0, 0)            -- the player's live map position, no f
 		local here = { map = fm, x = fx, y = fy }
@@ -1625,9 +1625,9 @@ fn a_class_flight_node_flies_that_class_alone_with_no_path_learnt() {
 fn a_mounted_character_is_routed_by_its_mount_speed_stormwind_to_gadgetzan() {
 	let out = run_real(
 		r#"
-		local N, nav = Polestar.Nav, stub.nav
+		local N, nav = HopHopQuest.Nav, stub.nav
 		nav.faction, nav.level = "Alliance", 53
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi, flags.taxiSeen = {}, { [0] = true, [1] = true }
 		for _, node in ipairs(N.GetTravelData().taxi) do
 			if not node.class and (node.faction == 1 or node.faction == 3) then flags.taxi[node.id] = true end
@@ -1665,9 +1665,9 @@ fn a_mounted_character_is_routed_by_its_mount_speed_stormwind_to_gadgetzan() {
 fn a_walk_the_arrows_path_finds_far_longer_plans_again_moonglade_to_mount_hyjal() {
 	let out = run_real(
 		r#"
-		local N, nav = Polestar.Nav, stub.nav
+		local N, nav = HopHopQuest.Nav, stub.nav
 		nav.faction, nav.level, nav.class = "Horde", 58, "DRUID"
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi, flags.taxiSeen = {}, { [0] = true, [1] = true }
 		for _, node in ipairs(N.GetTravelData().taxi) do
 			if not node.class and (node.faction == 2 or node.faction == 3) then flags.taxi[node.id] = true end

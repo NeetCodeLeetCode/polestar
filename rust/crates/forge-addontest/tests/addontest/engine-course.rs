@@ -1,4 +1,4 @@
-//! The Course (addon/Polestar/Core/Course/Course.lua) at the Engine's writers: the step reorder moves the step on
+//! The Course (addon/HopHopQuest/Core/Course/Course.lua) at the Engine's writers: the step reorder moves the step on
 //! screen through Own.move, so the Course logs each move and, with fork.courseClaims on (the default), refuses a
 //! planner while another holds the arrow. With no other planner holding it nothing about the walk changes:
 //! engine-live-order.rs holds the walks. Real Core manifest, stub world, a simulated player that follows only the arrow.
@@ -21,7 +21,7 @@ w.onQuest(60, { { required = 5, fulfilled = 1 } }, "Candles")
 
 // QUEST maps a step's "step:goal" to the quest whose work is done there.
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
@@ -61,25 +61,25 @@ fn kill(title: &str, quest: u32, npc: u32, x: f64, y: f64) -> String {
 fn guide(steps: &str, quests: &str) -> String {
 	format!(
 		r#"
-Polestar.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
+HopHopQuest.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
 QUEST = {{ {quests} }}
 "#
 	)
 }
 
 fn run(fork: &str, guide: &str, setup: &str, script: &str) -> Vec<Value> {
-	let saved = format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/order" }}; PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}"#);
+	let saved = format!(r#"HopHopQuestCharDB = {{ schema = 1, guide = "test/order" }}; HopHopQuestDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}"#);
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), saved)],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
 }
 
-const ON: &str = r#"Polestar.Set("behavior.stepReorder", true); flush()"#;
+const ON: &str = r#"HopHopQuest.Set("behavior.stepReorder", true); flush()"#;
 
 // The wolves 800 yd south of the player, then the vermin 500 yd south on the way: the guide walks past them.
 fn way_back() -> String {
@@ -90,7 +90,7 @@ fn way_back() -> String {
 const LOG: &str = r#"
 function moves()
 	local out = {}
-	for _, e in ipairs(Polestar.Course.Log()) do
+	for _, e in ipairs(HopHopQuest.Course.Log()) do
 		if e.what then out[#out + 1] = table.concat({ e.who, e.what, e.result, e.arg or "nil" }, " ") end
 	end
 	return out
@@ -111,15 +111,15 @@ fn a_walk_with_the_claims_on_and_no_other_planner_is_the_same_walk() {
 #[test]
 fn with_the_claims_on_the_reorder_does_not_take_the_arrow_from_another_planner() {
 	// The objective arrow holds the arrow (a claim that stays up while its move holds): the reorder is refused.
-	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
+	let hold = r#"HopHopQuest.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
 	// It asks the Course first (Course.Blocker), so it is not refused at every poll: it waits and says why.
-	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves()); emit(Polestar.Course.Last("reorder").why)"#);
+	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves()); emit(HopHopQuest.Course.Last("reorder").why)"#);
 	assert_eq!(out, vec![json!(1), json!(["aim aim done quest 7"]), json!("the aim planner holds the arrow")]);
 }
 
 #[test]
 fn with_the_claims_off_the_reorder_takes_the_step_whoever_held_the_arrow() {
-	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
+	let hold = r#"HopHopQuest.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
 	let out = run("courseClaims = false", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
 	assert_eq!(out, vec![json!(2), json!(["aim aim done quest 7", "reorder view done 2"])]);
 }
@@ -139,11 +139,11 @@ fn the_step_goes_back_to_the_live_one_through_the_course_too() {
 fn the_reorder_logs_what_it_weighed_and_why_it_kept_the_step() {
 	let script = r#"
 		local took
-		for _, e in ipairs(Polestar.Course.Log()) do
+		for _, e in ipairs(HopHopQuest.Course.Log()) do
 			if e.result == "done" then took = took or e end
 		end
 		at(47.6, 44); at(47.6, 43)
-		local kept = Polestar.Course.Last("reorder")
+		local kept = HopHopQuest.Course.Last("reorder")
 		emit({ result = took.result, wrote = took.wrote, offers = took.offers, saved = took.score.saved > 0, own = took.score.own > took.score.best, kept = kept.result, keptWhy = kept.why, keptOffers = #kept.offers })"#;
 	let out = run("", &way_back(), &format!("{LOG}\n{ON}"), script);
 	let o = &out[0];
@@ -164,13 +164,13 @@ fn the_reorder_logs_what_it_weighed_and_why_it_kept_the_step() {
 #[test]
 fn the_arrow_that_takes_a_line_logs_the_lines_it_scored() {
 	let script = r#"
-		Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+		HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(3)
 		at(47.6, 45.1); at(47.6, 45.1)
 		local took
-		for _, e in ipairs(Polestar.Course.Log()) do
+		for _, e in ipairs(HopHopQuest.Course.Log()) do
 			if e.who == "aim" and e.result == "done" then took = took or e end
 		end
-		emit(took or Polestar.Course.Log())"#;
+		emit(took or HopHopQuest.Course.Log())"#;
 	let near = guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 43.0)), r#"["1:1"] = 33, ["2:1"] = 7"#);
 	let out = run("", &near, "", script);
 	let e = &out[0];
@@ -187,15 +187,15 @@ fn the_arrow_that_takes_a_line_logs_the_lines_it_scored() {
 #[test]
 fn a_line_the_arrow_took_that_ends_under_it_is_released_through_the_course() {
 	let script = r#"
-		Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+		HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(3)
 		at(47.6, 45.1); at(47.6, 45.1)
 		local took = false
-		for _, e in ipairs(Polestar.Course.Log()) do
+		for _, e in ipairs(HopHopQuest.Course.Log()) do
 			if e.who == "aim" and e.result == "done" then took = true end
 		end
 		w.finish(7); stub.fire("QUEST_LOG_UPDATE"); stub.advance(3)
 		local out = {}
-		for _, e in ipairs(Polestar.Course.Log()) do
+		for _, e in ipairs(HopHopQuest.Course.Log()) do
 			if e.who == "aim" and e.result == "released" then out[#out + 1] = e.why end
 		end
 		emit(took); emit(out)"#;
@@ -209,11 +209,11 @@ fn a_line_the_arrow_took_that_ends_under_it_is_released_through_the_course() {
 // it took the same line again, four times in seven minutes. The walk-away now rests the line in the Course, for every
 // planner, until the live step changes. With the claims switch off the old 30 s rest is all there is.
 const WALK_AWAY: &str = r#"
-	Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+	HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(3)
 	at(47.6, 45.1); at(47.6, 45.1)
 	local function takes()
 		local n = 0
-		for _, e in ipairs(Polestar.Course.Log()) do
+		for _, e in ipairs(HopHopQuest.Course.Log()) do
 			if e.who == "aim" and e.result == "done" then n = n + 1 end
 		end
 		return n
@@ -221,11 +221,11 @@ const WALK_AWAY: &str = r#"
 	local first = takes()
 	-- Far from the line: it is handed back and rests.
 	at(47.6, 49); at(47.6, 49); at(47.6, 49)
-	local rested = Polestar.Course.Rested("q:7:work")
+	local rested = HopHopQuest.Course.Rested("q:7:work")
 	-- Back beside the line, a minute on (the arrow's own rest is 30 s).
 	at(47.6, 45.1); stub.advance(60); at(47.6, 45.1); at(47.6, 45.1)
 	local why = {}
-	for _, e in ipairs(Polestar.Course.Log()) do why[#why + 1] = e.who .. " " .. tostring(e.result) .. " " .. tostring(e.why) end
+	for _, e in ipairs(HopHopQuest.Course.Log()) do why[#why + 1] = e.who .. " " .. tostring(e.result) .. " " .. tostring(e.why) end
 	emit({ first = first, rested = rested, again = takes(), why = why })"#;
 
 #[test]
@@ -319,7 +319,7 @@ fn the_standing_of_the_open_guide_reads_its_levels_against_the_character() {
 		&way_back(),
 		"",
 		r#"
-local S = Polestar.Course.Standing
+local S = HopHopQuest.Course.Standing
 local a = S.Now()
 w.level = 10; stub.fire("PLAYER_LEVEL_UP", 10); stub.advance(0.6)
 local b = S.Now()
@@ -344,7 +344,7 @@ fn the_course_has_one_walk_away_rule_for_every_planner() {
 		&way_back(),
 		"",
 		r#"
-		local R = Polestar.Course.Reach
+		local R = HopHopQuest.Course.Reach
 		local min, n, away = R.Away(nil, nil, 100, 1)
 		emit({ min, n, away })
 		-- Nearer: the nearest moves. Up to 60 yd past it is no walk away, more is.
@@ -369,7 +369,7 @@ fn the_reorders_rests_are_the_courses_and_recalibrate_forgets_them() {
 		r#"
 		local function rests()
 			local out = {}
-			for _, r in ipairs(Polestar.Course.Rests()) do out[#out + 1] = r.id .. " " .. r.scope end
+			for _, r in ipairs(HopHopQuest.Course.Rests()) do out[#out + 1] = r.id .. " " .. r.scope end
 			return out
 		end
 		emit(shown()); emit(rests())
@@ -394,7 +394,7 @@ fn recalibrate_keeps_the_claim_of_the_step_it_chose_and_forgets_old_walk_aways()
 		&way_back(),
 		ON,
 		r#"
-		local C = Polestar.Course
+		local C = HopHopQuest.Course
 		emit(shown())
 		C.Walked("q:99:work")
 		E.Recalibrate()
@@ -417,7 +417,7 @@ fn the_reorders_claim_goes_with_the_last_tab_and_raises_no_error() {
 		&way_back(),
 		ON,
 		r#"
-		local C = Polestar.Course
+		local C = HopHopQuest.Course
 		local before = C.Holder()
 		E.CloseTab(1, true)
 		local ok, h = pcall(C.Holder)
@@ -441,13 +441,13 @@ fn with_maybell(x: f64, y: f64) -> String {
 
 // The candles are found, then the reorder and the arrow that takes lines go on.
 const BOTH: &str = r#"TURNIN = { ["7:1"] = true }; w.finish(60); stub.fire("QUEST_LOG_UPDATE"); flush()
-Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); flush(); flush()"#;
+HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true); flush(); flush()"#;
 
 // The Course's answers as `who result why` lines.
 const WHY: &str = r#"
 function why()
 	local out = {}
-	for _, e in ipairs(Polestar.Course.Log()) do out[#out + 1] = e.who .. " " .. tostring(e.result) .. " " .. tostring(e.why) end
+	for _, e in ipairs(HopHopQuest.Course.Log()) do out[#out + 1] = e.who .. " " .. tostring(e.result) .. " " .. tostring(e.why) end
 	return out
 end"#;
 
@@ -484,8 +484,8 @@ fn a_line_taken_in_the_poll_the_reorder_moves_the_step_is_held_for_the_step_show
 		&format!("{LOG}\n{WHY}"),
 		r#"
 		TURNIN = { ["7:1"] = true }; w.finish(60); stub.fire("QUEST_LOG_UPDATE"); flush(); flush()
-		Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true)
-		local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+		HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true)
+		local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 		E.WhileHereTick(c, px, py)
 		flush(); flush(); flush()
 		local x = E.GetWaypoint()
@@ -505,7 +505,7 @@ fn a_line_taken_in_the_poll_the_reorder_moves_the_step_is_held_for_the_step_show
 #[test]
 fn a_step_the_reorder_shows_goes_back_to_the_live_step_when_it_is_done_not_forward() {
 	let g = guide(&format!("{}{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 70.0), kill("Boars", 60, 77, 47.6, 72.0)), r#"["1:1"] = 33, ["2:1"] = 7, ["3:1"] = 60"#);
-	let out = run("", &g, &format!("{LOG}\n{ON}"), r#"emit(shown()); w.finish(7); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.3); emit(shown()); emit(Polestar.Course.Last("reorder").why)"#);
+	let out = run("", &g, &format!("{LOG}\n{ON}"), r#"emit(shown()); w.finish(7); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.3); emit(shown()); emit(HopHopQuest.Course.Last("reorder").why)"#);
 	assert_eq!(out, vec![json!(2), json!(1), json!("went back to the live step: the step shown was done")], "{out:?}");
 }
 

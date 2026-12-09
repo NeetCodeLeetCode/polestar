@@ -1,4 +1,4 @@
-//! Zone crossings in the travel planner (addon/Polestar/Nav/Travel.lua, Nav.RegisterCrossings): routes between
+//! Zone crossings in the travel planner (addon/HopHopQuest/Nav/Travel.lua, Nav.RegisterCrossings): routes between
 //! zones go through crossing waypoints, captions follow the direction, open-ground pairs walk straight, approach
 //! chains are entered at their mouth, and the re-plan triggers. Runs the real Core/Init.lua + Nav/Nav.xml
 //! against tests/lua/stub_nav.lua's travel world.
@@ -10,11 +10,11 @@ use forge_addontest::{emitted, lua_value, Addon, RunAddon};
 use serde_json::{json, Value};
 
 fn nav() -> Addon {
-	Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])
+	Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])
 }
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local A = N.arrow
 local nav = stub.nav
 local function target(wx, wy, label)
@@ -31,7 +31,7 @@ local function route()
 	return out
 end
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
 end
@@ -48,10 +48,10 @@ local function crossings(extra)
 end
 "#;
 
-// The character has opened a flight map on both continents (flags.taxiSeen): a flight master Polestar doesn't know is
+// The character has opened a flight map on both continents (flags.taxiSeen): a flight master HopHopQuest doesn't know is
 // one it lacks, as these walks were written for (#1795's flights to ones it may have are in travel.rs).
 fn run_script(script: &str) -> Value {
-	let script = format!("Polestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\n{script}");
+	let script = format!("HopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\n{script}");
 	emitted(&RunAddon { stubs: vec!["stub_nav.lua"], addons: vec![nav()], login: true, script, ..Default::default() }).remove(0)
 }
 
@@ -95,7 +95,7 @@ fn a_zone_change_on_the_way_keeps_the_live_route_without_a_route_change_another_
 	let out = run(r#"
 		crossings()
 		local changes = 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		nav.place(-500, 500)
 		target(-500, -500, "Kobolds")
 		stub.advance(0.2)
@@ -129,7 +129,7 @@ fn captions_follow_the_direction_a_crossing_without_one_says_where_it_goes() {
 #[test]
 fn a_character_who_can_ride_reads_ride_to_on_a_crossing_without_a_caption() {
 	let out = run(r#"
-		Polestar.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
+		HopHopQuest.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
 		crossings()
 		nav.place(-500, -500)                            -- East Vale, heading west
 		target(-500, 500)
@@ -141,7 +141,7 @@ fn a_character_who_can_ride_reads_ride_to_on_a_crossing_without_a_caption() {
 #[test]
 fn a_ghost_who_can_ride_still_reads_walk_to_on_a_crossing_without_a_caption() {
 	let out = run(r#"
-		Polestar.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
+		HopHopQuest.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
 		UnitIsGhost = function() return true end
 		crossings()
 		nav.place(-500, -500)                            -- East Vale, heading west
@@ -232,7 +232,7 @@ fn a_crossing_end_with_a_height_12_yd_away_is_already_walked_only_on_its_floor()
 			{ id = "hall", a = { map = 9002, c = 0, wx = 600, wy = 20, z = 63, r = 30 }, b = { map = 9003, c = 0, wx = 600, wy = -20, z = 60, r = 30 } } } })
 		local r = {}
 		for _, f in ipairs({ { -43, 32 }, { false, 32 }, { 62, 32 }, { false, 23 } }) do
-			Polestar.Nav.walk.Floor = function() return f[1] or nil end
+			HopHopQuest.Nav.walk.Floor = function() return f[1] or nil end
 			nav.place(600, f[2])
 			target(-500, -500, "Kobolds")
 			local l = N.GetRoute()
@@ -355,7 +355,7 @@ fn a_chain_hop_between_two_floors_is_a_lift_ride_and_a_start_in_the_chains_hall_
 			{ map = 9003, c = 0, wx = 600, wy = -100, z = 55, r = 6 },
 			{ map = 9003, c = 0, wx = 600, wy = -108, z = -41, r = 6 },
 		} } } })
-		Polestar.Transit = { LiftNear = function() return "lift-x" end, NextDeparture = function() return 12, 4 end }
+		HopHopQuest.Transit = { LiftNear = function() return "lift-x" end, NextDeparture = function() return 12, 4 end }
 		local function legs()
 			local l, ci = N.GetRoute()
 			local o = {}
@@ -363,26 +363,26 @@ fn a_chain_hop_between_two_floors_is_a_lift_ride_and_a_start_in_the_chains_hall_
 			return o
 		end
 		local r = {}
-		Polestar.Nav.walk.Floor = function() return -41 end
+		HopHopQuest.Nav.walk.Floor = function() return -41 end
 		nav.place(600, -400)
 		target(600, 500, "Outside")
 		r.out = legs()
 		nav.place(600, 500)
 		target(600, -400, "Inside")
 		r.into = legs()
-		Polestar.Nav.walk.Floor = function() return 62 end
+		HopHopQuest.Nav.walk.Floor = function() return 62 end
 		nav.place(600, -62)
 		target(600, 500, "Outside")
 		r.hall = legs()[1]
-		Polestar.Nav.walk.Floor = function() return -41 end
+		HopHopQuest.Nav.walk.Floor = function() return -41 end
 		target(600, 499, "Outside")
 		r.under = legs()[1]
 		-- The floor unknown, the floors the player may be on known (Walk.Floors: the subzone's levels).
-		Polestar.Nav.walk.Floor = function() return nil end
-		Polestar.Nav.walk.Floors = function() return { 62, 100 } end
+		HopHopQuest.Nav.walk.Floor = function() return nil end
+		HopHopQuest.Nav.walk.Floors = function() return { 62, 100 } end
 		target(600, 498, "Outside")
 		r.upper = legs()[1]
-		Polestar.Nav.walk.Floors = function() return { 16, -52 } end
+		HopHopQuest.Nav.walk.Floors = function() return { 16, -52 } end
 		target(600, 497, "Outside")
 		r.lower = legs()[1]
 		emit(r)"#);
@@ -407,9 +407,9 @@ fn a_start_of_unknown_height_by_a_chain_node_alone_on_its_floor_is_held_on_the_c
 			{ map = 9003, c = 0, wx = 600, wy = -100, z = 55, r = 6 },
 			{ map = 9003, c = 0, wx = 600, wy = -108, z = -41, r = 6 },
 		} } } })
-		Polestar.Transit = { LiftNear = function() return "lift-x" end, NextDeparture = function() return 12, 4 end }
-		Polestar.Nav.walk.Floor = function() return nil end
-		Polestar.Nav.walk.Floors = function() return nil end
+		HopHopQuest.Transit = { LiftNear = function() return "lift-x" end, NextDeparture = function() return 12, 4 end }
+		HopHopQuest.Nav.walk.Floor = function() return nil end
+		HopHopQuest.Nav.walk.Floors = function() return nil end
 		nav.place(600, -62)
 		target(600, 500, "Outside")
 		local l, ci = N.GetRoute()
@@ -422,9 +422,9 @@ fn a_start_of_unknown_height_by_a_chain_node_alone_on_its_floor_is_held_on_the_c
 			{ map = 9003, c = 0, wx = 600, wy = -100, z = 55, r = 6 },
 			{ map = 9003, c = 0, wx = 600, wy = -108, z = -41, r = 6 },
 		} } } })
-		Polestar.Transit = { LiftNear = function() return "lift-x" end, NextDeparture = function() return 12, 4 end }
-		Polestar.Nav.walk.Floor = function() return nil end
-		Polestar.Nav.walk.Floors = function() return nil end
+		HopHopQuest.Transit = { LiftNear = function() return "lift-x" end, NextDeparture = function() return 12, 4 end }
+		HopHopQuest.Nav.walk.Floor = function() return nil end
+		HopHopQuest.Nav.walk.Floors = function() return nil end
 		local function first()
 			local l, ci = N.GetRoute()
 			return l[ci].kind .. "|" .. l[ci].label
@@ -432,7 +432,7 @@ fn a_start_of_unknown_height_by_a_chain_node_alone_on_its_floor_is_held_on_the_c
 		nav.place(600, -62)
 		target(600, 500, "Outside")
 		local r = { alone = first() }
-		Polestar.Nav.walk.Floor = function() return -41 end
+		HopHopQuest.Nav.walk.Floor = function() return -41 end
 		target(600, 499, "Outside")
 		r.below = first()
 		emit(r)"#);
@@ -446,17 +446,17 @@ fn a_crossing_set_that_is_not_complete_recorded_crossings_leaves_walking_as_befo
 		N.RegisterCrossings({ complete = false, zones = ZONES, crossings = { GATE } })
 		nav.place(-500, 500)
 		target(-500, -500)
-		emit({ route(), #(Polestar.Nav.travel.CrossingCounts()) })"#);
+		emit({ route(), #(HopHopQuest.Nav.travel.CrossingCounts()) })"#);
 	assert_eq!(out, json!([["walk|Target"], 0]));
 }
 
 #[test]
 fn the_arrow_shows_the_leg_caption_aims_at_the_waypoint_advances_inside_its_radius_and_re_plans_there() {
 	let out = run(r#"
-		Polestar.Set("nav.navRouting", false) -- test the compass to each authored crossing waypoint
+		HopHopQuest.Set("nav.navRouting", false) -- test the compass to each authored crossing waypoint
 		local r, changes, advanced = {}, 0, 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
-		Polestar.On("ROUTE_ADVANCED", function() advanced = advanced + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_ADVANCED", function() advanced = advanced + 1 end)
 		crossings()
 		nav.place(-500, 500)
 		target(-500, -500, "Kobolds")
@@ -493,7 +493,7 @@ fn moving_more_than_50_yd_re_plans_once_the_plan_is_30_s_old_at_most_once_a_seco
 		local r, plans, changes = {}, 0, 0
 		local replan = N.travel.Replan
 		N.travel.Replan = function(...) plans = plans + 1; return replan(...) end
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		local function walk(seconds)
 			for _ = 1, seconds do
 				local p = nav.player
@@ -537,9 +537,9 @@ fn learning_a_flight_path_saves_it_and_the_flight_out_stays() {
 		target(0, -780)
 		local before = route()
 		stub.fire("UI_INFO_MESSAGE", 0, "Something else")
-		local other = { route = route(), saved = Polestar.CharState().flags.taxi[1] == true }
+		local other = { route = route(), saved = HopHopQuest.CharState().flags.taxi[1] == true }
 		stub.fire("UI_INFO_MESSAGE", 0, ERR_NEWTAXIPATH)
-		emit({ before = before, other = other, after = route(), saved = Polestar.CharState().flags.taxi[1] == true })"#);
+		emit({ before = before, other = other, after = route(), saved = HopHopQuest.CharState().flags.taxi[1] == true })"#);
 	assert_eq!(out["before"], json!(["fly|Learn the flight path at West Hold, then fly to East Hold", "walk|Target"]));
 	assert_eq!(out["other"], json!({ "route": ["fly|Learn the flight path at West Hold, then fly to East Hold", "walk|Target"], "saved": false }));
 	assert_eq!(out["after"], json!(["fly|Fly to East Hold", "walk|Target"]));
@@ -560,12 +560,12 @@ fn a_flight_lands_in_the_right_zone_the_walk_after_it_crosses_at_the_gate() {
 	assert_eq!(out["east"], json!(["walk|Walk to the flight master", "fly|Fly to East Hold", "walk|Camp"]));
 }
 
-// The local crossings (addon/Polestar_Travel, built by `travel build` from the optional local crossings file)
+// The local crossings (addon/HopHopQuest_Travel, built by `travel build` from the optional local crossings file)
 // with the committed TravelData.lua: real routes go through the real gates, and planning stays cheap.
 #[test]
 fn the_local_crossings_route_real_trips_through_their_gates_within_the_planner_budget() {
 	let root = forge_addontest::run::root();
-	let local = root.join("addon").join("Polestar_Travel").join("Crossings.lua");
+	let local = root.join("addon").join("HopHopQuest_Travel").join("Crossings.lua");
 	let data = root.join("data").join("forever").join("map-frames.json");
 	if !(local.exists() && data.exists()) {
 		eprintln!("skipped: no local crossings built");
@@ -590,8 +590,8 @@ fn the_local_crossings_route_real_trips_through_their_gates_within_the_planner_b
 		["Alliance", world(1426, 47.0, 52.0), world(1432, 35.0, 47.0), 18],
 	]);
 	let script = r#"
-			assert(loadfile(__LOCAL__))("Polestar_Travel", {})
-			local N = Polestar.Nav
+			assert(loadfile(__LOCAL__))("HopHopQuest_Travel", {})
+			local N = HopHopQuest.Nav
 			local list, crossings, open, chains = N.travel.CrossingCounts()
 			local out = { covered = list, crossings = crossings, open = open, chains = chains, routes = {} }
 			local trips = __TRIPS__
@@ -650,7 +650,7 @@ fn skipping_a_crossing_s_near_end_walks_on_later_plans_near_the_crossing_walk_on
 		local r, changes = {}, 0
 		local ROAD = { id = "road", a = { map = 9002, c = 0, wx = 600, wy = 300, r = 15 }, b = { map = 9003, c = 0, wx = 600, wy = -300, r = 15 } }
 		crossings({ crossings = { ROAD } })
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		nav.place(-500, 500)
 		target(-500, -500, "Kobolds")
 		stub.advance(0.2)
@@ -687,7 +687,7 @@ fn thunder_bluff_to_camp_taurajo_walks_to_the_nearby_flight_master_without_leavi
 	let legs = run_raw(
 		r#"
 			-- The report's map positions, converted through the shipped frames.
-			local legs = Polestar.Nav.PlanRoute({
+			local legs = HopHopQuest.Nav.PlanRoute({
 				c = 1, map = 1456,
 				wx = -850 + (-1545.833 + 850) * 0.5434,
 				wy = 516.667 + (-527.083 - 516.667) * 0.4384,
@@ -715,7 +715,7 @@ fn thunder_bluff_to_camp_taurajo_walks_to_the_nearby_flight_master_without_leavi
 fn the_barrens_to_ashenvale_road_plans_made_between_the_crossing_s_ends_keep_heading_north_237() {
 	let out = run_raw(
 		r#"
-			local N, nav = Polestar.Nav, stub.nav
+			local N, nav = HopHopQuest.Nav, stub.nav
 			nav.faction, nav.level = "Horde", 25
 			nav.maps[1413] = { name = "The Barrens", c = 1, top = 1612.5, bottom = -5143.75, left = 2622.917, right = -7510.417 }
 			nav.maps[1440] = { name = "Ashenvale", c = 1, top = 4672.917, bottom = 829.167, left = 1700, right = -4066.667 }
@@ -770,7 +770,7 @@ fn the_barrens_to_ashenvale_road_plans_made_between_the_crossing_s_ends_keep_hea
 fn a_player_the_client_puts_on_the_continent_map_walks_in_the_zone_it_stands_in_not_the_smallest_frame_1359() {
 	let out = run_raw(
 		r#"
-			local N, nav = Polestar.Nav, stub.nav
+			local N, nav = HopHopQuest.Nav, stub.nav
 			nav.faction, nav.level = "Horde", 28
 			nav.maps[1414] = { name = "Kalimdor", c = 1, top = 12799.9, bottom = -11733.3, left = 17066.6, right = -19733.2 }
 			nav.maps[1440] = { name = "Ashenvale", c = 1, top = 4672.917, bottom = 829.167, left = 1700, right = -4066.667 }
@@ -779,7 +779,7 @@ fn a_player_the_client_puts_on_the_continent_map_walks_in_the_zone_it_stands_in_
 				return 1414, (p.wy - b.left) / (b.right - b.left) * 100, (p.wx - b.top) / (b.bottom - b.top) * 100
 			end
 			nav.items[6948], nav.bind = 1, "Camp Taurajo"
-			local flags = Polestar.CharState().flags
+			local flags = HopHopQuest.CharState().flags
 			flags.taxi = { [22] = true, [23] = true, [25] = true, [58] = true, [77] = true }
 			local function route()
 				local legs, ci = N.GetRoute()
@@ -789,10 +789,10 @@ fn a_player_the_client_puts_on_the_continent_map_walks_in_the_zone_it_stands_in_
 			end
 			local r = {}
 			local _, wx, wy = nav.Compat.MapToWorld(1414, 43.99, 35.39)
-			nav.place(wx, wy, 1)                              -- the report's /polestar where: map 1414 @43.99,35.39
+			nav.place(wx, wy, 1)                              -- the report's /hophopquest where: map 1414 @43.99,35.39
 			N.SetTarget(1440, 13.30, 12.80, "Sapphire")       -- the step's goal, 46 yd on
 			r.frames = route()
-			-- The walking maps' zone there (Polestar_Nav's zone field: Ashenvale's chunk).
+			-- The walking maps' zone there (HopHopQuest_Nav's zone field: Ashenvale's chunk).
 			local zoneAt = N.danger.ZoneAt
 			N.danger.ZoneAt = function(c) return c == 1 and 1440 or nil end
 			stub.fire("ZONE_CHANGED")
@@ -827,7 +827,7 @@ fn a_player_the_client_puts_on_the_continent_map_walks_in_the_zone_it_stands_in_
 fn cave_and_dungeon_spots_on_the_continent_map_walk_to_a_goal_40_yd_away_1359_sweep() {
 	let out = run_raw(
 		r#"
-			local N, nav = Polestar.Nav, stub.nav
+			local N, nav = HopHopQuest.Nav, stub.nav
 			nav.maps[1414] = { name = "Kalimdor", c = 1, top = 12799.9, bottom = -11733.3, left = 17066.6, right = -19733.2 }
 			local CASES = {
 				-- the Den Mother's cave, Darkshore (frames: Felwood)
@@ -861,7 +861,7 @@ fn cave_and_dungeon_spots_on_the_continent_map_walk_to_a_goal_40_yd_away_1359_sw
 				for _, n in ipairs(N.GetTravelData().taxi) do
 					if not n.class and (n.faction == 3 or n.faction == bit) then taxi[n.id] = true end
 				end
-				Polestar.CharState().flags.taxi = taxi
+				HopHopQuest.CharState().flags.taxi = taxi
 				nav.maps[map] = { c = 1, top = f.top, bottom = f.bottom, left = f.left, right = f.right }
 				local _, wx, wy = nav.Compat.MapToWorld(map, x, y)
 				nav.place(wx + 40, wy, 1)
@@ -895,7 +895,7 @@ fn cave_and_dungeon_spots_on_the_continent_map_walk_to_a_goal_40_yd_away_1359_sw
 fn a_walk_never_stops_at_a_crossing_s_end_it_does_not_cross_kargath_from_the_badlands_1694() {
 	let out = run_raw(
 		r#"
-			local N = Polestar.Nav
+			local N = HopHopQuest.Nav
 			local function plan(map, wx, wy, label)
 				local legs = N.PlanRoute({ c = 0, map = 1418, wx = -6718.75, wy = -3322.9, faction = 2, level = 50, speed = 7,
 					target = { c = 0, map = map, wx = wx, wy = wy, label = label },
@@ -923,7 +923,7 @@ fn a_walk_never_stops_at_a_crossing_s_end_it_does_not_cross_kargath_from_the_bad
 fn a_target_on_the_next_zone_s_map_is_in_the_zone_the_walking_maps_put_it_in_a_city_s_stays_in_the_city_1694() {
 	let out = run_raw(
 		r#"
-			local N = Polestar.Nav
+			local N = HopHopQuest.Nav
 			local zone
 			N.danger.ZoneAt = function(c) return c == 0 and zone or nil end
 			local function plan(from, map, wx, wy, label, cost)
@@ -961,7 +961,7 @@ fn a_target_on_the_next_zone_s_map_is_in_the_zone_the_walking_maps_put_it_in_a_c
 fn a_target_outside_the_zone_the_walking_maps_name_stays_on_its_map_grenka_1918() {
 	let out = run_raw(
 		r#"
-			local N = Polestar.Nav
+			local N = HopHopQuest.Nav
 			local grenka = { -5594.7, -1599.3 }
 			local zone
 			N.danger.ZoneAt = function(c, x, y)
@@ -996,7 +996,7 @@ fn a_target_outside_the_zone_the_walking_maps_name_stays_on_its_map_grenka_1918(
 fn a_measured_walk_into_the_target_competes_across_a_closed_zone_border_splithoof_3018() {
 	let out = run_raw(
 		r#"
-			local N = Polestar.Nav
+			local N = HopHopQuest.Nav
 			local chest = { -4923.0, -2345.0 }
 			N.danger.ZoneAt = function(c, x, y)
 				if c ~= 1 then return nil end
@@ -1071,7 +1071,7 @@ fn the_near_walk_over_a_closed_zone_border_goes_only_within_its_reach_and_never_
 fn the_undercity_and_thunder_bluff_are_sided_by_height_near_their_lifts_not_by_the_clients_map_3532() {
 	let out = run_raw(
 		r#"
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		N.RegisterCrossings({ complete = true, crossings = {}, zones = {
 			[1458] = { name = "Undercity", c = 0, top = 1877.945, bottom = 1237.841, left = 873.193, right = -86.182 },
 			[1420] = { name = "Tirisfal Glades", c = 0, top = 3837.5, bottom = 825, left = 3033.333, right = -1485.417 },

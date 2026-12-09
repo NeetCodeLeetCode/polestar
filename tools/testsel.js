@@ -18,7 +18,7 @@
 
 const RULES = [
 	{ kind: 'test', when: (f) => TEST_RE.test(f), map: 'a test file: itself' },
-	{ kind: 'js', when: (f) => /\.c?js$/.test(f), map: 'tests whose require closure (tools/lib/requires.js) holds it; a test running the CLI also holds tools/polestar.js and the commands it names (every command when it names none)' },
+	{ kind: 'js', when: (f) => /\.c?js$/.test(f), map: 'tests whose require closure (tools/lib/requires.js) holds it; a test running the CLI also holds tools/hophopquest.js and the commands it names (every command when it names none)' },
 	{ kind: 'cli', when: (f) => f === 'package.json', map: 'tests running the CLI' },
 	{ kind: 'tooldata', when: (f) => f.startsWith('tools/'), map: 'tools/** not .js (json, lua, templates): tests whose closure holds a .js in its folder naming it (any .js there when none does)' },
 	{ kind: 'addon', when: (f) => f.startsWith('addon/'), map: 'addon/<A>/x.lua|xml|toc: runAddon tests loading A whole, x, or a manifest of A that loads x; tests calling a tool that runs the addon' },
@@ -36,7 +36,7 @@ const { directRequires, requireClosure } = require('./lib/requires');
 const ROOT = path.join(__dirname, '..');
 const TESTS = path.join(ROOT, 'tests');
 const LOADER = path.join(TESTS, 'helpers', 'lua.js');
-const CLI = path.join(ROOT, 'tools', 'polestar.js');
+const CLI = path.join(ROOT, 'tools', 'hophopquest.js');
 const COMMANDS = path.join(ROOT, 'tools', 'commands');
 const TEST_RE = /^tests\/.*\.test\.js$/;
 
@@ -336,23 +336,23 @@ const sources = memo((test) => {
 		}
 		// the test's own text whole; a helper part by its strings
 		s.raw += m === a ? text(m.file) : vals.join('\n');
-		// the command a test runs: polestar(['lint', …]), cli('lint', …), [CLI, 'lint', …], [path.join(…, 'polestar.js'), 'lint', …]
+		// the command a test runs: hophopquest(['lint', …]), cli('lint', …), [CLI, 'lint', …], [path.join(…, 'hophopquest.js'), 'lint', …]
 		for (const t of code.matchAll(/(?:\(\s*\[|\bcli\s*\(|\[\s*CLI\s*,)\s*\x01(\d+)\x01/g)) {
 			const v = m.strs[+t[1]].v;
 			if (commands().has(v)) s.cmds.add(v);
 		}
 		for (const t of code.matchAll(/\x01(\d+)\x01(?=\s*\)?\s*,\s*\x01(\d+)\x01)/g)) {
 			const v = m.strs[+t[2]].v;
-			if (m.strs[+t[1]].v.endsWith('polestar.js') && commands().has(v)) s.cmds.add(v);
+			if (m.strs[+t[1]].v.endsWith('hophopquest.js') && commands().has(v)) s.cmds.add(v);
 		}
 	}
-	// a test runs the CLI when it (or the helper part it calls: helpers/cli.js polestar) names tools/polestar.js
-	if (s.mentions.has('tools/polestar.js')) s.spawnsCli = true;
+	// a test runs the CLI when it (or the helper part it calls: helpers/cli.js hophopquest) names tools/hophopquest.js
+	if (s.mentions.has('tools/hophopquest.js')) s.spawnsCli = true;
 	return s;
 });
 
 // A test's require closure, and the files it holds only because it runs the
-// CLI: tools/polestar.js loads tools/commands/*.js by name.
+// CLI: tools/hophopquest.js loads tools/commands/*.js by name.
 const closure = memo((test) => {
 	const base = new Set(requireClosure([test]));
 	const s = sources(test);

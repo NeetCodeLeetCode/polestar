@@ -3,7 +3,7 @@
 //! `@x,y` gets them as its spawn areas (`spots`, searched one after another: `spread`), its point at the
 //! first; the gotos leave the step. In a step with none of those goals the points are where to look for an
 //! NPC who walks: its accept, turnin and talk goals take them.
-//! The runtime keys are ones every Polestar reads, so a loop changes no pack format.
+//! The runtime keys are ones every HopHopQuest reads, so a loop changes no pack format.
 //! (The addon accepting a loop step is an addon test.)
 
 use crate::common;

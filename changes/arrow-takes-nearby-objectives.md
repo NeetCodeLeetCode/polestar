@@ -12,5 +12,5 @@ section: players
 - The arrow also looks at the guide's next stops, so it waits for an
   objective that costs less after the next stop, and it hands an objective
   back when you walk away from it. The guide menu has a new entry,
-  "Recalibrate the arrow" (also `/polestar recalibrate`), that makes the
+  "Recalibrate the arrow" (also `/hophopquest recalibrate`), that makes the
   arrow choose its target again from where you stand.

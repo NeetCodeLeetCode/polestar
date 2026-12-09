@@ -1,4 +1,4 @@
-//! The step's other goals' map areas on the minimap (addon/Polestar/Nav/Layers.lua updateAreas, switch
+//! The step's other goals' map areas on the minimap (addon/HopHopQuest/Nav/Layers.lua updateAreas, switch
 //! fork.minimapGoalAreas). The Thousand Needles report of 2026-12-04: the player stood inside a faint area of the step's
 //! other goals, drawn on the world map, and the minimap showed nothing. With the switch on (the default) the minimap
 //! shades those regions too, and only the regions: marks of exact places stay on the world map. Off: as before.
@@ -22,7 +22,7 @@ w.onQuest(60, { { required = 5, fulfilled = 0 } }, "Rubble")
 // One step, three goals: the basilisks 290 yd north (the arrow's goal), crystalhides in two camps round the player
 // (a region the player stands in), and rubble at four exact places near the player.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/mini", pack = "test", title = "Mini", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Flats", goals = {
@@ -37,7 +37,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E, Pins = Polestar.Engine, Polestar.Pins
+E, Pins = HopHopQuest.Engine, HopHopQuest.Pins
 function flush() stub.advance(0.6) end
 "#;
 
@@ -45,8 +45,8 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/mini" }"#.to_string())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/mini" }"#.to_string())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -67,9 +67,9 @@ fn the_step_s_other_goals_shade_the_minimap_with_the_switch_on_and_not_with_it_o
 		r#"{LOOK}
 		E.AimGoal(1, 1); flush(); flush()
 		emit(look())
-		Polestar.Set("fork.minimapGoalAreas", false); flush()
+		HopHopQuest.Set("fork.minimapGoalAreas", false); flush()
 		emit(look())
-		Polestar.Set("fork.minimapGoalAreas", true); flush()
+		HopHopQuest.Set("fork.minimapGoalAreas", true); flush()
 		emit(look())"#
 	));
 	assert!(out[0]["hulls"].as_u64().unwrap() > 0, "the region the player stands in shades the minimap: {out:?}");

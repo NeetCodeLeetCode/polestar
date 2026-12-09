@@ -10,7 +10,7 @@ const { runAddon } = require('./helpers/lua');
 test('standing still reads no map position; a move repaints the readout', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
@@ -18,15 +18,15 @@ w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top 
 w.moveTo(1429, 41.23, 65.47, 12)
 local reads = 0
 -- The readout's own readings (other modules read the position too).
-local C = Polestar.Compat
+local C = HopHopQuest.Compat
 local pos = C.GetPlayerMapPosition
 C.GetPlayerMapPosition = function(...)
 	if debug.getinfo(2, "S").source:find("Maps/Coords.lua", 1, true) then reads = reads + 1 end
 	return pos(...)
 end
-Polestar.Set("maps.minimapCoords", true)
+HopHopQuest.Set("maps.minimapCoords", true)
 stub.advance(1)
-local text = PolestarMinimapCoords.Text
+local text = HopHopQuestMinimapCoords.Text
 local r = { first = text:GetText() }
 reads = 0
 stub.advance(10)

@@ -822,7 +822,7 @@ pub fn fixture() -> Guide {
 		faction: Some("Horde".into()),
 		races: vec!["Orc".into(), "Troll".into()],
 		next: vec![("forever/horde/orc-troll/02-the-barrens".into(), Some(When::new("level>=5")))],
-		comments: vec!["Written by the typed model (polestar-guide model::fixture).".into()],
+		comments: vec!["Written by the typed model (hophopquest-guide model::fixture).".into()],
 		..Default::default()
 	};
 	let mut s1 = Step { title: Some("Kaltunk".into()), ..Default::default() };

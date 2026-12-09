@@ -1,7 +1,7 @@
 'use strict';
 // The tests of the addon alone are rust/crates/forge-addontest/tests/addontest/nav-transit.rs;
 // these need the travel tools (tools/lib/travel).
-// Transport timing (addon/Polestar/Nav/Transit.lua) and its generator
+// Transport timing (addon/HopHopQuest/Nav/Transit.lua) and its generator
 // (tools/lib/travel/timetable.js, cmangos.js), after Shortest Path Forever by
 // Cillian Berragan: departure maths (phase, wrap, boarding), untimed average
 // waits, sightings and the ride observer correcting a drifted one, the
@@ -29,11 +29,11 @@ const FIX = path.join(__dirname, 'fixtures', 'travel');
 
 // --- the addon ---------------------------------------------------------------
 
-const TRANSIT = { name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Transit.lua'] };
+const TRANSIT = { name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Transit.lua'] };
 
 // A boat loop of 100 s: docked at A 0-20 s, at B 50-70 s; and a lift.
 const DATA = `
-local T = Polestar.Transit
+local T = HopHopQuest.Transit
 T.Register({
 	routes = {
 		r = { kind = "boat", period = 100000, fit = { samples = 10, span = 15000, speed = 12 },
@@ -60,7 +60,7 @@ local function nowMs() return T.Now() * 1000 end
 local function at(p, source) return { epoch = nowMs() - p, seen = math.floor(T.Now()), source = source or "you" } end
 local function round(v) return v and math.floor(v * 10 + 0.5) / 10 end
 -- The sighting held for a route (the store is per realm; there is one here).
-local function held(id) for _, s in pairs(Polestar.DB().transit or {}) do return s[id] end end
+local function held(id) for _, s in pairs(HopHopQuest.DB().transit or {}) do return s[id] end end
 `;
 
 function lua(script, opts = {}) {
@@ -175,7 +175,7 @@ test('lift tracks, portals and teleports from TransportAnimation, classic-db and
 });
 
 test('`travel build` with timetable sources: Transit data in TravelData.lua, loaded by the addon, byte-identical on every run', async () => {
-	const dir = tmpdir('polestar-transit-');
+	const dir = tmpdir('hophopquest-transit-');
 	try {
 		const sources = path.join(dir, 'sources');
 		fs.cpSync(path.join(FIX, 'sources'), sources, { recursive: true });
@@ -202,11 +202,11 @@ test('`travel build` with timetable sources: Transit data in TravelData.lua, loa
 		fs.writeFileSync(file, one.lua);
 		const [lifts, ferry] = runAddon({
 			stubs: ['stub_nav.lua'],
-			addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
 			script: `
 				local chunk = assert(loadfile(${JSON.stringify(file)}))
-				chunk("Polestar", Polestar)
-				local T = Polestar.Transit
+				chunk("HopHopQuest", HopHopQuest)
+				local T = HopHopQuest.Transit
 				emit(T.Lifts())
 				emit({ T.NextDeparture("boat", "boat-feathermoon", T.Now(), "a") })
 			`,
@@ -230,12 +230,12 @@ test('the model reproduces every period CMaNGOS classic-db sniffed (local client
 
 // --- review fixes ---------------------------------------------------------------
 
-const TRAVEL_DATA = path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua');
+const TRAVEL_DATA = path.join(ROOT, 'addon', 'HopHopQuest', 'Nav', 'TravelData.lua');
 
 // Two cars on one lift loop, 20 yd apart: car 1 at x = 0 starts at the top,
 // car 2 at x = 20 at the bottom; each rides 10 s and rests 5 s at each end.
 const TWO_CARS = `
-local T = Polestar.Transit
+local T = HopHopQuest.Transit
 T.Register({
 	routes = {
 		duo = { kind = "lift", period = 30000, fit = { samples = 5, span = 4000, speed = 8 },
@@ -253,15 +253,15 @@ T.Register({
 `;
 
 const SHARE = `${DATA}
-Polestar.Set("nav.shareTransit", true)
+HopHopQuest.Set("nav.shareTransit", true)
 FIRED = {}
-Polestar.On("NAV_TRANSIT", function(changed, own)
+HopHopQuest.On("NAV_TRANSIT", function(changed, own)
 	local ids = {}
 	for id in pairs(changed or {}) do ids[#ids + 1] = id end
 	table.sort(ids)
 	FIRED[#FIRED + 1] = { table.concat(ids, ","), own or false }
 end)
-local function msg(text, chatType, sender) stub.fire("CHAT_MSG_ADDON", "PolestarT1", text, chatType or "GUILD", sender or "Friend") end
+local function msg(text, chatType, sender) stub.fire("CHAT_MSG_ADDON", "HopHopQuestT1", text, chatType or "GUILD", sender or "Friend") end
 `;
 const SHARE_STUBS = 'SENT = {}; C_ChatInfo = { RegisterAddonMessagePrefix = function() return true end, SendAddonMessage = function(...) SENT[#SENT + 1] = { ... } end }; GetNormalizedRealmName = function() return "TestRealm" end';
 
@@ -270,7 +270,7 @@ function share(script, before = '') {
 }
 
 test('review P3-16, security L9: the CMaNGOS dump is pinned by hash and size; a corrupt cached copy is fetched again', async () => {
-	const dir = tmpdir('polestar-cmangos-');
+	const dir = tmpdir('hophopquest-cmangos-');
 	try {
 		const spawn = (guid, entry) => `(${guid},${entry},1,1,10,20,30,0.5,0,0,0,0,0,0)`;
 		const sql = [
@@ -288,7 +288,7 @@ test('review P3-16, security L9: the CMaNGOS dump is pinned by hash and size; a 
 		const db = await loadClassicDb({ sourcesDir: dir, fetchImpl, hash });
 		assert.equal(fetched, 1, 'the corrupt copy was replaced');
 		assert.deepEqual(db.positions[3567], { map: 1, x: 1, y: 2, z: 3 });
-		const other = tmpdir('polestar-cmangos-');
+		const other = tmpdir('hophopquest-cmangos-');
 		try {
 			await assert.rejects(loadClassicDb({ sourcesDir: other, fetchImpl, hash: 'f'.repeat(64) }), /sha256/);
 			await assert.rejects(loadClassicDb({ sourcesDir: other, fetchImpl, hash, maxBytes: 10 }), /byte limit/);
@@ -302,7 +302,7 @@ test('review P3-16, security L9: the CMaNGOS dump is pinned by hash and size; a 
 });
 
 test('security L10: only digits-and-dots builds name a cache folder; a carriage return is escaped in generated Lua', async () => {
-	const dir = tmpdir('polestar-builds-');
+	const dir = tmpdir('hophopquest-builds-');
 	try {
 		const fetchImpl = async () => new Response(JSON.stringify({ wow_classic_beta: [{ version: '1.60.1/../../escape' }] }));
 		await assert.rejects(loadTravelTables({ sourcesDir: dir, fetchImpl, product: 'transit' }), /no wow_classic_beta/);
@@ -317,7 +317,7 @@ test('security L10: only digits-and-dots builds name a cache folder; a carriage 
 test('second review L10b: wago.js takes only digits-and-dots builds from wago.tools; crossings Lua escapes a carriage return', async () => {
 	const { pickBuild } = require('../tools/lib/data/wago');
 	const { crossingsLua } = require('../tools/lib/travel/crossings');
-	const dir = tmpdir('polestar-wago-');
+	const dir = tmpdir('hophopquest-wago-');
 	try {
 		const listing = (versions) => async () => new Response(JSON.stringify({ wow_classic_beta: versions.map((version) => ({ version })) }));
 		const picked = await pickBuild({ sourcesDir: dir, product: 'forever', fetchImpl: listing(['1.60.0', '1.60.1/../../escape']) });

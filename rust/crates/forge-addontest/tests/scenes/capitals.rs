@@ -32,8 +32,8 @@ local CAPITALS = {
 -- Thrall, Cairne, Sylvanas, Varimathras, Vol'jin; Bolvar, Katrana Prestor, Magni, Tyrande, Fandral, Jaina,
 -- Mekkatorque, Benedictus.
 local LEADERS = { Horde = { 4949, 3057, 10181, 2425, 10540 }, Alliance = { 1748, 1749, 2784, 7999, 3516, 4968, 7937, 1284 } }
-local C = Polestar.Codex
-assert(C and C.Load and C.Each and C.Npc, "Polestar.Codex: no Load, Each or Npc")
+local C = HopHopQuest.Codex
+assert(C and C.Load and C.Each and C.Npc, "HopHopQuest.Codex: no Load, Each or Npc")
 assert(C.Load(), "the shipped Codex did not load")
 local w, U = stub.world, stub.rares
 local mine = w.faction == "Alliance" and "A" or "H"
@@ -85,7 +85,7 @@ function hostileRare()
 	C.Each("rare", function(id)
 		local r = C.Npc(id)
 		local s = r and not r.faction and r.spawns and r.spawns[1]
-		if s and s.map and not (s.map >= 1453 and s.map <= 1458) and not (Polestar.Rares.NOT_RARE or {})[id] then
+		if s and s.map and not (s.map >= 1453 and s.map <= 1458) and not (HopHopQuest.Rares.NOT_RARE or {})[id] then
 			found = { npc = id, name = r.name, level = r.level or 30, class = "rare", map = s.map, x = s.x, y = s.y }
 			return false
 		end
@@ -96,7 +96,7 @@ end
 
 const SCENE: &str = r#"
 local spotted = {}
-Polestar.On("RARE_SPOTTED", function(a) spotted[#spotted + 1] = a.name or "?" end)
+HopHopQuest.On("RARE_SPOTTED", function(a) spotted[#spotted + 1] = a.name or "?" end)
 local out = { capitals = {} }
 for _, cap in ipairs(CAPITALS[w.faction]) do
 	local map = cap[1]
@@ -161,17 +161,17 @@ for _, cap in ipairs(CAPITALS[w.faction]) do
 	-- The Rares section and the rare pins, opened in the city (after the counts above): with no friendly rare in the
 	-- Codex the section still lists every rare (the hostile ones of the city too: the Sewer Beast, Soboz) and the
 	-- city's map pins as many rares as spawn on it.
-	local RV = assert(Polestar.UI.RaresSection, "no Rares section")
+	local RV = assert(HopHopQuest.UI.RaresSection, "no Rares section")
 	RV.Show("rare")
 	local shown = RV.Shown()
 	local here, pins = 0, 0
-	local list = Polestar.Rares.ListOf("rare") or {}
+	local list = HopHopQuest.Rares.ListOf("rare") or {}
 	for _, rec in ipairs(list) do
 		for _, sp in ipairs(rec.spawns) do
 			if sp.map == map then here = here + 1 break end
 		end
 	end
-	for _, p in ipairs(Polestar.Rares.BuildPins({ kind = "rare", list = list, level = w.level })) do
+	for _, p in ipairs(HopHopQuest.Rares.BuildPins({ kind = "rare", list = list, level = w.level })) do
 		if p.map == map then pins = pins + 1 end
 	end
 	out.capitals[#out.capitals + 1] = { name = cap[2], units = #crowd, classes = classes, leaders = leaders, leaderCount = #leaders,

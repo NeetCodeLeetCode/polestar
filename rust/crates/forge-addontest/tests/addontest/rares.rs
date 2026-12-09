@@ -34,25 +34,25 @@ fn pack() -> CodexPack {
 	write_codex_pack(&sample_codex(), &CodexOpts { ..Default::default() })
 }
 
-const PRELUDE: &str = r#"local R = Polestar.Rares
+const PRELUDE: &str = r#"local R = HopHopQuest.Rares
 local got = {}
-Polestar.On("RARE_SPOTTED", function(a) got[#got + 1] = a end)
+HopHopQuest.On("RARE_SPOTTED", function(a) got[#got + 1] = a end)
 local function names() local out = {} for i, a in ipairs(got) do out[i] = a.name end return out end
 "#;
 
 fn run_with(script: &str, at: [i32; 3], settings: Option<&str>) -> Vec<Value> {
-	run_saved(script, at, settings.map(|s| format!("PolestarDB = {{ schema = 1, settings = {{ rares = {s} }} }}")))
+	run_saved(script, at, settings.map(|s| format!("HopHopQuestDB = {{ schema = 1, settings = {{ rares = {s} }} }}")))
 }
 
-/// `saved`: the Lua restoring PolestarDB before ADDON_LOADED (a /reload or relog into that state).
+/// `saved`: the Lua restoring HopHopQuestDB before ADDON_LOADED (a /reload or relog into that state).
 fn run_saved(script: &str, at: [i32; 3], saved: Option<String>) -> Vec<Value> {
 	let codex = sample_codex();
 	let pack = pack();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_rares.lua"],
 		before: format!("{}\nlocal w = stub.world\n{}\nw.moveTo({}, {}, {})\nw.setLevel(10)\n", pack.stub_lua, maps(&codex), at[0], at[1], at[2]),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		login: true,
 		script: format!("{PRELUDE}{script}"),
 	})
@@ -195,7 +195,7 @@ fn run_sides(script: &str, at: [i32; 3], faction: &str) -> Vec<Value> {
 			at[2],
 			serde_json::to_string(faction).unwrap()
 		),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		saved: vec![],
 		login: true,
 		script: format!("{PRELUDE}{script}"),
@@ -207,7 +207,7 @@ fn a_friendly_rare_never_alerts_on_any_path_and_a_hostile_rare_still_does_2929_2
 	let out = run_sides(
 		r#"
 local U = stub.rares
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 local serra = { npc = 5789, name = "Serra Mountainhome", level = 10, class = "rareelite", friendly = true }
 local function as(t) local u = {} for k, v in pairs(serra) do u[k] = v end for k, v in pairs(t or {}) do u[k] = v end return u end
 U.unit("nameplate1", as())
@@ -242,7 +242,7 @@ fn thrall_in_orgrimmar_and_king_magni_on_hover_are_no_rares_for_either_faction_2
 	let out = run_sides(
 		r#"
 local U = stub.rares
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 local thrall = { npc = 4949, name = "Thrall", level = 63, class = "worldboss", friendly = true }
 U.unit("target", thrall)
 stub.fire("PLAYER_TARGET_CHANGED")
@@ -312,7 +312,7 @@ fn nearby_a_spotted_rare_stays_while_the_client_shows_it_goes_when_it_dies_or_is
 	let out = run(r#"
 local U = stub.rares
 local fired = 0
-Polestar.On("RARE_NEARBY", function() fired = fired + 1 end)
+HopHopQuest.On("RARE_NEARBY", function() fired = fired + 1 end)
 emit(#R.Nearby())
 U.unit("nameplate1", { npc = 61, name = "Thuros Lightfingers", level = 11, class = "rare" })
 stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
@@ -356,7 +356,7 @@ U.unit("nameplate3", { guid = "Player-1-0000BEEF", name = "Someone", level = 10,
 U.unit("nameplate4", { npc = 99, name = "Tamed Rare", level = 10, class = "rare", controlled = true })
 U.unit("nameplate5", { npc = 100, name = "Hidden", level = 10, class = "rare", secret = true })
 for i = 1, 5 do stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. i) end
-Polestar.Set("rares.mouseover", false)
+HopHopQuest.Set("rares.mouseover", false)
 U.unit("mouseover", { npc = 61, name = "Thuros Lightfingers", level = 11, class = "rare" })
 stub.fire("UPDATE_MOUSEOVER_UNIT")
 local n = 0
@@ -375,7 +375,7 @@ local U = stub.rares
 U.unit("target", { npc = 61, name = "Thuros Lightfingers", level = 11, class = "normal" })
 stub.fire("PLAYER_TARGET_CHANGED")
 local before = #got
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 stub.advance(4)
 stub.fire("PLAYER_TARGET_CHANGED")
 local a = got[1]
@@ -390,13 +390,13 @@ fn a_rare_in_sight_sets_its_waypoint_where_it_was_seen_not_at_a_known_spawn_acro
 	let out = run_with(
 		r#"
 local U = stub.rares
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 U.unit("nameplate1", { npc = 61, name = "Thuros Lightfingers", level = 11, class = "rare" })
 stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 local a = got[1]
 local distance = R.Toast.Distance(a)
-PolestarRareToast.Waypoint:Click()
-local t = Polestar.Nav.GetTarget()
+HopHopQuestRareToast.Waypoint:Click()
+local t = HopHopQuest.Nav.GetTarget()
 emit({ map = a.map, x = a.x, y = a.y, spawn = a.spawnYards or false, distance = distance, target = { t.map, t.x, t.y } })"#,
 		[1429, 75, 60],
 		None,
@@ -408,7 +408,7 @@ emit({ map = a.map, x = a.x, y = a.y, spawn = a.spawnYards or false, distance = 
 fn a_vignette_without_a_position_its_nearest_known_spawn_said_so_and_the_live_position_once_the_vignette_has_one() {
 	let out = run(r#"
 local U = stub.rares
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 -- On the minimap, but no position on the player's map yet.
 U.vignette("V1", { npc = 61, name = "Thuros Lightfingers" })
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V1", true)
@@ -416,8 +416,8 @@ local a = got[1]
 emit({ map = a.map, x = a.x, f = a.f, spawn = a.spawnYards and math.floor(a.spawnYards + 0.5), inSight = a.inSight or false, distance = R.Toast.Distance(a) })
 -- By the click it has one: the waypoint goes there, not to the spawn.
 U.vignette("V1", { npc = 61, name = "Thuros Lightfingers", map = 1429, x = 80, y = 70 })
-PolestarRareToast.Waypoint:Click()
-local t = Polestar.Nav.GetTarget()
+HopHopQuestRareToast.Waypoint:Click()
+local t = HopHopQuest.Nav.GetTarget()
 emit({ t.map, t.x, t.y, t.f or false })"#);
 	assert_eq!(out[0], json!({ "map": 1429, "x": 89.4, "f": "e", "spawn": 57, "inSight": false, "distance": "Known spawn 55 yd" }));
 	assert_eq!(out[1], json!([1429, 80, 70, false]));
@@ -428,11 +428,11 @@ fn a_vignette_without_a_position_and_no_spawn_on_this_continent_offers_no_waypoi
 	let out = run_with(
 		r#"
 local U = stub.rares
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 U.vignette("V1", { npc = 61, name = "Thuros Lightfingers" })
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V1", true)
 local a = got[1]
-emit({ n = #got, map = a.map or false, button = PolestarRareToast.Waypoint:IsShown() })"#,
+emit({ n = #got, map = a.map or false, button = HopHopQuestRareToast.Waypoint:IsShown() })"#,
 		[1438, 50, 50],
 		None,
 	);
@@ -496,7 +496,7 @@ end
 local function notificationState()
 	local e = R.History()["rare:61"]
 	return { alerts = #got, sounds = #stub.sounds,
-		toast = PolestarRareToast and PolestarRareToast:IsShown() or false,
+		toast = HopHopQuestRareToast and HopHopQuestRareToast:IsShown() or false,
 		alerted = e ~= nil and e.alerted ~= nil }
 end
 "#;
@@ -572,7 +572,7 @@ fn held_then(change: &str) -> Value {
 
 #[test]
 fn held_rare_alert_no_notification_or_cooldown_when_alerts_are_disabled() {
-	assert_eq!(held_then(r#"Polestar.Set("rares.alerts", false)"#), quiet());
+	assert_eq!(held_then(r#"HopHopQuest.Set("rares.alerts", false)"#), quiet());
 }
 
 #[test]
@@ -582,7 +582,7 @@ fn held_rare_alert_no_notification_or_cooldown_when_the_rare_is_ignored() {
 
 #[test]
 fn held_rare_alert_no_notification_or_cooldown_when_its_detection_source_is_disabled() {
-	assert_eq!(held_then(r#"Polestar.Set("rares.target", false)"#), quiet());
+	assert_eq!(held_then(r#"HopHopQuest.Set("rares.target", false)"#), quiet());
 }
 
 #[test]
@@ -635,7 +635,7 @@ fn held_rare_alert_an_uncertain_death_does_not_cancel_a_sighting_both_guids_unav
 fn held_rare_alert_release_respects_a_newer_alert_cooldown_without_changing_its_timestamp() {
 	let out = run_held(
 		r#"
-Polestar.Set("rares.combatAlerts", true)
+HopHopQuest.Set("rares.combatAlerts", true)
 stub.advance(4)
 stub.fire("PLAYER_TARGET_CHANGED")
 local alerted = R.History()["rare:61"].alerted
@@ -663,7 +663,7 @@ stub.fire("VIGNETTE_MINIMAP_UPDATED", "V1", true)
 emit({ recorded = R.History()["rare:61"].dead ~= nil, sightings = R.History()["rare:61"].n, held = R.Held() ~= nil })
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
-emit({ alerts = #got, sounds = #stub.sounds, toast = PolestarRareToast and PolestarRareToast:IsShown() or false,
+emit({ alerts = #got, sounds = #stub.sounds, toast = HopHopQuestRareToast and HopHopQuestRareToast:IsShown() or false,
 	alerted = R.History()["rare:61"].alerted ~= nil })"#);
 	assert_eq!(out[0], json!({ "recorded": true, "sightings": 2, "held": false }));
 	assert_eq!(out[1], quiet());
@@ -684,7 +684,7 @@ emit({ notification = notificationState(), empty = next(R.History()) == nil })"#
 fn held_rare_alert_disabling_the_module_prevents_a_notification_after_combat() {
 	let out = run_held(
 		r#"
-Polestar.Set("rares.enabled", false)
+HopHopQuest.Set("rares.enabled", false)
 finishCombat()
 emit({ notification = notificationState(), paths = R.Detect.Paths(), recorded = R.History()["rare:61"] ~= nil })"#,
 	);
@@ -709,7 +709,7 @@ emit({ held = R.Held() ~= nil, alerts = #got, sounds = #stub.sounds })
 stub.advance(4)
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
-emit({ alerts = #got, sounds = #stub.sounds, toast = PolestarRareToast and PolestarRareToast:IsShown() or false,
+emit({ alerts = #got, sounds = #stub.sounds, toast = HopHopQuestRareToast and HopHopQuestRareToast:IsShown() or false,
 	name = got[1] and got[1].name, alerted = R.History()["rare:61"].alerted ~= nil })"#);
 	assert_eq!(out[0], json!({ "recorded": true, "alerted": false, "alerts": 0, "sounds": 0 }));
 	assert_eq!(out[1], json!({ "held": true, "alerts": 0, "sounds": 0 }));
@@ -756,7 +756,7 @@ U.unit("target", { npc = 61, name = "Thuros Lightfingers", level = 11, class = "
 stub.fire("PLAYER_TARGET_CHANGED")
 emit({ n = #got })
 stub.world.inInstance = false
-Polestar.Set("rares.enabled", false)
+HopHopQuest.Set("rares.enabled", false)
 stub.advance(4)
 stub.fire("PLAYER_TARGET_CHANGED")
 emit({ n = #got, paths = R.Detect.Paths() })"#);
@@ -769,11 +769,11 @@ fn the_toast_shows_the_alert_name_facts_line_distance_actions_show_rare_opens_th
 	let out = run(r#"
 local U = stub.rares
 local opened
-Polestar.On("SHOW_RARES", function(kind, id) opened = { kind, id } end)
-Polestar.Codex.Load()
+HopHopQuest.On("SHOW_RARES", function(kind, id) opened = { kind, id } end)
+HopHopQuest.Codex.Load()
 U.vignette("V1", { npc = 61, name = "Thuros Lightfingers", map = 1429, x = 90, y = 78 })
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V1", true)
-local f = PolestarRareToast
+local f = HopHopQuestRareToast
 local shown = f:IsShown()
 local facts, distance = f.Facts:GetText(), f.Distance:IsShown() and f.Distance:GetText()
 local name = f.Name:GetText()
@@ -793,9 +793,9 @@ emit({ shown = shown, name = name, facts = facts, distance = distance, label = l
 #[test]
 fn the_treasure_toast_names_what_it_opens_show_treasure() {
 	let out = run(r#"
-Polestar.Codex.Load()
-Polestar.Fire("RARE_SPOTTED", R.AlertOf({ source = "vignette", kind = "treasure", id = 2843, name = "Battered Chest" }, { map = 1429, x = 79.6, y = 55.7 }, true))
-emit({ label = PolestarRareToast.Open.Label:GetText() })"#);
+HopHopQuest.Codex.Load()
+HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({ source = "vignette", kind = "treasure", id = 2843, name = "Battered Chest" }, { map = 1429, x = 79.6, y = 55.7 }, true))
+emit({ label = HopHopQuestRareToast.Open.Label:GetText() })"#);
 	assert_eq!(out[0]["label"], "Show treasure");
 }
 
@@ -809,7 +809,7 @@ fn run_card(before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_rares.lua", "stub_qol.lua"],
 		before: format!("{}\nlocal w = stub.world\n{}\nw.moveTo(1429, 88, 78)\nw.setLevel(10)\n{before}\n", pack.stub_lua, maps(&codex)),
-		addons: vec![Addon::files("Polestar", &files)],
+		addons: vec![Addon::files("HopHopQuest", &files)],
 		saved: vec![],
 		login: true,
 		script: format!("{PRELUDE}{script}"),
@@ -817,10 +817,10 @@ fn run_card(before: &str, script: &str) -> Vec<Value> {
 }
 
 const SPOT_THUROS: &str = r#"
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 -- stub_qol.lua answers UnitName for its own units, so the alert comes as the nameplate path builds it.
-Polestar.Fire("RARE_SPOTTED", R.AlertOf({ source = "nameplate", kind = "rare", id = 61, name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 }, true))
-local f, s = PolestarRareToast, PolestarRareCardTarget
+HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({ source = "nameplate", kind = "rare", id = 61, name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 }, true))
+local f, s = HopHopQuestRareToast, HopHopQuestRareCardTarget
 local function card()
 	local p = s and { s:GetPoint(1) } or {}
 	return { shown = f.Target:IsShown(), enabled = f.Target:IsEnabled() and true or false, secure = s and s:IsShown() or false,
@@ -847,7 +847,7 @@ fn rare_card_target_button_marks_the_rare_only_with_mark_what_they_target_on_and
 			r#"{SPOT_THUROS}
 emit(card().macro)
 R.Toast.Hide()
-Polestar.Set("qol.markTarget", true)
+HopHopQuest.Set("qol.markTarget", true)
 R.Toast.Show(R.AlertOf({{ source = "nameplate", kind = "rare", id = 61, name = "Thuros Lightfingers" }}, {{ map = 1429, x = 88, y = 78 }}, true))
 emit(card().macro)
 -- A party member who doesn't lead: only a unit with no icon gets one.
@@ -873,7 +873,7 @@ emit(card().macro)"#
 #[test]
 fn rare_card_target_button_lets_go_before_a_fight_shows_disabled_with_the_rare_button_s_key_and_comes_back_after() {
 	let out = run_card(
-		"SLASH_PING1 = \"/ping\"\nstub.qol.bindings[\"CLICK PolestarRareButton:LeftButton\"] = { \"SHIFT-T\" }",
+		"SLASH_PING1 = \"/ping\"\nstub.qol.bindings[\"CLICK HopHopQuestRareButton:LeftButton\"] = { \"SHIFT-T\" }",
 		&format!(
 			r#"{SPOT_THUROS}
 -- PLAYER_REGEN_DISABLED fires before the lockdown starts.
@@ -889,7 +889,7 @@ emit(card())
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
 emit(card())
-stub.qol.bindings["CLICK PolestarRareButton:LeftButton"] = nil
+stub.qol.bindings["CLICK HopHopQuestRareButton:LeftButton"] = nil
 stub.fire("PLAYER_REGEN_DISABLED")
 stub.inCombat = true
 emit(card().tip)"#
@@ -910,11 +910,11 @@ fn rare_card_a_treasure_or_the_options_sample_without_a_rare_has_no_target_butto
 	let out = run_card(
 		"",
 		r#"
-Polestar.Codex.Load()
-Polestar.Fire("RARE_SPOTTED", R.AlertOf({ source = "vignette", kind = "treasure", id = 2843, name = "Battered Chest" }, { map = 1429, x = 79.6, y = 55.7 }, true))
-emit({ PolestarRareToast.Target:IsShown(), PolestarRareCardTarget:IsShown() })
-Polestar.Fire("RARE_SPOTTED", { kind = "rare", name = "A rare", source = "sample", inSight = true })
-emit({ PolestarRareToast.Target:IsShown(), PolestarRareCardTarget:IsShown() })"#,
+HopHopQuest.Codex.Load()
+HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({ source = "vignette", kind = "treasure", id = 2843, name = "Battered Chest" }, { map = 1429, x = 79.6, y = 55.7 }, true))
+emit({ HopHopQuestRareToast.Target:IsShown(), HopHopQuestRareCardTarget:IsShown() })
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "rare", name = "A rare", source = "sample", inSight = true })
+emit({ HopHopQuestRareToast.Target:IsShown(), HopHopQuestRareCardTarget:IsShown() })"#,
 	);
 	assert_eq!(out[0], json!([false, false]));
 	assert_eq!(out[1], json!([false, false]));
@@ -929,7 +929,7 @@ fn rare_card_a_rare_first_seen_without_its_name_has_no_target_button_until_a_lat
 local U = stub.rares
 U.vignette("V9", { npc = 990001, map = 1429, x = 90, y = 78 })
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V9", true)
-local f, s = PolestarRareToast, PolestarRareCardTarget
+local f, s = HopHopQuestRareToast, HopHopQuestRareCardTarget
 emit({ n = #got, name = f.Name:GetText(), target = f.Target:IsShown(), secure = s:IsShown() })
 -- Seen again inside the cooldown, now with its name: the same card takes it, no second alert or sound.
 -- 4 s: Detect looks at one vignette (or unit GUID) at most once per 3 s (DEBOUNCE), so a name readable
@@ -963,7 +963,7 @@ UNKNOWNOBJECT = "Unknown"
 local U = stub.rares
 U.unit("nameplate1", { npc = 990003, name = "Unknown", level = 10, class = "rare" })
 stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-local f = PolestarRareToast
+local f = HopHopQuestRareToast
 emit({ n = #got, name = f.Name:GetText(), unnamed = got[1].unnamed or false, seen = R.History()["rare:990003"].name or false,
 	nearby = #R.Nearby() })
 -- 4 s on (the per-GUID debounce), targeted with its name: the card takes it.
@@ -983,7 +983,7 @@ fn rare_card_an_unnamed_card_named_in_a_fight_shows_target_disabled_until_the_fi
 local U = stub.rares
 U.vignette("V9", { npc = 990001, map = 1429, x = 90, y = 78 })
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V9", true)
-local f, s = PolestarRareToast, PolestarRareCardTarget
+local f, s = HopHopQuestRareToast, HopHopQuestRareCardTarget
 stub.qol.combat(true)
 stub.advance(4)
 U.vignette("V9", { npc = 990001, name = "Bjorn", map = 1429, x = 90, y = 78 })
@@ -1012,7 +1012,7 @@ U.vignette("V9", { npc = 990001, map = 1429, x = 90, y = 78 })
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V9", true)
 stub.advance(4)
 stub.fire("VIGNETTE_MINIMAP_UPDATED", "V8", true)
-local f = PolestarRareToast
+local f = HopHopQuestRareToast
 emit({ n = #got, name = f.Name:GetText(), target = f.Target:IsShown(), unnamed = R.Toast.Current().unnamed or false })"#,
 	);
 	assert_eq!(out[0], json!({ "n": 2, "name": "Unknown rare", "target": false, "unnamed": true }));
@@ -1076,10 +1076,10 @@ for _, case in ipairs({{ {{ 1, "1" }}, {{ 0.64, "1" }}, {{ 1.15, "0" }}, {{ 0.8,
 	stub.cvars.ActionButtonUseKeyDown = case[2]
 	R.Toast.Hide()
 	stub.qol.ran = {{}}
-	Polestar.Fire("RARE_SPOTTED", R.AlertOf({{ source = "nameplate", kind = "rare", id = 900001, name = "Rocklance", level = 17, class = "rareelite" }}, {{ map = 1429, x = 88, y = 78 }}, true))
+	HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({{ source = "nameplate", kind = "rare", id = 900001, name = "Rocklance", level = 17, class = "rareelite" }}, {{ map = 1429, x = 88, y = 78 }}, true))
 	-- The slide-in runs to its end, then the card is dragged somewhere else.
 	stub.advance(1)
-	local f, s = PolestarRareToast, PolestarRareCardTarget
+	local f, s = HopHopQuestRareToast, HopHopQuestRareCardTarget
 	local r1 = rect(f.Target)
 	local x, y = (r1.l + r1.r) / 2, (r1.t + r1.b) / 2
 	local first = hit(x, y, f, f.Target, s)
@@ -1129,12 +1129,12 @@ fn rare_card_the_founder_s_card_waves_with_its_button_never_pings_or_marks() {
 	let out = run_card(
 		"SLASH_PING1 = \"/ping\"",
 		r#"
-Polestar.Set("qol.markTarget", true)
-Polestar.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz Polestar", zone = "Elwynn Forest", button = true })
-local f, s = PolestarRareToast, PolestarRareCardTarget
+HopHopQuest.Set("qol.markTarget", true)
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz HopHopQuest", zone = "Elwynn Forest", button = true })
+local f, s = HopHopQuestRareToast, HopHopQuestRareCardTarget
 emit({ f.Target:IsShown(), f.Target.Label:GetText(), s:IsShown(), s:GetAttribute("macrotext") })"#,
 	);
-	assert_eq!(out[0], json!([true, "Wave", true, "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave"]));
+	assert_eq!(out[0], json!([true, "Wave", true, "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave"]));
 }
 
 #[test]
@@ -1142,28 +1142,28 @@ fn rare_card_the_founder_s_card_shows_his_crest_alone_and_bigger_other_cards_the
 	let out = run_card(
 		"",
 		r#"
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 -- The card is built on its first alert, so look it up each time.
 local function glyph()
-	local f = PolestarRareToast
+	local f = HopHopQuestRareToast
 	local r, g, b, a = f.Glyph:GetVertexColor()
-	local tr, tg, tb = Polestar.Theme.Color(R.ColorName("rare"))
+	local tr, tg, tb = HopHopQuest.Theme.Color(R.ColorName("rare"))
 	local w, h = f.Glyph:GetSize()
 	local _, rel, _, x = f.Name:GetPoint(1)
 	return { f.Glyph:GetTexture(), r == 1 and g == 1 and b == 1 and a == 1, r == tr and g == tg and b == tb,
 		w, h, f.Ring:IsShown() and true or false, rel == f.Ring and x }
 end
-Polestar.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz Polestar", zone = "Elwynn Forest", button = true })
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz HopHopQuest", zone = "Elwynn Forest", button = true })
 emit(glyph())
 -- A rare after him: its own glyph, tinted again.
-Polestar.Fire("RARE_SPOTTED", R.AlertOf({ source = "nameplate", kind = "rare", id = 61, name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 }, true))
+HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({ source = "nameplate", kind = "rare", id = 61, name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 }, true))
 emit(glyph())
-Polestar.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz Polestar", zone = "Elwynn Forest", button = true })
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz HopHopQuest", zone = "Elwynn Forest", button = true })
 -- A theme repaint leaves his emblem untinted.
-Polestar.Theme.Refresh()
+HopHopQuest.Theme.Refresh()
 emit(glyph())"#,
 	);
-	let media = |name: &str| format!("Interface\\AddOns\\Polestar\\Media\\UI\\{name}");
+	let media = |name: &str| format!("Interface\\AddOns\\HopHopQuest\\Media\\UI\\{name}");
 	assert_eq!(out[0], json!([media("founder-emblem"), true, false, 40, 40, false, 12]), "the founder: his crest alone, 40 px, untinted, the text still off the ring's slot");
 	assert_eq!(out[1], json!([media("qol-target"), false, true, 16, 16, true, 12]), "a rare: the crosshair in the ring, in the rare colour");
 	assert_eq!(out[2], json!([media("founder-emblem"), true, false, 40, 40, false, 12]), "still untinted after a theme change");
@@ -1177,10 +1177,10 @@ fn signature_drop_one_the_codex_knows_only_from_this_rare_first_then_quality_the
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_rares.lua"],
 		before: pack.stub_lua.clone(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Lookup/Lookup.xml", "UI/UI.xml", "Rares/Rares.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Lookup/Lookup.xml", "UI/UI.xml", "Rares/Rares.xml"])],
 		login: true,
-		script: r#"Polestar.Codex.Load()
-local R, sig = Polestar.Rares, Polestar.UI.RaresSection.Signature
+		script: r#"HopHopQuest.Codex.Load()
+local R, sig = HopHopQuest.Rares, HopHopQuest.UI.RaresSection.Signature
 local rec = R.Info("rare", 61)
 local real = sig(rec, R.Codex(false))
 -- Fakes: a better green from a quest beats nothing exclusive; an exclusive white beats it.
@@ -1257,7 +1257,7 @@ fn pin_layers_follow_the_settings_minimap_kinds_load_the_codex_after_login_world
 	let off = run_with(
 		r#"
 stub.advance(6)
-emit({ codex = Polestar.Codex.IsLoaded(), rare = Polestar.Pins.GetLayer("rares.rare") ~= nil })"#,
+emit({ codex = HopHopQuest.Codex.IsLoaded(), rare = HopHopQuest.Pins.GetLayer("rares.rare") ~= nil })"#,
 		[1429, 88, 78],
 		Some("{ worldRares = true, worldTreasures = true }"),
 	);
@@ -1267,16 +1267,16 @@ emit({ codex = Polestar.Codex.IsLoaded(), rare = Polestar.Pins.GetLayer("rares.r
 	let on = run_with(
 		r#"
 local opts, calls = {}, 0
-local set = Polestar.Pins.SetLayer
-Polestar.Pins.SetLayer = function(name, pins, o) calls = calls + 1; opts[name] = { n = #pins, world = o.world, minimap = o.minimap } return set(name, pins, o) end
+local set = HopHopQuest.Pins.SetLayer
+HopHopQuest.Pins.SetLayer = function(name, pins, o) calls = calls + 1; opts[name] = { n = #pins, world = o.world, minimap = o.minimap } return set(name, pins, o) end
 stub.advance(6)
-emit({ codex = Polestar.Codex.IsLoaded(), rare = opts["rares.rare"], treasure = opts["rares.treasure"] })
+emit({ codex = HopHopQuest.Codex.IsLoaded(), rare = opts["rares.rare"], treasure = opts["rares.treasure"] })
 WorldMapFrame:Show()
 stub.advance(0.1)
 emit({ treasure = opts["rares.treasure"] })
-Polestar.Set("rares.worldTreasures", false)
-emit({ treasure = Polestar.Pins.GetLayer("rares.treasure") ~= nil, rare = opts["rares.rare"] })
-Polestar.Set("rares.ignored", { ["rare:61"] = true })
+HopHopQuest.Set("rares.worldTreasures", false)
+emit({ treasure = HopHopQuest.Pins.GetLayer("rares.treasure") ~= nil, rare = opts["rares.rare"] })
+HopHopQuest.Set("rares.ignored", { ["rare:61"] = true })
 emit({ rare = opts["rares.rare"] })"#,
 		[1429, 88, 78],
 		Some("{ worldRares = true, worldTreasures = true, minimapRares = true }"),
@@ -1298,7 +1298,7 @@ emit({ rare = opts["rares.rare"] })"#,
 fn rare_and_treasure_pins_show_on_a_zone_map_and_the_minimap_never_on_a_continent_or_the_world_map() {
 	let out = run_with(
 		r#"
-local P = Polestar.Pins
+local P = HopHopQuest.Pins
 local opts = {}
 local set = P.SetLayer
 P.SetLayer = function(name, pins, o) opts[name] = { n = #pins, dense = o.dense, world = o.world, minimap = o.minimap } return set(name, pins, o) end
@@ -1321,7 +1321,7 @@ local function drawn(map)
 	return n
 end
 local r = { opts = { ["rares.rare"] = opts["rares.rare"], ["rares.treasure"] = opts["rares.treasure"] }, zone = drawn(1429), continent = drawn(9100), world = drawn(9101), zoneAgain = drawn(1429) }
-Polestar.Set("rares.worldRares", false)
+HopHopQuest.Set("rares.worldRares", false)
 r.rareOff = drawn(1429)
 r.rareOffLayer = opts["rares.rare"]
 emit(r)"#,
@@ -1346,15 +1346,15 @@ fn loading_the_codex_decodes_nothing_for_the_pins_until_a_layer_is_due_and_never
 local decoded = 0
 local info = R.Info
 R.Info = function(...) decoded = decoded + 1 return info(...) end
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 local during = decoded
 stub.advance(1)
 local idle = decoded
 -- A minimap kind turned on: the build starts on the next frame, in batches.
-Polestar.Set("rares.minimapRares", true)
+HopHopQuest.Set("rares.minimapRares", true)
 local sync = decoded
 stub.advance(0.1)
-emit({ during = during, idle = idle, sync = sync, built = decoded > 0, layer = Polestar.Pins.GetLayer("rares.rare") ~= nil })"#);
+emit({ during = during, idle = idle, sync = sync, built = decoded > 0, layer = HopHopQuest.Pins.GetLayer("rares.rare") ~= nil })"#);
 	assert_eq!(out[0], json!({ "during": 0, "idle": 0, "sync": 0, "built": true, "layer": true }));
 }
 
@@ -1392,8 +1392,8 @@ emit({
 	wavedFuture = d(nil, { waved = 1e9 + 3600, time = 1e9 }),
 	noTime = d(nil, { last = 1e9 }),
 	name = R.FOUNDER,
-	is = { R.IsFounder("Fitz Polestar"), R.IsFounder("Fitz Polestar-CAMWOW EU5 Realm 8 PvP"), R.IsFounder("Fitz Poletsar"),
-		R.IsFounder("Fitz"), R.IsFounder("fitz polestar"), R.IsFounder("Fitz Polestar Jr"), R.IsFounder(nil) },
+	is = { R.IsFounder("Fitz HopHopQuest"), R.IsFounder("Fitz HopHopQuest-CAMWOW EU5 Realm 8 PvP"), R.IsFounder("Fitz Poletsar"),
+		R.IsFounder("Fitz"), R.IsFounder("fitz hophopquest"), R.IsFounder("Fitz HopHopQuest Jr"), R.IsFounder(nil) },
 })"#);
 	let out = &out[0];
 	assert_eq!(out["alert"], json!(["alert"]));
@@ -1415,17 +1415,17 @@ emit({
 	assert_eq!(out["wavedOver"], json!(["alert"]), "the day after the alert the wave was for: the next alert");
 	assert_eq!(out["wavedFuture"], json!(["alert"]), "a wave time in the future holds nothing");
 	assert_eq!(out["noTime"], json!(["alert"]));
-	assert_eq!(out["name"], "Fitz Polestar");
+	assert_eq!(out["name"], "Fitz HopHopQuest");
 	assert_eq!(out["is"], json!([true, true, false, false, false, false, false]));
 }
 
 /// The observer is a Forever character (a surname); `scene` runs after it, with `fitz(token, o)` showing a player
-/// named Fitz Polestar (o: guid, faction, name, surname) and `founders()` the founder alerts so far.
+/// named Fitz HopHopQuest (o: guid, faction, name, surname) and `founders()` the founder alerts so far.
 fn founder_run(scene: &str) -> Vec<Value> {
 	founder_run_saved(scene, None)
 }
 
-/// `founder_run` after a /reload or relog into `saved` (PolestarDB Lua).
+/// `founder_run` after a /reload or relog into `saved` (HopHopQuestDB Lua).
 fn founder_run_saved(scene: &str, saved: Option<String>) -> Vec<Value> {
 	run_saved(
 		&format!(
@@ -1433,7 +1433,7 @@ fn founder_run_saved(scene: &str, saved: Option<String>) -> Vec<Value> {
 U.me = {{ "Ana", "Smith" }}
 local function fitz(token, o)
 	o = o or {{}}
-	U.unit(token, {{ guid = o.guid or "Player-1-0000F175", name = o.name or "Fitz", surname = o.surname == nil and "Polestar" or o.surname or nil,
+	U.unit(token, {{ guid = o.guid or "Player-1-0000F175", name = o.name or "Fitz", surname = o.surname == nil and "HopHopQuest" or o.surname or nil,
 		player = true, faction = o.faction or "Alliance", level = 13 }})
 end
 local function founders()
@@ -1449,39 +1449,39 @@ end
 }
 
 #[test]
-fn founder_a_player_named_fitz_polestar_alerts_once_with_the_card_and_the_rare_button_list_near_matches_never() {
+fn founder_a_player_named_fitz_hophopquest_alerts_once_with_the_card_and_the_rare_button_list_near_matches_never() {
 	let out = founder_run(
 		r#"
 -- Near matches: the other surname, the first name alone, another player.
 fitz("nameplate1", { guid = "Player-1-0000AAAA", surname = "Poletsar" })
 fitz("nameplate2", { guid = "Player-1-0000BBBB", surname = false })
-U.unit("nameplate3", { guid = "Player-1-0000CCCC", name = "Polestar", surname = "Fitz", player = true })
+U.unit("nameplate3", { guid = "Player-1-0000CCCC", name = "HopHopQuest", surname = "Fitz", player = true })
 for i = 1, 3 do stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. i) end
 emit({ n = #got, nearby = #R.Nearby() })
 -- The founder, on the player's own side.
 fitz("nameplate4")
 stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate4")
 local a = got[1]
-local f = PolestarRareToast
+local f = HopHopQuestRareToast
 emit({ n = founders(), kind = a.kind, name = a.name, enemy = a.enemy, zone = a.zone, sounds = #stub.sounds,
 	shown = f:IsShown(), title = f.Name:GetText(), facts = f.Facts:GetText(), row = f.Distance:GetText(),
 	waypoint = f.Waypoint:IsShown(), open = f.Open:IsShown(), nearby = R.Nearby()[1] })
 local h = 0
 for _ in pairs(R.History()) do h = h + 1 end
 emit({ history = h })
--- The combined form ("Fitz Polestar" in one string) is the same character.
+-- The combined form ("Fitz HopHopQuest" in one string) is the same character.
 U.clear("nameplate4")
 stub.advance(120)
-U.unit("target", { guid = "Player-1-0000F175", name = "Fitz Polestar", player = true, faction = "Alliance" })
+U.unit("target", { guid = "Player-1-0000F175", name = "Fitz HopHopQuest", player = true, faction = "Alliance" })
 emit({ nearby = #R.Nearby(), action = { R.FounderSighting("target", "target", "Player-1-0000F175") } })"#,
 	);
 	assert_eq!(out[0], json!({ "n": 0, "nearby": 0 }), "Fitz Poletsar, Fitz and HopHopQuest Fitz are not him");
 	assert_eq!(
 		out[1],
 		json!({
-			"n": 1, "kind": "founder", "name": "Fitz Polestar", "enemy": false, "zone": "Elwynn Forest", "sounds": 1,
-			"shown": true, "title": "The HopHopQuest founder is nearby!", "facts": "Fitz Polestar  \u{b7}  Elwynn Forest",
-			"row": "Go say hi", "waypoint": false, "open": false, "nearby": "Fitz Polestar"
+			"n": 1, "kind": "founder", "name": "Fitz HopHopQuest", "enemy": false, "zone": "Elwynn Forest", "sounds": 1,
+			"shown": true, "title": "The HopHopQuest founder is nearby!", "facts": "Fitz HopHopQuest  \u{b7}  Elwynn Forest",
+			"row": "Go say hi", "waypoint": false, "open": false, "nearby": "Fitz HopHopQuest"
 		})
 	);
 	assert_eq!(out[2], json!({ "history": 0 }), "the founder never enters the rares history");
@@ -1494,7 +1494,7 @@ fn founder_the_other_faction_gets_the_alert_with_its_own_line() {
 		r#"
 fitz("mouseover", { faction = "Horde" })
 stub.fire("UPDATE_MOUSEOVER_UNIT")
-emit({ n = founders(), enemy = got[1] and got[1].enemy, row = PolestarRareToast.Distance:GetText() })"#,
+emit({ n = founders(), enemy = got[1] and got[1].enemy, row = HopHopQuestRareToast.Distance:GetText() })"#,
 	);
 	assert_eq!(out[0], json!({ "n": 1, "enemy": true, "row": "Other faction: wave from a safe distance" }));
 }
@@ -1505,7 +1505,7 @@ fn founder_once_a_day_never_while_he_stays_again_after_he_left_and_the_day_is_up
 		r#"
 fitz("nameplate1")
 stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-emit({ founders(), type(PolestarDB.rares.founderAt) == "number" and PolestarDB.rares.founderAt == time() })
+emit({ founders(), type(HopHopQuestDB.rares.founderAt) == "number" and HopHopQuestDB.rares.founderAt == time() })
 -- Still in range, seen by other paths: no second alert.
 stub.advance(4)
 fitz("target")
@@ -1540,7 +1540,7 @@ emit(founders())"#,
 	);
 	assert_eq!(out[0], json!([1, true]), "alerted once, the time saved account-wide");
 	assert_eq!(out[1], 1, "seen again while in range");
-	assert_eq!(out[2], json!([1, "Fitz Polestar"]), "half an hour passed, but he stayed in range");
+	assert_eq!(out[2], json!([1, "Fitz HopHopQuest"]), "half an hour passed, but he stayed in range");
 	assert_eq!(out[3], 0, "out of sight: off the rare button");
 	assert_eq!(out[4], 1, "left and came back inside the day");
 	assert_eq!(out[5], 2, "back after the day");
@@ -1549,7 +1549,7 @@ emit(founders())"#,
 
 #[test]
 fn founder_a_reload_or_relog_keeps_the_day() {
-	let saved = |ago: i64| Some(format!("PolestarDB = {{ schema = 1, rares = {{ founderAt = time() - {ago} }} }}"));
+	let saved = |ago: i64| Some(format!("HopHopQuestDB = {{ schema = 1, rares = {{ founderAt = time() - {ago} }} }}"));
 	let scene = r#"
 fitz("target")
 stub.fire("PLAYER_TARGET_CHANGED")
@@ -1558,7 +1558,7 @@ emit(founders())"#;
 	assert_eq!(founder_run_saved(scene, saved(3600))[0], 0, "a /reload inside the day");
 	assert_eq!(founder_run_saved(scene, saved(23 * 3600 + 59 * 60))[0], 0, "a relog a minute short of the day");
 	// A day or more since: alerts, and saves the new time.
-	let after = founder_run_saved(&format!("{scene}\nemit(PolestarDB.rares.founderAt == time())"), saved(24 * 3600 + 60));
+	let after = founder_run_saved(&format!("{scene}\nemit(HopHopQuestDB.rares.founderAt == time())"), saved(24 * 3600 + 60));
 	assert_eq!(after, vec![json!(1), json!(true)], "a day after the saved alert");
 	// Due again, but still never in an instance or in combat.
 	let instance = founder_run_saved(&format!("stub.world.inInstance = true\n{scene}"), saved(2 * 24 * 3600));
@@ -1578,11 +1578,11 @@ emit({{ n = founders(), nearby = #R.Nearby() }})
 {after}"#
 		))
 	};
-	let own = quiet(r#"U.me = { "Fitz", "Polestar" }"#, "");
+	let own = quiet(r#"U.me = { "Fitz", "HopHopQuest" }"#, "");
 	assert_eq!(own[0], json!({ "n": 0, "nearby": 0 }), "his own client");
 	let instance = quiet("stub.world.inInstance = true", "");
 	assert_eq!(instance[0], json!({ "n": 0, "nearby": 0 }), "inside an instance, battleground or arena");
-	let off = quiet(r#"Polestar.Set("rares.founder", false)"#, "");
+	let off = quiet(r#"HopHopQuest.Set("rares.founder", false)"#, "");
 	assert_eq!(off[0], json!({ "n": 0, "nearby": 0 }), "the option off");
 	// Combat: nothing then; a later sighting after the fight still alerts (combat used up nothing).
 	let combat = quiet(
@@ -1600,7 +1600,7 @@ emit({ n = founders() })"#,
 fitz("target")
 stub.fire("PLAYER_TARGET_CHANGED")
 local before = #R.Nearby()
-Polestar.Set("rares.founder", false)
+HopHopQuest.Set("rares.founder", false)
 emit({ before, #R.Nearby() })"#,
 	);
 	assert_eq!(later[0], json!([1, 0]));
@@ -1620,16 +1620,16 @@ fn founder_wave_run(scene: &str, saved: Option<String>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_rares.lua", "stub_qol.lua"],
 		before: format!("{}\nlocal w = stub.world\n{}\nw.moveTo(1429, 88, 78)\nw.setLevel(10)\n", pack.stub_lua, maps(&codex)),
-		addons: vec![Addon::files("Polestar", &files)],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &files)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		login: true,
 		script: format!(
 			r#"{PRELUDE}local U, q = stub.rares, stub.qol
 U.me = {{ "Ana", "Smith" }}
 -- stub_qol answers UnitExists, UnitName and UnitIsPlayer from q.units, stub_rares UnitGUID from its own.
 local function fitz(token)
-	U.unit(token, {{ guid = "Player-1-0000F175", name = "Fitz", surname = "Polestar", player = true, faction = "Alliance" }})
-	if token == "target" then q.target = {{ name = "Fitz Polestar", player = true }} else q.units[token] = {{ name = "Fitz Polestar", player = true }} end
+	U.unit(token, {{ guid = "Player-1-0000F175", name = "Fitz", surname = "HopHopQuest", player = true, faction = "Alliance" }})
+	if token == "target" then q.target = {{ name = "Fitz HopHopQuest", player = true }} else q.units[token] = {{ name = "Fitz HopHopQuest", player = true }} end
 end
 local function gone(token)
 	U.clear(token)
@@ -1646,15 +1646,15 @@ local function founders()
 	for _, a in ipairs(got) do if a.kind == "founder" then n = n + 1 end end
 	return n
 end
-local function card() return PolestarRareToast and PolestarRareToast:IsShown() or false end
+local function card() return HopHopQuestRareToast and HopHopQuestRareToast:IsShown() or false end
 local function button()
 	stub.runTimers()
-	local b = PolestarRareButton
+	local b = HopHopQuestRareButton
 	return b:IsShown() and b.Label:GetText() or false
 end
 -- The card's button once waved: shown, disabled, its label; false otherwise.
 local function waved()
-	local t = PolestarRareToast and PolestarRareToast.Target
+	local t = HopHopQuestRareToast and HopHopQuestRareToast.Target
 	return t and t:IsShown() and not t:IsEnabled() and t.Label:GetText() or false
 end
 {scene}"#
@@ -1662,7 +1662,7 @@ end
 	})
 }
 
-const WAVE: &str = "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave";
+const WAVE: &str = "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave";
 
 #[test]
 fn founder_one_wave_from_the_card_leaves_it_waved_and_takes_him_off_the_rare_button() {
@@ -1671,13 +1671,13 @@ fn founder_one_wave_from_the_card_leaves_it_waved_and_takes_him_off_the_rare_but
 seen("nameplate1")
 emit({ founders(), card(), button() })
 q.ran = {}
-q.mouseClick(PolestarRareCardTarget)
-emit({ q.ran, card(), waved(), button(), #R.Nearby(), PolestarCharDB.founderWaved == time() })
+q.mouseClick(HopHopQuestRareCardTarget)
+emit({ q.ran, card(), waved(), button(), #R.Nearby(), HopHopQuestCharDB.founderWaved == time() })
 -- No second wave from the card or the rare button.
 q.ran = {}
-q.mouseClick(PolestarRareCardTarget)
-q.mouseClick(PolestarRareButton)
-q.keyClick(PolestarRareButton)
+q.mouseClick(HopHopQuestRareCardTarget)
+q.mouseClick(HopHopQuestRareButton)
+q.keyClick(HopHopQuestRareButton)
 emit(#q.ran)
 -- Still in sight, seen by the other paths: no new card, not back on the button.
 stub.advance(5)
@@ -1686,7 +1686,7 @@ seen("mouseover")
 emit({ founders(), card(), waved(), button() })"#,
 		None,
 	);
-	assert_eq!(out[0], json!([1, true, "Fitz Polestar"]), "the card and the rare button offer the wave");
+	assert_eq!(out[0], json!([1, true, "Fitz HopHopQuest"]), "the card and the rare button offer the wave");
 	assert_eq!(out[1], json!([[["macro", WAVE]], true, "Waved", false, 0, true]), "one click: one wave, the card stays and says so, off the rare button");
 	assert_eq!(out[2], json!(0), "no second wave");
 	assert_eq!(out[3], json!([1, true, "Waved", false]), "still in sight: nothing comes back");
@@ -1698,8 +1698,8 @@ fn founder_one_wave_from_the_rare_button_leaves_his_card_waved_and_takes_him_off
 		r#"
 seen("nameplate1")
 q.ran = {}
-q.mouseClick(PolestarRareButton)
-emit({ q.ran, card(), waved(), button(), type(PolestarCharDB.founderWaved) })
+q.mouseClick(HopHopQuestRareButton)
+emit({ q.ran, card(), waved(), button(), type(HopHopQuestCharDB.founderWaved) })
 seen("target")
 emit({ founders(), card(), button() })"#,
 		None,
@@ -1714,7 +1714,7 @@ emit({ founders(), card(), button() })"#,
 stub.cvars.ActionButtonUseKeyDown = "{cvar}"
 seen("nameplate1")
 q.ran = {{}}
-q.keyClick(PolestarRareButton)
+q.keyClick(HopHopQuestRareButton)
 emit({{ #q.ran, card(), button() }})"#
 			),
 			None,
@@ -1734,20 +1734,20 @@ fn founder_only_a_plain_left_click_waves() {
 seen("nameplate1")
 q.ran = {{}}
 {click}
-emit({{ #q.ran, card(), button(), PolestarCharDB.founderWaved or false }})"#
+emit({{ #q.ran, card(), button(), HopHopQuestCharDB.founderWaved or false }})"#
 			),
 			None,
 		)[0]
 		.clone()
 	};
-	let up = json!([0, true, "Fitz Polestar", false]);
-	assert_eq!(quiet("stub.keys.shift = true\nq.mouseClick(PolestarRareCardTarget)\nstub.keys.shift = false"), up, "shift-click on the card");
-	assert_eq!(quiet("q.mouseClick(PolestarRareCardTarget, \"RightButton\")"), up, "right click on the card");
-	assert_eq!(quiet("stub.keys.ctrl = true\nq.mouseClick(PolestarRareButton)\nstub.keys.ctrl = false"), up, "ctrl-click on the rare button");
-	assert_eq!(quiet("stub.keys.alt = true\nq.mouseClick(PolestarRareButton)\nstub.keys.alt = false"), up, "alt-click on the rare button");
-	assert_eq!(quiet("q.mouseClick(PolestarRareButton, \"RightButton\")"), up, "right click on the rare button");
+	let up = json!([0, true, "Fitz HopHopQuest", false]);
+	assert_eq!(quiet("stub.keys.shift = true\nq.mouseClick(HopHopQuestRareCardTarget)\nstub.keys.shift = false"), up, "shift-click on the card");
+	assert_eq!(quiet("q.mouseClick(HopHopQuestRareCardTarget, \"RightButton\")"), up, "right click on the card");
+	assert_eq!(quiet("stub.keys.ctrl = true\nq.mouseClick(HopHopQuestRareButton)\nstub.keys.ctrl = false"), up, "ctrl-click on the rare button");
+	assert_eq!(quiet("stub.keys.alt = true\nq.mouseClick(HopHopQuestRareButton)\nstub.keys.alt = false"), up, "alt-click on the rare button");
+	assert_eq!(quiet("q.mouseClick(HopHopQuestRareButton, \"RightButton\")"), up, "right click on the rare button");
 	// A key binding with a modifier as the button's left click (Shift-E) holds that modifier: no wave either.
-	assert_eq!(quiet("stub.keys.shift = true\nq.keyClick(PolestarRareButton)\nstub.keys.shift = false"), up, "a Shift- key binding on the rare button");
+	assert_eq!(quiet("stub.keys.shift = true\nq.keyClick(HopHopQuestRareButton)\nstub.keys.shift = false"), up, "a Shift- key binding on the rare button");
 }
 
 #[test]
@@ -1757,24 +1757,24 @@ fn founder_the_wave_is_on_type1_alone_and_a_rare_in_front_keeps_type() {
 	// shift-click moves past the founder without waving; a rare's click runs its macro and moves back to him.
 	let out = founder_wave_run(
 		r#"
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 R.Sighting({ source = "nameplate", kind = "rare", classification = "rare", id = 61, guid = "Creature-0-1-0-1-61-0000ABC61", name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 })
 stub.advance(1)
 seen("nameplate1")
 local function types(b) return { b:GetAttribute("type") or false, b:GetAttribute("type1") or false } end
-emit({ button(), types(PolestarRareButton), types(PolestarRareCardTarget) })
+emit({ button(), types(HopHopQuestRareButton), types(HopHopQuestRareCardTarget) })
 q.ran = {}
 stub.keys.shift = true
-q.mouseClick(PolestarRareButton)
+q.mouseClick(HopHopQuestRareButton)
 stub.keys.shift = false
-emit({ #q.ran, button(), types(PolestarRareButton) })
-q.mouseClick(PolestarRareButton)
-emit({ #q.ran, button(), types(PolestarRareButton), PolestarCharDB.founderWaved or false })"#,
+emit({ #q.ran, button(), types(HopHopQuestRareButton) })
+q.mouseClick(HopHopQuestRareButton)
+emit({ #q.ran, button(), types(HopHopQuestRareButton), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
-	assert_eq!(out[0], json!(["Fitz Polestar", [false, "macro"], [false, "macro"]]), "the founder in front, and his card");
+	assert_eq!(out[0], json!(["Fitz HopHopQuest", [false, "macro"], [false, "macro"]]), "the founder in front, and his card");
 	assert_eq!(out[1], json!([0, "Thuros Lightfingers", ["macro", false]]), "a rare in front: type, as before");
-	assert_eq!(out[2], json!([1, "Fitz Polestar", [false, "macro"], false]), "the rare's click, and back to him");
+	assert_eq!(out[2], json!([1, "Fitz HopHopQuest", [false, "macro"], false]), "the rare's click, and back to him");
 }
 
 #[test]
@@ -1783,26 +1783,28 @@ fn founder_a_wave_from_the_rare_button_leaves_it_on_the_first_rare() {
 	// click's release must not move the cycle on, so the button shows the first rare, Narg. The game runs a frame
 	// between the press and the release, so when the press waved (the key, ActionButtonUseKeyDown on) the rebuilt
 	// list is in place when the release comes; a mouse click over the button acts on the release.
-	for (cvar, click) in [("1", "q.mouseClick(PolestarRareButton)"), ("1", "q.keyClick(PolestarRareButton)"), ("0", "q.mouseClick(PolestarRareButton)"), ("0", "q.keyClick(PolestarRareButton)")] {
+	for (cvar, click) in
+		[("1", "q.mouseClick(HopHopQuestRareButton)"), ("1", "q.keyClick(HopHopQuestRareButton)"), ("0", "q.mouseClick(HopHopQuestRareButton)"), ("0", "q.keyClick(HopHopQuestRareButton)")]
+	{
 		let out = founder_wave_run(
 			&format!(
 				r#"
 stub.cvars.ActionButtonUseKeyDown = "{cvar}"
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 R.Sighting({{ source = "nameplate", kind = "rare", classification = "rare", id = 61, guid = "Creature-0-1-0-1-61-0000ABC61", name = "Thuros Lightfingers" }}, {{ map = 1429, x = 88, y = 78 }})
 stub.advance(1)
 R.Sighting({{ source = "nameplate", kind = "rare", classification = "rare", id = 79, guid = "Creature-0-1-0-1-79-0000ABC79", name = "Narg the Taskmaster" }}, {{ map = 1429, x = 88, y = 78 }})
 stub.advance(1)
 seen("nameplate1")
 emit({{ button(), #R.Nearby() }})
-PolestarRareButton:HookScript("PreClick", function(_, _, down) if not down then stub.runTimers() end end)
+HopHopQuestRareButton:HookScript("PreClick", function(_, _, down) if not down then stub.runTimers() end end)
 q.ran = {{}}
 {click}
-emit({{ #q.ran, button(), #R.Nearby(), type(PolestarCharDB.founderWaved) }})"#
+emit({{ #q.ran, button(), #R.Nearby(), type(HopHopQuestCharDB.founderWaved) }})"#
 			),
 			None,
 		);
-		assert_eq!(out[0], json!(["Fitz Polestar", 3]), "ActionButtonUseKeyDown {cvar}, {click}: the founder in front");
+		assert_eq!(out[0], json!(["Fitz HopHopQuest", 3]), "ActionButtonUseKeyDown {cvar}, {click}: the founder in front");
 		assert_eq!(out[1], json!([1, "Narg the Taskmaster", 2, "number"]), "ActionButtonUseKeyDown {cvar}, {click}: one wave, the first rare in front");
 	}
 }
@@ -1817,27 +1819,28 @@ seen("nameplate1")
 stub.fire("PLAYER_REGEN_DISABLED")
 stub.inCombat = true
 q.ran = {}
-q.mouseClick(PolestarRareButton)
-emit({ q.ran, button(), #R.Nearby(), PolestarCharDB.founderWaved or false })"#,
+q.mouseClick(HopHopQuestRareButton)
+emit({ q.ran, button(), #R.Nearby(), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
-	assert_eq!(out[0], json!([[["macro", WAVE]], "Fitz Polestar", 1, false]));
+	assert_eq!(out[0], json!([[["macro", WAVE]], "Fitz HopHopQuest", 1, false]));
 }
 
 #[test]
 fn founder_after_a_wave_no_wave_again_until_his_next_alert_across_a_reload() {
 	// Saved state: the account's alert and this character's wave after it.
-	let saved = |alert: i64, wave: i64| Some(format!("PolestarDB = {{ schema = 1, rares = {{ founderAt = time() - {alert} }} }}\nPolestarCharDB = {{ schema = 1, founderWaved = time() - {wave} }}"));
+	let saved =
+		|alert: i64, wave: i64| Some(format!("HopHopQuestDB = {{ schema = 1, rares = {{ founderAt = time() - {alert} }} }}\nHopHopQuestCharDB = {{ schema = 1, founderWaved = time() - {wave} }}"));
 	let scene = r#"
 seen("nameplate1")
 emit({ founders(), card(), button() })"#;
 	assert_eq!(founder_wave_run(scene, saved(2 * 3600, 3600))[0], json!([0, false, false]), "a /reload inside the alert's day");
-	assert_eq!(founder_wave_run(scene, saved(25 * 3600, 24 * 3600 + 1800))[0], json!([1, true, "Fitz Polestar"]), "the day is up: his next alert");
+	assert_eq!(founder_wave_run(scene, saved(25 * 3600, 24 * 3600 + 1800))[0], json!([1, true, "Fitz HopHopQuest"]), "the day is up: his next alert");
 	// The same session: waved, he leaves; back later the same day, he isn't offered again.
 	let out = founder_wave_run(
 		r#"
 seen("nameplate1")
-q.mouseClick(PolestarRareCardTarget)
+q.mouseClick(HopHopQuestRareCardTarget)
 gone("nameplate1")
 stub.advance(10 * 60)
 seen("nameplate2")
@@ -1855,42 +1858,42 @@ emit({ founders(), button() })"#,
 		r#"
 seen("nameplate1")
 stub.advance(25)
-PolestarRareToast:GetScript("OnUpdate")(PolestarRareToast, 25)
-emit({ card(), button(), PolestarCharDB.founderWaved or false })"#,
+HopHopQuestRareToast:GetScript("OnUpdate")(HopHopQuestRareToast, 25)
+emit({ card(), button(), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
-	assert_eq!(out[0], json!([false, "Fitz Polestar", false]));
+	assert_eq!(out[0], json!([false, "Fitz HopHopQuest", false]));
 }
 
 #[test]
 fn founder_wave_leaves_rare_cards_and_the_rare_button_for_rares_alone() {
 	let out = founder_wave_run(
 		r#"
-Polestar.Codex.Load()
+HopHopQuest.Codex.Load()
 R.Sighting({ source = "nameplate", kind = "rare", id = 61, guid = "Creature-0-1-0-1-61-0000ABC61", name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 })
 stub.runTimers()
 emit({ #got, card(), button() })
 q.ran = {}
-q.mouseClick(PolestarRareCardTarget)
-q.mouseClick(PolestarRareButton)
-emit({ #q.ran, card(), button(), PolestarCharDB.founderWaved or false })"#,
+q.mouseClick(HopHopQuestRareCardTarget)
+q.mouseClick(HopHopQuestRareButton)
+emit({ #q.ran, card(), button(), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
 	assert_eq!(out[0], json!([1, true, "Thuros Lightfingers"]));
 	assert_eq!(out[1], json!([2, true, "Thuros Lightfingers", false]), "a rare's card and button stay after their clicks");
 }
 
-// The alert card drags as HopHopQuest's windows do (Polestar.DragWindow): from the first pixel, by exactly the
+// The alert card drags as HopHopQuest's windows do (HopHopQuest.DragWindow): from the first pixel, by exactly the
 // pointer's travel at its scale; the drop is saved as { point, x, y } on the card's own point (the top), in whole
 // units.
 #[test]
 fn the_rare_alert_follows_the_pointer_and_saves_its_spot_on_its_own_point() {
 	let out = run(r#"
-Polestar.Codex.Load()
-Polestar.Fire("RARE_SPOTTED", R.AlertOf({ source = "vignette", kind = "treasure", id = 2843, name = "Battered Chest" }, { map = 1429, x = 79.6, y = 55.7 }, true))
+HopHopQuest.Codex.Load()
+HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({ source = "vignette", kind = "treasure", id = 2843, name = "Battered Chest" }, { map = 1429, x = 79.6, y = 55.7 }, true))
 -- Once its arrival has settled (Anim moves it in).
 stub.advance(1)
-local f = PolestarRareToast
+local f = HopHopQuestRareToast
 f:SetScale(1.2)
 f.x, f.y = 700, 800
 local s, left0, top0 = f:GetEffectiveScale(), f:GetLeft(), f:GetTop()
@@ -1906,7 +1909,7 @@ stub.advance(0.02)
 p, _, rp, x, y = f:GetPoint(1)
 local follows = near(x, left0 + 40 / s) and near(y, top0 - 30 / s)
 stub.RunScript(f, "OnMouseUp", "LeftButton")
-local saved = Polestar.Get("rares.toastPoint")
+local saved = HopHopQuest.Get("rares.toastPoint")
 local k = UIParent:GetEffectiveScale() / s
 local wx = math.floor(f:GetLeft() + f:GetWidth() / 2 - UIParent:GetWidth() * k / 2 + 0.5)
 local wy = math.floor(f:GetBottom() + f:GetHeight() - UIParent:GetHeight() * k + 0.5)
@@ -1924,10 +1927,10 @@ fn while_searching_rares_sidebar_counts_the_matches_of_each_tab() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_rares.lua"],
 		before: pack.stub_lua.clone(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Lookup/Lookup.xml", "UI/UI.xml", "Rares/Rares.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Lookup/Lookup.xml", "UI/UI.xml", "Rares/Rares.xml"])],
 		login: true,
-		script: r#"Polestar.Codex.Load()
-local RV = Polestar.UI.RaresSection
+		script: r#"HopHopQuest.Codex.Load()
+local RV = HopHopQuest.UI.RaresSection
 local function counts()
 	local out = {}
 	for _, it in ipairs((RV.Nav())) do out[it.key] = it.count end
@@ -1955,7 +1958,7 @@ emit({ all = all, found = found, chest = chest, again = counts() })"#
 #[test]
 fn the_third_alert_sound_is_one_the_client_plays_aloud_3158() {
 	let out = run(r#"
-local R = Polestar.Rares
+local R = HopHopQuest.Rares
 SOUNDKIT = nil
 local kits = {}
 for _, s in ipairs(R.SOUNDS) do
@@ -1980,10 +1983,10 @@ fn the_rares_sidebar_counts_what_the_lists_show_never_a_treasure_with_no_spot_34
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_rares.lua"],
 		before: pack.stub_lua.clone(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Lookup/Lookup.xml", "UI/UI.xml", "Rares/Rares.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Lookup/Lookup.xml", "UI/UI.xml", "Rares/Rares.xml"])],
 		login: true,
-		script: r#"Polestar.Codex.Load()
-local RV, R = Polestar.UI.RaresSection, Polestar.Rares
+		script: r#"HopHopQuest.Codex.Load()
+local RV, R = HopHopQuest.UI.RaresSection, HopHopQuest.Rares
 local out = {}
 for _, it in ipairs((RV.Nav())) do out[it.key] = it.count end
 out.placed = { rare = #R.ListOf("rare"), treasure = #R.ListOf("treasure") }

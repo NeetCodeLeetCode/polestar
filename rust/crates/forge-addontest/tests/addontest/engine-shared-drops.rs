@@ -1,4 +1,4 @@
-//! An item objective is worked wherever any of its droppers stands (addon/Polestar/Core/Engine.lua, Own.objectiveGoal).
+//! An item objective is worked wherever any of its droppers stands (addon/HopHopQuest/Core/Engine.lua, Own.objectiveGoal).
 //! The report of 2026-12-03: Savannah Prowlers drop Savannah Lion Tusks for a quest in the log, but the work line of
 //! the tusks stood at the first dropper of the list, a far camp, so the line never showed beside the prowlers the player
 //! was killing. Real Core manifest, stub world, a quest database built from the fixture plus one quest.
@@ -19,7 +19,7 @@ w.titles[9600] = "Tusks"
 
 // Step 1 (live): kill the vermin for quest 7, their camp at 47.6,35.1. Quest 9600 is in the log and no step works it.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/shared", pack = "test", title = "Shared", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Kobolds", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 } } },
@@ -29,7 +29,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- Every line shown, in order: "step:index:yards ...".
 function lines()
@@ -68,22 +68,22 @@ fn run(db: &QuestDb, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/shared" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/shared" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 }
 
 const SETUP: &str = r#"
-Polestar.Set("behavior.whileHereRadius", 60)
+HopHopQuest.Set("behavior.whileHereRadius", 60)
 stub.world.accept(7, { 10 })
 stub.world.accept(9600, { { text = "Lion Tusk: 3/5", type = "item", required = 5, fulfilled = 3 } })
 stub.advance(0.6)
 -- The report lists quest rows in the On the way section too: read only the lines of the Shared work section.
 function sharedSection(keep)
 	local out, inShared = {}, false
-	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+	for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do
 		if l:find("^Shared work") then inShared = true elseif l:find("^%S") then inShared = false end
 		if inShared and keep(l) then out[#out + 1] = l end
 	end
@@ -149,7 +149,7 @@ fn work_the_live_steps_kills_also_do_costs_nothing_while_that_goal_is_open() {
 		run(
 			&db,
 			&format!(
-				"{SETUP}\n{SHARED_ROWS}\nPolestar.Set(\"fork.sharedWork\", {fork_on})\nPolestar.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nemit({{ rows = sharedRows(), held = heldQuest(), secs = lineSecs() }})"
+				"{SETUP}\n{SHARED_ROWS}\nHopHopQuest.Set(\"fork.sharedWork\", {fork_on})\nHopHopQuest.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nemit({{ rows = sharedRows(), held = heldQuest(), secs = lineSecs() }})"
 			),
 		)
 	};
@@ -171,7 +171,7 @@ fn once_the_goal_is_done_the_shared_line_costs_its_work_again_and_the_arrow_does
 	let out = run(
 		&db,
 		&format!(
-			"{SETUP}\n{SHARED_ROWS}\nPolestar.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nlocal before = heldQuest()\nstub.world.progress(7, 1, 10)\nstub.advance(0.6)\nlocal after = {{}}\nfor _ = 1, 6 do stub.advance(3); after[#after + 1] = heldQuest() end\nemit({{ before = before, after = after, rows = sharedRows() }})"
+			"{SETUP}\n{SHARED_ROWS}\nHopHopQuest.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nlocal before = heldQuest()\nstub.world.progress(7, 1, 10)\nstub.advance(0.6)\nlocal after = {{}}\nfor _ = 1, 6 do stub.advance(3); after[#after + 1] = heldQuest() end\nemit({{ before = before, after = after, rows = sharedRows() }})"
 		),
 	);
 	let r = &out[0];
@@ -208,13 +208,13 @@ fn the_report_keeps_the_quest_the_level_rule_holds_back_and_says_why_then_shows_
 		{ title = "End""#,
 	);
 	let script = r#"
-		Polestar.Set("behavior.whileHereRadius", 60)
+		HopHopQuest.Set("behavior.whileHereRadius", 60)
 		stub.world.accept(7, { 10 })
 		for q = 1001, 1013 do stub.world.accept(q, { 1 }) end
 		stub.world.accept(9620, { { text = "Lashtail Raptor slain: 0/15", type = "monster", required = 15, fulfilled = 0 } }, "Raptor Defense")
 		stub.advance(0.6)
 		local function row()
-			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+			for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do
 				if l:find("^  quest 9620 objective") then return l end
 			end
 			return "no row"
@@ -226,8 +226,8 @@ fn the_report_keeps_the_quest_the_level_rule_holds_back_and_says_why_then_shows_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/shared" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/shared" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	});
@@ -246,7 +246,7 @@ fn an_arrow_log_reason_is_spent_by_the_entry_that_takes_it() {
 	let out = run(
 		&tusks(),
 		r#"
-		local AL = Polestar.Nav.ArrowLog
+		local AL = HopHopQuest.Nav.ArrowLog
 		AL.Clear()
 		AL.Because("the first reason")
 		AL.OnTarget({ map = 1429, x = 10, y = 10, label = "one", kind = "kill" })

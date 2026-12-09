@@ -85,7 +85,7 @@ fn next_and_every_route_option_must_be_a_guide_the_characters_can_follow() {
 	};
 	assert_eq!(
 		errors_of(&["race Human"], &["race Dwarf, Gnome"]),
-		["next: no Human character can follow t/c (it is for Dwarf/Gnome only) | pick a guide for the same races: `polestar find --kind guide <zone> --race Human`"]
+		["next: no Human character can follow t/c (it is for Dwarf/Gnome only) | pick a guide for the same races: `hophopquest find --kind guide <zone> --race Human`"]
 	);
 	// A faction-wide target, or one sharing a race, is fine.
 	assert!(errors_of(&["race Human"], &[]).is_empty());
@@ -93,14 +93,14 @@ fn next_and_every_route_option_must_be_a_guide_the_characters_can_follow() {
 	// Classes alone.
 	assert_eq!(
 		errors_of(&["class Paladin"], &["class Mage, Warlock"]),
-		["next: no Alliance Paladin character can follow t/c (it is for Alliance Mage/Warlock only) | pick a guide for the same classes: `polestar find --kind guide <zone> --class Paladin`"]
+		["next: no Alliance Paladin character can follow t/c (it is for Alliance Mage/Warlock only) | pick a guide for the same classes: `hophopquest find --kind guide <zone> --class Paladin`"]
 	);
 	assert!(errors_of(&["class Paladin"], &[]).is_empty());
 	assert!(errors_of(&["class Paladin, Mage"], &["class Mage"]).is_empty());
 	// A Human cannot be a Shaman (races.json), so a Shaman guide is no option.
 	assert_eq!(
 		errors_of(&["race Human"], &["class Shaman"]),
-		["next: no Human character can follow t/c (it is for Alliance Shaman only) | pick a guide for the same races: `polestar find --kind guide <zone> --race Human`"]
+		["next: no Human character can follow t/c (it is for Alliance Shaman only) | pick a guide for the same races: `hophopquest find --kind guide <zone> --race Human`"]
 	);
 	assert!(errors_of(&["race Dwarf"], &["class Shaman"]).is_empty());
 }
@@ -664,7 +664,7 @@ fn an_objective_index_past_the_quests_objectives_is_an_error_naming_them_with_a_
 	let d = diags(r.diag.errors(), r"objective\(s\) in data").remove(0);
 	assert_eq!(d.line as usize, line_of(&src, "  kill 6 quest 7.2"));
 	assert_eq!(d.message, "quest 7 has 1 objective(s) in data, not 2: 7.1 = kill Kobold Vermin x10");
-	assert_eq!(d.hint.as_deref(), Some("write `quest 7.<n>` with one of these (`polestar find 7` lists them)"));
+	assert_eq!(d.hint.as_deref(), Some("write `quest 7.<n>` with one of these (`hophopquest find 7` lists them)"));
 }
 
 #[test]

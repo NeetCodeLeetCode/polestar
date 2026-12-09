@@ -7,9 +7,9 @@ use axum::body::Body;
 use axum::http::{header, Method, Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
-use polestar_ingest::db::Db;
-use polestar_ingest::{make_challenge, router, AppState, Config};
-use polestar_recording::api::pow_solve;
+use hophopquest_ingest::db::Db;
+use hophopquest_ingest::{make_challenge, router, AppState, Config};
+use hophopquest_recording::api::pow_solve;
 use serde_json::{json, Value};
 use tower::ServiceExt;
 
@@ -166,7 +166,7 @@ async fn wrong_solution_and_forged_challenge() {
 	let app = app();
 	let (_, c) = challenge(&app, IP_A).await;
 	let challenge = c["challenge"].as_str().unwrap();
-	let wrong = (0..).find(|n| !polestar_recording::api::pow_ok(challenge, *n, BITS)).unwrap();
+	let wrong = (0..).find(|n| !hophopquest_recording::api::pow_ok(challenge, *n, BITS)).unwrap();
 	assert_eq!(solve(&app, IP_A, challenge, wrong).await, (StatusCode::BAD_REQUEST, json!({ "error": "wrong solution" })));
 	// A challenge the server did not make (one hex digit changed).
 	let mut forged = challenge.to_owned();
@@ -190,14 +190,14 @@ async fn expired_challenge() {
 #[tokio::test]
 async fn registrations_per_ip_per_day() {
 	let app = app();
-	for _ in 0..polestar_ingest::REGISTRATIONS_PER_DAY {
+	for _ in 0..hophopquest_ingest::REGISTRATIONS_PER_DAY {
 		register(&app, IP_A).await;
 	}
 	let (status, body) = challenge(&app, IP_A).await;
 	assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
 	// Another address is unaffected; an IPv6 /48 counts as one address.
 	register(&app, IP_B).await;
-	for i in 0..polestar_ingest::REGISTRATIONS_PER_DAY {
+	for i in 0..hophopquest_ingest::REGISTRATIONS_PER_DAY {
 		register(&app, &format!("2001:db8:1:{i}::{i}")).await;
 	}
 	assert_eq!(challenge(&app, "2001:db8:1:ffff::1").await.0, StatusCode::TOO_MANY_REQUESTS);
@@ -220,7 +220,7 @@ async fn the_maintainer_s_test_identities_use_no_network_s_registrations_and_are
 	let app = app();
 	// More than a network's day of them, and the network's players can still register.
 	let mut tokens = Vec::new();
-	for _ in 0..polestar_ingest::REGISTRATIONS_PER_DAY + 2 {
+	for _ in 0..hophopquest_ingest::REGISTRATIONS_PER_DAY + 2 {
 		tokens.push(register_test(&app, IP_A).await);
 	}
 	register(&app, IP_A).await;
@@ -245,7 +245,7 @@ async fn the_maintainer_s_test_identities_use_no_network_s_registrations_and_are
 async fn ipv6_registrations_are_also_capped_per_32() {
 	let app = app();
 	// One registration from each of many /48s in one /32 (a tunnel broker's, say).
-	for i in 0..polestar_ingest::REGISTRATIONS_PER_DAY_V6_32 {
+	for i in 0..hophopquest_ingest::REGISTRATIONS_PER_DAY_V6_32 {
 		register(&app, &format!("2001:db8:{i:x}::1")).await;
 	}
 	let (status, body) = challenge(&app, "2001:db8:ff::1").await;
@@ -257,13 +257,13 @@ async fn ipv6_registrations_are_also_capped_per_32() {
 
 #[tokio::test]
 async fn registration_counts_survive_a_restart() {
-	let path = std::env::temp_dir().join(format!("polestar-ingest-test-{}-{}.sqlite", std::process::id(), now()));
+	let path = std::env::temp_dir().join(format!("hophopquest-ingest-test-{}-{}.sqlite", std::process::id(), now()));
 	let open = || {
 		let state = AppState::new(Db::open(&path).unwrap(), Config { maintainer_key: KEY.to_owned(), min_build: 0, secret: SECRET.to_owned(), pow_bits: BITS, ..Config::default() });
 		App { router: router(state.clone()), state }
 	};
 	let first = open();
-	for _ in 0..polestar_ingest::REGISTRATIONS_PER_DAY - 1 {
+	for _ in 0..hophopquest_ingest::REGISTRATIONS_PER_DAY - 1 {
 		register(&first, IP_A).await;
 	}
 	drop(first);
@@ -306,7 +306,7 @@ async fn cohorts_are_shared_per_network_and_month() {
 #[tokio::test]
 async fn register_requests_per_minute() {
 	let app = app();
-	for _ in 0..polestar_ingest::REGISTER_REQUESTS_PER_MINUTE {
+	for _ in 0..hophopquest_ingest::REGISTER_REQUESTS_PER_MINUTE {
 		assert_eq!(challenge(&app, IP_A).await.0, StatusCode::OK);
 	}
 	assert_eq!(challenge(&app, IP_A).await.0, StatusCode::TOO_MANY_REQUESTS);
@@ -316,7 +316,7 @@ async fn register_requests_per_minute() {
 #[tokio::test]
 async fn requests_per_ip_per_minute() {
 	let app = app();
-	for _ in 0..polestar_ingest::IP_REQUESTS_PER_MINUTE {
+	for _ in 0..hophopquest_ingest::IP_REQUESTS_PER_MINUTE {
 		assert_eq!(send(&app, Method::GET, "/v1/stats", None, None).await.0, StatusCode::OK);
 	}
 	assert_eq!(send(&app, Method::GET, "/v1/stats", None, None).await.0, StatusCode::TOO_MANY_REQUESTS);
@@ -596,7 +596,7 @@ async fn admin_auth() {
 async fn body_over_two_mib_is_refused() {
 	let app = app();
 	let a = register(&app, IP_A).await;
-	let big = "x".repeat(polestar_ingest::MAX_BODY);
+	let big = "x".repeat(hophopquest_ingest::MAX_BODY);
 	let (status, _) = send(&app, Method::POST, "/v1/upload", Some(&a), Some(upload_body(&[(1, big)]))).await;
 	assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
 	let (status, _) = send(&app, Method::POST, "/v1/register", None, Some(format!("{{\"challenge\":\"{}\"}}", "0".repeat(2000)))).await;
@@ -609,9 +609,9 @@ async fn daily_cap() {
 	let a = register(&app, IP_A).await;
 	let b = register(&app, IP_B).await;
 	// Each body is just under 2 MiB; the chunk is junk (rejected) but its bytes still count.
-	let junk = "x".repeat(polestar_ingest::MAX_BODY - 200);
+	let junk = "x".repeat(hophopquest_ingest::MAX_BODY - 200);
 	let per_request = upload_body(&[(1, junk.clone())]).len() as u64;
-	let fits = polestar_ingest::DAILY_BYTES / per_request;
+	let fits = hophopquest_ingest::DAILY_BYTES / per_request;
 	for _ in 0..fits {
 		let (status, _) = upload(&app, &a, &[(1, junk.clone())]).await;
 		assert_eq!(status, StatusCode::OK);
@@ -624,7 +624,7 @@ async fn daily_cap() {
 		.uri("/v1/upload")
 		.header("CF-Connecting-IP", IP_A)
 		.header(header::AUTHORIZATION, format!("Bearer {a}"))
-		.header(header::CONTENT_LENGTH, polestar_ingest::MAX_BODY.to_string())
+		.header(header::CONTENT_LENGTH, hophopquest_ingest::MAX_BODY.to_string())
 		.body(Body::from_stream(futures_util::stream::pending::<Result<Vec<u8>, std::io::Error>>()))
 		.unwrap();
 	assert_eq!(app.router.clone().oneshot(req).await.unwrap().status(), StatusCode::TOO_MANY_REQUESTS);
@@ -643,11 +643,11 @@ async fn a_body_that_never_arrives_counts_against_the_daily_cap() {
 			.uri("/v1/upload")
 			.header("CF-Connecting-IP", IP_A)
 			.header(header::AUTHORIZATION, format!("Bearer {a}"))
-			.header(header::CONTENT_LENGTH, polestar_ingest::MAX_BODY.to_string())
+			.header(header::CONTENT_LENGTH, hophopquest_ingest::MAX_BODY.to_string())
 			.body(Body::from_stream(futures_util::stream::pending::<Result<Vec<u8>, std::io::Error>>()))
 			.unwrap()
 	};
-	for _ in 0..polestar_ingest::DAILY_BYTES / polestar_ingest::MAX_BODY as u64 {
+	for _ in 0..hophopquest_ingest::DAILY_BYTES / hophopquest_ingest::MAX_BODY as u64 {
 		assert_eq!(app.router.clone().oneshot(stalled()).await.unwrap().status(), StatusCode::REQUEST_TIMEOUT);
 	}
 	let (status, body) = upload(&app, &a, &[(1, chunk(1, 70532))]).await;
@@ -682,7 +682,7 @@ async fn rate_limit_per_token() {
 	let app = app();
 	let a = register(&app, IP_A).await;
 	let b = register(&app, IP_B).await;
-	for _ in 0..polestar_ingest::REQUESTS_PER_MINUTE {
+	for _ in 0..hophopquest_ingest::REQUESTS_PER_MINUTE {
 		assert_eq!(send(&app, Method::GET, "/v1/me", Some(&a), None).await.0, StatusCode::OK);
 	}
 	assert_eq!(send(&app, Method::GET, "/v1/me", Some(&a), None).await.0, StatusCode::TOO_MANY_REQUESTS);
@@ -769,16 +769,16 @@ async fn cors_allows_the_uploader_only() {
 async fn upload_caps() {
 	let app = app();
 	let a = register(&app, IP_A).await;
-	let many: Vec<_> = (1..=polestar_recording::api::MAX_UPLOAD_CHUNKS as u64 + 1).map(|s| (s, chunk(s, 70532))).collect();
+	let many: Vec<_> = (1..=hophopquest_recording::api::MAX_UPLOAD_CHUNKS as u64 + 1).map(|s| (s, chunk(s, 70532))).collect();
 	let (status, body) = upload(&app, &a, &many).await;
 	assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
 	assert!(export(&app, "").await.is_empty());
-	let (status, body) = upload(&app, &a, &many[..polestar_recording::api::MAX_UPLOAD_CHUNKS]).await;
+	let (status, body) = upload(&app, &a, &many[..hophopquest_recording::api::MAX_UPLOAD_CHUNKS]).await;
 	assert_eq!(status, StatusCode::OK, "{body}");
-	assert_eq!(body["accepted"].as_array().unwrap().len(), polestar_recording::api::MAX_UPLOAD_CHUNKS);
+	assert_eq!(body["accepted"].as_array().unwrap().len(), hophopquest_recording::api::MAX_UPLOAD_CHUNKS);
 	// One chunk over 64 KiB, one over 4096 records: rejected, the rest of the upload stored.
 	let big = format!("{}\n{}", chunk(300, 70532), "afk\t1\t1\n".repeat(9000));
-	let long = format!("{}\n{}", chunk(301, 70532), "afk\t1\t1\n".repeat(polestar_recording::api::MAX_CHUNK_RECORDS));
+	let long = format!("{}\n{}", chunk(301, 70532), "afk\t1\t1\n".repeat(hophopquest_recording::api::MAX_CHUNK_RECORDS));
 	let (status, body) = upload(&app, &a, &[(300, big), (301, long), (302, chunk(302, 70532))]).await;
 	assert_eq!(status, StatusCode::OK, "{body}");
 	assert_eq!(body["accepted"], json!([302]));
@@ -799,7 +799,7 @@ async fn export_pages_are_capped_by_bytes() {
 	}
 	let page = export(&app, "?limit=1000").await;
 	let bytes: usize = page.iter().map(|l| l["text"].as_str().unwrap().len()).sum();
-	assert!(page.len() < 180 && bytes <= polestar_ingest::db::EXPORT_MAX_BYTES, "{} lines, {bytes} bytes", page.len());
+	assert!(page.len() < 180 && bytes <= hophopquest_ingest::db::EXPORT_MAX_BYTES, "{} lines, {bytes} bytes", page.len());
 	let after = page.last().unwrap()["id"].as_i64().unwrap();
 	assert_eq!(page.len() + export(&app, &format!("?after={after}&limit=1000")).await.len(), 180);
 }
@@ -874,7 +874,7 @@ async fn acknowledged_chunks_are_pruned_after_the_retention_and_counts_stay() {
 	assert_eq!((storage["acked"].as_i64(), storage["rows"]["chunks"].as_u64(), storage["uploadsRefused"].is_null()), (lines[3]["id"].as_i64(), Some(4), true));
 	assert!(storage["oldestUnackedAge"].is_null() && storage["oldestAge"].as_i64().unwrap() < 60 && storage["dbBytes"].as_u64().unwrap() > 0, "{storage}");
 	assert_eq!(send(&app, Method::GET, "/v1/admin/storage", Some(&a), None).await.0, StatusCode::UNAUTHORIZED);
-	let later = now() + polestar_ingest::RETAIN_DAYS * 86_400 + 60;
+	let later = now() + hophopquest_ingest::RETAIN_DAYS * 86_400 + 60;
 	assert_eq!(app.state.maintain(later).unwrap(), 4);
 	assert!(export(&app, "").await.is_empty());
 	// The counts are the same.
@@ -931,7 +931,7 @@ async fn uploads_get_503_when_the_database_or_the_disk_is_full() {
 
 #[tokio::test]
 async fn backup_is_a_readable_copy_and_keeps_seven() {
-	let dir = std::env::temp_dir().join(format!("polestar-ingest-backup-{}-{}", std::process::id(), now()));
+	let dir = std::env::temp_dir().join(format!("hophopquest-ingest-backup-{}-{}", std::process::id(), now()));
 	std::fs::create_dir_all(&dir).unwrap();
 	let path = dir.join("ingest.sqlite");
 	let state = AppState::new(Db::open(&path).unwrap(), Config { maintainer_key: KEY.to_owned(), secret: SECRET.to_owned(), pow_bits: BITS, ..Config::default() });
@@ -945,7 +945,7 @@ async fn backup_is_a_readable_copy_and_keeps_seven() {
 	}
 	std::fs::write(out.join("other.txt"), b"not a backup").unwrap();
 	let dest = out.join("ingest-2026-10-27.sqlite.gz");
-	let size = polestar_ingest::backup::backup(&path, &dest).unwrap();
+	let size = hophopquest_ingest::backup::backup(&path, &dest).unwrap();
 	assert!(size > 100);
 	let mut names: Vec<String> = std::fs::read_dir(&out).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
 	names.sort();

@@ -14,7 +14,7 @@ zone Redridge Mountains
 # The Favor price and the Revered gate are vendor rules the client item table
 # does not hold: they follow beta vendor lists, as in the Supply Factions
 # Reputation guide. Crate pay (5/10/15 Favor for plain bundles, 10/20/30 for
-# crafted ones) is from beta reports. Merchant's Favor is a currency Polestar
+# crafted ones) is from beta reports. Merchant's Favor is a currency HopHopQuest
 # cannot count.
 # INGAME: does Tamelyn Aldridge or Gishah sell the Packmule Treat below Revered?
 # (beta vendor lists say Revered; the client item carries no standing).

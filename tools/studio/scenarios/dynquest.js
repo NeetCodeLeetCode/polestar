@@ -11,7 +11,7 @@ const GUIDE = 'forever/alliance/03-loch-modan';
 
 // Play the guide until the live step is `title` (its `n`th such step), then
 // the character's level, known flight paths and place.
-const AT = (title, n, place, quest) => `local E, w = Polestar.Engine, stub.world
+const AT = (title, n, place, quest) => `local E, w = HopHopQuest.Engine, stub.world
 -- The Discarded Fishing Toolbox (86614, from the loch bed) in the log and done,
 -- so Thelsamar's step (hand it in, take 436) is on: the stub world cannot
 -- dive for it.
@@ -43,7 +43,7 @@ for _ = 1, 160 do
 end
 assert(title() == "${title}", "not at ${title}: " .. tostring(title()))
 w.level = 17
-local flags = Polestar.CharState().flags
+local flags = HopHopQuest.CharState().flags
 flags.taxi = { [6] = true }
 flags.fp = nil
 w.moveTo(1432, ${place[0]}, ${place[1]}); play.syncZone()
@@ -60,7 +60,7 @@ for _ = 1, 40 do
 end` : ''}
 stub.advance(5)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)`;
 
 // The While-here row whose text holds `text`: hovered.
@@ -72,18 +72,18 @@ const HOVER_ROW = (text) => `local function find(f, d)
 	end
 	for _, c in ipairs({ f:GetChildren() }) do local hit = find(c, d + 1); if hit then return hit end end
 end
-local row = find(PolestarGuideFrame, 0)
+local row = find(HopHopQuestGuideFrame, 0)
 while row and not row:GetScript("OnEnter") do row = row:GetParent() end
 assert(row, "no row with ${text}")
 studio.hover(row)`;
 
 // Options > Guide > While you play, scrolled to the Dynamic Questing section (its
 // help is written under each row, no hover needed).
-const OPTIONS = `Polestar.UI.ShowOptions("guide")
+const OPTIONS = `HopHopQuest.UI.ShowOptions("guide")
 stub.advance(0.3)
-Polestar.UI.Options.Select("guide", "While you play")
+HopHopQuest.UI.Options.Select("guide", "While you play")
 stub.advance(0.5)
-local sf = PolestarOptions.Scroll
+local sf = HopHopQuestOptions.Scroll
 local child = sf and sf:GetScrollChild()
 local function find(f, d)
 	if d > 16 or not f then return nil end
@@ -97,7 +97,7 @@ local head = child and find(child, 0)
 assert(head, "no Dynamic Questing heading")
 local _, hy = play.rectOf(head)
 local _, cy = play.rectOf(child)
-Polestar.Widgets.ScrollTo(sf, hy - cy - 12)
+HopHopQuest.Widgets.ScrollTo(sf, hy - cy - 12)
 stub.advance(0.5)`;
 
 module.exports = {
@@ -106,7 +106,7 @@ module.exports = {
 	guide: { id: GUIDE },
 	settings: { 'behavior.offerClassQuests': false, 'dungeons.headsUp': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame', 'GameTooltip'],
+	capture: ['HopHopQuestGuideFrame', 'GameTooltip'],
 	shots: {
 		'flight-row': {
 			title: 'At Thelsamar (turn in 86614, take 436), ~20 yd from the flight master: "Learn the flight path at Thelsamar"',
@@ -122,7 +122,7 @@ module.exports = {
 		},
 		options: {
 			title: 'Options > Guide > While you play, Dynamic Questing: "How close" with its help, "Flight paths you pass" under the hand-ins slider',
-			capture: ['PolestarOptions', 'GameTooltip'],
+			capture: ['HopHopQuestOptions', 'GameTooltip'],
 			lua: OPTIONS,
 		},
 	},

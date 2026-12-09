@@ -1,4 +1,4 @@
-//! Compat (addon/Polestar/Core/Compat.lua): map frames and world coordinates, quest objective normalization, NPC
+//! Compat (addon/HopHopQuest/Core/Compat.lua): map frames and world coordinates, quest objective normalization, NPC
 //! IDs, player info, against the stub world.
 
 use forge_addontest::run::addons_dir;
@@ -16,8 +16,8 @@ fn run_with(script: &str, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{BASE}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: format!("C = Polestar.Compat\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: format!("C = HopHopQuest.Compat\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -51,7 +51,7 @@ fn round(list: &Value) -> Value {
 #[test]
 fn maptoworld_uses_registered_era_bounds_for_frame_e_and_the_live_client_otherwise() {
 	let out = run(r#"
-		Polestar.RegisterMapFrames({ era = { [1429] = { c = 0, left = 1600, right = -1400, top = 600, bottom = -1400 } } })
+		HopHopQuest.RegisterMapFrames({ era = { [1429] = { c = 0, left = 1600, right = -1400, top = 600, bottom = -1400 } } })
 		emit({ { C.MapToWorld(1429, 50, 50, "e") }, { C.MapToWorld(1429, 50, 50) }, { C.MapToWorld(9998, 50, 50, "e") },
 			{ C.MapToWorld(9999, 50, 50) } })
 	"#);
@@ -64,7 +64,7 @@ fn maptoworld_uses_registered_era_bounds_for_frame_e_and_the_live_client_otherwi
 #[test]
 fn an_era_point_converts_back_to_the_live_map_percent_with_worldtomap_with_or_without_getmapposfromworldpos() {
 	let script = r#"
-		Polestar.RegisterMapFrames({ era = { [1429] = { c = 0, left = 1600, right = -1400, top = 600, bottom = -1400 } } })
+		HopHopQuest.RegisterMapFrames({ era = { [1429] = { c = 0, left = 1600, right = -1400, top = 600, bottom = -1400 } } })
 		local c, wx, wy = C.MapToWorld(1429, 50, 50, "e")
 		emit({ { C.WorldToMap(c, wx, wy, 1429) }, { C.WorldToMap(1, wx, wy, 1429) } })
 	"#;
@@ -224,7 +224,7 @@ fn quest_objectives_are_read_from_the_client_once_per_moment() {
 		stub.fire("QUEST_LOG_UPDATE")
 		r.event = { C.GetQuestObjectives(1)[1].numFulfilled, calls }
 		have = 5
-		Polestar.Fire("POLESTAR_TEST_MESSAGE")
+		HopHopQuest.Fire("HOPHOPQUEST_TEST_MESSAGE")
 		r.message = { C.GetQuestObjectives(1)[1].numFulfilled, calls }
 		have = 6
 		stub.advance(0.05)
@@ -374,7 +374,7 @@ fn getitemcount_counts_a_key_on_the_keyring_once_whether_the_client_counts_the_k
 	let out = run_with(
 		r#"
 		local function counts()
-			Polestar.NewMoment()
+			HopHopQuest.NewMoment()
 			return { C.GetItemCount(3467), C.GetItemCount(3499), C.GetItemCount(3467, true), C.GetItemCount(159) }
 		end
 		slots[-2][1] = 3467                -- the Dull Iron Key on the keyring
@@ -527,7 +527,7 @@ fn secret_unit_values_read_as_unknown_instead_of_throwing() {
 	assert_eq!(out, json!({ "npc": false, "target": 197, "faction": "Neutral", "race": "Human" }));
 }
 
-// #2533: a player's taint log named Polestar for arithmetic on secret values: the travel planner's run speed
+// #2533: a player's taint log named HopHopQuest for arithmetic on secret values: the travel planner's run speed
 // (GetUnitSpeed) and the map position worked out into percent. Both read as unknown now, never touched.
 #[test]
 fn a_secret_run_speed_or_map_position_reads_as_unknown_and_is_never_worked_on_2533() {
@@ -622,7 +622,7 @@ fn walk(dir: &Path, root: &Path, bare: &[Regex], comment: &Regex, found: &mut Ve
 			walk(&p, root, bare, comment, found, skip_compat);
 		} else {
 			let rel = p.strip_prefix(root).unwrap();
-			if p.extension().is_some_and(|x| x == "lua") && !(skip_compat && rel == Path::new("Polestar/Core/Compat.lua")) {
+			if p.extension().is_some_and(|x| x == "lua") && !(skip_compat && rel == Path::new("HopHopQuest/Core/Compat.lua")) {
 				// The walking maps' parts may hold zlib bytes in their literals (maps format 5): not UTF-8.
 				let text = String::from_utf8_lossy(&std::fs::read(&p).unwrap()).into_owned();
 				for (i, line) in text.split('\n').enumerate() {

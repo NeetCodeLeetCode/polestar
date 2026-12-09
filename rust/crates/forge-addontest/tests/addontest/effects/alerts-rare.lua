@@ -1,5 +1,5 @@
 -- env: world stub_rares.lua
--- The Alerts & toasts page's Rare alert tab, its alert line and its presets (Polestar_Options/UI/Looks/Toasts.lua;
+-- The Alerts & toasts page's Rare alert tab, its alert line and its presets (HopHopQuest_Options/UI/Looks/Toasts.lua;
 -- UI/Toasts.lua, Rares/Rares.lua, Detect.lua, Toast.lua, Nav/Alerts.lua, UI/WhileHere.lua) on the whole addon, as
 -- rares.rs and ui-look-toasts.rs play them: a level 10 character in Elwynn meets a new rare by its nameplate (or a
 -- treasure on the minimap), or the rare alert shows by itself, and the live card is read as drawn: whether it comes
@@ -15,8 +15,8 @@ local function size(fs) return (select(2, fs:GetFont())) end
 local function pt(f) local p, rel, rp, x, y = f:GetPoint(1); return { p, rel and rel:GetName() or false, rp, x, y } end
 local function hideAll()
 	T.Hide()
-	if PolestarAlert then PolestarAlert:Hide() end
-	if PolestarWhileHereToast then PolestarWhileHereToast:Hide() end
+	if HopHopQuestAlert then HopHopQuestAlert:Hide() end
+	if HopHopQuestWhileHereToast then HopHopQuestWhileHereToast:Hide() end
 end
 -- A new rare comes into view by its nameplate (a treasure on the minimap): whether the card shows it, whether it
 -- slides in, and the sounds it played.
@@ -35,8 +35,8 @@ local function spot(kind)
 		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 		U.clear("nameplate1")
 	end
-	local f = PolestarRareToast
-	local out = { shown = f ~= nil and f:IsShown() and f.Name:GetText() == name, sliding = f ~= nil and Polestar.Anim.IsRunning(f, "offset"),
+	local f = HopHopQuestRareToast
+	local out = { shown = f ~= nil and f:IsShown() and f.Name:GetText() == name, sliding = f ~= nil and HopHopQuest.Anim.IsRunning(f, "offset"),
 		sounds = #stub.sounds - sounds, sound = #stub.sounds > sounds and stub.sounds[#stub.sounds] or false }
 	stub.advance(0.5)
 	hideAll()
@@ -47,7 +47,7 @@ local function one(key, kind) return function() return spot(kind)[key] end end
 local function card(read, after)
 	hideAll()
 	T.Show(RARE)
-	local f = PolestarRareToast
+	local f = HopHopQuestRareToast
 	if after ~= 0 then stub.advance(after or 1) end
 	local out = read(f)
 	hideAll()
@@ -58,7 +58,7 @@ local function border(f)
 	local e = f.psBorder
 	return { e ~= nil and e[1]:IsShown(), e ~= nil and rgba(e[1]) or false, e ~= nil and e[1]:GetHeight() or false }
 end
-local function entrance(f) return { Polestar.Anim.IsRunning(f, "offset"), Polestar.Anim.IsRunning(f, "alpha") } end
+local function entrance(f) return { HopHopQuest.Anim.IsRunning(f, "offset"), HopHopQuest.Anim.IsRunning(f, "alpha") } end
 local function pace(f) local t = f.psTweens and f.psTweens.alpha; return t and t.running and t.dur or false end
 -- The three alerts that may line up, shown one after the other.
 local function lined(read)
@@ -75,7 +75,7 @@ local STACK = { ["toasts.stack"] = true }
 local function lock() if M.IsUnlocked() then M.Lock() end end
 return {
 	setup = function()
-		w, U, T, A, H, M = stub.world, stub.rares, Polestar.Rares.Toast, Polestar.Nav.alerts, Polestar.UI.WhileHereToast, Polestar.Movers
+		w, U, T, A, H, M = stub.world, stub.rares, HopHopQuest.Rares.Toast, HopHopQuest.Nav.alerts, HopHopQuest.UI.WhileHereToast, HopHopQuest.Movers
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 45, 50)
 		w.setLevel(10)
@@ -112,11 +112,11 @@ return {
 		["toasts.rare.enter"] = function() return card(entrance, 0) end,
 		["toasts.rare.speed"] = function() return card(pace, 0) end,
 		-- Lined up: the banner under the rare alert (or at its own place), the line's direction, its gap, how many.
-		["toasts.stack"] = function() return lined(function() return pt(PolestarAlert) end) end,
-		["toasts.growth"] = { with = STACK, probe = function() return lined(function() return { pt(PolestarRareToast), pt(PolestarAlert) } end) end },
-		["toasts.spacing"] = { with = STACK, probe = function() return lined(function() return pt(PolestarAlert) end) end },
+		["toasts.stack"] = function() return lined(function() return pt(HopHopQuestAlert) end) end,
+		["toasts.growth"] = { with = STACK, probe = function() return lined(function() return { pt(HopHopQuestRareToast), pt(HopHopQuestAlert) } end) end },
+		["toasts.spacing"] = { with = STACK, probe = function() return lined(function() return pt(HopHopQuestAlert) end) end },
 		["toasts.max"] = { with = STACK, probe = function()
-			return lined(function() return { PolestarRareToast:IsShown(), PolestarAlert:IsShown(), PolestarWhileHereToast:IsShown() } end)
+			return lined(function() return { HopHopQuestRareToast:IsShown(), HopHopQuestAlert:IsShown(), HopHopQuestWhileHereToast:IsShown() } end)
 		end },
 		-- Move: unlock mode, with the rare alert's box.
 		["Alerts & toasts:Placement"] = { press = true, prepare = lock, cleanup = lock, probe = function()

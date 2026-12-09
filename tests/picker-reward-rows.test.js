@@ -1,5 +1,5 @@
 'use strict';
-// The guide menu's details for a guide whose reward has several choice lines (addon/Polestar/UI/Picker.lua): the
+// The guide menu's details for a guide whose reward has several choice lines (addon/HopHopQuest/UI/Picker.lua): the
 // Dungeon Set 2 guides give one piece of each slot, each in the cut the player picks, so each line is a row of its
 // own under "Choose one per row", its tiles side by side and its names together; one choice line stays one
 // "Choose one" list of tiles, as before. Against the real Core, Theme and UI and the fakes of tests/lua/stub_ui.lua.
@@ -13,18 +13,18 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 // A Class guide with `reward` entries as the compiler writes them.
 const guide = (id, reward) => `
 uistub.guides[${JSON.stringify(id)}] = { id = ${JSON.stringify(id)}, pack = "guides", title = "Battlegear", minLevel = 58, maxLevel = 60,
-	category = "Class", classes = { "WARRIOR" }, zone = 1455, zoneName = "Ironforge", author = "Polestar", version = 1, why = "Gear.",
+	category = "Class", classes = { "WARRIOR" }, zone = 1455, zoneName = "Ironforge", author = "HopHopQuest", version = 1, why = "Gear.",
 	reward = ${reward},
 	steps = { { title = "Deliana", goals = { { t = "note", text = "Talk", status = "pending" } } } } }
 table.insert(uistub.order, ${JSON.stringify(id)})`;
 
 const details = (id, reward) => runAddon({
 	stubs: ['stub_world.lua', 'stub_ui.lua'],
-	addons: [{ name: 'Polestar', files: FILES }],
+	addons: [{ name: 'HopHopQuest', files: FILES }],
 	script: `uistub.install()
 stub.login()
 ${guide(id, reward)}
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 local P = UI.Picker
 UI.ShowPicker()
 P.SetView("browse")

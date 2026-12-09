@@ -5,13 +5,13 @@
 // below theirs, Razorfen Kraul at 32 and 33, Wailing Caverns at 19 and 21, for a Tauren), and the guide list's
 // "Suggested for you" (UI/Picker.lua: a 1-12 guide's follow-up from level 11).
 // Each shot sets its character up itself; the result of each check comes back
-// in the shot's result, which polestar studio prints.
+// in the shot's result, which hophopquest studio prints.
 
 const DUNGEON = (race, cls, level, map, x, y) => `local w = stub.world
 w.level = ${level}
 w.moveTo(${map}, ${x}, ${y}); play.syncZone()
-local DT = Polestar.UI.DungeonToast
-local CT = Polestar.UI.ClassToast
+local DT = HopHopQuest.UI.DungeonToast
+local CT = HopHopQuest.UI.ClassToast
 if CT.current then CT.Hide() end
 stub.advance(1)
 local list = DT.Candidates(${level}, "any")
@@ -25,12 +25,12 @@ return { level = ${level}, candidates = table.concat(names, " | ") }`;
 
 const SUGGESTED = (level) => `local w = stub.world
 w.level = ${level}
-Polestar.Engine.SetGuide("forever/horde/tauren/01-mulgore")
+HopHopQuest.Engine.SetGuide("forever/horde/tauren/01-mulgore")
 stub.advance(1)
 studio.clearHeadsUps()
-Polestar.UI.ShowPicker()
+HopHopQuest.UI.ShowPicker()
 stub.advance(0.5)
-local P = Polestar.UI.Picker
+local P = HopHopQuest.UI.Picker
 if P.ShowSection then P.ShowSection("Home") end
 stub.advance(0.5)
 return { level = ${level} }`;
@@ -41,7 +41,7 @@ module.exports = {
 	place: { map: 1413, x: 51.6, y: 30.1, zone: 'The Barrens', subzone: 'The Crossroads' },
 	guide: { id: 'forever/horde/02-the-barrens' },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame', 'PolestarClassToast'],
+	capture: ['HopHopQuestGuideFrame', 'HopHopQuestClassToast'],
 	shots: {
 		'dungeon-rfk-32': {
 			title: 'Tauren 32 in the southern Barrens: Razorfen Kraul\'s heads-up, one quest waiting (Going, Going, Guano!, level 33, from 33)',
@@ -59,7 +59,7 @@ module.exports = {
 			title: 'Tauren 21: every Wailing Caverns quest offered (Leaders of the Fang, level 22, from 21)',
 			lua: `STUDIO_DUNGEON = "wailing-caverns"\n${DUNGEON('Tauren', 'WARRIOR', 21, 1413, 46.0, 36.0)}`,
 		},
-		'suggested-10': { title: 'Mulgore 1-12 open at level 10: Home\'s "Suggested for you" without the 12-19 follow-up', capture: ['PolestarPicker'], lua: SUGGESTED(10) },
-		'suggested-11': { title: 'At level 11: the follow-up listed', capture: ['PolestarPicker'], lua: SUGGESTED(11) },
+		'suggested-10': { title: 'Mulgore 1-12 open at level 10: Home\'s "Suggested for you" without the 12-19 follow-up', capture: ['HopHopQuestPicker'], lua: SUGGESTED(10) },
+		'suggested-11': { title: 'At level 11: the follow-up listed', capture: ['HopHopQuestPicker'], lua: SUGGESTED(11) },
 	},
 };

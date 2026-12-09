@@ -16,7 +16,7 @@ w.race, w.faction, w.class, w.className, w.level = "Tauren", "Horde", "DRUID", "
 
 // The tiger goal's five automatic spots of forever/horde/30-40/03-stranglethorn-vale (x, y, radius, count).
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/tigers", pack = "test", title = "tigers", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
+HopHopQuest.RegisterGuide({ id = "test/tigers", pack = "test", title = "tigers", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
 	{ title = "Tigers", goals = {
 		{ t = "kill", target = "Stranglethorn Tiger", npc = 682, count = 10, quest = 186, oi = 1, map = 1434, x = 45, y = 15, lvl = 33,
 			spots = { { x = 45, y = 15, r = 40, n = 7 }, { x = 44, y = 13.4, r = 40, n = 1 }, { x = 46.4, y = 12.8, r = 40, n = 1 },
@@ -25,7 +25,7 @@ Polestar.RegisterGuide({ id = "test/tigers", pack = "test", title = "tigers", fa
 	{ goals = { { t = "level", level = 60 } } },
 } })
 -- Quest 605's shards of the same guide: searched one spot at a time (`spread`), three areas overlapping.
-Polestar.RegisterGuide({ id = "test/shards", pack = "test", title = "shards", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
+HopHopQuest.RegisterGuide({ id = "test/shards", pack = "test", title = "shards", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
 	{ title = "Shards", goals = {
 		{ t = "interact", object = 31, objName = "Shard", count = 10, quest = 605, oi = 1, map = 1434, x = 34.2, y = 6.6, spread = true,
 			spots = { { x = 34.2, y = 6.6, r = 47, n = 2 }, { x = 36.1, y = 7.5, r = 47, n = 2 }, { x = 30.7, y = 3.27, r = 39, n = 1 } } },
@@ -38,17 +38,17 @@ fn run(script: &str, quest: u32) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.onQuest({quest}, {{ 10 }}); w.progress({quest}, 1, 3); w.moveTo(1434, 45, 15)"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 function arrow() local wp = E.GetWaypoint(); return wp and wp.x and (wp.x .. "," .. wp.y) or "none" end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoTurnin", false)
 {script}"#
 		),
 		..Default::default()
@@ -69,8 +69,8 @@ w.moveTo(1434, px, py)
 local t, kills = 0, 3
 local moves, last = {}, arrow()
 local why = "start"
-Polestar.Nav = Polestar.Nav or {}
-Polestar.Nav.ArrowLog = { Because = function(text) why = text end }
+HopHopQuest.Nav = HopHopQuest.Nav or {}
+HopHopQuest.Nav.ArrowLog = { Because = function(text) why = text end }
 local function step(dt)
 	stub.advance(dt); t = t + dt
 	local a = arrow()

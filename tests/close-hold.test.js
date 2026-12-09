@@ -6,15 +6,15 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const ATLAS = { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
+const ATLAS = { name: 'HopHopQuest_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
 
 const GUIDE = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({
 	id = "test/hold", pack = "test", title = "Cards", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ goals = {
@@ -26,7 +26,7 @@ Polestar.RegisterGuide({
 })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local T, GF, E, Nav = Polestar.Theme, Polestar.UI.GuideFrame, Polestar.Engine, Polestar.Nav
+local T, GF, E, Nav = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame, HopHopQuest.Engine, HopHopQuest.Nav
 E.GetAlong = function()
 	return { { index = 1, title = "Wolves", goals = {
 		{ index = 1, step = 1, t = "loot", text = "Collect Stringy Wolf Meat", status = "active", optional = true, progress = { cur = 2, max = 10 }, map = 1429, x = 0.48, y = 0.44 },
@@ -34,8 +34,8 @@ E.GetAlong = function()
 		{ index = 3, step = 1, t = "loot", text = "Collect Shiny Junk from Junk Pile by the road to the south of the farm", status = "active", map = 1429, x = 0.52, y = 0.5 },
 	} } }
 end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.width", 280)
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.width", 280)
 T.SetLayout("atlas")
 local function draw()
 	GF.Layout()
@@ -69,7 +69,7 @@ local function aimed(r) return { lit = lit(r), line = underlined(r) } end`;
 
 const run = (script) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar', ATLAS],
+	addons: ['HopHopQuest', ATLAS],
 	script: `${GUIDE}\n${script}`,
 }).emitted[0];
 
@@ -146,7 +146,7 @@ E.GetWhileHereList = function() return ROWS end
 E.GetAlong = function() return {} end
 T.SetLayout(false)
 GF.FillHere(E); draw()
-local hold = Polestar.UI.CloseHold.For("here")
-emit({ has = hold:Has(), closable = Polestar.UI.CloseHold.Closable(), shown = GF.here:IsShown() })`);
+local hold = HopHopQuest.UI.CloseHold.For("here")
+emit({ has = hold:Has(), closable = HopHopQuest.UI.CloseHold.Closable(), shown = GF.here:IsShown() })`);
 	assert.deepEqual(out, { has: false, closable: false, shown: true });
 });

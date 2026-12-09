@@ -1,5 +1,5 @@
 -- env: world
--- The Guide page's quest-window automation (Polestar_Options/UI/Options.lua; Core/Automation.lua, Core/Closes.lua)
+-- The Guide page's quest-window automation (HopHopQuest_Options/UI/Options.lua; Core/Automation.lua, Core/Closes.lua)
 -- on the whole addon: a level 1 Human Warrior in Elwynn Forest whose guide takes Kobold Camp Cleanup from Marshal
 -- McBride and two quests from Sven Yorgen, one of which (Sven's Revenge) closes the other (Deliveries to Sven) for
 -- good, as closes.rs has them. The accepts are counted, not made, so the guide stays where it is.
@@ -18,8 +18,8 @@ return {
 		w = stub.world
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 48, 42)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/automation", pack = "test", title = "Automation", minLevel = 1, maxLevel = 30, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/automation", pack = "test", title = "Automation", minLevel = 1, maxLevel = 30, steps = {
 			{ goals = {
 				{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
 				{ t = "accept", quest = 164, title = "Deliveries to Sven", closedBy = { 95, 97 }, preTitles = { [95] = "Sven's Revenge", [97] = "Other Way" } },
@@ -27,11 +27,11 @@ return {
 			} },
 			{ goals = { { t = "level", level = 30 } } },
 		} })
-		Polestar.Engine.SetGuide("test/automation")
+		HopHopQuest.Engine.SetGuide("test/automation")
 		stub.advance(0.5)
 	end,
 	probes = {
-		-- Polestar takes Kobold Camp Cleanup from McBride; the game opens his next offer, one the guide skips (The
+		-- HopHopQuest takes Kobold Camp Cleanup from McBride; the game opens his next offer, one the guide skips (The
 		-- Relics of Wakening): closed, or left open.
 		["behavior.closeSkipped"] = function()
 			counted(function() w.questDetail(197, 7) end)

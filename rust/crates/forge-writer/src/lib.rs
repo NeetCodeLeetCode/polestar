@@ -1,5 +1,5 @@
 //! Routes to guides in the shipped layout: `apply_route` writes a simulator route (forge-sim's
-//! search output) into v1's guides, byte for byte what `polestar apply-route`
+//! search output) into v1's guides, byte for byte what `hophopquest apply-route`
 //! (tools/lib/improve/apply-route.js) writes. The library takes the guides' texts and parsed
 //! data (it builds for wasm); the `forge-writer` binary reads and writes the files.
 

@@ -1,4 +1,4 @@
-//! behavior.stepReorder (addon/Polestar/Core/Engine.lua, Own.orderTick; Core/StepOrder.lua): when the next few
+//! behavior.stepReorder (addon/HopHopQuest/Core/Engine.lua, Own.orderTick; Core/StepOrder.lua): when the next few
 //! steps of the guide can be done in an order that walks less, the window shows the one to do first. The guide, its
 //! steps and its progress do not change: the step shown is a look at a later one (the pin), and the live step comes
 //! back when that one is done. Off by default. The tests walk a simulated player that follows only the arrow, at
@@ -22,7 +22,7 @@ w.onQuest(60, { { required = 5, fulfilled = 1 } }, "Candles")
 
 // QUEST maps a step's "step:goal" to the quest whose work is done there.
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
@@ -61,7 +61,7 @@ fn kill(title: &str, quest: u32, npc: u32, x: f64, y: f64) -> String {
 fn guide(steps: &str, quests: &str) -> String {
 	format!(
 		r#"
-Polestar.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
+HopHopQuest.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
 QUEST = {{ {quests} }}
 "#
 	)
@@ -71,14 +71,14 @@ fn run(guide: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/order" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/order" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
 }
 
-const ON: &str = r#"Polestar.Set("behavior.stepReorder", true); flush()"#;
+const ON: &str = r#"HopHopQuest.Set("behavior.stepReorder", true); flush()"#;
 
 // The wolves 800 yd south of the player, then the vermin 500 yd south on the way: the guide walks past them.
 fn way_back() -> String {
@@ -87,7 +87,7 @@ fn way_back() -> String {
 
 #[test]
 fn off_by_default_the_guide_is_walked_in_its_own_order() {
-	let out = run(&way_back(), "", r#"emit(Polestar.Get("behavior.stepReorder")); emit(follow(300))"#);
+	let out = run(&way_back(), "", r#"emit(HopHopQuest.Get("behavior.stepReorder")); emit(follow(300))"#);
 	// 800 yd south to the wolves, 300 yd back north to the vermin (each stop is reached 5 yd short of its point).
 	assert_eq!(out, vec![json!(false), json!(["1:1 2:1", 1090])]);
 }
@@ -238,7 +238,7 @@ fn recalibrate_leaves_the_players_step_alone_with_the_setting_off() {
 
 #[test]
 fn with_the_arrow_that_takes_objectives_on_too_the_walk_is_no_longer() {
-	let out = run(&way_back(), ON, r#"Polestar.Set("behavior.whileHereAim", true); flush(); emit(follow(300))"#);
+	let out = run(&way_back(), ON, r#"HopHopQuest.Set("behavior.whileHereAim", true); flush(); emit(follow(300))"#);
 	assert_eq!(out, vec![json!(["2:1 1:1", 790])]);
 }
 
@@ -348,7 +348,7 @@ fn planner(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, "stub.login()", script].join("\n"),
 		..Default::default()
 	})
@@ -360,7 +360,7 @@ fn the_planner_finds_the_shortest_order_and_keeps_the_guides_on_a_tie() {
 	// 500 + 400 + 800 = 1700 yd; the 100, 500, 900 order is 900.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local ys = { 500, 100, 900 }
 		for i = 1, 3 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i] = 0, ys[i], 0, ys[i], {} end
 		local first = O.Best(3, 0, 0)
@@ -379,7 +379,7 @@ fn the_planner_counts_the_walk_on_to_the_steps_after_the_window() {
 	// guide going on to a point 200 yd east after them, the west step first and the east one last is the shorter.
 	let out = planner(
 		r#"
-		local O = Polestar.StepOrder
+		local O = HopHopQuest.StepOrder
 		local xs = { 100, -100 }
 		for i = 1, 2 do O.ex[i], O.ey[i], O.ox[i], O.oy[i], O.need[i] = xs[i], 0, xs[i], 0, {} end
 		local a = O.Best(2, 0, 0)
@@ -405,7 +405,7 @@ fn class_kill(title: &str, class: &str, quest: u32, x: f64, y: f64) -> String {
 fn a_class_guide_is_never_reordered() {
 	let steps = format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 70.0));
 	let g = format!(
-		r#"Polestar.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", category = "Class", classes = {{ "WARRIOR" }}, minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
+		r#"HopHopQuest.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", category = "Class", classes = {{ "WARRIOR" }}, minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
 QUEST = {{ ["1:1"] = 33, ["2:1"] = 7 }}"#
 	);
 	let out = run(&g, &format!("{WARRIOR}\n{ON}"), r#"emit(shown()); emit(follow(300))"#);
@@ -511,7 +511,7 @@ fn a_warriors_follow_up_waits_for_the_quest_it_follows_however_near_it_is() {
 
 #[test]
 fn a_second_tab_keeps_its_own_step_and_the_first_keeps_its_reorder() {
-	let other = r#"Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10, steps = {
+	let other = r#"HopHopQuest.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10, steps = {
 		{ title = "Only", goals = { { t = "kill", target = "Vermin", npc = 6, count = 8, quest = 7, oi = 1, map = 1429, x = 47.6, y = 70.0 } } },
 		{ title = "Second", goals = { { t = "kill", target = "Wolves", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85.0 } } },
 	} })"#;

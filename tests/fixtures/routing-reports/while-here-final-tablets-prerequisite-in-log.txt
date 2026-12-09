@@ -1,4 +1,4 @@
-Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
 Gnome Warrior · level 53 (46%) · Alliance
 Guide: Sunken Temple: hand in the quests (lookup/handin/sunken-temple) · pack Lookup
 Step 5 of 8 (guide step 5): Muigin

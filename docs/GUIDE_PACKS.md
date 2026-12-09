@@ -1,8 +1,8 @@
 # Community guides
 
-Guides for Polestar written by other players and published as their own
-addons. Install one next to Polestar and its guides show up in the guide
-menu, with the arrow, the map markers and everything else Polestar does.
+Guides for HopHopQuest written by other players and published as their own
+addons. Install one next to HopHopQuest and its guides show up in the guide
+menu, with the arrow, the map markers and everything else HopHopQuest does.
 
 <table>
   <tr>
@@ -13,7 +13,7 @@ menu, with the arrow, the map markers and everything else Polestar does.
     </td>
     <td width="50%" valign="top">
       <b><a href="#for-authors">I want to write my own</a></b><br>
-      Write guides in plain text, check them with Polestar's tools and
+      Write guides in plain text, check them with HopHopQuest's tools and
       publish them as your own addon.
     </td>
   </tr>
@@ -27,26 +27,26 @@ menu, with the arrow, the map markers and everything else Polestar does.
 
 ### At a glance
 
-| | Polestar's own guides | Community guides |
+| | HopHopQuest's own guides | Community guides |
 |---|---|---|
-| **Written by** | Polestar | the addon's author |
-| **Tested by Polestar** | yes | no: Polestar does not test or vouch for them |
-| **How you get them** | they come with Polestar | a separate addon you install yourself |
+| **Written by** | HopHopQuest | the addon's author |
+| **Tested by HopHopQuest** | yes | no: HopHopQuest does not test or vouch for them |
+| **How you get them** | they come with HopHopQuest | a separate addon you install yourself |
 | **Where they show** | the guide menu's categories (Leveling, Professions…) | the guide menu, under **Community guides** |
 | **Where to report a problem** | the [Polestar Discord](https://discord.gg/polestar) or GitHub | the addon's author, where they publish it |
 
-A community addon only adds guides: it never replaces Polestar's own or
-another community addon's. Polestar hosts them, but doesn't review or
+A community addon only adds guides: it never replaces HopHopQuest's own or
+another community addon's. HopHopQuest hosts them, but doesn't review or
 recommend any; you only see one if you install it yourself.
 
 ### Install one
 
-1. **Install Polestar first.** A community addon does nothing without it.
+1. **Install HopHopQuest first.** A community addon does nothing without it.
 2. **Download the community addon** from wherever its author publishes it:
    CurseForge, Wago or the author's own site. Its page there should say that
-   it needs Polestar.
+   it needs HopHopQuest.
 3. **Install it like any addon**: with your addon app, or by unzipping it
-   into the game's `Interface/AddOns` folder, next to the `Polestar` folders.
+   into the game's `Interface/AddOns` folder, next to the `HopHopQuest` folders.
 4. **Restart the game.**
 
 > [!TIP]
@@ -54,33 +54,33 @@ recommend any; you only see one if you install it yourself.
 
 ### Find its guides
 
-Open the guide menu (`/polestar guides`). Below Polestar's own categories is
+Open the guide menu (`/hophopquest guides`). Below HopHopQuest's own categories is
 the **Community guides** heading, with one entry per community addon: its
 title and its author. Every guide's details say who wrote it:
 "By &lt;author&gt; · &lt;title&gt; &lt;version&gt; · &lt;licence&gt;".
 
 ### Turn one on or off
 
-**Options > Community guides** (`/polestar packs`) lists every community
+**Options > Community guides** (`/hophopquest packs`) lists every community
 addon you have installed, with its author, version, licence and website.
 
 <p align="center">
-  <img src="preview/options-packs.svg" width="820" alt="Options, Community guides: Polestar Guides and Joe's Routes switched on, Ann's Dungeons with 2 problems and its report, Kim's Quests turned off in the AddOns list, Sam's Professions not loaded">
+  <img src="preview/options-packs.svg" width="820" alt="Options, Community guides: HopHopQuest Guides and Joe's Routes switched on, Ann's Dungeons with 2 problems and its report, Kim's Quests turned off in the AddOns list, Sam's Professions not loaded">
 </p>
 
 - **The switch** on a row shows or hides its guides at once, without a
   reload.
 - **Suggest guides from** picks where the guide for your level is suggested
-  from. It is Polestar's own guides unless you choose a community addon;
-  Polestar's guides still fill in wherever that addon has nothing for your
+  from. It is HopHopQuest's own guides unless you choose a community addon;
+  HopHopQuest's guides still fill in wherever that addon has nothing for your
   character.
 - **To remove one for good**, delete its folder or uninstall it in your
   addon app.
 
-### Polestar Experimental
+### HopHopQuest Experimental
 
-Polestar comes with one more set of guides, off until you want it:
-**Polestar Experimental**, guides for Forever's new zones while they are
+HopHopQuest comes with one more set of guides, off until you want it:
+**HopHopQuest Experimental**, guides for Forever's new zones while they are
 still being written and tested (alpha); none at the moment (the Riverglades,
 Shen'dralas and Mount Hyjal are part of both routes). Nothing of them loads until you want them, and there is nothing to
 install.
@@ -90,28 +90,28 @@ install.
   experimental and never recommended. Choosing it switches the experimental
   guides on and opens the zone's guide; its last part hands you back to the
   usual route.
-- **Turn them on by hand** under **Options > Community guides** (`/polestar packs`):
-  switch on **Polestar Experimental**. Its guides come in at once, with no
+- **Turn them on by hand** under **Options > Community guides** (`/hophopquest packs`):
+  switch on **HopHopQuest Experimental**. Its guides come in at once, with no
   reload, and stay on for all your characters until you switch them off.
-- **Open one** from the guide menu (`/polestar guides`), under **Community
-  guides** > Polestar Experimental. Polestar never suggests them and never
+- **Open one** from the guide menu (`/hophopquest guides`), under **Community
+  guides** > HopHopQuest Experimental. HopHopQuest never suggests them and never
   puts them in your route by itself: you choose when to follow one.
 - **Turn them off** with the same switch: its guides leave the guide menu,
   and from your next login nothing of them loads.
-- They are Polestar's own, so report what you find in them on the
+- They are HopHopQuest's own, so report what you find in them on the
   [Polestar Discord](https://discord.gg/polestar) or GitHub.
 
 ### When something is wrong
 
 Report wrong steps and other problems in a community addon to **its
-author**, not to Polestar. The author wrote those guides and is the one who
+author**, not to HopHopQuest. The author wrote those guides and is the one who
 can fix them.
 
 - When a community addon has problems, its row on the Community guides page
   says how many. **Show** lists them; **Copy report** copies them, with the
   versions, ready to send.
 - When it cannot run at all, its row says why (for example, turned off in
-  the AddOns list, or made for a newer Polestar).
+  the AddOns list, or made for a newer HopHopQuest).
 - The row shows the author's website when they gave one.
 
 > [!WARNING]
@@ -120,25 +120,25 @@ can fix them.
 > from the place the author publishes them.
 
 <details>
-<summary><b>Telling a community addon from Polestar's own in the AddOns list</b></summary>
+<summary><b>Telling a community addon from HopHopQuest's own in the AddOns list</b></summary>
 
 <br>
 
-In the game's AddOns list, Polestar has one entry in the Quests category.
-Open it and you see Polestar's own addons and your community addons side by
+In the game's AddOns list, HopHopQuest has one entry in the Quests category.
+Open it and you see HopHopQuest's own addons and your community addons side by
 side.
 
-- **Polestar's own addons** are Polestar Guides and the addons that carry
-  Polestar's data (Polestar Quest Database, Polestar Item Data, Polestar
-  Codex), plus Polestar Experimental (off until you choose one of its zones or switch it on, above)
-  and Polestar Recorder for guide authors. Each lists Polestar as its author.
-- **A community addon** built with Polestar's tools is titled
-  "Polestar Community:" and its own name, such as
-  "Polestar Community: Emberway Routes". Point at it and the tooltip shows
-  its version and a line such as "Community addon for Polestar by Ashka",
+- **HopHopQuest's own addons** are HopHopQuest Guides and the addons that carry
+  HopHopQuest's data (HopHopQuest Quest Database, HopHopQuest Item Data, HopHopQuest
+  Codex), plus HopHopQuest Experimental (off until you choose one of its zones or switch it on, above)
+  and HopHopQuest Recorder for guide authors. Each lists HopHopQuest as its author.
+- **A community addon** built with HopHopQuest's tools is titled
+  "HopHopQuest Community:" and its own name, such as
+  "HopHopQuest Community: Emberway Routes". Point at it and the tooltip shows
+  its version and a line such as "Community addon for HopHopQuest by Ashka",
   unless its author wrote their own.
-- One built before Polestar used that name reads "Polestar Pack:" until its
-  author rebuilds it. Polestar reads both.
+- One built before HopHopQuest used that name reads "HopHopQuest Pack:" until its
+  author rebuilds it. HopHopQuest reads both.
 
 </details>
 
@@ -159,8 +159,8 @@ come as an **import string** instead of an addon: one line of text its
 author shares on Discord, GitHub or a forum. Nothing to install.
 
 1. Open **Import** at the foot of the hub's left rail, just above Options
-   (`/polestar import`).
-2. Paste the string into the box. Polestar reads it and shows what it
+   (`/hophopquest import`).
+2. Paste the string into the box. HopHopQuest reads it and shows what it
    holds before anything is saved: "Cozy Sleeping Bag · by Yendi · 14
    steps · levels 30–40 · Alliance and Horde · CC-BY-4.0".
 3. Press **Import**. The guide is in the guide menu under **Community
@@ -172,20 +172,20 @@ author shares on Discord, GitHub or a forum. Nothing to install.
   and your progress stays where the guide's steps did not change.
 - **To remove it**, press **Delete** on its row under **Your imported
   guides** (twice: the second click confirms).
-- A string Polestar cannot read, one that is too big, or one holding a guide
-  Polestar refuses is turned down with the reason, and nothing is saved.
-- Polestar never suggests an imported guide on its own: you pick it.
+- A string HopHopQuest cannot read, one that is too big, or one holding a guide
+  HopHopQuest refuses is turned down with the reason, and nothing is saved.
+- HopHopQuest never suggests an imported guide on its own: you pick it.
 
-An import string is data, never code: Polestar reads the guide out of it
+An import string is data, never code: HopHopQuest reads the guide out of it
 field by field and runs nothing in it, so it cannot do anything a guide
-cannot. As with a community addon, Polestar does not test or vouch for the
+cannot. As with a community addon, HopHopQuest does not test or vouch for the
 guide; report its problems to its author.
 
 ## For authors
 
 ### What you get
 
-If you write leveling guides, you can use everything Polestar uses for its
+If you write leveling guides, you can use everything HopHopQuest uses for its
 own:
 
 - **The guide format**: plain text `.guide` files. The compiler fills in
@@ -193,7 +193,7 @@ own:
   `accept 7` is a whole line.
 - **The checks**: `lint` checks every guide against the game's data, and
   `playtest` plays each one to the end in the real addon, without the game.
-- **In the game**: Polestar's guide engine, its waypoint arrow, its travel
+- **In the game**: HopHopQuest's guide engine, its waypoint arrow, its travel
   planner and its markers on the map.
 
 You publish the result as your own addon, under your name and a licence of
@@ -206,20 +206,20 @@ You need Node 24 or newer, and Lua 5.1 or LuaJIT for `play` and `playtest`.
 
 ```sh
 git clone https://github.com/fitzforge/polestar.git
-cd polestar
-npm link               # puts `polestar` on your PATH
+cd hophopquest
+npm link               # puts `hophopquest` on your PATH
 cd rust && cargo build --release -p forge && cd ..   # or a prebuilt forge from the Releases page
 rust/target/release/forge data build    # the reference data every guide command reads
-polestar doctor        # checks the setup and prints the fix for anything missing
+hophopquest doctor        # checks the setup and prints the fix for anything missing
 cd ..                  # your pack goes beside the clone, not inside it
-polestar new my-pack   # asks for the id, title, author and licence
+hophopquest new my-pack   # asks for the id, title, author and licence
 cd my-pack
-polestar dev --play    # lint and build on every save, with the browser playground
+hophopquest dev --play    # lint and build on every save, with the browser playground
 ```
 
 > [!TIP]
-> No Node or Lua on your machine? When your Polestar clone came from GitHub,
-> a pack made by `polestar new` carries a dev container: open the pack's
+> No Node or Lua on your machine? When your HopHopQuest clone came from GitHub,
+> a pack made by `hophopquest new` carries a dev container: open the pack's
 > repository in GitHub Codespaces and everything is set up. `install` and
 > `dev` need the game, so use `play` and `playtest` there.
 
@@ -275,23 +275,23 @@ them.
 
 ### From first guide to published
 
-1. **Start**: `polestar new my-pack` writes `pack.json`, an example guide
+1. **Start**: `hophopquest new my-pack` writes `pack.json`, an example guide
    that already passes every check, a README for your players and the
    `LICENSE` you chose. In a clone of the public repository it also writes
    a GitHub workflow that checks every push.
-2. **Write**: `polestar find <text>` prints quest, NPC, object, item, inn
-   and flight-point lines ready to paste. In the game, `/polestar where`
+2. **Write**: `hophopquest find <text>` prints quest, NPC, object, item, inn
+   and flight-point lines ready to paste. In the game, `/hophopquest where`
    prints where you stand as a guide line.
 3. **Check**: `forge guide lint` checks every guide against the game's data,
-   and `polestar playtest` plays each one to the end, for each race that
+   and `hophopquest playtest` plays each one to the end, for each race that
    can reach it and each class it has steps for.
-4. **Try**: `polestar play` opens the real addon in your browser with your
-   pack loaded, and `polestar install` copies it into the game's AddOns
+4. **Try**: `hophopquest play` opens the real addon in your browser with your
+   pack loaded, and `hophopquest install` copies it into the game's AddOns
    folder (restart the game the first time).
 5. **Build**: `forge release pack` writes `dist/<folder>-<version>.zip`, byte
    for byte reproducible.
 6. **Publish**: upload the zip as a new addon project on CurseForge, Wago
-   or GitHub. On CurseForge and Wago, mark Polestar as a required
+   or GitHub. On CurseForge and Wago, mark HopHopQuest as a required
    dependency so addon apps install it too. With the template's workflow, a
    version tag on GitHub builds the zip and attaches it to a release.
 7. **Update**: raise `version` in `pack.json`, run `forge release pack` again and
@@ -301,12 +301,12 @@ them.
 > An AI assistant can help you draft guides from your own material.
 > [PACKS.md, "With an AI assistant"](PACKS.md#with-an-ai-assistant) says
 > how, and why every id it writes needs checking. Every pack `new` writes
-> includes a skill for coding agents, polestar-guide-pack.
+> includes a skill for coding agents, hophopquest-guide-pack.
 
-### Writing guides for Polestar 0.4.4
+### Writing guides for HopHopQuest 0.4.4
 
-Polestar 0.4.4 changes how guides read in the guide window. Guides written
-for 0.4.3 keep working; these rules make yours read like Polestar's own.
+HopHopQuest 0.4.4 changes how guides read in the guide window. Guides written
+for 0.4.3 keep working; these rules make yours read like HopHopQuest's own.
 Every line is in [GUIDE_FORMAT.md](GUIDE_FORMAT.md), and its
 [Cookbook](GUIDE_FORMAT.md#cookbook) has a worked example of each.
 
@@ -332,7 +332,7 @@ action that lives only in a tip is one players miss.
 - A tip is one short line of why or a heads-up: "Deviate Hides drop rarely:
   one run may not be enough."
 
-**The tip lint.** In Polestar's own guides, `forge guide lint` stops on a
+**The tip lint.** In HopHopQuest's own guides, `forge guide lint` stops on a
 tip that tells the player to do something (use, right-click or read an item,
 click or open an object, wear something, talk to someone, an emote, board a
 ship) that no goal row of its step does. It doesn't check community packs,
@@ -365,7 +365,7 @@ step passes once the step it leads to is done. GUIDE_FORMAT.md, ["Steps of
 places only"](GUIDE_FORMAT.md#steps-of-places-only), has the rules.
 
 **Profession guides** (`category Professions`) show the skill and its bar
-where a leveling guide shows XP. Write them as Polestar's are: one action a
+where a leveling guide shows XP. Write them as HopHopQuest's are: one action a
 step, in the order a first-timer does them, under a `section` per skill
 range.
 
@@ -378,7 +378,7 @@ range.
    beside the Auction House.
 4. **Go to** a station, when the recipe needs one: `goto … nearest` over two
    or more anvils, forges or fires, and the arrow takes the nearest (needs
-   Polestar 0.4.4).
+   HopHopQuest 0.4.4).
 5. **Craft N** until the next skill point you aim for (`craft 3275 until
    40`). "· Professions tab (K by default)" in the step title tells a
    first-timer where the recipe is.
@@ -389,7 +389,7 @@ A gathering guide's "until N" steps take gathering areas (`area <zone>
 best first, and the arrow leads into the one they pick, then lets them roam
 it. Fishing keeps rounds of stands (`loop <zone> …` lines). The full example is in the
 [Cookbook](GUIDE_FORMAT.md#professions-train-learn-craft-skill).
-Polestar's own profession guides are built from route files
+HopHopQuest's own profession guides are built from route files
 (`tools/lib/professions/routes/<profession>.json`); a pack writes the same
 steps by hand. [docs/forge/professions.md](forge/professions.md) has the
 route files and the rules every profession guide keeps.
@@ -409,7 +409,7 @@ example is in the [Cookbook](GUIDE_FORMAT.md#dungeon-guides).
 
 **What keeps working unchanged:** every guide line 0.4.3 reads, the pack
 format (a pack needs a newer one only for `goto … nearest`, format 12), and
-every `collect … gather` with its `auction`. An older Polestar shows a hidden
+every `collect … gather` with its `auction`. An older HopHopQuest shows a hidden
 hint as the step you wrote.
 
 **What to check:**
@@ -421,14 +421,14 @@ hint as the step you wrote.
 - [ ] **Tips:** move every "use", "click", "wear" or "talk to" into a goal
       row (`use`, `interact`, `equip`, `talk`, `task`), `optional` when only
       some players need it, and keep the tip for the why.
-- [ ] **Profession guides:** one action a step, as above. Polestar no longer
+- [ ] **Profession guides:** one action a step, as above. HopHopQuest no longer
       asks up front how to get materials: the "How do you want to get them?"
-      card, the Materials window (`/polestar materials`), the guide menu's
+      card, the Materials window (`/hophopquest materials`), the guide menu's
       Gather, Buy and Mix rows and the Options default are gone. No guide line
       named them, so no guide changes; drop any README or tip text that sends
       players there. Players pick on each Get step instead.
 
-Then run `forge guide lint` and `polestar playtest` again.
+Then run `forge guide lint` and `hophopquest playtest` again.
 
 ### Before you publish
 
@@ -437,12 +437,12 @@ Then run `forge guide lint` and `polestar playtest` again.
 
 - [ ] `pack.json` has an `id`, `title`, `author`, `version` and `license`.
       The id is 2 to 32 lower-case letters, digits or hyphens, and not one
-      Polestar reserves. A title or an author name is at most 64 characters.
+      HopHopQuest reserves. A title or an author name is at most 64 characters.
 - [ ] Every guide id starts with your pack id and a slash
       (`ashka-emberway/westfall`).
-- [ ] The addon folder is not named `Polestar` and does not start with
-      `Polestar_`. By default it is `PolestarPack_` and your title
-      (`PolestarPack_EmberwayRoutes`).
+- [ ] The addon folder is not named `HopHopQuest` and does not start with
+      `HopHopQuest_`. By default it is `HopHopQuestPack_` and your title
+      (`HopHopQuestPack_EmberwayRoutes`).
 - [ ] A `website`, when you give one, starts with `https://` or `http://`.
 - [ ] A `next` line hands over only to a guide that exists, is for the same
       faction, and that the characters of your guide can follow.
@@ -453,22 +453,22 @@ writes for a licence it has no text for.
 **We ask these of you.** No tool checks them, but players need them to tell
 your addon apart and to reach you:
 
-- [ ] **A name of your own** that can't be mistaken for Polestar's addons.
-      The tools put "Polestar Community:" before it in the AddOns list. Say
-      on your addon page that it is a community addon for Polestar, and if
+- [ ] **A name of your own** that can't be mistaken for HopHopQuest's addons.
+      The tools put "HopHopQuest Community:" before it in the AddOns list. Say
+      on your addon page that it is a community addon for HopHopQuest, and if
       you write your own `notes` line, keep that clear there too.
 - [ ] **Your name** as the author: the name players will look for.
 - [ ] **A version** you raise with every release.
 - [ ] **A website or support link** in `website`, so the Community guides
       page shows players where to report problems. Say the same on your
       addon page and in your README.
-- [ ] **A licence of your choice.** Polestar's
+- [ ] **A licence of your choice.** HopHopQuest's
       [LICENSE-EXCEPTION.md](../LICENSE-EXCEPTION.md) lets you publish a
       community addon built by its compiler, including the reference data
       the compiler puts in it, under any terms you like.
-- [ ] **Your own guide text.** Don't copy text from Polestar's own guides:
+- [ ] **Your own guide text.** Don't copy text from HopHopQuest's own guides:
       the licence exception does not cover it. Handing over to one of
-      Polestar's guides with `next` is fine, since that points to the guide
+      HopHopQuest's guides with `next` is fine, since that points to the guide
       rather than copying it.
 - [ ] **Support for it.** Players are told to report problems to the author,
       so answer them where you publish.
@@ -478,33 +478,33 @@ your addon apart and to reach you:
 
 <br>
 
-The TOC places your community addon under Polestar's entry in the Quests
-category, titled "Polestar Community: &lt;your title&gt;", with the line
-"Community addon for Polestar by &lt;author&gt;" unless you write your own
-`notes`. Polestar's own menus show your title as you wrote it. Community
-addons built before this name read "Polestar Pack:" until you rebuild them;
-Polestar reads both.
+The TOC places your community addon under HopHopQuest's entry in the Quests
+category, titled "HopHopQuest Community: &lt;your title&gt;", with the line
+"Community addon for HopHopQuest by &lt;author&gt;" unless you write your own
+`notes`. HopHopQuest's own menus show your title as you wrote it. Community
+addons built before this name read "HopHopQuest Pack:" until you rebuild them;
+HopHopQuest reads both.
 
 </details>
 
 ### Import strings
 
 A single small guide can go to players as one line of text instead of an
-addon: they paste it under Polestar's Settings, Community guides, Import a guide (`/polestar import`). Use it
+addon: they paste it under HopHopQuest's Settings, Community guides, Import a guide (`/hophopquest import`). Use it
 for a quest chain, an item, a mount, an errand; a route or a set of guides is
 a community addon.
 
 | | Import string | Community addon |
 |---|---|---|
 | **For** | one small guide | a whole route or a set of guides |
-| **You run** | `polestar export <file.guide>` | `forge release pack` |
+| **You run** | `hophopquest export <file.guide>` | `forge release pack` |
 | **Players** | paste it under Settings, Community guides, Import a guide | install it, then restart the game |
 | **Updates** | raise the guide's `version` and share the new string: players press Update | raise `version` in `pack.json` and upload the new zip |
 | **Size** | one guide of at most 60 steps (and 50,000 characters) | no limit |
 
 ```sh
-forge guide lint && polestar playtest       # the same checks as for an addon
-polestar export guides/cozy-sleeping-bag.guide > cozy.txt
+forge guide lint && hophopquest playtest       # the same checks as for an addon
+hophopquest export guides/cozy-sleeping-bag.guide > cozy.txt
 ```
 
 - The guide still lives in a pack: `export` finds the `pack.json` above the
@@ -517,12 +517,12 @@ polestar export guides/cozy-sleeping-bag.guide > cozy.txt
   `> file.txt` keeps just that line.
 - A guide's `version` decides between Import and Update in the game: raise
   it when you share a new string.
-- A `next` or route choice may lead only to one of Polestar's guides or to a
+- A `next` or route choice may lead only to one of HopHopQuest's guides or to a
   guide the player imported before; `export` names the guides to import
-  first. Polestar refuses a string whose guide leads anywhere else.
+  first. HopHopQuest refuses a string whose guide leads anywhere else.
 - A guide id under the id of a community addon the player has installed
   stays that addon's: the string is refused.
-- In `polestar play <pack>` (and `polestar dev --play`), **Copy import
+- In `hophopquest play <pack>` (and `hophopquest dev --play`), **Copy import
   string** beside the guide picker gives the string of the guide picked.
 
 The format of the string is in [PACK_FORMAT.md, "Import
@@ -539,7 +539,7 @@ strings"](PACK_FORMAT.md#import-strings). Strings are covered by the same
 | Read the whole guide format | [GUIDE_FORMAT.md](GUIDE_FORMAT.md) |
 | Fix a lint message or an in-game problem | [PACKS.md, "Lint messages"](PACKS.md#lint-messages) and ["In game: statuses and problems"](PACKS.md#in-game-statuses-and-problems) |
 | Update after a game patch | [PACKS.md, "Updating"](PACKS.md#updating) |
-| Write guides the 0.4.4 way, and move a pack to it | ["Writing guides for Polestar 0.4.4"](#writing-guides-for-polestar-044) and ["Moving a pack to 0.4.4"](#moving-a-pack-to-044) |
+| Write guides the 0.4.4 way, and move a pack to it | ["Writing guides for HopHopQuest 0.4.4"](#writing-guides-for-hophopquest-044) and ["Moving a pack to 0.4.4"](#moving-a-pack-to-044) |
 | Know exactly what the tools write | [PACK_FORMAT.md](PACK_FORMAT.md) |
 
 Questions, or a community addon to show? Players and authors meet on the

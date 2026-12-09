@@ -68,7 +68,7 @@ fn every_error_of_a_refused_tree_is_in_its_errors_file() {
 	std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// Hearth advice is the arrow's (Polestar 0.3.3): the route still plans its hearth leg, but the
+/// Hearth advice is the arrow's (HopHopQuest 0.3.3): the route still plans its hearth leg, but the
 /// written guide has no `hearth` goal; the step it shared with other work keeps that work under the
 /// place's name, and a tip's "Hearth to ..." sentence goes. `sethome` stays.
 #[test]

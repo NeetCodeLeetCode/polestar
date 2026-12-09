@@ -14,7 +14,7 @@
 
 const { SKINS, pick } = require('./skins');
 
-const LOOKS = { 'polestar-064': ['polestar', 0.64], 'polestar-100': ['polestar', 1], 'polestar-150': ['polestar', 1.5],
+const LOOKS = { 'hophopquest-064': ['hophopquest', 0.64], 'hophopquest-100': ['hophopquest', 1], 'hophopquest-150': ['hophopquest', 1.5],
 	'blizzard-100': ['blizzard', 1], 'vellum-100': ['vellum', 1] };
 
 // The game's UI scale (UIParent's), the window's top left 60 px from the
@@ -22,8 +22,8 @@ const LOOKS = { 'polestar-064': ['polestar', 0.64], 'polestar-100': ['polestar',
 // minimap (its position is in UIParent's units: at 1.5 the scenario's own
 // numbers sit off the screen).
 const SCALE = (s) => `UIParent:SetScale(${s})
-Polestar.Set("ui.pos", { ${60 / s}, ${1000 / s} })
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.Set("ui.pos", { ${60 / s}, ${1000 / s} })
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 // The bags (a 16-slot backpack, `free` of it free) and the gear (`pct` of its
@@ -34,7 +34,7 @@ const NEEDS = (free, pct) => `C_Container = C_Container or {}
 C_Container.GetContainerNumSlots = function(bag) return bag == 0 and 16 or 0 end
 C_Container.GetContainerNumFreeSlots = function(bag) return bag == 0 and ${free} or 0, 0 end
 GetInventoryItemDurability = function(slot) if slot == 5 then return ${pct}, 100 end end
-local E, w, C = Polestar.Engine, stub.world, Polestar.Compat
+local E, w, C = HopHopQuest.Engine, stub.world, HopHopQuest.Compat
 w.resting = true
 local hc, hx, hy = C.MapToWorld(1413, 44.5, 59.14)
 local g = E.GetGuide()
@@ -58,7 +58,7 @@ studio.clearHeadsUps()
 stub.fire("BAG_UPDATE_DELAYED")
 stub.fire("UPDATE_INVENTORY_DURABILITY")
 stub.advance(3)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)
 local list = E.GetWhileHereList()
 local kinds = {}
@@ -86,6 +86,6 @@ module.exports = {
 	guide: { id: 'forever/horde/02-the-barrens', play: 39, hours: 1 },
 	settings: { 'behavior.offerClassQuests': false, 'dungeons.headsUp': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots,
 };

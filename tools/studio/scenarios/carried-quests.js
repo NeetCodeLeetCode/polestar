@@ -12,7 +12,7 @@
 const GUIDE = 'forever/alliance/30-40/02-desolace';
 const SOUTH_LOOP = 'forever/alliance/30-40/06b-desolace';
 
-const STEP = (title, extra = '') => `local E = Polestar.Engine
+const STEP = (title, extra = '') => `local E = HopHopQuest.Engine
 -- The quest first: taking it can move steps in the engine's route plan.
 stub.world.accept(5741, { { "Sceptre of Light", 1 } }, "The Sceptre of Light")
 stub.advance(1)
@@ -34,7 +34,7 @@ ${extra}
 E.Goto(at)
 stub.advance(0.5)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 const QUESTS = [
@@ -47,7 +47,7 @@ const QUESTS = [
 	[6142, 'Clam Bait', 'forever/alliance/30-40/04-stranglethorn-vale'],
 	[1437, 'Vahlarriel\'s Search', 'forever/alliance/30-40/06-badlands'],
 ];
-const END = (n) => `local E, G = Polestar.Engine, Polestar.Guides
+const END = (n) => `local E, G = HopHopQuest.Engine, HopHopQuest.Guides
 local list = {}
 for i, q in ipairs(${JSON.stringify(QUESTS).replace(/\[/g, '{').replace(/\]/g, '}')}) do
 	if i > ${n} then break end
@@ -55,7 +55,7 @@ for i, q in ipairs(${JSON.stringify(QUESTS).replace(/\[/g, '{').replace(/\]/g, '
 end
 E.CarriedQuests = function() return list end
 local g = G.Get("${GUIDE}")
-Polestar.UI.GuideEnd.Show({ guideId = g.id, next = g.next, undone = 0 })
+HopHopQuest.UI.GuideEnd.Show({ guideId = g.id, next = g.next, undone = 0 })
 stub.advance(0.5)`;
 
 module.exports = {
@@ -65,7 +65,7 @@ module.exports = {
 	guide: { id: GUIDE },
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots: {
 		'keep-line': {
 			title: 'Under "Collect Sceptre of Light": "Keep this: you hand it in later in Badlands"',
@@ -81,12 +81,12 @@ end`),
 		},
 		'end-three': {
 			title: 'The guide end with three carried quests',
-			capture: ['PolestarGuideEnd'],
+			capture: ['HopHopQuestGuideEnd'],
 			lua: END(3),
 		},
 		'end-eight': {
 			title: 'Eight carried quests: six, then "+2 more"',
-			capture: ['PolestarGuideEnd'],
+			capture: ['HopHopQuestGuideEnd'],
 			lua: END(8),
 		},
 	},

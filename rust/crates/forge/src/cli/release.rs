@@ -7,14 +7,14 @@ use std::process::ExitCode;
 pub const USAGE: &str = "usage: forge release <command> [options]
 
 Building and releasing the addon (docs/RELEASING.md):
-  pack [<dir>]       the release zips dist/Polestar-<version>.zip, dist/Polestar_Recorder-<version>.zip and
+  pack [<dir>]       the release zips dist/HopHopQuest-<version>.zip, dist/HopHopQuest_Recorder-<version>.zip and
                      dist/SHA256SUMS; given another pack, <pack>/dist/<folder>-<version>.zip
   version [<x.y.z>]  print the version (exit 1 when guides/pack.json or an addon TOC disagrees), or set it
                      in package.json, guides/pack.json and every addon TOC
   notes <x.y.z>      the version's release notes from CHANGELOG.md: dist/notes-<v>.md (GitHub, ending with
                      its Contributors section; needs gh), dist/notes-curseforge-<v>.md and
                      dist/notes-discord-<v>.txt
-  credits            rewrite addon/Polestar/Core/Credits.lua (the Guiding Stars page) from data/credits.json,
+  credits            rewrite addon/HopHopQuest/Core/Credits.lua (the Guiding Stars page) from data/credits.json,
                      the repository's merged pull requests and those the release ref carries, its issues
                      (needs the GitHub CLI, gh, logged in), and the locales' translators
 
@@ -46,7 +46,7 @@ such section.
 
 const CREDITS_USAGE: &str = "usage: forge release credits [--root <dir>] [--release-ref <git ref>]
 
-Rewrites addon/Polestar/Core/Credits.lua, the names on the Guiding Stars page (Options > Guiding Stars,
+Rewrites addon/HopHopQuest/Core/Credits.lua, the names on the Guiding Stars page (Options > Guiding Stars,
 and \"Special thanks to\" in the windows' headers):
 
   supporters     data/credits.json \"supporters\": Ko-fi supporters' names, highest total first.
@@ -78,20 +78,20 @@ Run it before a release, on the release's integration branch.
   --release-ref <git ref>  the commit the release ships, as git in the checkout names it (default
                            HEAD): e.g. origin/dev-040 while the batches aren't on next yet";
 
-/// The Polestar checkout: `--root`, else the nearest folder above the working directory, else above
-/// the forge binary, holding addon/Polestar/Polestar.toc and package.json.
+/// The HopHopQuest checkout: `--root`, else the nearest folder above the working directory, else above
+/// the forge binary, holding addon/HopHopQuest/HopHopQuest.toc and package.json.
 pub(super) fn checkout(root: Option<String>) -> Result<PathBuf, super::Fail> {
 	if let Some(r) = root {
 		return Ok(forge_release::absolute(Path::new(&r)));
 	}
-	let is_root = |d: &&Path| d.join("addon/Polestar/Polestar.toc").is_file() && d.join("package.json").is_file();
+	let is_root = |d: &&Path| d.join("addon/HopHopQuest/HopHopQuest.toc").is_file() && d.join("package.json").is_file();
 	let cwd = std::env::current_dir().unwrap_or_default();
 	let exe = std::env::current_exe().unwrap_or_default();
 	cwd.ancestors()
 		.find(is_root)
 		.or_else(|| exe.ancestors().find(is_root))
 		.map(Path::to_path_buf)
-		.ok_or_else(|| super::usage("no Polestar checkout (addon/Polestar/Polestar.toc and package.json) above here or the forge binary: pass --root <checkout>"))
+		.ok_or_else(|| super::usage("no HopHopQuest checkout (addon/HopHopQuest/HopHopQuest.toc and package.json) above here or the forge binary: pass --root <checkout>"))
 }
 
 /// The value of option `k` (`k v` or `k=v`).

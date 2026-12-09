@@ -1,4 +1,4 @@
-//! The dungeon offer (addon/Polestar/UI/DungeonOffer.lua, fork switch fork.dungeonOffer): the dungeon heads-up card
+//! The dungeon offer (addon/HopHopQuest/UI/DungeonOffer.lua, fork switch fork.dungeonOffer): the dungeon heads-up card
 //! keeps one answer for each dungeon (Pick up the quests: Run, Not this one: Skip, Ask me later: once more), Install's
 //! Groups page asks whether to offer dungeons at all, and a pick-up guide closed halfway says how many quests are left.
 //! Over the Dungeons runtime and the synthetic Codex pack of ui-dungeons.rs (Wailing Caverns, 17-24, best at 19), for
@@ -13,13 +13,13 @@ const FILES: [&str; 6] = ["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "
 const SETUP: &str = r#"uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 20, "Tauren", "DRUID", "Horde"
 UnitFactionGroup = function() return "Horde", "Horde" end
 local done, log = { [1490] = true }, { [914] = true }
-Polestar.Compat.IsQuestCompleted = function(id) return done[id] or false end
-Polestar.Compat.IsOnQuest = function(id) return log[id] or false end
-Polestar.Compat.IsQuestReadyForTurnIn = function() return false end
-local DT, CT, DO = Polestar.UI.DungeonToast, Polestar.UI.ClassToast, Polestar.UI.DungeonOffer
+HopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end
+HopHopQuest.Compat.IsOnQuest = function(id) return log[id] or false end
+HopHopQuest.Compat.IsQuestReadyForTurnIn = function() return false end
+local DT, CT, DO = HopHopQuest.UI.DungeonToast, HopHopQuest.UI.ClassToast, HopHopQuest.UI.DungeonOffer
 CT.Check = function() return false end -- the Druid's own class quest card stays out of these
 local KEY = "wailing-caverns"
-local MAP = Polestar.Dungeons.Get(KEY).map
+local MAP = HopHopQuest.Dungeons.Get(KEY).map
 local function card()
 	local f = CT.frame
 	if not (f and f:IsShown()) then return { shown = false } end
@@ -32,8 +32,8 @@ local function levelUp(level)
 	stub.fire("PLAYER_LEVEL_UP", level)
 	stub.advance(2)
 end
-local function answer() local a = Polestar.CharState().dungeons[MAP] if a == nil then return "none" end return a end
-local function offer() return (Polestar.CharState().dungeonOffer or {})[KEY] or false end
+local function answer() local a = HopHopQuest.CharState().dungeons[MAP] if a == nil then return "none" end return a end
+local function offer() return (HopHopQuest.CharState().dungeonOffer or {})[KEY] or false end
 local function due(level) return #DT.Candidates(level, "levelup") end
 -- The fake Engine opens only its sample guides: let it open the registered pick-up guide too.
 local function realPickUp()
@@ -47,7 +47,7 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: p.stub_lua.clone(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{SETUP}\n{script}"),
 		..Default::default()
 	})
@@ -110,7 +110,7 @@ fn pick_up_the_quests_saves_run_and_the_card_is_not_asked_again() {
 		realPickUp()
 		levelUp(20)
 		CT.frame.Act:Click()
-		emit({ active = Polestar.Engine.GetGuide().id, answer = answer(), due = due(21) })"#);
+		emit({ active = HopHopQuest.Engine.GetGuide().id, answer = answer(), due = due(21) })"#);
 	assert_eq!(out[0], json!({ "active": "lookup/pickup/wailing-caverns", "answer": true, "due": 0 }));
 }
 
@@ -119,14 +119,14 @@ fn no_more_dungeon_offers_turns_the_cards_off() {
 	let out = run(r#"
 		levelUp(20)
 		CT.frame.Off:Click()
-		emit({ setting = Polestar.Get("dungeons.headsUp"), answer = answer(), due = due(21) })"#);
+		emit({ setting = HopHopQuest.Get("dungeons.headsUp"), answer = answer(), due = due(21) })"#);
 	assert_eq!(out[0], json!({ "setting": false, "answer": "none", "due": 0 }));
 }
 
 #[test]
 fn with_the_switch_off_the_card_is_the_maintainers() {
 	let out = run(r#"
-		Polestar.Set("fork.dungeonOffer", false)
+		HopHopQuest.Set("fork.dungeonOffer", false)
 		levelUp(20)
 		local c = card()
 		CT.frame.Later:Click()
@@ -142,13 +142,13 @@ fn a_pick_up_guide_closed_halfway_says_how_many_quests_are_left_once() {
 		realPickUp()
 		DT.PickUp(KEY)
 		local have, left = DO.Halfway(KEY)
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Fire("TAB_CLOSED", "lookup/pickup/" .. KEY)
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Fire("TAB_CLOSED", "lookup/pickup/" .. KEY)
 		stub.advance(12)
 		local n = GF.notices and GF.notices.closedTab
 		emit({ have = have, left = left, title = n and n.title or false })
 		GF.notices.closedTab = nil
-		Polestar.Fire("TAB_CLOSED", "lookup/pickup/" .. KEY)
+		HopHopQuest.Fire("TAB_CLOSED", "lookup/pickup/" .. KEY)
 		stub.advance(12)
 		emit({ second = GF.notices.closedTab ~= nil })"#);
 	let (have, left) = (out[0]["have"].as_i64().unwrap(), out[0]["left"].as_i64().unwrap());
@@ -159,9 +159,9 @@ fn a_pick_up_guide_closed_halfway_says_how_many_quests_are_left_once() {
 
 // Install's Groups page: the standing answer, on a new account's full Install.
 const INSTALL: &str = r#"
-function key() return (Polestar.UI.Welcome.Page()) end
+function key() return (HopHopQuest.UI.Welcome.Page()) end
 function group(title)
-	for _, g in ipairs(PolestarWelcome.Groups) do
+	for _, g in ipairs(HopHopQuestWelcome.Groups) do
 		if g.Title:GetText() == title and g.Title:IsShown() then return g end
 	end
 end
@@ -172,8 +172,8 @@ end
 function toGroups()
 	stub.advance(3)
 	for _ = 1, 12 do
-		if not (PolestarWelcome and PolestarWelcome:IsShown()) or key() == "groups" or key() == "finish" then break end
-		PolestarWelcome.Next:Click()
+		if not (HopHopQuestWelcome and HopHopQuestWelcome:IsShown()) or key() == "groups" or key() == "finish" then break end
+		HopHopQuestWelcome.Next:Click()
 	end
 	return key()
 end"#;
@@ -181,9 +181,9 @@ end"#;
 fn install(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		// A new account: Install is due (uistub.install marks it seen).
-		script: format!("uistub.install()\nPolestar.DB().welcomeSeen = nil\nPolestar.CharState().welcomeSeen = nil\nstub.login()\n{INSTALL}\n{script}"),
+		script: format!("uistub.install()\nHopHopQuest.DB().welcomeSeen = nil\nHopHopQuest.CharState().welcomeSeen = nil\nstub.login()\n{INSTALL}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -197,10 +197,10 @@ fn install_asks_once_whether_to_offer_dungeons_and_not_for_me_turns_the_cards_of
 		local g = group("Dungeon quests")
 		local names = {}
 		for _, c in ipairs(g and g.cards or {}) do if c:IsShown() then names[#names + 1] = c.Name:GetText() end end
-		local hero = PolestarWelcome.pages.groups.Hero.Title:GetText()
-		local before = Polestar.Get("dungeons.headsUp")
+		local hero = HopHopQuestWelcome.pages.groups.Hero.Title:GetText()
+		local before = HopHopQuest.Get("dungeons.headsUp")
 		choose(g, "Not for me")
-		emit({ at = at, hero = hero, names = names, before = before, after = Polestar.Get("dungeons.headsUp") })"#,
+		emit({ at = at, hero = hero, names = names, before = before, after = HopHopQuest.Get("dungeons.headsUp") })"#,
 	);
 	assert_eq!(out, json!({ "at": "groups", "hero": "Groups and dungeons", "names": ["Offer each dungeon", "Not for me"], "before": true, "after": false }));
 }
@@ -209,7 +209,7 @@ fn install_asks_once_whether_to_offer_dungeons_and_not_for_me_turns_the_cards_of
 fn with_the_switch_off_install_has_no_dungeon_row() {
 	let out = install(
 		r#"
-		Polestar.Set("fork.dungeonOffer", false)
+		HopHopQuest.Set("fork.dungeonOffer", false)
 		local at = toGroups()
 		emit({ row = at == "groups" and group("Dungeon quests") ~= nil })"#,
 	);

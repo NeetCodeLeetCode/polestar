@@ -55,7 +55,7 @@ function C_QuestLog.IsFailed(q) return q == 7109 end
 "#;
 
 const HELPERS: &str = r#"
-local H, E, L = Polestar.Handins, Polestar.Engine, Polestar.Lookup
+local H, E, L = HopHopQuest.Handins, HopHopQuest.Engine, HopHopQuest.Lookup
 local function ids(g)
 	local out = {}
 	for _, s in ipairs(g and g.steps or {}) do
@@ -82,10 +82,10 @@ local function settle() stub.advance(1) end
 local fillerPack = false
 local function openOther(id)
 	if not fillerPack then
-		assert(Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" }))
+		assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" }))
 		fillerPack = true
 	end
-	assert(Polestar.RegisterGuide({ id = id, pack = "test", title = id, category = "Test", steps = {
+	assert(HopHopQuest.RegisterGuide({ id = id, pack = "test", title = id, category = "Test", steps = {
 		{ title = "Keep this progress", goals = {{ t = "level", level = 60 }} }
 	} }))
 	return assert(E.OpenTab(id, true))
@@ -103,8 +103,8 @@ fn run_with(data: &Value, before: &str, saved: Option<String>, script: &str) -> 
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{}\n{WORLD}\nfor q,title in pairs({names}) do w.titles[tonumber(q)] = title end\n{before}", pack.stub_lua),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])],
-		saved: saved.map(|s| ("Polestar".into(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])],
+		saved: saved.map(|s| ("HopHopQuest".into(), s)).into_iter().collect(),
 		login: true,
 		script: format!("{HELPERS}\n{script}"),
 	})
@@ -117,8 +117,8 @@ fn readiness_comes_from_the_current_log_and_keeps_ready_repeatables() {
 		"w.onQuest(7101, {})\nw.onQuest(7108, {1})\nw.onQuest(7109, {})\nw.complete({7103,7110})\nw.onQuest(7110, {})",
 		None,
 		r#"
-local get = Polestar.Compat.GetLogQuests
-Polestar.Compat.GetLogQuests = function() local q = get(); q[#q+1] = 7101; return q end
+local get = HopHopQuest.Compat.GetLogQuests
+HopHopQuest.Compat.GetLogQuests = function() local q = get(); q[#q+1] = 7101; return q end
 emit(H.Ready())
 "#,
 	);
@@ -133,7 +133,7 @@ fn the_route_groups_recipients_across_the_world_and_contains_only_ready_turnins(
 		r#"
 local id, why = H.Start()
 settle()
-local guide = Polestar.Guides.Get(id)
+local guide = HopHopQuest.Guides.Get(id)
 local counts, places, verbs = {}, {}, {}
 for _, s in ipairs(guide.steps) do
 	local group = {}
@@ -163,7 +163,7 @@ fn hostile_and_missing_recipients_are_named_without_inventing_a_destination() {
 		None,
 		r#"
 local id = H.Start(); settle()
-local g = Polestar.Guides.Get(id)
+local g = HopHopQuest.Guides.Get(id)
 local recipient
 for _, s in ipairs(g.steps) do for _, goal in ipairs(s.goals) do
 	if goal.quest == 7107 then recipient = goal.npc else assert(not goal.map and not goal.npc and not goal.object, 'unknown recipient has no invented destination') end
@@ -212,7 +212,7 @@ fn nothing_ready_does_not_open_or_replace_a_tab() {
 #[test]
 fn missing_codex_data_explains_why_no_route_can_be_opened() {
 	let out = run(
-		"w.onQuest(7101,{})\nlocal load = C_AddOns.LoadAddOn\nC_AddOns.LoadAddOn = function(name) if name == 'Polestar_Codex' then return false,'MISSING' end return load(name) end",
+		"w.onQuest(7101,{})\nlocal load = C_AddOns.LoadAddOn\nC_AddOns.LoadAddOn = function(name) if name == 'HopHopQuest_Codex' then return false,'MISSING' end return load(name) end",
 		None,
 		r#"
 openOther('test/current')
@@ -238,11 +238,11 @@ openOther('test/current')
 local id = H.Start(); settle()
 E.SelectTab(1)
 w.onQuest(7103, {}); stub.fire('QUEST_LOG_UPDATE'); settle()
-local added = ids(Polestar.Guides.Get(id))
+local added = ids(HopHopQuest.Guides.Get(id))
 w.abandon(7101); settle()
-local removed = ids(Polestar.Guides.Get(id))
+local removed = ids(HopHopQuest.Guides.Get(id))
 w.onQuest(7103, {1}); stub.fire('QUEST_LOG_UPDATE'); settle()
-local empty = Polestar.Guides.Get(id)
+local empty = HopHopQuest.Guides.Get(id)
 local active = E.GetGuide().id
 E.SelectTab(2)
 emit({added=added, removed=removed, empty=ids(empty), shown=ids(E.GetGuide()), note=notes(empty), tabs=tabIds(), active=active})
@@ -265,12 +265,12 @@ fn a_turnin_finishes_without_adding_the_followup_or_reopening_a_closed_route() {
 		r#"
 local id = H.Start(); settle()
 w.turnIn(7101); settle()
-local done = Polestar.Guides.Get(id)
+local done = HopHopQuest.Guides.Get(id)
 local left, message = ids(done), notes(done)
 for i,t in ipairs(E.GetTabs()) do if t.guideId == id then E.CloseTab(i); break end end
-local closed = Polestar.Guides.Get(id)
+local closed = HopHopQuest.Guides.Get(id)
 w.onQuest(7103, {}); stub.fire('QUEST_LOG_UPDATE'); settle()
-emit({left=left, message=message, tabs=tabIds(), changed=Polestar.Guides.Get(id) ~= closed, accepted=w.log[7111] ~= nil})
+emit({left=left, message=message, tabs=tabIds(), changed=HopHopQuest.Guides.Get(id) ~= closed, accepted=w.log[7111] ~= nil})
 "#,
 	);
 	assert_eq!(out["left"], json!({}));
@@ -282,15 +282,15 @@ emit({left=left, message=message, tabs=tabIds(), changed=Polestar.Guides.Get(id)
 
 #[test]
 fn a_saved_route_waits_for_the_quest_log_then_restores_ready_quests() {
-	let first = run("w.onQuest(7101, {})", None, "H.Start(); settle(); emit(Polestar.CharState())");
-	let saved = format!("PolestarCharDB = {}", lua_value(&first));
+	let first = run("w.onQuest(7101, {})", None, "H.Start(); settle(); emit(HopHopQuest.CharState())");
+	let saved = format!("HopHopQuestCharDB = {}", lua_value(&first));
 	let out = run(
 		"",
 		Some(saved),
 		r#"
 local before = tabIds()
 w.onQuest(7101, {}); w.onQuest(7103, {}); stub.fire('QUEST_LOG_UPDATE'); settle()
-emit({before=before, after=tabIds(), ids=ids(Polestar.Guides.Get('lookup/carried/log'))})
+emit({before=before, after=tabIds(), ids=ids(HopHopQuest.Guides.Get('lookup/carried/log'))})
 "#,
 	);
 	assert_eq!(out["before"], json!([ID]));
@@ -329,7 +329,7 @@ w.onQuest(7110,{}) -- The old ready log entry can briefly lag the hand-in event.
 local lag = H.Ready(); settle()
 w.accept(7110,{})
 local accepted = H.Ready(); settle()
-emit({lag=lag, accepted=accepted, route=ids(Polestar.Guides.Get(id))})
+emit({lag=lag, accepted=accepted, route=ids(HopHopQuest.Guides.Get(id))})
 "#,
 	);
 	assert_eq!(out["lag"], json!({}));
@@ -382,7 +382,7 @@ fn closing_an_inactive_handin_tab_then_reopening_it_restarts_cancelled_planning(
 		None,
 		r#"
 local calls, busy = 0, true
-Polestar.Nav = { EstimateTravelCooperative = function()
+HopHopQuest.Nav = { EstimateTravelCooperative = function()
 	calls = calls + 1
 	if busy then return nil, 'busy' end
 	return 30

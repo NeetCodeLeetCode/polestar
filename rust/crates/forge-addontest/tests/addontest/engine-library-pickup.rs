@@ -19,7 +19,7 @@ w.onQuest(57, { { type = "monster", required = 15, fulfilled = 1 } })
 
 // Step 1 loots the book (item 5001, no quest of its own); step 5 hands in quest 700, which asks for it.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/lib", pack = "test", title = "Library", faction = "Alliance", minLevel = 25, maxLevel = 32, steps = {
+HopHopQuest.RegisterGuide({ id = "test/lib", pack = "test", title = "Library", faction = "Alliance", minLevel = 25, maxLevel = 32, steps = {
 	{ goals = { { t = "collect", item = 5001, itemName = "Old Book", map = 1429, x = 40, y = 40 } } },
 	{ goals = { { t = "accept", quest = 57, title = "The Night Watch", qlvl = 26 } } },
 	{ goals = { { t = "kill", target = "Skeletal Horror", npc = 202, quest = 57, oi = 1, count = 15, map = 1429, x = 10, y = 90 } } },
@@ -34,14 +34,14 @@ fn live(asks: bool, setup: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Quests/QuestDB.lua"])],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; PolestarCharDB = nil".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Quests/QuestDB.lua"])],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; HopHopQuestCharDB = nil".into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E = Polestar.Engine
-local Q = Polestar.QuestDB
+E = HopHopQuest.Engine
+local Q = HopHopQuest.QuestDB
 Q.IsLoaded = function() return true end
 Q.Asks = function(q, item) return {asks} and q == 700 and item == 5001 end
 stub.login()

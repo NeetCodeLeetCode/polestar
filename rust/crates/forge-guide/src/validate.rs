@@ -181,7 +181,7 @@ fn follow_problem(g: &V, other: &V, data: &Data) -> Option<(String, String)> {
 	};
 	Some((
 		format!("no {} character can follow {} (it is for {} only)", who_label(g), ts(&other.get("id")), who_label(other)),
-		format!("pick a guide for the same {same}: `polestar find --kind guide <zone>{flags}`"),
+		format!("pick a guide for the same {same}: `hophopquest find --kind guide <zone>{flags}`"),
 	))
 }
 
@@ -272,7 +272,7 @@ pub fn lowest_level(step: &V) -> f64 {
 /// the run is passed and the route keeps the solo path, so the gate is what keeps a player too low out. Its
 /// pick-ups and hand-ins aren't checked: a pick-up's gate is the floor less the levels the route plans before
 /// the run. No Codex, no check. A warning for 0.4.0: the leveling route's runs get their gates with the dungeon
-/// layers in 0.4.1, and the check goes back to a house rule (an error in Polestar's own guides) with them.
+/// layers in 0.4.1, and the check goes back to a house rule (an error in HopHopQuest's own guides) with them.
 fn check_dungeon_floors(g: &V, data: &Data, diag: &mut Diagnostics) {
 	if !data.dungeon_floors.truthy() {
 		return;
@@ -458,7 +458,7 @@ pub fn validate_pack_frames(guides: &[V], data: &Data, ours: &[V], our_data: &Da
 		diag.warn(
 			&ast_file(g),
 			line(goal),
-			format!("map {}: this pack's Era frame differs from the one Polestar's guides register; in game Polestar's wins, so coordinates on this map may be off", ts(map)),
+			format!("map {}: this pack's Era frame differs from the one HopHopQuest's guides register; in game HopHopQuest's wins, so coordinates on this map may be off", ts(map)),
 			None,
 		);
 	});
@@ -1219,7 +1219,7 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 		by_id.insert(id, g.clone());
 		order.push(g.clone());
 	}
-	// Polestar's own extra packs (project.rs OWN_EXTRAS) with a guide in this compile: a `next` to an unknown id
+	// HopHopQuest's own extra packs (project.rs OWN_EXTRAS) with a guide in this compile: a `next` to an unknown id
 	// of one of them is an error; of one compiled elsewhere it is checked there (project.rs experimental_index).
 	let extras_in: Vec<&str> = crate::project::OWN_EXTRAS.iter().filter(|e| order.iter().any(|g| crate::project::extra_of(&ts(&g.get("id"))) == Some(e.id))).map(|e| e.id).collect();
 	// Predecessors through `next` and every route choice.
@@ -1235,12 +1235,12 @@ pub fn validate_guides(guides: &[V], data: &Data, diag: &mut Diagnostics) {
 		};
 		for to in next_ids(g) {
 			let Some(other) = by_id.get(&key(&to)).cloned() else {
-				// A guide of one of Polestar's own extra packs (an experimental guide offered as a route choice)
+				// A guide of one of HopHopQuest's own extra packs (an experimental guide offered as a route choice)
 				// compiled without that pack: project.rs experimental_index checks it where the pack is read.
 				if crate::project::extra_of(&ts(&to)).is_some_and(|e| !extras_in.contains(&e)) {
 					continue;
 				}
-				diag.error(&file, next_line(&to), format!("`next` points to unknown guide \"{}\"", ts(&to)), Some("list guide ids with `polestar find --kind guide <text>`".into()));
+				diag.error(&file, next_line(&to), format!("`next` points to unknown guide \"{}\"", ts(&to)), Some("list guide ids with `hophopquest find --kind guide <text>`".into()));
 				continue;
 			};
 			let (gf, of) = (g.get("faction"), other.get("faction"));

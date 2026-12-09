@@ -1,5 +1,5 @@
 'use strict';
-// The Free mode Main page's sky (Polestar_FreeMode/Hero.lua): each star's why line under its quest's title is one
+// The Free mode Main page's sky (HopHopQuest_FreeMode/Hero.lua): each star's why line under its quest's title is one
 // line in a label as wide as the star's slot. It keeps the strongest reasons that fit that width (Order.Why's order,
 // "2 hand-ins at one stop · nearest" -> "2 hand-ins at one stop") instead of running past it into an ellipsis that
 // nothing on the page opens. Measured as the client does, 15% wider than the preview's metrics, in every font.

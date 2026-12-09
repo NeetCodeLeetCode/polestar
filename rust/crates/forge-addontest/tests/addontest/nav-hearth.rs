@@ -1,4 +1,4 @@
-//! The Hearthstone in the planner with the shipped walking maps (addon/Polestar_Nav and its continent parts, loaded on
+//! The Hearthstone in the planner with the shipped walking maps (addon/HopHopQuest_Nav and its continent parts, loaded on
 //! demand as the client loads them): the planner prices the walk on from the inn by the walking engine's measure.
 
 use crate::mage_teleports::{maps, HELPERS};
@@ -9,15 +9,15 @@ use serde_json::Value;
 /// runs after login, with `walked(from, to)` = the route's legs ("kind|label") from `from` = { map, x, y } to
 /// `to` = { map, x, y[, z] }, planned again once the engine's measures of the walks into the target are in.
 fn run_walking(script: &str) -> Option<Value> {
-	if !forge_addontest::run::addons_dir().join("Polestar_Nav/Nav/Nav.xml").exists() {
-		eprintln!("skipped: addon/Polestar_Nav has no walking maps");
+	if !forge_addontest::run::addons_dir().join("HopHopQuest_Nav/Nav/Nav.xml").exists() {
+		eprintln!("skipped: addon/HopHopQuest_Nav has no walking maps");
 		return None;
 	}
 	let maps = maps()?;
 	let mut before = format!(
 		"local w = stub.world\n{maps}w.race, w.raceName, w.raceID, w.faction = \"Human\", \"Human\", 1, \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\nw.level = 39\nw.moveTo(1434, 27.04, 77.31)\n"
 	);
-	for pack in ["Polestar_Nav", "Polestar_Nav_EK", "Polestar_Nav_Kalimdor"] {
+	for pack in ["HopHopQuest_Nav", "HopHopQuest_Nav_EK", "HopHopQuest_Nav_Kalimdor"] {
 		let files = forge_addontest::run::toc_files(pack).expect(pack);
 		let list = files.iter().map(|p| forge_addontest::lua_string(&p.to_string_lossy())).collect::<Vec<_>>().join(", ");
 		before.push_str(&format!("stub.packs.{pack} = {{ {list} }}\n"));
@@ -53,7 +53,7 @@ function walked(from, to)
 end
 {script}"#
 	);
-	let addons = vec![Addon::name("Polestar"), Addon::files("Polestar_Guides", &["MapFrames.lua"])];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])];
 	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_encoding.lua", "stub_packs.lua"], before, addons, script, ..Default::default() }).remove(0))
 }
 

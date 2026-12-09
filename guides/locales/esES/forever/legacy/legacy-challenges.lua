@@ -25,49 +25,49 @@ return {
 	-- {skill:171} Alchemy
 	["Tradeskills: {skill:171}"] = "Profesiones: {skill:171}",
 	-- {skill:171} Alchemy
-	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the Polestar guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "Cada profesión de fabricación da 3 puntos, a 150, 225 y 300. Los rangos cuentan una vez por profesión en toda tu cuenta. Sigue la guía de Polestar \"{skill:171} 1-300\" (Profesiones). Una profesión de fabricación a 150 también desbloquea el sistema de Legado.",
+	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the HopHopQuest guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "Cada profesión de fabricación da 3 puntos, a 150, 225 y 300. Los rangos cuentan una vez por profesión en toda tu cuenta. Sigue la guía de HopHopQuest \"{skill:171} 1-300\" (Profesiones). Una profesión de fabricación a 150 también desbloquea el sistema de Legado.",
 
 	-- Step 5: Tradeskills: Blacksmithing
 	-- {skill:164} Blacksmithing
 	["Tradeskills: {skill:164}"] = "Profesiones: {skill:164}",
 	-- {skill:164} Blacksmithing
-	["Follow the Polestar guide \"{skill:164} 1-300\" (Professions)."] = "Sigue la guía de Polestar \"{skill:164} 1-300\" (Profesiones).",
+	["Follow the HopHopQuest guide \"{skill:164} 1-300\" (Professions)."] = "Sigue la guía de HopHopQuest \"{skill:164} 1-300\" (Profesiones).",
 
 	-- Step 6: Tradeskills: Enchanting
 	-- {skill:333} Enchanting
 	["Tradeskills: {skill:333}"] = "Profesiones: {skill:333}",
 	-- {skill:333} Enchanting
-	["Follow the Polestar guide \"{skill:333} 1-300\" (Professions)."] = "Sigue la guía de Polestar \"{skill:333} 1-300\" (Profesiones).",
+	["Follow the HopHopQuest guide \"{skill:333} 1-300\" (Professions)."] = "Sigue la guía de HopHopQuest \"{skill:333} 1-300\" (Profesiones).",
 
 	-- Step 7: Tradeskills: Engineering
 	-- {skill:202} Engineering
 	["Tradeskills: {skill:202}"] = "Profesiones: {skill:202}",
 	-- {skill:202} Engineering
-	["Follow the Polestar guide \"{skill:202} 1-300\" (Professions)."] = "Sigue la guía de Polestar \"{skill:202} 1-300\" (Profesiones).",
+	["Follow the HopHopQuest guide \"{skill:202} 1-300\" (Professions)."] = "Sigue la guía de HopHopQuest \"{skill:202} 1-300\" (Profesiones).",
 
 	-- Step 8: Tradeskills: Leatherworking
 	-- {skill:165} Leatherworking
 	["Tradeskills: {skill:165}"] = "Profesiones: {skill:165}",
 	-- {skill:165} Leatherworking
-	["Follow the Polestar guide \"{skill:165} 1-300\" (Professions)."] = "Sigue la guía de Polestar \"{skill:165} 1-300\" (Profesiones).",
+	["Follow the HopHopQuest guide \"{skill:165} 1-300\" (Professions)."] = "Sigue la guía de HopHopQuest \"{skill:165} 1-300\" (Profesiones).",
 
 	-- Step 9: Tradeskills: Tailoring
 	-- {skill:197} Tailoring
 	["Tradeskills: {skill:197}"] = "Profesiones: {skill:197}",
 	-- {skill:197} Tailoring
-	["Follow the Polestar guide \"{skill:197} 1-300\" (Professions)."] = "Sigue la guía de Polestar \"{skill:197} 1-300\" (Profesiones).",
+	["Follow the HopHopQuest guide \"{skill:197} 1-300\" (Professions)."] = "Sigue la guía de HopHopQuest \"{skill:197} 1-300\" (Profesiones).",
 
 	-- Step 10: PvP: battleground reputations (Alliance)
 	["PvP: battleground reputations (Alliance)"] = "JcJ: reputaciones de campos de batalla (Alianza)",
-	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Exaltado con cada una de las cuatro facciones de campo de batalla vale un punto. Sigue las guías de reputación de Polestar de la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Islas Lanza Negra (el nuevo campo de batalla de Forever, abierto desde el nivel 30). La ventaja Diplomático del Legado aumenta la reputación ganada."
-	["Exalted with each of the four battleground factions is worth a point. Polestar's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
+	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Exaltado con cada una de las cuatro facciones de campo de batalla vale un punto. Sigue las guías de reputación de HopHopQuest de la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Islas Lanza Negra (el nuevo campo de batalla de Forever, abierto desde el nivel 30). La ventaja Diplomático del Legado aumenta la reputación ganada."
+	["Exalted with each of the four battleground factions is worth a point. HopHopQuest's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
 
 	-- Step 11: PvP: battleground reputations (Horde)
 	["PvP: battleground reputations (Horde)"] = "JcJ: reputaciones de campos de batalla (Horda)",
 
 	-- Step 12: PvP: honor ranks
 	["PvP: honor ranks"] = "JcJ: rangos de honor",
-	["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Los rangos 3, 7, 10, 13 y 14 valen un punto cada uno. Polestar aún no puede leer tu rango más alto, así que márcalos tú mismo. Las reglas de honor de Forever para alcanzar un rango no se han publicado en detalle; en Classic, los rangos dependen de tu posición semanal de honor, y el 13-14 requieren muchas semanas en lo más alto.",
+	["Ranks 3, 7, 10, 13 and 14 are a point each. HopHopQuest cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Los rangos 3, 7, 10, 13 y 14 valen un punto cada uno. HopHopQuest aún no puede leer tu rango más alto, así que márcalos tú mismo. Las reglas de honor de Forever para alcanzar un rango no se han publicado en detalle; en Classic, los rangos dependen de tu posición semanal de honor, y el 13-14 requieren muchas semanas en lo más alto.",
 	["enemy players for honor until PvP Rank 3"] = "jugadores enemigos por honor hasta el rango JcJ 3",
 	["enemy players for honor until PvP Rank 7"] = "jugadores enemigos por honor hasta el rango JcJ 7",
 	["enemy players for honor until PvP Rank 10"] = "jugadores enemigos por honor hasta el rango JcJ 10",
@@ -85,7 +85,7 @@ return {
 	["Adventure: explore the world map"] = "Aventura: explora el mapa del mundo",
 	-- {zone:2548} Riverglades · {zone:2652} Shen'dralas · {zone:2482} Mount Hyjal
 	["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character. Forever's new zones are part of the map: the {zone:2548}, {zone:2652} and {zone:2482}, a level 60 zone."] = "Explorar todo el mapa del mundo con un personaje vale un punto y también puede desbloquear el sistema de Legado. Todo debe hacerse con el mismo personaje. Las nuevas zonas de Forever forman parte del mapa: {zone:2548}, {zone:2652} y {zone:2482}, una zona de nivel 60.",
-	["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Sigue las guías de Exploración de Polestar: Exploración: Los Reinos del Este 1-30, 30-45 y 45-60, y Exploración: Kalimdor 1-30, 30-45 y 45-60. Registran cada área a medida que la descubres. Exploración: Isla de Zephras cubre la isla de los cielonatos; aún no está confirmado si su mapa cuenta para este desafío.",
+	["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Sigue las guías de Exploración de HopHopQuest: Exploración: Los Reinos del Este 1-30, 30-45 y 45-60, y Exploración: Kalimdor 1-30, 30-45 y 45-60. Registran cada área a medida que la descubres. Exploración: Isla de Zephras cubre la isla de los cielonatos; aún no está confirmado si su mapa cuenta para este desafío.",
 	["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "Este paso aún no puede comprobar todo el mapa por sí solo; será un objetivo registrado cuando se recojan los id de logros de Legado.",
 
 	-- Step 15: Adventure: Lord Valthalak
@@ -190,8 +190,8 @@ return {
 	-- ["Adventure: {quest:8999} (Alliance)"] = "Aventura: {quest:8999} (Alianza)",
 	-- ["Adventure: {quest:9007} (Horde)"] = "Aventura: {quest:9007} (Horda)",
 	-- ["Blizzard counts four battleground reputations, but our faction data has three per side ({zone:1460}, {zone:1461}, {zone:1459}). The fourth is likely tied to Forever's new PvP content; check the in-game Legacy panel."] = "Blizzard cuenta cuatro reputaciones de campos de batalla, pero nuestros datos de facciones tienen tres por bando ({zone:1460}, {zone:1461}, {zone:1459}). La cuarta probablemente está ligada al nuevo contenido JcJ de Forever; consulta el panel de Legado del juego.",
-	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "Exaltado con cada facción de campo de batalla vale un punto (4 en total; esta página muestra tres, mira la nota). Sigue las guías de reputación de Polestar Reputación: Garganta Grito de Guerra, Reputación: Cuenca de Arathi y Reputación: Valle de Alterac. La ventaja de Legado Diplomático aumenta la reputación obtenida.",
-	-- ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Exaltado con cada una de las cuatro facciones de campo de batalla vale un punto. Sigue las guías de reputación de Polestar de la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Islas Lanza Negra (el nuevo campo de batalla de Forever, abierto desde el nivel 30). La ventaja Diplomático del Legado aumenta la reputación ganada.",
+	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "Exaltado con cada facción de campo de batalla vale un punto (4 en total; esta página muestra tres, mira la nota). Sigue las guías de reputación de HopHopQuest Reputación: Garganta Grito de Guerra, Reputación: Cuenca de Arathi y Reputación: Valle de Alterac. La ventaja de Legado Diplomático aumenta la reputación obtenida.",
+	-- ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Exaltado con cada una de las cuatro facciones de campo de batalla vale un punto. Sigue las guías de reputación de HopHopQuest de la Garganta Grito de Guerra, la Cuenca de Arathi, el Valle de Alterac y las Islas Lanza Negra (el nuevo campo de batalla de Forever, abierto desde el nivel 30). La ventaja Diplomático del Legado aumenta la reputación ganada.",
 	-- ["Forever adds the dungeons {area:16919} and {area:153}; their bosses and brackets are not in our data yet."] = "Forever añade las mazmorras {area:16919} y {area:153}; sus jefes y tramos aún no están en nuestros datos.",
 	-- ["Forever's new dungeons"] = "Las nuevas mazmorras de Forever",
 	-- ["Killing {npc:10184} is a point. In Classic her lair needs an attunement: {item:16309} for the Alliance, {item:16663} for the Horde."] = "Matar a {npc:10184} vale un punto. En Classic su guarida requiere una armonización: {item:16309} para la Alianza, {item:16663} para la Horda.",

@@ -1,11 +1,11 @@
-# Translating Polestar
+# Translating HopHopQuest
 
-Polestar follows the game's language: a German client reads Polestar's
+HopHopQuest follows the game's language: a German client reads HopHopQuest's
 interface in German, and any text without a translation in English. The
 translation tools are adapted from Ding! by Yendi (@moust4ki), GPL-3.0.
 `forge i18n` is Forge's command ([forge/i18n.md](forge/i18n.md); in a checkout,
 `cargo run --release -p forge -- i18n ...` in `rust/`); the names addons are
-`forge data names`, and `i18n fit` still runs on `node tools/polestar.js`.
+`forge data names`, and `i18n fit` still runs on `node tools/hophopquest.js`.
 
 ## Languages
 
@@ -30,17 +30,17 @@ Spain's and Latin America's clients use different words for game terms
 ## The file
 
 Each language has one file, `Interface.lua` in its language folder
-`addon/Polestar_<locale>` (Polestar loads the folder of the language it shows:
-the client's, or the one chosen with `/polestar language`), and one for the
+`addon/HopHopQuest_<locale>` (HopHopQuest loads the folder of the language it shows:
+the client's, or the one chosen with `/hophopquest language`), and one for the
 optional Recorder's few chat lines,
-`addon/Polestar_Recorder/Locales/<locale>.lua`, written the same way (the
+`addon/HopHopQuest_Recorder/Locales/<locale>.lua`, written the same way (the
 Recorder's starts with `local _, ns = ...` and checks the client's locale,
 `GetLocale()`):
 
 ```lua
 -- German (deDE). ...
 
-local ns = Polestar
+local ns = HopHopQuest
 if not (ns and ns.Names and ns.Names.Language and ns.Names.Language() == "deDE") then return end
 local L = ns.L
 
@@ -77,7 +77,7 @@ Keep `|4singular:plural;` (translate both forms), `|cAARRGGBB…|r` colours and
 
 ## Game terms and the glossary
 
-Where the game names something itself, Polestar shows the game's word and
+Where the game names something itself, HopHopQuest shows the game's word and
 there is nothing to translate: reputation standings, item qualities, the
 Alliance and the Horde, gear slots, the Dungeon Journal.
 
@@ -108,11 +108,11 @@ for your language from
   gained to the file, commented out at the end of its file's group, and moves
   translations of texts the code lost to the block at the end. It never
   changes a line that holds a translation. A language named that has no file
-  gets one, loaded from `addon/Polestar/Core/Core.xml` (a new Recorder file
-  goes in `Polestar_Recorder.toc` by hand). Without a locale it updates every
-  existing file. It covers Polestar and the Recorder; `--addon
-  Polestar_Recorder` (or `Polestar`) limits it, and `status`, `keys` and
-  `import` to that one (Polestar's by default).
+  gets one, loaded from `addon/HopHopQuest/Core/Core.xml` (a new Recorder file
+  goes in `HopHopQuest_Recorder.toc` by hand). Without a locale it updates every
+  existing file. It covers HopHopQuest and the Recorder; `--addon
+  HopHopQuest_Recorder` (or `HopHopQuest`) limits it, and `status`, `keys` and
+  `import` to that one (HopHopQuest's by default).
 - `forge i18n check [<locale>...]` lists each language's
   translated and missing counts and fails on a file Lua cannot load, a stale
   key (a translated text the code no longer has, outside the end block), a key
@@ -127,7 +127,7 @@ for your language from
   `{ ["English"] = "translation" }`, sets `L["English"] = "..."`, or calls
   `ns.AddTranslations` (Ding!'s layout). It fills only texts not translated
   yet, refuses a broken format, and puts texts the code lacks in the end block.
-- `node tools/polestar.js i18n fit [<locale>[=<file>]...]` lays out every
+- `node tools/hophopquest.js i18n fit [<locale>[=<file>]...]` lays out every
   preview scene and every Options page in English and each language, and
   lists the translated text the window would cut with an ellipsis or let
   cross its edge (`deDE=my-deDE.lua` checks a file of your own). Write your
@@ -168,10 +168,10 @@ text looked up through a variable (`L[category]`) must be listed in
 read from `data/codex/attunements.json` there); a generator writes its
 prose as literal keys (`forge data talents build`: the plan notes in `Talents/Builds.lua`).
 Data that names a game thing carries its id, never its English name alone, so
-the display can ask `Polestar.Names` for it. A game term the client names
+the display can ask `HopHopQuest.Names` for it. A game term the client names
 (`ITEM_QUALITY3_DESC`, `FACTION_HORDE`…) is read from the client, not put in
 `L`, and its English value goes in `tests/lua/wow_stub.lua`. Tests that need a
-translated client fake a language Polestar does not ship:
+translated client fake a language HopHopQuest does not ship:
 `fakeLocale('itIT', { ... })` (`tests/helpers/locale.js`; in Rust,
 `forge_addontest::locale::fake_locale`).
 
@@ -187,7 +187,7 @@ names, the player's name) comes back as a placeholder holding no word. Scenes th
 drive the windows: the guide window step by step with every tooltip, all
 guides (both with every step shown, whatever class, race or faction it is
 for), the welcome, the picker, Options, Lookup, Dungeons, Rares, talents,
-the journey planner, Polestar's tooltip lines, every slash command, the world
+the journey planner, HopHopQuest's tooltip lines, every slash command, the world
 map and alerts, and the Recorder. Every text the addons put up is recorded
 (font strings and buttons, tooltips, chat, popups, menus) with its scene and
 the line that set it.
@@ -201,9 +201,9 @@ the language's own or `data/i18n/leaks-allow.json` allows it:
   what is the same in every language (products, slash commands and their
   arguments, tokens, formats): a translation that equals its English, or
   copies most of it, teaches nothing.
-- **Names the client gave.** Every name `Polestar.Names` returned in the run
+- **Names the client gave.** Every name `HopHopQuest.Names` returned in the run
   is the client's, in whole and by its words.
-- **The allow list**: product and people's names (Polestar, Discord, TomTom,
+- **The allow list**: product and people's names (HopHopQuest, Discord, TomTom,
   the font credits...), terms every client shows in English (XP, PvP, Shift,
   Ctrl+C), patterns for links, files, versions, slash commands with their
   documented arguments (`slashArguments` and every registered command; the
@@ -218,17 +218,17 @@ text repeats it. Each finding names its source:
   empty (`i18n sync`, then translate it);
 - **guide text not translated**: a guide text its texts file leaves empty
   (`i18n guides sync`);
-- **name missing from the names pack**: `Polestar.Names` was asked and had no
+- **name missing from the names pack**: `HopHopQuest.Names` was asked and had no
   name, so the guide's English showed (`forge data names`);
-- **English name, Polestar.Names not asked**: the code shows a name from a
-  guide or the data without asking `Polestar.Names` for it by its id;
+- **English name, HopHopQuest.Names not asked**: the code shows a name from a
+  guide or the data without asking `HopHopQuest.Names` for it by its id;
 - **English a translation keeps**: the words are ones a translation of the
   language writes as in English (a Forever-only place such as Hyjal Summit);
 - **English in the code**: a literal or a data text that does not go through
   `L`.
 
 `data/i18n/leaks-baseline.json` lists, per language, what cannot be
-fixed in Polestar yet, each with a reason and the scenes it shows in: names
+fixed in HopHopQuest yet, each with a reason and the scenes it shows in: names
 as `"kind:id"` (`no-source`: no source of `forge data names` has it, mostly
 Forever's own NPCs, objects and items, which the client shows once the
 player has seen them, and `objective:<quest>`, a dungeon quest's objective
@@ -255,7 +255,7 @@ install with its own warnings, so the scenes skip, as on CI; run
 `i18n leaks` before a pull request that changes what the addon shows. A text that is right
 to show in Latin letters goes on the allow list with the reason in its group,
 never to make a finding go away. Developer output stays English on purpose:
-the guide lines `/polestar where` prints and the details block of a bug
+the guide lines `/hophopquest where` prints and the details block of a bug
 report, both read by maintainers, are on the allow list.
 
 ## Game names
@@ -263,8 +263,8 @@ report, both read by maintainers, are on the allow list.
 Names of quests, NPCs, objects, items, instances, dungeon encounters,
 factions and flight points are not translated by hand: they are the game's
 own. A client in another language reads them from the client where it has
-them (quest titles, item names) and from Polestar's names of its
-language (`Names.lua` in the language folder `Polestar_<locale>`), loaded only on that client. A name no
+them (quest titles, item names) and from HopHopQuest's names of its
+language (`Names.lua` in the language folder `HopHopQuest_<locale>`), loaded only on that client. A name no
 source has stays English. The client is the truth: a name it shows in play
 (an NPC targeted, moused over or talked to, a quest-giving object opened) is
 kept, per language, and shown from then on. The subzone names the arrow
@@ -297,7 +297,7 @@ docs/ARCHITECTURE.md, "Names", has the details.
   DingDB (tell Yendi, then move the pin to his new commit and rebuild) or,
   for one only pfQuest has, in pfQuest.
 - Names the client shows players that no table holds (its cache of what the
-  server sent it, or the names Polestar learned in play) go in
+  server sent it, or the names HopHopQuest learned in play) go in
   `data/i18n/names-observed/<locale>.json`: one record per name, `token`
   (`quest:`, `npc:`, `object:` or `item:` and the id), `name` as the client
   showed it, `source` (`client-wdb` or `client-learning`), `build` (the client
@@ -320,7 +320,7 @@ docs/ARCHITECTURE.md, "Names", has the details.
 
 ### Capture missing NPC names in the client
 
-The optional contributor addon in `tools/dev/PolestarNpcNameCapture` queries
+The optional contributor addon in `tools/dev/HopHopQuestNpcNameCapture` queries
 NPC tooltips in your Forever client's language. It queries only missing
 Codex NPC names and only runs when you start it.
 
@@ -333,19 +333,19 @@ Codex NPC names and only runs when you start it.
    node tools/dev/npc-name-capture.js targets deDE > Targets.lua
    ```
 
-2. Copy the `PolestarNpcNameCapture` folder to Forever's `Interface/AddOns/`
+2. Copy the `HopHopQuestNpcNameCapture` folder to Forever's `Interface/AddOns/`
    and put `Targets.lua` in that folder. Enable the addon and reload. Run
    `/psnpcname start`. Use `/psnpcname status` for progress and
    `/psnpcname stop` to pause. Start again to resume missing lookups on
    the same client build. Reload after a run or stop to save the names.
 
-3. Copy `PolestarNpcNameCapture.lua` from your account's `SavedVariables`
+3. Copy `HopHopQuestNpcNameCapture.lua` from your account's `SavedVariables`
    directory (under `WTF/Account/`) to `data/local/` in the checkout.
    Use the same Codex file for export and supply the issue or PR number
    for the new records. For example, for issue 1234 and a German capture:
 
    ```sh
-   node tools/dev/npc-name-capture.js export data/local/PolestarNpcNameCapture.lua 1234 > data/local/deDE.json
+   node tools/dev/npc-name-capture.js export data/local/HopHopQuestNpcNameCapture.lua 1234 > data/local/deDE.json
    ```
 
 The export includes the existing observations. It keeps the client text,
@@ -359,17 +359,17 @@ the reviewed JSON. The capture addon is installed manually for contributions.
 
 The game's AddOns list shows each addon's title and notes in the client's
 language from its TOC's `## Title-<locale>` and `## Notes-<locale>`. Every
-Polestar addon's are written once in `rust/crates/forge-guide/src/toc.rs`, and in `tools/lib/i18n/toc.js` for the JS builders (Polestar and
+HopHopQuest addon's are written once in `rust/crates/forge-guide/src/toc.rs`, and in `tools/lib/i18n/toc.js` for the JS builders (HopHopQuest and
 Codex stay as they are); the generated TOCs take them from there, the
-hand-written ones (Polestar, Polestar_Nav, Polestar_ItemDB,
-Polestar_Recorder) carry the same lines, and the forge-i18n tests check
+hand-written ones (HopHopQuest, HopHopQuest_Nav, HopHopQuest_ItemDB,
+HopHopQuest_Recorder) carry the same lines, and the forge-i18n tests check
 that every TOC under `addon/` has all nine and that they match.
 
 ## Guide texts
 
 A guide's own words (its title, why and route-choice lines, each step's title
 and tip, each goal's note and label) are translated per pack, in the
-pack's `locales/` folder: `guides/locales/<locale>/` for Polestar's own, one
+pack's `locales/` folder: `guides/locales/<locale>/` for HopHopQuest's own, one
 file per guide at the guide's path (`forever/alliance/02-westfall.lua`), plus
 `_pack.lua` for the pack's own texts (its title and notes, its guides' menu
 folders). A file returns the English of each text with its translation:
@@ -396,7 +396,7 @@ return {
 - A name the text uses in the English plural stays words ("Harvest
   Watchers"): the comment `-- plural, as words: Harvest Watchers = {npc:115}
   Harvest Watcher` gives its NPC. Translate the plural yourself from the
-  game's singular name (`Polestar_<locale>/Names.lua`, `forge data names`), or, where
+  game's singular name (`HopHopQuest_<locale>/Names.lua`, `forge data names`), or, where
   the game has no name for it in your language, write the singular's token
   in the translation: `"Bandidos ({npc:251918})"`, `"{npc:251918} ×8"`. A
   token of that line is allowed though the English has none.
@@ -416,9 +416,9 @@ return {
 
 The compiler puts each language's translations into the pack's texts addon
 for it, `<pack folder>_<locale>`, which only that client loads, on demand
-(docs/PACK_FORMAT.md, "Texts addons"). Polestar's own guides are the
-exception: their texts go into the language folder `Polestar_<locale>`
-(`Polestar_deDE`), beside the game's names in that language, one folder per
+(docs/PACK_FORMAT.md, "Texts addons"). HopHopQuest's own guides are the
+exception: their texts go into the language folder `HopHopQuest_<locale>`
+(`HopHopQuest_deDE`), beside the game's names in that language, one folder per
 language in the AddOns list. Commit the locale files and the texts `compile`
 writes.
 
@@ -456,7 +456,7 @@ data (`tools/lib/data/pinned.js`).
 ## Adding a language
 
 Add it to `LOCALES` in `rust/crates/forge-guide/src/locales.rs` and `tools/lib/i18n/locales.js` with its status and
-translators (and to `ns.AI_LOCALES` in `addon/Polestar/Core/Init.lua` when its
+translators (and to `ns.AI_LOCALES` in `addon/HopHopQuest/Core/Init.lua` when its
 status is `ai`), then run `forge i18n sync <locale>`.
 
 ## Reviewing an AI-made language
@@ -464,4 +464,4 @@ status is `ai`), then run `forge i18n sync <locale>`.
 Play with it, correct what reads wrong, and open a pull request that also
 sets its `status` to `"reviewed"` with your name in `translators`
 (`rust/crates/forge-guide/src/locales.rs` and `tools/lib/i18n/locales.js`) and removes it from `ns.AI_LOCALES`
-(`addon/Polestar/Core/Init.lua`).
+(`addon/HopHopQuest/Core/Init.lua`).

@@ -1,5 +1,5 @@
 //! Attunements and keys: the builder (tools/lib/codex/attunements.js through the journal), the cited goal table
-//! (data/codex/attunements.json), the runtime's states and guide (addon/Polestar/Dungeons/Attune.lua) in the real
+//! (data/codex/attunements.json), the runtime's states and guide (addon/HopHopQuest/Dungeons/Attune.lua) in the real
 //! engine over the stub world, and the Attunement tab (UI/Dungeons.lua) over the fake engine of
 //! tests/lua/stub_ui.lua.
 //!
@@ -304,7 +304,7 @@ fn golden_path() -> std::path::PathBuf {
 // Every attunement and key as our pipeline builds it from the local Codex (data/forever/codex) and the cited
 // table, step by step, against the reviewed list in tests/fixtures/codex/attunements-golden.json (the 0.4.3 audit:
 // each chain checked against Forever's quest data and the game's quest text): a Codex change that alters an
-// attunement fails here until its new steps are reviewed. POLESTAR_WRITE_GOLDEN=1 writes the list anew.
+// attunement fails here until its new steps are reviewed. HOPHOPQUEST_WRITE_GOLDEN=1 writes the list anew.
 #[test]
 fn with_the_local_codex_every_attunement_builds_the_reviewed_steps_and_each_cited_inside_place_is_one_the_codex_lacks() {
 	forge_addontest::needs!("codex/quests.json", "codex/items.json", "codex/npcs.json", "codex/objects.json", "codex/factions.json", "codex/instances.json");
@@ -330,8 +330,8 @@ fn with_the_local_codex_every_attunement_builds_the_reviewed_steps_and_each_cite
 		}
 	}
 	let built = Value::Object(built);
-	if std::env::var_os("POLESTAR_WRITE_GOLDEN").is_some() {
-		let file = json!({ "_about": "Every attunement and key our pipeline builds from the Codex (tools/lib/codex/attunements.js, forge_data::codex::attune), one line per step, reviewed in the 0.4.3 audit. The dungeons-attune addontest compares the build with it; POLESTAR_WRITE_GOLDEN=1 rewrites it after a reviewed change.", "attunements": built });
+	if std::env::var_os("HOPHOPQUEST_WRITE_GOLDEN").is_some() {
+		let file = json!({ "_about": "Every attunement and key our pipeline builds from the Codex (tools/lib/codex/attunements.js, forge_data::codex::attune), one line per step, reviewed in the 0.4.3 audit. The dungeons-attune addontest compares the build with it; HOPHOPQUEST_WRITE_GOLDEN=1 rewrites it after a reviewed change.", "attunements": built });
 		std::fs::write(golden_path(), format!("{}\n", serde_json::to_string_pretty(&file).unwrap())).unwrap();
 	}
 	let golden: Value = serde_json::from_str(&std::fs::read_to_string(golden_path()).unwrap()).unwrap();
@@ -345,7 +345,7 @@ fn with_the_local_codex_every_attunement_builds_the_reviewed_steps_and_each_cite
 			diff.push(format!("{k}:\n  reviewed {}\n  built    {}", want[k], built[k]));
 		}
 	}
-	assert!(diff.is_empty(), "attunements differ from the reviewed list (review, then POLESTAR_WRITE_GOLDEN=1):\n{}", diff.join("\n"));
+	assert!(diff.is_empty(), "attunements differ from the reviewed list (review, then HOPHOPQUEST_WRITE_GOLDEN=1):\n{}", diff.join("\n"));
 	// Every cited `inside` place is one a chain meets, of an NPC or object that has no spawn and that the Codex
 	// places in no instance (the guide reads the Codex's instance itself; Drakkisath's Brand, Franclorn's monument,
 	// Doan's Strongbox and the Inconspicuous Documents are the Codex's). A place cited for a quest of a raid Forever
@@ -375,11 +375,11 @@ fn with_the_local_codex_every_attunement_builds_the_reviewed_steps_and_each_cite
 	assert!(by["blackrock-spire"].is_null(), "Forever removed the Seal of Ascension");
 }
 
-/// The Codex pack a real guide reads: $POLESTAR_CODEX_DIR (a Polestar_Codex folder), else addon/Polestar_Codex
+/// The Codex pack a real guide reads: $HOPHOPQUEST_CODEX_DIR (a HopHopQuest_Codex folder), else addon/HopHopQuest_Codex
 /// (`forge data codex`), loaded when asked as in game.
 fn real_pack_lua() -> Option<String> {
-	let dir = std::env::var_os("POLESTAR_CODEX_DIR").map_or_else(|| addons_dir().join("Polestar_Codex"), std::path::PathBuf::from);
-	let toc = std::fs::read_to_string(dir.join("Polestar_Codex.toc")).ok()?;
+	let dir = std::env::var_os("HOPHOPQUEST_CODEX_DIR").map_or_else(|| addons_dir().join("HopHopQuest_Codex"), std::path::PathBuf::from);
+	let toc = std::fs::read_to_string(dir.join("HopHopQuest_Codex.toc")).ok()?;
 	let frames: Value = serde_json::from_str(&std::fs::read_to_string(root().join("data/forever/map-frames.json")).ok()?).ok()?;
 	let files: Vec<String> = toc.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(|f| serde_json::to_string(&join(&dir, f).to_string_lossy()).unwrap()).collect();
 	let mut maps = Vec::new();
@@ -392,7 +392,7 @@ fn real_pack_lua() -> Option<String> {
 		"do
   local __files, __load = {{ {} }}, C_AddOns.LoadAddOn
   function C_AddOns.LoadAddOn(name)
-    if name ~= \"Polestar_Codex\" then return __load(name) end
+    if name ~= \"HopHopQuest_Codex\" then return __load(name) end
     if not stub.addonsLoaded[name] then
       for _, f in ipairs(__files) do dofile(f) end
       stub.addonsLoaded[name] = true
@@ -414,18 +414,18 @@ local w = stub.world
 #[test]
 fn with_the_built_codex_the_sewer_key_guide_reads_like_a_route_and_the_closed_molten_core_has_none() {
 	let Some(packs) = real_pack_lua() else {
-		eprintln!("skipped: no Codex pack (forge data codex, or POLESTAR_CODEX_DIR) or no data/forever/map-frames.json");
+		eprintln!("skipped: no Codex pack (forge data codex, or HOPHOPQUEST_CODEX_DIR) or no data/forever/map-frames.json");
 		return;
 	};
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{packs}\nw.level, w.race, w.raceName, w.faction = 60, \"Orc\", \"Orc\", \"Horde\"\nw.class, w.className = \"WARRIOR\", \"WARRIOR\"\nw.moveTo(1454, 50, 70)"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])],
 		login: true,
 		script: format!(
 			"{LUA}\n{}",
 			r#"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local function full(def)
 	local out = {}
@@ -526,7 +526,7 @@ fn maps_lua(codex: &Value) -> String {
 }
 
 const LUA: &str = r#"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 local function att(key, id) for _, a in ipairs(D.Attunements(key)) do if a.id == id then return a end end end
 local function states(key, id)
 	local st = D.AttunementState(att(key, id))
@@ -551,10 +551,10 @@ const UI_PRELUDE: &str = r#"uistub.install()
 stub.login()
 uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 18, "Tauren", "WARRIOR", "Horde"
 local done, log = {}, {}
-Polestar.Compat.IsQuestCompleted = function(id) return done[id] or false end
-Polestar.Compat.IsOnQuest = function(id) return log[id] or false end
-Polestar.Compat.IsQuestReadyForTurnIn = function() return false end
-local DS = Polestar.UI.DungeonsSection
+HopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end
+HopHopQuest.Compat.IsOnQuest = function(id) return log[id] or false end
+HopHopQuest.Compat.IsQuestReadyForTurnIn = function() return false end
+local DS = HopHopQuest.UI.DungeonsSection
 local function plain(s) return (s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
 local function rows()
 	local out = {}
@@ -563,7 +563,7 @@ local function rows()
 end
 local function tabs()
 	local out = {}
-	for _, t in ipairs(PolestarPicker.tabButtons) do if t:IsShown() then out[#out + 1] = t.Label:GetText() end end
+	for _, t in ipairs(HopHopQuestPicker.tabButtons) do if t:IsShown() then out[#out + 1] = t.Label:GetText() end end
 	return out
 end
 "#;
@@ -598,7 +598,7 @@ impl Fx {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before,
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml", "Dungeons/Dungeons.xml"])],
 			login: true,
 			script: format!("{LUA}\n{script}"),
 			..Default::default()
@@ -613,7 +613,7 @@ impl Fx {
 		emitted(&RunAddon {
 			stubs: vec!["stub_ui.lua"],
 			before: format!("{}\n{locale}", self.pack.stub_lua),
-			addons: vec![Addon::files("Polestar", &UI_FILES)],
+			addons: vec![Addon::files("HopHopQuest", &UI_FILES)],
 			script: UI_PRELUDE.to_string() + script,
 			..Default::default()
 		})
@@ -679,8 +679,8 @@ local last = def.steps[#def.steps]
 emit({ title = def.title, steps = describe(def), goto = { last.goals[2].map, last.goals[2].x, last.goals[2].y, last.goals[2].text }, note = last.goals[1].text })
 local gid = D.Attune("wailing-caverns", "fang")
 local tabs = {}
-for i, t in ipairs(Polestar.Engine.GetTabs()) do tabs[i] = t.guideId end
-local E = Polestar.Engine
+for i, t in ipairs(HopHopQuest.Engine.GetTabs()) do tabs[i] = t.guideId end
+local E = HopHopQuest.Engine
 local enter = E.GetStepView(E.GetStepCount()).goals[2]
 emit({ gid = gid, tabs = tabs, enter = enter.text, header = enter.header or false })
 stub.world.complete({ 90002, 90003 })
@@ -810,7 +810,7 @@ local within = {}
 for j, goal in ipairs(def.steps[1].goals) do within[j] = goal.within or false end
 local way = def.steps[1].goals[2]
 emit({ steps = describe(def), at = at, notes = notes, within = within, way = { entrance = way.entrance or false, instance = way.instance or false, text = way.text or false, party = way.group and way.group.kind or false } })
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 D.Attune("wailing-caverns", "heart")
 stub.advance(0.6)
 local walk = {}
@@ -903,7 +903,7 @@ end
 emit({{ steps = describe(def), ghost = ghost }})
 D.Attune("wailing-caverns", "fang")
 stub.advance(0.6)
-SIM_GUIDE = Polestar.Engine.GetGuide()
+SIM_GUIDE = HopHopQuest.Engine.GetGuide()
 {SIMULATE}"#,
 			SIMULATE = SIMULATE.as_str()
 		),
@@ -952,8 +952,8 @@ fn issue_3613_a_lookup_quest_guide_sends_a_drop_from_inside_an_instance_to_its_e
 	let out = f.run(
 		&pk,
 		r#"
-Polestar.Set("lookup.enabled", true)
-local def, why = Polestar.Lookup.BuildGuide("quest", 90062)
+HopHopQuest.Set("lookup.enabled", true)
+local def, why = HopHopQuest.Lookup.BuildGuide("quest", 90062)
 local goals = {}
 for i, goal in ipairs(def and def.steps[1].goals or {}) do goals[i] = goal.t .. " " .. (goal.map and table.concat({ goal.map, goal.x, goal.y }, " ") or "nowhere") end
 emit({ why = why or false, goals = goals, note = def and def.steps[1].note or false })"#,
@@ -980,8 +980,8 @@ fn issue_4895_free_mode_sends_a_drop_from_inside_an_instance_to_its_entrance_not
 	let scene = r#"
 stub.world.accept(90062, { { text = "Head of Kresh: 0/1", required = 1, type = "item" } }, "What Comes Around")
 stub.advance(1)
-assert(Polestar.Free.Load())
-local steps, info = Polestar.Free.Steps()
+assert(HopHopQuest.Free.Load())
+local steps, info = HopHopQuest.Free.Steps()
 local goals = {}
 for i, goal in ipairs(steps[1] and steps[1].goals or {}) do goals[i] = goal.t .. " " .. (goal.map and table.concat({ goal.map, goal.x, goal.y }, " ") or "nowhere") end
 local p = info.rows[1] and info.rows[1].place
@@ -1014,8 +1014,8 @@ fn issue_4148_a_lookup_quest_guide_sends_an_item_made_from_a_drop_inside_an_inst
 	let out = f.run(
 		&pk,
 		r#"
-Polestar.Set("lookup.enabled", true)
-local def, why = Polestar.Lookup.BuildGuide("quest", 90062)
+HopHopQuest.Set("lookup.enabled", true)
+local def, why = HopHopQuest.Lookup.BuildGuide("quest", 90062)
 local goals = {}
 for i, goal in ipairs(def and def.steps[1].goals or {}) do goals[i] = goal.t .. " " .. (goal.map and table.concat({ goal.map, goal.x, goal.y }, " ") or "nowhere") end
 emit({ why = why or false, goals = goals, note = def and def.steps[1].note or false })"#,
@@ -1150,7 +1150,7 @@ fn the_attunement_tab_the_head_with_its_facts_and_note_a_row_per_step_of_this_si
 	let f = Fx::new();
 	let out = f.run_ui(
 		r#"
-Polestar.Dungeons.Open("wailing-caverns")
+HopHopQuest.Dungeons.Open("wailing-caverns")
 DS.SetTab("attune")
 local h = DS.atts[1]
 emit({ tab = DS.Tab(), tabs = tabs(), title = h.Title:GetText(), meta = h.Meta:GetText(), note = h.Note:GetText(), chip = h.State:IsShown(),
@@ -1159,10 +1159,10 @@ done[90001] = true
 log[90002] = true
 DS.Render()
 local asked = {}
-Polestar.Dungeons.Attune = function(key, id) asked[#asked + 1] = key .. ":" .. id return "lookup/attune/" .. key .. ":" .. id end
+HopHopQuest.Dungeons.Attune = function(key, id) asked[#asked + 1] = key .. ":" .. id return "lookup/attune/" .. key .. ":" .. id end
 h.Guide:Click()
-emit({ chip = h.State.Text:GetText(), rows = rows(), asked = asked, hub = PolestarPicker:IsShown() })
-Polestar.Dungeons.Open("deadmines")
+emit({ chip = h.State.Text:GetText(), rows = rows(), asked = asked, hub = HopHopQuestPicker:IsShown() })
+HopHopQuest.Dungeons.Open("deadmines")
 local tabsDm = tabs()
 DS.SetTab("attune")
 emit({ tabs = tabsDm, heads = { DS.atts[1].Title:GetText(), DS.atts[2] and DS.atts[2]:IsShown() or false }, rows = rows(), owned = DS.atts[1].Owned:GetText() })"#,
@@ -1201,7 +1201,7 @@ fn the_attunement_tab_the_kind_beside_the_title_is_in_the_client_language() {
 	let f = Fx::new();
 	let out = f.run_ui(
 		r#"
-Polestar.Dungeons.Open("wailing-caverns")
+HopHopQuest.Dungeons.Open("wailing-caverns")
 DS.SetTab("attune")
 emit(DS.atts[1].Meta:GetText())"#,
 		&fake_locale("itIT", &[("Attunement", "Zugangsquest"), ("Everyone entering needs it", "Jeder braucht sie"), ("From level %d", "Ab Stufe %d")]),
@@ -1210,7 +1210,7 @@ emit(DS.atts[1].Meta:GetText())"#,
 }
 
 // The next step of a chest (the Tome of Dalaran's Black Tome) names its object in the client's language
-// (Polestar.Names), and in English where the language has no name for it, as the drop and gift steps' NPCs do:
+// (HopHopQuest.Names), and in English where the language has no name for it, as the drop and gift steps' NPCs do:
 // a Russian client read "(источник: Black Tome)" before.
 #[test]
 fn the_next_step_names_its_object_in_the_client_language_and_in_english_where_it_has_none() {
@@ -1218,9 +1218,9 @@ fn the_next_step_names_its_object_in_the_client_language_and_in_english_where_it
 	let out = f.run_ui(
 		r#"
 local step = { kind = "object", item = { id = 276561, name = "Black Tome" }, object = { kind = "object", id = 659376, name = "Black Tome" } }
-emit(Polestar.UI.Attunements.StepWords(step, "open"))
-Polestar.Names.AddChunk("itIT", "object", 659376, 659376, "\n659376\tTomo nero\n")
-emit(Polestar.UI.Attunements.StepWords(step, "open"))"#,
+emit(HopHopQuest.UI.Attunements.StepWords(step, "open"))
+HopHopQuest.Names.AddChunk("itIT", "object", 659376, 659376, "\n659376\tTomo nero\n")
+emit(HopHopQuest.UI.Attunements.StepWords(step, "open"))"#,
 		&fake_locale("itIT", &[("%s from %s", "%s da %s")]),
 	);
 	assert_eq!(out, vec![json!("Black Tome da Black Tome"), json!("Black Tome da Tomo nero")]);
@@ -1231,7 +1231,7 @@ fn the_next_step_uses_client_names_for_quest_givers_items_and_their_sources() {
 	let f = Fx::new();
 	let out = f.run_ui(
 		r#"
-local stepWords, names = Polestar.UI.Attunements.StepWords, Polestar.Names
+local stepWords, names = HopHopQuest.UI.Attunements.StepWords, HopHopQuest.Names
 local npc = { kind = "npc", id = 31, name = "Elizabeth" }
 local item = { id = 42, name = "Key" }
 local object = { kind = "object", id = 53, name = "Door" }
@@ -1275,7 +1275,7 @@ fn the_attunements_section_lists_this_side_s_attunements_with_their_progress_nex
 	let f = Fx::new();
 	let out = f.run_ui(
 		r#"
-local AT, P, D = Polestar.UI.Attunements, Polestar.UI.Picker, Polestar.Dungeons
+local AT, P, D = HopHopQuest.UI.Attunements, HopHopQuest.UI.Picker, HopHopQuest.Dungeons
 local rail = {}
 for _, it in ipairs(P.RailItems()) do rail[#rail + 1] = it.key end
 AT.Show()
@@ -1303,13 +1303,13 @@ AT.Render()
 local asked = {}
 D.Attune = function(key, id) asked[#asked + 1] = key .. ":" .. id return "lookup/attune/" .. key .. ":" .. id end
 for _, c in ipairs(AT.cards) do if c:IsShown() and c.psId == "fang" then c.Guide:Click() end end
-Polestar.Dungeons.Open("wailing-caverns")
+HopHopQuest.Dungeons.Open("wailing-caverns")
 DS.SetTab("attune")
 DS.atts[1].Guide:Click()
 local _, _, pg = DS.Frames()
 emit({ progress = list(), counted = counted("wailing-caverns", "fang"), asked = asked, link = pg.AttLink and pg.AttLink:IsShown() and pg.AttLink.Label:GetText() or false })
 -- Fang's raid not open yet; the Smelting Key in the bags.
-Polestar.Compat.GetItemCount = function(id) return id == 90011 and 1 or 0 end
+HopHopQuest.Compat.GetItemCount = function(id) return id == 90011 and 1 or 0 end
 local attunements = D.Attunements
 D.Attunements = function(key, side)
 	local l = attunements(key, side)
@@ -1359,7 +1359,7 @@ fn the_attunements_section_is_cards_two_to_a_row_with_a_key_raids_first_done_one
 	let f = Fx::new();
 	let out = f.run_ui(
 		r#"
-local AT, P, D = Polestar.UI.Attunements, Polestar.UI.Picker, Polestar.Dungeons
+local AT, P, D = HopHopQuest.UI.Attunements, HopHopQuest.UI.Picker, HopHopQuest.Dungeons
 local icon
 for _, it in ipairs(P.RailItems()) do if it.key == "Attunements" then icon = it.icon end end
 -- The Deadmines a raid, for the order.
@@ -1376,7 +1376,7 @@ local _, _, _, x2, y2 = c2:GetPoint(1)
 local first = { AT.Shown()[1].id, AT.Shown()[1].raid, AT.Shown()[1].glyph }
 local art = c1.Art:IsShown() and c1.Art:GetHeight() > 0
 -- The Smelting Key in the bags: done, at the end, dimmed.
-Polestar.Compat.GetItemCount = function(id) return id == 90011 and 1 or 0 end
+HopHopQuest.Compat.GetItemCount = function(id) return id == 90011 and 1 or 0 end
 AT.Render()
 local last = AT.Shown()[#AT.Shown()]
 local lastCard

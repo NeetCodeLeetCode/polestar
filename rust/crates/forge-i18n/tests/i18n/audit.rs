@@ -143,7 +143,7 @@ fn placeholders_tokens_and_colour_codes_are_no_part_of_the_english() {
 
 #[test]
 fn texts_are_read_from_the_lines_of_a_lua_file_escapes_decoded_empty_translations_and_comments_left_out() {
-	let dir = forge_addontest::tmp::TempDir::new("polestar-audit-");
+	let dir = forge_addontest::tmp::TempDir::new("hophopquest-audit-");
 	let a = super::write(
 		dir.path(),
 		"a.lua",

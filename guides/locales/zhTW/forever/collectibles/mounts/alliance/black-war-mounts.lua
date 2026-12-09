@@ -12,7 +12,7 @@ return {
 	-- Step 1: PvP rank 11
 	["PvP rank 11"] = "PvP軍階11",
 	-- {spell:1299382} Rank Points · {skill:762} Riding
-	["{spell:1299382} come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; Commander (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. {skill:762} one at full speed needs Journeyman {skill:762} (level 60). Polestar cannot read your rank, so this step waits for level 60 and Journeyman {skill:762}."] = "{spell:1299382}來自戰場、PvP任務和賽季每週任務，每週有上限；達到指揮官（軍銜11級）可解鎖黑色戰爭坐騎。角色面板的“玩家對玩家”標籤頁顯示你的軍銜和可購買物品。全速騎乘需要{skill:762}，而且必須學會中級{skill:762}（60級）。Polestar讀不到你的軍銜，所以這一步要等到60級且學會中級{skill:762}。",
+	["{spell:1299382} come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; Commander (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. {skill:762} one at full speed needs Journeyman {skill:762} (level 60). HopHopQuest cannot read your rank, so this step waits for level 60 and Journeyman {skill:762}."] = "{spell:1299382}來自戰場、PvP任務和賽季每週任務，每週有上限；達到指揮官（軍銜11級）可解鎖黑色戰爭坐騎。角色面板的“玩家對玩家”標籤頁顯示你的軍銜和可購買物品。全速騎乘需要{skill:762}，而且必須學會中級{skill:762}（60級）。HopHopQuest讀不到你的軍銜，所以這一步要等到60級且學會中級{skill:762}。",
 
 	-- Step 2: Lieutenant Karter
 	-- {npc:12783} Lieutenant Karter · {zone:1453} Stormwind · {object:2100} Old Town · {area:2918} Champions' Hall
@@ -28,6 +28,6 @@ return {
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["100g"] = "100金",
-	-- ["Forever's PvP ranks come from {spell:1299382} earned in battlegrounds and world PvP, with a weekly cap; Commander (rank 11) unlocks the Black War mounts. Polestar cannot read your rank, so this step waits for level 40 and the riding skill."] = "Forever的PvP軍階來自在戰場和野外PvP中獲得的{spell:1299382}，每週有上限；指揮官（軍階11）會解鎖黑色戰鬥坐騎。Polestar無法讀取你的軍階，所以此步驟會等到40級和騎術技能。",
+	-- ["Forever's PvP ranks come from {spell:1299382} earned in battlegrounds and world PvP, with a weekly cap; Commander (rank 11) unlocks the Black War mounts. HopHopQuest cannot read your rank, so this step waits for level 40 and the riding skill."] = "Forever的PvP軍階來自在戰場和野外PvP中獲得的{spell:1299382}，每週有上限；指揮官（軍階11）會解鎖黑色戰鬥坐騎。HopHopQuest無法讀取你的軍階，所以此步驟會等到40級和騎術技能。",
 	-- ["{npc:12783} sells the mounts in the {area:2918} in {zone:1453}'s {object:2100}, beside the other honor quartermasters such as {npc:12805}. The Forever client lists each at 100g; choose one."] = "{npc:12783}在{zone:1453}{object:2100}的{area:2918}出售這些坐騎，旁邊是{npc:12805}等其他榮譽軍需官。Forever用戶端標價每隻100金；選一隻。",
 }

@@ -1,7 +1,7 @@
-//! The perf probe (addon/Polestar/Core/Perf.lua, /polestar perf): off, nothing of it runs (the dispatchers are the
+//! The perf probe (addon/HopHopQuest/Core/Perf.lua, /hophopquest perf): off, nothing of it runs (the dispatchers are the
 //! plain ones and the clock is never read); on, a slow handler is recorded with its event or message, its own
 //! time apart from what it ran inside it, many small handlers in one frame as one slow frame, the game's
-//! profiler's figures and the addons it names to set Polestar's against; off again, the plain dispatchers come back; the
+//! profiler's figures and the addons it names to set HopHopQuest's against; off again, the plain dispatchers come back; the
 //! report window carries a compact section that still fits one Discord message; the probe's own cost per call
 //! stays far under 0.05 ms.
 
@@ -12,14 +12,14 @@ const FILES: [&str; 3] = ["Core/Init.lua", "Core/Compat.lua", "Core/Perf.lua"];
 
 // A clock the test moves: a handler "takes" the milliseconds it adds. `reads` counts every look at it.
 const CLOCK: &str = r#"
-local P = Polestar.Perf
+local P = HopHopQuest.Perf
 local fake, reads = 0, 0
 debugprofilestop = function() reads = reads + 1; return fake end
 local function slow(ms) return function() fake = fake + ms end end
 "#;
 
 fn run(before: &str, script: &str) -> Vec<Value> {
-	emitted(&RunAddon { before: before.into(), addons: vec![Addon::files("Polestar", &FILES)], login: true, script: format!("{CLOCK}\n{script}"), ..Default::default() })
+	emitted(&RunAddon { before: before.into(), addons: vec![Addon::files("HopHopQuest", &FILES)], login: true, script: format!("{CLOCK}\n{script}"), ..Default::default() })
 }
 
 fn texts(v: &Value) -> Vec<String> {
@@ -31,26 +31,26 @@ fn off_nothing_runs_and_on_off_puts_the_plain_dispatchers_back() {
 	let out = run(
 		"",
 		r#"
-local fire0, safeCall0 = Polestar.Fire, Polestar.SafeCall
-Polestar.RegisterEvent("QUEST_LOG_UPDATE", slow(7))
-Polestar.On("TEST_MSG", slow(3))
+local fire0, safeCall0 = HopHopQuest.Fire, HopHopQuest.SafeCall
+HopHopQuest.RegisterEvent("QUEST_LOG_UPDATE", slow(7))
+HopHopQuest.On("TEST_MSG", slow(3))
 local f = CreateFrame("Frame")
-f:SetScript("OnUpdate", Polestar.Safe(slow(1)))
+f:SetScript("OnUpdate", HopHopQuest.Safe(slow(1)))
 local function play()
-	Polestar.After(0, slow(4))
+	HopHopQuest.After(0, slow(4))
 	stub.fire("QUEST_LOG_UPDATE")
-	Polestar.Fire("TEST_MSG")
+	HopHopQuest.Fire("TEST_MSG")
 	stub.advance(0.2)
 end
 play()
-emit({ reads = reads, calls = P.Calls(), ran = P.Ran(), on = P.IsOn(), plain = Polestar.Fire == fire0 and Polestar.SafeCall == safeCall0, spikes = #P.Spikes(), lines = P.ReportLines() == nil })
-SlashCmdList.POLESTAR("perf")
-local wrapped = Polestar.Fire ~= fire0 and Polestar.SafeCall ~= safeCall0
+emit({ reads = reads, calls = P.Calls(), ran = P.Ran(), on = P.IsOn(), plain = HopHopQuest.Fire == fire0 and HopHopQuest.SafeCall == safeCall0, spikes = #P.Spikes(), lines = P.ReportLines() == nil })
+SlashCmdList.HOPHOPQUEST("perf")
+local wrapped = HopHopQuest.Fire ~= fire0 and HopHopQuest.SafeCall ~= safeCall0
 play()
-SlashCmdList.POLESTAR("perf")
+SlashCmdList.HOPHOPQUEST("perf")
 local calls, readsOff = P.Calls(), reads
 play()
-emit({ wrapped = wrapped, on = P.IsOn(), plain = Polestar.Fire == fire0 and Polestar.SafeCall == safeCall0, calls = calls, after = P.Calls(), still = reads == readsOff, ran = P.Ran() })
+emit({ wrapped = wrapped, on = P.IsOn(), plain = HopHopQuest.Fire == fire0 and HopHopQuest.SafeCall == safeCall0, calls = calls, after = P.Calls(), still = reads == readsOff, ran = P.Ran() })
 "#,
 	);
 	assert_eq!(out[0]["reads"], 0, "off, the probe never reads the clock: {}", out[0]);
@@ -61,7 +61,7 @@ emit({ wrapped = wrapped, on = P.IsOn(), plain = Polestar.Fire == fire0 and Pole
 	assert_eq!(out[0]["spikes"], 0);
 	assert_eq!(out[0]["lines"], true, "no report section before the probe ran");
 	assert_eq!(out[1]["wrapped"], true, "on, the dispatchers are the probe's");
-	assert_eq!(out[1]["on"], false, "/polestar perf twice turns it off again");
+	assert_eq!(out[1]["on"], false, "/hophopquest perf twice turns it off again");
 	assert_eq!(out[1]["plain"], true, "off again, the plain dispatchers are back");
 	assert!(out[1]["calls"].as_i64().unwrap_or(0) >= 4, "on, the event, message, OnUpdate and timer handlers were timed: {}", out[1]);
 	assert_eq!(out[1]["after"], out[1]["calls"], "off again, nothing more is timed");
@@ -74,18 +74,18 @@ fn on_a_slow_handler_is_recorded_with_its_event_and_context() {
 	let out = run(
 		r#"C_Map = { GetBestMapForUnit = function() return 1429 end }"#,
 		r##"
-Polestar.RegisterEvent("QUEST_LOG_UPDATE", slow(0.1))
+HopHopQuest.RegisterEvent("QUEST_LOG_UPDATE", slow(0.1))
 local seven = slow(7)
-Polestar.RegisterEvent("QUEST_LOG_UPDATE", seven)
-Polestar.On("TEST_MSG", slow(3))
+HopHopQuest.RegisterEvent("QUEST_LOG_UPDATE", seven)
+HopHopQuest.On("TEST_MSG", slow(3))
 -- A handler that fires a message inside it: its own time leaves out the message's.
-Polestar.RegisterEvent("PLAYER_TARGET_CHANGED", function() fake = fake + 1; Polestar.Fire("TEST_MSG") end)
+HopHopQuest.RegisterEvent("PLAYER_TARGET_CHANGED", function() fake = fake + 1; HopHopQuest.Fire("TEST_MSG") end)
 -- A unit event asked for the player alone (its own bus).
-Polestar.RegisterEvent("UNIT_AURA", slow(2.5), "player")
-SlashCmdList.POLESTAR("perf")
+HopHopQuest.RegisterEvent("UNIT_AURA", slow(2.5), "player")
+SlashCmdList.HOPHOPQUEST("perf")
 -- Made while the probe is on: named by where it was made.
-debugstack = function() return '[string "@Interface/AddOns/Polestar/Core/Perf.lua"]:1: in function\n[string "@Interface/AddOns/Polestar/Core/Init.lua"]:2: in function\n[string "@Interface/AddOns/Polestar/Quests/Fake.lua"]:42: in function <x>\n' end
-Polestar.After(0, slow(4))
+debugstack = function() return '[string "@Interface/AddOns/HopHopQuest/Core/Perf.lua"]:1: in function\n[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:2: in function\n[string "@Interface/AddOns/HopHopQuest/Quests/Fake.lua"]:42: in function <x>\n' end
+HopHopQuest.After(0, slow(4))
 debugstack = nil
 stub.inCombat = true
 stub.fire("QUEST_LOG_UPDATE")
@@ -100,7 +100,7 @@ end
 local stats = {}
 for name, s in pairs(P.Stats()) do stats[#stats + 1] = name .. " n=" .. s.n end
 table.sort(stats)
-local at, of = Polestar.HandlerPlace(1, "QUEST_LOG_UPDATE", seven)
+local at, of = HopHopQuest.HandlerPlace(1, "QUEST_LOG_UPDATE", seven)
 emit({ spikes = spikes, stats = stats, report = P.ReportText(), lines = P.ReportLines(), place = "#" .. at .. "/" .. of, last = at == of })
 "##,
 	);
@@ -136,8 +136,8 @@ fn many_small_handlers_in_one_frame_are_one_slow_frame() {
 	let out = run(
 		"",
 		r#"
-for i = 1, 10 do Polestar.RegisterEvent("UNIT_INVENTORY_CHANGED", slow(0.6)) end
-SlashCmdList.POLESTAR("perf")
+for i = 1, 10 do HopHopQuest.RegisterEvent("UNIT_INVENTORY_CHANGED", slow(0.6)) end
+SlashCmdList.HOPHOPQUEST("perf")
 stub.advance(0.05)
 stub.fire("UNIT_INVENTORY_CHANGED")
 stub.advance(0.05)
@@ -159,27 +159,27 @@ emit({ frames = frames, calls = calls })
 #[test]
 fn coalesced_refreshes_go_by_where_they_were_made_and_the_router_s_slices_are_timed() {
 	let out = run(
-		r#"Polestar_NavEngine = { after = function(fn) C_Timer.After(0, fn) end }"#,
+		r#"HopHopQuest_NavEngine = { after = function(fn) C_Timer.After(0, fn) end }"#,
 		r#"
-local plainAfter = Polestar_NavEngine.after
+local plainAfter = HopHopQuest_NavEngine.after
 -- A QoL.Coalesce made at load, from Buttons.lua (the stack as the client gives it).
-debugstack = function() return '[string "@Interface/AddOns/Polestar/Core/Init.lua"]:1: in function\n[string "@Interface/AddOns/Polestar/QoL/QoL.lua"]:333: in function\n[string "@Interface/AddOns/Polestar/QoL/Buttons.lua"]:3580: in main chunk\n' end
-local run = Polestar.NoteMadeAt(slow(3), "Polestar/QoL/QoL.lua")
-debugstack = function() return '[string "@Interface/AddOns/Polestar_Nav/Routing/PathJobs.lua"]:43: in function\n' end
-SlashCmdList.POLESTAR("perf")
-local wrapped = Polestar_NavEngine.after ~= plainAfter
-C_Timer.After(0, function() Polestar.SafeCall(run) end)
-Polestar_NavEngine.after(slow(2.5))
+debugstack = function() return '[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:1: in function\n[string "@Interface/AddOns/HopHopQuest/QoL/QoL.lua"]:333: in function\n[string "@Interface/AddOns/HopHopQuest/QoL/Buttons.lua"]:3580: in main chunk\n' end
+local run = HopHopQuest.NoteMadeAt(slow(3), "HopHopQuest/QoL/QoL.lua")
+debugstack = function() return '[string "@Interface/AddOns/HopHopQuest_Nav/Routing/PathJobs.lua"]:43: in function\n' end
+SlashCmdList.HOPHOPQUEST("perf")
+local wrapped = HopHopQuest_NavEngine.after ~= plainAfter
+C_Timer.After(0, function() HopHopQuest.SafeCall(run) end)
+HopHopQuest_NavEngine.after(slow(2.5))
 stub.advance(0.05)
-SlashCmdList.POLESTAR("perf")
-emit({ wrapped = wrapped, back = Polestar_NavEngine.after == plainAfter, report = P.ReportText() })
+SlashCmdList.HOPHOPQUEST("perf")
+emit({ wrapped = wrapped, back = HopHopQuest_NavEngine.after == plainAfter, report = P.ReportText() })
 "#,
 	);
 	assert_eq!(out[0]["wrapped"], true, "on, the router's Path.after is timed");
 	assert_eq!(out[0]["back"], true, "off, the router's own Path.after is back");
 	let report = out[0]["report"].as_str().unwrap();
 	assert!(report.contains("call QoL/Buttons.lua:3580 3.0 ms"), "a coalesced refresh by the line that made it: {report}");
-	assert!(report.contains("timer Polestar_Nav/Routing/PathJobs.lua:43 2.5 ms"), "a router slice: {report}");
+	assert!(report.contains("timer HopHopQuest_Nav/Routing/PathJobs.lua:43 2.5 ms"), "a router slice: {report}");
 }
 
 #[test]
@@ -194,11 +194,11 @@ C_AddOnProfiler = {
 	GetAddOnMetric = function(name, m) if m == 3 then return prof.last elseif m == 7 then return prof.over10 elseif m == 4 then return 46 end return 0.25 end,
 	GetOverallMetric = function(m) if m == 3 then return prof.last + 1 end return 1 end,
 	GetApplicationMetric = function(m) if m == 3 then return prof.app end return 2 end,
-	GetTopKAddOnsForMetric = function(m, k) return { { addOnName = "OtherAddon", metricValue = 12.5 }, { addOnName = "Polestar", metricValue = 3 } } end,
+	GetTopKAddOnsForMetric = function(m, k) return { { addOnName = "OtherAddon", metricValue = 12.5 }, { addOnName = "HopHopQuest", metricValue = 3 } } end,
 }"#,
 		r#"
-SlashCmdList.POLESTAR("perf")
--- One frame where Polestar's own frames took 20 ms outside any handler the probe wraps, in an 80 ms game frame.
+SlashCmdList.HOPHOPQUEST("perf")
+-- One frame where HopHopQuest's own frames took 20 ms outside any handler the probe wraps, in an 80 ms game frame.
 prof.last, prof.app = 20, 80
 stub.advance(0.05)
 prof.last, prof.app, prof.over10 = 0, 16, 9
@@ -207,12 +207,12 @@ emit({ report = P.ReportText(), lines = P.ReportLines() })
 "#,
 	);
 	let report = out[0]["report"].as_str().unwrap();
-	assert!(report.contains("  Polestar: avg 0.25 peak 46.0 >5ms 0 >10ms 7 >50ms 0 >100ms 0"), "frames over 10 ms since the probe started: {report}");
-	assert!(report.contains("top peak: OtherAddon 12.5, Polestar 3.0"), "{report}");
-	assert!(report.contains("frame 0.0 ms in 0 calls (profiler: Polestar 20.0, addons 21.0, game 80.0)"), "time outside the wrapped handlers shows: {report}");
-	assert!(report.contains("1 game hitches over 50 ms (Polestar in 1)"), "{report}");
+	assert!(report.contains("  HopHopQuest: avg 0.25 peak 46.0 >5ms 0 >10ms 7 >50ms 0 >100ms 0"), "frames over 10 ms since the probe started: {report}");
+	assert!(report.contains("top peak: OtherAddon 12.5, HopHopQuest 3.0"), "{report}");
+	assert!(report.contains("frame 0.0 ms in 0 calls (profiler: HopHopQuest 20.0, addons 21.0, game 80.0)"), "time outside the wrapped handlers shows: {report}");
+	assert!(report.contains("1 game hitches over 50 ms (HopHopQuest in 1)"), "{report}");
 	let lines = texts(&out[0]["lines"]);
-	assert!(lines.iter().any(|l| l.starts_with("  profiler: Polestar avg 0.25") && l.contains("most >10ms: OtherAddon 12")), "{lines:?}");
+	assert!(lines.iter().any(|l| l.starts_with("  profiler: HopHopQuest avg 0.25") && l.contains("most >10ms: OtherAddon 12")), "{lines:?}");
 }
 
 // Fitz's 0.4.4 probes: "timer ?" at 14 s in 35 minutes, the minimap route lines' driver, an OnUpdate script made after
@@ -223,19 +223,19 @@ fn an_onupdate_made_after_login_goes_by_its_frame_s_name() {
 	let out = run(
 		"",
 		r#"
-local host = CreateFrame("Frame", "PolestarTestHost")
+local host = CreateFrame("Frame", "HopHopQuestTestHost")
 local child = CreateFrame("Frame", nil, host)
-child:SetScript("OnUpdate", Polestar.Safe(slow(3)))
-local own = CreateFrame("Frame", "PolestarTestOwn")
-own:SetScript("OnUpdate", Polestar.Safe(slow(2)))
-SlashCmdList.POLESTAR("perf")
+child:SetScript("OnUpdate", HopHopQuest.Safe(slow(3)))
+local own = CreateFrame("Frame", "HopHopQuestTestOwn")
+own:SetScript("OnUpdate", HopHopQuest.Safe(slow(2)))
+SlashCmdList.HOPHOPQUEST("perf")
 stub.advance(0.2)
 emit({ report = P.ReportText() })
 "#,
 	);
 	let report = out[0]["report"].as_str().unwrap();
-	assert!(report.contains("timer OnUpdate under PolestarTestHost"), "named by its nearest named ancestor: {report}");
-	assert!(report.contains("timer OnUpdate on PolestarTestOwn"), "named by its own frame: {report}");
+	assert!(report.contains("timer OnUpdate under HopHopQuestTestHost"), "named by its nearest named ancestor: {report}");
+	assert!(report.contains("timer OnUpdate on HopHopQuestTestOwn"), "named by its own frame: {report}");
 	assert!(!report.contains("timer ?"), "{report}");
 }
 
@@ -251,8 +251,8 @@ b.Label = b:CreateFontString()
 b.Label:SetText("Search")
 b.psClick = true
 local click = slow(4)
-b:SetScript("OnClick", function(self, ...) Polestar.SafeCall(click, self, ...) end)
-SlashCmdList.POLESTAR("perf")
+b:SetScript("OnClick", function(self, ...) HopHopQuest.SafeCall(click, self, ...) end)
+SlashCmdList.HOPHOPQUEST("perf")
 stub.RunScript(b, "OnClick", "LeftButton")
 stub.advance(0.1)
 emit({ report = P.ReportText() })
@@ -282,37 +282,37 @@ C_AddOnProfiler = {
 	GetTopKAddOnsForMetric = function() return {} end,
 }"#
 		.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: false,
 		script: format!(
 			"{CLOCK}\n{}",
 			r#"
-local function at(file, line) return function() return '[string "@Interface/AddOns/Polestar/Core/Init.lua"]:1: in function\n[string "@Interface/AddOns/Polestar/' .. file .. '"]:' .. line .. ': in main chunk\n' end end
+local function at(file, line) return function() return '[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:1: in function\n[string "@Interface/AddOns/HopHopQuest/' .. file .. '"]:' .. line .. ': in main chunk\n' end end
 -- Made as the addon loads: an OnUpdate script.
 debugstack = at("UI/NameTargets.lua", 183)
 local f = CreateFrame("Frame")
-f:SetScript("OnUpdate", Polestar.Safe(slow(2.5)))
+f:SetScript("OnUpdate", HopHopQuest.Safe(slow(2.5)))
 stub.login()
 -- After login: a ticker (named), and a plain ns.Safe made while the probe is off (not noted: it goes by its frame).
 debugstack = at("Nav/Nav.lua", 322)
-Polestar.NewTicker(0.05, slow(2.4))
+HopHopQuest.NewTicker(0.05, slow(2.4))
 debugstack = at("QoL/Breath.lua", 98)
 local g = CreateFrame("Frame")
-g:SetScript("OnUpdate", Polestar.Safe(slow(2.125)))
-SlashCmdList.POLESTAR("perf")
+g:SetScript("OnUpdate", HopHopQuest.Safe(slow(2.125)))
+SlashCmdList.HOPHOPQUEST("perf")
 -- On: a function made anywhere, run through SafeCall from Nav.lua's module loop.
 debugstack = at("Nav/Nav.lua", 211)
-Polestar.SafeCall(slow(2.75))
+HopHopQuest.SafeCall(slow(2.75))
 stub.advance(0.05)
 f:SetScript("OnUpdate", nil)
 g:SetScript("OnUpdate", nil)
 stub.advance(0.2)
--- A frame where Polestar took 300 ms outside any handler, a continent pack loading in it.
+-- A frame where HopHopQuest took 300 ms outside any handler, a continent pack loading in it.
 prof.last, prof.app = 300, 320
-stub.fire("ADDON_LOADED", "Polestar_Nav_EK")
+stub.fire("ADDON_LOADED", "HopHopQuest_Nav_EK")
 stub.advance(0.05)
 prof.last, prof.app = 0, 16
-SlashCmdList.POLESTAR("perf")
+SlashCmdList.HOPHOPQUEST("perf")
 emit({ report = P.ReportText() })
 "#
 		),
@@ -322,7 +322,7 @@ emit({ report = P.ReportText() })
 	assert!(report.contains("timer UI/NameTargets.lua:183 2.5 ms"), "an OnUpdate made at load by its line: {report}");
 	assert!(report.contains("timer Nav/Nav.lua:322 2.4 ms"), "a ticker by its line: {report}");
 	assert!(report.contains("call Nav/Nav.lua:211 2.8 ms"), "a SafeCall'd function by the line that called it: {report}");
-	assert!(report.contains("ms outside the handlers; loaded Polestar_Nav_EK"), "a slow frame outside the handlers says what loaded: {report}");
+	assert!(report.contains("ms outside the handlers; loaded HopHopQuest_Nav_EK"), "a slow frame outside the handlers says what loaded: {report}");
 	assert!(report.contains("timer OnUpdate on an unnamed frame 2.1"), "the plain ns.Safe made after login with the probe off goes by its frame: {report}");
 	assert!(!report.lines().any(|l| l.contains(" ? ")), "nothing unnamed: {report}");
 }
@@ -330,13 +330,13 @@ emit({ report = P.ReportText() })
 #[test]
 fn the_probe_costs_far_under_a_twentieth_of_a_millisecond_a_call() {
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
 		script: r#"
-local P = Polestar.Perf
+local P = HopHopQuest.Perf
 debugprofilestop = function() return os.clock() * 1000 end
 local n = 0
-for i = 1, 20 do Polestar.RegisterEvent("BAG_UPDATE", function() n = n + 1 end) end
+for i = 1, 20 do HopHopQuest.RegisterEvent("BAG_UPDATE", function() n = n + 1 end) end
 local function burst()
 	local t = os.clock()
 	for i = 1, 2000 do stub.fire("BAG_UPDATE") end
@@ -363,12 +363,12 @@ fn the_report_window_carries_the_perf_section_and_still_fits_discord() {
 	let script = r#"
 uistub.install()
 stub.login()
-local P, R = Polestar.Perf, Polestar.UI.Report
+local P, R = HopHopQuest.Perf, HopHopQuest.UI.Report
 local fake = 0
 debugprofilestop = function() return fake end
 local before = R.Details()
-Polestar.RegisterEvent("QUEST_LOG_UPDATE", function() fake = fake + 41.3 end)
-SlashCmdList.POLESTAR("perf")
+HopHopQuest.RegisterEvent("QUEST_LOG_UPDATE", function() fake = fake + 41.3 end)
+SlashCmdList.HOPHOPQUEST("perf")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(0.05)
 local d = R.Details()
@@ -383,7 +383,7 @@ emit({ beforePerf = beforePerf, perf = perf, short = R.Text("Stutters after ever
 "#;
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_encoding.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
 		script: script.into(),
 		..Default::default()
 	});

@@ -1,5 +1,5 @@
 //! `forge data fetch`: the public data pack from a release (or any URL or local path): reads the
-//! index (polestar-data-pack.json), downloads the archive beside it, checks its size and BLAKE3,
+//! index (hophopquest-data-pack.json), downloads the archive beside it, checks its size and BLAKE3,
 //! unpacks it into a fresh directory, checks every file against the manifest (size and BLAKE3, no
 //! file more or less), then puts it in place of the previous pack.
 
@@ -8,19 +8,19 @@ use serde_json::Value;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-/// The release asset `forge data fetch` reads by default ($POLESTAR_DATA_PACK_URL overrides): the
+/// The release asset `forge data fetch` reads by default ($HOPHOPQUEST_DATA_PACK_URL overrides): the
 /// fixed `data-pack` release, so Forge's own releases never move it.
-pub const DEFAULT_URL: &str = "https://github.com/fitzforge/polestar/releases/download/data-pack/polestar-data-pack.json";
+pub const DEFAULT_URL: &str = "https://github.com/fitzforge/polestar/releases/download/data-pack/hophopquest-data-pack.json";
 
 pub fn default_url() -> String {
-	std::env::var("POLESTAR_DATA_PACK_URL").unwrap_or_else(|_| DEFAULT_URL.to_string())
+	std::env::var("HOPHOPQUEST_DATA_PACK_URL").unwrap_or_else(|_| DEFAULT_URL.to_string())
 }
 
-/// Where the pack lives: $POLESTAR_DATA_PACK, else the user's data folder
+/// Where the pack lives: $HOPHOPQUEST_DATA_PACK, else the user's data folder
 /// (`$XDG_DATA_HOME` or `~/.local/share` on Linux, `~/Library/Application Support` on macOS,
-/// `%LOCALAPPDATA%` on Windows) + `polestar/data-pack`.
+/// `%LOCALAPPDATA%` on Windows) + `hophopquest/data-pack`.
 pub fn default_pack_dir() -> Option<PathBuf> {
-	if let Some(p) = std::env::var_os("POLESTAR_DATA_PACK") {
+	if let Some(p) = std::env::var_os("HOPHOPQUEST_DATA_PACK") {
 		return Some(PathBuf::from(p));
 	}
 	let base = if cfg!(windows) {
@@ -30,7 +30,7 @@ pub fn default_pack_dir() -> Option<PathBuf> {
 	} else {
 		std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
 	};
-	base.map(|b| b.join("polestar").join("data-pack"))
+	base.map(|b| b.join("hophopquest").join("data-pack"))
 }
 
 fn open(url: &str) -> Result<Box<dyn Read>, String> {

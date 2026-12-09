@@ -45,8 +45,8 @@ function bugHelp(forumId) {
 	return [
 		'**🐞 Found a bug or a wrong step? Here\'s how to report it**',
 		'',
-		'**1.** Make sure you\'re on the **latest Polestar**. Your bug might already be fixed!',
-		'**2.** In game, click the **bug icon** in the guide window (next to Lookup), or type `/polestar report`',
+		'**1.** Make sure you\'re on the **latest HopHopQuest**. Your bug might already be fixed!',
+		'**2.** In game, click the **bug icon** in the guide window (next to Lookup), or type `/hophopquest report`',
 		'**3.** Tell us **what went wrong** in a sentence or two. If a step points to the wrong place, use **Mark the right spot**',
 		`**4.** Click **Copy report** and paste it in a new post in <#${forumId}>`,
 		'',

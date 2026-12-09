@@ -1,5 +1,5 @@
 'use strict';
-// The session log (addon/Polestar_SessionLog, loaded on demand by UI/RoutingReportSession.lua; switch fork.sessionLog):
+// The session log (addon/HopHopQuest_SessionLog, loaded on demand by UI/RoutingReportSession.lua; switch fork.sessionLog):
 // a whole play session's timeline and routing reports in a saved file of its own, with no name that identifies the
 // player. Against the real Core, Theme, Nav and UI and the fakes of tests/lua/stub_world.lua and stub_ui.lua. The
 // offline side (tools/lib/session-log.js) reads what these runs write.
@@ -12,7 +12,7 @@ const { scoreReport } = require('../tools/lib/report-score');
 
 const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'];
 
-// Serializes PolestarSessionLogDB the way the client writes a saved-variables file, so the offline reader reads
+// Serializes HopHopQuestSessionLogDB the way the client writes a saved-variables file, so the offline reader reads
 // what the game would leave on disk.
 const WRITE_SAVED = `
 local function q(s) return string.format("%q", s):gsub("\\\\\\n", "\\\\n") end
@@ -41,8 +41,8 @@ local function write(v, indent, out)
 	end
 end
 function savedFile()
-	local out = { "\\nPolestarSessionLogDB = " }
-	write(PolestarSessionLogDB, "", out)
+	local out = { "\\nHopHopQuestSessionLogDB = " }
+	write(HopHopQuestSessionLogDB, "", out)
 	out[#out + 1] = "\\n"
 	return table.concat(out)
 end
@@ -51,25 +51,25 @@ end
 function run(script, opts = {}) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: FILES }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		before: opts.before || '',
 		script: `uistub.install({ noNav = true })
 stub.login()
-local UI, N = Polestar.UI, Polestar.Nav
+local UI, N = HopHopQuest.UI, HopHopQuest.Nav
 ${WRITE_SAVED}
-local function turnOn() Polestar.Set("fork.sessionLog", true) end
+local function turnOn() HopHopQuest.Set("fork.sessionLog", true) end
 ${script}`,
 	}).emitted;
 }
 
-// The settings window too (Polestar_Options loads on demand), for the My features page's rows.
+// The settings window too (HopHopQuest_Options loads on demand), for the My features page's rows.
 function runAddonPage(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `HopHopQuest.UI.LoadOptions()
 uistub.install({ noNav = true })
 stub.login()
 ${script}`,
@@ -79,7 +79,7 @@ ${script}`,
 test('the switch is off by default: nothing loads and nothing is kept', () => {
 	const [out] = run(`
 		stub.advance(700)
-		emit({ on = Polestar.Fork.On("sessionLog"), loaded = Polestar.SessionLog ~= nil, db = PolestarSessionLogDB ~= nil })`);
+		emit({ on = HopHopQuest.Fork.On("sessionLog"), loaded = HopHopQuest.SessionLog ~= nil, db = HopHopQuestSessionLogDB ~= nil })`);
 	assert.deepEqual(out, { on: false, loaded: false, db: false });
 });
 
@@ -87,18 +87,18 @@ test('turned on, it loads its folder, starts a session and keeps each arrow, gui
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		local SL = Polestar.SessionLog
+		local SL = HopHopQuest.SessionLog
 		local t = N.SetTarget(1429, 50, 50, "The Barrens")
 		N.StartTrip(t, "The Barrens", "Next stop")
 		stub.advance(1)
 		N.EndTrip()
 		stub.advance(1)
-		Polestar.Fire("STEP_CHANGED", 4)
+		HopHopQuest.Fire("STEP_CHANGED", 4)
 		stub.advance(15)
 		local s = SL.Current()
 		local kinds = {}
 		for _, line in ipairs(s.events) do kinds[#kinds + 1] = line:match("^%d+\\t[%d:]+\\t(%w+)\\t") end
-		emit({ loaded = SL ~= nil, sessions = #PolestarSessionLogDB.sessions, kinds = kinds, events = s.events,
+		emit({ loaded = SL ~= nil, sessions = #HopHopQuestSessionLogDB.sessions, kinds = kinds, events = s.events,
 			snapshots = #s.snapshots, why = s.snapshots[1] and s.snapshots[1].why, first = s.snapshots[1] and s.snapshots[1].text:match("^[^\\n]+") })`);
 	assert.equal(out.loaded, true);
 	assert.equal(out.sessions, 1);
@@ -117,10 +117,10 @@ test('the saved file holds no character name, realm, party member, pet or alt', 
 			if unit == "party1" then return "Partyfriend" end
 			if unit == "pet" then return "Fluffy" end
 		end
-		Polestar.DB().alts = { chars = { ["Altone-Test Realm"] = { name = "Altone", realm = "Test Realm" } } }
+		HopHopQuest.DB().alts = { chars = { ["Altone-Test Realm"] = { name = "Altone", realm = "Test Realm" } } }
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		local SL = Polestar.SessionLog
+		local SL = HopHopQuest.SessionLog
 		local t = N.SetTarget(1429, 50, 50, "Testchar's camp near Partyfriend")
 		stub.advance(1)
 		SL.Mark("Testchar saw Fluffy run off with Altone on Test Realm")
@@ -136,9 +136,9 @@ test('snapshots: one at the start, one each ten minutes, events ask with a gap, 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		local SL = Polestar.SessionLog
+		local SL = HopHopQuest.SessionLog
 		stub.advance(11)            -- the first
-		Polestar.Fire("GUIDE_CHANGED", "test/other")
+		HopHopQuest.Fire("GUIDE_CHANGED", "test/other")
 		stub.advance(1)             -- in the gap: waits
 		local inGap = #SL.Current().snapshots
 		stub.advance(120)           -- the gap's end
@@ -179,7 +179,7 @@ test('a timed or event snapshot builds the report a stage a frame, never in the 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		local SL = Polestar.SessionLog
+		local SL = HopHopQuest.SessionLog
 		stub.advance(11)
 		stub.advance(SL.SNAPSHOT_GAP)
 		local before = #SL.Current().snapshots
@@ -203,7 +203,7 @@ test('the caps hold: lines, snapshots and the whole file stay under their limits
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		local SL = Polestar.SessionLog
+		local SL = HopHopQuest.SessionLog
 		SL.MAX_EVENTS, SL.MAX_SNAPSHOTS = 200, 5
 		stub.advance(11)
 		local first = SL.Current().snapshots[1]
@@ -228,13 +228,13 @@ test('a reload goes on with the same session; a new login later starts a new one
 		stub.advance(11)
 		stub.fire("PLAYER_LOGOUT")
 		emit(savedFile())`)[0];
-	const db = saved.replace(/^\s*PolestarSessionLogDB = /, 'return ');
+	const db = saved.replace(/^\s*HopHopQuestSessionLogDB = /, 'return ');
 	const again = (shift) => run(`
-		PolestarSessionLogDB = (function() ${db} end)()
+		HopHopQuestSessionLogDB = (function() ${db} end)()
 		stub.epoch = stub.epoch + ${shift}
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		emit({ sessions = #PolestarSessionLogDB.sessions, last = PolestarSessionLogDB.sessions[#PolestarSessionLogDB.sessions].events })`)[0];
+		emit({ sessions = #HopHopQuestSessionLogDB.sessions, last = HopHopQuestSessionLogDB.sessions[#HopHopQuestSessionLogDB.sessions].events })`)[0];
 	const reload = again(30);
 	assert.equal(reload.sessions, 1);
 	assert.ok(reload.last.some((l) => l.includes('the game reloaded; the session goes on')), reload.last.join('\n'));
@@ -266,7 +266,7 @@ test('the offline reader turns the saved file into a timeline and one report the
 	assert.ok(scored.card.arrow.changes >= 23, `the scorecard reads the whole timeline (${scored.card.arrow.changes})`);
 	assert.ok(scored.card.arrow.flips >= 1, 'Camp, Mine, Camp is a flip');
 	assert.ok(timelineText(s).includes('snapshot'), 'the timeline names each snapshot');
-	assert.equal(typeof parseSavedVariables(file).PolestarSessionLogDB, 'object');
+	assert.equal(typeof parseSavedVariables(file).HopHopQuestSessionLogDB, 'object');
 });
 
 test('a flip asks for a snapshot; one still waiting at logout goes into the last one\'s reason', () => {
@@ -281,25 +281,25 @@ test('a flip asks for a snapshot; one still waiting at logout goes into the last
 		N.SetTarget(1429, 50, 50, "Camp")
 		stub.advance(5)
 		stub.fire("PLAYER_LOGOUT")
-		local s = Polestar.SessionLog.Current()
+		local s = HopHopQuest.SessionLog.Current()
 		emit(s.snapshots[#s.snapshots].why)`);
 	assert.equal(out, 'logout or reload (and the arrow turned back to a target it just left)');
 });
 
-test('/polestar mark notes the moment; with the switch off it says how to turn it on and keeps nothing', () => {
+test('/hophopquest mark notes the moment; with the switch off it says how to turn it on and keeps nothing', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
 		stub.advance(30)
-		Polestar.RunCommand("mark the arrow pointed at a wall")
-		local s = Polestar.SessionLog.Current()
+		HopHopQuest.RunCommand("mark the arrow pointed at a wall")
+		local s = HopHopQuest.SessionLog.Current()
 		local marks = 0
 		for _, l in ipairs(s.events) do if l:find("\\tmark\\t", 1, false) then marks = marks + 1 end end
 		local why = s.snapshots[#s.snapshots].why
-		Polestar.Set("fork.sessionLog", false)
+		HopHopQuest.Set("fork.sessionLog", false)
 		local before = #s.events
-		Polestar.RunCommand("mark again")
-		Polestar.Fire("STEP_CHANGED", 5)
+		HopHopQuest.RunCommand("mark again")
+		HopHopQuest.Fire("STEP_CHANGED", 5)
 		emit({ marks = marks, why = why, kept = #s.events - before })`);
 	assert.equal(out.marks, 1);
 	assert.equal(out.why, 'you marked this moment: the arrow pointed at a wall');
@@ -309,7 +309,7 @@ test('/polestar mark notes the moment; with the switch off it says how to turn i
 test('the reader reads the game\'s file syntax: comments, escapes, a backslash before a line break, keys of each kind', () => {
 	const file = [
 		'',
-		'PolestarSessionLogDB = {',
+		'HopHopQuestSessionLogDB = {',
 		'\t["format"] = 1,',
 		'\t["sessions"] = {',
 		'\t\t{',
@@ -317,7 +317,7 @@ test('the reader reads the game\'s file syntax: comments, escapes, a backslash b
 		'\t\t\t\t"1700000000\\t10:00:00\\tstep\\tforever/x: guide step 1 to guide step 2 \\194\\183 the addon on its own", -- [1]',
 		'\t\t\t},',
 		'\t\t\t["snapshots"] = {',
-		'\t\t\t\t{ ["at"] = 1700000010, ["clock"] = "10:00:10", ["why"] = "a \\"quoted\\" why", ["ms"] = 2.5, ["text"] = "Polestar routing report\\',
+		'\t\t\t\t{ ["at"] = 1700000010, ["clock"] = "10:00:10", ["why"] = "a \\"quoted\\" why", ["ms"] = 2.5, ["text"] = "HopHopQuest routing report\\',
 		'Step changes: none since the game loaded" }, -- [1]',
 		'\t\t\t},',
 		'\t\t\tbuild = "abc1234", [7] = true, ["dropped"] = { ["events"] = 0, ["snapshots"] = 0 },',
@@ -333,7 +333,7 @@ test('the reader reads the game\'s file syntax: comments, escapes, a backslash b
 	assert.equal(s.build, 'abc1234');
 	assert.equal(s.events[0].text, 'forever/x: guide step 1 to guide step 2 · the addon on its own');
 	assert.equal(s.snapshots[0].why, 'a "quoted" why');
-	assert.equal(s.snapshots[0].text, 'Polestar routing report\nStep changes: none since the game loaded');
+	assert.equal(s.snapshots[0].text, 'HopHopQuest routing report\nStep changes: none since the game loaded');
 	assert.match(sessionReport(s), /^Step changes, oldest first \(the whole session\):\n {2}10:00:00 \(10 s ago\) · forever\/x/m);
 });
 
@@ -366,7 +366,7 @@ test('the command-line tools read the saved file: the scorecard scores each sess
 		assert.equal(names.filter((n) => n.startsWith('report-')).length, 2);
 		assert.match(fs.readFileSync(path.join(dir, 'session-1', 'timeline.txt'), 'utf8'), /\barrow {4}/);
 		// The rule checker reads the same file, each session as one report.
-		const saved = path.join(dir, 'Polestar_SessionLog.lua');
+		const saved = path.join(dir, 'HopHopQuest_SessionLog.lua');
 		fs.writeFileSync(saved, file);
 		assert.ok([0, 1].includes(require('../tools/check-report').main([saved])));
 	} finally {
@@ -378,7 +378,7 @@ test('cost: a timeline line and a snapshot, measured in this Lua (the game\'s ow
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		local SL = Polestar.SessionLog
+		local SL = HopHopQuest.SessionLog
 		local t0 = os.clock()
 		for i = 1, 2000 do SL.Event("step", "forever/x: guide step " .. i .. " to guide step " .. (i + 1) .. " · the addon on its own") end
 		local perLine = (os.clock() - t0) / 2000 * 1000
@@ -401,20 +401,20 @@ test('cost: a timeline line and a snapshot, measured in this Lua (the game\'s ow
 test('the switch says what it does in the chat, and waits for Routing report when that one is off', () => {
 	const [out] = run(`
 		local said = {}
-		local print = Polestar.Print
-		Polestar.Print = function(...) said[#said + 1] = table.concat({ ... }, " ") end
+		local print = HopHopQuest.Print
+		HopHopQuest.Print = function(...) said[#said + 1] = table.concat({ ... }, " ") end
 		uistub.setGuide(uistub.elwynn, 3)
 		turnOn()
-		Polestar.Set("fork.routingReport", false)
-		local needs = Polestar.Fork.Needs("sessionLog")
-		Polestar.SessionLog.Event("step", "kept while the report is off?")
-		Polestar.Set("fork.routingReport", true)
-		Polestar.Set("fork.sessionLog", false)
-		Polestar.Print = print
+		HopHopQuest.Set("fork.routingReport", false)
+		local needs = HopHopQuest.Fork.Needs("sessionLog")
+		HopHopQuest.SessionLog.Event("step", "kept while the report is off?")
+		HopHopQuest.Set("fork.routingReport", true)
+		HopHopQuest.Set("fork.sessionLog", false)
+		HopHopQuest.Print = print
 		local kept = false
-		for _, l in ipairs(PolestarSessionLogDB.sessions[1].events) do if l:find("kept while", 1, true) then kept = true end end
-		emit({ said = said, needs = needs and needs.id, after = Polestar.Fork.Needs("sessionLog") == nil, kept = kept })`);
-	assert.match(out.said[0], /^Session log on\. The game saves it to SavedVariables\\Polestar_SessionLog\.lua/);
+		for _, l in ipairs(HopHopQuestSessionLogDB.sessions[1].events) do if l:find("kept while", 1, true) then kept = true end end
+		emit({ said = said, needs = needs and needs.id, after = HopHopQuest.Fork.Needs("sessionLog") == nil, kept = kept })`);
+	assert.match(out.said[0], /^Session log on\. The game saves it to SavedVariables\\HopHopQuest_SessionLog\.lua/);
 	assert.match(out.said[1], /waits for the Routing report switch/);
 	assert.match(out.said[2], /^Session log on\./);
 	assert.match(out.said[3], /^Session log off\. Its file keeps what it already saved\.$/);
@@ -425,7 +425,7 @@ test('the switch says what it does in the chat, and waits for Routing report whe
 
 test('the My features page greys the Session log row out while Routing report is off, and says why', () => {
 	const [out] = runAddonPage(`
-		local K = Polestar.UI.Options.Kit
+		local K = HopHopQuest.UI.Options.Kit
 		local row
 		for _, p in ipairs(K.pages) do
 			for _, t in ipairs(p.tabs) do
@@ -435,7 +435,7 @@ test('the My features page greys the Session log row out while Routing report is
 			end
 		end
 		local on = { disabled = row.disabled(), why = row.offWhy() }
-		Polestar.Set("fork.routingReport", false)
+		HopHopQuest.Set("fork.routingReport", false)
 		emit({ on = on, off = { disabled = row.disabled(), why = row.offWhy() }, section = row.psSection and row.psSection.name })`);
 	assert.deepEqual(out.on, { disabled: false });
 	assert.deepEqual(out.off, { disabled: true, why: 'Turn on Routing report first.' });

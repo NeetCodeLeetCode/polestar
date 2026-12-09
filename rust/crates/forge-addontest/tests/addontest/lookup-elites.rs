@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 // The ledger (an item from the crate) and the crate marked for both sides (the Horde's mark the higher level: an
 // Alliance elite stands there too); the far crate unmarked; a pack from before the mark (the same crate, no `w`).
 const CODEX: &str = r#"
-Polestar.RegisterMapFrames({ era = { [9001] = { c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 } } })
-local C = Polestar.Codex
+HopHopQuest.RegisterMapFrames({ era = { [9001] = { c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 } } })
+local C = HopHopQuest.Codex
 C.Register("meta", { version = 1 })
 C.Register("npc", "\n8003\t\tWarden Ilsa", "\n8003\t19;;;;;;;9001,e,500,500")
 C.Register("object", "\n6002\t\tSupply Crate\n6003\t\tLonely Crate", "\n6002\t;;9001,e,630,420\n6003\t;;9001,e,200,200")
@@ -25,7 +25,7 @@ C.Register("quest", "\n7101\t\tThe Ledger\n7102\t\tThe Crate\n7103\t\tThe Far Cr
 	"\n7104\t20;15;;;;9001;8003;;;8003;;;;;;o6002,1,Supply Crate")
 local function groups(id)
 	local out = {}
-	for _, g in ipairs(Polestar.Lookup.QuestStep(C.Quest(id), nil).goals) do
+	for _, g in ipairs(HopHopQuest.Lookup.QuestStep(C.Quest(id), nil).goals) do
 		if g.t ~= "accept" and g.t ~= "turnin" then out[#out + 1] = { t = g.t, group = g.group or false } end
 	end
 	return out
@@ -39,7 +39,7 @@ fn run(faction: &str, race: &str) -> Value {
 		before: format!(
 			"local w = stub.world\nw.addMap(9001, {{ name = \"Amber Vale\", c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 }})\nw.moveTo(9001, 50, 50)\nw.level, w.race, w.raceName, w.faction = 20, \"{race}\", \"{race}\", \"{faction}\""
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml"])],
 		login: true,
 		script: CODEX.into(),
 		..Default::default()

@@ -30,9 +30,9 @@ function packageVersion() {
 	return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 }
 
-// The whole `## Interface:` value of addon/Polestar/Polestar.toc (a
+// The whole `## Interface:` value of addon/HopHopQuest/HopHopQuest.toc (a
 // multi-version line like "11507, 16001" included), copied into every pack's TOC.
-function coreInterface(tocFile = path.join(ROOT, 'addon', 'Polestar', 'Polestar.toc')) {
+function coreInterface(tocFile = path.join(ROOT, 'addon', 'HopHopQuest', 'HopHopQuest.toc')) {
 	const m = /^## Interface:\s*(.+?)\s*$/m.exec(fs.readFileSync(tocFile, 'utf8'));
 	if (!m) throw new Error(`${tocFile} has no ## Interface line`);
 	return m[1];
@@ -171,7 +171,7 @@ function legsRaces(g) {
 
 // <packDir>/retired.json: the ids of guides a cutover removed, ["<id>", ...],
 // an entry { "id": "<old id>", "to": "<new id>" } naming the guide it became
-// (Polestar opens a saved tab of one as its successor: Core/Guides.lua
+// (HopHopQuest opens a saved tab of one as its successor: Core/Guides.lua
 // Guides.Successor). An id one of the pack's guides still has warns; a `to`
 // that is none of them, or a file that is no such list, is an error.
 // -> [{ id, to? }] by id ([] without the file)
@@ -207,7 +207,7 @@ function readRetired(packDir, guides, diag) {
 	const live = new Set(guides.map((g) => g.id));
 	const out = new Map();
 	for (const r of entries) {
-		if (live.has(r.id)) diag.warn(file, 1, `retired guide id "${r.id}" is still a guide of the pack: Polestar keeps opening it`);
+		if (live.has(r.id)) diag.warn(file, 1, `retired guide id "${r.id}" is still a guide of the pack: HopHopQuest keeps opening it`);
 		if (r.to && !live.has(r.to)) diag.error(file, 1, `retired guide id "${r.id}" goes to "${r.to}", which is not a guide of the pack`, 'name the guide it became, or leave `to` out');
 		const had = out.get(r.id);
 		if (!had || (!had.to && r.to)) out.set(r.id, r);
@@ -306,7 +306,7 @@ function buildPackFiles({ guides, manifest, data, license = null, translations =
 	const iface = coreInterface();
 	const entry = (g) => ({ guide: g._localised || g, source: g._ast && g._ast.source ? g._ast.source : null });
 	// Leveling guides for one class and named races go into an addon per race
-	// (racePart), which Polestar loads for the player's race only; so do the
+	// (racePart), which HopHopQuest loads for the player's race only; so do the
 	// baked legs of every leveling guide (readLegs, legsRaces), in its Legs.lua.
 	const parts = new Map();
 	const legParts = new Map();
@@ -372,11 +372,11 @@ function partAddon(folder, race) {
 }
 
 // Our guide pack's folder (pack id `guides`).
-const OWN_FOLDER = 'Polestar_Guides';
+const OWN_FOLDER = 'HopHopQuest_Guides';
 
 // The texts addon of pack folder `folder` in `locale` (Core/GuideTexts.lua
 // TextsAddon): <folder>_<locale>, and for our own pack the language folder
-// Polestar_<locale> it shares with the game's names.
+// HopHopQuest_<locale> it shares with the game's names.
 function textsAddon(folder, locale) {
 	return folder === OWN_FOLDER ? languageAddon(locale) : `${folder}_${locale}`;
 }
@@ -394,8 +394,8 @@ function isGeneratedDir(dir) {
 	return entries.some((e) => e.isFile() && (e.name.toLowerCase().endsWith('.toc') || e.name === 'Pack.xml') && has(e.name));
 }
 
-// The pack id a generated TOC names (its `## X-Polestar-Pack:` line).
-const PACK_ID_LINE = /^## X-Polestar-Pack:[ \t]*(\S+)[ \t]*$/m;
+// The pack id a generated TOC names (its `## X-HopHopQuest-Pack:` line).
+const PACK_ID_LINE = /^## X-HopHopQuest-Pack:[ \t]*(\S+)[ \t]*$/m;
 
 // The pack id dir's generated TOC names, or null.
 function generatedPackId(dir) {
@@ -441,9 +441,9 @@ function packDirRefusal(dir, packId = null) {
 // pack's texts addons and `../<folder>_<race file>/...` its race parts
 // (buildPackFiles), each written whole beside outDir; a texts addon or race
 // part of the pack the build no longer has is removed. Our pack's texts go
-// into the language folders Polestar_<locale>, which the game's names
+// into the language folders HopHopQuest_<locale>, which the game's names
 // share: there only the TOC and Texts.lua are written (or Texts.lua
-// removed), and the retired Polestar_Guides_<locale> folders are removed.
+// removed), and the retired HopHopQuest_Guides_<locale> folders are removed.
 function writePackDir(outDir, files) {
 	const toc = Object.keys(files).find((name) => !name.startsWith('../') && name.toLowerCase().endsWith('.toc'));
 	const m = toc ? PACK_ID_LINE.exec(String(files[toc])) : null;
@@ -507,8 +507,8 @@ function writePackDir(outDir, files) {
 	}
 }
 
-// The pack id a generated race part's TOC names (`## X-Polestar-Part:`).
-const PART_ID_LINE = /^## X-Polestar-Part:[ \t]*(\S+)[ \t]*$/m;
+// The pack id a generated race part's TOC names (`## X-HopHopQuest-Part:`).
+const PART_ID_LINE = /^## X-HopHopQuest-Part:[ \t]*(\S+)[ \t]*$/m;
 
 // Whether dir may hold pack packId's race part: absent, empty, or one we
 // generated for that pack. -> null, or why not.
@@ -528,8 +528,8 @@ function partDirRefusal(dir, packId) {
 	return null;
 }
 
-// The pack id a generated texts addon's TOC names (`## X-Polestar-Texts:`).
-const TEXTS_ID_LINE = /^## X-Polestar-Texts:[ \t]*(\S+)[ \t]*$/m;
+// The pack id a generated texts addon's TOC names (`## X-HopHopQuest-Texts:`).
+const TEXTS_ID_LINE = /^## X-HopHopQuest-Texts:[ \t]*(\S+)[ \t]*$/m;
 
 // Whether dir may hold pack packId's texts addon: absent, empty, or one we
 // generated for that pack. -> null, or why not.
@@ -549,31 +549,31 @@ function textsDirRefusal(dir, packId) {
 	return null;
 }
 
-// Addon folders of the release: always these (Polestar_Nav is committed:
-// Polestar's walking router and maps, `nav pack`; Polestar_Options is the
-// settings window and Polestar_FreeMode Free mode and the finished-quest planner, both loaded
+// Addon folders of the release: always these (HopHopQuest_Nav is committed:
+// HopHopQuest's walking router and maps, `nav pack`; HopHopQuest_Options is the
+// settings window and HopHopQuest_FreeMode Free mode and the finished-quest planner, both loaded
 // on demand; the game looks, the Skin API's checks
-// and the tab styles are inside Polestar since 0.4.3), Polestar_Skins (our
-// skins and layouts, loaded on demand) and Polestar_Arcade
+// and the tab styles are inside HopHopQuest since 0.4.3), HopHopQuest_Skins (our
+// skins and layouts, loaded on demand) and HopHopQuest_Arcade
 // (Freedoom Arcade by petllama, loaded on demand) when there, plus the generated
 // data addons when they have been built (each skipped while its folder or TOC
 // is missing; `pack` refuses a release without the Codex, which Lookup,
 // Dungeons and Rares read: forge-release's codex_refusal), the language
 // folders last (our guides' texts and the game's names, `forge guide
 // compile` and `forge data names`, committed; the client loads only its own).
-const RELEASE_ADDONS = ['Polestar', 'Polestar_Guides', 'Polestar_Nav', 'Polestar_FreeMode', 'Polestar_Options'];
+const RELEASE_ADDONS = ['HopHopQuest', 'HopHopQuest_Guides', 'HopHopQuest_Nav', 'HopHopQuest_FreeMode', 'HopHopQuest_Options'];
 // forge-release addons.rs SKINS and ARCADE.
-const SKINS = 'Polestar_Skins';
-const ARCADE = 'Polestar_Arcade';
+const SKINS = 'HopHopQuest_Skins';
+const ARCADE = 'HopHopQuest_Arcade';
 // The folders 0.4.3 folded into others (#3507; forge-release addons.rs FOLDED_ADDONS, Core/Data.lua's FOLDED):
 // never shipped, removed by install where it finds them.
 const FOLDED_ADDONS = [
-	'Polestar_Looks', 'Polestar_SkinAPI', 'Polestar_TabStyles', 'Polestar_Experimental', 'Polestar_Layout_Atlas',
-	...['Vellum', 'Lumen', 'Beacon', 'Aurora', 'Hairline', 'Umbra', 'Waymark', 'Lanterns', 'Sheen', 'Atlas'].map((s) => `Polestar_Skin_${s}`),
-	...['Human', 'Orc', 'Dwarf', 'NightElf', 'Scourge', 'Tauren', 'Gnome', 'Troll', 'Skyborne'].map((r) => `Polestar_Guides_${r}`),
+	'HopHopQuest_Looks', 'HopHopQuest_SkinAPI', 'HopHopQuest_TabStyles', 'HopHopQuest_Experimental', 'HopHopQuest_Layout_Atlas',
+	...['Vellum', 'Lumen', 'Beacon', 'Aurora', 'Hairline', 'Umbra', 'Waymark', 'Lanterns', 'Sheen', 'Atlas'].map((s) => `HopHopQuest_Skin_${s}`),
+	...['Human', 'Orc', 'Dwarf', 'NightElf', 'Scourge', 'Tauren', 'Gnome', 'Troll', 'Skyborne'].map((r) => `HopHopQuest_Guides_${r}`),
 ];
 const RELEASE_DATA_ADDONS = [
-	'Polestar_QuestDB', 'Polestar_ItemDB', 'Polestar_Codex',
+	'HopHopQuest_QuestDB', 'HopHopQuest_ItemDB', 'HopHopQuest_Codex',
 	...LOCALE_CODES.map(languageAddon),
 ];
 
@@ -583,7 +583,7 @@ function releaseAddons(addonsDir) {
 	// The walking maps' part addons (forge nav pack --leffe), then our pack's faction parts (forge guide
 	// compile, format 8; their races' guides and legs inside since 0.4.3), each once built (as forge-release's
 	// release_addons).
-	const walking = navParts(path.join(addonsDir, 'Polestar_Nav'));
+	const walking = navParts(path.join(addonsDir, 'HopHopQuest_Nav'));
 	const guides = ['Alliance', 'Horde'].map((r) => partAddon(OWN_FOLDER, r));
 	const parts = [SKINS, ARCADE, ...walking, ...guides].filter((n) => fs.existsSync(path.join(addonsDir, n, `${n}.toc`)));
 	return { names: [...RELEASE_ADDONS, ...parts, ...RELEASE_DATA_ADDONS.filter((n) => !skipped.includes(n))], skipped };

@@ -1,4 +1,4 @@
-//! behavior.rareDrops (addon/Polestar/Core/Engine.lua, Own.itemStart, Own.chased, Own.rareHidden): a quest an
+//! behavior.rareDrops (addon/HopHopQuest/Core/Engine.lua, Own.itemStart, Own.chased, Own.rareHidden): a quest an
 //! item starts is optional in the guides. "optional" leaves it as written, "chase" leads the arrow to the
 //! item's spots with the rest of the step, "hide" leaves the start, its item and the quest's hand-in out until
 //! the item is in the bags. Real Core manifest, stub world.
@@ -16,7 +16,7 @@ w.titles[337] = "An Old History Book"
 // Step 1: a required kill, then the item start (the collect of the book, then its accept) and the hand-in.
 // Step 2: an accept from an NPC marked optional, which the setting leaves alone.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/drops", pack = "test", title = "Drops", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Woods", goals = {
@@ -33,7 +33,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The statuses of step 1's goals and of step 2's accept, and the goal the arrow leads to.
 function view()
@@ -46,12 +46,12 @@ end
 "#;
 
 fn run(setting: Option<&str>, before: &str, script: &str) -> Value {
-	let set = setting.map(|s| format!(r#"Polestar.Set("behavior.rareDrops", "{s}"); flush()"#)).unwrap_or_default();
+	let set = setting.map(|s| format!(r#"HopHopQuest.Set("behavior.rareDrops", "{s}"); flush()"#)).unwrap_or_default();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: [("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, guide = "test/drops" }"#.to_string())].into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: [("HopHopQuest".to_string(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/drops" }"#.to_string())].into_iter().collect(),
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, "flush()", &set, script].join("\n"),
 		..Default::default()
 	})

@@ -6,7 +6,7 @@ section: players
   route, Dungeon quests and Worth keeping. Each reason has the colour of its
   group (grey: no XP any more; green: good XP). A quest worth keeping, or one
   that only a dungeon run uses, has a quiet Abandon button instead of the red
-  one. A follow-up quest that Polestar took for you now says so, instead of
+  one. A follow-up quest that HopHopQuest took for you now says so, instead of
   "Not handed in on this route".
 - The follow-up pick-up no longer takes a quest the route will drop when that
   quest measures as poor work (low or middling XP, a rare drop) or belongs to

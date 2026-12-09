@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: a goal picked by a row, a click or a waypoint key
 Arrow target: Accept “Hearts of Zeal” · Undercity (map 1458 @48.70,69.30 live) · 13 yd straight, 2 s (0:02) by the travel planner · step 12 (guide step -5) goal 1113 (accept, quest 1113)
 Arrow state: travel · 13 yd to the next point of its route
@@ -65,9 +65,9 @@ Finished quests: 329 · ids and ranges
   761, 763-769, 771-773, 775-776, 780-781, 819, 824, 832-833, 843-846, 848-853, 855, 858,
   860-861, 863, 865, 867, 869-872, 875-883, 885-887, 890-896, 898-903, 905-906, 908-909,
   914, 959, 962, 1013-1014, 1058, 1087-1088, 1098, 1130-1131, 1149-1150, 1358-1359, 1483
-Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
 Tauren Druid · level 32 (36%) · Horde
-Guide: Cozy Sleeping Bag (forever/miscellaneous/cozy-sleeping-bag) · pack Polestar Guides 0.4.4.2
+Guide: Cozy Sleeping Bag (forever/miscellaneous/cozy-sleeping-bag) · pack HopHopQuest Guides 0.4.4.2
 Step 6 of 11 (guide step 9): Tarren Mill on the way
 [>] Set your home to Tarren Mill · npc 2388 · map 1424 @62.63,19.09 live
 Arrow: Accept “Hearts of Zeal” · 13 yd

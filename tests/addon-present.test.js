@@ -1,10 +1,10 @@
 'use strict';
 // "Is that other addon there?" has one answer: Compat.AddOnPresent (Core/Compat.lua). It counts an addon that is
-// loaded, loadable after Polestar, or loadable on demand (Compat.ON_DEMAND: reasons DEMAND_LOADED and
+// loaded, loadable after HopHopQuest, or loadable on demand (Compat.ON_DEMAND: reasons DEMAND_LOADED and
 // DEP_DEMAND_LOADED). Journey.lua (TomTom), Arcade.lua (Freedoom Arcade), Gamepad.lua (Easy Controller) and the
 // Options Recorder row each kept a copy of part of that rule. This test fails on a call that asks the client about
 // an addon by a literal name, and on a second list of the on-demand reasons, in any file but Compat.lua.
-// Ask ns.Compat.AddOnPresent(name) instead (Polestar.Compat.AddOnPresent outside Polestar's own addons).
+// Ask ns.Compat.AddOnPresent(name) instead (HopHopQuest.Compat.AddOnPresent outside HopHopQuest's own addons).
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,7 +14,7 @@ const { runAddon } = require('./helpers/lua');
 const { findLua } = require('../tools/lib/lua');
 
 const ADDON = path.join(__dirname, '..', 'addon');
-const DOOR = path.join('Polestar', 'Core', 'Compat.lua');
+const DOOR = path.join('HopHopQuest', 'Core', 'Compat.lua');
 
 function luaFiles(dir) {
 	const out = [];
@@ -71,11 +71,11 @@ const skip = (() => {
 
 test('an addon is present when loaded, loadable, or loadable on demand, and not when off or missing', { skip }, () => {
 	runAddon({
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		stubs: ['stub_world.lua'],
 		login: true,
 		script: `
-local P = Polestar.Compat.AddOnPresent
+local P = HopHopQuest.Compat.AddOnPresent
 assert(not P("NoSuchAddon"), "a missing addon is present")
 local addon = { name = "OtherAddon", reason = "DISABLED" }
 stub.addons[#stub.addons + 1] = addon
@@ -90,6 +90,6 @@ addon.reason = "DEP_DEMAND_LOADED"
 assert(P("OtherAddon"), "an addon behind one that loads on demand is not present")
 addon.reason = nil
 assert(P("OtherAddon"), "an enabled addon is not present")
-assert(Polestar.Compat.ON_DEMAND.DEMAND_LOADED and Polestar.Compat.ON_DEMAND.DEP_DEMAND_LOADED, "the reasons list is missing")`,
+assert(HopHopQuest.Compat.ON_DEMAND.DEMAND_LOADED and HopHopQuest.Compat.ON_DEMAND.DEP_DEMAND_LOADED, "the reasons list is missing")`,
 	});
 });

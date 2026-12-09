@@ -182,13 +182,13 @@ return {
 	-- {npc:5497} Jennea Cannon
 	["The level 60 books: {npc:5497}"] = "Die Bücher der Stufe 60: {npc:5497}",
 	-- {npc:5497} Jennea Cannon · {npc:211033} Garion Wendell · {item:228132} Undead Potatoes · {item:228138} The Knight and the Lady · {item:228140} Scourge: Undead Menace or Misunderstood?
-	["{npc:5497}, the mage trainer beside {npc:211033} in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in {item:228132}, {item:228138} and {item:228140} the same way (their quests are not in Polestar's data yet)."] = "{npc:5497}, die Magierlehrerin neben {npc:211033} im Wizard's Sanctum, nimmt die Bücher der Stufe 60 an: Sie bietet die Quest jedes Buchs an, solange das Buch in deinen Taschen ist. Gib {item:228132}, {item:228138} und {item:228140} auf dieselbe Weise ab (ihre Quests sind noch nicht in den Daten von Polestar).",
+	["{npc:5497}, the mage trainer beside {npc:211033} in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in {item:228132}, {item:228138} and {item:228140} the same way (their quests are not in HopHopQuest's data yet)."] = "{npc:5497}, die Magierlehrerin neben {npc:211033} im Wizard's Sanctum, nimmt die Bücher der Stufe 60 an: Sie bietet die Quest jedes Buchs an, solange das Buch in deinen Taschen ist. Gib {item:228132}, {item:228138} und {item:228140} auf dieselbe Weise ab (ihre Quests sind noch nicht in den Daten von HopHopQuest).",
 
 	-- Step 43: The level 60 books: Oran Snakewrithe
 	-- {npc:7825} Oran Snakewrithe
 	["The level 60 books: {npc:7825}"] = "Die Bücher der Stufe 60: {npc:7825}",
 	-- {npc:7825} Oran Snakewrithe · {npc:211022} Owen Thadd · {object:36082} Magic Quarter
-	["{npc:7825}, beside {npc:211022} in the {object:36082}, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (Polestar cannot track these quests for the Horde yet)."] = "{npc:7825}, neben {npc:211022} im {object:36082}, nimmt die Bücher der Stufe 60 an: Die Quest jedes Buchs wird angeboten, solange das Buch in deinen Taschen ist. Nimm sie an und gib sie ab, eine nach der anderen (Polestar kann diese Quests für die Horde noch nicht verfolgen).",
+	["{npc:7825}, beside {npc:211022} in the {object:36082}, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (HopHopQuest cannot track these quests for the Horde yet)."] = "{npc:7825}, neben {npc:211022} im {object:36082}, nimmt die Bücher der Stufe 60 an: Die Quest jedes Buchs wird angeboten, solange das Buch in deinen Taschen ist. Nimm sie an und gib sie ab, eine nach der anderen (HopHopQuest kann diese Quests für die Horde noch nicht verfolgen).",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["From level 20, with more books handed in, {npc:211033} offers {quest:79536}."] = "Ab Stufe 20 bietet {npc:211033} mit weiteren abgegebenen Büchern {quest:79536} an.",

@@ -61,7 +61,7 @@ local flashes = 0
 local ridings = 0
 return {
 	setup = function()
-		q, QoL = stub.qol, Polestar.QoL
+		q, QoL = stub.qol, HopHopQuest.QoL
 		s = q.social
 		s.friends["Player-1-F"] = true
 		QoL.SetData({ spiritHealers = { { 0, 20, 0, 9000, 50, 49 } }, flightMasters = {} })
@@ -82,7 +82,7 @@ return {
 			{ id = 20, price = 40 },
 		}
 		FlashClientIcon = function() flashes = flashes + 1 end
-		Polestar.On("RIDING_DUE", function() ridings = ridings + 1 end)
+		HopHopQuest.On("RIDING_DUE", function() ridings = ridings + 1 end)
 	end,
 	probes = {
 		-- A flight master's gossip (a taxi option among others): the flight map opened.
@@ -203,7 +203,7 @@ return {
 		["qol.itemMarks"] = function()
 			local M = QoL.Marks
 			stub.keys.ctrl, stub.keys.alt = true, true
-			Polestar.Hooks.OnItemClick("|Hitem:3|h[Linen Cloth]|h")
+			HopHopQuest.Hooks.OnItemClick("|Hitem:3|h[Linen Cloth]|h")
 			stub.keys.ctrl, stub.keys.alt = false, false
 			local mark = M.Get(3) or false
 			M.Set(3, nil)
@@ -336,7 +336,7 @@ return {
 		["qol.itemMarks"] = function()
 			local M = QoL.Marks
 			stub.keys.ctrl, stub.keys.alt = true, true
-			Polestar.Hooks.OnItemClick("|Hitem:3|h[Linen Cloth]|h")
+			HopHopQuest.Hooks.OnItemClick("|Hitem:3|h[Linen Cloth]|h")
 			stub.keys.ctrl, stub.keys.alt = false, false
 			local mark = M.Get(3) or false
 			M.Set(3, nil)
@@ -346,7 +346,7 @@ return {
 		["qol.itemMarksClick"] = function()
 			local M = QoL.Marks
 			stub.keys.ctrl, stub.keys.alt = true, true
-			Polestar.Hooks.OnItemClick("|Hitem:3|h[Linen Cloth]|h")
+			HopHopQuest.Hooks.OnItemClick("|Hitem:3|h[Linen Cloth]|h")
 			stub.keys.ctrl, stub.keys.alt = false, false
 			local mark = M.Get(3) or false
 			M.Set(3, nil)
@@ -381,21 +381,21 @@ return {
 			stub.fire("PLAYER_LEVEL_UP", 40, 0, 0, 0, 0, 0, 0, 0, 0)
 			stub.runTimers()
 			q.level = 20
-			Polestar.CharState().flags.ridingReminder40 = nil
+			HopHopQuest.CharState().flags.ridingReminder40 = nil
 			return ridings - before
 		end,
 		-- XP coming in, then /pole xp: the session's pace (level, time, kills, quests), or that the tracker is off.
 		["qol.xpTracker"] = function()
 			q.gainXP(50)
 			stub.advance(0.5)
-			SlashCmdList.POLESTAR("xp")
+			SlashCmdList.HOPHOPQUEST("xp")
 			local said = stub.messages[#stub.messages] or ""
 			if said:find("tracker is off", 1, true) then return "the tracker is off" end
 			return said:find("Level %d+: ") and "the session's pace" or said
 		end,
 		["Quality of Life:Reset session"] = { press = true, prepare = function() q.gainXP(50); stub.advance(0.2) end,
 			probe = function() local st = QoL.GetXPStats(); return st and st.sessionXP or false end },
-		-- The game's own setting (no Polestar key): the client's CVar as the row leaves it; put back as it was (a
+		-- The game's own setting (no HopHopQuest key): the client's CVar as the row leaves it; put back as it was (a
 		-- reset does not touch it).
 		["Quality of Life:Increase game image quality"] = { restore = true, probe = function() return GetCVar("ResampleAlwaysSharpen") end },
 	},

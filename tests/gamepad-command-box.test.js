@@ -1,7 +1,7 @@
 'use strict';
 // The command box (UI/CommandBox.lua): with the game's gamepad interface on there are no slash commands (the
-// chat box calls a command and closes itself in its taint, which blocks the gamepad's actions), so Polestar's
-// commands run from a box of Polestar's own: the same Polestar.RunCommand /polestar runs, typed with the
+// chat box calls a command and closes itself in its taint, which blocks the gamepad's actions), so HopHopQuest's
+// commands run from a box of HopHopQuest's own: the same HopHopQuest.RunCommand /hophopquest runs, typed with the
 // keyboard or the game's, Enter runs, Escape or B closes, the D-pad moves between its buttons. Against the real
 // Core, Theme, Nav, Maps and UI and the fakes of tests/lua/stub_ui.lua and stub_gamepad.lua.
 
@@ -11,26 +11,26 @@ const { runAddon } = require('./helpers/lua');
 
 const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Maps/Maps.xml', 'UI/UI.xml'];
 
-// The game's interface style, read once as Polestar loads (Core/Init.lua); and the chat box's entry points, which
-// must never be called: anything of Polestar's that reached the chat would taint it.
+// The game's interface style, read once as HopHopQuest loads (Core/Init.lua); and the chat box's entry points, which
+// must never be called: anything of HopHopQuest's that reached the chat would taint it.
 const style = (gamepad) => `
 Enum.InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 }
 C_InputInterfaceStyle = { GetCurrentStyle = function() return ${gamepad ? 1 : 0} end }
 for _, name in ipairs({ "ChatEdit_ActivateChat", "ChatEdit_SendText", "ChatEdit_OnEnterPressed", "ChatEdit_InsertLink", "ChatFrame_OpenChat", "ChatFrame_SendTell" }) do
-	_G[name] = function() error(name .. ": the chat box is not Polestar's to use") end
+	_G[name] = function() error(name .. ": the chat box is not HopHopQuest's to use") end
 end`;
 
 function run(script, { gamepad = true, recorder = false } = {}) {
 	return runAddon({
 		stubs: ['stub_ui.lua', 'stub_gamepad.lua'],
 		before: style(gamepad),
-		addons: [{ name: 'Polestar', files: FILES }],
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install()
 stub.login()
-local UI, G, B = Polestar.UI, Polestar.Gamepad, Polestar.UI.CommandBox
+local UI, G, B = HopHopQuest.UI, HopHopQuest.Gamepad, HopHopQuest.UI.CommandBox
 local pad = stub.pad
 local got = {}
-Polestar.RegisterCommand("probe", function(rest) got[#got + 1] = rest end, "a command the test types")
+HopHopQuest.RegisterCommand("probe", function(rest) got[#got + 1] = rest end, "a command the test types")
 local function typed(text)
 	UI.ShowCommandBox()
 	local box = B.Frame().Box
@@ -38,36 +38,36 @@ local function typed(text)
 	stub.RunScript(box, "OnEnterPressed", box)
 	return B.Frame():IsShown()
 end
-${recorder ? 'function PolestarRecorder_Command(msg) got[#got + 1] = "rec:" .. msg end' : ''}
+${recorder ? 'function HopHopQuestRecorder_Command(msg) got[#got + 1] = "rec:" .. msg end' : ''}
 ${script}`,
 	}).emitted;
 }
 
-test('with the gamepad interface the box runs what /polestar runs, with or without the slash, and closes', () => {
+test('with the gamepad interface the box runs what /hophopquest runs, with or without the slash, and closes', () => {
 	const [out] = run(`
-		local lines = { "probe a b", "/ps probe a", "/polestar probe", "/pole probe", "  PROBE  x  ", "/probe y" }
+		local lines = { "probe a b", "/ps probe a", "/hophopquest probe", "/pole probe", "  PROBE  x  ", "/probe y" }
 		local open = {}
 		for _, line in ipairs(lines) do open[#open + 1] = typed(line) end
-		emit({ slash = SlashCmdList.POLESTAR ~= nil, got = got, open = open })`);
+		emit({ slash = SlashCmdList.HOPHOPQUEST ~= nil, got = got, open = open })`);
 	assert.equal(out.slash, false, 'still no slash command with the gamepad interface');
 	assert.deepEqual(out.got, ['a b', 'a', '', '', 'x', 'y']);
 	assert.deepEqual(out.open, [false, false, false, false, false, false], 'Enter runs it and closes the box');
 });
 
-test('the box runs the same Polestar.RunCommand the slash command is, /way and the Recorder\'s /psrec included', () => {
+test('the box runs the same HopHopQuest.RunCommand the slash command is, /way and the Recorder\'s /psrec included', () => {
 	const [out] = run(
 		`
 		local ran = {}
-		local runCommand = Polestar.RunCommand
-		Polestar.RunCommand = function(msg) ran[#ran + 1] = msg; return runCommand(msg) end
+		local runCommand = HopHopQuest.RunCommand
+		HopHopQuest.RunCommand = function(msg) ran[#ran + 1] = msg; return runCommand(msg) end
 		typed("/way 52 40 Mill")
 		typed("next")
 		typed("/psrec on")
-		typed("polestarrec status")
+		typed("hophopquestrec status")
 		emit({ ran = ran, got = got })`,
 		{ recorder: true },
 	);
-	assert.deepEqual(out.ran, ['way 52 40 Mill', 'next'], '/way and next go through Polestar.RunCommand');
+	assert.deepEqual(out.ran, ['way 52 40 Mill', 'next'], '/way and next go through HopHopQuest.RunCommand');
 	assert.deepEqual(out.got, ['rec:on', 'rec:status'], '/psrec goes to the Recorder\'s own command');
 });
 
@@ -103,7 +103,7 @@ test('nothing of the box reaches the game\'s chat or its Escape list, and Escape
 	assert.equal(out.focus, true, 'the keyboard is in the box as it opens');
 	assert.equal(out.shown, false, 'Escape closes it');
 	assert.ok(!/Chat/.test(out.chain), `the box is no child of the chat: ${out.chain}`);
-	assert.ok(!/PolestarCommandBox/.test(out.special), 'no UISpecialFrames entry with the gamepad interface');
+	assert.ok(!/HopHopQuestCommandBox/.test(out.special), 'no UISpecialFrames entry with the gamepad interface');
 });
 
 test('a gamepad moves through the box: the D-pad goes on to Run, A runs, B closes', () => {
@@ -128,10 +128,10 @@ test('the minimap button\'s menu offers Run a command with the gamepad interface
 		run(
 			`
 		local items
-		local W = Polestar.Widgets
+		local W = HopHopQuest.Widgets
 		local show = W.ShowMenu
 		W.ShowMenu = function(_, list) items = list end
-		Polestar.Maps.ShowMenu(UIParent)
+		HopHopQuest.Maps.ShowMenu(UIParent)
 		W.ShowMenu = show
 		local texts, row = {}, nil
 		for _, it in ipairs(items) do

@@ -11,10 +11,10 @@ const { TEST_PACK } = require('./helpers/packs');
 function run() {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_packs.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
 ${TEST_PACK}
-Polestar.RegisterGuide({ id = "test/set-aside", pack = "test", title = "Test guide", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterGuide({ id = "test/set-aside", pack = "test", title = "Test guide", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ goals = { { t = "note", text = "First" } } },
 		{ goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup" }, { t = "accept", quest = 8, title = "A Threat Within" } } },
@@ -25,7 +25,7 @@ Polestar.RegisterGuide({ id = "test/set-aside", pack = "test", title = "Test gui
 })
 stub.login()
 stub.advance(0.5)
-local E, SL = Polestar.Engine, Polestar.UI.StepList
+local E, SL = HopHopQuest.Engine, HopHopQuest.UI.StepList
 E.SetGuide("test/set-aside")
 stub.advance(0.5)
 -- Every step's view read, as the count was before Engine.SetAsideSteps.

@@ -1,4 +1,4 @@
-//! A route through a guide both factions play, in Polestar's own pack loaded the way the client loads it
+//! A route through a guide both factions play, in HopHopQuest's own pack loaded the way the client loads it
 //! (docs/PACK_FORMAT.md, "Format 8"): only the player's faction's part. Shen'dralas (forever/40-50/shendralas)
 //! hands each side to its own Feralas, one `next` per faction; the other side's Feralas is in the part this
 //! character never loads (Guides.OtherSidePart). The route walks past it to the character's own Feralas,
@@ -20,17 +20,17 @@ fn run(faction: &str, race: &str, from: &str) -> Value {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: format!(
 			"{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName, w.level = {}, {}, {}, 44\nw.onQuest(990001, {{ 1 }}, \"Stray Errand\")",
-			pack_files("Polestar_Guides_Alliance"),
-			pack_files("Polestar_Guides_Horde"),
+			pack_files("HopHopQuest_Guides_Alliance"),
+			pack_files("HopHopQuest_Guides_Horde"),
 			lua_string(faction),
 			lua_string(race),
 			lua_string(race)
 		),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
-		saved: vec![("Polestar".into(), "PolestarCharDB = { schema = 1 }".into())],
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestCharDB = { schema = 1 }".into())],
 		login: true,
 		script: format!(
-			r#"local G, P = Polestar.Guides, Polestar.RoutePlan
+			r#"local G, P = HopHopQuest.Guides, HopHopQuest.RoutePlan
 local id = {}
 local off = P.OffRoute(id)
 local titles = {{}}

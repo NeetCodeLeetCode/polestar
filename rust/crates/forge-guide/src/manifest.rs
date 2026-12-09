@@ -26,9 +26,9 @@ fn max_length(key: &str) -> Option<usize> {
 /// Shown to players: a `|` there starts an escape sequence in the game's text.
 const DISPLAYED: [&str; 6] = ["title", "author", "license", "website", "source", "notes"];
 const ID_HINT: &str = "pick an id like `<author>-<name>`, e.g. \"joe-routes\"";
-/// Polestar shows author text as written (every `|` escaped), so escape codes
+/// HopHopQuest shows author text as written (every `|` escaped), so escape codes
 /// do not work; guide lint (validate.rs) gives the same hint.
-pub const PIPE_HINT: &str = "drop the `|`: Polestar shows it as written, so colour and link codes like `|cff` do not work";
+pub const PIPE_HINT: &str = "drop the `|`: HopHopQuest shows it as written, so colour and link codes like `|cff` do not work";
 
 /// A value for each key, for the hints.
 fn example_value(key: &str) -> &'static str {
@@ -41,7 +41,7 @@ fn example_value(key: &str) -> &'static str {
 		"website" => "https://github.com/joe/joe-routes",
 		"source" => "https://github.com/joe/joe-routes",
 		"notes" => "Leveling routes for Elwynn Forest and Westfall",
-		"folder" => "PolestarPack_JoesRoutes",
+		"folder" => "HopHopQuestPack_JoesRoutes",
 		"load" => LOAD_ON_DEMAND,
 		_ => unreachable!(),
 	}
@@ -64,9 +64,11 @@ fn has_control(s: &str) -> bool {
 	s.chars().any(|c| (c as u32) < 0x20 || c as u32 == 0x7f)
 }
 
-/// OUR_FOLDER_RE: /^polestar($|_)/i
+/// OUR_FOLDER_RE: /^hophopquest($|_)/i
 fn is_our_folder(s: &str) -> bool {
-	s.len() >= 8 && s.as_bytes()[..8].eq_ignore_ascii_case(b"polestar") && (s.len() == 8 || s.as_bytes()[8] == b'_')
+	const NAME: &[u8] = b"hophopquest";
+	let n = NAME.len();
+	s.len() >= n && s.as_bytes()[..n].eq_ignore_ascii_case(NAME) && (s.len() == n || s.as_bytes()[n] == b'_')
 }
 
 /// 1-based line of `"key":` in the JSON text, else 1.
@@ -86,13 +88,13 @@ fn key_line(text: Option<&str>, key: &str) -> f64 {
 }
 
 /// `official`, `text`: the JS options (text: pack.json's source, for lines). `official`: our guides/pack.json,
-/// which may give the id `guides` and the folder `Polestar_Guides`.
+/// which may give the id `guides` and the folder `HopHopQuest_Guides`.
 pub fn validate_manifest(obj: &V, file: &str, official: bool, text: Option<&str>) -> Vec<Diag> {
 	validate_as(obj, file, official, official.then_some("guides"), text)
 }
 
-/// [`validate_manifest`]; `own`: the id reserved for Polestar this pack.json may give (ours `guides`, one of
-/// Polestar's own extra packs its own, project.rs OWN_EXTRAS: the JS option `extra`).
+/// [`validate_manifest`]; `own`: the id reserved for HopHopQuest this pack.json may give (ours `guides`, one of
+/// HopHopQuest's own extra packs its own, project.rs OWN_EXTRAS: the JS option `extra`).
 fn validate_as(obj: &V, file: &str, official: bool, own: Option<&str>, text: Option<&str>) -> Vec<Diag> {
 	let mut diags = Vec::new();
 	let mut add = |severity: &'static str, key: Option<&str>, message: String, hint: String| {
@@ -138,7 +140,7 @@ fn validate_as(obj: &V, file: &str, official: bool, own: Option<&str>, text: Opt
 				if !is_pack_id(v) {
 					add("error", Some(key), format!("pack id \"{v}\" is malformed: 2 to 32 lowercase letters, digits and dashes, starting with a letter or digit"), ID_HINT.into());
 				} else if RESERVED_IDS.contains(&v) && own != Some(v) {
-					add("error", Some(key), format!("pack id \"{v}\" is reserved for Polestar ({} are)", RESERVED_IDS.map(|r| format!("\"{r}\"")).join(", ")), ID_HINT.into());
+					add("error", Some(key), format!("pack id \"{v}\" is reserved for HopHopQuest ({} are)", RESERVED_IDS.map(|r| format!("\"{r}\"")).join(", ")), ID_HINT.into());
 				}
 			}
 			"version" => {
@@ -172,14 +174,14 @@ fn validate_as(obj: &V, file: &str, official: bool, own: Option<&str>, text: Opt
 						"error",
 						Some(key),
 						format!("folder \"{v}\" is malformed: 1 to 64 letters, digits, \"_\" and \"-\""),
-						"pick a folder like \"PolestarPack_JoesRoutes\", or leave `folder` out for the default".into(),
+						"pick a folder like \"HopHopQuestPack_JoesRoutes\", or leave `folder` out for the default".into(),
 					);
-				} else if is_our_folder(v) && !(official && v == "Polestar_Guides") {
+				} else if is_our_folder(v) && !(official && v == "HopHopQuest_Guides") {
 					add(
 						"error",
 						Some(key),
-						format!("folder \"{v}\" looks like one of Polestar's own addons"),
-						"pick a folder that does not start with \"Polestar_\", like \"PolestarPack_JoesRoutes\"".into(),
+						format!("folder \"{v}\" looks like one of HopHopQuest's own addons"),
+						"pick a folder that does not start with \"HopHopQuest_\", like \"HopHopQuestPack_JoesRoutes\"".into(),
 					);
 				}
 			}
@@ -228,11 +230,11 @@ pub fn read_pack_file(dir: &std::path::Path, name: &str) -> Result<Option<String
 	let file = dir.join(name);
 	let Ok(meta) = std::fs::symlink_metadata(&file) else { return Ok(None) };
 	if !meta.file_type().is_file() {
-		return Err(format!("{name} is a link or not a plain file; Polestar reads only a plain file in the pack folder"));
+		return Err(format!("{name} is a link or not a plain file; HopHopQuest reads only a plain file in the pack folder"));
 	}
 	let (Ok(root), Ok(real)) = (std::fs::canonicalize(dir), std::fs::canonicalize(&file)) else { return Ok(None) };
 	if real.strip_prefix(&root).ok() != Some(std::path::Path::new(name)) {
-		return Err(format!("{name} lies outside the pack folder; Polestar reads only a plain file in the pack folder"));
+		return Err(format!("{name} lies outside the pack folder; HopHopQuest reads only a plain file in the pack folder"));
 	}
 	Ok(std::fs::read_to_string(&file).ok())
 }
@@ -244,7 +246,7 @@ pub fn read_manifest(dir: &std::path::Path, official: bool) -> (Option<V>, Vec<D
 	read_as(dir, official, official.then_some("guides"))
 }
 
-/// [`read_manifest`] for one of Polestar's own extra packs (project.rs OWN_EXTRAS), from its folder in the
+/// [`read_manifest`] for one of HopHopQuest's own extra packs (project.rs OWN_EXTRAS), from its folder in the
 /// checkout: read as another pack's, but it may give `id`, the id reserved for it.
 #[cfg(feature = "native")]
 pub fn read_extra_manifest(dir: &std::path::Path, id: &str) -> (Option<V>, Vec<Diag>) {

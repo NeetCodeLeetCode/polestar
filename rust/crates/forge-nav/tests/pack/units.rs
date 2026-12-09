@@ -129,7 +129,7 @@ fn pack_into(grid: &Path, out: &Path, cells: usize) -> Result<forge_nav::pack::P
 #[test]
 fn ship_writes_files_pack_json_and_nav_xml_and_check_finds_changed_missing_unlisted() {
 	let grid = golden_dir().join("nav-grid/nav4");
-	let out = tmp("ship").join("Polestar_Nav");
+	let out = tmp("ship").join("HopHopQuest_Nav");
 	std::fs::create_dir_all(out.join("Nav")).unwrap();
 	std::fs::write(out.join("Nav/Nav0_9.lua"), "stale\n").unwrap();
 	std::fs::write(out.join("Nav/Nav2991_1.lua"), "his old map\n").unwrap();
@@ -188,7 +188,7 @@ fn an_imported_pack_pins_its_region_files_and_loaders_and_names_0_4_2s_region_ad
 	use std::fs;
 
 	let root = tmp("region-integrity");
-	let nav = root.join("Polestar_Nav");
+	let nav = root.join("HopHopQuest_Nav");
 	fs::create_dir_all(nav.join("Nav")).unwrap();
 	let digest = |b: &[u8]| format!("{:x}", Sha256::digest(b));
 	let data = b"-- \xff\n";
@@ -199,10 +199,10 @@ fn an_imported_pack_pins_its_region_files_and_loaders_and_names_0_4_2s_region_ad
 	save(&manifest);
 	let xml = forge_nav::pack::nav_xml(&nav);
 	assert!(xml.contains("<Script file=\"Region2991_6_7.lua\"/>"));
-	manifest["loaders"] = json!({ "Nav/Nav.xml": digest(xml.as_bytes()), "Polestar_Nav/Polestar_Nav.toc": digest(b"Nav\\Nav.xml\n") });
+	manifest["loaders"] = json!({ "Nav/Nav.xml": digest(xml.as_bytes()), "HopHopQuest_Nav/HopHopQuest_Nav.toc": digest(b"Nav\\Nav.xml\n") });
 	save(&manifest);
 	fs::write(nav.join("Nav/Nav.xml"), &xml).unwrap();
-	fs::write(nav.join("Polestar_Nav.toc"), core).unwrap();
+	fs::write(nav.join("HopHopQuest_Nav.toc"), core).unwrap();
 	fs::write(nav.join(key), data).unwrap();
 	assert_eq!(check_pack(&nav), Vec::<String>::new());
 	fs::write(nav.join(key), b"-- changed\n").unwrap();
@@ -210,13 +210,13 @@ fn an_imported_pack_pins_its_region_files_and_loaders_and_names_0_4_2s_region_ad
 	fs::remove_file(nav.join(key)).unwrap();
 	assert_eq!(check_pack(&nav), [format!("{key} is missing")]);
 	fs::write(nav.join(key), data).unwrap();
-	fs::write(nav.join("Polestar_Nav.toc"), "Nav\\Other.xml\n").unwrap();
-	assert_eq!(check_pack(&nav), ["Polestar_Nav/Polestar_Nav.toc loader differs from PACK.json"]);
-	fs::write(nav.join("Polestar_Nav.toc"), core).unwrap();
-	fs::create_dir(root.join("Polestar_Nav_R2991_6_7")).unwrap();
-	assert_eq!(check_pack(&nav), ["Polestar_Nav_R2991_6_7 is left from 0.4.2's regional addons: delete it"]);
-	fs::remove_dir(root.join("Polestar_Nav_R2991_6_7")).unwrap();
-	manifest["regions"] = json!(["Polestar_Nav_R2991_6_7"]);
+	fs::write(nav.join("HopHopQuest_Nav.toc"), "Nav\\Other.xml\n").unwrap();
+	assert_eq!(check_pack(&nav), ["HopHopQuest_Nav/HopHopQuest_Nav.toc loader differs from PACK.json"]);
+	fs::write(nav.join("HopHopQuest_Nav.toc"), core).unwrap();
+	fs::create_dir(root.join("HopHopQuest_Nav_R2991_6_7")).unwrap();
+	assert_eq!(check_pack(&nav), ["HopHopQuest_Nav_R2991_6_7 is left from 0.4.2's regional addons: delete it"]);
+	fs::remove_dir(root.join("HopHopQuest_Nav_R2991_6_7")).unwrap();
+	manifest["regions"] = json!(["HopHopQuest_Nav_R2991_6_7"]);
 	save(&manifest);
 	assert_eq!(check_pack(&nav), ["PACK.json lists regional addons: rerun tools/lib/nav/import-regions.js"]);
 }

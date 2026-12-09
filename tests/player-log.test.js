@@ -1,5 +1,5 @@
 'use strict';
-// The player log (addon/Polestar/Core/PlayerLog.lua) and its report block (UI/RoutingReportPlayer.lua): what the player
+// The player log (addon/HopHopQuest/Core/PlayerLog.lua) and its report block (UI/RoutingReportPlayer.lua): what the player
 // did by hand, set against the guide's plan, with a plain verdict. Real Core on the world stub; the report on the UI stub.
 
 const { test } = require('node:test');
@@ -9,9 +9,9 @@ const { runAddon } = require('./helpers/lua');
 function core(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local PL = Polestar.PlayerLog
+local PL = HopHopQuest.PlayerLog
 ${script}`,
 	}).emitted;
 }
@@ -83,8 +83,8 @@ test('a quest the route plans, or cannot judge, is not called off the guide', ()
 
 test('the quest the player takes by hand carries the route\'s planned answer into the log', () => {
 	const [out] = core(`
-		Polestar.RoutePlan.Planned = function(q) if q == 5 then return true elseif q == 6 then return nil end return false end
-		debugstack = function() return "Interface/AddOns/Polestar/UI/GuideFrame.lua:1: in function <x>" end
+		HopHopQuest.RoutePlan.Planned = function(q) if q == 5 then return true elseif q == 6 then return nil end return false end
+		debugstack = function() return "Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:1: in function <x>" end
 		PL.Clear()
 		stub.fire("QUEST_ACCEPTED", 1, 5)
 		stub.fire("QUEST_ACCEPTED", 2, 6)
@@ -124,7 +124,7 @@ test('a wrapped Engine call keeps its results and notes a move only when the vie
 		local facts = function(e, from) local to = e.GetStepIndex() if to == from then return nil end return { from = from, to = to, live = e.GetLiveStep(), how = "back" } end
 		PL.Wrap(E, "Back", "step", facts)
 		PL.Wrap(E, "Stay", "step", facts)
-		debugstack = function() return "Interface/AddOns/Polestar/UI/GuideFrame.lua:4078: in function <x>" end
+		debugstack = function() return "Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:4078: in function <x>" end
 		local a, b = E.Back()
 		local s = E.Stay()
 		local list = PL.Entries()
@@ -137,9 +137,9 @@ test('a wrapped Engine call keeps its results and notes a move only when the vie
 	assert.match(out.text, /pressed Back: guide step 7 to guide step 6, 1 step behind the live step 7/);
 });
 
-test('a quest Polestar accepted itself is not a player action; one it did not is, once', () => {
+test('a quest HopHopQuest accepted itself is not a player action; one it did not is, once', () => {
 	const [out] = core(`
-		Polestar.RoutePlan.Planned = function() return false end -- a route that plans none of them
+		HopHopQuest.RoutePlan.Planned = function() return false end -- a route that plans none of them
 		PL.Auto(7001)
 		stub.fire("QUEST_ACCEPTED", 1, 7001)
 		stub.fire("QUEST_ACCEPTED", 2, 5386)
@@ -169,11 +169,11 @@ test('the summary counts by class and calls out a run of step moves', () => {
 test('the report opens with the player block, headed by the plain verdicts', () => {
 	const [out] = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `uistub.install()
 stub.login()
-local PL = Polestar.PlayerLog
-local RR = Polestar.UI.RoutingReport
+local PL = HopHopQuest.PlayerLog
+local RR = HopHopQuest.UI.RoutingReport
 local before = RR.Lines()
 for i = 1, 3 do PL.Note("step", { from = 8 - i, to = 7 - i, live = 8, how = "back" }, ${CLICK}) end
 PL.Note("accept", { quest = 5386, why = "no guide takes it" }, { who = "click" })

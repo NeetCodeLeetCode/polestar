@@ -1,6 +1,6 @@
 # NOTICE
 
-The Polestar quest data for World of Warcraft: Forever. Every value in its tables is held by at
+The HopHopQuest quest data for World of Warcraft: Forever. Every value in its tables is held by at
 least one of the independent sources below.
 
 ## Credits

@@ -1,7 +1,7 @@
 'use strict';
-// The studio page (polestar studio --serve): the scenarios and their shots
+// The studio page (hophopquest studio --serve): the scenarios and their shots
 // on the left, the picked shot's render on the right, re-rendered whenever
-// the addon's Lua or XML (addon/Polestar), a scenario or the studio's client
+// the addon's Lua or XML (addon/HopHopQuest), a scenario or the studio's client
 // changes. Local only: it binds 127.0.0.1.
 //
 //   GET /                         the page
@@ -18,7 +18,7 @@ const path = require('node:path');
 const studio = require('./studio');
 
 const PAGE = `<!doctype html>
-<html><head><meta charset="utf-8"><title>Polestar studio</title>
+<html><head><meta charset="utf-8"><title>HopHopQuest studio</title>
 <style>
 body { margin: 0; display: flex; height: 100vh; font: 14px system-ui, sans-serif; background: #0b0d12; color: #d8dbe2; }
 nav { width: 320px; overflow: auto; border-right: 1px solid #222632; padding: 12px; box-sizing: border-box; }
@@ -102,7 +102,7 @@ async function serve(opts) {
 		}, 300);
 	};
 	const watchers = [
-		fs.watch(path.join(ADDONS, 'Polestar'), { recursive: true }, (_, f) => { if (/\.(lua|xml|toc)$/.test(f || '')) changed(f); }),
+		fs.watch(path.join(ADDONS, 'HopHopQuest'), { recursive: true }, (_, f) => { if (/\.(lua|xml|toc)$/.test(f || '')) changed(f); }),
 		fs.watch(studio.SCENARIOS, (_, f) => changed(f)),
 		fs.watch(path.join(__dirname, 'client.lua'), () => changed('client.lua')),
 	];

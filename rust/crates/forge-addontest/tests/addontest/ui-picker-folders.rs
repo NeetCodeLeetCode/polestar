@@ -1,4 +1,4 @@
-//! The guide menu's Browse folders and same-titled guides (#1358, addon/Polestar/UI/Picker.lua), against the fake
+//! The guide menu's Browse folders and same-titled guides (#1358, addon/HopHopQuest/UI/Picker.lua), against the fake
 //! Engine and sample guides of tests/lua/stub_ui.lua (a level 4 Human Warrior). A folder's header folds its guides
 //! away and back (a click, A on a gamepad), its count staying; the folded folders are kept account-wide; opening the
 //! menu unfolds the open guide's folder; a search lists every match. Guides of one title and level range say whose
@@ -10,11 +10,11 @@ use serde_json::{json, Value};
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const HELPERS: &str = r#"
-local UI, P = Polestar.UI, Polestar.UI.Picker
+local UI, P = HopHopQuest.UI, HopHopQuest.UI.Picker
 local function shownIn(kind)
 	local out = {}
 	for _, f in ipairs(stub.frames) do
-		if kind(f) and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then out[#out + 1] = f end
+		if kind(f) and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then out[#out + 1] = f end
 	end
 	table.sort(out, function(a, b) return select(5, a:GetPoint(1)) > select(5, b:GetPoint(1)) end)
 	return out
@@ -40,11 +40,11 @@ local function header(text)
 	for _, f in ipairs(shownIn(isFolder)) do if f.Text:GetText() == text then return f end end
 end
 local function chevron(f) return (f.Chevron:GetTexture() or ""):match("chevron%-%a+") end
-local function saved() return Polestar.DB().settings.ui and Polestar.DB().settings.ui.pickerCollapsed end
+local function saved() return HopHopQuest.DB().settings.ui and HopHopQuest.DB().settings.ui.pickerCollapsed end
 "#;
 
 fn run(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &FILES)], script: format!("uistub.install()\nstub.login()\n{HELPERS}\n{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &FILES)], script: format!("uistub.install()\nstub.login()\n{HELPERS}\n{script}"), ..Default::default() })
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn folded_folders_are_kept_account_wide_by_an_id_that_holds_in_every_language_an
 		UI.ShowPicker()
 		P.SetCategory("Leveling")
 		header("Other starting zones"):Click()
-		PolestarPicker:Hide()
+		HopHopQuestPicker:Hide()
 		UI.ShowPicker()
 		local r = { saved = saved(), pane = pane() }
 		-- A Horde character on the same account: its own side's folders, the starts folded as left.
@@ -128,11 +128,11 @@ fn opening_the_menu_unfolds_the_folder_of_the_open_guide_and_leaves_the_others_a
 		P.SetCategory("Leveling")
 		header("Alliance 1\226\128\14730"):Click()
 		header("Other starting zones"):Click()
-		PolestarPicker:Hide()
+		HopHopQuestPicker:Hide()
 		-- No guide open: both stay folded.
 		UI.ShowPicker()
 		local r = { closed = pane() }
-		PolestarPicker:Hide()
+		HopHopQuestPicker:Hide()
 		uistub.setGuide(uistub.elwynn, 3)
 		UI.ShowPicker()
 		r.open = pane()
@@ -183,7 +183,7 @@ fn guides_of_one_title_and_level_range_say_whose_they_are_by_race_else_by_factio
 		local both = P.Titles({ uistub.guides["forever/alliance/skyborne/01-zephras-isle"], zh })
 		emit({ alliance = titles(), both = { both[uistub.guides["forever/alliance/skyborne/01-zephras-isle"]], both[zh] }, rows = pane() })
 		-- Recent says it too.
-		Polestar.CharState().ui.recentGuides = { "forever/alliance/dwarf-gnome/01-dun-morogh", gnome.id }
+		HopHopQuest.CharState().ui.recentGuides = { "forever/alliance/dwarf-gnome/01-dun-morogh", gnome.id }
 		P.SetView("recent")
 		emit({ recent = pane() })"#);
 	assert_eq!(out[0]["alliance"], json!(["Dun Morogh (Dwarf)", "Dun Morogh (Gnome)", "Zephras Isle", "Darkshore", "Darkshore"]), "the Horde Zephras Isle is not listed");

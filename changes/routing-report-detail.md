@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- The routing report (Copy routing report, `/polestar routing`) now says why the
+- The routing report (Copy routing report, `/hophopquest routing`) now says why the
   arrow points where it does. It names who owns the arrow (the guide, a trip such as
   Next stop, your own waypoint, an objective the arrow took), how far the guide's own
   goal is, and the last times the arrow changed, with the event behind each change.

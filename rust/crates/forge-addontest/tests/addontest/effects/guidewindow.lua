@@ -1,5 +1,5 @@
 -- env: ui
--- The Guide window page (Polestar_Options/UI/Looks/GuideWindow.lua; UI/GuideFrame*.lua): every setting on the live
+-- The Guide window page (HopHopQuest_Options/UI/Looks/GuideWindow.lua; UI/GuideFrame*.lua): every setting on the live
 -- guide window, three guides open in tabs, on a step with three goals.
 local GF, F, P, Anim
 local TABS
@@ -30,7 +30,7 @@ local function shade()
 	return s and s.shown and select(4, s.parts[1]:GetVertexColor()) or false
 end
 local function veil() return GF.veil and GF.veil.parts and select(4, GF.veil.parts[1]:GetVertexColor()) or false end
-local function inCombat() stub.inCombat = true; Polestar.Fire("COMBAT_CHANGED", true); stub.fire("PLAYER_REGEN_DISABLED"); stub.advance(0.5) end
+local function inCombat() stub.inCombat = true; HopHopQuest.Fire("COMBAT_CHANGED", true); stub.fire("PLAYER_REGEN_DISABLED"); stub.advance(0.5) end
 local function outOfCombat() stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED"); stub.advance(0.5) end
 -- The next step: whether its card slides in, and over how long.
 local function slide()
@@ -63,10 +63,10 @@ local function fold()
 end
 return {
 	setup = function()
-		GF, F, Anim = Polestar.UI.GuideFrame, PolestarGuideFrame, Polestar.Anim
+		GF, F, Anim = HopHopQuest.UI.GuideFrame, HopHopQuestGuideFrame, HopHopQuest.Anim
 		TABS = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }
 		uistub.openTabs(TABS, 1)
-		F = PolestarGuideFrame
+		F = HopHopQuestGuideFrame
 		P = GF.parts
 	end,
 	settle = 0.3,
@@ -120,7 +120,7 @@ return {
 		-- Another tab's step 10 yd off: its card shows, or not (the tab's place and the player's are given for the
 		-- look, then put back).
 		["guideWindow.otherTabNear"] = function()
-			local E, C, OT = Polestar.Engine, Polestar.Compat, Polestar.UI.OtherTabCard
+			local E, C, OT = HopHopQuest.Engine, HopHopQuest.Compat, HopHopQuest.UI.OtherTabCard
 			local places, here, world = E.OtherTabPlaces, C.GetPlayerWorldPosition, C.MapToWorld
 			E.OtherTabPlaces = function() return { { index = 2, guideId = "Effects/other", title = "Other", step = 1, stepNumber = 1, map = 1, x = 10, y = 0 } } end
 			C.GetPlayerWorldPosition = function() return 1, 0, 0 end
@@ -194,7 +194,7 @@ return {
 		-- Engine's answer) as a row under the step.
 		["guideWindow.stillToDo"] = {
 			prepare = function()
-				Polestar.Engine.GetBehind = function() return { { quest = 1, title = "Left behind", zone = "Elwynn Forest" } } end
+				HopHopQuest.Engine.GetBehind = function() return { { quest = 1, title = "Left behind", zone = "Elwynn Forest" } } end
 				uistub.update()
 			end,
 			probe = function()
@@ -204,7 +204,7 @@ return {
 				return false
 			end,
 			cleanup = function()
-				Polestar.Engine.GetBehind = nil
+				HopHopQuest.Engine.GetBehind = nil
 				uistub.update()
 			end },
 		-- The quest log notices (#4112): three quests off the route (RoutePlan.OffRoute) as the card's cleanup line,
@@ -212,7 +212,7 @@ return {
 		-- is read when the step changes: the step changes and comes back.
 		["guideWindow.questLogNotices"] = {
 			prepare = function()
-				local P = Polestar.RoutePlan
+				local P = HopHopQuest.RoutePlan
 				P.psOffRoute, P.psCarried = P.OffRoute, P.Carried
 				P.OffRoute = function() return { { quest = 1, title = "A" }, { quest = 2, title = "B" }, { quest = 3, title = "C" } } end
 				P.Carried = function() return { { quest = 4, title = "Finished", xp = 100 } } end
@@ -230,7 +230,7 @@ return {
 				return { off, carried }
 			end,
 			cleanup = function()
-				local P = Polestar.RoutePlan
+				local P = HopHopQuest.RoutePlan
 				P.OffRoute, P.Carried, P.psOffRoute, P.psCarried = P.psOffRoute, P.psCarried, nil, nil
 				uistub.setStep(2)
 				uistub.setStep(3)
@@ -238,7 +238,7 @@ return {
 		["guideWindow.foldAnim"] = fold,
 		-- The step's "N left out here" line (Engine.LeftOutHere, the fake Engine's answer for the step).
 		["guideWindow.leftOut"] = function()
-			Polestar.Engine.LeftOutHere = function() return { { quest = 1, title = "Left out", kind = "pre", text = "Requires another quest first" } } end
+			HopHopQuest.Engine.LeftOutHere = function() return { { quest = 1, title = "Left out", kind = "pre", text = "Requires another quest first" } } end
 			uistub.update()
 			for _, l in ipairs(GF.lines) do
 				if l:IsShown() and l.psOut then return true end

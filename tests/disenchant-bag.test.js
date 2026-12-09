@@ -33,19 +33,19 @@ local items = {
 }
 -- The gear advice: 108 is an upgrade, 109 (soulbound) a little better than what is worn, under the upgrade bar.
 local gear = { ["item:108"] = { usable = true, delta = 4 }, ["item:109"] = { usable = true, delta = 0.5 } }
-Polestar.Gear = {
+HopHopQuest.Gear = {
 	IsEnabled = function() return true end,
 	CompareToEquipped = function(link) local id = tostring(link):match("item:(%d+)"); return gear["item:" .. tostring(id)] or { usable = true, delta = -1 } end,
 	IsUpgrade = function(link) return tostring(link):match("item:(%d+)") == "108" end,
 	FillsEmptySlot = function() return false end,
 }`;
 
-const FILES = { name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] };
+const FILES = { name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] };
 
 // The QoL harness: secure frames refuse SetAttribute/Show/Hide in combat (an error), the step from q.step.
 function qol(body) {
 	return runAddon({ stubs: ['stub_qol.lua'], addons: [FILES], login: true, script: `
-local q, B, DB, C = stub.qol, Polestar.QoL.Buttons, Polestar.QoL.DisenchantBag, Polestar.Compat
+local q, B, DB, C = stub.qol, HopHopQuest.QoL.Buttons, HopHopQuest.QoL.DisenchantBag, HopHopQuest.Compat
 C.GetSkillRank = function(line) if line == 333 or line == "Enchanting" then return 4, 75 end end
 C.IsSpellKnown = function(id) return id == 13262 end
 q.spellNames[13262] = "Disenchant"
@@ -173,17 +173,17 @@ const PROFESSION = `{ id = "test/enchanting", pack = "test", title = "Enchanting
 	} }`;
 
 function windowRun(setup, body) {
-	return runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
+	return runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(12)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${PROFESSION})
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide(${PROFESSION})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+HopHopQuest.Set("ui.shown", true)
+local C = HopHopQuest.Compat
 C.GetSkillRank = function(line) if line == 333 or line == "Enchanting" then return 4, 75 end return nil end
 C.GetSkillLineName = function(line) return line == 333 and "Enchanting" or nil end
 C.IsSpellKnown = function(id) return id == 13262 end
@@ -202,10 +202,10 @@ end
 function C_Container.GetContainerItemQuestInfo() return { isQuestItem = false } end
 local function fill(...) bags[0] = {}; for i, id in ipairs({ ... }) do bags[0][i] = id end; stub.fire("BAG_UPDATE_DELAYED"); stub.advance(0.5) end
 ${setup}
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide("test/enchanting")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " ")) or s end
 local function rows()
 	local f, out = GF.RegionFrame("disenchant"), {}
@@ -273,7 +273,7 @@ GF.Layout(); stub.advance(1)
 local f = GF.RegionFrame("disenchant")
 -- The Auction House's row: picked, kept, the greens' list folds.
 f.Ways[2]:GetScript("OnClick")(f.Ways[2]); stub.advance(0.5); GF.Layout(); stub.advance(0.5)
-emit({ way = Polestar.QoL.DisenchantBag.Way("test/enchanting", 2), rows = #rows() })
+emit({ way = HopHopQuest.QoL.DisenchantBag.Way("test/enchanting", 2), rows = #rows() })
 f.Ways[3]:GetScript("OnClick")(f.Ways[3]); stub.advance(1)
 emit({ step = E.GetStepIndex() })`);
 	assert.deepEqual(out[0], { way: 'auction', rows: 4 });
@@ -284,7 +284,7 @@ test('no greens: the default Skip waits; a click on it moves on to the bracer en
 	const out = windowRun('fill(106, 107)', `
 GF.Layout(); stub.advance(1)
 local f = GF.RegionFrame("disenchant")
-local DB = Polestar.QoL.DisenchantBag
+local DB = HopHopQuest.QoL.DisenchantBag
 emit({ way = DB.Way("test/enchanting", #DB.Scan()), step = E.GetStepIndex() })
 -- The default leaves the step where it is, whatever time passes.
 stub.advance(5)
@@ -306,9 +306,9 @@ emit({ step = E.GetStepIndex(), done = E.GoalDone(1, 3), way = DB.Way("test/ench
 test('away from a disenchanting step the bag and gear events wake nothing: no scan, no DISENCHANT_BAG_CHANGED', () => {
 	const out = qol(`
 local fired = 0
-Polestar.On("DISENCHANT_BAG_CHANGED", function() fired = fired + 1 end)
+HopHopQuest.On("DISENCHANT_BAG_CHANGED", function() fired = fired + 1 end)
 q.step({ { t = "kill", target = "Kobold Vermin" } })
-for _ = 1, 5 do stub.fire("BAG_UPDATE_DELAYED"); stub.fire("SPELLS_CHANGED"); Polestar.Fire("GEAR_UPDATED", "bags") end
+for _ = 1, 5 do stub.fire("BAG_UPDATE_DELAYED"); stub.fire("SPELLS_CHANGED"); HopHopQuest.Fire("GEAR_UPDATED", "bags") end
 stub.runTimers()
 emit({ fired = fired, offer = DB.Offer(q.engine.view) or false })
 -- On the step the list is read, and a bag change after that is announced once.

@@ -1,4 +1,4 @@
-//! The settings window's Buttons page (addon/Polestar_Options/QoL/ButtonsOptions.lua) and the looks it sets: the
+//! The settings window's Buttons page (addon/HopHopQuest_Options/QoL/ButtonsOptions.lua) and the looks it sets: the
 //! action buttons' sizes, spacing, layout, backing, border, text, opacity and glow (QoL/Buttons.lua), the
 //! floating button (UI/Launcher.lua) and the minimap button (Maps/MinimapButton.lua). The secure buttons
 //! move and size only out of combat; the previews draw the same faces on plain frames, never a secure one.
@@ -13,24 +13,24 @@ const MODS: [&str; 10] =
 
 const QOL_PRELUDE: &str = r#"
 local q = stub.qol
-local QoL = Polestar.QoL
+local QoL = HopHopQuest.QoL
 local B = QoL.Buttons
-local item, hearth, target, rare = PolestarQuestItemButton, PolestarHearthButton, PolestarTargetButton, PolestarRareButton
+local item, hearth, target, rare = HopHopQuestQuestItemButton, HopHopQuestHearthButton, HopHopQuestTargetButton, HopHopQuestRareButton
 local function pt(b) local _, _, _, x, y = b:GetPoint(1); return { x, y } end
 local function rgba(t) local r, g, b, a = t:GetVertexColor(); return { r, g, b, a } end
 "#;
 
 /// The live action buttons, with the QoL stubs (secure frames refuse protected calls in combat).
 fn run_qol(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("Polestar", &QOL_FILES)], login: true, script: format!("{QOL_PRELUDE}{script}"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("HopHopQuest", &QOL_FILES)], login: true, script: format!("{QOL_PRELUDE}{script}"), ..Default::default() }).remove(0)
 }
 
 /// Every module with a button on the page, and the options window.
 fn run_ui(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &MODS)],
-		script: format!("uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nlocal UI, O, B = Polestar.UI, Polestar.UI.Options, Polestar.QoL.Buttons\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &MODS)],
+		script: format!("uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal UI, O, B = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.QoL.Buttons\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -53,40 +53,40 @@ fn buttons_look_settings_apply_to_the_live_action_buttons_out_of_combat() {
 		r#"
 		local r = {}
 		r.before = { item:GetWidth(), pt(hearth), pt(target) }
-		Polestar.Set("buttons.itemSize", 48)
-		Polestar.Set("buttons.spacing", 4)
-		Polestar.Set("buttons.layout", "row")
+		HopHopQuest.Set("buttons.itemSize", 48)
+		HopHopQuest.Set("buttons.spacing", 4)
+		HopHopQuest.Set("buttons.layout", "row")
 		r.row = { item:GetWidth(), target:GetWidth(), pt(hearth), pt(target), pt(rare) }
-		Polestar.Set("buttons.layout", "rowReverse")
+		HopHopQuest.Set("buttons.layout", "rowReverse")
 		r.reverse = { pt(hearth), pt(target) }
 
-		Polestar.Set("buttons.backing", "none")
+		HopHopQuest.Set("buttons.backing", "none")
 		r.bgNone = item.Bg:IsShown()
-		Polestar.Set("buttons.backing", "panel")
-		Polestar.Set("buttons.backingColor", { 0.2, 0.4, 0.6, 0.5 })
+		HopHopQuest.Set("buttons.backing", "panel")
+		HopHopQuest.Set("buttons.backingColor", { 0.2, 0.4, 0.6, 0.5 })
 		r.bg = rgba(item.Bg)
-		Polestar.Set("buttons.borderColor", { 1, 0, 0 })
+		HopHopQuest.Set("buttons.borderColor", { 1, 0, 0 })
 		r.border = rgba(item.psBorder[1])
-		Polestar.Set("buttons.border", false)
+		HopHopQuest.Set("buttons.border", false)
 		r.borderOff = rgba(item.psBorder[1])[4]
-		Polestar.Set("buttons.hotkey", false)
-		Polestar.Set("buttons.count", false)
-		Polestar.Set("buttons.cooldownText", false)
+		HopHopQuest.Set("buttons.hotkey", false)
+		HopHopQuest.Set("buttons.count", false)
+		HopHopQuest.Set("buttons.cooldownText", false)
 		r.texts = { item.Hotkey:IsShown(), item.Count:IsShown(), item.Cooldown.noCooldownCount or false }
 
 		-- The single button's name (beside the target list the rows show the names).
-		Polestar.Set("qol.targetSimple", true)
+		HopHopQuest.Set("qol.targetSimple", true)
 		q.step({ { t = "kill", target = "Murloc" }, { t = "kill", target = "Gnoll" } })
 		local _, s0 = target.Label:GetFont()
-		Polestar.Set("buttons.labelScale", 1.5)
+		HopHopQuest.Set("buttons.labelScale", 1.5)
 		local _, s1 = target.Label:GetFont()
-		Polestar.Set("buttons.labelOutline", "thick")
+		HopHopQuest.Set("buttons.labelOutline", "thick")
 		local _, _, flags = target.Label:GetFont()
-		Polestar.Set("buttons.miniSize", 20)
+		HopHopQuest.Set("buttons.miniSize", 20)
 		r.text = { s1 / s0, flags, target.Label:GetText(), target.Minis[1]:GetWidth() }
 
-		Polestar.Set("buttons.idleAlpha", 0.4)
-		Polestar.Set("buttons.alpha", 0.8)
+		HopHopQuest.Set("buttons.idleAlpha", 0.4)
+		HopHopQuest.Set("buttons.alpha", 0.8)
 		r.alpha = { item:GetAlpha() }
 		q.combat(true)
 		r.alpha[2] = item:GetAlpha()
@@ -100,7 +100,7 @@ fn buttons_look_settings_apply_to_the_live_action_buttons_out_of_combat() {
 		q.addItem(0, 1, 900, 2)
 		q.step({ { t = "use", item = 900, quest = 7 } })
 		r.glowOff = item.psGlow ~= nil and item.psGlow:IsShown()
-		Polestar.Set("buttons.glow", true)
+		HopHopQuest.Set("buttons.glow", true)
 		r.glowOn = item.psGlow ~= nil and item.psGlow:IsShown()
 		emit(r)"#,
 	);
@@ -137,11 +137,11 @@ fn buttons_sizes_and_layout_wait_out_combat_the_look_changes_at_once() {
 		end
 		q.step({ { t = "kill", target = "Murloc" } })
 		q.combat(true)
-		Polestar.Set("buttons.targetSize", 50)
-		Polestar.Set("buttons.layout", "row")
-		Polestar.Set("qol.buttonScale", 1.2)
-		Polestar.Set("buttons.backing", "dark")
-		local scrim = { Polestar.Theme.Color("scrim") }
+		HopHopQuest.Set("buttons.targetSize", 50)
+		HopHopQuest.Set("buttons.layout", "row")
+		HopHopQuest.Set("qol.buttonScale", 1.2)
+		HopHopQuest.Set("buttons.backing", "dark")
+		local scrim = { HopHopQuest.Theme.Color("scrim") }
 		local r = { fight = { target:GetWidth(), pt(target), target:GetScale(), QoL.HasQueued("place") } }
 		local bg = rgba(target.Bg)
 		r.darkAtOnce = bg[1] == scrim[1] and bg[2] == scrim[2] and bg[3] == scrim[3]
@@ -173,14 +173,14 @@ fn buttons_page_registers_every_button_look_with_defaults_new_badges_search_and_
 			-- A reference (W.Ref) is its home row's setting, with its home's help and search words (the buttons'
 			-- switches: Questing > Buttons; the travel button's: Nav's, not loaded here).
 			if c.ref then return end
-			if Polestar.GetDefault(c.key) == nil then r.missing[#r.missing + 1] = c.key end
+			if HopHopQuest.GetDefault(c.key) == nil then r.missing[#r.missing + 1] = c.key end
 			local fresh = c.key:find("^buttons%.") or c.key:find("^ui%.launcher.") or c.key:find("^maps%.minimapButton.")
 			-- The page came in 0.3.8; a row added since carries its own version (Target list upward, #2590).
 			local since = c.key == "buttons.listUp" and "0.4.1" or "0.3.8"
 			if not (c.search and c.search ~= "" and c.help and c.help ~= "") or (fresh and c.new ~= since) then r.bare[#r.bare + 1] = c.key end
 		end
 		-- The deep tabs' registrations (Essentials stands for their rows: settings-essentials.rs).
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			if spec.page == "Buttons" and spec.tab ~= "Essentials" then
 				if spec.key then r.head = { spec.key, spec.order, spec.group } end
 				r.sections[#r.sections + 1] = spec.section
@@ -206,7 +206,7 @@ fn buttons_page_registers_every_button_look_with_defaults_new_badges_search_and_
 				if halves < 3 then r.thin[#r.thin + 1] = spec.section end
 			end
 		end
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			if spec.page == "Questing" and spec.tab == "Buttons" then
 				for _, c in ipairs(spec.controls) do r.questing[#r.questing + 1] = c.key or c.label end
 			end
@@ -220,12 +220,12 @@ fn buttons_page_registers_every_button_look_with_defaults_new_badges_search_and_
 		r.other = { other["ui.launcherSize"] ~= nil, other["maps.minimapButtonIcon"] ~= nil }
 		-- The switch beside the floating button's size turns it on.
 		other["ui.launcher"]:Click()
-		r.launcherOn = Polestar.Get("ui.launcher")
+		r.launcherOn = HopHopQuest.Get("ui.launcher")
 		-- An inline switch beside a size row, and a cog's popup.
 		O.Select("buttons", "Action buttons")
 		shown = O.Controls("buttons", "Action buttons")
 		shown["qol.itemButton"]:Click()
-		r.itemOff = Polestar.Get("qol.itemButton")
+		r.itemOff = HopHopQuest.Get("qol.itemButton")
 		shown["buttons.border"].Cog:Click()
 		r.cog = O.MoreControls()["buttons.borderSize"] ~= nil
 		emit(r)"#,
@@ -336,16 +336,16 @@ fn buttons_previews_draw_the_real_faces_on_plain_frames_and_make_no_secure_frame
 		r.made = #made
 		r.faces = { faces.hearth.psKind, faces.item.psKind, faces.target.psKind, combat.psKind, faces.item.psLive or false, faces.item:GetName() or "plain" }
 		r.target = { faces.target.Label:GetText(), faces.target.Minis[1]:IsShown() }
-		Polestar.Set("buttons.itemSize", 50)
-		Polestar.Set("buttons.backing", "none")
-		Polestar.Set("buttons.idleAlpha", 0.5)
-		Polestar.Set("buttons.alpha", 0.3)
+		HopHopQuest.Set("buttons.itemSize", 50)
+		HopHopQuest.Set("buttons.backing", "none")
+		HopHopQuest.Set("buttons.idleAlpha", 0.5)
+		HopHopQuest.Set("buttons.alpha", 0.3)
 		r.follow = { faces.item:GetWidth(), faces.item.Bg:IsShown(), faces.item:GetParent():GetAlpha(), combat:GetParent():GetAlpha() }
-		Polestar.Set("ui.launcherSize", 48)
-		Polestar.Set("ui.launcherIcon", "white")
-		Polestar.Set("maps.minimapButtonIcon", "accent")
-		Polestar.Set("maps.minimapButtonSize", 40)
-		r.launcher = { launcher:GetWidth(), launcher.Icon:GetTexture(), minimap.Icon:GetTexture(), minimap:GetWidth(), PolestarLauncher == nil }
+		HopHopQuest.Set("ui.launcherSize", 48)
+		HopHopQuest.Set("ui.launcherIcon", "white")
+		HopHopQuest.Set("maps.minimapButtonIcon", "accent")
+		HopHopQuest.Set("maps.minimapButtonSize", 40)
+		r.launcher = { launcher:GetWidth(), launcher.Icon:GetTexture(), minimap.Icon:GetTexture(), minimap:GetWidth(), HopHopQuestLauncher == nil }
 		CreateFrame = create
 		-- Each part of the previews is a hotspot to its row; a click jumps there without an error.
 		r.hot = {}
@@ -384,7 +384,7 @@ fn the_essentials_band_draws_the_button_set_as_laid_out_centred_on_its_buttons()
 	let out = run_ui(
 		r#"
 		-- The single target button (beside the target list, #1704, its mark and rows stand in its place).
-		Polestar.Set("qol.targetSimple", true)
+		HopHopQuest.Set("qol.targetSimple", true)
 		local f = B.EssentialsPreview(UIParent)
 		f:Show()
 		local faces = f.Faces()
@@ -409,9 +409,9 @@ fn the_essentials_band_draws_the_button_set_as_laid_out_centred_on_its_buttons()
 			return { column = same(xs), row = same(ys), shown = table.concat(shown, " "), centred = math.abs(mid - 450) <= 1 }
 		end
 		local out = { column = shape() }
-		Polestar.Set("buttons.layout", "row")
+		HopHopQuest.Set("buttons.layout", "row")
 		out.row = shape()
-		Polestar.Set("qol.rareButton", false)
+		HopHopQuest.Set("qol.rareButton", false)
 		out.off = shape().shown
 		f.Pick("launcher")
 		f:Layout(900)
@@ -426,7 +426,7 @@ fn the_essentials_band_draws_the_button_set_as_laid_out_centred_on_its_buttons()
 }
 
 // The Action buttons preview draws the target list where the screen has it (#1704): beside the target face, the
-// Polestar mark in its place and the rows (Buttons.NewListFaces: plain frames, drawn by the live rows' code), the
+// HopHopQuest mark in its place and the rows (Buttons.NewListFaces: plain frames, drawn by the live rows' code), the
 // first one close in green, the rare button moved clear of them; in a row (buttons.layout) under it. Simple target
 // button brings back the single face.
 #[test]
@@ -443,11 +443,11 @@ fn buttons_preview_draws_the_target_list_beside_the_target_face_and_the_single_f
 		r.list = { faces.target:IsShown(), list.mark:IsShown(), r1:IsShown(), r1.Name:GetText(), r1.Count:GetText(), r1.Near:IsShown(),
 			list.rows[3].Name:GetText(), select(2, r1:GetPoint(1)) == faces.target, r1:GetName() or "plain" }
 		r.rare = select(5, faces.rare:GetPoint(1))
-		Polestar.Set("buttons.layout", "row")
+		HopHopQuest.Set("buttons.layout", "row")
 		f:Layout(640)
 		r.row = { (r1:GetPoint(1)), (select(3, r1:GetPoint(1))), (select(4, faces.rare:GetPoint(1))) }
-		Polestar.Set("buttons.layout", "column")
-		Polestar.Set("qol.targetSimple", true)
+		HopHopQuest.Set("buttons.layout", "column")
+		HopHopQuest.Set("qol.targetSimple", true)
 		f:Layout(640)
 		r.simple = { faces.target:IsShown(), list.mark:IsShown(), r1:IsShown(), faces.target.Label:GetText() }
 		emit(r)"#,
@@ -464,10 +464,10 @@ fn buttons_preview_draws_the_target_list_beside_the_target_face_and_the_single_f
 fn move_frames_box_for_the_quest_buttons_covers_the_target_list_s_rows_while_they_show() {
 	let out = run_ui(
 		r#"
-		local M = Polestar.Movers
+		local M = HopHopQuest.Movers
 		local function size() local _, _, w, h = M.Rect("buttons"); return { math.floor(w + 0.5), math.floor(h + 0.5) } end
 		local view, raw = nil, nil
-		Polestar.QoL.CurrentStep = function() return view, raw end
+		HopHopQuest.QoL.CurrentStep = function() return view, raw end
 		local before = size()
 		raw = { { t = "kill", target = "Kobold Vermin" }, { t = "kill", target = "Kobold Worker" } }
 		view = { index = 1, status = "current", goals = {} }
@@ -487,7 +487,7 @@ fn move_frames_box_for_the_quest_buttons_covers_the_target_list_s_rows_while_the
 }
 
 // The Essentials preset cards draw the set as the screen has it (#1704): beside the target list (Simple target
-// button off, the default) the Polestar mark and the rows stand in the target face's place, beside it in a column
+// button off, the default) the HopHopQuest mark and the rows stand in the target face's place, beside it in a column
 // and under it in the Row preset's row, and the card fits them in; Simple target button brings back the single face.
 #[test]
 fn buttons_preset_cards_draw_the_target_list_in_a_column_and_a_row_and_the_single_face_with_simple_target_button() {
@@ -504,9 +504,9 @@ fn buttons_preset_cards_draw_the_target_list_in_a_column_and_a_row_and_the_singl
 			return { t:IsShown(), list.mark:IsShown(), r1:IsShown(), r1.Name:GetText(), list.rows[3]:IsShown(), rel == t, p, rp,
 				(select(4, g:GetPoint(1))), (select(5, g:GetPoint(1))), g:GetScale() }
 		end
-		local r = { column = card("polestar"), row = card("row") }
-		Polestar.Set("qol.targetSimple", true)
-		r.simple = card("polestar")
+		local r = { column = card("hophopquest"), row = card("row") }
+		HopHopQuest.Set("qol.targetSimple", true)
+		r.simple = card("hophopquest")
 		emit(r)"#,
 	);
 	let c = &out["column"];
@@ -535,7 +535,7 @@ fn who_it_targets_on_the_buttons_page_follows_the_target_button_and_simple_targe
 		-- The icons' size, on the row under it (Who it targets is a reference to Questing's row), is on only while
 		-- the row is: its own `disabled`.
 		local mini
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			for _, c in ipairs(spec.page == "Buttons" and spec.controls or {}) do
 				if c.key == "buttons.miniSize" then mini = c end
 			end
@@ -549,9 +549,9 @@ fn who_it_targets_on_the_buttons_page_follows_the_target_button_and_simple_targe
 			return s
 		end
 		local r = { list = look() }
-		Polestar.Set("qol.targetSimple", true)
+		HopHopQuest.Set("qol.targetSimple", true)
 		r.simple = look()
-		Polestar.Set("qol.targetButton", false)
+		HopHopQuest.Set("qol.targetButton", false)
 		r.off = look()
 		emit(r)"#,
 	);

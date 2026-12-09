@@ -17,7 +17,7 @@ fn near(a: f64, b: f64) -> bool {
 // The painters with Nav against tests/lua/stub_nav.lua (map 9000: 2000 yd across, origin at its centre), the line
 // style, and a route whose walk has a known path (two bends) and a later flight.
 const PAINTED: &str = r#"
-local N, R, nav = Polestar.Nav, Polestar.RouteLines, stub.nav
+local N, R, nav = HopHopQuest.Nav, HopHopQuest.RouteLines, stub.nav
 local function target(wx, wy)
 	local m, x, y = nav.mapPoint(wx, wy)
 	N.SetTarget(m, x, y, "Target")
@@ -64,18 +64,18 @@ local function look()
 	end
 	return r
 end
-Polestar.Set("nav.travel", false)
+HopHopQuest.Set("nav.travel", false)
 nav.viewRadius = 400
 -- Halfway along the walk's first stretch: the walked stretch lies behind.
 nav.place(25, -50)
 target(60, -700)
-Polestar.Fire("NAV_ROUTE_GEOMETRY")
+HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 nav.showWorldMap(9000)
 stub.advance(1)
 "#;
 
 fn painted(script: &str) -> Value {
-	let lines = Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"]);
+	let lines = Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml", "Maps/FlightPaths.lua", "Maps/RouteStrokes.lua", "Maps/RouteSparkle.lua", "Maps/RouteLines.lua"]);
 	emitted(&RunAddon { stubs: vec!["stub_nav.lua"], addons: vec![lines], login: true, script: format!("{PAINTED}{script}"), ..Default::default() }).remove(0)
 }
 
@@ -84,20 +84,20 @@ fn the_colours_thickness_opacity_and_outline_set_on_the_page_paint_the_real_worl
 	let out = painted(
 		r#"
 		local r = { before = look() }
-		Polestar.Set("nav.walkColor", { 1, 0, 0 })
-		Polestar.Set("nav.flightColor", { 0, 0, 1 })
-		Polestar.Set("nav.lineWidth", 10)
-		Polestar.Set("nav.worldRouteAlpha", 0.5)
+		HopHopQuest.Set("nav.walkColor", { 1, 0, 0 })
+		HopHopQuest.Set("nav.flightColor", { 0, 0, 1 })
+		HopHopQuest.Set("nav.lineWidth", 10)
+		HopHopQuest.Set("nav.worldRouteAlpha", 0.5)
 		stub.advance(0.5)
 		r.after = look()
 		r.mmOpacity = R.GetMinimapFrame().opacity
 		local mr, mg, mb = R.GetMinimapFrame().lines[1]:GetVertexColor()
 		r.mmWalk = { mr, mg, mb }
-		Polestar.Set("nav.lineOutline", 0)
+		HopHopQuest.Set("nav.lineOutline", 0)
 		stub.advance(0.5)
 		r.bare = look()
-		Polestar.Set("nav.lineOutline", nil)
-		Polestar.Set("nav.walkColor", nil)
+		HopHopQuest.Set("nav.lineOutline", nil)
+		HopHopQuest.Set("nav.walkColor", nil)
 		stub.advance(0.5)
 		r.reset = look()
 		emit(r)"#,
@@ -122,15 +122,15 @@ fn later_legs_the_walked_stretch_dashed_flights_and_chevrons_follow_their_settin
 	let out = painted(
 		r#"
 		local r = { before = look() }
-		Polestar.Set("nav.laterAlpha", 0.8); stub.advance(0.5); r.later = look()
-		Polestar.Set("nav.laterAlpha", 0); stub.advance(0.5); r.hidden = look()
-		Polestar.Set("nav.laterAlpha", nil)
-		Polestar.Set("nav.walkedFade", false); stub.advance(0.5); r.noTail = look()
-		Polestar.Set("nav.walkedFade", nil)
-		Polestar.Set("nav.flightDash", false); stub.advance(0.5); r.solid = look()
-		Polestar.Set("nav.flightDash", nil)
-		Polestar.Set("nav.routeChevrons", true); stub.advance(0.5); r.chevrons = look()
-		Polestar.Set("nav.worldRoute", false); stub.advance(0.5)
+		HopHopQuest.Set("nav.laterAlpha", 0.8); stub.advance(0.5); r.later = look()
+		HopHopQuest.Set("nav.laterAlpha", 0); stub.advance(0.5); r.hidden = look()
+		HopHopQuest.Set("nav.laterAlpha", nil)
+		HopHopQuest.Set("nav.walkedFade", false); stub.advance(0.5); r.noTail = look()
+		HopHopQuest.Set("nav.walkedFade", nil)
+		HopHopQuest.Set("nav.flightDash", false); stub.advance(0.5); r.solid = look()
+		HopHopQuest.Set("nav.flightDash", nil)
+		HopHopQuest.Set("nav.routeChevrons", true); stub.advance(0.5); r.chevrons = look()
+		HopHopQuest.Set("nav.worldRoute", false); stub.advance(0.5)
 		r.worldOff, r.minimap = worldPin() == nil, R.GetStrokes("minimap").n
 		emit(r)"#,
 	);
@@ -153,7 +153,7 @@ fn later_legs_the_walked_stretch_dashed_flights_and_chevrons_follow_their_settin
 fn the_dots_size_and_spacing_and_the_draw_in_switch_change_the_real_lines() {
 	let out = painted(
 		r#"
-		Polestar.Set("nav.lineStyle", "dots")
+		HopHopQuest.Set("nav.lineStyle", "dots")
 		stub.advance(1)
 		local function dots()
 			local s, pin = R.GetStrokes("world"), worldPin()
@@ -167,20 +167,20 @@ fn the_dots_size_and_spacing_and_the_draw_in_switch_change_the_real_lines() {
 			return { width = pin.lines[first]:GetThickness(), gap = gap, n = s.n }
 		end
 		local r = { before = dots() }
-		Polestar.Set("nav.dotSize", 8)
-		Polestar.Set("nav.dotSpacing", 18)
+		HopHopQuest.Set("nav.dotSize", 8)
+		HopHopQuest.Set("nav.dotSpacing", 18)
 		stub.advance(0.5)
 		r.after = dots()
-		Polestar.Set("nav.dotSize", 99)
+		HopHopQuest.Set("nav.dotSize", 99)
 		stub.advance(0.5)
 		r.clamped = dots()
 		-- A new goal with the draw-in off: whole at once.
-		Polestar.Set("nav.lineStyle", "line")
-		Polestar.Set("nav.drawIn", false)
+		HopHopQuest.Set("nav.lineStyle", "line")
+		HopHopQuest.Set("nav.drawIn", false)
 		geom.legs[1].pts[4] = { 0, 80, -320 }
 		geom.legs[2].pts[1] = { 0, 80, -320 }
 		target(80, -700)
-		Polestar.Fire("NAV_ROUTE_GEOMETRY")
+		HopHopQuest.Fire("NAV_ROUTE_GEOMETRY")
 		stub.advance(0.05)
 		r.noDrawIn = { shown(worldPin()), R.GetStrokes("world").n }
 		emit(r)"#,
@@ -203,9 +203,9 @@ const PAGE_FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"
 fn page(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &PAGE_FILES)],
+		addons: vec![Addon::files("HopHopQuest", &PAGE_FILES)],
 		script: format!(
-			"uistub.install({{ noNav = true }})\nstub.login()\nPolestar.UI.LoadOptions()\nlocal UI, O, W, R = Polestar.UI, Polestar.UI.Options, Polestar.Widgets, Polestar.RouteLines\n{script}"
+			"uistub.install({{ noNav = true }})\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal UI, O, W, R = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Widgets, HopHopQuest.RouteLines\n{script}"
 		),
 		..Default::default()
 	})
@@ -215,7 +215,7 @@ fn page(script: &str) -> Value {
 // What the Route tab shows for one style: every key on it (shown rows only), and the widget map.
 const ROWS: &str = r#"
 local function rows(style)
-	Polestar.Set("nav.lineStyle", style)
+	HopHopQuest.Set("nav.lineStyle", style)
 	O.Select("routelines", "Route")
 	local c, keys = O.Controls("routelines", "Route"), {}
 	for key, w in pairs(c) do if w:IsVisible() then keys[#keys + 1] = key end end
@@ -240,7 +240,7 @@ fn the_gear_opens_one_route_tab_where_only_the_drawn_style_s_section_shows_and_t
 		UI.ShowOptions("guide")
 		O.Select("guide", "Arrow & routes")
 		local row = O.Controls("guide", "Arrow & routes")["nav.routeLines"]
-		local r = {{ gear = row and row.Gear ~= nil or false, window = _G.PolestarLineStyle == nil, show = UI.ShowLineStyle == nil }}
+		local r = {{ gear = row and row.Gear ~= nil or false, window = _G.HopHopQuestLineStyle == nil, show = UI.ShowLineStyle == nil }}
 		if row and row.Gear then row.Gear:Click() end
 		r.page = false
 		for f in pairs(R.Previews()) do if f:IsVisible() then r.page = true end end
@@ -256,13 +256,13 @@ fn the_gear_opens_one_route_tab_where_only_the_drawn_style_s_section_shows_and_t
 		local cards = c["Presets"]
 		local dazzling = cards and cards.psCardBy and cards.psCardBy.dazzling
 		if dazzling then dazzling:Click() end
-		r.dazzling = Polestar.Get("nav.sparkleIntensity")
+		r.dazzling = HopHopQuest.Get("nav.sparkleIntensity")
 		local subtle = cards and cards.psCardBy and cards.psCardBy.subtle
 		if subtle then subtle:Click() end
-		r.subtle = Polestar.Get("nav.sparkleIntensity")
+		r.subtle = HopHopQuest.Get("nav.sparkleIntensity")
 		if cards then cards:Click("RightButton") end
-		r.reset = Polestar.Get("nav.sparkleIntensity")
-		Polestar.Set("ui.reduceMotion", true)
+		r.reset = HopHopQuest.Get("nav.sparkleIntensity")
+		HopHopQuest.Set("ui.reduceMotion", true)
 		r.reduced = rows("sparkle")
 		emit(r)"#
 	));
@@ -338,36 +338,36 @@ fn the_dot_colour_and_the_minimap_look_reset_by_right_click_the_minimap_size_is_
 		r.sparkle = slider.Slider:GetValue()
 		r.sizeWithSparkle = W.Enabled(slider)
 		stub.RunScript(slider.Slider, "OnValueChanged", 1.0, true)
-		r.after = {{ Polestar.Get("nav.minimapLineSize"), Polestar.Get("nav.minimapDotsSize"), Polestar.Get("nav.minimapSparkleSize") }}
+		r.after = {{ HopHopQuest.Get("nav.minimapLineSize"), HopHopQuest.Get("nav.minimapDotsSize"), HopHopQuest.Get("nav.minimapSparkleSize") }}
 		r.changed = W.Modified("nav.minimapSparkleSize")
 		slider:Click("RightButton")
-		r.sizeReset = Polestar.Get("nav.minimapSparkleSize")
+		r.sizeReset = HopHopQuest.Get("nav.minimapSparkleSize")
 		r.max = select(2, slider.Slider:GetMinMaxValues())
 		_, m = rows("dots")
 		colour = m["nav.dotColor"]
-		Polestar.Set("nav.dotColor", "cyan")
-		Polestar.Set("nav.minimapRouteAlpha", 0.4)
+		HopHopQuest.Set("nav.dotColor", "cyan")
+		HopHopQuest.Set("nav.minimapRouteAlpha", 0.4)
 		colour:Click("RightButton")
 		m["nav.minimapRouteAlpha"]:Click("RightButton")
-		r.reset = {{ Polestar.Get("nav.dotColor"), Polestar.Get("nav.minimapRouteAlpha") }}
-		Polestar.Set("nav.walkColor", {{ 1, 0, 0 }})
+		r.reset = {{ HopHopQuest.Get("nav.dotColor"), HopHopQuest.Get("nav.minimapRouteAlpha") }}
+		HopHopQuest.Set("nav.walkColor", {{ 1, 0, 0 }})
 		r.colourWithOwnWalk = W.Enabled(colour)
 		-- The minimap section's switch in its header: off dims its rows.
 		local header = m["nav.minimapRoute"]
 		if header then header:Click() end
-		r.headerOff, r.sizeWhileOff = Polestar.Get("nav.minimapRoute"), W.Enabled(m["nav.minimapDotsSize"])
+		r.headerOff, r.sizeWhileOff = HopHopQuest.Get("nav.minimapRoute"), W.Enabled(m["nav.minimapDotsSize"])
 		if header then header:Click("RightButton") end
-		r.headerReset = Polestar.Get("nav.minimapRoute")
+		r.headerReset = HopHopQuest.Get("nav.minimapRoute")
 		UI.ShowOptions("map")
 		O.Select("map", "Guide & quests")
 		local toggle = O.Controls("map", "Guide & quests")["nav.minimapRoute"]
 		r.toggleOn = toggle ~= nil and W.Enabled(toggle)
-		Polestar.Set("nav.minimapPins", false)
+		HopHopQuest.Set("nav.minimapPins", false)
 		r.toggleWithoutPin = toggle ~= nil and W.Enabled(toggle)
-		Polestar.Set("nav.minimapPins", true)
-		Polestar.Set("nav.minimapRoute", false)
+		HopHopQuest.Set("nav.minimapPins", true)
+		HopHopQuest.Set("nav.minimapRoute", false)
 		if toggle then toggle:Click("RightButton") end
-		r.toggleReset = Polestar.Get("nav.minimapRoute")
+		r.toggleReset = HopHopQuest.Get("nav.minimapRoute")
 		emit(r)"#
 	));
 	assert_eq!(out["colourWithDots"], true);
@@ -412,28 +412,28 @@ fn the_preview_paints_the_route_with_the_maps_painters_and_runs_no_onupdate_whil
 		table.sort(r.hotspots)
 		local fly = f.hotButtons and f.hotButtons["nav.flightColor"]
 		r.jumped = fly ~= nil and pcall(fly:GetScript("OnClick"), fly) or false
-		Polestar.Set("nav.walkColor", { 1, 0, 0 })
+		HopHopQuest.Set("nav.walkColor", { 1, 0, 0 })
 		local rr, rg, rb = f.world.lines[1]:GetVertexColor()
 		r.red = { rr, rg, rb }
-		Polestar.Set("nav.lineWidth", 8)
+		HopHopQuest.Set("nav.lineWidth", 8)
 		r.width = f.world.lines[1]:GetThickness()
-		Polestar.Set("nav.lineStyle", "sparkle")
+		HopHopQuest.Set("nav.lineStyle", "sparkle")
 		stub.advance(0.2)
 		r.sparkling = f:GetScript("OnUpdate") ~= nil
 		r.sparkles, r.mmSparkles = f.world.sparkles, f.mm.sparkles
 		r.linesWhileSparkling = shown(f.world)
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		r.reduced = f:GetScript("OnUpdate") == nil
 		r.reducedStyle = R.Style()
-		Polestar.Set("ui.reduceMotion", nil)
+		HopHopQuest.Set("ui.reduceMotion", nil)
 		r.again = f:GetScript("OnUpdate") ~= nil
 		UI.ShowOptions("routelines")
-		_G.PolestarOptions:Hide()
+		_G.HopHopQuestOptions:Hide()
 		-- The client runs OnHide on every shown descendant of a frame hidden; the stub only on the frame itself.
 		local onHide = f:GetScript("OnHide")
 		if onHide and not f:IsVisible() then onHide(f) end
 		r.hidden = f:GetScript("OnUpdate") == nil
-		Polestar.Set("nav.lineWidth", 4)
+		HopHopQuest.Set("nav.lineWidth", 4)
 		r.dirtyWhileHidden = f.dirty
 		emit(r)"#,
 	);

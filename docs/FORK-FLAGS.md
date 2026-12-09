@@ -1,7 +1,7 @@
 # My features
 
-Each feature this copy of Polestar adds has one switch. The switches are on the "My features" page of the settings window.
-If a switch is off, the game acts as the original Polestar acts. The code is `addon/Polestar/Core/ForkFlags.lua`.
+Each feature this copy of HopHopQuest adds has one switch. The switches are on the "My features" page of the settings window.
+If a switch is off, the game acts as the original HopHopQuest acts. The code is `addon/HopHopQuest/Core/ForkFlags.lua`.
 
 ## The page
 
@@ -21,7 +21,7 @@ sections by its `group` in `Core/ForkFlags.lua`. Its id and its setting do not c
 
 - `ns.Fork.Add{ id, group, label, help, search, order, key?, off?, kind? }` adds a switch.
 - `ns.Fork.On(id)` is true when the feature is on. An id nobody added reads on.
-- `ns.Fork.StartsOff(id)` is true when the feature is off at its default. The page tags that row "Off by default" (`rowTag` in `Polestar_Options/UI/Options.lua`). No row is listed by hand.
+- `ns.Fork.StartsOff(id)` is true when the feature is off at its default. The page tags that row "Off by default" (`rowTag` in `HopHopQuest_Options/UI/Options.lua`). No row is listed by hand.
 - `needs = "<id>"` in `Add` names a switch that this one waits for. If that switch is off, the page greys the row out and its tooltip says "Turn on <label> first." `ns.Fork.Needs(id)` gives that switch, or nil.
 - `ns.Fork.List(group?)` lists the switches in order. `ns.Fork.GROUPS` lists the page's sections.
 - `ns.Fork.AllOff()` and `ns.Fork.Defaults()` are the page's two buttons.
@@ -41,8 +41,8 @@ and the page row to `settings-controls.json`.
 | routePicks | Vendor, inn and trainer picks that favor the route | `Own.routeFirst` call in `Engine.lua` |
 | objectivesFirst | Arrow leads to an open objective before the hand-in | `findWaypoint` |
 | followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |
-| guideOrder | Polestar Plus guide: our own guide changes (Core/OwnGuide.lua); today runs of plain steps in a shorter order | `OwnGuide.Apply` (from `RegisterGuide` and `Guides.Steps`) and `OwnGuide.Legs` (from `Guides.Legs`) run each kind; the order kind is `GuideOrder` |
-| campOrder | Polestar Plus guide camp picks: a picked goal keeps only the camps that finish its step soonest in the camp sim; the rest become alternatives. Needs guideOrder. A primary camp the camp release leaves is noted in the routing report | `Core/CampOrder.lua` (`CampOrder.Apply`, `CampOrder.NoteDry`), data `Core/CampOrderData.lua` from `tools/camp-order.js` |
+| guideOrder | HopHopQuest Plus guide: our own guide changes (Core/OwnGuide.lua); today runs of plain steps in a shorter order | `OwnGuide.Apply` (from `RegisterGuide` and `Guides.Steps`) and `OwnGuide.Legs` (from `Guides.Legs`) run each kind; the order kind is `GuideOrder` |
+| campOrder | HopHopQuest Plus guide camp picks: a picked goal keeps only the camps that finish its step soonest in the camp sim; the rest become alternatives. Needs guideOrder. A primary camp the camp release leaves is noted in the routing report | `Core/CampOrder.lua` (`CampOrder.Apply`, `CampOrder.NoteDry`), data `Core/CampOrderData.lua` from `tools/camp-order.js` |
 | capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
 | travelShown | A walk to a flight master the arrow does not take reads as not needed | `Own.flyShown` (goalView) |
 | passedWork | Work of a quest in the log whose step the route passed comes back on the way | `Own.passedWork`, `Own.leftOutOnWay` (Own.hereCollect, Own.hereFits) |
@@ -61,8 +61,8 @@ and the page row to `settings-controls.json`.
 | prereqHandoff | Open the earlier guide at the first step you can start | `Engine.OpenFreshSource` |
 | firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
-| routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log, the guide, step and arrow change logs (`Core/GuideLog.lua`), `Course.Stats` |
-| sessionLog | Session log, off by default: a play session's timeline and routing reports in a saved file of its own (`docs/SESSION-LOG.md`). It needs routingReport. | `UI/RoutingReportSession.lua` loads the folder `Polestar_SessionLog`, which listens to `ROUTING_LOGGED` |
+| routingReport | Copy routing report | the menu row, `/hophopquest routing`, the Course decision log, the guide, step and arrow change logs (`Core/GuideLog.lua`), `Course.Stats` |
+| sessionLog | Session log, off by default: a play session's timeline and routing reports in a saved file of its own (`docs/SESSION-LOG.md`). It needs routingReport. | `UI/RoutingReportSession.lua` loads the folder `HopHopQuest_SessionLog`, which listens to `ROUTING_LOGGED` |
 | courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |
 | setupPage | The setup page of Install: Autopilot, Free mode, Custom, and the layout page (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua`, `UI/WelcomeLayout.lua` |
@@ -72,13 +72,13 @@ and the page row to `settings-controls.json`.
 | plateLoud | The marker on a quest mob's nameplate grows and, each by its own setting (`qol.markGlow`, `qol.markPulse`, `qol.markFrame`), glows, pulses and gets a frame round the bar in the marker colour; it follows `qol.nameplateIcons`, now on by default | `Quests/PlateLoud.lua`, called from `place` in `Quests/Tooltips.lua` |
 | plateRange | Enemy nameplates on and at the longest range the game gives, for the quest markers; on by default; lends the player's two CVars and puts them back | `Quests/PlateRange.lua` |
 | noteHover | Hover on a step note the guide window cut short shows the whole note and says a click keeps it open; a whole note shows nothing | `GF.NoteTip` in `UI/GuideFrameLayout.lua`, called from the tip's OnEnter in `UI/GuideFrame.lua` |
-| dragAnywhere | A press and drag on a tab, the blank of the guide window or an Atlas card moves the window; a locked window says so when you try to drag it (a plain click shows nothing); the XP pace row moves it too; a tab click still switches | `GF.DragZone` in `UI/GuideFrameWindow.lua`, called by the tabs (`UI/GuideFrameTabs.lua`, `UI/TabStyles/TabStyles.lua`), the window frame (`UI/GuideFrame.lua`) and Atlas's card backings (`Polestar_Skins/Layouts/Atlas/Atlas.lua`) |
+| dragAnywhere | A press and drag on a tab, the blank of the guide window or an Atlas card moves the window; a locked window says so when you try to drag it (a plain click shows nothing); the XP pace row moves it too; a tab click still switches | `GF.DragZone` in `UI/GuideFrameWindow.lua`, called by the tabs (`UI/GuideFrameTabs.lua`, `UI/TabStyles/TabStyles.lua`), the window frame (`UI/GuideFrame.lua`) and Atlas's card backings (`HopHopQuest_Skins/Layouts/Atlas/Atlas.lua`) |
 | questPath | Route icons in the quest log and the tracker: on route, later, dungeon, off route, skip (`docs/QUEST-PATH.md`) | `Quests/QuestPathMarks.lua`; `QuestPath.Owns` in `Quests/KeptFor.lua` and `Quests/QuestGuides.lua` |
 | spellVerdict | The new spells card has an OK button and a Train now or Wait line, from your money, the guide's next training stop and the nearest class trainer | `UI/SpellVerdict.lua`, called from `SC.LevelModel` in `UI/SpellCards.lua` |
 | cozyBag | One card at level 27 for a Horde character that recommends the Cozy Sleeping Bag chain (3% XP for the rest of the leveling), with Ask me later at 30, 33 and 36 and Never ask me again | `UI/CozyBagOffer.lua` |
-| automationClash | One card, once for each addon, when Leatrix Plus Automate quests is on while Polestar's auto-accept or auto-turn-in is on; offers to open Leatrix Plus, turn off Polestar's, or keep both | `Core/OtherAutomation.lua`, `UI/AutomationClash.lua` |
+| automationClash | One card, once for each addon, when Leatrix Plus Automate quests is on while HopHopQuest's auto-accept or auto-turn-in is on; offers to open Leatrix Plus, turn off HopHopQuest's, or keep both | `Core/OtherAutomation.lua`, `UI/AutomationClash.lua` |
 | addonLog | The addon log: which other addons the addon found, how it works beside each, and every call or hook into another addon that failed, in the routing report and the session log (`docs/ADDON-LOG.md`) | `Core/AddonLog.lua`, `UI/RoutingReportAddons.lua` |
-| questItemCleanup | A list of the leftover quest items in the bags (the rule the red border reads, `Q.IsObsoleteQuestItem`): the guide window's menu row "Clean up quest items (N)" and `/polestar questitems` open it; each row has its own Delete button, and deleting asks twice (first press arms it for 5 seconds). Nothing is deleted on its own | `Q.PressLeftover` (Quests/QuestLeftovers.lua), `UI.ShowQuestItemRoom`, `UI.QuestItemCount` (UI/QuestItemRoom.lua) |
+| questItemCleanup | A list of the leftover quest items in the bags (the rule the red border reads, `Q.IsObsoleteQuestItem`): the guide window's menu row "Clean up quest items (N)" and `/hophopquest questitems` open it; each row has its own Delete button, and deleting asks twice (first press arms it for 5 seconds). Nothing is deleted on its own | `Q.PressLeftover` (Quests/QuestLeftovers.lua), `UI.ShowQuestItemRoom`, `UI.QuestItemCount` (UI/QuestItemRoom.lua) |
 | bankWarn | A row line and one notice when the live step or one of the next three needs an item that is in your bank and not in your bags (`docs/BANK-WARN.md`) | `BankWarn.Line` in `UI.GoalSubline` (`UI/UI.lua`); `Core/BankWarn.lua` |
 | minimapGoalAreas | The faint map areas of the step's other goals also shade the minimap (marks of exact places stay on the world map) | `updateAreas` in `Nav/Layers.lua`; `worldOnly` in `Nav/Pins.lua` |
-| bestSettings | The Best settings row on the page: Autopilot on and every lever of `FX.LEVERS` in force, in one click (`docs/FASTEST-XP.md`) | `FX.Best` (Core/FastestXP.lua), the row in `Polestar_Options/UI/ForkFeatures.lua` |
+| bestSettings | The Best settings row on the page: Autopilot on and every lever of `FX.LEVERS` in force, in one click (`docs/FASTEST-XP.md`) | `FX.Best` (Core/FastestXP.lua), the row in `HopHopQuest_Options/UI/ForkFeatures.lua` |

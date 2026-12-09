@@ -1,5 +1,5 @@
 //! The Hearth skin (Theme.lua SKIN_PALETTES.hearth, its painters in Theme/Looks/Hearth.lua, the hearth
-//! branches of Theme/Widgets.lua and UI/GuideFrame.lua): an inn by the fire, drawn in Polestar's own art. Every surface
+//! branches of Theme/Widgets.lua and UI/GuideFrame.lua): an inn by the fire, drawn in HopHopQuest's own art. Every surface
 //! takes it: the guide window (its tabs, mantel, framed buttons, tick boxes and progress line), the controls
 //! (planks, switches, sliders, dropdowns, edit boxes, scroll bars), menus and the toasts; the transparent style
 //! puts the board and its light away; the game's looks are untouched by it.
@@ -12,8 +12,8 @@ const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", FILES)],
-		script: format!("uistub.install()\nstub.login()\nlocal T, W = Polestar.Theme, Polestar.Widgets\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", FILES)],
+		script: format!("uistub.install()\nstub.login()\nlocal T, W = HopHopQuest.Theme, HopHopQuest.Widgets\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -30,8 +30,8 @@ fn rgb(list: &Value) -> Vec<f64> {
 #[test]
 fn hearth_draws_the_guide_window_as_a_lit_board_planks_for_its_tabs_and_buttons_the_house_switches_and_line() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Set("ui.skin", "hearth")
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Set("ui.skin", "hearth")
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 1)
 		local F, P = GF.frame, GF.parts
 		local k = F.psSkin.kit
@@ -98,10 +98,10 @@ fn hearth_draws_the_guide_window_as_a_lit_board_planks_for_its_tabs_and_buttons_
 }
 
 #[test]
-fn hearth_controls_are_planks_switches_grooves_and_recesses_in_polestar_s_own_art_and_primary_buttons_take_the_accent() {
+fn hearth_controls_are_planks_switches_grooves_and_recesses_in_hophopquest_s_own_art_and_primary_buttons_take_the_accent() {
 	let out = run(r#"
-		Polestar.Set("ui.skin", "hearth")
-		local host = Polestar.UI.GuideFrame.frame
+		HopHopQuest.Set("ui.skin", "hearth")
+		local host = HopHopQuest.UI.GuideFrame.frame
 		host:SetSize(400, 400)
 		local out = {}
 		-- a plain text button: a plank; a primary one: the accent fill with dark ink
@@ -119,7 +119,7 @@ fn hearth_controls_are_planks_switches_grooves_and_recesses_in_polestar_s_own_ar
 		-- a slider: a 3-unit groove, the accent fill, a round thumb in the firelit gold
 		local s = W.Slider(host, "Size", "ui.scale", 0.5, 2, 0.05, nil, "desc")
 		out.slider = { trackH = s.Track:GetHeight(), fill = s.Fill:IsShown(), fillH = s.Fill:GetHeight(), thumb = s.Thumb:GetTexture(), thumbColor = { s.Thumb:GetVertexColor() }, thumbW = s.Thumb:GetWidth() }
-		-- a dropdown: a plank with Polestar's chevron
+		-- a dropdown: a plank with HopHopQuest's chevron
 		local dd = W.Dropdown(host, "Pick", "ui.font", { { value = "skin", text = "Skin" }, { value = "game", text = "Game" } }, "desc")
 		local k = dd.Button.psSkin.kit or {}
 		out.dropdown = { board = k.board ~= nil and k.board:IsShown(), arrow = dd.Button.Arrow:GetTexture(), arrowSize = dd.Button.Arrow:GetWidth(), h = dd.Button:GetHeight() }
@@ -137,7 +137,7 @@ fn hearth_controls_are_planks_switches_grooves_and_recesses_in_polestar_s_own_ar
 		if bar then out.scroll = { w = bar:GetWidth(), thumb = { bar.Thumb:GetVertexColor() } } end
 		-- a menu: the panel paint, a flat board with a dark copper edge
 		W.ShowMenu(host, { { text = "One" }, { text = "Two" } })
-		local m = PolestarMenu
+		local m = HopHopQuestMenu
 		out.menu = { fill = { m.psSkin.bg:GetVertexColor() }, edge = { m.psBorder[1]:GetVertexColor() }, row = T.Metric("menuRow", 26) }
 		emit(out)"#);
 	let p = &out["plain"];
@@ -157,12 +157,12 @@ fn hearth_controls_are_planks_switches_grooves_and_recesses_in_polestar_s_own_ar
 	assert_eq!(s["trackH"], 3, "a deeper groove than the house's 2");
 	assert_eq!(s["fill"], true);
 	assert_eq!(s["fillH"], 3);
-	assert!(s["thumb"].as_str().is_some_and(|t| t.starts_with("Interface\\AddOns\\Polestar\\Media\\UI\\disc-")), "Polestar's round thumb (its sharp disc), not the game's: {}", s["thumb"]);
+	assert!(s["thumb"].as_str().is_some_and(|t| t.starts_with("Interface\\AddOns\\HopHopQuest\\Media\\UI\\disc-")), "HopHopQuest's round thumb (its sharp disc), not the game's: {}", s["thumb"]);
 	assert_eq!(rgb(&s["thumbColor"]), [1.0, 0.851, 0.627], "in the firelit gold");
 	assert_eq!(s["thumbW"], 12);
 	let d = &out["dropdown"];
 	assert_eq!(d["board"], true, "the dropdown is a plank");
-	assert_eq!(d["arrow"], "Interface\\AddOns\\Polestar\\Media\\UI\\chevron-down", "Polestar's chevron, not the game's arrow");
+	assert_eq!(d["arrow"], "Interface\\AddOns\\HopHopQuest\\Media\\UI\\chevron-down", "HopHopQuest's chevron, not the game's arrow");
 	assert_eq!(d["arrowSize"], 10);
 	assert_eq!(d["h"], 26);
 	if out["edit"] != Value::Null {
@@ -183,22 +183,22 @@ fn hearth_controls_are_planks_switches_grooves_and_recesses_in_polestar_s_own_ar
 #[test]
 fn hearth_s_transparent_style_puts_the_board_and_light_away_and_a_switch_to_a_game_look_hides_them_for_its_art() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Set("ui.skin", "hearth")
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Set("ui.skin", "hearth")
 		uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 		local F, P = GF.frame, GF.parts
 		local k = F.psSkin.kit
 		local function state() return { board = k.board:IsShown(), ember = k.ember:IsShown(), mantel = P.nav.TitleBar:IsShown(), border = F.psBorder[1]:IsShown() } end
 		local out = { standard = state() }
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		out.transparent = state()
-		Polestar.Set("ui.style", "standard")
+		HopHopQuest.Set("ui.style", "standard")
 		out.back = state()
-		Polestar.Set("ui.skin", "forever")
+		HopHopQuest.Set("ui.skin", "forever")
 		out.forever = { board = k.board:IsShown(), ember = k.ember:IsShown(), mantel = P.nav.TitleBar:IsShown(), game = T.GameSkin() }
-		Polestar.Set("ui.skin", "hearth")
+		HopHopQuest.Set("ui.skin", "hearth")
 		out.again = state()
-		Polestar.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "halo")
 		out.halo = { board = k.board:IsShown(), ember = k.ember:IsShown(), mantel = P.nav.TitleBar:IsShown() }
 		emit(out)"#);
 	let lit = json!({ "board": true, "ember": true, "mantel": true, "border": true });
@@ -216,7 +216,7 @@ fn the_game_looks_keep_their_own_colours_sizes_and_controls_apart_from_hearth() 
 		local function c(name) return { T.Color(name) } end
 		local out = {}
 		for _, skin in ipairs({ "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", skin)
+			HopHopQuest.Set("ui.skin", skin)
 			out[skin] = { text = c("text"), title = c("title"), success = c("success"), selected = c("selected"), npc = c("npc"),
 				row = T.Metric("row", 40), menuRow = T.Metric("menuRow", 26), buttonH = T.Metric("buttonH", 28), checkbox = T.Metric("checkbox", 14),
 				foot = T.Metric("guideFoot", 26), hero = { T.FontSpec("hero") }, game = T.GameSkin() }
@@ -247,12 +247,12 @@ fn the_game_looks_keep_their_own_colours_sizes_and_controls_apart_from_hearth() 
 #[test]
 fn hearth_s_empty_sidebar_row_reads_as_empty() {
 	let out = run(r#"
-		Polestar.Set("ui.skin", "hearth")
-		Polestar.UI.ShowPicker()
+		HopHopQuest.Set("ui.skin", "hearth")
+		HopHopQuest.UI.ShowPicker()
 		stub.advance(0.5)
 		local function hex(r, g, b) return ("%02x%02x%02x"):format(math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5)) end
 		local rows = {}
-		for _, b in ipairs(PolestarPicker.navButtons) do
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do
 			if b:IsShown() and b.psKey then rows[b.psKey] = b end
 		end
 		local function look(b) return { glyph = hex(b.Icon:GetVertexColor()), label = hex(b.Label:GetTextColor()), count = b.Count:IsShown() } end

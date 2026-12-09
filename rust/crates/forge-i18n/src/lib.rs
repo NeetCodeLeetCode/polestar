@@ -1,5 +1,5 @@
-//! Polestar's translations (docs/TRANSLATING.md), `forge i18n`: the interface strings of each addon
-//! (addon/Polestar_<locale>/Interface.lua and addon/Polestar_Recorder/Locales/<locale>.lua: their
+//! HopHopQuest's translations (docs/TRANSLATING.md), `forge i18n`: the interface strings of each addon
+//! (addon/HopHopQuest_<locale>/Interface.lua and addon/HopHopQuest_Recorder/Locales/<locale>.lua: their
 //! keys, state, sync and import), a guide pack's texts in
 //! other languages (`<pack>/locales/<locale>/`) and the English a non-English client would show
 //! (`i18n leaks`). Port of tools/commands/i18n.js and tools/lib/i18n. The file layout and the guide
@@ -20,7 +20,7 @@ pub mod project;
 /// leaks-baseline.json.
 pub const DATA_DIR: &str = "data/i18n";
 
-/// An addon with interface translations: Polestar's own (Interface.lua in each language folder, loaded by
+/// An addon with interface translations: HopHopQuest's own (Interface.lua in each language folder, loaded by
 /// Core/Locale.lua) and the Recorder's (Locales/<locale>.lua, listed in its TOC); forge_guide's
 /// i18n_files::locale_file names the file.
 pub struct Addon {
@@ -28,7 +28,7 @@ pub struct Addon {
 	pub title: &'static str,
 }
 
-pub const ADDONS: [Addon; 2] = [Addon { name: "Polestar", title: "Polestar's interface strings" }, Addon { name: "Polestar_Recorder", title: "Polestar Recorder's interface strings" }];
+pub const ADDONS: [Addon; 2] = [Addon { name: "HopHopQuest", title: "HopHopQuest's interface strings" }, Addon { name: "HopHopQuest_Recorder", title: "HopHopQuest Recorder's interface strings" }];
 
 /// `n word` or `n words`.
 pub fn plural(n: usize, word: &str) -> String {

@@ -4,7 +4,7 @@
 -- (rares.rs), and the alert card says so or not; the character's saved entry follows its money or not.
 local w, R, U, T
 local n = 0 -- rares seen so far: each check meets a new one
-local function card() return PolestarRareToast ~= nil and PolestarRareToast:IsShown() and PolestarRareToast.Name:GetText() or false end
+local function card() return HopHopQuestRareToast ~= nil and HopHopQuestRareToast:IsShown() and HopHopQuestRareToast.Name:GetText() or false end
 -- A new rare comes into view by `path`; -> whether the alert card shows it.
 local EVENT = { nameplate = "NAME_PLATE_UNIT_ADDED", target = "PLAYER_TARGET_CHANGED", mouseover = "UPDATE_MOUSEOVER_UNIT" }
 local function spot(path)
@@ -31,7 +31,7 @@ local function history() local k = 0 for _ in pairs(R.History()) do k = k + 1 en
 local money = 0
 return {
 	setup = function()
-		w, R, U = stub.world, Polestar.Rares, stub.rares
+		w, R, U = stub.world, HopHopQuest.Rares, stub.rares
 		T = R.Toast
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 45, 50)
@@ -67,7 +67,7 @@ return {
 		["rares.founder"] = function()
 			n = n + 1
 			T.Hide()
-			U.unit("nameplate3", { guid = ("Player-1-0000F%03d"):format(n), name = "Fitz", surname = "Polestar", player = true, faction = "Alliance", level = 13 })
+			U.unit("nameplate3", { guid = ("Player-1-0000F%03d"):format(n), name = "Fitz", surname = "HopHopQuest", player = true, faction = "Alliance", level = 13 })
 			stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
 			stub.advance(0.1)
 			local shown = card()
@@ -86,7 +86,7 @@ return {
 			money = money + 1000
 			w.setMoney(money)
 			stub.advance(11)
-			local me = Polestar.Alts.List()[1]
+			local me = HopHopQuest.Alts.List()[1]
 			return me ~= nil and me.money == money
 		end,
 	},

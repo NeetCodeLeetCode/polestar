@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// The floor while walking (#4953): judges the steps nav-e2e.rs's floorwalk test writes (POLESTAR_FLOORWALK_OUT).
+// The floor while walking (#4953): judges the steps nav-e2e.rs's floorwalk test writes (HOPHOPQUEST_FLOORWALK_OUT).
 //
 //   node tools/lib/nav/eval/floorwalk.js <report.json> [--legs [--walked <dir>]] [--json <out.json>] [--write-known]
 //

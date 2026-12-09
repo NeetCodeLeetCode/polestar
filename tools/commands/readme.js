@@ -3,8 +3,8 @@
 
 const { parseArgs } = require('node:util');
 
-const usage = `usage: node tools/polestar.js readme brand
-       node tools/polestar.js readme charts --check <dir|file> --base <dir|file> [options]
+const usage = `usage: node tools/hophopquest.js readme brand
+       node tools/hophopquest.js readme charts --check <dir|file> --base <dir|file> [options]
 
 brand: rewrites docs/assets/{banner-dark,banner-light,emblem,logo,download,avatar}.svg,
 drawn in code from the emblem geometry and the wordmark fonts, and with

@@ -24,7 +24,7 @@ zone Stormwind City
 # bought with Honor. In-game check: Lieutenant Karter's price.
 
 step PvP rank 11
-  tip Rank Points come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; Commander (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. Riding one at full speed needs Journeyman Riding (level 60). Polestar cannot read your rank, so this step waits for level 60 and Journeyman Riding.
+  tip Rank Points come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; Commander (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. Riding one at full speed needs Journeyman Riding (level 60). HopHopQuest cannot read your rank, so this step waits for level 60 and Journeyman Riding.
   level 60
   skill Riding 150
 

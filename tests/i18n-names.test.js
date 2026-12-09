@@ -1,7 +1,7 @@
 'use strict';
 // What the JS tools keep of the names addons (`forge data names` builds them:
 // rust/crates/forge-data/tests/data/names.rs tests the builder): usedIds,
-// the ids Polestar's data names, and the release taking every names addon.
+// the ids HopHopQuest's data names, and the release taking every names addon.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -29,10 +29,10 @@ test('the release zip and install take every language folder that is built, afte
 	const { languageAddon } = require('../tools/lib/i18n/toc');
 	const { fakeAddons } = require('./helpers/cli');
 	const { ADDONS } = require('./helpers/lua');
-	const dir = fakeAddons(tmpdir(), ['Polestar', 'Polestar_Guides', 'Polestar_Nav', 'Polestar_FreeMode', 'Polestar_Options', 'Polestar_Codex', 'Polestar_frFR', 'Polestar_Names_deDE', 'Polestar_Guides_deDE']);
+	const dir = fakeAddons(tmpdir(), ['HopHopQuest', 'HopHopQuest_Guides', 'HopHopQuest_Nav', 'HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Codex', 'HopHopQuest_frFR', 'HopHopQuest_Names_deDE', 'HopHopQuest_Guides_deDE']);
 	const r = releaseAddons(dir);
-	assert.deepEqual(r.names, ['Polestar', 'Polestar_Guides', 'Polestar_Nav', 'Polestar_FreeMode', 'Polestar_Options', 'Polestar_Codex', 'Polestar_frFR']);
-	assert.ok(r.skipped.includes('Polestar_deDE'), 'one not built is left out');
+	assert.deepEqual(r.names, ['HopHopQuest', 'HopHopQuest_Guides', 'HopHopQuest_Nav', 'HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Codex', 'HopHopQuest_frFR']);
+	assert.ok(r.skipped.includes('HopHopQuest_deDE'), 'one not built is left out');
 	const languages = LOCALE_CODES.map(languageAddon);
 	const shipped = releaseAddons(ADDONS).names.filter((n) => languages.includes(n));
 	assert.deepEqual(shipped, languages);
@@ -73,10 +73,10 @@ test('a guide translation names an NPC as the game does in that language (#4045)
 	const fs = require('node:fs');
 	const root = path.join(__dirname, '..');
 	for (const [loc, known] of Object.entries(NAMED_AS_IN_GAME_KNOWN)) {
-		// addon/Polestar_<loc>/Names.lua: R("npc", lo, hi, [[ "<id>\t<name>" lines ]]), %XX escapes.
+		// addon/HopHopQuest_<loc>/Names.lua: R("npc", lo, hi, [[ "<id>\t<name>" lines ]]), %XX escapes.
 		const npcs = new Map();
 		let kind = null;
-		for (const line of fs.readFileSync(path.join(root, 'addon', `Polestar_${loc}`, 'Names.lua'), 'utf8').split('\n')) {
+		for (const line of fs.readFileSync(path.join(root, 'addon', `HopHopQuest_${loc}`, 'Names.lua'), 'utf8').split('\n')) {
 			const chunk = line.match(/^R\("(\w+)"/);
 			if (chunk) kind = chunk[1];
 			const row = line.match(/^(\d+)\t(.+)$/);

@@ -1,5 +1,5 @@
 'use strict';
-// Polestar's buttons in the game's Quick Keybind Mode (QoL/QuickBind.lua;
+// HopHopQuest's buttons in the game's Quick Keybind Mode (QoL/QuickBind.lua;
 // #1620): a Tauren Hunter on the shipped Barrens guide opens the mode
 // (Options > Keybindings > Quick Keybind Mode, or an action bar addon's /kb).
 // The mode's window, its signals and the saved bindings are
@@ -58,13 +58,13 @@ studio.label("(the game's window: a stand-in)", 0, 0):SetPoint("TOPLEFT", f, "BO
 
 const OPEN = `stub.keys = stub.keys or {}
 local k = stub.qkb
-k.bind("SHIFT-E", "CLICK PolestarQuestItemButton:LeftButton")
-k.bind("F", "CLICK PolestarTargetButton:LeftButton")
+k.bind("SHIFT-E", "CLICK HopHopQuestQuestItemButton:LeftButton")
+k.bind("F", "CLICK HopHopQuestTargetButton:LeftButton")
 k.open()
 stub.advance(0.5)`;
 
 module.exports = {
-	title: 'Quick Keybind Mode on Polestar\'s buttons (/kb) (#1620)',
+	title: 'Quick Keybind Mode on HopHopQuest\'s buttons (/kb) (#1620)',
 	character: { race: 'Tauren', cls: 'HUNTER', faction: 'Horde', level: 17, money: 4200 },
 	place: { map: 1413, x: 51.6, y: 30.1, zone: 'The Barrens', subzone: 'The Crossroads' },
 	guide: { id: 'forever/horde/02-the-barrens', play: 55, hours: 1.5 },
@@ -72,30 +72,30 @@ module.exports = {
 	art: [HL],
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
-	capture: ['PolestarTargetButton', 'PolestarQuestItemButton', 'PolestarHearthButton', 'PolestarRareButton', 'PolestarBagButton', 'PolestarTravelButton', 'PolestarStepButton', 'GameTooltip'],
+	capture: ['HopHopQuestTargetButton', 'HopHopQuestQuestItemButton', 'HopHopQuestHearthButton', 'HopHopQuestRareButton', 'HopHopQuestBagButton', 'HopHopQuestTravelButton', 'HopHopQuestStepButton', 'GameTooltip'],
 	pad: 40,
 	shots: {
 		mode: {
-			title: 'The mode open: every Polestar button with a binding shows, the ones the guide doesn\'t need now dimmed with their binding\'s name, in the mode\'s highlight',
+			title: 'The mode open: every HopHopQuest button with a binding shows, the ones the guide doesn\'t need now dimmed with their binding\'s name, in the mode\'s highlight',
 			lua: `${OPEN}\n${WINDOW}`,
 		},
 		hover: {
 			title: 'The Target button hovered: the mode\'s tooltip (the binding\'s name, its key, how to bind or unbind)',
 			lua: `${OPEN}
-stub.qkb.hover(PolestarTargetButton)
+stub.qkb.hover(HopHopQuestTargetButton)
 stub.advance(0.3)
-studio.tooltipFrom(QuickKeybindTooltip, PolestarTargetButton)
+studio.tooltipFrom(QuickKeybindTooltip, HopHopQuestTargetButton)
 ${WINDOW}`,
 		},
 		bound: {
 			title: 'Shift-T pressed over the hidden Hearthstone button: bound, the window says so',
 			lua: `${OPEN}
-stub.qkb.hover(PolestarHearthButton)
+stub.qkb.hover(HopHopQuestHearthButton)
 stub.keys.shift = true
 stub.qkb.key("T")
 stub.keys.shift = false
 stub.advance(0.3)
-studio.tooltipFrom(QuickKeybindTooltip, PolestarHearthButton)
+studio.tooltipFrom(QuickKeybindTooltip, HopHopQuestHearthButton)
 ${WINDOW}`,
 		},
 	},

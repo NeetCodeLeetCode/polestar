@@ -1,4 +1,4 @@
-//! Class spells (addon/Polestar/QoL/Spells.lua + UI/SpellCards.lua on the UI/ClassToast.lua card): the spells the
+//! Class spells (addon/HopHopQuest/QoL/Spells.lua + UI/SpellCards.lua on the UI/ClassToast.lua card): the spells the
 //! class trainer has at a new level, and the spells on the action bars that are an old rank with their Upgrade.
 //!
 //! Section 1: Spells.lua (stub_qol), with the class data, the spellbook and the action slots stubbed.
@@ -18,9 +18,9 @@ const QOL_FILES: &[&str] = &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xm
 // rank 1 is trainable at 6 (not known: training missed).
 const PRELUDE: &str = r#"
 local q = stub.qol
-local S = Polestar.QoL.Spells
-local C = Polestar.Compat
-Polestar.QoL.SetClassSpells({ PRIEST = "6=591:100:2:585;10=139:300:2:136,586:300:1,594:300:2:589,2651:300:1:0:8,15262:300:2:14914;14=598:1200:3:591" })
+local S = HopHopQuest.QoL.Spells
+local C = HopHopQuest.Compat
+HopHopQuest.QoL.SetClassSpells({ PRIEST = "6=591:100:2:585;10=139:300:2:136,586:300:1,594:300:2:589,2651:300:1:0:8,15262:300:2:14914;14=598:1200:3:591" })
 KNOWN = { [589] = true, [136] = true, [585] = true }
 C.IsSpellKnown = function(id) return KNOWN[id] == true end
 IsPlayerSpell = function(id) return KNOWN[id] == true end
@@ -58,8 +58,8 @@ local function put(slot, kind, id)
 	stub.fire("ACTIONBAR_SLOT_CHANGED", slot)
 end
 local cards, ranks = {}, {}
-Polestar.On("LEVELUP_SPELLS", function(n) cards[#cards + 1] = n end)
-Polestar.On("OLD_RANKS", function(n) ranks[#ranks + 1] = n or false end)
+HopHopQuest.On("LEVELUP_SPELLS", function(n) cards[#cards + 1] = n end)
+HopHopQuest.On("OLD_RANKS", function(n) ranks[#ranks + 1] = n or false end)
 local function levelUp(n)
 	q.level = n
 	stub.fire("PLAYER_LEVEL_UP", n, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -86,7 +86,7 @@ end
 "#;
 
 fn run_qol(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("Polestar", QOL_FILES)], login: true, script: format!("{PRELUDE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("HopHopQuest", QOL_FILES)], login: true, script: format!("{PRELUDE}{script}"), ..Default::default() })
 }
 
 #[test]
@@ -107,7 +107,7 @@ fn a_higher_rank_of_a_talent_spell_waits_for_the_talent_however_many_ranks_up() 
 	// Binding Heal: rank 1 is the talent (401937), ranks 2 to 4 the trainer's at 32, 38 and 44 (#4700).
 	let out = run_qol(
 		r#"
-		Polestar.QoL.SetClassSpells({ PRIEST = "32=1240770:100:2:401937;38=1240771:100:3:1240770;44=1240772:100:4:1240771" })
+		HopHopQuest.QoL.SetClassSpells({ PRIEST = "32=1240770:100:2:401937;38=1240771:100:3:1240770;44=1240772:100:4:1240771" })
 		levelUp(38)
 		emit(#cards)
 		KNOWN[401937] = true
@@ -162,7 +162,7 @@ fn a_ding_in_combat_waits_for_the_fight_to_end_and_an_instance_stays_silent() {
 	assert_eq!(out[2], 0, "nothing in a dungeon");
 }
 
-// #2930: a Warrior reached 32 inside the Excavation Site and Polestar never said there were spells to train. A ding
+// #2930: a Warrior reached 32 inside the Excavation Site and HopHopQuest never said there were spells to train. A ding
 // in an instance is held and told on the way out, with any level reached after it, in one notice, once.
 #[test]
 fn a_ding_in_an_instance_is_told_on_the_way_out_with_every_level_since() {
@@ -189,7 +189,7 @@ fn a_ding_in_an_instance_is_told_on_the_way_out_with_every_level_since() {
 fn the_setting_off_shows_no_level_up_card() {
 	let out = run_qol(
 		r#"
-		Polestar.Set("qol.levelUpSpells", false)
+		HopHopQuest.Set("qol.levelUpSpells", false)
 		levelUp(10)
 		emit(#cards)"#,
 	);
@@ -405,12 +405,12 @@ const UI_FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const UI_PRE: &str = r#"uistub.install()
 stub.login()
-local CT = Polestar.UI.ClassToast
+local CT = HopHopQuest.UI.ClassToast
 GetSpellTexture = function(id) return "Interface\\Icons\\spell-" .. id end
 if C_Spell then C_Spell.GetSpellTexture = GetSpellTexture end
 uistub.player.class, uistub.player.level = "PRIEST", 10
 local upgraded, kept, checked = 0, {}, 0
-Polestar.QoL = { Spells = {
+HopHopQuest.QoL = { Spells = {
 	Upgrade = function() upgraded = upgraded + 1 end,
 	Keep = function(id) kept[#kept + 1] = id end,
 	CheckRanks = function() checked = checked + 1 end,
@@ -439,7 +439,7 @@ end
 "#;
 
 fn run_ui(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &UI_FILES)], script: format!("{UI_PRE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &UI_FILES)], script: format!("{UI_PRE}{script}"), ..Default::default() })
 }
 
 #[test]
@@ -447,9 +447,9 @@ fn the_level_up_card_shows_the_spells_their_cost_the_trainer_and_hides_by_itself
 	let out = run_ui(
 		r#"
 		stub.sounds = {}
-		Polestar.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
+		HopHopQuest.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
 		uistub.plannerTrainer = { npc = 376, npcName = "High Priestess Laurena", map = 1453, x = 49.5, y = 44.6 }
-		Polestar.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(3), cost = 300, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(3), cost = 300, money = 1000 })
 		emit(card())
 		emit(#stub.sounds)
 		stub.advance(31)
@@ -473,7 +473,7 @@ fn the_level_up_card_shows_the_spells_their_cost_the_trainer_and_hides_by_itself
 fn ten_new_spells_show_eight_icons_and_two_more_and_a_short_purse_says_so() {
 	let out = run_ui(
 		r#"
-		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(10), cost = 1000, money = 400 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(10), cost = 1000, money = 400 })
 		emit(card())"#,
 	);
 	let c = &out[0];
@@ -486,13 +486,13 @@ fn ten_new_spells_show_eight_icons_and_two_more_and_a_short_purse_says_so() {
 fn the_old_ranks_card_lists_them_upgrades_and_keeps_a_rank_on_right_click() {
 	let out = run_ui(
 		r#"
-		Polestar.Fire("OLD_RANKS", { slots = 1, spells = { { id = 139, bestId = 6074, name = "Renew", have = 2, best = 3, slots = { 5 } } } })
+		HopHopQuest.Fire("OLD_RANKS", { slots = 1, spells = { { id = 139, bestId = 6074, name = "Renew", have = 2, best = 3, slots = { 5 } } } })
 		emit(card())
 		CT.Act()
 		local b = CT.frame.SpellRow[1]
 		b:GetScript("OnClick")(b, "RightButton")
 		emit({ upgraded = upgraded, kept = kept, checked = checked })
-		Polestar.Fire("OLD_RANKS", nil)
+		HopHopQuest.Fire("OLD_RANKS", nil)
 		emit(card().shown)"#,
 	);
 	let c = &out[0];
@@ -510,9 +510,9 @@ fn the_old_ranks_card_puts_one_spell_per_line_four_at_most() {
 	let out = run_ui(
 		r#"
 		local function e(id, name, have) return { id = id, bestId = id + 1, name = name, have = have, best = have + 1, slots = { id } } end
-		Polestar.Fire("OLD_RANKS", { slots = 2, spells = { e(1978, "Serpent Sting", 2), e(13165, "Aspect of the Hawk", 1) } })
+		HopHopQuest.Fire("OLD_RANKS", { slots = 2, spells = { e(1978, "Serpent Sting", 2), e(13165, "Aspect of the Hawk", 1) } })
 		emit(card().giver)
-		Polestar.Fire("OLD_RANKS", { slots = 6, spells = { e(1, "Serpent Sting", 2), e(2, "Aspect of the Hawk", 1), e(3, "Arcane Shot", 3),
+		HopHopQuest.Fire("OLD_RANKS", { slots = 6, spells = { e(1, "Serpent Sting", 2), e(2, "Aspect of the Hawk", 1), e(3, "Arcane Shot", 3),
 			e(4, "Raptor Strike", 4), e(5, "Mend Pet", 2), e(6, "Hunter's Mark", 1) } })
 		emit(card())"#,
 	);
@@ -527,7 +527,7 @@ fn a_card_already_up_goes_first_and_the_level_up_card_follows_it() {
 	let out = run_ui(
 		r#"
 		CT.ShowCard({ kind = "other", head = "H", title = "Other", act = { label = "Go", run = function() end } })
-		Polestar.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(2), cost = 200, money = 1000 })
 		emit(card().kind)
 		CT.Hide()
 		stub.advance(1)
@@ -541,7 +541,7 @@ fn a_card_already_up_goes_first_and_the_level_up_card_follows_it() {
 fn costs_leave_zero_units_out() {
 	let out = run_ui(
 		r#"
-		local SC = Polestar.UI.SpellCards
+		local SC = HopHopQuest.UI.SpellCards
 		emit({ SC.Money(6400), SC.Money(10005), SC.Money(0), SC.Money(123456) })"#,
 	);
 	assert_eq!(out[0], json!(["64s", "1g 5c", "0c", "12g 34s 56c"]));
@@ -552,22 +552,22 @@ fn costs_leave_zero_units_out() {
 fn the_guides_own_training_stop_ahead_wins_over_the_planners_trainer_as_on_the_training_banner() {
 	let out = run_ui(
 		r#"
-		Polestar.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
+		HopHopQuest.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
 		uistub.plannerTrainer = { npc = 3171, npcName = "Thotar", map = 1411, x = 51.8, y = 43.5 }
 		uistub.trainStop = { 6, "Orgrimmar" }
-		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
 		emit(card())
 		CT.Hide()
 		uistub.trainStop = { 1, "Orgrimmar" }
-		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
 		emit(card().route)
 		CT.Hide()
 		uistub.trainStop = { 14, "Thunder Bluff" }
-		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
 		emit(card().route)
 		CT.Hide()
 		uistub.trainStop = { false }
-		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
 		emit(card())
 		CT.Act()
 		emit(lastCall("SetTarget"))"#,
@@ -589,10 +589,10 @@ fn the_guides_own_training_stop_ahead_wins_over_the_planners_trainer_as_on_the_t
 fn with_the_guide_windows_training_reminder_up_the_card_names_no_trainer() {
 	let out = run_ui(
 		r#"
-		Polestar.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
+		HopHopQuest.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
 		uistub.plannerTrainer = { npc = 3169, npcName = "Jen'shan", map = 1411, x = 42.5, y = 69 }
-		Polestar.UI.GuideFrame.BannerNotice = function() return "train" end
-		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.UI.GuideFrame.BannerNotice = function() return "train" end
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
 		emit(card())"#,
 	);
 	let c = &out[0];
@@ -605,7 +605,7 @@ fn with_the_guide_windows_training_reminder_up_the_card_names_no_trainer() {
 fn a_spell_tooltip_sits_beside_the_card_never_over_its_lines() {
 	let out = run_ui(
 		r#"
-		Polestar.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(2), cost = 200, money = 1000 })
+		HopHopQuest.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(2), cost = 200, money = 1000 })
 		local f = CT.frame
 		local function hover()
 			local b = f.SpellRow[1]
@@ -627,14 +627,14 @@ fn a_spell_tooltip_sits_beside_the_card_never_over_its_lines() {
 
 // The fork's verdict line and OK button (UI/SpellVerdict.lua, switch spellVerdict).
 const VERDICT_PRE: &str = r#"
-local SV = Polestar.UI.SpellVerdict
+local SV = HopHopQuest.UI.SpellVerdict
 local function later() local f = CT.frame; return f.Later.Label and f.Later.Label:GetText() or f.Later:GetText() end
 local function say(n, spec)
 	CT.Hide()
 	uistub.trainStop = spec.stop
 	uistub.plannerTrainer = spec.trainer
 	SV.Seconds = function() return spec.secs end
-	Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = n.cost or 200, money = n.money or 1000 })
+	HopHopQuest.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = n.cost or 200, money = n.money or 1000 })
 	local c = card()
 	return { route = c.route, act = c.act, later = later(), buttons = c.buttons }
 end
@@ -655,7 +655,7 @@ fn the_new_spells_card_says_ok_and_the_switch_brings_back_later() {
 	let out = run_verdict(
 		r#"
 		emit(say({}, { stop = { false } }).later)
-		Polestar.Set("fork.spellVerdict", false)
+		HopHopQuest.Set("fork.spellVerdict", false)
 		emit(say({}, { stop = { false } }).later)"#,
 	);
 	assert_eq!(out[0], "OK");
@@ -709,7 +709,7 @@ fn with_no_guide_stop_the_verdict_names_the_trainer_by_distance_and_with_none_it
 fn with_autopilot_on_the_verdict_stays_and_show_me_goes() {
 	let out = run_verdict(
 		r#"
-		Polestar.Hands.On = function() return true end
+		HopHopQuest.Hands.On = function() return true end
 		emit(say({}, { stop = { false }, trainer = THOTAR, secs = 60 }))"#,
 	);
 	assert_eq!(plain(&out[0]["route"]), "Train now: Thotar in Durotar is about 1 min away.");

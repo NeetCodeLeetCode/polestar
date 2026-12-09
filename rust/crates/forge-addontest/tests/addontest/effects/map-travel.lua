@@ -1,7 +1,7 @@
 -- env: world stub_maps.lua
 -- The Map page's travel, NPC service and zone layers (Maps/TravelPins.lua, Services.lua, Reveal.lua, WorldMap.lua,
 -- Coords.lua) in stub_maps.lua's small travel world with the map canvas (maps.rs, maps-services.rs,
--- maps-reveal.rs): the world map open on Testshire (or its continent) and the minimap, read as drawn: Polestar's
+-- maps-reveal.rs): the world map open on Testshire (or its continent) and the minimap, read as drawn: HopHopQuest's
 -- pins by layer and category, the revealed tiles, the zone labels and the info bar, the minimap readout. The
 -- services come from a Codex holding one NPC per service, as maps-services.rs fakes it.
 local m, P
@@ -19,7 +19,7 @@ end
 local function minimap(layer) stub.advance(0.3); return #P.GetMinimapFrames(layer) end
 local SERVICES = { ["maps.servicePins"] = true }
 local function service(category) return { with = SERVICES, probe = function() return drawn("maps.services", category) end } end
--- A frame of Polestar's on the canvas: under it, at any depth (the map's view frame holds the drawings, as
+-- A frame of HopHopQuest's on the canvas: under it, at any depth (the map's view frame holds the drawings, as
 -- maps-reveal.rs has it).
 local function onCanvas(f)
 	local p = f.parent
@@ -50,7 +50,7 @@ local function continent()
 	stub.advance(0.2)
 	local labels = 0
 	for _, f in ipairs(stub.frames) do if f.parent == m.canvas and rawget(f, "Range") and f:IsShown() then labels = labels + 1 end end
-	local bar = stub.frame("PolestarMapInfo")
+	local bar = stub.frame("HopHopQuestMapInfo")
 	local out = { labels = labels, zone = bar:IsShown() and bar.Zone:GetText() or false, coords = bar:IsShown() and bar.Coords:GetText() or false }
 	m.cursor = nil
 	return out
@@ -63,13 +63,13 @@ local NPCS = {
 }
 return {
 	setup = function()
-		m, P = stub.maps, Polestar.Pins
+		m, P = stub.maps, HopHopQuest.Pins
 		m.useWorld()
 		m.withMapCanvas()
 		m.place(0, 800)
-		Polestar.Nav.RegisterTravelData(m.travel, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [3] = true }
-		Polestar.Maps.RegisterZoneLevels({ [9000] = { 10, 20, 50, 50 } })
+		HopHopQuest.Nav.RegisterTravelData(m.travel, true)
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [3] = true }
+		HopHopQuest.Maps.RegisterZoneLevels({ [9000] = { 10, 20, 50, 50 } })
 		-- Zone 9000's art: one layer of 256 px tiles, three unexplored overlays (maps-reveal.rs).
 		C_Map.GetMapArtLayers = function(id)
 			if id == 9000 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end
@@ -77,14 +77,14 @@ return {
 		end
 		C_Map.GetMapArtID = function(id) return id == 9000 and 9001 or nil end
 		C_MapExplorationInfo = { GetExploredMapTextures = function() return {} end }
-		Polestar.UI.ZoneArt.RegisterOverlays("test", { [9001] = { 256, 256,
+		HopHopQuest.UI.ZoneArt.RegisterOverlays("test", { [9001] = { 256, 256,
 			{ 300, 200, 600, 100, 501, 502 }, { 100, 100, 50, 300, 503 }, { 64, 64, 0, 0, 504 } } })
 		-- The Codex's service NPCs, one per service, by the player (and a mailbox).
 		local npcs, objects = {}, { [1] = { id = 1, name = "Mailbox", mailbox = true, faction = "A", spawns = { { map = 9000, x = 10, y = 52, f = "l" } } } }
 		for i, n in ipairs(NPCS) do
 			npcs[i] = { id = i, name = n[1], faction = "A", roles = n[2], spawns = { { map = 9000, x = 8 + i * 0.5, y = 50, f = "l" } } }
 		end
-		Polestar.Codex = {
+		HopHopQuest.Codex = {
 			IsLoaded = function() return true end,
 			WithRole = function(role)
 				local ids = {}
@@ -98,8 +98,8 @@ return {
 		}
 		-- In as the game has them before the maps draw: the Codex's arrival (CODEX_LOADED) and the flight paths known
 		-- (the taxi map's events in the game) redraw the services and the travel pins.
-		Polestar.Fire("CODEX_LOADED")
-		Polestar.Maps.RefreshTravelPins()
+		HopHopQuest.Fire("CODEX_LOADED")
+		HopHopQuest.Maps.RefreshTravelPins()
 	end,
 	probes = {
 		["maps.taxiPins"] = function() return drawn("maps.taxi") end,
@@ -124,7 +124,7 @@ return {
 		["maps.zoneLevels"] = continent,
 		["maps.coords"] = continent,
 		["maps.minimapCoords"] = function()
-			local f = stub.frame("PolestarMinimapCoords")
+			local f = stub.frame("HopHopQuestMinimapCoords")
 			return f ~= nil and f:IsShown() and true or false
 		end,
 	},

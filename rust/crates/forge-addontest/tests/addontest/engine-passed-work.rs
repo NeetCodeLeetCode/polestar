@@ -1,5 +1,5 @@
 //! Passed quests come back on the way (fork switch fork.passedWork, Own.passedWork and Own.leftOutOnWay in
-//! addon/Polestar/Core/Engine.lua). The Barrens report (Tauren Druid, level 22): Stolen Booty was in the log at 0 of
+//! addon/HopHopQuest/Core/Engine.lua). The Barrens report (Tauren Druid, level 22): Stolen Booty was in the log at 0 of
 //! 2, but the route was past its step, so the crates never showed as While you're here work. Here the catch-up
 //! leaves out a quest in the log that pays less than full XP and is a detour from the route ("log", #2620), and the
 //! route passes its step. Standing by its place, its work is a While you're here candidate again; the switch off,
@@ -22,7 +22,7 @@ w.onQuest(57, { { type = "monster", required = 15, fulfilled = 1 } })
 // The blossoms grow where the player stands (52,50); the Skeletal Horrors are far off (10,90), so the blossoms
 // are a detour from the route's own work.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/dusk", pack = "test", title = "Duskwood", faction = "Alliance", minLevel = 25, maxLevel = 32, steps = {
+HopHopQuest.RegisterGuide({ id = "test/dusk", pack = "test", title = "Duskwood", faction = "Alliance", minLevel = 25, maxLevel = 32, steps = {
 	{ goals = { { t = "accept", quest = 57, title = "The Night Watch", qlvl = 26 } } },
 	{ goals = { { t = "accept", quest = 156, title = "Gather Rot Blossoms", qlvl = 24 } } },
 	{ goals = { { t = "collect", item = 1598, itemName = "Rot Blossom", quest = 156, oi = 1, count = 8, map = 1429, x = 53, y = 50 } } },
@@ -41,13 +41,13 @@ fn candidates_in(guide: &str, setup: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; PolestarCharDB = nil".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; HopHopQuestCharDB = nil".into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {guide}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 {setup}
@@ -67,7 +67,7 @@ fn work_of_a_quest_in_the_log_the_route_passed_is_a_while_here_candidate_again_u
 	// The catch-up left the blossoms out: the route passes step 3 for the Skeletal Horrors.
 	assert_eq!(on["at"], 4, "{on}");
 	assert_eq!(on["candidates"], "3:1:work:8", "the blossoms the player stands by: {on}");
-	let off = candidates(r#"Polestar.Set("fork.passedWork", false)"#);
+	let off = candidates(r#"HopHopQuest.Set("fork.passedWork", false)"#);
 	assert_eq!(off, json!({ "at": 4, "candidates": "" }), "My features > Passed quests come back on the way, off");
 }
 
@@ -86,9 +86,9 @@ fn the_planner_counts_the_work_of_a_line_the_route_would_not_do_in_its_score_and
 	// path's seconds plus the 10 s floor. The work counts in the score and the seconds, not in the 15 s walking limit.
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: r#"
-local P = Polestar.StopPlanner
+local P = HopHopQuest.StopPlanner
 P.x[1], P.y[1], P.value[1], P.work[1] = 0, 400, 5, 0
 P.x[2], P.y[2], P.value[2], P.work[2] = 0, 600, 6, 120
 P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
@@ -117,24 +117,24 @@ fn aim_work(fulfilled: u32) -> Value {
 fn aim_work_with(fulfilled: u32, more: &str) -> Value {
 	let setup = format!(
 		r#"w = stub.world; w.onQuest(156, {{ {{ type = "item", required = 8, fulfilled = {fulfilled} }}, {more} }}); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#
+HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(0.6)"#
 	);
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; PolestarCharDB = nil".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; HopHopQuestCharDB = nil".into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 E.SetGuide(nil); E.OpenTab("test/dusk", true, true); stub.advance(1.5)
 {setup}
 for _ = 1, 4 do stub.advance(1.2) end
-local last = Polestar.Course.Last("aim")
+local last = HopHopQuest.Course.Last("aim")
 local offer = last and last.offers and last.offers[1]
 emit({{ why = last and last.why, work = offer and offer.work, id = offer and offer.id }})"#
 		),

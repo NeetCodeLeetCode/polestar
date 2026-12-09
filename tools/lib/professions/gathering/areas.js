@@ -302,14 +302,14 @@ function samples(poly) {
 }
 
 // The zone (uiMapID) of a world point's ground, as the walking maps have it (the walking grid's chunk zones,
-// nav/router.js zoneAt: the data the addon's Polestar_Nav packs carry for Nav's Danger.ZoneAt), 0 where the grid has
-// no chunk. `ctx.zoneAt` (pt -> uiMapID) stands in for it (tests). The grid is POLESTAR_GRID or data/local/nav4.
+// nav/router.js zoneAt: the data the addon's HopHopQuest_Nav packs carry for Nav's Danger.ZoneAt), 0 where the grid has
+// no chunk. `ctx.zoneAt` (pt -> uiMapID) stands in for it (tests). The grid is HOPHOPQUEST_GRID or data/local/nav4.
 let gridZones = null;
 function zoneAt(ctx) {
 	if (ctx.zoneAt) return ctx.zoneAt;
 	if (!gridZones) {
 		const R = require('../../nav/router');
-		if (!fs.existsSync(path.join(R.GRID_DIR, 'index.json'))) throw new Error(`gathering areas need the walking grid for the zones under their outlines: none at ${R.GRID_DIR} (set POLESTAR_GRID)`);
+		if (!fs.existsSync(path.join(R.GRID_DIR, 'index.json'))) throw new Error(`gathering areas need the walking grid for the zones under their outlines: none at ${R.GRID_DIR} (set HOPHOPQUEST_GRID)`);
 		const router = R.open(R.GRID_DIR, { fingerprint: false });
 		gridZones = (pt) => router.zoneAt(pt.c, pt.wx, pt.wy) || 0;
 	}

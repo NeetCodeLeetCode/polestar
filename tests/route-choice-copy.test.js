@@ -1,5 +1,5 @@
 'use strict';
-// The copy of every "Choose your path" card (addon/Polestar/UI/RouteChoice.lua): each guide a route choice
+// The copy of every "Choose your path" card (addon/HopHopQuest/UI/RouteChoice.lua): each guide a route choice
 // offers (a guide with more than one plain `next`; a `next ... when ...` picks by itself, it asks nothing)
 // writes one short sentence (`pitch`, at most 60 characters: two lines at UI scale 1.0) and exactly 3 pros and
 // 1 con (`pro`, `con`, at most 38 characters each: one line on the card). The card cuts a longer line rather

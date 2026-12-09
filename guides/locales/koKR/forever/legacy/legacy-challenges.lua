@@ -25,49 +25,49 @@ return {
 	-- {skill:171} Alchemy
 	["Tradeskills: {skill:171}"] = "전문 기술: {skill:171}",
 	-- {skill:171} Alchemy
-	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the Polestar guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "제작 전문 기술은 각각 150, 225, 300에서 1점씩, 총 3점을 줍니다. 단계는 계정 전체에서 전문 기술마다 한 번만 계산됩니다. Polestar 가이드 \"{skill:171} 1-300\"(전문 기술)을 따르십시오. 제작 전문 기술 150 달성으로도 유산 시스템이 해금됩니다.",
+	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the HopHopQuest guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "제작 전문 기술은 각각 150, 225, 300에서 1점씩, 총 3점을 줍니다. 단계는 계정 전체에서 전문 기술마다 한 번만 계산됩니다. HopHopQuest 가이드 \"{skill:171} 1-300\"(전문 기술)을 따르십시오. 제작 전문 기술 150 달성으로도 유산 시스템이 해금됩니다.",
 
 	-- Step 5: Tradeskills: Blacksmithing
 	-- {skill:164} Blacksmithing
 	["Tradeskills: {skill:164}"] = "전문 기술: {skill:164}",
 	-- {skill:164} Blacksmithing
-	["Follow the Polestar guide \"{skill:164} 1-300\" (Professions)."] = "Polestar 가이드 \"{skill:164} 1-300\"(전문 기술)을 따르십시오.",
+	["Follow the HopHopQuest guide \"{skill:164} 1-300\" (Professions)."] = "HopHopQuest 가이드 \"{skill:164} 1-300\"(전문 기술)을 따르십시오.",
 
 	-- Step 6: Tradeskills: Enchanting
 	-- {skill:333} Enchanting
 	["Tradeskills: {skill:333}"] = "전문 기술: {skill:333}",
 	-- {skill:333} Enchanting
-	["Follow the Polestar guide \"{skill:333} 1-300\" (Professions)."] = "Polestar 가이드 \"{skill:333} 1-300\"(전문 기술)을 따르십시오.",
+	["Follow the HopHopQuest guide \"{skill:333} 1-300\" (Professions)."] = "HopHopQuest 가이드 \"{skill:333} 1-300\"(전문 기술)을 따르십시오.",
 
 	-- Step 7: Tradeskills: Engineering
 	-- {skill:202} Engineering
 	["Tradeskills: {skill:202}"] = "전문 기술: {skill:202}",
 	-- {skill:202} Engineering
-	["Follow the Polestar guide \"{skill:202} 1-300\" (Professions)."] = "Polestar 가이드 \"{skill:202} 1-300\"(전문 기술)을 따르십시오.",
+	["Follow the HopHopQuest guide \"{skill:202} 1-300\" (Professions)."] = "HopHopQuest 가이드 \"{skill:202} 1-300\"(전문 기술)을 따르십시오.",
 
 	-- Step 8: Tradeskills: Leatherworking
 	-- {skill:165} Leatherworking
 	["Tradeskills: {skill:165}"] = "전문 기술: {skill:165}",
 	-- {skill:165} Leatherworking
-	["Follow the Polestar guide \"{skill:165} 1-300\" (Professions)."] = "Polestar 가이드 \"{skill:165} 1-300\"(전문 기술)을 따르십시오.",
+	["Follow the HopHopQuest guide \"{skill:165} 1-300\" (Professions)."] = "HopHopQuest 가이드 \"{skill:165} 1-300\"(전문 기술)을 따르십시오.",
 
 	-- Step 9: Tradeskills: Tailoring
 	-- {skill:197} Tailoring
 	["Tradeskills: {skill:197}"] = "전문 기술: {skill:197}",
 	-- {skill:197} Tailoring
-	["Follow the Polestar guide \"{skill:197} 1-300\" (Professions)."] = "Polestar 가이드 \"{skill:197} 1-300\"(전문 기술)을 따르십시오.",
+	["Follow the HopHopQuest guide \"{skill:197} 1-300\" (Professions)."] = "HopHopQuest 가이드 \"{skill:197} 1-300\"(전문 기술)을 따르십시오.",
 
 	-- Step 10: PvP: battleground reputations (Alliance)
 	["PvP: battleground reputations (Alliance)"] = "PvP: 전장 평판 (얼라이언스)",
-	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "네 전장 세력과 확고 관계이면 포인트 1개입니다. Polestar 평판 가이드의 전쟁노래 협곡 평판, 아라시 분지 평판, 알터랙 계곡 평판, 그리고 다크스페이어 제도 평판(Forever의 새 전장, 30레벨부터)을 따르세요. 유산 특전 외교관은 평판 획득량을 늘려 줍니다."
-	["Exalted with each of the four battleground factions is worth a point. Polestar's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
+	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "네 전장 세력과 확고 관계이면 포인트 1개입니다. HopHopQuest 평판 가이드의 전쟁노래 협곡 평판, 아라시 분지 평판, 알터랙 계곡 평판, 그리고 다크스페이어 제도 평판(Forever의 새 전장, 30레벨부터)을 따르세요. 유산 특전 외교관은 평판 획득량을 늘려 줍니다."
+	["Exalted with each of the four battleground factions is worth a point. HopHopQuest's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
 
 	-- Step 11: PvP: battleground reputations (Horde)
 	["PvP: battleground reputations (Horde)"] = "PvP: 전장 평판 (호드)",
 
 	-- Step 12: PvP: honor ranks
 	["PvP: honor ranks"] = "PvP: 명예 계급",
-	["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "계급 3, 7, 10, 13, 14는 각각 1점입니다. Polestar는 아직 최고 계급을 읽을 수 없으니 직접 하나씩 체크하십시오. Forever의 계급 달성 명예 규칙은 자세히 공개되지 않았습니다. 클래식에서는 주간 명예 순위로 계급이 정해지며, 13-14계급은 여러 주 동안 최상위 순위를 유지해야 합니다.",
+	["Ranks 3, 7, 10, 13 and 14 are a point each. HopHopQuest cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "계급 3, 7, 10, 13, 14는 각각 1점입니다. HopHopQuest는 아직 최고 계급을 읽을 수 없으니 직접 하나씩 체크하십시오. Forever의 계급 달성 명예 규칙은 자세히 공개되지 않았습니다. 클래식에서는 주간 명예 순위로 계급이 정해지며, 13-14계급은 여러 주 동안 최상위 순위를 유지해야 합니다.",
 	["enemy players for honor until PvP Rank 3"] = "PvP 계급 3까지 명예를 위해 적 플레이어",
 	["enemy players for honor until PvP Rank 7"] = "PvP 계급 7까지 명예를 위해 적 플레이어",
 	["enemy players for honor until PvP Rank 10"] = "PvP 계급 10까지 명예를 위해 적 플레이어",
@@ -85,7 +85,7 @@ return {
 	["Adventure: explore the world map"] = "모험: 세계 지도 탐험",
 	-- {zone:2548} Riverglades · {zone:2652} Shen'dralas · {zone:2482} Mount Hyjal
 	["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character. Forever's new zones are part of the map: the {zone:2548}, {zone:2652} and {zone:2482}, a level 60 zone."] = "한 캐릭터로 세계 지도 전체를 탐험하면 1점이며, 유산 시스템을 해금할 수도 있습니다. 모두 같은 캐릭터로 탐험해야 합니다. Forever의 새 지역도 지도에 포함됩니다: {zone:2548}, {zone:2652}, 그리고 60레벨 지역인 {zone:2482}.",
-	["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Polestar 탐험 가이드를 따르십시오: 탐험: 동부 왕국 1-30, 30-45, 45-60과 탐험: 칼림도어 1-30, 30-45, 45-60. 발견하는 모든 지역을 추적합니다. 탐험: 제프라스 섬은 스카이본 섬을 다룹니다. 이 섬의 지도가 이 도전에 포함되는지는 아직 확인되지 않았습니다.",
+	["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "HopHopQuest 탐험 가이드를 따르십시오: 탐험: 동부 왕국 1-30, 30-45, 45-60과 탐험: 칼림도어 1-30, 30-45, 45-60. 발견하는 모든 지역을 추적합니다. 탐험: 제프라스 섬은 스카이본 섬을 다룹니다. 이 섬의 지도가 이 도전에 포함되는지는 아직 확인되지 않았습니다.",
 	["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "이 단계는 아직 지도 전체를 스스로 확인할 수 없습니다. 유산 업적 ID가 기록되면 추적되는 목표가 됩니다.",
 
 	-- Step 15: Adventure: Lord Valthalak
@@ -190,8 +190,8 @@ return {
 	-- ["Adventure: {quest:8999} (Alliance)"] = "모험: {quest:8999}(얼라이언스)",
 	-- ["Adventure: {quest:9007} (Horde)"] = "모험: {quest:9007}(호드)",
 	-- ["Blizzard counts four battleground reputations, but our faction data has three per side ({zone:1460}, {zone:1461}, {zone:1459}). The fourth is likely tied to Forever's new PvP content; check the in-game Legacy panel."] = "블리자드는 전장 평판 4개를 계산하지만, 우리 세력 데이터에는 진영마다 3개({zone:1460}, {zone:1461}, {zone:1459})만 있습니다. 네 번째는 Forever의 새 PvP 콘텐츠와 관련된 것으로 보입니다. 게임 내 유산 창을 확인하십시오.",
-	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "각 전장 세력과 확고한 동맹이 되면 1점입니다(총 4점, 이 페이지에는 3개만 나옵니다. 참고를 보세요). Polestar 평판 가이드 전쟁노래 협곡 평판, 아라시 분지 평판, 알터랙 계곡 평판을 따르세요. 외교관 유산 특전은 평판 획득량을 늘려 줍니다.",
-	-- ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "네 전장 세력과 확고 관계이면 포인트 1개입니다. Polestar 평판 가이드의 전쟁노래 협곡 평판, 아라시 분지 평판, 알터랙 계곡 평판, 그리고 다크스페이어 제도 평판(Forever의 새 전장, 30레벨부터)을 따르세요. 유산 특전 외교관은 평판 획득량을 늘려 줍니다.",
+	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "각 전장 세력과 확고한 동맹이 되면 1점입니다(총 4점, 이 페이지에는 3개만 나옵니다. 참고를 보세요). HopHopQuest 평판 가이드 전쟁노래 협곡 평판, 아라시 분지 평판, 알터랙 계곡 평판을 따르세요. 외교관 유산 특전은 평판 획득량을 늘려 줍니다.",
+	-- ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "네 전장 세력과 확고 관계이면 포인트 1개입니다. HopHopQuest 평판 가이드의 전쟁노래 협곡 평판, 아라시 분지 평판, 알터랙 계곡 평판, 그리고 다크스페이어 제도 평판(Forever의 새 전장, 30레벨부터)을 따르세요. 유산 특전 외교관은 평판 획득량을 늘려 줍니다.",
 	-- ["Forever adds the dungeons {area:16919} and {area:153}; their bosses and brackets are not in our data yet."] = "Forever는 던전 {area:16919}와(과) {area:153}을(를) 추가합니다. 그 우두머리와 레벨대는 아직 우리 데이터에 없습니다.",
 	-- ["Forever's new dungeons"] = "Forever의 새 던전",
 	-- ["Killing {npc:10184} is a point. In Classic her lair needs an attunement: {item:16309} for the Alliance, {item:16663} for the Horde."] = "{npc:10184}을(를) 처치하면 1점입니다. 클래식에서 그녀의 둥지에 들어가려면 입장 퀘스트가 필요합니다: 얼라이언스는 {item:16309}, 호드는 {item:16663}.",

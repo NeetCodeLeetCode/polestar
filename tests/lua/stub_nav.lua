@@ -1,4 +1,4 @@
--- A fake world for Nav tests: Polestar.Compat and Polestar.Engine fakes
+-- A fake world for Nav tests: HopHopQuest.Compat and HopHopQuest.Engine fakes
 -- (installed just before ADDON_LOADED, after the addon files have run), the
 -- world map (wow_stub.lua's map canvas, guarded: addon code may only read
 -- it), C_Minimap/C_Map/C_SuperTrack and an optional TomTom.
@@ -166,7 +166,7 @@ end
 function nav.useTravelWorld(flightYards, boatWait)
 	flightYards = flightYards or 1700
 	boatWait = boatWait or 30
-	Polestar.Nav.RegisterTravelData({
+	HopHopQuest.Nav.RegisterTravelData({
 		build = "test",
 		taxi = {
 			{ 1, 0, 0, 790, 9000, 10.5, 50, 1, "West Hold, Testshire" },
@@ -194,26 +194,26 @@ function Engine.GetStepView(i) return nav.engine.views[i] end
 
 function nav.setWaypoint(wp)
 	nav.engine.waypoint = wp
-	Polestar.Fire("WAYPOINT_CHANGED", wp)
+	HopHopQuest.Fire("WAYPOINT_CHANGED", wp)
 end
 
 function nav.changeStep(i, wp)
 	nav.engine.step = i
 	nav.engine.waypoint = wp
-	Polestar.Fire("STEP_CHANGED", i)
-	Polestar.Fire("WAYPOINT_CHANGED", wp)
+	HopHopQuest.Fire("STEP_CHANGED", i)
+	HopHopQuest.Fire("WAYPOINT_CHANGED", wp)
 end
 
 local addonLoaded = stub.addonLoaded
 function stub.addonLoaded(name)
-	if name == "Polestar" and Polestar then
-		Polestar.Compat = Polestar.Compat or Compat
-		Polestar.Engine = Polestar.Engine or Engine
-		if Polestar.Compat == Compat and Polestar.Nav and Polestar.Nav.danger then
-			require("stub_ground")(nav, Polestar.Nav.danger, nav.maps)
+	if name == "HopHopQuest" and HopHopQuest then
+		HopHopQuest.Compat = HopHopQuest.Compat or Compat
+		HopHopQuest.Engine = HopHopQuest.Engine or Engine
+		if HopHopQuest.Compat == Compat and HopHopQuest.Nav and HopHopQuest.Nav.danger then
+			require("stub_ground")(nav, HopHopQuest.Nav.danger, nav.maps)
 		end
-		if not Polestar.RegisterMapFrames then
-			function Polestar.RegisterMapFrames(t)
+		if not HopHopQuest.RegisterMapFrames then
+			function HopHopQuest.RegisterMapFrames(t)
 				for id, b in pairs(t.era or {}) do nav.era[id] = b end
 			end
 		end
@@ -297,7 +297,7 @@ function nav.showWorldMap(mapID)
 end
 
 function nav.pins(kind)
-	local out = Polestar.Pins.GetWorldFrames(kind or "pins")
+	local out = HopHopQuest.Pins.GetWorldFrames(kind or "pins")
 	table.sort(out, function(a, b)
 		if a.width ~= b.width then return a.width > b.width end
 		if a.data.layer.name ~= b.data.layer.name then return a.data.layer.name < b.data.layer.name end

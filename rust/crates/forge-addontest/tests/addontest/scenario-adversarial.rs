@@ -1,5 +1,5 @@
-//! Adversarial scenarios of the Next stop trip planner (addon/Polestar/UI/NextStopCard.lua) and the arrow's owners
-//! (addon/Polestar/Core/Course/Course.lua), played in the card world of scenario-cards.rs (forge_addontest::scenario).
+//! Adversarial scenarios of the Next stop trip planner (addon/HopHopQuest/UI/NextStopCard.lua) and the arrow's owners
+//! (addon/HopHopQuest/Core/Course/Course.lua), played in the card world of scenario-cards.rs (forge_addontest::scenario).
 //! Hostile sequences around the player's Back, the trip that waits for the guide's goal, deaths, flights, level ups,
 //! a reset, a flickering guide goal and holiday quests, checked frame by frame against five promises:
 //!
@@ -13,7 +13,7 @@
 //!
 //! The promises are rules of their own (`adv-*`), added to the default rules of tests/lua/scenario_rules.lua at the
 //! start of each play (ADV.install). They read what the addon did, recorded by thin wrappers around Course.Move,
-//! NAV_TRIP, Engine.OpenTab, ClassToast.ShowCard and Polestar.Print: every start, with whether a test act made it, whether
+//! NAV_TRIP, Engine.OpenTab, ClassToast.ShowCard and HopHopQuest.Print: every start, with whether a test act made it, whether
 //! the player was busy, and whether the player's Back held then (the test's own view of the hold, not Course.BackHolds).
 //!
 //! Two worlds. Hale: the guide `test/far` (its arrow in Far Isle) with Marshal Hale's quest 7110 open in Hale's Reach,
@@ -25,7 +25,7 @@ use forge_addontest::scenario::{played_in, scale, seeds, Scene};
 
 const ADV: &str = r##"
 local w = stub.world
-local E, Nav, Course, CT, NSC = Polestar.Engine, Polestar.Nav, Polestar.Course, Polestar.UI.ClassToast, Polestar.UI.NextStopCard
+local E, Nav, Course, CT, NSC = HopHopQuest.Engine, HopHopQuest.Nav, HopHopQuest.Course, HopHopQuest.UI.ClassToast, HopHopQuest.UI.NextStopCard
 ADV = { ev = {}, acts = {}, backs = {}, seen = 0, arrived = {}, left = {}, NSC = NSC }
 ADV.acting = false
 -- The givers: map, x, y (the Codex's era frame), the quests they give.
@@ -86,7 +86,7 @@ Course.Move = function(who, what, to, why, ...)
 	return ok, res
 end
 ADV.leg = nil
-Polestar.On("NAV_TRIP", function(t)
+HopHopQuest.On("NAV_TRIP", function(t)
 	local name = t and t.name or false
 	local e = push({ kind = "trip", name = name })
 	-- A giver the player reached and then left for another giver with its quests still to take.
@@ -111,14 +111,14 @@ CT.ShowCard = function(m)
 	return ok
 end
 -- What each look of the card decided (Core/NextStopLog.lua), once for each change of answer.
-local NL = Polestar.NextStopLog
+local NL = HopHopQuest.NextStopLog
 local look = NL.Look
 NL.Look = function(why, ...)
 	if why ~= ADV.lastLook then ADV.lastLook = why; push({ kind = "look", text = tostring(why) }) end
 	return look(why, ...)
 end
-local print = Polestar.Print
-Polestar.Print = function(text, ...)
+local print = HopHopQuest.Print
+HopHopQuest.Print = function(text, ...)
 	local s = tostring(text)
 	push({ kind = "said", text = s })
 	if s:find("^The guide first") then ADV.waiting = true; ADV.waits = (ADV.waits or 0) + 1 end
@@ -402,10 +402,10 @@ const HALE: &str = "stub.world.completed[7110] = nil\nADV.PLACE = { 7110 }";
 /// The Merrow world: the guide `test/fields`, its trip to Scout Merrow, Farmer Oake and Warden Pell.
 const MERROW: &str = "";
 /// The card asks (Autopilot's hands on): the player's Go.
-const CARD: &str = "Polestar.Hands.On = function() return false end";
+const CARD: &str = "HopHopQuest.Hands.On = function() return false end";
 
 fn setup(guide: &str, extra: &str) -> String {
-	format!("local E = Polestar.Engine\nE.SetGuide(\"{guide}\"); stub.advance(1)\nPolestar.Set(\"behavior.fastestXp\", true); stub.advance(1)\n{ADV}\n{extra}\nstub.advance(0.5)")
+	format!("local E = HopHopQuest.Engine\nE.SetGuide(\"{guide}\"); stub.advance(1)\nHopHopQuest.Set(\"behavior.fastestXp\", true); stub.advance(1)\n{ADV}\n{extra}\nstub.advance(0.5)")
 }
 
 fn hale(extra: &str) -> String {
@@ -462,7 +462,7 @@ fn back_in_the_same_second_a_look_fires_holds() {
 		{ at = 37, kind = "call", name = "Marshal Hale's quest done elsewhere", fn = function(S) ADV.haleDone(S) end },
 		{ at = 38, kind = "call", name = "610 s later", fn = function() ADV.later(610) end },
 		{ at = 40, kind = "call", name = "look, Back, look", fn = function() ADV.NSC.Look(); ADV.back(); ADV.NSC.Look() end },
-		{ at = 42, kind = "call", name = "a new scan with a look waiting on it", fn = function() Polestar.NextStop.Places.Reset(); ADV.NSC.Look() end },
+		{ at = 42, kind = "call", name = "a new scan with a look waiting on it", fn = function() HopHopQuest.NextStop.Places.Reset(); ADV.NSC.Look() end },
 		{ at = 50, kind = "call", name = "610 s later", fn = function() ADV.later(610) end },
 		{ at = 80, kind = "call", name = "level up", fn = function() ADV.levelUp() end },
 	}"#;
@@ -524,7 +524,7 @@ fn back_then_a_reload_like_reset_holds() {
 	let events = r#"{
 		{ at = 18, when = "trip", kind = "call", name = "Back", fn = function() ADV.back() end },
 		{ at = 20, kind = "call", name = "Marshal Hale's quest done elsewhere", fn = function(S) ADV.haleDone(S) end },
-		{ at = 22, kind = "call", name = "a /reload keeps the character's saved state", fn = function() ADV.saved = Polestar.CharState().courseBack ~= nil end },
+		{ at = 22, kind = "call", name = "a /reload keeps the character's saved state", fn = function() ADV.saved = HopHopQuest.CharState().courseBack ~= nil end },
 		{ at = 24, kind = "call", name = "610 s later", fn = function() ADV.later(610) end },
 		{ at = 60, kind = "call", name = "level up", fn = function() ADV.levelUp() end },
 	}"#;
@@ -606,7 +606,7 @@ fn the_trips_quest_taken_on_the_way_by_aim_ends_the_trip_for_good() {
 		{ at = 18, when = "trip", kind = "call", name = "near Marshal Hale, his quest taken on the way", acts = true, fn = function() ADV.to("Marshal Hale", 3, 3); ADV.take(7110) end },
 		{ at = 30, kind = "call", name = "610 s later", fn = function() ADV.later(610) end },
 	}"#;
-	let setup = hale(r#"Polestar.Set("behavior.whileHereAim", true)"#);
+	let setup = hale(r#"HopHopQuest.Set("behavior.whileHereAim", true)"#);
 	let expect = r#"function()
 		if ADV.count(function(e) return e.kind == "trip" and e.name == "Marshal Hale" end) ~= 1 then return "the trip to Marshal Hale did not go exactly once" end
 	end"#;
@@ -653,7 +653,7 @@ fn a_guide_goal_flickering_between_two_quests_at_the_giver_does_not_ping_pong_th
 #[test]
 fn a_paused_trip_does_not_go_back_to_a_giver_the_player_left() {
 	let events = r#"{
-		{ at = 17, when = "trip", kind = "call", name = "at the first giver", fn = function() local t = Polestar.Nav.Trip(); ADV.first = t.name; ADV.to(t.name, 0, 0.3) end },
+		{ at = 17, when = "trip", kind = "call", name = "at the first giver", fn = function() local t = HopHopQuest.Nav.Trip(); ADV.first = t.name; ADV.to(t.name, 0, 0.3) end },
 		{ at = 20, kind = "call", name = "walk off 300 yd, quest not taken", fn = function() ADV.to(ADV.first, -15, 0) end },
 		{ at = 24, kind = "call", name = "the guide's goal by the player", fn = function()
 			local m, x, y = stub.world.map, stub.world.x, stub.world.y
@@ -675,7 +675,7 @@ fn a_paused_trip_does_not_go_back_to_a_giver_the_player_left() {
 fn a_trip_by_itself_never_logs_its_next_leg_as_the_players_move() {
 	let events = r#"{
 		{ at = 17, when = "trip", kind = "call", name = "at the first giver, its quest taken", acts = true, fn = function()
-			local t = Polestar.Nav.Trip(); ADV.first = t.name; ADV.to(t.name, 0, 0.3); ADV.take(ADV.GIVERS[t.name][4][1]) end },
+			local t = HopHopQuest.Nav.Trip(); ADV.first = t.name; ADV.to(t.name, 0, 0.3); ADV.take(ADV.GIVERS[t.name][4][1]) end },
 	}"#;
 	let expect = r#"function()
 		if ADV.count(function(e) return e.kind == "trip" and e.name and e.name ~= ADV.first end) == 0 then return "the trip never went on to a second giver" end
@@ -795,14 +795,14 @@ fn the_players_own_trip_after_back_goes_on_after_the_guides_goal() {
 // No card or trip by itself names them or leads to their givers, through level ups, a rescan and the trip's own goal.
 const HOLIDAY: &str = r#"
 ADV.HOLIDAY = { [7101] = true, [7102] = true, [7103] = true }
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 local quest = C.Quest
 C.Quest = function(id)
 	local q = quest(id)
 	if q and ADV.HOLIDAY[tonumber(id)] then q.holiday = true end
 	return q
 end
-Polestar.NextStop.Places.Reset()
+HopHopQuest.NextStop.Places.Reset()
 "#;
 
 #[test]
@@ -819,7 +819,7 @@ fn holiday_quests_are_never_a_reason_for_a_card_or_a_trip() {
 		assert!(broke.is_empty(), "{mode}:\n{}", broke.join("\n"));
 	}
 	// Marshal Hale's quest a holiday's: the Hale world has no trip to him at all.
-	let hale_holiday = "ADV.HOLIDAY = { [7110] = true }\nlocal C = Polestar.Codex\nlocal quest = C.Quest\nC.Quest = function(id) local q = quest(id); if q and ADV.HOLIDAY[tonumber(id)] then q.holiday = true end return q end\nPolestar.NextStop.Places.Reset()";
+	let hale_holiday = "ADV.HOLIDAY = { [7110] = true }\nlocal C = HopHopQuest.Codex\nlocal quest = C.Quest\nC.Quest = function(id) local q = quest(id); if q and ADV.HOLIDAY[tonumber(id)] then q.holiday = true end return q end\nHopHopQuest.NextStop.Places.Reset()";
 	let broke = play(&hale(hale_holiday), r#"{ { at = 30, kind = "call", fn = function() ADV.later(610) end } }"#, 80, "nil");
 	assert!(broke.is_empty(), "Hale:\n{}", broke.join("\n"));
 }

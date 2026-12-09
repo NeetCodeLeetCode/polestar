@@ -1,4 +1,4 @@
-//! Polestar's ingest server: hands out tokens behind a proof of work, receives Recorder chunks
+//! HopHopQuest's ingest server: hands out tokens behind a proof of work, receives Recorder chunks
 //! from Polestar Client, validates them with the recording library and stores them for forge.
 //! The API is specified in docs/RECORDING.md ("Upload API").
 //!
@@ -30,7 +30,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use hmac::{Hmac, Mac};
-use polestar_recording::api::{pow_ok, AdminContributor, RegisterChallenge, RegisterResponse, UploadRequest, UploadResponse, MAX_UPLOAD_CHUNKS};
+use hophopquest_recording::api::{pow_ok, AdminContributor, RegisterChallenge, RegisterResponse, UploadRequest, UploadResponse, MAX_UPLOAD_CHUNKS};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
@@ -42,7 +42,7 @@ use crate::db::{Db, Moderation, Registration, Upload, UploadOutcome};
 use crate::limit::RateLimiter;
 
 /// Largest request body (2 MiB).
-pub const MAX_BODY: usize = polestar_recording::api::MAX_UPLOAD_BYTES;
+pub const MAX_BODY: usize = hophopquest_recording::api::MAX_UPLOAD_BYTES;
 /// Largest `/v1/register` body.
 pub const MAX_REGISTER_BODY: usize = 1024;
 /// Bytes one contributor may send per UTC day.
@@ -129,7 +129,7 @@ impl Default for Config {
 			maintainer_key: String::new(),
 			min_build: 0,
 			secret: String::new(),
-			pow_bits: polestar_recording::api::POW_BITS,
+			pow_bits: hophopquest_recording::api::POW_BITS,
 			allow_direct: false,
 			max_db_bytes: MAX_DB_BYTES,
 			data_dir: None,
@@ -232,8 +232,8 @@ impl AppState {
 			db: Mutex::new(db),
 			maintainer_key_hash: Sha256::digest(config.maintainer_key.as_bytes()).into(),
 			min_build: config.min_build,
-			challenge_key: hmac(config.secret.as_bytes(), &[b"polestar-ingest challenge"]),
-			cohort_key: hmac(config.secret.as_bytes(), &[b"polestar-ingest cohort"]),
+			challenge_key: hmac(config.secret.as_bytes(), &[b"hophopquest-ingest challenge"]),
+			cohort_key: hmac(config.secret.as_bytes(), &[b"hophopquest-ingest cohort"]),
 			pow_bits: config.pow_bits,
 			allow_direct: config.allow_direct,
 			limiter: RateLimiter::new(REQUESTS_PER_MINUTE, Duration::from_secs(60)),
@@ -747,7 +747,7 @@ async fn upload(State(state): State<Arc<AppState>>, Extension(ClientIp { network
 	let request: UploadRequest = serde_json::from_slice(&bytes).map_err(|e| ApiError::new(StatusCode::BAD_REQUEST, format!("bad upload: {e}")))?;
 	let body_len = bytes.len() as u64;
 	drop((bytes, reading));
-	if !polestar_recording::sv::valid_install(&request.install) {
+	if !hophopquest_recording::sv::valid_install(&request.install) {
 		return Err(ApiError::new(StatusCode::BAD_REQUEST, "bad install id"));
 	}
 	if request.uploader.len() > 32 {
@@ -764,7 +764,7 @@ async fn upload(State(state): State<Arc<AppState>>, Extension(ClientIp { network
 			return Ok(UploadOutcome::OverDailyCap);
 		}
 		// Decoded and checked without the database lock.
-		let mut ctx = polestar_recording::plausible::Context { now, highest: install.highest };
+		let mut ctx = hophopquest_recording::plausible::Context { now, highest: install.highest };
 		let prepared: Vec<_> = request.chunks.into_iter().map(|c| recording::prepare(c, s.min_build, &mut ctx)).collect();
 		let upload = Upload { contributor: &contributor, install: &request.install, uploader: &request.uploader, body_len, now };
 		s.db().upload(upload, prepared, DAILY_BYTES, COHORT_DAILY_BYTES).map_err(internal)
@@ -778,7 +778,7 @@ async fn upload(State(state): State<Arc<AppState>>, Extension(ClientIp { network
 	}
 }
 
-async fn me(State(state): State<Arc<AppState>>, Extension(ClientIp { network: ip, .. }): Extension<ClientIp>, headers: HeaderMap) -> Result<Json<polestar_recording::api::MeResponse>, ApiError> {
+async fn me(State(state): State<Arc<AppState>>, Extension(ClientIp { network: ip, .. }): Extension<ClientIp>, headers: HeaderMap) -> Result<Json<hophopquest_recording::api::MeResponse>, ApiError> {
 	let contributor = contributor(&state, &headers, &ip).await?;
 	let me = blocking(move || state.db().me(&contributor).map_err(internal)).await?;
 	Ok(Json(me))

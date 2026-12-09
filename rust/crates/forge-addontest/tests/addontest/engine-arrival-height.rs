@@ -18,7 +18,7 @@ w.moveTo(1420, 50, 30)
 
 // The goto's floor is at 110; the ground under it at 100.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/upstairs", pack = "test", title = "Upstairs", category = "Leveling", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/upstairs", pack = "test", title = "Upstairs", category = "Leveling", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "goto", map = 1420, x = 50, y = 50, z = 110, text = "Upstairs" } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
@@ -27,7 +27,7 @@ Polestar.RegisterGuide({ id = "test/upstairs", pack = "test", title = "Upstairs"
 // The client's UnitPosition: H.z as the height ("real"), none ("none"), 0 ("zero") or H.z whatever the floor
 // ("fixed": the caller leaves H.z alone).
 const HELPERS: &str = r#"
-E, Nav, w = Polestar.Engine, Polestar.Nav, stub.world
+E, Nav, w = HopHopQuest.Engine, HopHopQuest.Nav, stub.world
 H = { mode = "real", z = 100 }
 function UnitPosition(unit)
 	if unit ~= "player" then return nil end
@@ -42,7 +42,7 @@ function at(x, y) w.moveTo(1420, x, y); stub.advance(1); return E.GetStepIndex()
 -- The debug log's arrival lines, without the time.
 function said()
 	local out = {}
-	for _, line in ipairs(Polestar.DebugLog()) do
+	for _, line in ipairs(HopHopQuest.DebugLog()) do
 		if line:find("Arrival: ", 1, true) then out[#out + 1] = line:sub(10) end
 	end
 	return out
@@ -60,7 +60,7 @@ fn run(pre: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, pre, "stub.login()", r#"E.SetGuide("test/upstairs"); stub.advance(0.5)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -106,7 +106,7 @@ fn a_height_of_exactly_0_on_a_raised_floor_is_no_height_and_the_goto_is_reached_
 		r#"H.mode = "zero""#,
 		r#"
 		local r = { there = at(50, 50.3) }
-		r.mode = Polestar.Compat.PlayerHeight()
+		r.mode = HopHopQuest.Compat.PlayerHeight()
 		r.said = said()
 		emit(r)"#,
 	);
@@ -119,23 +119,23 @@ fn a_height_that_stays_the_same_while_the_player_walks_is_no_height_once_forty_r
 		"H.z = 12 -- what the client says wherever the player is",
 		r#"
 		local r = { first = at(50, 50) }          -- taken for real (one reading on the move so far), and 98 yd off the floor
-		r.firstMode = Polestar.Compat.PlayerHeight()
+		r.firstMode = HopHopQuest.Compat.PlayerHeight()
 		-- Walk back 240 yd and up to the goto again, 6 yd (0.3 percent) a reading.
 		local y = 38
 		while y < 49.2 do                         -- the 2nd to the 39th
 			w.moveTo(1420, 50, y)
-			Polestar.Compat.GetPlayerUnitPosition()
+			HopHopQuest.Compat.GetPlayerUnitPosition()
 			y = y + 0.3
 		end
-		r.short = Polestar.Compat.PlayerHeight()
+		r.short = HopHopQuest.Compat.PlayerHeight()
 		w.moveTo(1420, 50, 49.4)                  -- the 40th
-		Polestar.Compat.GetPlayerUnitPosition()
-		r.mode = Polestar.Compat.PlayerHeight()
+		HopHopQuest.Compat.GetPlayerUnitPosition()
+		r.mode = HopHopQuest.Compat.PlayerHeight()
 		r.there = at(50, 50)
 		-- A different height ends it.
 		H.z = 13
-		Polestar.Compat.GetPlayerUnitPosition()
-		r.after = Polestar.Compat.PlayerHeight()
+		HopHopQuest.Compat.GetPlayerUnitPosition()
+		r.after = HopHopQuest.Compat.PlayerHeight()
 		r.said = said()
 		emit(r)"#,
 	);

@@ -8,10 +8,10 @@ const { navParts } = require('../tools/lib/nav/parts');
 test('zone advice distinguishes a level-one character from an unreadable level', () => {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua', 'stub_maps.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }],
 		script: `
 			stub.maps.useWorld()
-			local d, c = Polestar.Nav.danger, Polestar.Compat
+			local d, c = HopHopQuest.Nav.danger, HopHopQuest.Compat
 			local secret = {}
 			issecretvalue = function(v) return v == secret end
 			local function walk(level)
@@ -27,9 +27,9 @@ test('zone advice distinguishes a level-one character from an unreadable level',
 // its data still keeps the arrow's bearing from easing across a town's edge (Nav.danger.NearEnemyGround).
 test('enemy ground refuses no walk; the towns and guard posts are still known beside the arrow; mobs and high-level zones are not', () => {
 	const { emitted: [rows] } = runAddon({
-		stubs: ['stub_world.lua'], before: "stub.clientBuild = '70532'", addons: ['Polestar'],
+		stubs: ['stub_world.lua'], before: "stub.clientBuild = '70532'", addons: ['HopHopQuest'],
 		script: `
-			local d, out = Polestar.Nav.danger, {}
+			local d, out = HopHopQuest.Nav.danger, {}
 			for _, p in ipairs({'Alliance', 'Horde'}) do
 				local function near(map, x, y) return d.NearEnemyGround(map, x, y, p) and 'near' or 'clear' end
 				out[p] = {
@@ -56,18 +56,18 @@ test('enemy ground refuses no walk; the towns and guard posts are still known be
 test('every client build reads the enemy towns; a newer one than the data says so once in the log', () => {
 	// The data files name the builds they were paired on; the log line names the same pair.
 	for (const file of ['DangerAreas.lua', 'DangerHubs.lua']) {
-		const banner = require('node:fs').readFileSync(path.join(ADDONS, 'Polestar', 'Nav', file), 'utf8').split('\n')[0];
+		const banner = require('node:fs').readFileSync(path.join(ADDONS, 'HopHopQuest', 'Nav', file), 'utf8').split('\n')[0];
 		assert.match(banner, /paired ground policy for builds 70532 and 70959\.$/, file);
 	}
 	const rows = {};
 	for (const build of ['70338', '70532', '70959', '70960', '71000']) {
 		const { emitted: [row] } = runAddon({
-			stubs: ['stub_world.lua'], before: `stub.clientBuild = '${build}'`, addons: ['Polestar'],
+			stubs: ['stub_world.lua'], before: `stub.clientBuild = '${build}'`, addons: ['HopHopQuest'],
 			script: `
-				local d = Polestar.Nav.danger
+				local d = HopHopQuest.Nav.danger
 				local function near(map, x, y) return d.NearEnemyGround(map, x, y, 'Horde') and 'near' or 'clear' end
 				local log = {}
-				for _, line in ipairs(Polestar.DebugLog()) do
+				for _, line in ipairs(HopHopQuest.DebugLog()) do
 					if line:find('ground: ', 1, true) then log[#log + 1] = line:gsub('^%S+ ', '') end
 				end
 				emit({ goldshire = near(0,-9444.062,77.667), stormwind = near(0,-8833.38,628.62),
@@ -84,14 +84,14 @@ test('every client build reads the enemy towns; a newer one than the data says s
 });
 
 test('a displaced start cannot sell the unwalkable chord out of the Stonefire Tavern as a transfer', () => {
-	const parts = navParts(path.join(ADDONS, 'Polestar_Nav'));
+	const parts = navParts(path.join(ADDONS, 'HopHopQuest_Nav'));
 	const before = parts.map(n => `stub.packs[${JSON.stringify(n)}] = {${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`);
 	const { emitted: [answer] } = runAddon({
 		stubs: ['stub_world.lua', 'stub_encoding.lua', 'stub_packs.lua'],
 		before: ["stub.clientBuild = '70532'", ...before].join('\n'),
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'Polestar_Nav'],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'HopHopQuest_Nav'],
 		script: `
-			local p, frames = Polestar_NavEngine, {}
+			local p, frames = HopHopQuest_NavEngine, {}
 			p.after = function(f) frames[#frames + 1] = f end
 			local function drain() while #frames > 0 do table.remove(frames, 1)() end end
 			local vendor = {x=-4842.3, y=-861, z=502}
@@ -121,13 +121,13 @@ test('a displaced start cannot sell the unwalkable chord out of the Stonefire Ta
 });
 
 test('Ironforge street walks round the signpost in both directions without closing the west pavement', () => {
-	const parts = navParts(path.join(ADDONS, 'Polestar_Nav'));
+	const parts = navParts(path.join(ADDONS, 'HopHopQuest_Nav'));
 	const { emitted: [lines] } = runAddon({
 		stubs: ['stub_world.lua', 'stub_encoding.lua', 'stub_packs.lua'],
 		before: ["stub.clientBuild = '70532'", ...parts.map(n => `stub.packs[${JSON.stringify(n)}] = {${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`)].join('\n'),
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'Polestar_Nav'],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'HopHopQuest_Nav'],
 		script: `
-			local p, frames = Polestar_NavEngine, {}
+			local p, frames = HopHopQuest_NavEngine, {}
 			p.after = function(fn) frames[#frames+1] = fn end
 			local function walk(x,y,X,Y)
 				local points
@@ -164,13 +164,13 @@ function missesFace(a, b, [px, py, pz]) {
 }
 
 test('the standalone walking map does not send a departing vendor through the Stonefire wall', () => {
-	const nav = 'Polestar_Nav', parts = navParts(path.join(ADDONS, nav));
+	const nav = 'HopHopQuest_Nav', parts = navParts(path.join(ADDONS, nav));
 	const { emitted: [result] } = runAddon({
 		stubs: ['stub_encoding.lua', 'stub_packs.lua'],
 		before: parts.map(n => `stub.packs[${JSON.stringify(n)}]={${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`).join('\n'),
 		addons: [nav],
 		script: `
-			local p = Polestar_NavEngine
+			local p = HopHopQuest_NavEngine
 			local function walk(a, b)
 				local line = p.FindSync(0,a,b,{profile='Alliance'})
 				if not line then return false end
@@ -199,13 +199,13 @@ for (const [place, goal, maxGap, faces] of [
 	['Stonefire Tavern', [-4842.3,-861,502], 21, [[-4814.472715,-1050.653239,503.215],[-4825.530720,-1013.096860,503.236699]]],
 ]) test(`the walk from the Ironforge flight master to ${place} goes around the masonry`, () => {
 	const [gx, gy, gz] = goal;
-	const parts = navParts(path.join(ADDONS, 'Polestar_Nav'));
+	const parts = navParts(path.join(ADDONS, 'HopHopQuest_Nav'));
 	const { emitted: [line] } = runAddon({
 		stubs: ['stub_world.lua', 'stub_encoding.lua', 'stub_packs.lua'],
 		before: ["stub.clientBuild='70532'", ...parts.map(n => `stub.packs[${JSON.stringify(n)}]={${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`)].join('\n'),
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'Polestar_Nav'],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'HopHopQuest_Nav'],
 		script: `
-			local e,q,points=Polestar_NavEngine,{},{}
+			local e,q,points=HopHopQuest_NavEngine,{},{}
 			e.after=function(f) q[#q+1]=f end
 			e.Find(0,{x=-4821.1,y=-1152.4,z=502.3},{x=${gx},y=${gy},z=${gz}},function(path)
 				for _,p in ipairs(path or {}) do points[#points+1]={p.x,p.y,p.z} end
@@ -221,13 +221,13 @@ for (const [place, goal, maxGap, faces] of [
 });
 
 test('a steering shortcut cannot cross the Ironforge trainer floors or the Searing Gorge entrance jump', () => {
-	const parts = navParts(path.join(ADDONS, 'Polestar_Nav'));
+	const parts = navParts(path.join(ADDONS, 'HopHopQuest_Nav'));
 	const { emitted: [sight] } = runAddon({
 		stubs: ['stub_world.lua', 'stub_encoding.lua', 'stub_packs.lua'],
 		before: ["stub.clientBuild = '70532'", ...parts.map(n => `stub.packs[${JSON.stringify(n)}] = {${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`)].join('\n'),
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'Polestar_Nav'],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Nav/Nav.xml'] }, 'HopHopQuest_Nav'],
 		script: `
-			local p, frames = Polestar_NavEngine, {}
+			local p, frames = HopHopQuest_NavEngine, {}
 			p.after = function(fn) frames[#frames+1] = fn end
 			local function checks(x,y,z,X,Y,Z)
 				p.Prefetch(0,x,y)
@@ -243,14 +243,14 @@ test('a steering shortcut cannot cross the Ironforge trainer floors or the Seari
 });
 
 test('a near waypoint is on the other deck in Silithus, not on the slope beside the player', () => {
-	const nav = 'Polestar_Nav', parts = navParts(path.join(ADDONS, nav));
+	const nav = 'HopHopQuest_Nav', parts = navParts(path.join(ADDONS, nav));
 	const { emitted: [floors] } = runAddon({
 		stubs: ['stub_encoding.lua', 'stub_packs.lua'],
 		before: ["stub.clientBuild='70959'", ...parts.map(n => `stub.packs[${JSON.stringify(n)}]={${tocFiles(n).map(p => JSON.stringify(p)).join(',')}}`)].join('\n'),
 		addons: [nav],
 		script: `
-			assert(C_AddOns.LoadAddOn('Polestar_Nav_Kalimdor'))
-			local separate = Polestar_NavEngine.OnSeparateLocalFloors
+			assert(C_AddOns.LoadAddOn('HopHopQuest_Nav_Kalimdor'))
+			local separate = HopHopQuest_NavEngine.OnSeparateLocalFloors
 			local x,y,X,Y = -8072.916667,441.666667,-8075,439.583333
 			local low,high,Low,High = -39.512269,-36.849965,-39.991777,-36.343852
 			emit({separate(1,x,y,low,X,Y,High), separate(1,X,Y,High,x,y,low),

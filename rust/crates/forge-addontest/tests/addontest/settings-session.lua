@@ -9,19 +9,19 @@ stub.advance(1)
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/perf", pack = "test", title = "Perf", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(HopHopQuest.RegisterGuide({ id = "test/perf", pack = "test", title = "Perf", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Marshal McBride", goals = {
 		{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
 		{ t = "accept", quest = 33, title = "Wolves Across the Border", npc = 196, npcName = "Eagan Peltskinner", map = 1429, x = 48.1, y = 42.6 },
 	} },
 	{ title = "Kobolds", goals = { { t = "kill", quest = 7, obj = 1, target = "Kobold Vermin", npc = 6, map = 1429, x = 47, y = 35 } } },
 } }))
-Polestar.Engine.SetGuide("test/perf")
+HopHopQuest.Engine.SetGuide("test/perf")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(3)
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
-local UI, W, T = Polestar.UI, Polestar.Widgets, Polestar.Theme
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
+local UI, W, T = HopHopQuest.UI, HopHopQuest.Widgets, HopHopQuest.Theme
 if ALLOC then
 	for _, name in ipairs({ "SetOwner", "ClearLines", "AddLine", "AddDoubleLine", "SetText" }) do
 		local fn = GameTooltip[name]
@@ -38,7 +38,7 @@ local login = full()
 local reference = ALLOC and 0 or math.huge
 do
 	local refFrame = CreateFrame("Frame")
-	refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+	refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 	local refText = { "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 		"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }
 	refFrame:SetScript("OnEvent", function(_, _, i)
@@ -56,7 +56,7 @@ do
 		for _ = 1, 3 do
 			gc("collect")
 			local t = P.total()
-			for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+			for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 			reference = math.min(reference, (P.total() - t) / 10)
 		end
 	end
@@ -111,10 +111,10 @@ end
 
 local O
 local function open()
-	act("open", function() Polestar.Fire("SHOW_OPTIONS") end)
+	act("open", function() HopHopQuest.Fire("SHOW_OPTIONS") end)
 	O = UI.Options
 end
-local function close() act("close", function() PolestarOptions:Hide() end); stub.advance(0.3) end
+local function close() act("close", function() HopHopQuestOptions:Hide() end); stub.advance(0.3) end
 
 local function pagesAndTabs(fn)
 	for _, p in ipairs(O.Pages()) do
@@ -156,11 +156,11 @@ local function kindOf(row)
 	return nil
 end
 local function click(row) stub.RunScript(row, "OnClick", "LeftButton") end
-local function menuShown() return PolestarMenu and PolestarMenu:IsShown() end
+local function menuShown() return HopHopQuestMenu and HopHopQuestMenu:IsShown() end
 local function menuItems()
 	local out = {}
 	if not menuShown() then return out end
-	for _, f in ipairs(rawget(PolestarMenu, "rows") or {}) do if f:IsShown() then out[#out + 1] = f end end
+	for _, f in ipairs(rawget(HopHopQuestMenu, "rows") or {}) do if f:IsShown() then out[#out + 1] = f end end
 	if #out == 0 then
 		local function walk(fr)
 			for _, c in ipairs(fr.children or {}) do
@@ -168,7 +168,7 @@ local function menuItems()
 				walk(c)
 			end
 		end
-		walk(PolestarMenu)
+		walk(HopHopQuestMenu)
 	end
 	return out
 end
@@ -236,7 +236,7 @@ local function binding()
 	for _, row in pairs(O.Controls("gamepad", "Key bindings")) do
 		if rawget(row, "psBinding") and row:IsVisible() then
 			act("keybind capture", function() click(row) end)
-			act("keybind cancel", function() if Polestar.Gamepad and Polestar.Gamepad.StopCapture then Polestar.Gamepad.StopCapture(nil) end end)
+			act("keybind cancel", function() if HopHopQuest.Gamepad and HopHopQuest.Gamepad.StopCapture then HopHopQuest.Gamepad.StopCapture(nil) end end)
 			break
 		end
 	end
@@ -246,14 +246,14 @@ local function resetPage()
 	local c = O.ControlByKey("ui.border")
 	O.Select(c.page.key, c.tab); stub.advance(0.1)
 	-- Three of the page's settings off their defaults, as a player resets them.
-	Polestar.Set("ui.border", false); Polestar.Set("ui.borderSize", 3); Polestar.Set("ui.shadowStrength", 0.4)
+	HopHopQuest.Set("ui.border", false); HopHopQuest.Set("ui.borderSize", 3); HopHopQuest.Set("ui.shadowStrength", 0.4)
 	stub.advance(0.1)
 	act("reset page", function() O.ResetPage(c.page) end)
 	act("undo", function() O.Undo() end)
 end
 
 local function profiles()
-	local Pr = Polestar.Profiles
+	local Pr = HopHopQuest.Profiles
 	if not Pr.Exists("Sweep") then Pr.New("Sweep", Pr.Active()) end
 	local was = Pr.Active()
 	act("profile switch", function() Pr.Switch("Sweep") end)
@@ -261,7 +261,7 @@ local function profiles()
 end
 
 local function install()
-	if PolestarOptions and PolestarOptions:IsShown() then PolestarOptions:Hide() end
+	if HopHopQuestOptions and HopHopQuestOptions:IsShown() then HopHopQuestOptions:Hide() end
 	for _, key in ipairs({ "welcome", "questing", "targeting", "groups", "route", "look", "finish" }) do
 		act(round == 1 and "install page (first)" or "install page", function() UI.Welcome.Show(key) end)
 	end
@@ -276,7 +276,7 @@ local CHOICE = { from = "badlands", fromTitle = "Badlands", recommended = "stv",
 		experimental = true, newInForever = true, pitch = "A new Forever zone.", pros = { "All in one zone" }, cons = { "New guide" } },
 } }
 local function routeChoice()
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	local get, pend = E.GetRouteChoice, E.PendingRouteChoice
 	E.GetRouteChoice = function() return CHOICE end
 	E.PendingRouteChoice = function() return "badlands" end

@@ -8,16 +8,16 @@ use serde_json::{json, Value};
 const FILES: &[&str] = &["Core/Core.xml", "Quests/Party.lua"];
 
 // Both switches start off; most tests play a player who turned them on.
-const ON: &str = "PolestarDB = { schema = 1, settings = { party = { share = true, show = true } } }";
+const ON: &str = "HopHopQuestDB = { schema = 1, settings = { party = { share = true, show = true } } }";
 
 fn run_with(script: &str, stubs: &[&'static str], files: &[&str], login: bool, saved: Option<&str>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: stubs.to_vec(),
 		before: String::new(),
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
-		addons: vec![Addon::files("Polestar", files)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", files)],
 		login,
-		script: format!("local P, w = Polestar.Party, stub.world\n{script}"),
+		script: format!("local P, w = HopHopQuest.Party, stub.world\n{script}"),
 	})
 }
 
@@ -195,7 +195,7 @@ emit(p.sent[#p.sent].chatType .. " " .. p.sent[#p.sent].prefix)"#,
 	// Solo before, so we knew nobody's progress: the snapshot asks for theirs.
 	assert_eq!(out[0], json!(["1R|33:0/8"]));
 	assert_eq!(out[1], json!(["1R|33:0/8", "1|33:3/8"]));
-	assert_eq!(out[2], "PARTY Polestar");
+	assert_eq!(out[2], "PARTY HopHopQuest");
 }
 
 #[test]
@@ -271,7 +271,7 @@ w.progress(33, 1, 3)
 stub.advance(10)
 emit(#p.sent)
 p.disband()
-Polestar.Set("party.share", false)
+HopHopQuest.Set("party.share", false)
 p.join("Ben")
 w.progress(33, 1, 4)
 stub.advance(10)
@@ -319,8 +319,8 @@ end
 emit(registered())
 p.join("Ana")
 emit(registered())
-Polestar.Set("party.share", false)
-Polestar.Set("party.show", false)
+HopHopQuest.Set("party.share", false)
+HopHopQuest.Set("party.show", false)
 emit(registered())"#,
 	));
 	let others = |v: &Value| -> Vec<Value> { v.as_array().unwrap().iter().filter(|e| e.as_str() != Some("QUEST_LOG_UPDATE") && e.as_str() != Some("PLAYER_XP_UPDATE")).cloned().collect() };
@@ -419,7 +419,7 @@ emit(members())"#,
 fn party_with_showing_off_incoming_progress_is_ignored() {
 	let out = live(&sent(
 		r#"
-Polestar.Set("party.show", false)
+HopHopQuest.Set("party.show", false)
 p.join("Ana")
 p.receive("Ana-TestRealm", "1|33:1/8")
 emit(#P.Members())"#,
@@ -432,7 +432,7 @@ fn party_a_burst_of_messages_refreshes_the_guide_once() {
 	let out = live(&sent(
 		r#"
 local fires = 0
-Polestar.On("PARTY_PROGRESS", function() fires = fires + 1 end)
+HopHopQuest.On("PARTY_PROGRESS", function() fires = fires + 1 end)
 p.join("Ana")
 for i = 1, 5 do p.receive("Ana-TestRealm", "1|33:" .. i .. "/8"); stub.advance(0.02) end
 stub.advance(1)
@@ -446,8 +446,8 @@ fn party_a_member_s_xp_alone_repaints_only_the_party_panel_and_the_same_unit_aga
 	let out = live(&sent(
 		r#"
 local prog, panel = 0, 0
-Polestar.On("PARTY_PROGRESS", function() prog = prog + 1 end)
-Polestar.On("PARTY_PANEL", function() panel = panel + 1 end)
+HopHopQuest.On("PARTY_PROGRESS", function() prog = prog + 1 end)
+HopHopQuest.On("PARTY_PANEL", function() panel = panel + 1 end)
 local function step(text)
 	prog, panel = 0, 0
 	if text then p.receive("Ana-TestRealm", text) end
@@ -525,7 +525,7 @@ p.join("Ana")
 p.receive("Ana-TestRealm", "1|60:1/4")
 emit(P.Line({ t = "kill", quest = 33, oi = 1, status = "active" }) == nil)
 p.receive("Ana-TestRealm", "1|33:1/8")
-Polestar.Set("party.show", false)
+HopHopQuest.Set("party.show", false)
 emit(P.Line({ t = "kill", quest = 33, oi = 1, status = "active" }) == nil)"#,
 	));
 	assert_eq!(json!([out[0], out[1]]), json!([true, true]));
@@ -580,7 +580,7 @@ fn party_the_goal_s_grey_line_carries_the_party_part() {
 		r#"
 p.join("Ana")
 p.receive("Ana-TestRealm", "1|33:5/8")
-emit(Polestar.UI.GoalSubline({ t = "kill", quest = 33, oi = 1, status = "active" }))"#,
+emit(HopHopQuest.UI.GoalSubline({ t = "kill", quest = 33, oi = 1, status = "active" }))"#,
 	));
 	assert_eq!(out[0], "Ana 5/8");
 }
@@ -591,8 +591,8 @@ fn party_the_group_section_has_its_switches_all_on_by_default_the_panel_too_1018
 		r#"
 local keys = {}
 -- The settings window's addon too (its Look pages register when it loads).
-Polestar.UI.LoadOptions()
-Polestar.Widgets.OnOptionsRegistered(function(spec)
+HopHopQuest.UI.LoadOptions()
+HopHopQuest.Widgets.OnOptionsRegistered(function(spec)
 	-- A section's on/off in its header (spec.toggle) is a control too.
 	local list = { unpack(spec.controls or {}) }
 	if spec.toggle then table.insert(list, 1, spec.toggle) end
@@ -601,8 +601,8 @@ Polestar.Widgets.OnOptionsRegistered(function(spec)
 	end
 end)
 emit(keys)
-emit({ Polestar.Get("party.share"), Polestar.Get("party.show"), Polestar.Get("party.waitForGroup"), Polestar.Get("party.lootNeeds"), Polestar.Get("party.panel"), Polestar.Get("party.chat"), Polestar.Get("party.chatLoot") })
-emit({ Polestar.Get("party.chatEcho"), Polestar.Get("party.chatHideOthers"), Polestar.Get("party.chatOnlyNeeded") })"#,
+emit({ HopHopQuest.Get("party.share"), HopHopQuest.Get("party.show"), HopHopQuest.Get("party.waitForGroup"), HopHopQuest.Get("party.lootNeeds"), HopHopQuest.Get("party.panel"), HopHopQuest.Get("party.chat"), HopHopQuest.Get("party.chatLoot") })
+emit({ HopHopQuest.Get("party.chatEcho"), HopHopQuest.Get("party.chatHideOthers"), HopHopQuest.Get("party.chatOnlyNeeded") })"#,
 		LIVE_STUBS,
 		SHOWN_FILES,
 		true,
@@ -616,7 +616,7 @@ emit({ Polestar.Get("party.chatEcho"), Polestar.Get("party.chatHideOthers"), Pol
 			"Questing/Group/party.waitForGroup",
 			"Questing/Group/party.lootNeeds",
 			"Questing/Group/party.panel",
-			// What HopHopQuest says in party chat has its own section; your own lines and the Polestar-only quiet under
+			// What HopHopQuest says in party chat has its own section; your own lines and the HopHopQuest-only quiet under
 			// the objectives' switch, the loot's after them.
 			"Questing/Party chat/party.chat",
 			"Questing/Party chat/party.chatEcho",
@@ -624,12 +624,12 @@ emit({ Polestar.Get("party.chatEcho"), Polestar.Get("party.chatHideOthers"), Pol
 			"Questing/Party chat/party.chatLoot",
 			"Questing/Party chat/party.chatHideOthers",
 			// The panel's switch also heads its look tab (Options > Trackers > Party panel), registered with the
-			// settings window's addon (Polestar_Options/UI/Looks/Trackers.lua).
+			// settings window's addon (HopHopQuest_Options/UI/Looks/Trackers.lua).
 			"Trackers/Party panel/party.panel"
 		])
 	);
 	assert_eq!(out[1], json!([true, true, true, true, true, true, true]), "the panel opens by itself once a member is heard (#1018)");
-	assert_eq!(out[2], json!([false, false, false]), "own lines, hiding others' and the Polestar-only quiet start off");
+	assert_eq!(out[2], json!([false, false, false]), "own lines, hiding others' and the HopHopQuest-only quiet start off");
 }
 
 // Found by the final review (Codex and a fresh reviewer).
@@ -734,17 +734,17 @@ w.onQuest(33, { 8 })
 p.join("Ana")
 stub.advance(6)
 p.sent = {}
-Polestar.Set("party.share", false)
+HopHopQuest.Set("party.share", false)
 w.progress(33, 1, 2)
 stub.advance(10)
 emit(texts())
 p.sent = {}
-Polestar.Set("party.share", true)
+HopHopQuest.Set("party.share", true)
 stub.advance(6)
 emit(texts())
 p.sent = {}
-Polestar.Set("party.show", false)
-Polestar.Set("party.show", true)
+HopHopQuest.Set("party.show", false)
+HopHopQuest.Set("party.show", true)
 stub.advance(6)
 emit(texts())"#,
 	));
@@ -759,7 +759,7 @@ fn party_turning_sharing_off_before_anything_went_out_sends_nothing() {
 		r#"
 w.onQuest(33, { 8 })
 p.join("Ana")
-Polestar.Set("party.share", false)
+HopHopQuest.Set("party.share", false)
 stub.advance(10)
 emit(texts())"#,
 	));
@@ -775,9 +775,9 @@ w.onQuest(33, { 8 })
 p.join("Ana")
 stub.advance(6)
 p.sent = {}
-Polestar.Set("party.show", false)
-Polestar.Set("party.show", true)
-Polestar.Set("party.share", false)
+HopHopQuest.Set("party.show", false)
+HopHopQuest.Set("party.show", true)
+HopHopQuest.Set("party.share", false)
 stub.advance(10)
 emit(texts())"#,
 	));
@@ -791,7 +791,7 @@ fn party_sharing_turned_off_right_after_a_reload_in_a_party_clears_what_the_part
 p.members = { { name = "Ana", online = true } }
 w.onQuest(33, { 8 })
 stub.login()
-Polestar.Set("party.share", false)
+HopHopQuest.Set("party.share", false)
 stub.advance(10)
 emit(texts())"#,
 	));
@@ -802,7 +802,7 @@ emit(texts())"#,
 fn party_showing_without_sharing_asks_for_the_party_s_progress_and_sends_none_of_yours() {
 	let out = live(&sent_members(
 		r#"
-Polestar.Set("party.share", false)
+HopHopQuest.Set("party.share", false)
 w.onQuest(33, { 8 })
 p.join("Ana")
 stub.advance(6)
@@ -812,7 +812,7 @@ w.progress(33, 1, 1)
 stub.advance(3)
 emit({ texts(), members() })
 p.sent = {}
-Polestar.Set("party.share", true)
+HopHopQuest.Set("party.share", true)
 stub.advance(6)
 p.sent = {}
 stub.advance(5)
@@ -907,7 +907,7 @@ fn party_a_member_s_quest_log_changing_or_someone_joining_refreshes_the_guide() 
 	let out = live(&sent(
 		r#"
 local fires = 0
-Polestar.On("PARTY_PROGRESS", function() fires = fires + 1 end)
+HopHopQuest.On("PARTY_PROGRESS", function() fires = fires + 1 end)
 p.join("Ben")
 stub.advance(1)
 p.questLogChanged("Ben")
@@ -919,10 +919,10 @@ emit(fires)"#,
 
 // A guide on step 5 of pack "test" version 3, for the position line.
 const ON_GUIDE: &str = r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.GetGuide = function() return { id = "test/g", pack = "test" } end
 E.GetLiveStep = function() return 5 end
-Polestar.Guides.Pack = function(id) if id == "test" then return { id = "test", title = "Test", version = "3" } end end
+HopHopQuest.Guides.Pack = function(id) if id == "test" then return { id = "test", title = "Test", version = "3" } end end
 local goals = {}
 E.GetStepView = function(i) if i == 5 then return { goals = goals } end end
 "#;
@@ -930,11 +930,11 @@ E.GetStepView = function(i) if i == 5 then return { goals = goals } end end
 #[test]
 fn party_where_you_are_round_trips_and_versions_compare_as_dotted_numbers() {
 	let out = run(r#"
-local text = P.EncodePos({ step = 12, addon = "0.3.1", pack = "polestar", packVersion = "7", guide = "forever/elwynn|1" })
+local text = P.EncodePos({ step = 12, addon = "0.3.1", pack = "hophopquest", packVersion = "7", guide = "forever/elwynn|1" })
 emit(text); emit(P.DecodePos(text)); emit(P.Decode(text) == nil)
 emit({ P.Newer("0.3.10", "0.3.9"), P.Newer("0.3.9", "0.3.10"), P.Newer("1.0", "1.0.0"), P.Newer("0.4", "dev") })"#);
-	assert_eq!(out[0], "1P|12|0.3.1|polestar|7|forever/elwynn|1");
-	assert_eq!(out[1], json!({ "step": 12, "addon": "0.3.1", "pack": "polestar", "packVersion": "7", "guide": "forever/elwynn|1" }));
+	assert_eq!(out[0], "1P|12|0.3.1|hophopquest|7|forever/elwynn|1");
+	assert_eq!(out[1], json!({ "step": 12, "addon": "0.3.1", "pack": "hophopquest", "packVersion": "7", "guide": "forever/elwynn|1" }));
 	assert_eq!(out[2], true, "older clients drop it as malformed");
 	assert_eq!(out[3], json!([true, false, false, false]));
 }
@@ -950,9 +950,9 @@ p.join("Ana")
 stub.advance(6.5)
 local first = texts()
 p.sent = {}
-Polestar.Fire("STEP_UPDATED", 5); stub.advance(2.5)
+HopHopQuest.Fire("STEP_UPDATED", 5); stub.advance(2.5)
 local same = #p.sent
-step = 6; Polestar.Fire("STEP_CHANGED", 6); stub.advance(2.5)
+step = 6; HopHopQuest.Fire("STEP_CHANGED", 6); stub.advance(2.5)
 emit({ first = first, same = same, moved = texts() })"#
 	)));
 	let first = out[0]["first"].as_array().unwrap();
@@ -978,7 +978,7 @@ emit(step())
 goals[1] = { t = "kill", quest = 33, oi = 1, status = "done" }
 p.receive("Ana-TestRealm", "1|33:5/8")
 emit(step())
-Polestar.Set("party.waitForGroup", false)
+HopHopQuest.Set("party.waitForGroup", false)
 emit(step())"#
 	)));
 	let places = format!("Ana: 3 steps ahead{DOT}Ben: 1 step behind{DOT}Dee: other guide");
@@ -988,13 +988,13 @@ emit(step())"#
 }
 
 #[test]
-fn party_a_member_on_another_polestar_version_is_said_once_a_session_and_a_newer_guide_pack_once() {
+fn party_a_member_on_another_hophopquest_version_is_said_once_a_session_and_a_newer_guide_pack_once() {
 	let out = live(&sent(&format!(
 		"{ON_GUIDE}{}",
 		r#"
 p.quiet.Ana, p.quiet.Ben, p.quiet.Cy, p.quiet.Dee = true, true, true, true
 stub.messages = {}
-Polestar.version = "0.3.7"
+HopHopQuest.version = "0.3.7"
 p.join("Ana"); p.join("Ben"); p.join("Cy"); p.join("Dee")
 -- Ana: an older HopHopQuest, from her hello, then the same again by "1P|" and "2U|".
 p.receive("Ana-TestRealm", "1H|0.3.6")
@@ -1031,7 +1031,7 @@ fn party_with_showing_off_no_version_note() {
 		&sent(
 			r#"
 stub.messages = {}
-Polestar.version = "0.3.7"
+HopHopQuest.version = "0.3.7"
 p.join("Ana")
 p.receive("Ana-TestRealm", "1H|0.3.6")
 emit(#stub.messages)"#,
@@ -1039,33 +1039,33 @@ emit(#stub.messages)"#,
 		LIVE_STUBS,
 		FILES,
 		true,
-		Some("PolestarDB = { schema = 1, settings = { party = { share = true, show = false } } }"),
+		Some("HopHopQuestDB = { schema = 1, settings = { party = { share = true, show = false } } }"),
 	);
 	assert_eq!(out[0], 0);
 }
 
 // A member's release version tells the update notices (Core/Update.lua), from their hello or their "1P|"; once
-// the update card has shown for that version (PolestarDB.update.shown), the chat line says nothing more.
+// the update card has shown for that version (HopHopQuestDB.update.shown), the chat line says nothing more.
 #[test]
 fn party_a_members_newer_release_tells_the_update_notices_and_the_chat_line_is_left_out_once_the_card_said_it() {
 	let script = sent(&format!(
 		"{ON_GUIDE}{}",
 		r#"
 stub.messages = {}
-Polestar.version = "0.3.6"
+HopHopQuest.version = "0.3.6"
 p.quiet.Ben = true
 p.join("Ben")
 p.receive("Ben-TestRealm", "1Y|0.3.7")
-local fromHello = PolestarDB.update and PolestarDB.update.peer or false
+local fromHello = HopHopQuestDB.update and HopHopQuestDB.update.peer or false
 p.join("Ana")
 p.receive("Ana-TestRealm", "1P|8|0.3.8|test|3|test/g")
 local n = 0
 for _, m in ipairs(stub.messages) do if m:find("A newer version is out", 1, true) then n = n + 1 end end
-emit({ hello = fromHello, peer = PolestarDB.update.peer, lines = n })"#
+emit({ hello = fromHello, peer = HopHopQuestDB.update.peer, lines = n })"#
 	));
 	let out = run_with(&script, LIVE_STUBS, FILES, true, Some(ON));
 	assert_eq!(out[0], json!({ "hello": "0.3.7", "peer": "0.3.8", "lines": 2 }), "one line per member on a newer release (#1617)");
-	let told = run_with(&script, LIVE_STUBS, FILES, true, Some("PolestarDB = { schema = 1, settings = { party = { share = true, show = true } }, update = { shown = \"0.3.8\" } }"));
+	let told = run_with(&script, LIVE_STUBS, FILES, true, Some("HopHopQuestDB = { schema = 1, settings = { party = { share = true, show = true } }, update = { shown = \"0.3.8\" } }"));
 	assert_eq!(told[0], json!({ "hello": "0.3.7", "peer": "0.3.8", "lines": 0 }), "the card said 0.3.8 is out");
 }
 
@@ -1114,18 +1114,18 @@ emit(told())"#
 	assert_eq!(fresh[3], json!(["1S|33:0/8"]), "Ana runs HopHopQuest: she gets our snapshot");
 	assert_eq!(json!([fresh[1], fresh[2], fresh[4], fresh[6]]), json!([0, 0, 1, 1]), "said once, when the first member's progress shows (her answer alone shows nothing)");
 	assert_eq!(fresh[5], "|cff4fd1c5HopHopQuest|r: Party sync is on: you and your party see each other's quest progress. Turn it off in Settings.");
-	let no_share = saved_run(Some("PolestarDB = { schema = 1, settings = { party = { share = false } } }"), &script);
+	let no_share = saved_run(Some("HopHopQuestDB = { schema = 1, settings = { party = { share = false } } }"), &script);
 	assert_eq!(no_share[0], json!(["1H|0.1.0-test"]), "showing alone still says hello");
 	assert!(no_share[3] == json!([]) || no_share[3] == json!({}), "sharing turned off stays off: {}", no_share[3]);
 	assert_eq!(no_share[4], 0, "a player who turned sharing off has been to Options: nothing to say");
-	let off = saved_run(Some("PolestarDB = { schema = 1, settings = { party = { share = false, show = false } } }"), &script);
+	let off = saved_run(Some("HopHopQuestDB = { schema = 1, settings = { party = { share = false, show = false } } }"), &script);
 	assert!(off[0] == json!([]) || off[0] == json!({}), "both off: nothing sent, {}", off[0]);
 }
 
 // The handshake: a party whose members don't run HopHopQuest gets one hello and sees nothing of group play;
 // a member who answers starts the sync and the features; one who leaves takes their hold along at once.
 #[test]
-fn party_with_members_without_polestar_only_the_hello_goes_out_and_nothing_shows_until_one_answers() {
+fn party_with_members_without_hophopquest_only_the_hello_goes_out_and_nothing_shows_until_one_answers() {
 	let out = run_with(
 		&sent(&format!(
 			"{PANEL_GUIDE}{}",
@@ -1142,7 +1142,7 @@ local goal = { t = "kill", quest = 33, oi = 1, status = "done", subject = "Kobol
 local function seen()
 	return { sent = texts(), line = P.Line(goal) or false, step = P.StepLine() or false, roster = #P.Roster(),
 		share = P.ShareFor(goal) or false, missing = #P.Missing(33), waiting = P.Waiting(goal) or false, holds = P.HoldsQuest(33),
-		panel = (function() Polestar.Set("party.panel", true); local f = Polestar.UI.PartyPanel.Frame(); return f ~= nil and f:IsShown() end)() }
+		panel = (function() HopHopQuest.Set("party.panel", true); local f = HopHopQuest.UI.PartyPanel.Frame(); return f ~= nil and f:IsShown() end)() }
 end
 emit(seen())
 p.sent = {}
@@ -1265,7 +1265,7 @@ p.receive("Ana-TestRealm", "1|33:5/8")
 p.receive("Ana-TestRealm", "2U|14|55|8|1|0.3.9|more")
 p.receive("Ana-TestRealm", "3Z|whatever|comes|next")
 p.receive("Ana-TestRealm", "2P|5|x")
-emit(members()); emit(P.Members()[1].unit); emit(#Polestar.Errors())"#,
+emit(members()); emit(P.Members()[1].unit); emit(#HopHopQuest.Errors())"#,
 	));
 	assert_eq!(out[0], json!(["Ana 33:5/8"]));
 	assert_eq!(out[1], json!({ "level": 14, "xp": 55, "class": 8, "race": 1, "version": "0.3.9" }));
@@ -1296,7 +1296,7 @@ emit(texts())"#,
 
 // A quest database for the reasons a member cannot take quest 33 (level 10, warriors and paladins).
 const QDB: &str = r#"
-local Q = Polestar.QuestDB
+local Q = HopHopQuest.QuestDB
 Q.IsLoaded = function() return true end
 Q.GetQuest = function(q) if q == 33 then return { id = 33, minLevel = 10, classes = 1 + 2, objectives = {} } end end
 "#;
@@ -1370,7 +1370,7 @@ emit(P.Line(goal) or false)"#
 fn party_the_quests_you_handed_in_around_your_step_go_out_after_your_place_and_again_only_when_they_change() {
 	let out = live(&sent(
 		r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local steps = {}
 for i = 1, 30 do steps[i] = { goals = {} } end
 steps[3].goals = { { t = "turnin", quest = 60 } }
@@ -1380,7 +1380,7 @@ steps[29].goals = { { t = "turnin", quest = 99 } }
 local guide = { id = "test/g", pack = "test", steps = steps }
 E.GetGuide = function() return guide end
 E.GetLiveStep = function() return 5 end
-Polestar.Guides.Pack = function(id) if id == "test" then return { id = "test", title = "Test", version = "3" } end end
+HopHopQuest.Guides.Pack = function(id) if id == "test" then return { id = "test", title = "Test", version = "3" } end end
 w.complete({ 60, 62, 99 })
 local function done()
 	local out = {}
@@ -1392,14 +1392,14 @@ p.join("Ana"); stub.advance(6.5)
 local all = texts()
 emit({ done(), all[#all] })
 p.sent = {}
-Polestar.Fire("STEP_UPDATED", 5); stub.advance(2.5)
+HopHopQuest.Fire("STEP_UPDATED", 5); stub.advance(2.5)
 emit(#p.sent)
 w.complete({ 33 })
-Polestar.Fire("STEP_UPDATED", 5); stub.advance(2.5)
+HopHopQuest.Fire("STEP_UPDATED", 5); stub.advance(2.5)
 emit(texts())
 p.sent = {}
 guide = { id = "test/h", pack = "test", steps = {} }
-Polestar.Fire("GUIDE_CHANGED"); stub.advance(2.5)
+HopHopQuest.Fire("GUIDE_CHANGED"); stub.advance(2.5)
 emit(done())"#,
 	));
 	assert_eq!(out[0], json!([62, 60]), "the live step's and the steps before it, nearest first; step 29 is too far ahead");
@@ -1435,10 +1435,10 @@ emit(P.Line(goal))"#
 }
 
 const PANEL_GUIDE: &str = r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.GetGuide = function() return { id = "test/g", pack = "test", steps = { [5] = { title = "Kobold Camp" } } } end
 E.GetLiveStep = function() return 5 end
-Polestar.Guides.Pack = function(id) if id == "test" then return { id = "test", title = "Test", version = "3" } end end
+HopHopQuest.Guides.Pack = function(id) if id == "test" then return { id = "test", title = "Test", version = "3" } end end
 E.GetStepView = function(i) if i == 5 then return { goals = { { t = "kill", quest = 33, oi = 1, status = "active", subject = "Kobold Vermin" } } } end end
 "#;
 
@@ -1447,7 +1447,7 @@ fn party_the_panel_has_a_row_per_member_with_level_xp_step_needs_and_state_and_p
 	let out = group(&format!(
 		"{PANEL_GUIDE}{}",
 		r#"
-local PP = Polestar.UI.PartyPanel
+local PP = HopHopQuest.UI.PartyPanel
 p.quiet.Ben = true
 p.join("Ana"); p.join("Ben")
 p.set("Ana", { class = "MAGE", level = 11, sex = 3, map = 1429, x = 40, y = 50, dead = true })
@@ -1462,24 +1462,24 @@ local function texts(e) local a, b, c, d = PP.RowText(e); return { plain(a), b, 
 emit({ texts(rows[1]), #rows, (PP.RowText(rows[1])):sub(1, 4) == "|cff" })
 stub.advance(1)
 emit(PP.Frame() ~= nil and PP.Frame():IsShown())
-Polestar.RunCommand("party")
-emit({ PP.Frame():IsShown(), Polestar.Get("party.panel") })
-Polestar.RunCommand("party")
+HopHopQuest.RunCommand("party")
+emit({ PP.Frame():IsShown(), HopHopQuest.Get("party.panel") })
+HopHopQuest.RunCommand("party")
 emit(PP.Frame():IsShown())
-Polestar.Set("ui.combat", "hide")
+HopHopQuest.Set("ui.combat", "hide")
 stub.fire("PLAYER_REGEN_DISABLED")
 emit(PP.Frame():IsShown())
 stub.fire("PLAYER_REGEN_ENABLED")
 emit(PP.Frame():IsShown())
 local t
-Polestar.Nav = { SetTarget = function(map, x, y, label) t = { map, x, y, label }; return t end, GetTarget = function() return t end, StartTrip = function() end }
+HopHopQuest.Nav = { SetTarget = function(map, x, y, label) t = { map, x, y, label }; return t end, GetTarget = function() return t end, StartTrip = function() end }
 emit({ P.PointAt("party1"), t, P.PointAt("party2") })
 p.disband()
 emit(PP.Frame():IsShown())"#
 	));
 	let ana = &out[0][0];
 	assert_eq!(
-		json!([&ana["name"], &ana["class"], &ana["level"], &ana["xp"], &ana["polestar"], &ana["dead"], &ana["far"], &ana["offline"], &ana["step"]]),
+		json!([&ana["name"], &ana["class"], &ana["level"], &ana["xp"], &ana["hophopquest"], &ana["dead"], &ana["far"], &ana["offline"], &ana["step"]]),
 		json!(["Ana", "MAGE", 12, 45, true, true, false, false, "Kobold Camp"])
 	);
 	assert_eq!(ana["needs"], json!([{ "what": "Kobold Vermin", "cur": 3, "max": 8 }]));
@@ -1487,7 +1487,7 @@ emit(PP.Frame():IsShown())"#
 	assert_eq!(out[1][1], 1, "Ben runs no HopHopQuest: no row");
 	assert_eq!(out[1][2], true, "the name in its class colour");
 	assert_eq!(out[2], true, "open by itself once Ana is heard");
-	assert_eq!(out[3], json!([false, false]), "/polestar party closes it, and that is kept");
+	assert_eq!(out[3], json!([false, false]), "/hophopquest party closes it, and that is kept");
 	assert_eq!(out[4], true, "and opens it again");
 	assert_eq!(out[5], false, "hidden in combat when the guide hides there");
 	assert_eq!(out[6], true);
@@ -1499,28 +1499,28 @@ emit(PP.Frame():IsShown())"#
 // its fight rule; in a fight it is kept or hidden as set, or at "As the guide window" (the default) hidden only when
 // the guide window hides in fights. The guide window is kept inside instances here, so the panel's own rule decides
 // there. Each line: the panel's fight rule, the guide window's, the panel's in instances; then whether it shows out of
-// a fight and in one, outside a dungeon and inside. /polestar party says why it cannot show.
+// a fight and in one, outside a dungeon and inside. /hophopquest party says why it cannot show.
 #[test]
 fn party_the_panel_hides_inside_an_instance_when_set_to_whatever_its_fight_rule_and_as_the_guide_window_in_a_fight() {
 	let out = group(&format!(
 		"{PANEL_GUIDE}{}",
 		r#"
-local PP = Polestar.UI.PartyPanel
+local PP = HopHopQuest.UI.PartyPanel
 p.join("Ana")
 p.receive("Ana-TestRealm", "1P|5|0.0.1|test|3|test/g")
 p.receive("Ana-TestRealm", "1|33:3/8")
 stub.advance(1)
 -- The guide window kept inside instances: there the panel's own rule decides.
-Polestar.Set("ui.instance", "show")
+HopHopQuest.Set("ui.instance", "show")
 local function inside(on) w.inInstance = on; stub.fire("PLAYER_ENTERING_WORLD", false, false) end
 local function fight(on) stub.inCombat = on; stub.fire(on and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED") end
 local out = {}
 for _, rule in ipairs({ "guide", "show", "hide" }) do
-	Polestar.Set("trackers.party.combat", rule)
+	HopHopQuest.Set("trackers.party.combat", rule)
 	for _, guide in ipairs({ "show", "hide" }) do
-		Polestar.Set("ui.combat", guide)
+		HopHopQuest.Set("ui.combat", guide)
 		for _, there in ipairs({ "show", "hide" }) do
-			Polestar.Set("trackers.party.instance", there)
+			HopHopQuest.Set("trackers.party.instance", there)
 			local seen = ""
 			for _, dungeon in ipairs({ false, true }) do
 				inside(dungeon)
@@ -1536,16 +1536,16 @@ for _, rule in ipairs({ "guide", "show", "hide" }) do
 	end
 end
 emit(out)
--- /polestar party says why it cannot show: inside a dungeon, or until the fight ends.
-Polestar.Set("trackers.party.combat", "guide")
+-- /hophopquest party says why it cannot show: inside a dungeon, or until the fight ends.
+HopHopQuest.Set("trackers.party.combat", "guide")
 inside(true)
 stub.messages = {}
-Polestar.RunCommand("party")
+HopHopQuest.RunCommand("party")
 local why = { stub.messages[#stub.messages] or false }
 inside(false)
 fight(true)
 stub.messages = {}
-Polestar.RunCommand("party")
+HopHopQuest.RunCommand("party")
 why[2] = stub.messages[#stub.messages] or false
 fight(false)
 emit(why)"#
@@ -1581,7 +1581,7 @@ fn party_a_row_without_a_step_hangs_its_needs_line_under_the_name_and_sizes_to_i
 	let out = group(&format!(
 		"{PANEL_GUIDE}{}",
 		r#"
-local PP = Polestar.UI.PartyPanel
+local PP = HopHopQuest.UI.PartyPanel
 p.join("Ana"); p.join("Ben")
 p.set("Ana", { class = "MAGE", level = 17 }); p.set("Ben", { class = "WARRIOR", level = 8 })
 p.receive("Ana-TestRealm", "1|33:3/8")
@@ -1599,7 +1599,7 @@ local function seen(r)
 		wraps = r.Needs:GetNumLines() > 1, fits = r:GetHeight() >= h }
 end
 -- A long needs line wraps.
-Polestar.Engine.GetStepView = function(i)
+HopHopQuest.Engine.GetStepView = function(i)
 	if i == 5 then
 		return { goals = { { t = "kill", quest = 33, oi = 1, status = "active", subject = "Shipment of Boots from Drizzlik's Emporium" },
 			{ t = "kill", quest = 33, oi = 2, status = "active", subject = "Telescopic Lens from Fragile - Do Not Drop" } } }
@@ -1627,7 +1627,7 @@ fn party_following_a_member_is_one_moving_trip_that_ends_when_they_leave_go_offl
 		r#"
 local calls, t = {}, nil
 local function log(s) calls[#calls + 1] = s end
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	SetTarget = function(map, x, y, label) t = { map = map, x = x, y = y, label = label }; log("set " .. label); return t end,
 	GetTarget = function() return t end,
 	StartTrip = function(target, name, label) log("trip " .. tostring(name) .. " (" .. label .. ")") end,
@@ -1674,8 +1674,8 @@ emit({ left = left, offline = offline, lost = lost, replaced = calls })"#,
 fn party_a_collect_goal_and_the_loot_window_say_who_still_needs_an_item_you_do_not() {
 	let out = group(
 		r#"
-local PL = Polestar.UI.PartyLoot
-Polestar.Engine.GetGuide = function() return { id = "test/g", steps = { { goals = { { t = "collect", item = 723, quest = 33, oi = 1 } } } } } end
+local PL = HopHopQuest.UI.PartyLoot
+HopHopQuest.Engine.GetGuide = function() return { id = "test/g", steps = { { goals = { { t = "collect", item = 723, quest = 33, oi = 1 } } } } } end
 p.join("Ana"); p.join("Ben")
 p.set("Ana", { sex = 3 }); p.set("Ben", { sex = 2 })
 p.receive("Ana-TestRealm", "1|33:3/5")
@@ -1698,7 +1698,7 @@ stub.fire("LOOT_OPENED")
 emit(#PL.Lines())
 stub.fire("LOOT_CLOSED")
 w.abandon(33)
-Polestar.Set("party.lootNeeds", false)
+HopHopQuest.Set("party.lootNeeds", false)
 stub.fire("LOOT_OPENED")
 emit(#PL.Lines())"#,
 	);
@@ -1740,7 +1740,7 @@ fn party_compat_names_a_unit_and_a_sender_alike_on_forever_first_last_and_elsewh
 	let out = live(&format!(
 		"{SENT}{}",
 		r#"
-local C = Polestar.Compat
+local C = HopHopQuest.Compat
 p.quiet.Ben, p.quiet.Ana = true, true
 p.join("Ben", "Other Realm")
 emit({ C.UnitFullName("party1") })
@@ -1788,28 +1788,28 @@ fn party_the_party_command_says_why_nothing_shows_yet_and_debug_prints_what_goes
 		"{FOREVER}{}",
 		r#"
 stub.messages = {}
-Polestar.RunCommand("party")
+HopHopQuest.RunCommand("party")
 p.quiet.Ana = true
 p.join("Ana", nil, "Smith")
 stub.advance(6)
-Polestar.RunCommand("party")
+HopHopQuest.RunCommand("party")
 emit(stub.messages)
 stub.messages = {}
 p.receive("Ana Smith-TestRealm", "1H|0.3.3")
 stub.advance(1)
-Polestar.RunCommand("party debug")
+HopHopQuest.RunCommand("party debug")
 emit(stub.messages)
-emit(Polestar.UI.PartyPanel.Frame():IsShown())"#
+emit(HopHopQuest.UI.PartyPanel.Frame():IsShown())"#
 	));
 	let said = out[0].as_array().unwrap();
 	assert_eq!(said.len(), 2, "{said:?}");
 	assert!(is_match(text(&said[0]), r"shows in a party \(not a raid\)"), "{said:?}");
 	assert!(is_match(text(&said[1]), r"No one else in your party has been heard running HopHopQuest yet"), "{said:?}");
 	let debug = out[1].as_array().unwrap().iter().map(|v| text(v).to_string()).collect::<Vec<_>>().join("\n");
-	assert!(is_match(&debug, r"prefix Polestar registered"), "{debug}");
+	assert!(is_match(&debug, r"prefix HopHopQuest registered"), "{debug}");
 	assert!(is_match(&debug, r"sent \d+, last 1H\| result 0; received 1, from party members 1, last sender Ana Smith-TestRealm"), "{debug}");
 	assert!(is_match(&debug, r"you Testchar Brightwood"), "{debug}");
-	assert!(is_match(&debug, r"party1 Ana Smith: in roster true, spoke Polestar true"), "{debug}");
+	assert!(is_match(&debug, r"party1 Ana Smith: in roster true, spoke HopHopQuest true"), "{debug}");
 	assert_eq!(out[2], true, "heard: the panel opened by itself");
 }
 
@@ -1817,7 +1817,7 @@ emit(Polestar.UI.PartyPanel.Frame():IsShown())"#
 fn party_forever_name_shapes_the_player_s_name_whole_senders_with_or_without_a_realm_the_client_s_unit_check_and_secrets_1018() {
 	let out = live(&sent_members(
 		r#"
-local C = Polestar.Compat
+local C = HopHopQuest.Compat
 -- UnitName gives the player's name whole and party members' split; UnitNameUnmodified splits the player's.
 local baseName = UnitName
 function UnitName(unit) if unit == "player" then return "Testchar Brightwood" end return baseName(unit) end
@@ -1828,9 +1828,9 @@ emit({ C.UnitFullName("player") }); emit({ C.UnitFullName("party1") })
 emit({ C.SenderIsMe("Testchar Brightwood-TestRealm"), C.SenderIsMe("Testchar Brightwood"), C.SenderIsUnit("Ana Smith-TestRealm", "party1"), C.SenderIsUnit("Ana Smith", "player") })
 p.receive("Ana Smith", "1|33:1/8")
 p.receive("Testchar Brightwood", "1|60:1/4")
-stub.fire("CHAT_MSG_ADDON", "Polestar", p.SECRET, "PARTY", "Ana Smith-TestRealm", "", 0, 0, "", 0)
-stub.fire("CHAT_MSG_ADDON", "Polestar", "1|70:1/2", "PARTY", p.SECRET, "", 0, 0, "", 0)
-emit(members()); emit(#Polestar.Errors())
+stub.fire("CHAT_MSG_ADDON", "HopHopQuest", p.SECRET, "PARTY", "Ana Smith-TestRealm", "", 0, 0, "", 0)
+stub.fire("CHAT_MSG_ADDON", "HopHopQuest", "1|70:1/2", "PARTY", p.SECRET, "", 0, 0, "", 0)
+emit(members()); emit(#HopHopQuest.Errors())
 p.secretIsUnit = true
 emit(C.SenderIsUnit("Ana Smith-TestRealm", "party1"))"#,
 	));
@@ -1862,23 +1862,23 @@ fn party_boosted_rest_goes_out_on_a_change_only_and_an_end_only_after_it_was_on(
 	let out = live(&sent(
 		r#"
 local left
-Polestar.QoL = { On = function(k) return k == "boostedRest" end, Rest = { Left = function() return left end } }
+HopHopQuest.QoL = { On = function(k) return k == "boostedRest" end, Rest = { Left = function() return left end } }
 w.onQuest(33, { 8 })
 p.join("Ana"); stub.advance(10)
 p.sent = {}
-Polestar.Fire("QOL_REST_UPDATED", true); stub.advance(3)
+HopHopQuest.Fire("QOL_REST_UPDATED", true); stub.advance(3)
 emit(#texts())
 left = 2520
-Polestar.Fire("QOL_REST_UPDATED", false); stub.advance(3)
+HopHopQuest.Fire("QOL_REST_UPDATED", false); stub.advance(3)
 emit(#texts())
-Polestar.Fire("QOL_REST_UPDATED", true); stub.advance(3)
+HopHopQuest.Fire("QOL_REST_UPDATED", true); stub.advance(3)
 emit(texts()[1])
 p.sent = {}
 left = nil
-Polestar.Fire("QOL_REST_UPDATED", true); stub.advance(3)
+HopHopQuest.Fire("QOL_REST_UPDATED", true); stub.advance(3)
 emit(texts()[1])
 p.sent = {}
-Polestar.Fire("QOL_REST_UPDATED", true); stub.advance(3)
+HopHopQuest.Fire("QOL_REST_UPDATED", true); stub.advance(3)
 emit(#texts())"#,
 	));
 	assert_eq!(out[0], 0, "never on: nothing to say");
@@ -1893,7 +1893,7 @@ fn party_boosted_rest_of_a_member_shows_on_their_panel_row_and_an_older_client_s
 	let out = group(&format!(
 		"{PANEL_GUIDE}{}",
 		r#"
-local PP = Polestar.UI.PartyPanel
+local PP = HopHopQuest.UI.PartyPanel
 p.join("Ana")
 p.set("Ana", { class = "MAGE", level = 11 })
 p.receive("Ana-TestRealm", "2U|12|45|8|1")
@@ -1924,8 +1924,8 @@ fn party_the_panel_s_still_needs_line_never_splits_a_count() {
 	let out = group(&format!(
 		"{PANEL_GUIDE}{}",
 		r#"
-local PP = Polestar.UI.PartyPanel
-local E = Polestar.Engine
+local PP = HopHopQuest.UI.PartyPanel
+local E = HopHopQuest.Engine
 p.join("Ana")
 p.set("Ana", { class = "MAGE", level = 11 })
 p.receive("Ana-TestRealm", "1P|5|0.0.1|test|3|test/g")

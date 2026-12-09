@@ -1,4 +1,4 @@
-//! Spawn markers for your quests (addon/Polestar/Maps/MobMarkers.lua, rohkin's Mob Markers folded into Polestar):
+//! Spawn markers for your quests (addon/HopHopQuest/Maps/MobMarkers.lua, rohkin's Mob Markers folded into HopHopQuest):
 //! which quests' mobs and objects it marks (the log's open quests, only the current guide step's with "Only the
 //! current step's quests" on, the whole log with no guide), that a finished objective's mobs drop off, that hiding the
 //! guide hides the markers and legend, the minimap inside its rim, objects with the pickup bag, the setting on for a
@@ -31,7 +31,7 @@ local w = stub.world
 w.accept(100, { { text = "Bear Pelt", type = "item", required = 5 }, { text = "Wolf slain", required = 8 } })
 w.accept(200, { { text = "Spider slain", required = 1 } })
 w.accept(400, {})
-local M = Polestar.MobMarkers
+local M = HopHopQuest.MobMarkers
 -- The world map open on 1429, its canvas big enough that no two spawns share a marker.
 local function open(mapID)
 	stub.worldMapID = mapID or 1429
@@ -51,8 +51,8 @@ fn run_with(saved: Option<&str>, before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{}\n{WORLD}\n{before}", p.stub_lua),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| vec![("Polestar".into(), s.into())]).unwrap_or_default(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| vec![("HopHopQuest".into(), s.into())]).unwrap_or_default(),
 		login: true,
 		script: format!("{LOG}\n{script}"),
 	})
@@ -60,7 +60,7 @@ fn run_with(saved: Option<&str>, before: &str, script: &str) -> Vec<Value> {
 
 // The Codex loaded, as the guide's engine or Lookup loads it in play.
 fn run(script: &str) -> Vec<Value> {
-	run_with(None, "", &format!("Polestar.Codex.Load()\n{script}"))
+	run_with(None, "", &format!("HopHopQuest.Codex.Load()\n{script}"))
 }
 
 #[test]
@@ -72,16 +72,16 @@ fn with_no_guide_running_every_open_quest_in_the_log_with_mobs_is_marked() {
 #[test]
 fn only_the_current_steps_quests_are_marked_until_the_option_is_turned_off() {
 	let out = run(r#"
-		Polestar.Engine.GetStepIndex = function() return 1 end
-		Polestar.Engine.GetStepView = function() return { goals = {
+		HopHopQuest.Engine.GetStepIndex = function() return 1 end
+		HopHopQuest.Engine.GetStepView = function() return { goals = {
 			{ quest = 200, t = "kill" },
 			{ quest = 100, t = "turnin" },
 			{ quest = 100, t = "kill", status = "done" },
 		} } end
-		Polestar.Fire("STEP_CHANGED")
+		HopHopQuest.Fire("STEP_CHANGED")
 		open()
 		emit(state())
-		Polestar.Set("mobMarkers.stepOnly", false)
+		HopHopQuest.Set("mobMarkers.stepOnly", false)
 		emit(state())"#);
 	assert_eq!(out, vec![json!([1, 1, 0]), json!([2, 6, 5])], "the step works on 200 only; a hand-in or a done goal does not count");
 }
@@ -89,11 +89,11 @@ fn only_the_current_steps_quests_are_marked_until_the_option_is_turned_off() {
 #[test]
 fn step_only_refresh_does_not_read_unrelated_quests() {
 	let out = run(r#"
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local Q = C_QuestLog
 		local goals = {}
-		Polestar.Engine.GetStepIndex = function() return 1 end
-		Polestar.Engine.GetStepView = function() return { goals = goals } end
+		HopHopQuest.Engine.GetStepIndex = function() return 1 end
+		HopHopQuest.Engine.GetStepView = function() return { goals = goals } end
 		local wholeLog, entries, ready = 0, 0, {}
 		local originalCount, originalInfo, originalReady = Q.GetNumQuestLogEntries, Q.GetInfo, C.IsQuestReadyForTurnIn
 		local hidden = false
@@ -109,7 +109,7 @@ fn step_only_refresh_does_not_read_unrelated_quests() {
 		Q.GetLogIndexForQuestID = function(id) if id == 100 and Q.IsOnQuest(id) then return 1 end end
 		local function refresh(palette)
 			wholeLog, entries, ready = 0, 0, {}
-			Polestar.Set("mobMarkers.questPalette", palette)
+			HopHopQuest.Set("mobMarkers.questPalette", palette)
 			emit({ wholeLog, entries, ready, M.State().spawns })
 		end
 		refresh("vivid") -- no goal needs a log entry
@@ -122,7 +122,7 @@ fn step_only_refresh_does_not_read_unrelated_quests() {
 		refresh("mono") -- clients without the index API still only check readiness for 100
 		goals[2].t = "kill"
 		goals[1], goals[2] = goals[2], goals[1]
-		refresh("polestar") -- two quests follow the log order
+		refresh("hophopquest") -- two quests follow the log order
 		emit(M.State().ids)
 		-- Progress must still refresh the markers when the same quest remains on the step.
 		w.progress(100, 2, 8)
@@ -149,11 +149,11 @@ fn a_finished_objectives_mobs_drop_off_matched_by_name_not_by_the_logs_order() {
 fn hiding_the_guide_hides_the_markers_and_legend_and_showing_it_brings_them_back() {
 	let out = run(r#"
 		open()
-		local function shown() local s = state(); emit({ s[3], PolestarMobMarkersLegend:IsShown() }) end
+		local function shown() local s = state(); emit({ s[3], HopHopQuestMobMarkersLegend:IsShown() }) end
 		shown()
-		Polestar.Set("ui.shown", false)
+		HopHopQuest.Set("ui.shown", false)
 		shown()
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		shown()
 		emit(#stub.underGameFrames)"#);
 	assert_eq!(out, vec![json!([5, true]), json!([0, false]), json!([5, true]), json!(0)], "and no frame is made under the game's own");
@@ -170,7 +170,7 @@ fn a_continent_or_the_world_map_shows_no_spawn_markers_and_no_legend_the_zone_ma
 		w.moveTo(1429, 10, 10)
 		local function look(map)
 			open(map)
-			return { state()[3], PolestarMobMarkersLegend:IsShown(), Polestar.MobMarkers.State().minimap > 0 }
+			return { state()[3], HopHopQuestMobMarkersLegend:IsShown(), HopHopQuest.MobMarkers.State().minimap > 0 }
 		end
 		emit(look(1429))
 		emit(look(9100))
@@ -184,13 +184,13 @@ fn a_continent_or_the_world_map_shows_no_spawn_markers_and_no_legend_the_zone_ma
 fn the_minimap_shows_the_spawns_inside_its_rim_and_none_while_the_guide_is_hidden() {
 	let out = run(r#"
 		stub.world.moveTo(1429, 10, 10)
-		local function drawn() stub.advance(0.5); emit(Polestar.MobMarkers.State().minimap) end
+		local function drawn() stub.advance(0.5); emit(HopHopQuest.MobMarkers.State().minimap) end
 		drawn()
-		Polestar.Set("ui.shown", false)
+		HopHopQuest.Set("ui.shown", false)
 		drawn()
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		drawn()
-		Polestar.Set("mobMarkers.showMinimap", false)
+		HopHopQuest.Set("mobMarkers.showMinimap", false)
 		drawn()"#);
 	assert_eq!(out[0], out[2]);
 	assert!(out[0].as_i64().unwrap() >= 1, "the wolf under the player is drawn: {out:?}");
@@ -202,18 +202,18 @@ fn the_minimap_shows_the_spawns_inside_its_rim_and_none_while_the_guide_is_hidde
 fn an_item_picked_from_objects_marks_the_objects_with_the_pickup_bag() {
 	let out = run(r#"
 		stub.world.accept(500, { { text = "Dry Branch", type = "item", required = 2 } })
-		Polestar.Engine.GetStepIndex = function() return 1 end
-		Polestar.Engine.GetStepView = function() return { goals = { { quest = 500, t = "collect" } } } end
-		Polestar.Fire("STEP_CHANGED")
+		HopHopQuest.Engine.GetStepIndex = function() return 1 end
+		HopHopQuest.Engine.GetStepView = function() return { goals = { { quest = 500, t = "collect" } } } end
+		HopHopQuest.Fire("STEP_CHANGED")
 		open()
 		emit(state())
 		local icons = {}
-		for _, f in ipairs({ Polestar.MapCanvas.Get(WorldMapFrame).frame:GetChildren() }) do
+		for _, f in ipairs({ HopHopQuest.MapCanvas.Get(WorldMapFrame).frame:GetChildren() }) do
 			if f.skull and f:IsShown() then icons[#icons + 1] = f.skull:GetTexture() end
 		end
 		emit(icons)"#);
 	assert_eq!(out[0], json!([1, 2, 2]), "both Dry Branch spawns on 1429");
-	let loot = r"Interface\AddOns\Polestar\Media\UI\icon-collect";
+	let loot = r"Interface\AddOns\HopHopQuest\Media\UI\icon-collect";
 	assert_eq!(out[1], json!([loot, loot]), "not the skull");
 }
 
@@ -225,22 +225,22 @@ fn an_item_picked_from_objects_marks_the_objects_with_the_pickup_bag() {
 fn the_mobs_that_drop_an_item_the_steps_quest_uses_are_marked_while_the_step_collects_it_4386() {
 	let out = run(r#"
 		stub.world.accept(600, { { text = "Plant the pike.", required = 1 } })
-		Polestar.QuestDB = { IsLoaded = function() return true end, UsesOnly = function(q, item) return q == 600 and item == 70 end }
+		HopHopQuest.QuestDB = { IsLoaded = function() return true end, UsesOnly = function(q, item) return q == 600 and item == 70 end }
 		local skulls = { t = "collect", item = 70, status = "active" }
-		Polestar.Engine.GetStepIndex = function() return 1 end
-		Polestar.Engine.GetStepView = function() return { goals = { skulls, { quest = 600, t = "complete", status = "active" } } } end
-		Polestar.Fire("STEP_CHANGED")
+		HopHopQuest.Engine.GetStepIndex = function() return 1 end
+		HopHopQuest.Engine.GetStepView = function() return { goals = { skulls, { quest = 600, t = "complete", status = "active" } } } end
+		HopHopQuest.Fire("STEP_CHANGED")
 		open()
 		emit(state())
 		local names = {}
-		for _, f in ipairs({ Polestar.MapCanvas.Get(WorldMapFrame).frame:GetChildren() }) do
+		for _, f in ipairs({ HopHopQuest.MapCanvas.Get(WorldMapFrame).frame:GetChildren() }) do
 			if f.skull and f:IsShown() and f.m then names[#names + 1] = f.m[6] .. ": " .. tostring(f.m[9]) end
 		end
 		emit(names)
-		Polestar.Set("mobMarkers.stepOnly", false)
+		HopHopQuest.Set("mobMarkers.stepOnly", false)
 		emit(state())
 		skulls.status = "done"
-		Polestar.Fire("STEP_UPDATED")
+		HopHopQuest.Fire("STEP_UPDATED")
 		emit(state())"#);
 	assert_eq!(out[0], json!([1, 2, 2]), "quest 600 is marked with both Troll spawns: {out:?}");
 	assert_eq!(out[1], json!(["Troll: Troll Skull", "Troll: Troll Skull"]), "the trolls, with the skull they drop");
@@ -254,9 +254,9 @@ fn the_mobs_that_drop_an_item_the_steps_quest_uses_are_marked_while_the_step_col
 fn a_quest_turned_off_from_the_legend_stays_off_for_the_character_until_turned_in() {
 	let out = run(r#"
 		open()
-		local hidden = Polestar.CharState()
+		local hidden = HopHopQuest.CharState()
 		hidden.mobMarkersHidden = { [100] = true }
-		Polestar.Set("mobMarkers.questPalette", "vivid")
+		HopHopQuest.Set("mobMarkers.questPalette", "vivid")
 		emit(state())
 		stub.world.turnIn(100)
 		stub.advance(0.5)
@@ -269,15 +269,15 @@ fn a_quest_turned_off_from_the_legend_stays_off_for_the_character_until_turned_i
 // on the maps and nothing runs per frame.
 #[test]
 fn on_for_a_new_install_off_for_a_profile_from_before_and_off_builds_nothing() {
-	let fresh = run("emit({ Polestar.Get('mobMarkers.enabled'), state()[1] })");
+	let fresh = run("emit({ HopHopQuest.Get('mobMarkers.enabled'), state()[1] })");
 	assert_eq!(fresh, vec![json!([true, 2])]);
 	let before = run_with(
-		Some("PolestarDB = { schema = 1, settings = { ui = { scale = 1 } } }"),
+		Some("HopHopQuestDB = { schema = 1, settings = { ui = { scale = 1 } } }"),
 		"",
 		r#"
 		open()
 		local s = state()
-		emit({ Polestar.Get("mobMarkers.enabled"), s[1], s[2], s[3], PolestarMobMarkersLegend ~= nil, Polestar.MobMarkers.State().minimap })"#,
+		emit({ HopHopQuest.Get("mobMarkers.enabled"), s[1], s[2], s[3], HopHopQuestMobMarkersLegend ~= nil, HopHopQuest.MobMarkers.State().minimap })"#,
 	);
 	assert_eq!(before, vec![json!([false, 0, 0, 0, false, 0])]);
 }
@@ -292,16 +292,16 @@ fn the_markers_wait_for_the_codex_and_build_when_something_loads_it() {
 		r#"
 		open()
 		local s = state()
-		emit({ Polestar.Codex.IsLoaded(), s[1] })
-		Polestar.Codex.Load()
+		emit({ HopHopQuest.Codex.IsLoaded(), s[1] })
+		HopHopQuest.Codex.Load()
 		s = state()
-		emit({ Polestar.Codex.IsLoaded(), s[1], s[3] })"#,
+		emit({ HopHopQuest.Codex.IsLoaded(), s[1], s[3] })"#,
 	);
 	assert_eq!(out, vec![json!([false, 0]), json!([true, 2, 5])]);
 }
 
 // Forever restricts SetPassThroughButtons in combat, and a pcall round it still shows the blocked-action popup
-// (#4819: "blockiert in Polestar: UNKNOWN() Polestar/Maps/MobMarkers.lua"). Markers made in a fight (the minimap's as
+// (#4819: "blockiert in HopHopQuest: UNKNOWN() HopHopQuest/Maps/MobMarkers.lua"). Markers made in a fight (the minimap's as
 // the player moves, the world map's and the legend's as it opens) make no such call; they let the right button through
 // once the fight ends.
 #[test]
@@ -354,10 +354,10 @@ fn credited(credit: bool) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{}\n{WORLD}", p.stub_lua),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		saved: vec![],
 		login: true,
-		script: "local w = stub.world\nw.accept(100, { { text = \"Wolf slain\", required = 8 } })\nPolestar.Codex.Load()\nlocal M = Polestar.MobMarkers\nstub.worldMapID = 1429\nWorldMapFrame:GetCanvas():SetSize(1000, 700)\nWorldMapFrame:Show()\nstub.advance(0.5)\nlocal s = M.State()\nemit({ s.quests, s.spawns, s.drawn, Polestar.Codex.KillNpcs(Polestar.Codex.Quest(100).objectives[1]) })".to_string(),
+		script: "local w = stub.world\nw.accept(100, { { text = \"Wolf slain\", required = 8 } })\nHopHopQuest.Codex.Load()\nlocal M = HopHopQuest.MobMarkers\nstub.worldMapID = 1429\nWorldMapFrame:GetCanvas():SetSize(1000, 700)\nWorldMapFrame:Show()\nstub.advance(0.5)\nlocal s = M.State()\nemit({ s.quests, s.spawns, s.drawn, HopHopQuest.Codex.KillNpcs(HopHopQuest.Codex.Quest(100).objectives[1]) })".to_string(),
 	})
 }
 

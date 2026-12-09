@@ -52,10 +52,10 @@ function run(open) {
 		return runAddon({
 			stubs: ['stub_world.lua'],
 			before: `${pack.stubLua}\nlocal w = stub.world\n${maps}\nw.level = 20\nw.race, w.raceName, w.faction = "Human", "Human", "Alliance"\nw.class, w.className = "WARRIOR", "Warrior"\nw.moveTo(9001, 50, 50)`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
 			login: true,
-			script: `assert(Polestar.Codex.Load())
-local D, E, w = Polestar.Dungeons, Polestar.Engine, stub.world
+			script: `assert(HopHopQuest.Codex.Load())
+local D, E, w = HopHopQuest.Dungeons, HopHopQuest.Engine, stub.world
 D.Register("meta", { schema = 1 })
 D.Register("dungeon", { ashen_crypt = ${luaValue(dungeon)} }, { ashen_crypt = ${JSON.stringify(`return ${luaValue(page)}`)} })
 local id, reason = ${open}
@@ -96,7 +96,7 @@ function check([r]) {
 }
 
 test("a quest's Lookup guide takes it from whichever of its givers is nearest, picked again as the player moves (#3368, Zack)", () => {
-	check(run(`Polestar.Lookup.Guide("quest", ${DELIVERY})`));
+	check(run(`HopHopQuest.Lookup.Guide("quest", ${DELIVERY})`));
 });
 
 test("a dungeon pick-up's prerequisite several NPCs give is taken from the nearest of them, picked again as the player moves (#3368, Zack: Camp Mojache)", () => {

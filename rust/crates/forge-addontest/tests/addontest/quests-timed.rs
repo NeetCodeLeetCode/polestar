@@ -1,4 +1,4 @@
-//! Timed quests (addon/Polestar/Quests/Timed.lua, 0.3.6, a Discord request): before the accept, how long the quest
+//! Timed quests (addon/HopHopQuest/Quests/Timed.lua, 0.3.6, a Discord request): before the accept, how long the quest
 //! allows (its `limit`); once taken, "M:SS left" on its goals in the guide window, full and compact, in the warning
 //! colour under 2 minutes and the danger colour under 1; a chat line and a sound at 5 minutes, at 1 and when it fails
 //! (qol.questTimerAlerts); and a hint on the step when the way to its hand-in (Nav.EstimateTravel) takes longer than
@@ -21,7 +21,7 @@ w.moveTo(1429, 47.6, 45.1)
 
 // Scalding Mornbrew Delivery as the Dwarf guide has it: Nori's accept (limit LIMIT), Durnan's hand-in far off.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/timed", pack = "test", title = "Timed", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/timed", pack = "test", title = "Timed", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Nori", goals = {
 		{ t = "accept", quest = 3364, title = "Scalding Mornbrew Delivery", npc = 12738, npcName = "Nori Pridedrift", minLevel = 4, qlvl = 5, limit = LIMIT,
 			map = 1429, x = 47.6, y = 45.1 },
@@ -33,10 +33,10 @@ Polestar.RegisterGuide({ id = "test/timed", pack = "test", title = "Timed", minL
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
-GF = Polestar.UI.GuideFrame
-PolestarGuideFrame:Show()
+GF = HopHopQuest.UI.GuideFrame
+HopHopQuestGuideFrame:Show()
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")) end
 -- The window's goal rows: "text / subline".
 function rows()
@@ -51,7 +51,7 @@ function colour()
 	for _, r in ipairs(GF.rows) do
 		local c = r:IsShown() and (r.Text:GetText() or ""):match("|c(%x%x%x%x%x%x%x%x)%d+:%d%d left|r")
 		if c then
-			for _, role in ipairs({ "text", "warning", "danger" }) do if Polestar.Theme.Hex(role) == c then return role end end
+			for _, role in ipairs({ "text", "warning", "danger" }) do if HopHopQuest.Theme.Hex(role) == c then return role end end
 			return c
 		end
 	end
@@ -74,8 +74,8 @@ fn run(limit: u32, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/timed" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/timed" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &GUIDE.replace("LIMIT", &limit.to_string()), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -93,7 +93,7 @@ fn the_window_counts_down_on_the_timed_quests_step_in_the_colours_and_hints_when
 		r#"
 		local t0
 		C_QuestLog.GetTimeAllowed = function(q) if q == 3364 and w.log[3364] then return 300, GetTime() - t0 end return 0 end
-		Polestar.Nav.EstimateTravel = function() return 150 end
+		HopHopQuest.Nav.EstimateTravel = function() return 150 end
 		local r = { before = rows() }
 		t0 = GetTime(); w.accept(3364, {}, "Scalding Mornbrew Delivery"); stub.advance(1.1)
 		r.step, r.taken, r.colourTaken = E.GetStepIndex(), rows(), colour()
@@ -101,9 +101,9 @@ fn the_window_counts_down_on_the_timed_quests_step_in_the_colours_and_hints_when
 		r.warn, r.colourWarn = rows(), colour()
 		jump(45)
 		r.danger, r.colourDanger = rows(), colour()
-		Polestar.Set("ui.compact", true); stub.advance(1.1)
+		HopHopQuest.Set("ui.compact", true); stub.advance(1.1)
 		r.compact = rows()
-		Polestar.Set("ui.compact", false)
+		HopHopQuest.Set("ui.compact", false)
 		w.turnIn(3364); stub.advance(1.1)
 		r.done = rows()
 		emit(r)"#,
@@ -140,7 +140,7 @@ fn alerts_at_five_minutes_one_minute_and_on_failure_once_each_and_only_with_the_
 		r.failed = { said("failed: its time ran out"), warnings }
 		jump(5); r.failedOnce = said("failed")
 		-- Off: the countdown stays, nothing is said.
-		Polestar.Set("qol.questTimerAlerts", false)
+		HopHopQuest.Set("qol.questTimerAlerts", false)
 		w.abandon(3364); stub.advance(1.1)
 		local before = said("left") + said("failed")
 		w.accept(3364, {}, "Scalding Mornbrew Delivery"); stub.advance(1.1)
@@ -165,11 +165,11 @@ fn the_arrow_counts_down_under_its_distance_while_a_timer_runs_and_the_label_mov
 		r#"
 		local t0
 		C_QuestLog.GetTimeAllowed = function(q) if q == 3364 and w.log[3364] then return 300, GetTime() - t0 end return 0 end
-		local A = Polestar.Nav.arrow
+		local A = HopHopQuest.Nav.arrow
 		local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")) end
 		local function role()
 			local c = (A.timerText:GetText() or ""):match("|c(%x%x%x%x%x%x%x%x)")
-			for _, k in ipairs({ "text", "warning", "danger" }) do if c and Polestar.Theme.Hex(k) == c then return k end end
+			for _, k in ipairs({ "text", "warning", "danger" }) do if c and HopHopQuest.Theme.Hex(k) == c then return k end end
 			return c or false
 		end
 		local function labelUnder() local _, rel = A.labelText:GetPoint(1); return rel == A.timerText and "timer" or rel == A.distText and "distance" or "?" end
@@ -181,10 +181,10 @@ fn the_arrow_counts_down_under_its_distance_while_a_timer_runs_and_the_label_mov
 		jump(200); r.warn = role()
 		jump(45); r.danger = { plain(A.timerText:GetText()), role() }
 		-- A point of the player's own (no quest): the timer that runs still shows.
-		Polestar.Nav.SetTarget(1429, 30, 30, "Somewhere")
+		HopHopQuest.Nav.SetTarget(1429, 30, 30, "Somewhere")
 		stub.advance(1.1)
 		r.manual = { A.timerText:IsShown(), plain(A.timerText:GetText()) ~= "" }
-		Polestar.Nav.ReleaseTarget()
+		HopHopQuest.Nav.ReleaseTarget()
 		w.turnIn(3364); stub.advance(1.1)
 		r.done = { A.timerText:IsShown(), labelUnder() }
 		emit(r)"#,
@@ -211,12 +211,12 @@ fn a_delivery_ready_at_the_accept_counts_down_from_the_guides_limit_and_its_fail
 		-- The client has the API but reports no time for a quest ready at once (what the recordings point to).
 		C_QuestLog.GetTimeAllowed = function() return 0, 0 end
 		C_QuestLog.IsFailed = function(q) return w.log[q] and w.log[q].failed or false end
-		local A = Polestar.Nav.arrow
+		local A = HopHopQuest.Nav.arrow
 		local r = {}
 		w.accept(3364, {}, "Scalding Mornbrew Delivery"); stub.advance(1.1)
 		r.ready = C_QuestLog.ReadyForTurnIn(3364)
 		r.step, r.taken, r.arrow = E.GetStepIndex(), rows(), A.timerText:IsShown()
-		r.record = Polestar.CharState().timedAccepts[3364] ~= nil
+		r.record = HopHopQuest.CharState().timedAccepts[3364] ~= nil
 		jump(420); r.later = rows()
 		w.log[3364].failed = true; stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.1)
 		r.failed, r.failedArrow = rows(), A.timerText:IsShown()
@@ -245,7 +245,7 @@ fn a_delivery_ready_at_the_accept_counts_down_from_the_guides_limit_and_its_fail
 }
 
 // 0.3.7 (Apothecary Zamah, taken with 42:00 left on the Barrens route, which never goes to Thunder Bluff): a
-// timed quest no guide step takes counts down from the quest database's limit (QuestDB.TimeLimit, Polestar_QuestDB's
+// timed quest no guide step takes counts down from the quest database's limit (QuestDB.TimeLimit, HopHopQuest_QuestDB's
 // 20th quest field) when the client reports no timer, and the guide window's While-here panel opens with a row for it:
 // "Apothecary Zamah <hourglass> 44:59 left / Thunder Bluff ≈6 min · this guide doesn't go there" (read here with the
 // icon stripped: two spaces). A click points the arrow at
@@ -255,14 +255,14 @@ const OFF_ROUTE: &str = r#"
 	w.addMap(1456, { name = "Thunder Bluff", c = 1, left = 500, right = -1500, top = 0, bottom = -1300 })
 	C_QuestLog.GetTimeAllowed = function() return 0, 0 end
 	C_QuestLog.IsFailed = function(q) return w.log[q] and w.log[q].failed or false end
-	Polestar.QuestDB.TimeLimit = function(q) return q == 853 and 2700 or nil end
-	Polestar.Codex.Quest = function(q) if q == 853 then return { id = 853, ["end"] = { npc = { 3419 } } } end end
-	Polestar.Lookup.QuestEnd = function(ends)
+	HopHopQuest.QuestDB.TimeLimit = function(q) return q == 853 and 2700 or nil end
+	HopHopQuest.Codex.Quest = function(q) if q == 853 then return { id = 853, ["end"] = { npc = { 3419 } } } end end
+	HopHopQuest.Lookup.QuestEnd = function(ends)
 		if ends and ends.npc and ends.npc[1] == 3419 then
 			return { npc = 3419, name = "Apothecary Zamah", spawn = { map = 1456, x = 22.81, y = 20.89, f = "e", z = 21.5 } }
 		end
 	end
-	Polestar.Nav.EstimateTravel = function() return 360 end
+	HopHopQuest.Nav.EstimateTravel = function() return 360 end
 	local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")) end
 	-- The While-here panel's rows on screen (a row the panel is fading out with holds no view): "text / subline".
 	function here()
@@ -283,17 +283,17 @@ fn a_timed_quest_the_route_never_hands_in_counts_down_from_the_quest_database_an
 		&format!(
 			"{OFF_ROUTE}{}",
 			r#"
-		local A = Polestar.Nav.arrow
+		local A = HopHopQuest.Nav.arrow
 		local r = {}
 		w.accept(853, {}, "Apothecary Zamah"); stub.advance(1.1)
-		local rec = Polestar.CharState().timedAccepts[853]
+		local rec = HopHopQuest.CharState().timedAccepts[853]
 		r.record = rec and rec.limit or false
-		r.left = math.floor((Polestar.Timed.Left(853) or 0) + 0.5)
+		r.left = math.floor((HopHopQuest.Timed.Left(853) or 0) + 0.5)
 		r.arrow = A.timerText:IsShown()
 		r.row = here()
 		r.label = plain(GF.here.Label:GetText())
 		click("LeftButton")
-		local t = Polestar.Nav.GetTarget()
+		local t = HopHopQuest.Nav.GetTarget()
 		r.target = t and { t.map, t.x, t.y, t.z, t.label } or false
 		jump(30); r.later = here()
 		-- In combat the row stays, even once the quest has left the log; after the fight it goes.
@@ -306,7 +306,7 @@ fn a_timed_quest_the_route_never_hands_in_counts_down_from_the_quest_database_an
 		w.accept(853, {}, "Apothecary Zamah"); stub.advance(1.1)
 		r.again = here()
 		click("RightButton"); stub.advance(1.1)
-		r.muted = { here(), Polestar.Timed.Left(853) ~= nil }
+		r.muted = { here(), HopHopQuest.Timed.Left(853) ~= nil }
 		emit(r)"#
 		),
 	);
@@ -334,7 +334,7 @@ fn a_timed_quest_the_route_hands_in_gets_no_off_route_row() {
 			"{OFF_ROUTE}{}",
 			r#"
 		w.accept(3364, {}, "Scalding Mornbrew Delivery"); stub.advance(1.1)
-		emit({ left = Polestar.Timed.Left(3364) ~= nil, row = here(), off = #Polestar.Timed.OffRoute({}) })"#
+		emit({ left = HopHopQuest.Timed.Left(3364) ~= nil, row = here(), off = #HopHopQuest.Timed.OffRoute({}) })"#
 		),
 	);
 	assert_eq!(out["left"], true, "the guide's own timed quest counts down");
@@ -381,7 +381,7 @@ fn a_fights_end_with_no_while_here_panel_lays_nothing_out_and_a_row_held_through
 // there too long as well, or with the quest not ready to hand in, the arrow stays on the step; a right-click on the row
 // lets the route be.
 const PULL: &str = r#"
-Polestar.RegisterGuide({ id = "test/pull", pack = "test", title = "Pull", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/pull", pack = "test", title = "Pull", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Nori", goals = {
 		{ t = "accept", quest = 3364, title = "Scalding Mornbrew Delivery", npc = 12738, npcName = "Nori Pridedrift", minLevel = 4, qlvl = 5, limit = LIMIT,
 			map = 1429, x = 47.6, y = 45.1 },
@@ -397,8 +397,8 @@ fn run_pull(limit: u32, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/pull" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/pull" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &PULL.replace("LIMIT", &limit.to_string()), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, OFF_ROUTE, script].join("\n"),
 		..Default::default()
 	})
@@ -407,11 +407,11 @@ fn run_pull(limit: u32, script: &str) -> Value {
 
 const PULL_SCRIPT: &str = r#"
 	local way = WAY
-	Polestar.Nav.EstimateTravel = function() return way end
+	HopHopQuest.Nav.EstimateTravel = function() return way end
 	local function aim() local wp = E.GetWaypoint(); return wp and (wp.stepIndex .. ":" .. wp.goalIndex) or false end
 	w.accept(3364, OBJECTIVES, "Scalding Mornbrew Delivery"); stub.advance(1.1)
 	jump(6)
-	local T = Polestar.Timed
+	local T = HopHopQuest.Timed
 	local r = { live = E.GetLiveStep(), aim = aim(), row = here(), pulling = T.Pulling() or false, way = T.Way(3364) or false,
 		left = math.floor((T.Left(3364) or -1) + 0.5), route = math.floor((E.RouteSeconds(3364) or -1) + 0.5) }
 	if GF.here.Rows[1] then click("RightButton") end

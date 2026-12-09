@@ -7,15 +7,15 @@
 
 const PICKUP = (key) => `GetBindingText = function(k) return k end
 GetBindingKey = function(action) if action == "TOGGLEGROUPFINDER" then return ${key ? `"${key}"` : 'nil'} end end
-local E = Polestar.Engine
-local ok, err = Polestar.Dungeons.PickUp("wailing-caverns")
+local E = HopHopQuest.Engine
+local ok, err = HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(1)
 local g = E.GetGuide()
 assert(g and g.dungeon == "wailing-caverns" or (g and g.title or ""):find("Wailing"), "no pick-up guide: " .. tostring(err))
 E.Goto(#g.steps)
 stub.advance(0.5)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 module.exports = {
@@ -24,7 +24,7 @@ module.exports = {
 	place: { map: 1413, x: 46.0, y: 36.0, zone: 'The Barrens', subzone: 'The Crossroads' },
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots: {
 		bound: {
 			title: '"Need a group? Press I for the group finder." under "Enter Wailing Caverns"',

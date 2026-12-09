@@ -11,7 +11,7 @@ const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Map
 // Zone 9000 shows art 9001 (one 1002 x 668 layer of 256px tiles); the table holds three overlays: a 300 x 200
 // one at (600, 100) (two tiles, the second 44 wide), a 100 x 100 one at (50, 300) and a 64 x 64 one at (0, 0).
 const SETUP: &str = r#"
-local M, m = Polestar.Maps, stub.maps
+local M, m = HopHopQuest.Maps, stub.maps
 C_Map.GetMapArtLayers = function(id)
 	if id == 9000 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end
 	return {}
@@ -20,12 +20,12 @@ ART = 9001
 C_Map.GetMapArtID = function(id) return id == 9000 and ART or nil end
 EXPLORED = {}
 C_MapExplorationInfo = { GetExploredMapTextures = function() return EXPLORED end }
-Polestar.UI.ZoneArt.RegisterOverlays("test", { [9001] = { 256, 256,
+HopHopQuest.UI.ZoneArt.RegisterOverlays("test", { [9001] = { 256, 256,
 	{ 300, 200, 600, 100, 501, 502 },
 	{ 100, 100, 50, 300, 503 },
 	{ 64, 64, 0, 0, 504 },
 } })
--- A frame of Polestar's on the canvas: under it, at any depth (the map's view frame holds the drawings).
+-- A frame of HopHopQuest's on the canvas: under it, at any depth (the map's view frame holds the drawings).
 local function onCanvas(f)
 	local p = f.parent
 	while p do
@@ -34,7 +34,7 @@ local function onCanvas(f)
 	end
 	return false
 end
--- Every shown texture under a Polestar frame on the canvas.
+-- Every shown texture under a HopHopQuest frame on the canvas.
 function revealed()
 	local out = {}
 	for _, f in ipairs(stub.frames) do
@@ -51,7 +51,7 @@ function revealed()
 	table.sort(out, function(a, b) return a.file < b.file end)
 	return out
 end
--- Frames of Polestar's on the canvas.
+-- Frames of HopHopQuest's on the canvas.
 function frameCount()
 	local n = 0
 	for _, f in ipairs(stub.frames) do
@@ -65,8 +65,8 @@ fn run(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: "stub.maps.useWorld(); stub.maps.withMapCanvas(); stub.maps.place(0, 800); ".into(),
-		addons: vec![Addon::files("Polestar", FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
 		script: format!("{SETUP}{script}"),
 	})
@@ -85,7 +85,7 @@ fn files(list: &Value) -> Value {
 fn unexplored_every_overlay_of_the_art_minus_the_explored_ones_matched_on_offset_and_size() {
 	let out = run(
 		r#"
-		local art = Polestar.UI.ZoneArt.overlays[9001]
+		local art = HopHopQuest.UI.ZoneArt.overlays[9001]
 		local function ids(list) local t = {}; for i, o in ipairs(list) do t[i] = o[5] end; return t end
 		local none = ids(M.UnexploredOverlays(art, nil))
 		local empty = ids(M.UnexploredOverlays(art, {}))
@@ -128,8 +128,8 @@ fn the_world_map_shows_unexplored_overlays_tinted_split_into_tiles_as_blizzard_s
 		EXPLORED = { { textureWidth = 64, textureHeight = 64, offsetX = 0, offsetY = 0, isShownByMouseOver = false, fileDataIDs = { 504 } } }
 		m.showMap(9000)
 		local tint = revealed()
-		local r, g, b = Polestar.Theme.Color("mapUnexplored")
-		Polestar.Set("maps.reveal", "on")
+		local r, g, b = HopHopQuest.Theme.Color("mapUnexplored")
+		HopHopQuest.Set("maps.reveal", "on")
 		local plain = revealed()
 		-- Exploring an area: the client fires MAP_EXPLORATION_UPDATED.
 		table.insert(EXPLORED, { textureWidth = 100, textureHeight = 100, offsetX = 50, offsetY = 300, isShownByMouseOver = false, fileDataIDs = { 503 } })
@@ -162,17 +162,17 @@ fn off_costs_nothing_no_frames_until_it_is_turned_on_a_map_whose_art_differs_is_
 		local before = frameCount()
 		m.showMap(9000)
 		local offShown = { #revealed(), frameCount() }
-		Polestar.Set("maps.reveal", "tint")
+		HopHopQuest.Set("maps.reveal", "tint")
 		local on = frameCount()
 		local shown = #revealed()
-		Polestar.Set("maps.reveal", "off")
+		HopHopQuest.Set("maps.reveal", "off")
 		local cleared = #revealed()
-		Polestar.Set("maps.reveal", "tint")
+		HopHopQuest.Set("maps.reveal", "tint")
 		ART = 7777 -- the client shows other art than the table was built for
 		WorldMapFrame:Hide()
 		m.showMap(9000)
 		emit({ before = before, offShown = offShown, on = on, shown = shown, cleared = cleared, other = #revealed() })"#,
-		Some(r#"PolestarDB = { schema = 1, settings = { maps = { reveal = "off" } } }"#),
+		Some(r#"HopHopQuestDB = { schema = 1, settings = { maps = { reveal = "off" } } }"#),
 	);
 	assert_eq!(out["offShown"], json!([0, out["before"]]));
 	assert_eq!(out["on"], out["before"].as_i64().unwrap() + 1, "its frame is made when the reveal is first turned on");
@@ -206,19 +206,19 @@ fn coordinates_format_to_one_decimal_rounded_half_up_on_the_tenth_no_position_is
 fn the_minimap_readout_exists_only_once_turned_on_follows_the_player_and_blanks_without_a_position() {
 	let out = run(
 		r#"
-		local before = stub.frame("PolestarMinimapCoords")
-		Polestar.Set("maps.minimapCoords", true)
-		local f = stub.frame("PolestarMinimapCoords")
+		local before = stub.frame("HopHopQuestMinimapCoords")
+		HopHopQuest.Set("maps.minimapCoords", true)
+		local f = stub.frame("HopHopQuestMinimapCoords")
 		local first = f.Text:GetText()
 		m.place(0, 600) -- 10 map percent further on
 		stub.advance(0.3)
 		local moved = f.Text:GetText()
-		local getPos = Polestar.Compat.GetPlayerMapPosition
-		Polestar.Compat.GetPlayerMapPosition = function() return nil end
+		local getPos = HopHopQuest.Compat.GetPlayerMapPosition
+		HopHopQuest.Compat.GetPlayerMapPosition = function() return nil end
 		stub.advance(0.3)
 		local none = f.Text:GetText()
-		Polestar.Compat.GetPlayerMapPosition = getPos
-		Polestar.Set("maps.minimapCoords", false)
+		HopHopQuest.Compat.GetPlayerMapPosition = getPos
+		HopHopQuest.Set("maps.minimapCoords", false)
 		emit({ before = before ~= nil, first = first, moved = moved, none = none, hidden = not f:IsShown() })"#,
 		None,
 	);
@@ -230,40 +230,40 @@ fn the_minimap_readout_exists_only_once_turned_on_follows_the_player_and_blanks_
 }
 
 #[test]
-fn the_minimap_button_exists_only_once_turned_on_click_hides_or_shows_polestar_right_click_opens_polestar_s_menu_drag_moves_it_around_the_edge() {
+fn the_minimap_button_exists_only_once_turned_on_click_hides_or_shows_hophopquest_right_click_opens_hophopquest_s_menu_drag_moves_it_around_the_edge() {
 	let out = run(
 		r#"
 		local fired = {}
-		Polestar.On("POLESTAR_HIDDEN", function(hidden) fired[#fired + 1] = hidden and "hidden" or "shown" end)
-		Polestar.On("SHOW_OPTIONS", function() fired[#fired + 1] = "options" end)
-		local before = stub.frame("PolestarMinimapButton")
-		Polestar.Set("maps.minimapButton", true)
-		local b = stub.frame("PolestarMinimapButton")
+		HopHopQuest.On("HOPHOPQUEST_HIDDEN", function(hidden) fired[#fired + 1] = hidden and "hidden" or "shown" end)
+		HopHopQuest.On("SHOW_OPTIONS", function() fired[#fired + 1] = "options" end)
+		local before = stub.frame("HopHopQuestMinimapButton")
+		HopHopQuest.Set("maps.minimapButton", true)
+		local b = stub.frame("HopHopQuestMinimapButton")
 		local function at() local _, rel, _, x, y = b:GetPoint(1); return { rel == Minimap, math.floor(x + 0.5), math.floor(y + 0.5) } end
 		local start = at()
 		b:Click("LeftButton")
 		b:Click("RightButton")
-		local menu = Polestar.Widgets.MenuShown(b)
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Settings" then r:Click() end end
-		local picked = not PolestarMenu:IsShown()
+		local menu = HopHopQuest.Widgets.MenuShown(b)
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() == "Settings" then r:Click() end end
+		local picked = not HopHopQuestMenu:IsShown()
 		-- Drag to the right of the minimap's centre (70, 70): east, 0 degrees.
 		stub.cursor = { 200, 70 }
 		b:GetScript("OnDragStart")(b)
 		b:GetScript("OnUpdate")(b, 0.01)
 		local dragging = at()
 		b:GetScript("OnDragStop")(b)
-		local saved, stopped = Polestar.Get("maps.minimapButtonAngle"), b:GetScript("OnUpdate") == nil
+		local saved, stopped = HopHopQuest.Get("maps.minimapButtonAngle"), b:GetScript("OnUpdate") == nil
 		-- A square minimap: straight up rides the square's top edge.
 		GetMinimapShape = function() return "SQUARE" end
-		Polestar.Set("maps.minimapButtonAngle", 45)
+		HopHopQuest.Set("maps.minimapButtonAngle", 45)
 		local corner = at()
 		-- The minimap resized (Edit Mode): the button stays on the new edge.
 		GetMinimapShape = nil
-		Polestar.Set("maps.minimapButtonAngle", 0)
+		HopHopQuest.Set("maps.minimapButtonAngle", 0)
 		Minimap:SetSize(280, 280)
 		stub.RunScript(Minimap, "OnSizeChanged", 280, 280)
 		local resized = at()
-		Polestar.Set("maps.minimapButton", false)
+		HopHopQuest.Set("maps.minimapButton", false)
 		emit({ before = before ~= nil, start = start, fired = fired, menu = menu, picked = picked, dragging = dragging, saved = saved,
 			stopped = stopped, corner = corner, resized = resized, hidden = not b:IsShown() })"#,
 		MINIMAP_BUTTON_OFF,
@@ -271,9 +271,9 @@ fn the_minimap_button_exists_only_once_turned_on_click_hides_or_shows_polestar_r
 	assert_eq!(out["before"], false, "no frame while turned off");
 	// 225 degrees (south-west) at 70 + 5 px from the centre.
 	assert_eq!(out["start"], json!([true, -53, -53]));
-	assert_eq!(out["menu"], true, "right-click opens Polestar's menu on the button");
+	assert_eq!(out["menu"], true, "right-click opens HopHopQuest's menu on the button");
 	assert_eq!(out["picked"], true, "picking an item closes the menu");
-	assert_eq!(out["fired"], json!(["hidden", "shown", "options"]), "a click hides Polestar; Options from the menu brings it back, then opens");
+	assert_eq!(out["fired"], json!(["hidden", "shown", "options"]), "a click hides HopHopQuest; Options from the menu brings it back, then opens");
 	assert_eq!(out["dragging"], json!([true, 75, 0]));
 	assert_eq!(out["saved"], 0);
 	assert_eq!(out["stopped"], true);
@@ -282,16 +282,16 @@ fn the_minimap_button_exists_only_once_turned_on_click_hides_or_shows_polestar_r
 	assert_eq!(out["hidden"], true);
 }
 
-const MINIMAP_BUTTON_OFF: Option<&str> = Some("PolestarDB = { schema = 1, settings = { maps = { minimapButton = false } } }");
+const MINIMAP_BUTTON_OFF: Option<&str> = Some("HopHopQuestDB = { schema = 1, settings = { maps = { minimapButton = false } } }");
 
 #[test]
 fn the_minimap_button_shows_on_a_fresh_profile_and_turning_it_off_is_stored_so_it_stays_off() {
 	let out = run(
 		r#"
-		local b = stub.frame("PolestarMinimapButton")
-		local fresh = { exists = b ~= nil, shown = b and b:IsShown(), parent = b and b:GetParent() == Minimap, stored = (PolestarDB.settings.maps or {}).minimapButton }
-		Polestar.Set("maps.minimapButton", false)
-		emit({ fresh = fresh, hidden = not b:IsShown(), stored = PolestarDB.settings.maps.minimapButton })"#,
+		local b = stub.frame("HopHopQuestMinimapButton")
+		local fresh = { exists = b ~= nil, shown = b and b:IsShown(), parent = b and b:GetParent() == Minimap, stored = (HopHopQuestDB.settings.maps or {}).minimapButton }
+		HopHopQuest.Set("maps.minimapButton", false)
+		emit({ fresh = fresh, hidden = not b:IsShown(), stored = HopHopQuestDB.settings.maps.minimapButton })"#,
 		None,
 	);
 	assert_eq!(out["fresh"], json!({ "exists": true, "shown": true, "parent": true }), "on by default, nothing stored");
@@ -301,24 +301,24 @@ fn the_minimap_button_shows_on_a_fresh_profile_and_turning_it_off_is_stored_so_i
 
 #[test]
 fn a_minimap_button_turned_off_stays_off_after_a_reload() {
-	let out = run(r#"emit({ exists = stub.frame("PolestarMinimapButton") ~= nil, on = Polestar.Get("maps.minimapButton") })"#, MINIMAP_BUTTON_OFF);
+	let out = run(r#"emit({ exists = stub.frame("HopHopQuestMinimapButton") ~= nil, on = HopHopQuest.Get("maps.minimapButton") })"#, MINIMAP_BUTTON_OFF);
 	assert_eq!(out, json!({ "exists": false, "on": false }));
 }
 
 // 0.3.6 shows the minimap button to every account (Fitz, 2026-11-09): an account from 0.3.5, whose off was the
 // default and never stored, gets it on. The 0.3.6 test builds stored false once for such an account
-// (PolestarDB.minimapButtonKept): that off and its flag go, once; an off the player stores later stays.
+// (HopHopQuestDB.minimapButtonKept): that off and its flag go, once; an off the player stores later stays.
 #[test]
 fn every_account_gets_the_minimap_button_on_and_the_test_builds_kept_off_is_undone_once() {
-	let state = r#"emit({ exists = stub.frame("PolestarMinimapButton") ~= nil, on = Polestar.Get("maps.minimapButton"),
-		stored = PolestarDB.settings.maps and PolestarDB.settings.maps.minimapButton, kept = PolestarDB.minimapButtonKept or false })"#;
+	let state = r#"emit({ exists = stub.frame("HopHopQuestMinimapButton") ~= nil, on = HopHopQuest.Get("maps.minimapButton"),
+		stored = HopHopQuestDB.settings.maps and HopHopQuestDB.settings.maps.minimapButton, kept = HopHopQuestDB.minimapButtonKept or false })"#;
 	let load = |saved: Option<&str>, gamepad: bool| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_maps.lua"],
 			before: String::from("stub.maps.useWorld(); stub.maps.withMapCanvas(); stub.maps.place(0, 800)\n")
 				+ if gamepad { "Enum.InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 }\nC_InputInterfaceStyle = { GetCurrentStyle = function() return 1 end }\n" } else { "" },
-			addons: vec![Addon::files("Polestar", FILES)],
-			saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+			addons: vec![Addon::files("HopHopQuest", FILES)],
+			saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 			login: true,
 			script: state.into(),
 		})
@@ -326,18 +326,18 @@ fn every_account_gets_the_minimap_button_on_and_the_test_builds_kept_off_is_undo
 	};
 	let on = json!({ "exists": true, "on": true, "kept": false });
 	// A 0.3.5 account: settings of its own, none for the button.
-	let old = "PolestarDB = { schema = 1, settings = { ui = { scale = 1.1 }, maps = { minimapButtonAngle = 140 } } }";
+	let old = "HopHopQuestDB = { schema = 1, settings = { ui = { scale = 1.1 }, maps = { minimapButtonAngle = 140 } } }";
 	assert_eq!(load(Some(old), false), on, "a 0.3.5 account: on, nothing stored");
 	assert_eq!(load(None, false), on, "a new account: on, nothing stored");
 	// A test build saved it off once: undone.
-	let kept_off = "PolestarDB = { schema = 1, settings = { maps = { minimapButton = false } }, minimapButtonKept = true }";
+	let kept_off = "HopHopQuestDB = { schema = 1, settings = { maps = { minimapButton = false } }, minimapButtonKept = true }";
 	assert_eq!(load(Some(kept_off), false), on, "the test builds' saved off goes with its flag");
-	assert_eq!(load(Some("PolestarDB = { schema = 1, settings = { maps = {} }, minimapButtonKept = true }"), false), on, "turned on after a test build");
+	assert_eq!(load(Some("HopHopQuestDB = { schema = 1, settings = { maps = {} }, minimapButtonKept = true }"), false), on, "turned on after a test build");
 	// The test builds never saved for the gamepad interface: an off there is the player's.
 	assert_eq!(load(Some(kept_off), true), json!({ "exists": false, "on": false, "stored": false, "kept": false }), "a gamepad player who turned it off");
 	// Without the flag an off is the player's own.
 	assert_eq!(
-		load(Some("PolestarDB = { schema = 1, settings = { maps = { minimapButton = false } } }"), false),
+		load(Some("HopHopQuestDB = { schema = 1, settings = { maps = { minimapButton = false } } }"), false),
 		json!({ "exists": false, "on": false, "stored": false, "kept": false }),
 		"a player who turned it off"
 	);
@@ -351,8 +351,8 @@ fn a_minimap_button_collector_owns_its_place_once_it_moves_the_button_and_clicks
 	let out = run(
 		r#"
 		local fired = {}
-		Polestar.On("POLESTAR_HIDDEN", function(hidden) fired[#fired + 1] = hidden and "hidden" or "shown" end)
-		local b = stub.frame("PolestarMinimapButton")
+		HopHopQuest.On("HOPHOPQUEST_HIDDEN", function(hidden) fired[#fired + 1] = hidden and "hidden" or "shown" end)
+		local b = stub.frame("HopHopQuestMinimapButton")
 		local collected = b:IsObjectType("Button") and b:GetParent() == Minimap and not b:GetName():match("%d$") and b:GetWidth() >= 20 and b.Icon ~= nil
 		local function at() local p, rel, _, x, y = b:GetPoint(1); return { p, rel == Minimap, x, y } end
 		-- A flyout: reparented into the collector's panel, in a grid cell.
@@ -367,20 +367,20 @@ fn a_minimap_button_collector_owns_its_place_once_it_moves_the_button_and_clicks
 		b:GetScript("OnDragStop")(b)
 		Minimap:SetSize(280, 280)
 		stub.RunScript(Minimap, "OnSizeChanged", 280, 280)
-		Polestar.Set("maps.minimapButtonAngle", 90)
+		HopHopQuest.Set("maps.minimapButtonAngle", 90)
 		local inFlyout = at()
 		b:Click("LeftButton")
 		b:Click("RightButton")
-		local menu = Polestar.Widgets.MenuShown(b)
-		Polestar.Widgets.HideMenu()
+		local menu = HopHopQuest.Widgets.MenuShown(b)
+		HopHopQuest.Widgets.HideMenu()
 		-- A row on the minimap: back on Minimap, anchored by the collector.
 		b:SetParent(Minimap)
 		b:ClearAllPoints()
 		b:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMLEFT", 0, 30)
 		Minimap:SetSize(300, 300)
 		stub.RunScript(Minimap, "OnSizeChanged", 300, 300)
-		Polestar.Set("maps.minimapButtonAngle", 180)
-		emit({ collected = collected, dragged = dragged, angle = Polestar.Get("maps.minimapButtonAngle"), inFlyout = inFlyout,
+		HopHopQuest.Set("maps.minimapButtonAngle", 180)
+		emit({ collected = collected, dragged = dragged, angle = HopHopQuest.Get("maps.minimapButtonAngle"), inFlyout = inFlyout,
 			parent = b:GetParent() == Minimap, onRow = at(), fired = fired, menu = menu })"#,
 		None,
 	);
@@ -390,7 +390,7 @@ fn a_minimap_button_collector_owns_its_place_once_it_moves_the_button_and_clicks
 	assert_eq!(out["inFlyout"], json!(["TOPLEFT", false, 4, -4]), "neither a resize nor a new angle moves it out of the grid");
 	assert_eq!(out["onRow"], json!(["BOTTOMRIGHT", true, 0, 30]), "nor off the collector's row");
 	assert_eq!(out["fired"], json!(["hidden"]));
-	assert_eq!(out["menu"], true, "right-click still opens Polestar's menu");
+	assert_eq!(out["menu"], true, "right-click still opens HopHopQuest's menu");
 }
 
 // ---------------------------------------------------------------------------
@@ -405,31 +405,31 @@ local recs = {
 	molten = { key = "molten", name = "Molten Core", kind = "raid", levels = { 60, 60, 60 } }, -- no entrance known
 }
 local loaded = false
-Polestar.Codex = {
+HopHopQuest.Codex = {
 	IsLoaded = function() return loaded end,
-	Load = function() CODEX_LOADS = CODEX_LOADS + 1; loaded = true; Polestar.Fire("CODEX_LOADED", {}); return true end,
+	Load = function() CODEX_LOADS = CODEX_LOADS + 1; loaded = true; HopHopQuest.Fire("CODEX_LOADED", {}); return true end,
 	Each = function(kind, fn) if kind == "instance" then for k, r in pairs(recs) do fn(k, r.name) end end end,
 	Instance = function(k) return recs[k] end,
 }
 "#;
 
-const DUNGEON_PINS: Option<&str> = Some("PolestarDB = { schema = 1, settings = { maps = { dungeonPins = true } } }");
+const DUNGEON_PINS: Option<&str> = Some("HopHopQuestDB = { schema = 1, settings = { maps = { dungeonPins = true } } }");
 
 #[test]
 fn dungeon_pins_the_codex_loads_only_when_the_world_map_opens_one_pin_per_known_entrance() {
 	let out = run(
 		&(CODEX.to_string()
 			+ r#"
-		local P = Polestar.Pins
+		local P = HopHopQuest.Pins
 		local atLogin = { loads = CODEX_LOADS, layer = P.GetLayer("maps.dungeons") ~= nil }
 		WorldMapFrame:Hide()
 		m.showMap(9000)
 		local layer = P.GetLayer("maps.dungeons")
 		local keys = {}
 		for _, p in ipairs(layer) do keys[#keys + 1] = p.key .. "@" .. p.x .. "," .. p.y .. ":" .. p.icon end
-		local r, g, b = Polestar.Theme.Color("dungeon")
+		local r, g, b = HopHopQuest.Theme.Color("dungeon")
 		local color = layer[1].color[1] == r and layer[1].color[2] == g and layer[1].color[3] == b
-		Polestar.Set("maps.dungeonPins", false)
+		HopHopQuest.Set("maps.dungeonPins", false)
 		local off = P.GetLayer("maps.dungeons") == nil
 		emit({ atLogin = atLogin, loads = CODEX_LOADS, keys = keys, color = color, off = off })"#),
 		DUNGEON_PINS,
@@ -446,7 +446,7 @@ fn with_dungeon_pins_off_the_world_map_opening_never_loads_the_codex() {
 	let out = run(
 		&(CODEX.to_string()
 			+ r#"
-		Polestar.Set("maps.dungeonPins", false)
+		HopHopQuest.Set("maps.dungeonPins", false)
 		WorldMapFrame:Hide()
 		m.showMap(9000)
 		emit({ loads = CODEX_LOADS })"#),
@@ -460,14 +460,14 @@ fn a_dungeon_pin_opens_its_dungeon_page_without_the_dungeons_module_or_with_shif
 	let out = run(
 		&(CODEX.to_string()
 			+ r#"
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		local opened = {}
-		Polestar.Dungeons = { IsEnabled = function() return true end, Open = function(key) opened[#opened + 1] = key; return true end }
+		HopHopQuest.Dungeons = { IsEnabled = function() return true end, Open = function(key) opened[#opened + 1] = key; return true end }
 		local targets = {}
-		Polestar.Nav.SetTarget = function(map, x, y, label) targets[#targets + 1] = label .. "@" .. map .. ":" .. x .. "," .. y end
-		Polestar.Maps.RefreshDungeonPins()
+		HopHopQuest.Nav.SetTarget = function(map, x, y, label) targets[#targets + 1] = label .. "@" .. map .. ":" .. x .. "," .. y end
+		HopHopQuest.Maps.RefreshDungeonPins()
 		local byKey = {}
-		for _, p in ipairs(Polestar.Pins.GetLayer("maps.dungeons")) do byKey[p.key] = p end
+		for _, p in ipairs(HopHopQuest.Pins.GetLayer("maps.dungeons")) do byKey[p.key] = p end
 		local dm, hot = byKey.deadmines, byKey["hall-of-thanes"]
 		local tip = {}
 		local t = {}
@@ -479,9 +479,9 @@ fn a_dungeon_pin_opens_its_dungeon_page_without_the_dungeons_module_or_with_shif
 		stub.keys.shift = true
 		dm.onClick("LeftButton")
 		stub.keys.shift = false
-		Polestar.Dungeons = nil
-		Polestar.Maps.RefreshDungeonPins()
-		for _, p in ipairs(Polestar.Pins.GetLayer("maps.dungeons")) do if p.key == "deadmines" then p.onClick("LeftButton") end end
+		HopHopQuest.Dungeons = nil
+		HopHopQuest.Maps.RefreshDungeonPins()
+		for _, p in ipairs(HopHopQuest.Pins.GetLayer("maps.dungeons")) do if p.key == "deadmines" then p.onClick("LeftButton") end end
 		emit({ page = dm.page, opened = opened, targets = targets, tip = tip })"#),
 		DUNGEON_PINS,
 	);
@@ -498,16 +498,16 @@ fn show_on_map_pins_the_dungeon_s_entrance_in_focus_until_the_map_closes_2780() 
 	let out = run(
 		&(CODEX.to_string()
 			+ r#"
-		Polestar.Codex.Load()
-		local P = Polestar.Pins
+		HopHopQuest.Codex.Load()
+		local P = HopHopQuest.Pins
 		WorldMapFrame:Hide()
 		m.showMap(9000)
-		local ok = Polestar.Maps.ShowDungeonEntrance("deadmines", 9000, 42.5, 71.7)
+		local ok = HopHopQuest.Maps.ShowDungeonEntrance("deadmines", 9000, 42.5, 71.7)
 		local l = P.GetLayer("maps.dungeonShown")
 		local pin = l and l[1] or {}
 		local shown = { ok = ok, n = l and #l, key = pin.key, at = pin.x .. "," .. pin.y, icon = pin.icon, state = pin.state, glow = pin.glow, all = P.GetLayer("maps.dungeons") ~= nil }
 		WorldMapFrame:Hide()
-		emit({ shown = shown, closed = P.GetLayer("maps.dungeonShown") == nil, unknown = Polestar.Maps.ShowDungeonEntrance("nowhere", 9000, 1, 1) })"#),
+		emit({ shown = shown, closed = P.GetLayer("maps.dungeonShown") == nil, unknown = HopHopQuest.Maps.ShowDungeonEntrance("nowhere", 9000, 1, 1) })"#),
 		None,
 	);
 	assert_eq!(
@@ -520,13 +520,13 @@ fn show_on_map_pins_the_dungeon_s_entrance_in_focus_until_the_map_closes_2780() 
 }
 
 // Fitz in game (0.3.6, the button in EllesmereUIMinimap's button bar): on hover the button showed a flat accent
-// disc where its logo was. The logo and the hover resolve to Polestar's own files, and the hover's 25 % is in its
+// disc where its logo was. The logo and the hover resolve to HopHopQuest's own files, and the hover's 25 % is in its
 // colour, so a bar that sets our regions back to full alpha cannot turn it into an opaque disc.
 #[test]
-fn the_minimap_button_s_logo_and_hover_are_polestar_s_files_the_hover_a_quarter_strong_even_shown_at_full_alpha() {
+fn the_minimap_button_s_logo_and_hover_are_hophopquest_s_files_the_hover_a_quarter_strong_even_shown_at_full_alpha() {
 	let out = run(
 		r##"
-		local b = stub.frame("PolestarMinimapButton")
+		local b = stub.frame("HopHopQuestMinimapButton")
 		local function look()
 			local r, g, bl, a = b.Hover:GetVertexColor()
 			return { icon = b.Icon:GetTexture(), hover = b.Hover:GetTexture(), layer = b.Hover:GetDrawLayer(),
@@ -540,7 +540,7 @@ fn the_minimap_button_s_logo_and_hover_are_polestar_s_files_the_hover_a_quarter_
 		-- A bar showing every region of the button at full alpha.
 		for _, region in ipairs({ b:GetRegions() }) do region:SetAlpha(1) end
 		r.bar = look()
-		Polestar.Theme.Refresh()
+		HopHopQuest.Theme.Refresh()
 		r.repainted = look()
 		-- Leatrix Plus's Enhance minimap stands a proxy in for the button, its icon _G[name .. "Icon"]'s texture, else
 		-- the last region under 30 wide (CreateBadButton): before the logo was named, that was the hover's circle.
@@ -562,16 +562,16 @@ fn the_minimap_button_s_logo_and_hover_are_polestar_s_files_the_hover_a_quarter_
 			end
 			return finalTex
 		end
-		r.proxy = leatrixIcon("PolestarMinimapButton")
-		r.named = _G.PolestarMinimapButtonIcon == b.Icon
+		r.proxy = leatrixIcon("HopHopQuestMinimapButton")
+		r.named = _G.HopHopQuestMinimapButtonIcon == b.Icon
 		emit(r)"##,
 		None,
 	);
-	assert!(out["proxy"].as_str().unwrap().ends_with("Polestar\\Media\\UI\\logo"), "a proxy shows the logo: {}", out["proxy"]);
+	assert!(out["proxy"].as_str().unwrap().ends_with("HopHopQuest\\Media\\UI\\logo"), "a proxy shows the logo: {}", out["proxy"]);
 	assert_eq!(out["named"], true);
 	let rest = &out["rest"];
-	assert!(rest["icon"].as_str().unwrap().ends_with("Polestar\\Media\\UI\\logo"), "{rest}");
-	assert!(rest["hover"].as_str().unwrap().ends_with("Polestar\\Media\\UI\\circle"));
+	assert!(rest["icon"].as_str().unwrap().ends_with("HopHopQuest\\Media\\UI\\logo"), "{rest}");
+	assert!(rest["hover"].as_str().unwrap().ends_with("HopHopQuest\\Media\\UI\\circle"));
 	assert_eq!(rest["layer"], "HIGHLIGHT");
 	for k in ["rest", "enter", "leave", "bar", "repainted"] {
 		assert!((out[k]["strength"].as_f64().unwrap() - 0.25).abs() < 1e-6, "{k}: the hover at 25 %: {}", out[k]);

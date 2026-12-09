@@ -21,7 +21,7 @@ end }
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/ghost", pack = "test", title = "Ghost", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Camp", goals = {
@@ -39,16 +39,16 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/ghost" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/ghost" }"#.into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E, Nav = Polestar.Engine, Polestar.Nav
+E, Nav = HopHopQuest.Engine, HopHopQuest.Nav
 -- Every new target the arrow took (the Engine announces its own waypoints too, under the corpse: not counted).
 shown, last = {{}}, nil
-Polestar.On("WAYPOINT_CHANGED", function()
+HopHopQuest.On("WAYPOINT_CHANGED", function()
 	local t = Nav.GetTarget()
 	if t ~= last then last = t; shown[#shown + 1] = t and t.label or false end
 end)
@@ -84,7 +84,7 @@ fn a_ghost_s_arrow_stays_on_the_corpse_through_step_changes_goals_and_picked_poi
 		emit(look())
 		-- Points picked as a ghost: a goal in the guide window, /way.
 		Nav.SetTarget(1429, 50, 50, "Giver")
-		Polestar.RunCommand("way 20 20 Somewhere"); stub.advance(0)
+		HopHopQuest.RunCommand("way 20 20 Somewhere"); stub.advance(0)
 		emit(look())
 		flush()
 		emit(look())

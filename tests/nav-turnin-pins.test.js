@@ -12,9 +12,9 @@ const { runAddon } = require('./helpers/lua');
 function run(script) {
 	return runAddon({
 		stubs: ['stub_nav.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
 		login: true,
-		script: `local N, nav, P = Polestar.Nav, stub.nav, Polestar.Pins
+		script: `local N, nav, P = HopHopQuest.Nav, stub.nav, HopHopQuest.Pins
 local function wp(wx, wy, label, extra)
 	local m, x, y = nav.mapPoint(wx, wy)
 	local t = { map = m, x = x, y = y, label = label, stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 }

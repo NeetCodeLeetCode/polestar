@@ -12,7 +12,7 @@ const ADDON = path.join(__dirname, '..', 'addon');
 const GAME_OWN = [
 	'Bind a key to the target button (Options > Keybindings',
 	"Browsing the guide needs the game's gamepad interface (Options, Gamepad",
-	"Off, Polestar uses the gamepad only with the game's gamepad interface (Options, Gamepad",
+	"Off, HopHopQuest uses the gamepad only with the game's gamepad interface (Options, Gamepad",
 	'Options button',
 ];
 
@@ -32,7 +32,7 @@ test('no player-facing string names the window "Options"', () => {
 			if (/^\s*--/.test(line)) return;
 			for (const m of line.matchAll(/L\["((?:[^"\\]|\\.)*)"\]/g)) {
 				const key = m[1];
-				if (!/\bOptions\b|\bPolestar options\b|\boptions page\b/.test(key)) continue;
+				if (!/\bOptions\b|\bHopHopQuest options\b|\boptions page\b/.test(key)) continue;
 				if (GAME_OWN.some((g) => key.startsWith(g))) continue;
 				found.push(`${path.relative(ADDON, file)}:${i + 1}: ${key.slice(0, 60)}`);
 			}
@@ -44,7 +44,7 @@ test('no player-facing string names the window "Options"', () => {
 test('every locale names the window with one word in its toc and its Settings key', () => {
 	const WORD = { deDE: 'Einstellungen', esES: 'Ajustes', esMX: 'Configuración', frFR: 'Réglages', koKR: '설정', ptBR: 'Configurações', ruRU: 'Настройки', zhCN: '设置', zhTW: '設定' };
 	for (const [loc, word] of Object.entries(WORD)) {
-		const text = fs.readFileSync(path.join(ADDON, `Polestar_${loc}`, 'Interface.lua'), 'utf8');
+		const text = fs.readFileSync(path.join(ADDON, `HopHopQuest_${loc}`, 'Interface.lua'), 'utf8');
 		assert.ok(text.includes(`L["Settings"] = "${word}"`), `${loc}: Settings is ${word}`);
 	}
 });

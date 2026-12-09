@@ -6,12 +6,12 @@ use forge_addontest::{emitted, truthy, Addon, RunAddon};
 use serde_json::{json, Value};
 
 fn nav_run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_nav.lua"], addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])], script: script.into(), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_nav.lua"], addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])], script: script.into(), ..Default::default() }).remove(0)
 }
 
 #[test]
 fn the_committed_traveldata_lua_is_loaded_by_the_addon_with_the_real_network() {
-	let counts = nav_run("emit({ Polestar.Nav.travel.Counts() })");
+	let counts = nav_run("emit({ HopHopQuest.Nav.travel.Counts() })");
 	let (taxi, transports, inns) = (&counts[0], &counts[1], &counts[2]);
 	assert!(taxi.as_f64().is_some_and(|n| n >= 50.0), "{taxi} flight masters");
 	assert!(transports.as_f64().is_some_and(|n| n >= 8.0), "{transports} transports");
@@ -20,7 +20,7 @@ fn the_committed_traveldata_lua_is_loaded_by_the_addon_with_the_real_network() {
 	let names = nav_run(
 		r#"
 			local out = {}
-			for _, inn in ipairs(Polestar.Nav.GetTravelData().inns) do
+			for _, inn in ipairs(HopHopQuest.Nav.GetTravelData().inns) do
 				if inn.npc == 6734 then out = inn.names end
 			end
 			emit(out)"#,
@@ -33,7 +33,7 @@ fn committed_inns() -> Vec<Value> {
 	let v = nav_run(
 		r#"
 			local out = {}
-			for _, inn in ipairs(Polestar.Nav.GetTravelData().inns) do out[#out + 1] = { npc = inn.npc, area = inn.area or false, names = inn.names } end
+			for _, inn in ipairs(HopHopQuest.Nav.GetTravelData().inns) do out[#out + 1] = { npc = inn.npc, area = inn.area or false, names = inn.names } end
 			emit(out)"#,
 	);
 	v.as_array().cloned().unwrap_or_default()
@@ -53,7 +53,7 @@ fn the_committed_traveldata_lua_gives_the_tram_and_zeppelin_ends_their_floor_the
 	let ends = nav_run(
 		r#"
 			local out = {}
-			for _, t in ipairs(Polestar.Nav.GetTravelData().transports) do
+			for _, t in ipairs(HopHopQuest.Nav.GetTravelData().transports) do
 				out[t.id] = { t.a.z or false, t.b.z or false }
 			end
 			emit(out)"#,
@@ -70,7 +70,7 @@ fn the_committed_traveldata_lua_has_the_forever_ships_on_their_dock_maps() {
 	let ships = nav_run(
 		r#"
 			local out = {}
-			for _, t in ipairs(Polestar.Nav.GetTravelData().transports) do
+			for _, t in ipairs(HopHopQuest.Nav.GetTravelData().transports) do
 				out[t.id] = { t.faction, t.a.map, t.a.f, t.b.map, t.b.f, t.ab, t.ba, t.waitA, t.waitB }
 			end
 			emit(out)"#,
@@ -101,16 +101,16 @@ fn the_committed_traveldata_lua_has_the_forever_ships_on_their_dock_maps() {
 // zeppelin or an airship, the master on the tower or platform beside the ship.
 #[test]
 fn every_ship_s_end_in_the_committed_traveldata_lua_is_where_the_ship_stops_4344() {
-	let file = forge_addontest::run::root().join("addon/Polestar/Nav/TravelData.lua");
+	let file = forge_addontest::run::root().join("addon/HopHopQuest/Nav/TravelData.lua");
 	let out = nav_run(&format!(
 		r#"
 		local got
-		local T = Polestar.Transit
+		local T = HopHopQuest.Transit
 		local reg = T.Register
 		T.Register = function(d) got = d; return reg(d) end
-		assert(loadfile({}))("Polestar", Polestar)
+		assert(loadfile({}))("HopHopQuest", HopHopQuest)
 		local far, seen, done = {{}}, 0, {{}}
-		for _, t in ipairs(Polestar.Nav.GetTravelData().transports) do
+		for _, t in ipairs(HopHopQuest.Nav.GetTravelData().transports) do
 			local s = got.services[t.id]
 			local r = s and s.routes and s.routes[1]
 			local route = r and got.routes[r.route]
@@ -140,7 +140,7 @@ fn every_ship_s_end_in_the_committed_traveldata_lua_is_where_the_ship_stops_4344
 fn in_powderfuse_port_the_walk_to_the_boat_ends_where_it_docks_4344() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: r#"
 			local nav = stub.nav
@@ -151,9 +151,9 @@ fn in_powderfuse_port_the_walk_to_the_boat_ends_where_it_docks_4344() {
 			local C = nav.Compat
 			local _, wx, wy = C.MapToWorld(2548, 77.5, 52, "l") -- in the port, 100 yd inland from Whizzbuzz
 			nav.place(wx, wy, 0)
-			Polestar.Nav.SetTarget(1446, 52.5, 28, "Gadgetzan", "e")
+			HopHopQuest.Nav.SetTarget(1446, 52.5, 28, "Gadgetzan", "e")
 			local _, mx, my = C.MapToWorld(2548, 80.27, 54.34, "l")
-			local out, legs = {}, Polestar.Nav.GetRoute() or {}
+			local out, legs = {}, HopHopQuest.Nav.GetRoute() or {}
 			for i, l in ipairs(legs) do
 				local nxt = legs[i + 1]
 				if l.kind == "walk" and nxt and nxt.transport then
@@ -177,7 +177,7 @@ fn in_powderfuse_port_the_walk_to_the_boat_ends_where_it_docks_4344() {
 fn the_committed_traveldata_lua_keeps_every_era_flight_master_and_flight_as_it_was() {
 	let out = nav_run(
 		r#"
-			local d = Polestar.Nav.GetTravelData()
+			local d = HopHopQuest.Nav.GetTravelData()
 			local forever = { [559] = true, [3203] = true, [3242] = true, [3276] = true }
 			local out = { nodes = 0, flights = 0, legs = {} }
 			for _, n in ipairs(d.taxi) do
@@ -235,10 +235,10 @@ fn the_committed_traveldata_lua_has_the_flight_points_forever_added_on_their_liv
 			local nav = stub.nav
 			nav.maps[2548] = { c = 0, top = -6466.666, bottom = -9700, left = -1891.666, right = -6741.666, name = "Riverglades" }
 			nav.maps[2482] = { c = 1, top = 6304.166, bottom = 3989.583, left = -922.916, right = -4395.834, name = "Mount Hyjal" }
-			local d = Polestar.Nav.GetTravelData()
+			local d = HopHopQuest.Nav.GetTravelData()
 			local out = {}
 			for _, id in ipairs({ 3203, 3276, 559, 3242 }) do
-				local n = Polestar.Nav.GetTaxiNode(id)
+				local n = HopHopQuest.Nav.GetTaxiNode(id)
 				local to, from = {}, {}
 				local list = d.flights[id] or {}
 				for i = 1, #list - 1, 2 do to[#to + 1] = list[i] .. ":" .. list[i + 1] end
@@ -273,7 +273,7 @@ fn stonard_is_walkable_for_both_factions() {
 	let out = nav_run(
 		r#"
 		stub.nav.useGameGround()
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		local a = N.GetTaxiNode(56)
 		local inn
 		for _, p in ipairs(N.GetTravelData().inns) do if p.npc == 6930 then inn = p end end
@@ -293,7 +293,7 @@ fn stonard_is_walkable_for_both_factions() {
 fn doras_boards_the_offered_flight_to_freewind_without_a_known_connection() {
 	let out = nav_run(
 		r#"
-		local N, nav = Polestar.Nav, stub.nav
+		local N, nav = HopHopQuest.Nav, stub.nav
 		nav.useGameGround()
 		nav.faction, nav.level = "Horde", 34
 		-- #3062: Orgrimmar 45.44,63.90 to the Silithid Invader at 65.21,85.89 in Thousand Needles.
@@ -337,7 +337,7 @@ fn doras_boards_the_offered_flight_to_freewind_without_a_known_connection() {
 fn from_stonard_a_horde_character_who_knows_rog_mar_flies_there() {
 	let out = nav_run(
 		r#"
-			local N, nav = Polestar.Nav, stub.nav
+			local N, nav = HopHopQuest.Nav, stub.nav
 			nav.useGameGround()
 			nav.faction, nav.level = "Horde", 45
 			nav.place(-10457, -3279, 0)
@@ -414,7 +414,7 @@ fn the_committed_traveldata_lua_has_the_riverglades_inns_and_a_character_bound_a
 	let rows = nav_run(
 		r#"
 			local out = {}
-			for _, inn in ipairs(Polestar.Nav.GetTravelData().inns) do
+			for _, inn in ipairs(HopHopQuest.Nav.GetTravelData().inns) do
 				if inn.map == 2548 then out[#out + 1] = { inn.npc, inn.names[1], inn.area or false, inn.f or false } end
 			end
 			table.sort(out, function(a, b) return a[1] < b[1] end)
@@ -424,7 +424,7 @@ fn the_committed_traveldata_lua_has_the_riverglades_inns_and_a_character_bound_a
 	let hearth = |faction: &str, bind: &str, x: f64, y: f64| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_nav.lua"],
-			addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 			login: true,
 			script: format!(
 				r#"
@@ -433,8 +433,8 @@ fn the_committed_traveldata_lua_has_the_riverglades_inns_and_a_character_bound_a
 				nav.faction, nav.bind = "{faction}", "{bind}"
 				nav.items[6948] = 1
 				nav.place(1806, -4382, 1) -- Orgrimmar
-				Polestar.Nav.SetTarget(2548, {x}, {y}, "{bind}")
-				local legs, ci = Polestar.Nav.GetRoute()
+				HopHopQuest.Nav.SetTarget(2548, {x}, {y}, "{bind}")
+				local legs, ci = HopHopQuest.Nav.GetRoute()
 				local l = legs and legs[ci or 1]
 				emit({{ l and l.kind or false, l and l.to and l.to.npc or false }})"#
 			),
@@ -455,7 +455,7 @@ fn from_the_valanaar_skydocks_the_skyborne_ride_the_airships_to_dalaran_and_to_n
 	let ride = |faction: &str, map: u32, x: f64, y: f64, f: &str| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_nav.lua"],
-			addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 			login: true,
 			script: format!(
 				r#"
@@ -467,8 +467,8 @@ fn from_the_valanaar_skydocks_the_skyborne_ride_the_airships_to_dalaran_and_to_n
 				nav.faction = "{faction}"
 				local _, wx, wy = nav.Compat.MapToWorld(2521, 61.8, 82.4, "l") -- between the two skydocks
 				nav.place(wx, wy, 2991)
-				Polestar.Nav.SetTarget({map}, {x}, {y}, "There", {f})
-				local legs = Polestar.Nav.GetRoute()
+				HopHopQuest.Nav.SetTarget({map}, {x}, {y}, "There", {f})
+				local legs = HopHopQuest.Nav.GetRoute()
 				local out = {{}}
 				for _, l in ipairs(legs or {{}}) do
 					out[#out + 1] = {{ l.kind, l.transport and l.transport.id or false }}
@@ -496,7 +496,7 @@ fn from_the_valanaar_skydocks_the_skyborne_ride_the_airships_to_dalaran_and_to_n
 fn from_lorthunas_terrace_to_elaadrin_in_valanaar_the_route_takes_the_portal_down_never_the_hearthstone() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: r#"
 			local nav = stub.nav
@@ -509,15 +509,15 @@ fn from_lorthunas_terrace_to_elaadrin_in_valanaar_the_route_takes_the_portal_dow
 			nav.Compat.GetAreaName = function(id) return id == 16630 and "Rohashi Spires" or nil end
 			local _, wx, wy = stub.nav.Compat.MapToWorld(2521, 74.87, 53.02, "l")
 			nav.place(wx, wy, 2991)
-			Polestar.Nav.SetTarget(2521, 66.63, 79.94, "Elaadrin Evengale", "l")
-			local legs, ci = Polestar.Nav.GetRoute()
+			HopHopQuest.Nav.SetTarget(2521, 66.63, 79.94, "Elaadrin Evengale", "l")
+			local legs, ci = HopHopQuest.Nav.GetRoute()
 			local r = { kinds = {}, transports = {} }
 			for i = ci or 1, legs and #legs or 0 do
 				r.kinds[#r.kinds + 1] = legs[i].kind
 				if legs[i].transport then r.transports[#r.transports + 1] = tostring(legs[i].transport.id) end
 			end
 			local ids = {}
-			for _, p in ipairs(Polestar.Nav.GetTravelData().portals) do ids[#ids + 1] = p.id end
+			for _, p in ipairs(HopHopQuest.Nav.GetTravelData().portals) do ids[#ids + 1] = p.id end
 			r.portals = ids
 			emit(r)"#
 			.into(),
@@ -541,7 +541,7 @@ fn from_lorthunas_terrace_to_elaadrin_in_valanaar_the_route_takes_the_portal_dow
 fn skyborne_route(faction: &str, race: &str, from: (u32, f64, f64, &str), to: (u32, f64, f64, &str)) -> Vec<String> {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: format!(
 			r#"
@@ -552,8 +552,8 @@ fn skyborne_route(faction: &str, race: &str, from: (u32, f64, f64, &str), to: (u
 			nav.faction, nav.race = "{faction}", "{race}"
 			local _, wx, wy = nav.Compat.MapToWorld({fm}, {fx}, {fy}, "{ff}")
 			nav.place(wx, wy, 0)
-			Polestar.Nav.SetTarget({tm}, {tx}, {ty}, "There", "{tf}")
-			local legs, ci = Polestar.Nav.GetRoute()
+			HopHopQuest.Nav.SetTarget({tm}, {tx}, {ty}, "There", "{tf}")
+			local legs, ci = HopHopQuest.Nav.GetRoute()
 			local out = {{ "none" }}
 			for i = ci or 1, legs and #legs or 0 do
 				if legs[i].transport then out[#out + 1] = legs[i].transport.id end

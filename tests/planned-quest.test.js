@@ -19,8 +19,8 @@ function luaFiles(dir, out = []) {
 
 function filesWith(re) {
 	const hits = [];
-	for (const file of luaFiles(path.join(ROOT, 'addon', 'Polestar'))) {
-		const rel = path.relative(ROOT, file).replace(/\\/g, '/').replace('addon/Polestar/', '');
+	for (const file of luaFiles(path.join(ROOT, 'addon', 'HopHopQuest'))) {
+		const rel = path.relative(ROOT, file).replace(/\\/g, '/').replace('addon/HopHopQuest/', '');
 		const has = fs.readFileSync(file, 'utf8').split('\n').some((l) => !/^\s*--/.test(l) && re.test(l));
 		if (has) hits.push(rel);
 	}
@@ -37,6 +37,6 @@ test('only RoutePlan asks the loaded guide for the quests it names (Engine.Guide
 });
 
 test('the player log asks RoutePlan.Planned for "off the guide"', () => {
-	const src = fs.readFileSync(path.join(ROOT, 'addon/Polestar/Core/PlayerLog.lua'), 'utf8');
+	const src = fs.readFileSync(path.join(ROOT, 'addon/HopHopQuest/Core/PlayerLog.lua'), 'utf8');
 	assert.match(src, /P\.Planned\(q\)/);
 });

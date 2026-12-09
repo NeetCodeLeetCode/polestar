@@ -14,9 +14,9 @@ w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.level = 1
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({
 	id = "test/skipped-for-you", pack = "test", title = "Skipped for you", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ title = "Deputy Willem", goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem" } } },
@@ -31,11 +31,11 @@ stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)`;
 test('the step counter, the tab tooltip and the progress bar count a skipped-for-you step alike', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `${GUIDE}
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 E.SetGuide("test/skipped-for-you"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 local function read()
 	GF.Render(); GF.Layout(); stub.advance(1)
 	local done, total = E.GetProgress()

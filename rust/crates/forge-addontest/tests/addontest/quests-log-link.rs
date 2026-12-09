@@ -19,7 +19,7 @@ fn run(script: &str, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Quests/QuestLogLink.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Quests/QuestLogLink.lua"])],
 		login: true,
 		script: format!(
 			"local w = stub.world\nlocal base = #stub.messages\nlocal function said() local out = {{}} for i = base + 1, #stub.messages do out[#out + 1] = stub.messages[i] end return out end\n{script}"
@@ -34,7 +34,7 @@ fn a_quest_in_the_log_opens_the_quest_log_at_that_quest() {
 	let out = run(
 		r#"
 		w.onQuest(33, { 10 }, "Wolves Across the Border")
-		local shown = Polestar.ShowInQuestLog(33)
+		local shown = HopHopQuest.ShowInQuestLog(33)
 		emit({ shown = shown, opened = opened, chat = #said() })"#,
 		OPENER,
 	);
@@ -46,8 +46,8 @@ fn a_quest_not_in_the_log_is_named_in_chat_and_nothing_opens() {
 	let out = run(
 		r#"
 		w.titles[47] = "Gold Dust Exchange"
-		local named = Polestar.ShowInQuestLog(47)
-		local unnamed = Polestar.ShowInQuestLog(99999)
+		local named = HopHopQuest.ShowInQuestLog(47)
+		local unnamed = HopHopQuest.ShowInQuestLog(99999)
 		emit({ named = named, unnamed = unnamed, opened = #opened, chat = said() })"#,
 		OPENER,
 	);
@@ -69,8 +69,8 @@ fn in_combat_the_quest_log_opens_when_combat_ends() {
 		w.onQuest(33, { 10 })
 		w.onQuest(40, { 1 })
 		stub.inCombat = true
-		local first = Polestar.ShowInQuestLog(33)
-		Polestar.ShowInQuestLog(40)
+		local first = HopHopQuest.ShowInQuestLog(33)
+		HopHopQuest.ShowInQuestLog(40)
 		local during = #opened
 		local chat = said()[1]
 		stub.inCombat = false
@@ -91,14 +91,14 @@ fn the_menu_entry_shows_in_quest_log_through_the_helper() {
 	let out = run(
 		r#"
 		w.onQuest(33, { 10 })
-		local item = Polestar.QuestLogMenuItem(33)
-		local away = Polestar.QuestLogMenuItem(47)
-		local real, asked = Polestar.ShowInQuestLog, {}
-		Polestar.ShowInQuestLog = function(q) asked[#asked + 1] = q; return real(q) end
+		local item = HopHopQuest.QuestLogMenuItem(33)
+		local away = HopHopQuest.QuestLogMenuItem(47)
+		local real, asked = HopHopQuest.ShowInQuestLog, {}
+		HopHopQuest.ShowInQuestLog = function(q) asked[#asked + 1] = q; return real(q) end
 		item.onClick(item)
 		C_Map.OpenWorldMap = nil
 		emit({ text = item.text, disabled = item.disabled or false, awayDisabled = away.disabled, asked = asked, opened = opened,
-			noOpener = Polestar.QuestLogMenuItem(33) == nil })"#,
+			noOpener = HopHopQuest.QuestLogMenuItem(33) == nil })"#,
 		OPENER,
 	);
 	assert_eq!(out, json!({ "text": "Show in quest log", "disabled": false, "awayDisabled": true, "asked": [33], "opened": [33], "noOpener": true }));

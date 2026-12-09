@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: HopHopQuest Travel (local)
+## Notes: Zone crossings for HopHopQuest's travel planner, built from an optional local crossings file. Local use only.
+## Author: HopHopQuest
+## Version: 0.2.6
+## Category: HopHopQuest
+## Group: HopHopQuest
+## Dependencies: HopHopQuest
+
+Crossings.lua

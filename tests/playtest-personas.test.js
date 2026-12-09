@@ -1,5 +1,5 @@
 'use strict';
-// polestar playtest --persona (tools/lib/playtest-personas.js): the imperfect
+// hophopquest playtest --persona (tools/lib/playtest-personas.js): the imperfect
 // players. Their tables and variants from a guide and the data; a play that
 // loses the item a direct hand-in takes is stuck unless the hand-in's step
 // waits for the item (An Apple Treat); the command's options.

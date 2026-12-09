@@ -1,6 +1,6 @@
-//! The game's looks as a login builds them (#1802): the look is in PolestarDB before ADDON_LOADED, not switched
+//! The game's looks as a login builds them (#1802): the look is in HopHopQuestDB before ADDON_LOADED, not switched
 //! to. The guide window was skinned before it was marked the guide window, so its first paint was the big windows'
-//! (Theme/Looks/GameSkins.lua BIG: a "Polestar" title bar and a drag strip 500 levels over the window), which
+//! (Theme/Looks/GameSkins.lua BIG: a "HopHopQuest" title bar and a drag strip 500 levels over the window), which
 //! nothing took away: the strip lay over the bottom row of the card above the window (Later, Turn these off; the
 //! level-up spells, old ranks and update cards too). And the banner's close in the game's looks: at its own 24 unit
 //! target the red button stood larger than the card's and anything round it. Against the real Core + Theme + UI
@@ -35,11 +35,11 @@ const SCRIPT: &str = r#"
 uistub.install()
 stub.login()
 stub.advance(1)
-local T, GF, CT = Polestar.Theme, Polestar.UI.GuideFrame, Polestar.UI.ClassToast
+local T, GF, CT = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame, HopHopQuest.UI.ClassToast
 local F = GF.frame
 -- A card with a bottom row above the window, and a closed tab's banner ("Closed …", Reopen) on it.
 uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
-Polestar.Fire("TAB_CLOSED", uistub.tailoring)
+HopHopQuest.Fire("TAB_CLOSED", uistub.tailoring)
 CT.ShowCard({ head = "ACTION BARS", title = "1 spell on your bars is an old rank", quiet = true,
 	act = { label = "Upgrade", run = function() end }, later = { label = "Later" }, off = { label = "Turn these off", run = function() end } })
 stub.advance(1)
@@ -143,8 +143,8 @@ fn login(look: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: BEFORE.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: vec![("Polestar".to_string(), format!("PolestarDB = {{ schema = 1, welcomeSeen = 1, settings = {{ ui = {{ skin = \"{look}\" }} }} }}"))],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: vec![("HopHopQuest".to_string(), format!("HopHopQuestDB = {{ schema = 1, welcomeSeen = 1, settings = {{ ui = {{ skin = \"{look}\" }} }} }}"))],
 		script: format!("{BIG}\n{SCRIPT}"),
 		..Default::default()
 	})
@@ -179,8 +179,8 @@ fn in_the_game_s_looks_the_banner_s_close_is_drawn_as_the_card_s() {
 }
 
 #[test]
-fn polestar_s_own_look_keeps_the_banner_s_24_unit_close_and_its_glyph() {
-	let out = login("polestar");
+fn hophopquest_s_own_look_keeps_the_banner_s_24_unit_close_and_its_glyph() {
+	let out = login("hophopquest");
 	assert_eq!(out["big"], "");
 	assert_eq!(out["banner"], "closedTab");
 	assert_eq!(out["closes"]["banner"], json!({ "size": [24, 24], "art": false, "glyph": 12 }));
@@ -198,13 +198,13 @@ fn the_guide_window_s_paint_takes_away_a_big_window_s_title_bar_and_drag_strip()
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_ui.lua"],
 			before: BEFORE.into(),
-			addons: vec![Addon::files("Polestar", &FILES)],
+			addons: vec![Addon::files("HopHopQuest", &FILES)],
 			script: format!(
 				r#"{BIG}
 				uistub.install()
 				stub.login()
-				local T, F = Polestar.Theme, Polestar.UI.GuideFrame.frame
-				Polestar.Set("ui.skin", "{look}")
+				local T, F = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame.frame
+				HopHopQuest.Set("ui.skin", "{look}")
 				F.psGuide = nil
 				T.Repaint(F)
 				local big = bigShown(F)
@@ -228,15 +228,15 @@ fn the_settings_window_s_guide_window_pictures_wear_no_big_window_frame_in_the_g
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_ui.lua"],
 			before: BEFORE.into(),
-			addons: vec![Addon::files("Polestar", &FILES)],
+			addons: vec![Addon::files("HopHopQuest", &FILES)],
 			script: format!(
 				r#"{BIG}
 				uistub.install()
 				stub.login()
-				Polestar.Set("ui.skin", "{look}")
-				Polestar.UI.ShowOptions("guidewindow")
+				HopHopQuest.Set("ui.skin", "{look}")
+				HopHopQuest.UI.ShowOptions("guidewindow")
 				stub.advance(1)
-				local O = PolestarOptions
+				local O = HopHopQuestOptions
 				local function within(o, anc)
 					while o do
 						if o == anc then return true end

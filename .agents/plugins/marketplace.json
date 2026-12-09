@@ -1,11 +1,11 @@
 {
-	"name": "polestar",
+	"name": "hophopquest",
 	"interface": {
-		"displayName": "Polestar"
+		"displayName": "HopHopQuest"
 	},
 	"plugins": [
 		{
-			"name": "polestar",
+			"name": "hophopquest",
 			"source": {
 				"source": "local",
 				"path": "./skills"

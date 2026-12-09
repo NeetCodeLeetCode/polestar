@@ -3120,7 +3120,7 @@
 				"goal": "turnin"
 			},
 			"tip": "Follow the road south. The Dalaran Crate sits beside it, north of Pyrewood. Careful: Dalaran Apprentices (13) stand around the crate: pull them one at a time before you open it.",
-			"note": "0.4.0 audit: ten of the 24 Dalaran Apprentices (1867, level 13) stand within a few yards of the Dalaran Crate (49.9,60.3). Players' recordings, Polestar 0.3.6 and later: 5 of 17 people died on the step that follows the crate, 2 of them to Dalaran Apprentices (median level 13.9).",
+			"note": "0.4.0 audit: ten of the 24 Dalaran Apprentices (1867, level 13) stand within a few yards of the Dalaran Crate (49.9,60.3). Players' recordings, HopHopQuest 0.3.6 and later: 5 of 17 people died on the step that follows the crate, 2 of them to Dalaran Apprentices (median level 13.9).",
 			"source": {
 				"kind": "recording",
 				"ref": "players' in-game recordings to 2026-11-13: deaths while on 03-silverpine-forest's Dead Field step, killer npc 1867; npcs.json 1867 spawns"
@@ -3152,7 +3152,7 @@
 				"objective": 1
 			},
 			"tip": "On the roads around Ambermill, step into the town's outskirts: Protectors guard them and Mages the town; both drop pendants. Careful: each Mage (15) fights with a Dalaran Serpent (15) beside it: pull one Mage at a time from the outskirts. Stay out of the middle, where Archmage Ataeric (22) stands.",
-			"note": "0.4.0 audit: Ambermill's Dalaran Mages (1914, level 15) fight beside Dalaran Serpents (2540, level 15). Players' recordings, Polestar 0.3.6 and later: 5 of 14 people died on the Ambermill step (median 15.1), to Mages, Serpents and Protectors (1912, level 14); Archmage Ataeric (2120) is level 22. 0.4.0 level tidy: Ambermill Investigations moved to the ride through Silverpine at 22 (05-stonetalon-mountains), on the roads Watching the Roads already walks, so the tip no longer starts from the ferry.",
+			"note": "0.4.0 audit: Ambermill's Dalaran Mages (1914, level 15) fight beside Dalaran Serpents (2540, level 15). Players' recordings, HopHopQuest 0.3.6 and later: 5 of 14 people died on the Ambermill step (median 15.1), to Mages, Serpents and Protectors (1912, level 14); Archmage Ataeric (2120) is level 22. 0.4.0 level tidy: Ambermill Investigations moved to the ride through Silverpine at 22 (05-stonetalon-mountains), on the roads Watching the Roads already walks, so the tip no longer starts from the ferry.",
 			"source": {
 				"kind": "recording",
 				"ref": "players' in-game recordings to 2026-11-13: deaths on 03-silverpine-forest's Ambermill step, killers 1914, 2540, 1912; npcs.json levels"
@@ -5048,7 +5048,7 @@
 				"objective": 1
 			},
 			"tip": "The antennae vanish fifteen minutes after they drop: kill the Silithid Swarmers and Creepers at the Silithid Mounds in the Field of Giants, south of Camp Taurajo, until you have five, then take them straight to Ruga Ragetotem in Camp Taurajo, before the thunderhawks. Careful: Silithid Swarmers (level 21-22) cast Silithid Swarm both in and out of combat, which brings several small adds; Silithid Creepers (level 20-21) periodically cast Silithid Creeper Egg in combat, which spawns extra adds. A Silithid Harvester (24, rare) also wanders the mounds: leave it.",
-			"note": "Trial at the Field of Giants (Warrior): the seed tip ended 'then hearth to Camp Taurajo straight away'. The guides no longer tell the player to hearth (the arrow gives that advice, Polestar 0.3.3); the tip keeps the fifteen-minute warning and names where the antennae go (turnin 1824 to Ruga Ragetotem, the step after). Since 0.3.8 the antennae come right after the eggs at the same mounds and the thunderhawks after the hand-in (route-fixes pair turnin 1824 -> task 913). 0.4.0 audit: the tip also carries the Swarmers' and Creepers' warning and names the Silithid Harvester (level 24, rare) that wanders the mounds (danger-at-the-spot gate; recordings: 6 people did it, 1 death, 4 abandons), so the step keeps one tip. 0.4.0 level tidy: the eggs (Egg Hunt) moved to 04-the-barrens at 25, so the tip names the mounds itself.",
+			"note": "Trial at the Field of Giants (Warrior): the seed tip ended 'then hearth to Camp Taurajo straight away'. The guides no longer tell the player to hearth (the arrow gives that advice, HopHopQuest 0.3.3); the tip keeps the fifteen-minute warning and names where the antennae go (turnin 1824 to Ruga Ragetotem, the step after). Since 0.3.8 the antennae come right after the eggs at the same mounds and the thunderhawks after the hand-in (route-fixes pair turnin 1824 -> task 913). 0.4.0 audit: the tip also carries the Swarmers' and Creepers' warning and names the Silithid Harvester (level 24, rare) that wanders the mounds (danger-at-the-spot gate; recordings: 6 people did it, 1 death, 4 abandons), so the step keeps one tip. 0.4.0 level tidy: the eggs (Egg Hunt) moved to 04-the-barrens at 25, so the tip names the mounds itself.",
 			"source": [
 				{
 					"kind": "in-game-check",
@@ -5307,7 +5307,7 @@
 				},
 				{
 					"kind": "client",
-					"ref": "Polestar_Nav (Leffe's maps) at her spawn: surfaces 136 and 138 outdoors, 112, 121 and 125 indoors in The Pools of Vision"
+					"ref": "HopHopQuest_Nav (Leffe's maps) at her spawn: surfaces 136 and 138 outdoors, 112, 121 and 125 indoors in The Pools of Vision"
 				}
 			],
 			"pr": 1032
@@ -6340,7 +6340,7 @@
 			"source": [
 				{
 					"kind": "recording",
-					"ref": "players' recordings to 2026-11-10 (timed_recordings.py): on Polestar 0.3.5 and later 4 characters took 853, none handed it in: 2 failed at exactly 45:00, 2 abandoned it within 30 s; on older versions, whose routes went to Thunder Bluff, 17 of 20 handed it in"
+					"ref": "players' recordings to 2026-11-10 (timed_recordings.py): on HopHopQuest 0.3.5 and later 4 characters took 853, none handed it in: 2 failed at exactly 45:00, 2 abandoned it within 30 s; on older versions, whose routes went to Thunder Bluff, 17 of 20 handed it in"
 				},
 				{
 					"kind": "tdb",
@@ -7895,7 +7895,7 @@
 				"goal": "accept"
 			},
 			"tip": "Warriors: take Trial at the Field of Giants from Ruga Ragetotem now: it runs for 30 minutes from the accept. The antennae come first, at the Silithid Mounds south of the camp, then straight back to Ruga; the thunderhawks after.",
-			"note": "Trial at the Field of Giants (Warrior) runs for 30 minutes; the Barrens guide took it on the first Camp Taurajo stop, before the thunder lizards, Jorn, the thunderhawks and the eggs. It is taken on Jorn's stop (route-fixes pairs) and the tip names the limit. Since 0.3.8 the thunderhawks come after the hand-in (route-fixes pair turnin 1824 -> task 913): with them before it, players' recordings on Polestar 0.3.5 and later show 6 accepts, 2 hand-ins, 2 fails and 2 abandons.",
+			"note": "Trial at the Field of Giants (Warrior) runs for 30 minutes; the Barrens guide took it on the first Camp Taurajo stop, before the thunder lizards, Jorn, the thunderhawks and the eggs. It is taken on Jorn's stop (route-fixes pairs) and the tip names the limit. Since 0.3.8 the thunderhawks come after the hand-in (route-fixes pair turnin 1824 -> task 913): with them before it, players' recordings on HopHopQuest 0.3.5 and later show 6 accepts, 2 hand-ins, 2 fails and 2 abandons.",
 			"source": [
 				{
 					"kind": "tdb",
@@ -7924,7 +7924,7 @@
 				},
 				{
 					"kind": "recording",
-					"ref": "players' recordings (to 2026-11-11): on Polestar 0.3.5 and later 6 accepts of 1824, 2 hand-ins, 2 fails, 2 abandons, with the thunderhawks and the eggs before the antennae"
+					"ref": "players' recordings (to 2026-11-11): on HopHopQuest 0.3.5 and later 6 accepts of 1824, 2 hand-ins, 2 fails, 2 abandons, with the thunderhawks and the eggs before the antennae"
 				}
 			]
 		},
@@ -10462,7 +10462,7 @@
 				},
 				{
 					"kind": "recording",
-					"ref": "players' recordings (timed_recordings.py, to 2026-11-11): on Polestar 0.3.5 and later 17 accepts of 258, 12 hand-ins (3.5-11.9 minutes), 3 fails at 12:00, 2 abandons"
+					"ref": "players' recordings (timed_recordings.py, to 2026-11-11): on HopHopQuest 0.3.5 and later 17 accepts of 258, 12 hand-ins (3.5-11.9 minutes), 3 fails at 12:00, 2 abandons"
 				}
 			],
 			"issue": 1833
@@ -13466,10 +13466,10 @@
 				"objective": 1
 			},
 			"tip": "Careful: the Frostmane Hideskinners inside the Hold are level 9-10 and stand in pairs: pull them one at a time back to the mouth.",
-			"note": "Danger at the spot (#1575), Alliance 1-12 audit (0.4.0): Frostmane Hold's walk to the far end (287) comes at about 8-9 in the Dun Morogh guides, and the Hold's Frostmane Hideskinners (1122) are level 9-10. In players' recordings (Polestar 0.3.5 and later), 7 of the 14 people who went in died there (11 deaths) at levels 8-9, 5 of them to Hideskinners.",
+			"note": "Danger at the spot (#1575), Alliance 1-12 audit (0.4.0): Frostmane Hold's walk to the far end (287) comes at about 8-9 in the Dun Morogh guides, and the Hold's Frostmane Hideskinners (1122) are level 9-10. In players' recordings (HopHopQuest 0.3.5 and later), 7 of the 14 people who went in died there (11 deaths) at levels 8-9, 5 of them to Hideskinners.",
 			"source": {
 				"kind": "recording",
-				"ref": "players' in-game recordings (Polestar 0.3.5 and later, to 2026-11-12): deaths in Frostmane Hold (Dun Morogh 20-26, 50-56) on the Dun Morogh guides: 7 of 14 people, 11 deaths at levels 8.0-9.2; killers Frostmane Hideskinner (1122, 9-10) 5, Frostmane Snowstrider (1121) 2, Frostmane Shadowcaster (1124) 1"
+				"ref": "players' in-game recordings (HopHopQuest 0.3.5 and later, to 2026-11-12): deaths in Frostmane Hold (Dun Morogh 20-26, 50-56) on the Dun Morogh guides: 7 of 14 people, 11 deaths at levels 8.0-9.2; killers Frostmane Hideskinner (1122, 9-10) 5, Frostmane Snowstrider (1121) 2, Frostmane Shadowcaster (1124) 1"
 			},
 			"issue": 2025
 		},
@@ -13504,10 +13504,10 @@
 				"objective": 1
 			},
 			"tip": "Careful: the barrow's Gnarlpine Defenders, Augurs and Shamans (7-9) stand in threes in the narrow tunnels: pull each group back toward the entrance before you go deeper.",
-			"note": "Danger at the spot (#1575), Alliance 1-12 audit (0.4.0): Ban'ethil Barrow Den (483's relics, Oben Rageclaw, Lynessa's escort) comes at about 9 in Teldrassil. In players' recordings (Polestar 0.3.5 and later), 5 of the 8 people who went in died there (7 deaths) at levels 8-10, to Gnarlpine Defenders, Augurs and Shamans.",
+			"note": "Danger at the spot (#1575), Alliance 1-12 audit (0.4.0): Ban'ethil Barrow Den (483's relics, Oben Rageclaw, Lynessa's escort) comes at about 9 in Teldrassil. In players' recordings (HopHopQuest 0.3.5 and later), 5 of the 8 people who went in died there (7 deaths) at levels 8-10, to Gnarlpine Defenders, Augurs and Shamans.",
 			"source": {
 				"kind": "recording",
-				"ref": "players' in-game recordings (Polestar 0.3.5 and later, to 2026-11-12): deaths in Ban'ethil Barrow Den (Teldrassil 43-47, 57-63): 5 of 8 people, 7 deaths at levels 8.1-10.5; killers Gnarlpine Defender (2010) 3, Gnarlpine Augur (2011) 2, Gnarlpine Shaman (2009) 2"
+				"ref": "players' in-game recordings (HopHopQuest 0.3.5 and later, to 2026-11-12): deaths in Ban'ethil Barrow Den (Teldrassil 43-47, 57-63): 5 of 8 people, 7 deaths at levels 8.1-10.5; killers Gnarlpine Defender (2010) 3, Gnarlpine Augur (2011) 2, Gnarlpine Shaman (2009) 2"
 			},
 			"issue": 2025
 		},
@@ -14108,7 +14108,7 @@
 			"source": [
 				{
 					"kind": "recording",
-					"ref": "route-fixes deliberate.group 665 (Faldir's Cove group record); polestar playtest --honest: 'turn in Sunken Treasure: never accepted' on the solo route"
+					"ref": "route-fixes deliberate.group 665 (Faldir's Cove group record); hophopquest playtest --honest: 'turn in Sunken Treasure: never accepted' on the solo route"
 				}
 			]
 		},
@@ -17844,7 +17844,7 @@
 			"at": { "quest": 4506, "goal": "complete" },
 			"goalNote": "Bring the Corrupted Saber to Winna Hazzard at Bloodvenom Post and click on it to hand it over.",
 			"note": "#3365: Corrupted Sabers' one objective is an event, returning the corrupted cat to Winna Hazzard at Bloodvenom Post; the line read only \"Complete Corrupted Sabers\" while the arrow pointed at Winna, 567 yd off, so the reporter could not tell where to go with the saber. The line names her.",
-			"source": { "kind": "in-game-check", "ref": "#3365: the reporter's /polestar report (arrow at Winna Hazzard, 34.2,52.3) and the quest's objective, Return the corrupted cat to Winna Hazzard" },
+			"source": { "kind": "in-game-check", "ref": "#3365: the reporter's /hophopquest report (arrow at Winna Hazzard, 34.2,52.3) and the quest's objective, Return the corrupted cat to Winna Hazzard" },
 			"issue": 3365
 		},
 		{
@@ -17853,7 +17853,7 @@
 			"at": { "quest": 4504, "goal": "accept", "guide": "forever/horde/40-50/06-azshara" },
 			"tip": "Gadgetzan's Auction House is the last one before Un'Goro. There, A-Me 01 (Chasing A-Me 01) asks for a Mithril Casing, an Engineering item, before her escort: buy one here if you want that chain.",
 			"note": "#3354: Chasing A-Me 01's second part (4244) asks for a Mithril Casing (10561), and the guide said so only at A-Me 01 on Un'Goro's Ironstone Plateau, with no auction house near. Gadgetzan's, on this step, is the last the route passes before the crater: the heads-up goes here.",
-			"source": { "kind": "in-game-check", "ref": "#3354 and #3761: the reporters' /polestar reports at A-Me 01; quest 4244's objective, Mithril Casing" },
+			"source": { "kind": "in-game-check", "ref": "#3354 and #3761: the reporters' /hophopquest reports at A-Me 01; quest 4244's objective, Mithril Casing" },
 			"issue": 3354
 		},
 		{
@@ -17862,7 +17862,7 @@
 			"at": { "quest": 4504, "goal": "accept", "guide": "forever/alliance/50-60/03-winterspring" },
 			"tip": "Gadgetzan's Auction House is the last one before Un'Goro. There, A-Me 01 (Chasing A-Me 01) asks for a Mithril Casing, an Engineering item, before her escort: buy one here if you want that chain.",
 			"note": "#3354 (#3761, Alliance): Chasing A-Me 01's second part (4244) asks for a Mithril Casing (10561); nothing said so before the flight to Marshal's Refuge. Gadgetzan's Auction House, on this step, is the last the route passes before the crater.",
-			"source": { "kind": "in-game-check", "ref": "#3761: Soggy's /polestar report in Winterspring with Chasing A-Me 01 unfinished; quest 4244's objective, Mithril Casing" },
+			"source": { "kind": "in-game-check", "ref": "#3761: Soggy's /hophopquest report in Winterspring with Chasing A-Me 01 unfinished; quest 4244's objective, Mithril Casing" },
 			"issue": 3354
 		},
 		{
@@ -19161,7 +19161,7 @@
 			"way": { "when": "onquest 503" },
 			"note": "#4013: the walk from Tarren Mill to Gol'dir in Strahnbrad showed to a player without Gol'dir (503), whose stop was hidden because its feeder The Rescue (533) comes from the Hillsbrad guide; the next work, the Bracers of Binding at the Dalaran ruins, lies the other way. The walk is for whoever carries the quest, as the stop already was.",
 			"source": [
-				{ "kind": "in-game-check", "ref": "#4013 (asdmasa): /polestar report at step 12 'Go to Gol'dir' with 503 hidden (needs The Rescue) and 557 Bracers of Binding in the log" }
+				{ "kind": "in-game-check", "ref": "#4013 (asdmasa): /hophopquest report at step 12 'Go to Gol'dir' with 503 hidden (needs The Rescue) and 557 Bracers of Binding in the log" }
 			],
 			"issue": 4013
 		},

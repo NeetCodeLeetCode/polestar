@@ -8,7 +8,7 @@ use forge_addontest::{emitted, text, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::Value;
 
 fn addon() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])
 }
 
 const WORLD: &str = r#"
@@ -21,7 +21,7 @@ w.moveTo(1429, 48, 42)
 // One step: take A Threat Within from Deputy Willem (the arrow's goal), kill Kobold Vermin for Kobold Camp
 // Cleanup, hand in Wanted: "Hogger" (its name already quoted).
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/quoted", pack = "test", title = "Quoted", minLevel = 1, maxLevel = 6,
 	steps = {
 		{ title = "Willem", goals = {
@@ -35,7 +35,7 @@ Polestar.RegisterGuide({
 "#;
 
 const SCRIPT: &str = r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 local v = E.GetStepView(1)
@@ -44,7 +44,7 @@ stub.advance(0.5)
 emit({
 	accept = v.goals[1].text, kill = v.goals[2].text, killFor = v.goals[2].detail, hogger = v.goals[3].text,
 	subject = v.goals[1].subject, npc = v.goals[2].subject,
-	waypoint = wp and wp.label or false, arrow = Polestar.Nav.arrow.labelText:GetText() or false,
+	waypoint = wp and wp.label or false, arrow = HopHopQuest.Nav.arrow.labelText:GetText() or false,
 })
 "#;
 
@@ -53,7 +53,7 @@ fn run(locale: &str) -> Value {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{}\n{}", WORLD.replace("__LOCALE__", locale), forge_addontest::shipped_strings(locale)),
 		addons: vec![addon()],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/quoted" }"#.into())],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/quoted" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, SCRIPT].join("\n"),
 		..Default::default()
 	})
@@ -106,8 +106,8 @@ fn t_1368_each_client_language_has_its_own_quote_marks_and_names_with_marks_of_t
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: format!("function GetLocale() return \"{locale}\" end\n{}", forge_addontest::shipped_strings(locale)),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-			script: r#"emit({ Polestar.Quoted("X"), Polestar.Quoted('Sie nennen mich "den Schleifer"'), Polestar.Quoted("\194\171Vieux\194\187"), Polestar.Quoted("100%"), Polestar.Quoted(""), Polestar.Quoted(nil) == nil })"#.into(),
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+			script: r#"emit({ HopHopQuest.Quoted("X"), HopHopQuest.Quoted('Sie nennen mich "den Schleifer"'), HopHopQuest.Quoted("\194\171Vieux\194\187"), HopHopQuest.Quoted("100%"), HopHopQuest.Quoted(""), HopHopQuest.Quoted(nil) == nil })"#.into(),
 			..Default::default()
 		})
 		.remove(0);

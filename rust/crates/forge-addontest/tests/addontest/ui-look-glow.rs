@@ -14,7 +14,7 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 // the way the client lays them out (the stub keeps the anchors only), and what a laid-out card breaks: a string
 // wider than its own width, two of its parts overlapping, a part outside the card.
 const HELPERS: &str = r#"
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local TABS = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }
 local function round(v) return v and math.floor(v * 100 + 0.5) / 100 end
 local function rgba(...) local c = { ... }; for i = 1, 4 do c[i] = round(c[i] or 1) end; return c end
@@ -24,11 +24,11 @@ if not rawget(stub.Methods, "SetGradient") then
 	stub.Methods.SetGradient = function(self, orient, a, b) self.gradient = { orient, rgba(a:GetRGBA()), rgba(b:GetRGBA()) } end
 end
 -- The house skin, the looks that keep their own way, then the house again (a switch back restores it).
-local LOOKS = { "polestar", "halo", "lanterns", "polestar" }
+local LOOKS = { "hophopquest", "halo", "lanterns", "hophopquest" }
 local function eachLook(f)
 	local out = {}
 	for i, id in ipairs(LOOKS) do
-		Polestar.Set("ui.skin", id)
+		HopHopQuest.Set("ui.skin", id)
 		layout()
 		out[i] = f(id)
 		out[i].skin = T.SkinId()
@@ -131,8 +131,8 @@ local function hereList()
 	}
 end
 local function showHere()
-	Polestar.Engine.GetWhileHereList = hereList
-	GF.FillHere(Polestar.Engine)
+	HopHopQuest.Engine.GetWhileHereList = hereList
+	GF.FillHere(HopHopQuest.Engine)
 	layout()
 end
 "#;
@@ -144,8 +144,8 @@ fn run(script: &str) -> Value {
 fn run_with(files: &[&str], script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", files), Addon::files("Polestar_Skins", &["Skins/Lanterns/Lanterns.lua"])],
-		script: format!("uistub.install()\nstub.login()\nlocal GF = Polestar.UI.GuideFrame\nlocal F = PolestarGuideFrame\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", files), Addon::files("HopHopQuest_Skins", &["Skins/Lanterns/Lanterns.lua"])],
+		script: format!("uistub.install()\nstub.login()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -154,24 +154,24 @@ fn run_with(files: &[&str], script: &str) -> Value {
 #[test]
 fn the_house_tokens_answer_only_while_the_house_skin_itself_is_drawn() {
 	let out = run(r#"
-		local I = Polestar.ThemeInternal
+		local I = HopHopQuest.ThemeInternal
 		local function ask() return { raised = T.House("raised") or false, unknown = T.House("nothing") or false, base = T.SkinKey(), skin = T.SkinId() } end
 		local out = { looks = {} }
-		for _, id in ipairs(LOOKS) do Polestar.Set("ui.skin", id); out.looks[#out.looks + 1] = ask() end
+		for _, id in ipairs(LOOKS) do HopHopQuest.Set("ui.skin", id); out.looks[#out.looks + 1] = ask() end
 		-- A picker card answers for the skin it draws: another skin's card on the house look, the house's card on Lanterns.
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		I.drawing.id = "lanterns"
 		out.lanternsCard = ask()
 		I.drawing.id = nil
-		Polestar.Set("ui.skin", "lanterns")
-		I.drawing.id = "polestar"
+		HopHopQuest.Set("ui.skin", "lanterns")
+		I.drawing.id = "hophopquest"
 		out.houseCard = ask()
 		I.drawing.id = nil
 		emit(out)"#);
 	let looks = &out["looks"];
-	assert_eq!(looks[0], json!({ "raised": 0.85, "unknown": false, "base": "polestar", "skin": "polestar" }), "the house skin: its tokens");
+	assert_eq!(looks[0], json!({ "raised": 0.85, "unknown": false, "base": "hophopquest", "skin": "hophopquest" }), "the house skin: its tokens");
 	assert_eq!(looks[1], json!({ "raised": false, "unknown": false, "base": "halo", "skin": "halo" }), "Halo: none");
-	assert_eq!(looks[2], json!({ "raised": false, "unknown": false, "base": "polestar", "skin": "lanterns" }), "a skin on the house look: none");
+	assert_eq!(looks[2], json!({ "raised": false, "unknown": false, "base": "hophopquest", "skin": "lanterns" }), "a skin on the house look: none");
 	assert_eq!(looks[3], looks[0], "back on the house skin: its tokens again");
 	assert_eq!(out["lanternsCard"]["raised"], false, "another skin's picker card: none");
 	assert_eq!(out["houseCard"]["raised"], 0.85, "the house skin's picker card: its tokens");
@@ -181,7 +181,7 @@ fn the_house_tokens_answer_only_while_the_house_skin_itself_is_drawn() {
 fn while_youre_here_is_a_raised_card_in_the_house_look_and_keeps_the_accent_panel_elsewhere() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		showHere()
 		local here = GF.here
 		local function look()
@@ -193,12 +193,12 @@ fn while_youre_here_is_a_raised_card_in_the_house_look_and_keeps_the_accent_pane
 				contrast = T.Contrast({ T.Color("text") }, { pr, pg, pb }) }
 		end
 		local out = { looks = eachLook(look) }
-		Polestar.Set("ui.skin", "polestar")
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.skin", "hophopquest")
+		HopHopQuest.Set("ui.style", "transparent")
 		layout()
 		out.clear = look()
 		out.scrim = rgba(T.Color("scrim"))
-		Polestar.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "halo")
 		layout()
 		out.haloClear = look()
 		out.accent = rgba(T.Accent())
@@ -235,14 +235,14 @@ fn while_youre_here_is_a_raised_card_in_the_house_look_and_keeps_the_accent_pane
 fn while_youre_here_lays_out_whole_at_every_width_and_scale() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		local out = {}
-		for _, id in ipairs({ "polestar", "lanterns" }) do
-			Polestar.Set("ui.skin", id)
+		for _, id in ipairs({ "hophopquest", "lanterns" }) do
+			HopHopQuest.Set("ui.skin", id)
 			for _, width in ipairs({ 260, 560 }) do
 				for _, scale in ipairs({ 0.64, 0.65, 1, 1.25, 1.5 }) do
-					Polestar.Set("ui.width", width)
-					Polestar.Set("ui.scale", scale)
+					HopHopQuest.Set("ui.width", width)
+					HopHopQuest.Set("ui.scale", scale)
 					showHere()
 					local here, bad = GF.here, {}
 					for i = 1, 2 do
@@ -272,9 +272,9 @@ fn while_youre_here_lays_out_whole_at_every_width_and_scale() {
 #[test]
 fn the_arrows_goal_is_lit_across_its_row_in_the_house_look_only() {
 	let out = run(r#"
-		Polestar.Set("ui.skin", "lanterns")
+		HopHopQuest.Set("ui.skin", "lanterns")
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		local function rowWhere(on)
 			for _, r in ipairs(GF.rows) do if r:IsShown() and r.psGoal and r.Mark:IsShown() == on then return r end end
 		end
@@ -282,15 +282,15 @@ fn the_arrows_goal_is_lit_across_its_row_in_the_house_look_only() {
 		local function read() return { lit = lit(rowWhere(true)), other = lit(rowWhere(false)), accent = rgba(T.Accent()) } end
 		layout()
 		local out = { lanterns = read(), made = rowWhere(true).Mark.psLit ~= nil }
-		Polestar.Set("ui.skin", "polestar"); layout()
+		HopHopQuest.Set("ui.skin", "hophopquest"); layout()
 		out.house = read()
-		Polestar.Set("guideWindow.targetBarColor", { 1, 0, 0 }); out.colour = read()
-		Polestar.Set("guideWindow.targetBarColor", nil)
-		Polestar.Set("guideWindow.targetBar", false); out.off = read()
-		Polestar.Set("guideWindow.targetBar", true)
-		Polestar.Set("ui.style", "transparent"); layout(); out.clear = read()
-		Polestar.Set("ui.style", "standard"); layout(); out.back = read()
-		Polestar.Set("ui.skin", "halo"); layout(); out.halo = read()
+		HopHopQuest.Set("guideWindow.targetBarColor", { 1, 0, 0 }); out.colour = read()
+		HopHopQuest.Set("guideWindow.targetBarColor", nil)
+		HopHopQuest.Set("guideWindow.targetBar", false); out.off = read()
+		HopHopQuest.Set("guideWindow.targetBar", true)
+		HopHopQuest.Set("ui.style", "transparent"); layout(); out.clear = read()
+		HopHopQuest.Set("ui.style", "standard"); layout(); out.back = read()
+		HopHopQuest.Set("ui.skin", "halo"); layout(); out.halo = read()
 		emit(out)"#);
 	assert_eq!(out["lanterns"]["lit"], false, "a skin on the house look: the bar alone");
 	assert_eq!(out["made"], false, "and no light made for it");
@@ -309,12 +309,12 @@ fn the_arrows_goal_is_lit_across_its_row_in_the_house_look_only() {
 fn the_lit_goal_spans_its_row_from_the_bar_at_every_width_and_scale() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		local out = {}
 		for _, width in ipairs({ 260, 560 }) do
 			for _, scale in ipairs({ 0.64, 0.65, 1, 1.25, 1.5 }) do
-				Polestar.Set("ui.width", width)
-				Polestar.Set("ui.scale", scale)
+				HopHopQuest.Set("ui.width", width)
+				HopHopQuest.Set("ui.scale", scale)
 				layout()
 				for _, r in ipairs(GF.rows) do
 					local l = r.Mark.psLit
@@ -340,7 +340,7 @@ fn the_lit_goal_spans_its_row_from_the_bar_at_every_width_and_scale() {
 // The heads-up card's model as a dungeon's (UI/DungeonToast.lua) gives it: both the header the other looks show over
 // the title and the house look's facts line.
 const CARD: &str = r#"
-local CT = Polestar.UI.ClassToast
+local CT = HopHopQuest.UI.ClassToast
 local function model()
 	return { head = "LEVEL 18 · DUNGEON", facts = "Level 18 · Dungeon", title = "The Deadmines is open to you",
 		giver = "4 quests to pick up  ·  Levels 17–24  ·  Westfall", badge = "+1.4 LEVELS", icon = T.Media("icon-dungeon"), iconColor = "dungeon",
@@ -369,7 +369,7 @@ fn the_heads_up_card_leads_with_its_title_and_its_facts_under_it_in_the_house_lo
 		end))"#
 	));
 	let looks = out.as_array().unwrap();
-	assert_eq!(looks[0], json!({ "head": "Level 18 · Dungeon", "stripe": false, "titleFirst": true, "ringX": 14, "chipOnFacts": true, "skin": "polestar" }));
+	assert_eq!(looks[0], json!({ "head": "Level 18 · Dungeon", "stripe": false, "titleFirst": true, "ringX": 14, "chipOnFacts": true, "skin": "hophopquest" }));
 	for l in &looks[1..3] {
 		let skin = &l["skin"];
 		assert_eq!(l["head"], "LEVEL 18 · DUNGEON", "{skin}: the header in capitals");
@@ -402,7 +402,7 @@ fn a_heads_up_without_facts_shows_its_header_under_the_title_in_the_house_look()
 fn the_level_up_old_ranks_and_update_cards_carry_their_facts_in_the_house_look_only() {
 	let out = run(&format!(
 		r#"{CARD}
-		local SC, UC = Polestar.UI.SpellCards, Polestar.UI.UpdateCard
+		local SC, UC = HopHopQuest.UI.SpellCards, HopHopQuest.UI.UpdateCard
 		local models = {{
 			levelUp = SC.LevelModel({{ level = 18, cost = 6400, money = 5230, spells = {{ {{ id = 13550, rank = 3, cost = 1800 }} }} }}),
 			oldRanks = SC.RanksModel({{ slots = 3, spells = {{ {{ id = 13549, bestId = 13550, name = "Serpent Sting", have = 2, best = 3, slots = {{ 3 }} }} }} }}),
@@ -428,7 +428,7 @@ fn the_level_up_old_ranks_and_update_cards_carry_their_facts_in_the_house_look_o
 		let skin = &l["skin"];
 		assert!(l["levelUp"]["head"].as_str().unwrap().starts_with("LEVEL 18 · "), "{skin}: {l}");
 		assert_eq!(l["oldRanks"], json!({ "head": "ACTION BARS", "titleFirst": false }), "{skin}");
-		assert_eq!(l["update"], json!({ "head": "POLESTAR UPDATE", "titleFirst": false }), "{skin}");
+		assert_eq!(l["update"], json!({ "head": "HOPHOPQUEST UPDATE", "titleFirst": false }), "{skin}");
 		assert_eq!(l["levelUp"]["titleFirst"], false, "{skin}");
 	}
 	assert_eq!(looks[3], looks[0], "back on the house skin");
@@ -440,10 +440,10 @@ fn the_heads_up_card_lays_out_whole_at_every_width_and_scale_full_and_compact() 
 		r#"{CARD}
 		local c = names(CT.NewCard(UIParent))
 		local out = {{}}
-		for _, id in ipairs({{ "polestar", "lanterns" }}) do
-			Polestar.Set("ui.skin", id)
+		for _, id in ipairs({{ "hophopquest", "lanterns" }}) do
+			HopHopQuest.Set("ui.skin", id)
 			for _, compact in ipairs({{ false, true }}) do
-				Polestar.Set("toasts.headsup.compact", compact or nil)
+				HopHopQuest.Set("toasts.headsup.compact", compact or nil)
 				for _, width in ipairs({{ 260, 560 }}) do
 					for _, scale in ipairs({{ 0.64, 0.65, 1, 1.25, 1.5 }}) do
 						c:SetScale(scale)
@@ -473,7 +473,7 @@ fn the_heads_up_card_lays_out_whole_at_every_width_and_scale_full_and_compact() 
 fn the_level_up_old_ranks_and_update_cards_lay_out_whole_in_the_house_look() {
 	let out = run(&format!(
 		r#"{CARD}
-		local SC, UC = Polestar.UI.SpellCards, Polestar.UI.UpdateCard
+		local SC, UC = HopHopQuest.UI.SpellCards, HopHopQuest.UI.UpdateCard
 		local spells = {{}}
 		for i = 1, 4 do spells[i] = {{ id = 13549 + i, rank = 2, cost = 1800 }} end
 		local ranks = {{ {{ id = 13549, bestId = 13550, name = "Serpent Sting", have = 2, best = 3, slots = {{ 3 }} }},
@@ -513,7 +513,7 @@ fn the_level_up_old_ranks_and_update_cards_lay_out_whole_in_the_house_look() {
 // The While you're here toast (UI/WhileHere.lua) and what it shows: in the house look its band (t.psHouse) over the
 // card, else the card itself.
 const TOAST: &str = r#"
-local WT = Polestar.UI.WhileHereToast
+local WT = HopHopQuest.UI.WhileHereToast
 local function line(text) return { step = 3, index = 1, t = "kill", here = "objective", hereText = text or "Kill Kobold Worker, 5 more", yards = 40 } end
 local function shown(t) local b = t.psHouse; return (b and b:IsShown()) and b or t end
 "#;
@@ -526,9 +526,9 @@ local function shown(t) local b = t.psHouse; return (b and b:IsShown()) and b or
 fn the_while_here_toast_wears_the_alerts_anatomy_in_the_house_look_only() {
 	let out = run(&format!(
 		r#"{TOAST}
-		Polestar.Set("ui.skin", "lanterns")
+		HopHopQuest.Set("ui.skin", "lanterns")
 		WT.Show(line())
-		local t = PolestarWhileHereToast
+		local t = HopHopQuestWhileHereToast
 		local function read()
 			local p = shown(t)
 			local b = t.psHouse
@@ -536,10 +536,10 @@ fn the_while_here_toast_wears_the_alerts_anatomy_in_the_house_look_only() {
 				ring = b ~= nil and b.Ring:IsVisible(), night = b ~= nil and b.Night:IsVisible(), size = {{ WT.Size() }} }}
 		end
 		local out = {{ lanterns = read(), made = t.psHouse ~= nil }}
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.house = read()
 		out.dim = T.Hex("textDim")
-		Polestar.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "halo")
 		out.halo = read()
 		emit(out)"#
 	));
@@ -564,9 +564,9 @@ fn the_house_while_here_toast_lays_out_whole_on_one_line_or_two_at_every_scale()
 		local out = {{}}
 		for _, text in ipairs({{ "Kill Kobold Worker, 5 more", "Hand in The Fargodeep Mine and Its Many Kobold Tunnels to Marshal Dughan" }}) do
 			for _, scale in ipairs({{ 0.64, 0.65, 1, 1.25, 1.5 }}) do
-				Polestar.Set("ui.scale", scale)
+				HopHopQuest.Set("ui.scale", scale)
 				WT.Show(line(text))
-				local t = PolestarWhileHereToast
+				local t = HopHopQuestWhileHereToast
 				local b = t.psHouse
 				b.Head.psName, b.Text.psName, b.Ring.psName, b.Icon.psName = "head", "line", "ring", "glyph"
 				out[#out + 1] = {{ at = #text .. " x" .. scale, bad = table.concat(breaks(t, {{ {{ b.Ring }}, {{ b.Head, "text" }}, {{ b.Text, "text" }} }}), " | "),
@@ -593,7 +593,7 @@ fn the_house_while_here_toast_lays_out_whole_on_one_line_or_two_at_every_scale()
 fn a_house_window_carries_its_light_and_contact_edges_and_no_other_look_does() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		layout()
 		local d = F.psSkin
 		local function read()
@@ -605,21 +605,21 @@ fn a_house_window_carries_its_light_and_contact_edges_and_no_other_look_does() {
 				ink = rgba(T.Color("ink")), shade = rgba(T.Color("shade")), alpha = round(T.GroundAlpha()) }
 		end
 		local out = { house = read() }
-		Polestar.Set("ui.shadow", false); out.noShadow = read()
-		Polestar.Set("ui.shadow", nil)
-		Polestar.Set("ui.borderSize", 3); out.thick = read()
-		Polestar.Set("ui.borderSize", nil)
-		Polestar.Set("ui.style", "transparent"); layout(); out.clear = read()
-		Polestar.Set("ui.style", "standard"); layout()
-		for _, id in ipairs({ "halo", "lanterns" }) do Polestar.Set("ui.skin", id); layout(); out[id] = read() end
-		Polestar.Set("ui.skin", "polestar"); layout(); out.back = read()
+		HopHopQuest.Set("ui.shadow", false); out.noShadow = read()
+		HopHopQuest.Set("ui.shadow", nil)
+		HopHopQuest.Set("ui.borderSize", 3); out.thick = read()
+		HopHopQuest.Set("ui.borderSize", nil)
+		HopHopQuest.Set("ui.style", "transparent"); layout(); out.clear = read()
+		HopHopQuest.Set("ui.style", "standard"); layout()
+		for _, id in ipairs({ "halo", "lanterns" }) do HopHopQuest.Set("ui.skin", id); layout(); out[id] = read() end
+		HopHopQuest.Set("ui.skin", "hophopquest"); layout(); out.back = read()
 		-- A window built and hidden at once, never opened: no edges; opened: its edges.
 		-- (Built by a chunk the stub counts as the addon's, as a module builds its windows.)
 		stub.addonSources["@glow-window"] = true
 		local w = loadstring([[
 			local w = CreateFrame("Frame", nil, UIParent)
 			w:SetSize(200, 100)
-			Polestar.Theme.Skin(w, "window")
+			HopHopQuest.Theme.Skin(w, "window")
 			w:Hide()
 			return w]], "@glow-window")()
 		stub.advance(1)
@@ -655,7 +655,7 @@ fn a_house_window_carries_its_light_and_contact_edges_and_no_other_look_does() {
 fn the_house_look_keeps_the_chrome_hairlines_and_drops_the_body_sections_ones() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		local P = GF.parts
 		local function read()
 			local a = function(part) return part.Rule:IsShown() and 1 or 0 end
@@ -663,13 +663,13 @@ fn the_house_look_keeps_the_chrome_hairlines_and_drops_the_body_sections_ones() 
 				party = a(GF.party), xp = a(GF.xp), banner = a(P.banner) }
 		end
 		local out = { looks = eachLook(read) }
-		Polestar.Set("guideWindow.rules", false)
+		HopHopQuest.Set("guideWindow.rules", false)
 		out.off = eachLook(read)
 		emit(out)"#);
 	let looks = out["looks"].as_array().unwrap();
 	assert_eq!(
 		looks[0],
-		json!({ "strip": true, "nav": true, "after": 0, "along": 0, "upnext": 0, "party": 0, "xp": 1, "banner": 1, "skin": "polestar" }),
+		json!({ "strip": true, "nav": true, "after": 0, "along": 0, "upnext": 0, "party": 0, "xp": 1, "banner": 1, "skin": "hophopquest" }),
 		"the house look: round the chrome and over the footer only"
 	);
 	for l in &looks[1..3] {
@@ -695,7 +695,7 @@ fn the_house_look_keeps_the_chrome_hairlines_and_drops_the_body_sections_ones() 
 #[test]
 fn a_lone_tab_shows_its_whole_title_in_every_look_at_every_width_and_scale() {
 	let out = run(r#"
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		local LONG = "forever/exploration/eastern-kingdoms-1-30"
 		local function tab(i)
 			local b = GF.tabs[i]
@@ -703,12 +703,12 @@ fn a_lone_tab_shows_its_whole_title_in_every_look_at_every_width_and_scale() {
 				inside = rectOf(b).r <= rectOf(GF.parts.strip).r + 0.5, avail = F:GetWidth() - 32 }
 		end
 		local out = {}
-		for _, id in ipairs({ "polestar", "lanterns" }) do
-			Polestar.Set("ui.skin", id)
+		for _, id in ipairs({ "hophopquest", "lanterns" }) do
+			HopHopQuest.Set("ui.skin", id)
 			for _, width in ipairs({ 260, 560 }) do
 				for _, scale in ipairs({ 0.64, 0.65, 1, 1.25, 1.5 }) do
-					Polestar.Set("ui.width", width)
-					Polestar.Set("ui.scale", scale)
+					HopHopQuest.Set("ui.width", width)
+					HopHopQuest.Set("ui.scale", scale)
 					uistub.openTabs({ { uistub.elwynn, 3 } }, 1); layout()
 					local short = tab(1)
 					uistub.openTabs({ { LONG, 1 } }, 1); layout()
@@ -744,15 +744,15 @@ fn a_lone_tab_shows_its_whole_title_in_every_look_at_every_width_and_scale() {
 fn the_house_look_draws_a_lighter_tick_box_well() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		local function well()
 			for _, r in ipairs(GF.rows) do
 				if r:IsShown() and r.Check:IsShown() then return rgba(r.Check.psSkin.box.psSkin.bg:GetVertexColor()) end
 			end
 		end
 		local out = { looks = eachLook(function() return { well = well(), shade = rgba(T.Color("shade")), input = rgba(T.Color("inputBg")) } end) }
-		Polestar.Set("ui.skin", "polestar")
-		Polestar.Set("ui.style", "transparent"); layout()
+		HopHopQuest.Set("ui.skin", "hophopquest")
+		HopHopQuest.Set("ui.style", "transparent"); layout()
 		out.clear = well()
 		emit(out)"#);
 	let looks = out["looks"].as_array().unwrap();
@@ -771,13 +771,13 @@ fn the_house_look_draws_a_lighter_tick_box_well() {
 #[test]
 fn the_guide_end_the_dialog_and_the_party_panel_take_the_house_looks_sizes_only() {
 	let out = run(r#"
-		local W, PP, E = Polestar.Widgets, Polestar.UI.PartyPanel, Polestar.Engine
+		local W, PP, E = HopHopQuest.Widgets, HopHopQuest.UI.PartyPanel, HopHopQuest.Engine
 		E.GuideEnded = function() return true end
 		E.NextGuide = function() return "forever/alliance/02-westfall" end
 		local function ending()
-			Polestar.Fire("GUIDE_END", uistub.elwynn, { guideId = uistub.elwynn, undone = 0, complete = true, next = "forever/alliance/02-westfall" })
+			HopHopQuest.Fire("GUIDE_END", uistub.elwynn, { guideId = uistub.elwynn, undone = 0, complete = true, next = "forever/alliance/02-westfall" })
 			stub.advance(1)
-			local F = PolestarGuideEnd
+			local F = HopHopQuestGuideEnd
 			local out = { foot = F.Footer:GetHeight(), emblem = F.Emblem:GetWidth(), glow = F.Glow:GetWidth(), shown = F:IsShown() }
 			F:Hide()
 			return out
@@ -817,7 +817,7 @@ fn the_guide_end_the_dialog_and_the_party_panel_take_the_house_looks_sizes_only(
 	for l in looks {
 		let mut l = l.clone();
 		let skin = l.as_object_mut().unwrap().remove("skin").unwrap();
-		assert_eq!(l, if skin == "polestar" { house.clone() } else { other.clone() }, "{skin}");
+		assert_eq!(l, if skin == "hophopquest" { house.clone() } else { other.clone() }, "{skin}");
 	}
 	assert_eq!(out["bad"], "", "nothing cut, overlapping or outside its window");
 }
@@ -832,9 +832,9 @@ fn the_tooltip_source_lines_take_the_accent_in_the_house_look_only() {
 	let out = run_with(
 		&files,
 		r#"
-		local Lk = Polestar.Lookup
-		for _, k in ipairs({ "lookup.enabled", "lookup.tooltip", "lookup.altClick", "lookup.mounts" }) do Polestar.Set(k, true) end
-		Polestar.Codex = { IsLoaded = function() return true end, Item = function() return { kind = "item", sources = { 1 } } end }
+		local Lk = HopHopQuest.Lookup
+		for _, k in ipairs({ "lookup.enabled", "lookup.tooltip", "lookup.altClick", "lookup.mounts" }) do HopHopQuest.Set(k, true) end
+		HopHopQuest.Codex = { IsLoaded = function() return true end, Item = function() return { kind = "item", sources = { 1 } } end }
 		Lk.Sources = function()
 			return { { type = "vendor", label = "Bernard Gump", detail = "Vendor · Stormwind City", available = true, guideable = true } }
 		end
@@ -853,7 +853,7 @@ fn the_tooltip_source_lines_take_the_accent_in_the_house_look_only() {
 	let looks = out.as_array().unwrap();
 	for l in looks {
 		let skin = &l["skin"];
-		let (name, place) = if skin == "polestar" { (&l["accent"], &l["dim"]) } else { (&l["dim"], &l["muted"]) };
+		let (name, place) = if skin == "hophopquest" { (&l["accent"], &l["dim"]) } else { (&l["dim"], &l["muted"]) };
 		assert_eq!(
 			l["lines"],
 			json!([

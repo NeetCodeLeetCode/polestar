@@ -18,42 +18,42 @@ w.race, w.faction, w.class, w.className, w.level = "Human", "Alliance", "WARRIOR
 // searched spot by spot (`spread`), crates at 30, 50 and 75. test/fields: two field goals at points, wolves at 40
 // and boars at 70. test/far: murloc camps A at 40, B at 46 (180 yd on) and C at 70 (720 yd past B). test/overlap: three field goals, wolves at 40 and boars at 41 (the same ground), workers at 80.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/camps", pack = "test", title = "camps", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/camps", pack = "test", title = "camps", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Kobolds", goals = {
 		{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 40, y = 50,
 			spots = { { x = 40, y = 50, r = 30, n = 5 }, { x = 60, y = 50, r = 30, n = 4 }, { x = 15, y = 50, r = 30, n = 3 } } },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/near", pack = "test", title = "near", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/near", pack = "test", title = "near", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Murlocs", goals = {
 		{ t = "kill", target = "Murloc", npc = 46, count = 10, quest = 11, oi = 1, map = 1429, x = 40, y = 50,
 			spots = { { x = 40, y = 50, r = 30, n = 4 }, { x = 50, y = 50, r = 30, n = 4 }, { x = 85, y = 50, r = 30, n = 4 } } },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/far", pack = "test", title = "far", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/far", pack = "test", title = "far", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Murlocs", goals = {
 		{ t = "kill", target = "Murloc", npc = 46, count = 10, quest = 12, oi = 1, map = 1429, x = 40, y = 50,
 			spots = { { x = 40, y = 50, r = 30, n = 6 }, { x = 46, y = 50, r = 30, n = 2 }, { x = 70, y = 50, r = 30, n = 1 } } },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/crates", pack = "test", title = "crates", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/crates", pack = "test", title = "crates", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Crates", goals = {
 		{ t = "interact", object = 31, objName = "Supply Crate", quest = 8, oi = 1, count = 3, map = 1429, x = 30, y = 50, spread = true,
 			spots = { { x = 30, y = 50, r = 30, n = 2 }, { x = 50, y = 50, r = 30, n = 2 }, { x = 75, y = 50, r = 30, n = 1 } } },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/fields", pack = "test", title = "fields", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/fields", pack = "test", title = "fields", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Wolves and boars", goals = {
 		{ t = "kill", target = "Timber Wolf", npc = 69, count = 6, quest = 9, oi = 1, map = 1429, x = 40, y = 50 },
 		{ t = "kill", target = "Young Boar", npc = 113, count = 6, quest = 9, oi = 2, map = 1429, x = 70, y = 50 },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/overlap", pack = "test", title = "overlap", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/overlap", pack = "test", title = "overlap", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Three kinds", goals = {
 		{ t = "kill", target = "Timber Wolf", npc = 69, count = 1, quest = 10, oi = 1, map = 1429, x = 40, y = 50 },
 		{ t = "kill", target = "Young Boar", npc = 113, count = 1, quest = 10, oi = 2, map = 1429, x = 41, y = 50 },
@@ -67,20 +67,20 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 function at(x) w.moveTo(1429, x, 50) end
 function wait(s) for _ = 1, s * 2 do stub.advance(0.5) end end
 function arrow() local wp = E.GetWaypoint(); return wp and wp.x end
 function goal() local wp = E.GetWaypoint(); return wp and wp.goalIndex end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoTurnin", false)
 {script}"#
 		),
 		..Default::default()
@@ -282,8 +282,8 @@ fn the_report_says_a_spot_was_left_for_worked_ground_not_for_a_nearer_one() {
 		r#"
 		E.SetGuide("test/camps"); stub.advance(0.25)
 		local why = {}
-		Polestar.Nav = Polestar.Nav or {}
-		Polestar.Nav.ArrowLog = { Because = function(text) why[#why + 1] = text end }
+		HopHopQuest.Nav = HopHopQuest.Nav or {}
+		HopHopQuest.Nav.ArrowLog = { Because = function(text) why[#why + 1] = text end }
 		stub.inCombat = true; wait(5); stub.inCombat = false
 		at(75); wait(6)                              -- A is worked ground behind: on, though A is no farther than SWITCH from nothing
 		stub.advance(1)
@@ -304,7 +304,7 @@ fn release(on: bool) -> Value {
 		"w.onQuest(11, { 10 }); w.moveTo(1429, 40, 50)",
 		&format!(
 			r#"
-		Polestar.Set("fork.campRelease", {on})
+		HopHopQuest.Set("fork.campRelease", {on})
 		E.SetGuide("test/near"); stub.advance(0.25)
 		local r = {{}}
 		wait(3); w.progress(11, 1, 1)               -- a kill at A

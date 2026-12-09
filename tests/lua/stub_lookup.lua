@@ -115,7 +115,7 @@ function Lookup.Guide(kind, id, index)
 	if index == nil and Lookup.IsMount(select(2, Lookup.Sources(kind, id))) then return nil, "mount" end
 	return "lookup/" .. kind .. "/" .. tostring(id)
 end
-function Lookup.Show(q, kind, id) Polestar.Fire("SHOW_LOOKUP", q, kind, id) end
+function Lookup.Show(q, kind, id) HopHopQuest.Fire("SHOW_LOOKUP", q, kind, id) end
 -- lookupstub.chains[questId] = what Lookup.ChainProgress answers (nil: the quest stands alone).
 lookupstub.chains = {}
 function Lookup.ChainProgress(id) return lookupstub.chains[id] end
@@ -146,7 +146,7 @@ lookupstub.sources["item:4386"] = {
 }
 
 function lookupstub.install()
-	Polestar.Search = Search
-	Polestar.Codex = Codex
-	Polestar.Lookup = Lookup
+	HopHopQuest.Search = Search
+	HopHopQuest.Codex = Codex
+	HopHopQuest.Lookup = Lookup
 end

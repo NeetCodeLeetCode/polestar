@@ -1,4 +1,4 @@
-//! Every Look page opens on Essentials (addon/Polestar_Options/UI/Options.lua, UI/Presets.lua and each Look page
+//! Every Look page opens on Essentials (addon/HopHopQuest_Options/UI/Options.lua, UI/Presets.lua and each Look page
 //! file): its presets or styles as picture cards, then at most ten of its settings, each a reference to its row on
 //! the page's other tabs (the same setting, its tooltip, where it lives, never a second search result), and More
 //! links to those rows. A preset writes exactly what it names (the others of its row back to their defaults), is
@@ -26,8 +26,8 @@ const ALL: [&str; 11] = [
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &ALL)],
-		script: format!("Polestar.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O, W = Polestar.UI, Polestar.UI.Options, Polestar.Widgets\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &ALL)],
+		script: format!("HopHopQuest.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O, W = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Widgets\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -47,7 +47,7 @@ fn every_look_page_opens_on_essentials_cards_first_then_at_most_ten_references_t
 			if p.group == "look" then
 				O.Select(p.key)
 				local v = O.view
-				local e = { first = p.tabs[1], opened = v.psTab.name, star = PolestarOptions.tabButtons[1].psStar ~= nil and PolestarOptions.tabButtons[1].psStar:IsShown(),
+				local e = { first = p.tabs[1], opened = v.psTab.name, star = HopHopQuestOptions.tabButtons[1].psStar ~= nil and HopHopQuestOptions.tabButtons[1].psStar:IsShown(),
 					rows = 0, notRef = {}, homeless = {}, cardsFirst = false, more = 0, sections = 0 }
 				local firstTop
 				for c, w in pairs(v.cache) do
@@ -120,10 +120,10 @@ fn a_reference_writes_its_home_setting_shows_where_it_lives_and_search_finds_onl
 		local r = {}
 		r.offFirst = W.Enabled(ref)
 		ess["nav.upcomingPins"]:Click()
-		r.on = { Polestar.Get("nav.upcomingPins"), W.Enabled(ref) }
+		r.on = { HopHopQuest.Get("nav.upcomingPins"), W.Enabled(ref) }
 		stub.RunScript(ref.Slider, "OnValueChanged", 2, true)
-		r.written = Polestar.Get("nav.stepPinSize")
-		Polestar.Set("nav.stepPinSize", 1.5)
+		r.written = HopHopQuest.Get("nav.stepPinSize")
+		HopHopQuest.Set("nav.stepPinSize", 1.5)
 		r.follows = ref.Slider:GetValue()
 		r.cog = rawget(ref, "Cog") ~= nil
 		local lines = O.TipOf(ref.psControl)(ref)
@@ -168,17 +168,17 @@ fn a_preset_writes_exactly_its_settings_is_lit_while_they_match_and_its_card_sho
 		local r = { lit = {} }
 		local function lit() for v, card in pairs(row.psCardBy) do if card.Check:IsShown() then return v end end return false end
 		r.lit[1] = lit()
-		Polestar.Set("nav.mapIcons", "halo") -- a key no preset names stays
+		HopHopQuest.Set("nav.mapIcons", "halo") -- a key no preset names stays
 		row.psCardBy.subtle:Click()
-		r.subtle = { Polestar.Get("nav.stepPinSize"), Polestar.Get("nav.targetGlow"), Polestar.Get("nav.areaAlpha"), Polestar.Get("nav.mapIcons") }
+		r.subtle = { HopHopQuest.Get("nav.stepPinSize"), HopHopQuest.Get("nav.targetGlow"), HopHopQuest.Get("nav.areaAlpha"), HopHopQuest.Get("nav.mapIcons") }
 		r.lit[2] = lit()
 		row.psCardBy.large:Click()
-		r.large = { Polestar.Get("nav.stepPinSize"), Polestar.Get("nav.targetGlow"), Polestar.Get("nav.areaAlpha"), Polestar.Get("nav.targetPinSize") }
+		r.large = { HopHopQuest.Get("nav.stepPinSize"), HopHopQuest.Get("nav.targetGlow"), HopHopQuest.Get("nav.areaAlpha"), HopHopQuest.Get("nav.targetPinSize") }
 		r.lit[3] = lit()
-		Polestar.Set("nav.stepPinSize", 1.45)
+		HopHopQuest.Set("nav.stepPinSize", 1.45)
 		r.lit[4] = lit()
 		row:Click("RightButton")
-		r.reset = { Polestar.Get("nav.stepPinSize"), Polestar.Get("nav.targetPinSize"), Polestar.Get("nav.mapIcons") }
+		r.reset = { HopHopQuest.Get("nav.stepPinSize"), HopHopQuest.Get("nav.targetPinSize"), HopHopQuest.Get("nav.mapIcons") }
 		r.lit[5] = lit()
 		-- The cards' art: the first numbered pin of each card, drawn with its preset's size (its size on screen).
 		local function pinW(v)
@@ -186,11 +186,11 @@ fn a_preset_writes_exactly_its_settings_is_lit_while_they_match_and_its_card_sho
 			local s = d and d.steps[1]
 			return s and s:IsShown() and math.floor(s:GetWidth() * s:GetScale() * 100 + 0.5) / 100 or false
 		end
-		r.art = { pinW("polestar"), pinW("large"), pinW("subtle") }
-		Polestar.Set("nav.stepPinSize", 3)
-		r.artAfter = { pinW("polestar"), pinW("large") }
+		r.art = { pinW("hophopquest"), pinW("large"), pinW("subtle") }
+		HopHopQuest.Set("nav.stepPinSize", 3)
+		r.artAfter = { pinW("hophopquest"), pinW("large") }
 		emit(r)"#);
-	assert_eq!(out["lit"], json!(["polestar", "subtle", "large", false, "polestar"]));
+	assert_eq!(out["lit"], json!(["hophopquest", "subtle", "large", false, "hophopquest"]));
 	assert_eq!(out["subtle"], json!([0.8, false, 0.2, "halo"]), "Subtle's settings, the icon pack untouched");
 	assert_eq!(out["large"], json!([1.5, true, 0.32, 1.3]), "Large's, and Subtle's others back to their defaults");
 	assert_eq!(out["reset"], json!([1, 1, "halo"]), "right-click: the defaults, the icon pack untouched");
@@ -216,7 +216,7 @@ fn every_preset_names_real_settings_with_values_their_rows_allow_and_lights_once
 						for k, v in pairs(preset.set) do
 							local home
 							for _, h in ipairs(O.AllControls()) do if h.key == k then home = h end end
-							if Polestar.GetDefault(k) == nil then bad[#bad + 1] = p.key .. "/" .. preset.value .. ": " .. k .. " has no default"
+							if HopHopQuest.GetDefault(k) == nil then bad[#bad + 1] = p.key .. "/" .. preset.value .. ": " .. k .. " has no default"
 							elseif not home then bad[#bad + 1] = p.key .. "/" .. preset.value .. ": " .. k .. " has no row"
 							elseif home.kind == "slider" and (v < home.min - 1e-9 or v > home.max + 1e-9) then
 								bad[#bad + 1] = p.key .. "/" .. preset.value .. ": " .. k .. " = " .. tostring(v) .. " is past its slider"
@@ -248,40 +248,40 @@ fn a_page_opens_again_on_the_tab_last_opened_there() {
 		O.Select("arrow", "Text")
 		O.Select("mappins")
 		O.Select("arrow")
-		emit({ first = first, again = O.view.psTab.name, saved = PolestarDB.optionsTab and PolestarDB.optionsTab.arrow or false,
-			setting = Polestar.GetDefault("ui.optionsTab") == nil })"#);
+		emit({ first = first, again = O.view.psTab.name, saved = HopHopQuestDB.optionsTab and HopHopQuestDB.optionsTab.arrow or false,
+			setting = HopHopQuest.GetDefault("ui.optionsTab") == nil })"#);
 	assert_eq!(out, json!({ "first": "Essentials", "again": "Text", "saved": "Text", "setting": true }));
 }
 
-// The Atlas layout and skin installed as the release ships them: in our skins' folder (Polestar_Skins, since 0.4.3),
-// load on demand, named in its TOC, loaded from its files the first time Polestar asks (stub_packs.lua).
+// The Atlas layout and skin installed as the release ships them: in our skins' folder (HopHopQuest_Skins, since 0.4.3),
+// load on demand, named in its TOC, loaded from its files the first time HopHopQuest asks (stub_packs.lua).
 fn run_with_atlas(script: &str) -> Value {
-	let files = forge_addontest::run::toc_files("Polestar_Skins").unwrap().iter().map(|f| lua_string(&f.display().to_string())).collect::<Vec<_>>().join(", ");
-	let toc = std::fs::read_to_string(forge_addontest::run::addons_dir().join("Polestar_Skins/Polestar_Skins.toc")).unwrap();
+	let files = forge_addontest::run::toc_files("HopHopQuest_Skins").unwrap().iter().map(|f| lua_string(&f.display().to_string())).collect::<Vec<_>>().join(", ");
+	let toc = std::fs::read_to_string(forge_addontest::run::addons_dir().join("HopHopQuest_Skins/HopHopQuest_Skins.toc")).unwrap();
 	let meta: Vec<String> = toc
 		.lines()
 		.filter_map(|l| l.strip_prefix("## ")?.split_once(':'))
-		.filter(|(k, _)| k.starts_with("X-Polestar-"))
+		.filter(|(k, _)| k.starts_with("X-HopHopQuest-"))
 		.map(|(k, v)| format!("[{}] = {}", lua_string(k.trim()), lua_string(v.trim())))
 		.collect();
 	// An account on the house look: a new account starts on Aurora when the skin is installed (UI/NewAccountSkin.lua),
 	// which would load the pack at login, and these tests are of Atlas loading when it is picked.
 	let before = format!(
 		r#"
-PolestarDB = {{ schema = 1, settings = {{}}, skinStarted = true }}
+HopHopQuestDB = {{ schema = 1, settings = {{}}, skinStarted = true }}
 stub.addons = {{
-	{{ name = "Polestar" }},
-	{{ name = "Polestar_Skins", title = "Polestar Skins", notes = "Polestar's skins and the Atlas layout.", demand = true }},
+	{{ name = "HopHopQuest" }},
+	{{ name = "HopHopQuest_Skins", title = "HopHopQuest Skins", notes = "HopHopQuest's skins and the Atlas layout.", demand = true }},
 }}
-stub.addonMeta["Polestar_Skins"] = {{ {} }}
-stub.packs.Polestar_Skins = {{ {files} }}"#,
+stub.addonMeta["HopHopQuest_Skins"] = {{ {} }}
+stub.packs.HopHopQuest_Skins = {{ {files} }}"#,
 		meta.join(", ")
 	);
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_packs.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &ALL)],
-		script: format!("Polestar.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O, W = Polestar.UI, Polestar.UI.Options, Polestar.Widgets\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &ALL)],
+		script: format!("HopHopQuest.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O, W = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Widgets\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -302,7 +302,7 @@ const PRESET_ROW: &str = r#"
 	local function lit() for v, card in pairs(row.psCardBy) do if card:IsShown() and card.Check:IsShown() then return v end end return false end
 "#;
 
-// No layout installed: the row is Polestar's own four cards.
+// No layout installed: the row is HopHopQuest's own four cards.
 #[test]
 fn the_presets_row_has_no_layout_card_without_a_layout_installed() {
 	let out = run(&format!("{PRESET_ROW}\nemit({{ values = values(), lit = lit() }})"));
@@ -313,22 +313,22 @@ fn the_presets_row_has_no_layout_card_without_a_layout_installed() {
 // Atlas installed, not loaded: its card follows the four, labelled from its TOC, a name on the card and "Not loaded",
 // and drawing it loads nothing. Picking it loads the layout and puts it in use, the player's skin kept, and lights it alone;
 // its card is then the window drawn through Atlas's hooks, on that copy's own parts. The built-in cards draw with
-// Polestar's own layout meanwhile: no layout hook runs for them. Standard (and Compact) go back to Polestar's own
+// HopHopQuest's own layout meanwhile: no layout hook runs for them. Standard (and Compact) go back to HopHopQuest's own
 // layout, lit. A skin the player chose stays through Atlas and back.
 #[test]
 fn the_atlas_card_picks_the_layout_only_and_standard_goes_back() {
 	let out = run_with_atlas(&format!(
 		r##"{PRESET_ROW}
-	local T = Polestar.Theme
+	local T = HopHopQuest.Theme
 	local r = {{ values = values(), lit = {{ lit() }} }}
 	local atlas = row.psCardBy["layout:atlas"]
 	r.before = {{ atlas.Name:GetText(), atlas.Note:GetText(), atlas.Art.psLabel and atlas.Art.psLabel:GetText() or false,
-		stub.packLoads.Polestar_Skins or 0, T.LayoutInfo("atlas") ~= nil }}
+		stub.packLoads.HopHopQuest_Skins or 0, T.LayoutInfo("atlas") ~= nil }}
 	atlas:Click()
-	r.picked = {{ T.LayoutId() or false, Polestar.Get("ui.skin"), T.SkinId(), stub.packLoads.Polestar_Skins or 0 }}
+	r.picked = {{ T.LayoutId() or false, HopHopQuest.Get("ui.skin"), T.SkinId(), stub.packLoads.HopHopQuest_Skins or 0 }}
 	r.lit[2] = lit()
 	-- Every Atlas hook counted, with the window it was handed.
-	local hooks = Polestar.ThemeInternal.LAYOUTS.atlas.hooks
+	local hooks = HopHopQuest.ThemeInternal.LAYOUTS.atlas.hooks
 	local calls, windows = 0, {{}}
 	for name, fn in pairs(hooks) do
 		hooks[name] = function(...)
@@ -351,34 +351,34 @@ fn the_atlas_card_picks_the_layout_only_and_standard_goes_back() {
 	calls = 0
 	byValue["layout:atlas"].draw(atlas.Art)
 	local copy = atlas.Art.psCopy
-	r.atlasCard = {{ calls > 0, copy ~= nil and windows[copy.frame] == true, windows[Polestar.UI.GuideFrame.frame] == true,
+	r.atlasCard = {{ calls > 0, copy ~= nil and windows[copy.frame] == true, windows[HopHopQuest.UI.GuideFrame.frame] == true,
 		atlas.Art.psLabel and atlas.Art.psLabel:IsShown() or false }}
 	row.psCardBy.standard:Click()
-	r.standard = {{ T.LayoutId() or false, Polestar.Get("ui.skin"), Polestar.Get("ui.layout") or false }}
+	r.standard = {{ T.LayoutId() or false, HopHopQuest.Get("ui.skin"), HopHopQuest.Get("ui.layout") or false }}
 	r.lit[3] = lit()
 	atlas:Click()
 	row.psCardBy.compact:Click()
-	r.compact = {{ T.LayoutId() or false, Polestar.Get("ui.compact"), Polestar.Get("ui.skin") }}
+	r.compact = {{ T.LayoutId() or false, HopHopQuest.Get("ui.compact"), HopHopQuest.Get("ui.skin") }}
 	r.lit[4] = lit()
 	atlas:Click()
 	row:Click("RightButton")
-	r.reset = {{ T.LayoutId() or false, Polestar.Get("ui.compact") }}
+	r.reset = {{ T.LayoutId() or false, HopHopQuest.Get("ui.compact") }}
 	r.lit[5] = lit()
-	Polestar.Set("ui.skin", "forever")
+	HopHopQuest.Set("ui.skin", "forever")
 	atlas:Click()
-	local inAtlas = Polestar.Get("ui.skin")
+	local inAtlas = HopHopQuest.Get("ui.skin")
 	row.psCardBy.standard:Click()
-	r.ownSkin = {{ inAtlas, Polestar.Get("ui.skin") }}
+	r.ownSkin = {{ inAtlas, HopHopQuest.Get("ui.skin") }}
 	r.failed = T.LayoutInfo("atlas").failed or false
 	emit(r)"##
 	));
-	assert_eq!(out["values"], "standard,compact,transparent,large,layout:atlas", "the Atlas card after Polestar's own");
+	assert_eq!(out["values"], "standard,compact,transparent,large,layout:atlas", "the Atlas card after HopHopQuest's own");
 	assert_eq!(out["before"], json!(["Atlas", "Not loaded", "Atlas", 0, false]), "labelled from its TOC, drawing it loads nothing");
-	assert_eq!(out["picked"], json!(["atlas", "polestar", "polestar", 1]), "picked: the layout loads and is in use, the skin left as it was");
+	assert_eq!(out["picked"], json!(["atlas", "hophopquest", "hophopquest", 1]), "picked: the layout loads and is in use, the skin left as it was");
 	assert_eq!(out["builtin"], json!([0, 0, 0, 0]), "the built-in cards call no layout hook while Atlas is in use");
 	assert_eq!(out["atlasCard"], json!([true, true, false, false]), "the Atlas card draws through its hooks, on the copy's own parts");
-	assert_eq!(out["standard"], json!([false, "polestar", false]), "Standard: Polestar's own layout, the skin as it was");
-	assert_eq!(out["compact"], json!([false, true, "polestar"]), "Compact too");
+	assert_eq!(out["standard"], json!([false, "hophopquest", false]), "Standard: HopHopQuest's own layout, the skin as it was");
+	assert_eq!(out["compact"], json!([false, true, "hophopquest"]), "Compact too");
 	assert_eq!(out["reset"], json!([false, false]), "right-click: Standard");
 	assert_eq!(out["lit"], json!(["standard", "layout:atlas", "standard", "compact", "standard"]), "the check follows the layout in use");
 	assert_eq!(out["ownSkin"], json!(["forever", "forever"]), "the player's skin stays through Atlas and Standard");
@@ -389,10 +389,10 @@ fn the_atlas_card_picks_the_layout_only_and_standard_goes_back() {
 // as the live window does. Its title, zone and goal rows sit, show, size and take their fonts as a fresh copy's drawn
 // under Standard, a repaint after included.
 #[test]
-fn leaving_atlas_gives_the_preview_copy_polestar_s_own_layout_back() {
+fn leaving_atlas_gives_the_preview_copy_hophopquest_s_own_layout_back() {
 	let out = run_with_atlas(&format!(
 		r##"{PRESET_ROW}
-	local GF = Polestar.UI.GuideFrame
+	local GF = HopHopQuest.UI.GuideFrame
 	local preview
 	for copy in pairs(GF.copies or {{}}) do preview = copy end
 	-- A window's title, zone and goal rows: anchors (to frames of that window, by name), shown, size.
@@ -427,17 +427,17 @@ fn leaving_atlas_gives_the_preview_copy_polestar_s_own_layout_back() {
 	row.psCardBy.standard:Click()
 	stub.advance(0.5)
 	-- A repaint (a theme change) after: what the window got back stays.
-	Polestar.Theme.Refresh()
+	HopHopQuest.Theme.Refresh()
 	preview.Draw()
 	r.after = snap(preview)
 	local fresh = GF.Copy(preview.parent, preview.content)
 	fresh.Draw()
 	r.fresh = snap(fresh)
-	r.layout = Polestar.Theme.LayoutId() or false
+	r.layout = HopHopQuest.Theme.LayoutId() or false
 	emit(r)"##
 	));
 	assert_eq!(out["found"], true, "the preview is a copy drawing with the layout in use");
-	assert_eq!(out["layout"], false, "Standard: Polestar's own layout");
+	assert_eq!(out["layout"], false, "Standard: HopHopQuest's own layout");
 	assert_ne!(out["atlas"], out["fresh"], "under Atlas the preview is laid out as Atlas's");
 	assert_eq!(out["after"], out["fresh"], "after Atlas, the preview is a fresh copy's layout");
 }
@@ -447,9 +447,9 @@ fn leaving_atlas_gives_the_preview_copy_polestar_s_own_layout_back() {
 #[test]
 fn a_layout_preset_is_checked_as_it_registers() {
 	let out = run(r#"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local function try(id, preset)
-			local ok, msg = T.RegisterLayout(id, { api = 2, name = "Test " .. id, addon = "Polestar_Layout_Test", preset = preset })
+			local ok, msg = T.RegisterLayout(id, { api = 2, name = "Test " .. id, addon = "HopHopQuest_Layout_Test", preset = preset })
 			return msg or (ok and "ok") or "?"
 		end
 		local r = {
@@ -470,7 +470,7 @@ fn a_layout_preset_is_checked_as_it_registers() {
 			"preset.label must be a string of 1-40 characters",
 			"preset.set[\"ui.layout\"]: picking the card chooses the layout",
 			"preset.set[\"ui.skin\"] must be a skin id",
-			"preset.behavior.autoAccept is not a look setting (a preset changes how Polestar looks, never what it does)",
+			"preset.behavior.autoAccept is not a look setting (a preset changes how HopHopQuest looks, never what it does)",
 			"unknown field preset.colour",
 			"ok"
 		])

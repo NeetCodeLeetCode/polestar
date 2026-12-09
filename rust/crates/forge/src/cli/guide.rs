@@ -2,8 +2,8 @@
 //! lint.js, with pack/locate.js and pack/build.js's packCommand). The pack is the folder argument (or
 //! `--pack`), else the nearest folder holding a pack.json (this one or a parent), else our guides/.
 //! Another pack is compiled with our guides as context and written to <pack>/dist/<folder>/; ours to
-//! <checkout>/addon/<folder>/, and so is one of Polestar's own extra packs (forge_guide::project::OWN_EXTRAS:
-//! experimental/ into addon/Polestar/Experimental/, inside Polestar with no TOC of its own, with our guides as
+//! <checkout>/addon/<folder>/, and so is one of HopHopQuest's own extra packs (forge_guide::project::OWN_EXTRAS:
+//! experimental/ into addon/HopHopQuest/Experimental/, inside HopHopQuest with no TOC of its own, with our guides as
 //! context). `--force` writes the files
 //! even with errors; lint's `--sim <dir>` (default <checkout>/data/sim with the default data) reads
 //! world-<faction>.json's `excluded` for the solo policy, skipping a world built from other data.
@@ -18,10 +18,10 @@ use forge_guide::project::{build_pack, find_guide_files, find_pack_dir, load_pro
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-/// The Polestar checkout: the nearest folder above the working directory, else above the forge binary,
-/// holding addon/Polestar/Polestar.toc and guides/pack.json.
+/// The HopHopQuest checkout: the nearest folder above the working directory, else above the forge binary,
+/// holding addon/HopHopQuest/HopHopQuest.toc and guides/pack.json.
 fn find_root() -> Option<PathBuf> {
-	let is_root = |d: &&Path| d.join("addon/Polestar/Polestar.toc").exists() && d.join("guides/pack.json").exists();
+	let is_root = |d: &&Path| d.join("addon/HopHopQuest/HopHopQuest.toc").exists() && d.join("guides/pack.json").exists();
 	let cwd = std::env::current_dir().unwrap_or_default();
 	let exe = std::env::current_exe().unwrap_or_default();
 	cwd.ancestors().find(is_root).or_else(|| exe.ancestors().find(is_root)).map(Path::to_path_buf)
@@ -90,10 +90,10 @@ fn solo_exclusions(sim: &Path, root: &Path, data_dir: &Path) -> (Obj, Vec<&'stat
 	(excluded, stale)
 }
 
-/// data/route-fixes.json's `overrides.leftout` ($POLESTAR_ROUTE_FIXES names another file): the second-visit
+/// data/route-fixes.json's `overrides.leftout` ($HOPHOPQUEST_ROUTE_FIXES names another file): the second-visit
 /// accepts the route leaves out on purpose (forge_guide::revisit). Nothing when the file is missing.
 fn route_leftout(root: &Path) -> V {
-	let path = std::env::var_os("POLESTAR_ROUTE_FIXES").map(PathBuf::from).unwrap_or_else(|| root.join("data/route-fixes.json"));
+	let path = std::env::var_os("HOPHOPQUEST_ROUTE_FIXES").map(PathBuf::from).unwrap_or_else(|| root.join("data/route-fixes.json"));
 	std::fs::read_to_string(path).ok().and_then(|t| parse_json(&t).ok()).map(|d| d.get("overrides").get("leftout")).unwrap_or(V::Undef)
 }
 
@@ -133,10 +133,10 @@ fn generated(cmd: &str, args: &[String]) -> i32 {
 	};
 	let checkout = match opt("--checkout").map(abs) {
 		Some(c) if c.join(forge::CHECKOUT_MARK).is_file() => c,
-		Some(c) => return usage(&format!("--checkout {}: not a Polestar checkout (no {})", c.display(), forge::CHECKOUT_MARK)),
+		Some(c) => return usage(&format!("--checkout {}: not a HopHopQuest checkout (no {})", c.display(), forge::CHECKOUT_MARK)),
 		None => match forge::find_checkout(&cwd) {
 			Some(c) => c,
-			None => return usage(&format!("no Polestar checkout ({}) above here: pass --checkout <dir>", forge::CHECKOUT_MARK)),
+			None => return usage(&format!("no HopHopQuest checkout ({}) above here: pass --checkout <dir>", forge::CHECKOUT_MARK)),
 		},
 	};
 	match cmd {
@@ -214,7 +214,7 @@ fn bake(args: &[String]) -> i32 {
 	let Some(trees) = opt("--guides") else { return usage("bake needs --guides <written tree>[,<tree>...]") };
 	let trees: Vec<PathBuf> = trees.split(',').map(|t| cwd.join(t.trim())).collect();
 	let Some(root) = opt("--root").map(|r| cwd.join(r)).or_else(find_root) else {
-		return usage("no Polestar checkout (addon/Polestar/Polestar.toc and guides/pack.json) above here or the forge binary: pass --root <checkout>");
+		return usage("no HopHopQuest checkout (addon/HopHopQuest/HopHopQuest.toc and guides/pack.json) above here or the forge binary: pass --root <checkout>");
 	};
 	let data = opt("--data").map(|d| cwd.join(d)).unwrap_or_else(|| root.join("data/forever"));
 	let grid = forge::grid_dir(opt("--grid").map(|g| cwd.join(g)).as_deref(), &root);
@@ -235,7 +235,7 @@ fn bake(args: &[String]) -> i32 {
 		leffe: leffe.as_deref(),
 		area_table: &area_table,
 		zones: &data.join("zones.json"),
-		chokepoints: &root.join("addon/Polestar_Nav/Nav/Chokepoints.lua"),
+		chokepoints: &root.join("addon/HopHopQuest_Nav/Nav/Chokepoints.lua"),
 		threads,
 		log: &say,
 	});
@@ -287,7 +287,7 @@ fn guidecheck(args: &[String]) -> i32 {
 	let data_dir = match (opt("--data"), &root) {
 		(Some(d), _) => cwd.join(d),
 		(None, Some(r)) => r.join("data/forever"),
-		(None, None) => return usage("no Polestar checkout above here: pass --data <dir> or --root <checkout>"),
+		(None, None) => return usage("no HopHopQuest checkout above here: pass --data <dir> or --root <checkout>"),
 	};
 	let data = match forge_guide::data::load_data(&data_dir) {
 		Ok(d) => d,
@@ -412,10 +412,10 @@ fn legacy_steps(args: &[String]) -> i32 {
 		return usage("at least one --old <addon dir>: an earlier release's addon folder as it shipped (git archive <tag> addon)");
 	}
 	let Some(root) = opt("--root").or_else(find_root) else {
-		return usage("no Polestar checkout (addon/Polestar/Polestar.toc and guides/pack.json) above here or the forge binary: pass --root <checkout>");
+		return usage("no HopHopQuest checkout (addon/HopHopQuest/HopHopQuest.toc and guides/pack.json) above here or the forge binary: pass --root <checkout>");
 	};
 	let data_dir = opt("--data").unwrap_or_else(|| root.join("data/forever"));
-	let out = opt("--out").unwrap_or_else(|| root.join("addon/Polestar/Core/LegacySteps.lua"));
+	let out = opt("--out").unwrap_or_else(|| root.join("addon/HopHopQuest/Core/LegacySteps.lua"));
 	let current = opt("--current").unwrap_or_else(|| root.join("guides"));
 	let data = match forge_guide::data::load_data(&data_dir) {
 		Ok(d) => d,
@@ -507,7 +507,7 @@ fn run() -> i32 {
 		}
 	}
 	let Some(root) = opt("--root").map(at).or_else(find_root) else {
-		return usage("no Polestar checkout (addon/Polestar/Polestar.toc and guides/pack.json) above here or the forge binary: pass --root <checkout>");
+		return usage("no HopHopQuest checkout (addon/HopHopQuest/HopHopQuest.toc and guides/pack.json) above here or the forge binary: pass --root <checkout>");
 	};
 	if !root.join("guides/pack.json").is_file() {
 		eprintln!("forge guide {cmd}: no guides/pack.json in {}: pass --root <checkout>", root.display());
@@ -526,8 +526,8 @@ fn run() -> i32 {
 		eprintln!("forge guide {cmd}: {}: no such folder", pack_dir.display());
 		return 1;
 	}
-	// One of Polestar's own extra packs: checked as another pack is (its own reserved id allowed), built as
-	// Polestar's into addon/.
+	// One of HopHopQuest's own extra packs: checked as another pack is (its own reserved id allowed), built as
+	// HopHopQuest's into addon/.
 	let own_extra = if official { None } else { forge_guide::project::own_extra_at(&root, &pack_dir) };
 	let (context_dir, context_data_dir) = if official {
 		(None, None)
@@ -610,7 +610,7 @@ fn run() -> i32 {
 			None => Obj::new(),
 		};
 		forge_guide::validate::validate_solo_policy(&built.project.guides, &V::Obj(excluded), &mut diag);
-		// Second visits (revisit.rs): Polestar's own guides, with the route's `leftout` records.
+		// Second visits (revisit.rs): HopHopQuest's own guides, with the route's `leftout` records.
 		if official {
 			forge_guide::revisit::check_second_visits(&built.project.guides, &route_leftout(&root), &mut diag);
 			// Tips that give an order no goal row does (tipactions.rs), with the list of those not fixed yet.

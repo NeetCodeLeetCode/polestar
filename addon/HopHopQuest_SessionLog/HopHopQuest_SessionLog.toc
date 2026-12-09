@@ -1,0 +1,31 @@
+## Interface: 16001
+## Title: HopHopQuest Session Log
+## Notes: Part of HopHopQuest: keeps the routing reports of a play session in a saved file of its own, with no character name. Loaded when its switch is on.
+## Title-deDE: HopHopQuest-Sitzungsprotokoll
+## Notes-deDE: Teil von HopHopQuest: speichert die Routenberichte einer Spielsitzung in einer eigenen Datei, ohne Charakternamen. Wird geladen, wenn sein Schalter an ist.
+## Title-esES: HopHopQuest: registro de sesión
+## Notes-esES: Parte de HopHopQuest: guarda los informes de ruta de una sesión de juego en su propio archivo, sin nombres de personaje. Se carga cuando su interruptor está activado.
+## Title-esMX: HopHopQuest: registro de sesión
+## Notes-esMX: Parte de HopHopQuest: guarda los informes de ruta de una sesión de juego en su propio archivo, sin nombres de personaje. Se carga cuando su interruptor está activado.
+## Title-frFR: HopHopQuest : journal de session
+## Notes-frFR: Fait partie de HopHopQuest : garde les rapports d'itinéraire d'une session de jeu dans son propre fichier, sans nom de personnage. Chargé quand son interrupteur est activé.
+## Title-koKR: HopHopQuest 세션 기록
+## Notes-koKR: HopHopQuest의 일부: 플레이 세션의 경로 보고서를 캐릭터 이름 없이 자체 저장 파일에 보관합니다. 스위치를 켜면 불러옵니다.
+## Title-ptBR: HopHopQuest: registro de sessão
+## Notes-ptBR: Parte do HopHopQuest: guarda os relatórios de rota de uma sessão de jogo em seu próprio arquivo, sem nomes de personagem. Carregado quando sua chave está ligada.
+## Title-ruRU: HopHopQuest: журнал сеанса
+## Notes-ruRU: Часть HopHopQuest: сохраняет отчёты о маршруте игрового сеанса в собственный файл, без имён персонажей. Загружается, когда его переключатель включён.
+## Title-zhCN: HopHopQuest 会话日志
+## Notes-zhCN: HopHopQuest 的组成部分：把一次游戏会话的路线报告存入它自己的保存文件，不含角色名。开关打开时加载。
+## Title-zhTW: HopHopQuest 遊戲階段記錄
+## Notes-zhTW: HopHopQuest 的一部分：把一次遊戲階段的路線報告存入它自己的儲存檔，不含角色名稱。開關開啟時載入。
+## Author: HopHopQuest
+## X-License: GPL-3.0-only
+## Version: 0.4.4.2
+## Category: HopHopQuest
+## Group: HopHopQuest
+## LoadOnDemand: 1
+## Dependencies: HopHopQuest
+## SavedVariables: HopHopQuestSessionLogDB
+
+SessionLog.lua

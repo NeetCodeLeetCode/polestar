@@ -1,4 +1,4 @@
-//! Materials gathered or bought (docs/GUIDE_FORMAT.md, "Materials"; addon/Polestar/Core/Materials.lua and the
+//! Materials gathered or bought (docs/GUIDE_FORMAT.md, "Materials"; addon/HopHopQuest/Core/Materials.lua and the
 //! Engine's Own.materialApplies): an item a profession guide both gathers (`collect … gather`) and buys (`auction`)
 //! takes one way at a time, and only that way's goals apply. With no pick, nothing is asked: the character gathers
 //! what it can at its level and with its professions and buys the rest; a pick (the get step's ways) takes the
@@ -19,7 +19,7 @@ const WITH_UI: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 // Tailoring 1-75: the Auction House step buys what the gather steps after it gather.
 const GUIDE: &str = r#"
 local auctioneer = { { npc = 8719, npcName = "Auctioneer Fitch", map = 1453, x = 61.2, y = 70.6, faction = "A" } }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/tailoring", pack = "test", title = "Tailoring 1-75", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Tailoring", skillLine = 197, from = 1, to = 75 } },
 	steps = {
@@ -45,13 +45,13 @@ fn run(files: &[&str], saved: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs,
 		before: "stub.world.level = 10\n".into(),
-		addons: vec![Addon::files("Polestar", files)],
-		saved: if saved.is_empty() { Vec::new() } else { vec![("Polestar".into(), saved.into())] },
+		addons: vec![Addon::files("HopHopQuest", files)],
+		saved: if saved.is_empty() { Vec::new() } else { vec![("HopHopQuest".into(), saved.into())] },
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E, M, w, ID = Polestar.Engine, Polestar.Materials, stub.world, "test/tailoring"
+E, M, w, ID = HopHopQuest.Engine, HopHopQuest.Materials, stub.world, "test/tailoring"
 function flush() stub.advance(1.1) end
 -- The live step and its goals for this character: "text cur/max".
 function open()
@@ -99,14 +99,14 @@ fn each_material_takes_one_way_and_the_route_follows_a_pick_the_level_and_self_f
 		M.SetWay(ID, 2318, "buy"); flush()
 		r.bothBought = open()
 		M.SetWay(ID, 2589, nil); M.SetWay(ID, 2318, nil); flush()
-		r.cleared = { open(), M.Pick(ID, 2589) or false, Polestar.CharState().materials.guides[ID] or false }
+		r.cleared = { open(), M.Pick(ID, 2589) or false, HopHopQuest.CharState().materials.guides[ID] or false }
 		w.setLevel(2); flush()
 		r.low = { open(), E.GetStepView(3).why or false }
 		w.setLevel(20); flush()
 		r.within = open()
 		w.setLevel(21); flush()
 		r.past = { open(), E.GetStepView(3).why or false }
-		local P = Polestar.Compat.GetPlayerInfo()
+		local P = HopHopQuest.Compat.GetPlayerInfo()
 		r.noGather = { M.Way({ id = "x/buy", steps = { { goals = { { t = "auction", item = 1 } } } } }, 1, P) }
 		r.noBuy = { M.Way({ id = "x/gather", steps = { { goals = { { t = "collect", item = 2, gather = true } } } } }, 2, P) }
 		r.bad = { M.SetWay(ID, 2589, "mix"), M.SetWay(ID, "2589", "buy"), M.SetWay(nil, 2589, "buy") }
@@ -143,7 +143,7 @@ fn each_material_takes_one_way_and_the_route_follows_a_pick_the_level_and_self_f
 fn the_bank_the_mail_and_purchases_count_the_arrow_fetches_what_waits_and_other_characters_count_when_asked() {
 	let out = run(
 		WITH_ALTS,
-		r#"PolestarDB = { schema = 1, alts = { chars = {
+		r#"HopHopQuestDB = { schema = 1, alts = { chars = {
 			["Kaelia-Test Realm"] = { key = "Kaelia-Test Realm", name = "Kaelia", realm = "Test Realm", faction = "Alliance", level = 30, seen = 1, mats = { [2589] = 120 } },
 			["Grom-Test Realm"] = { key = "Grom-Test Realm", name = "Grom", realm = "Test Realm", faction = "Horde", level = 30, seen = 1, mats = { [2589] = 50 } },
 		} } }"#,
@@ -160,9 +160,9 @@ fn the_bank_the_mail_and_purchases_count_the_arrow_fetches_what_waits_and_other_
 		end
 		M.SetWay(ID, 2589, "buy"); M.SetWay(ID, 2318, "buy"); flush()
 		r.alts = goal(2, 1)
-		Polestar.Set("professions.altMaterials", true); flush()
+		HopHopQuest.Set("professions.altMaterials", true); flush()
 		r.counted = goal(2, 1)
-		Polestar.Set("professions.altMaterials", false); flush()
+		HopHopQuest.Set("professions.altMaterials", false); flush()
 		-- 4 Light Leather in the bags and 6 in the bank make the 10.
 		w.addItem(2318, 4); bank[2318] = 6
 		stub.fire("BANKFRAME_OPENED"); stub.fire("BANKFRAME_CLOSED"); bank[2318] = nil; flush()
@@ -281,11 +281,11 @@ fn the_materials_counted_are_every_profession_guide_s_and_the_tabs_items_without
 		CORE,
 		"",
 		r#"
-		local G, P = Polestar.Guides, Polestar.Compat.GetPlayerInfo()
+		local G, P = HopHopQuest.Guides, HopHopQuest.Compat.GetPlayerInfo()
 		local AUC = { { npc = 8719, npcName = "Auctioneer Fitch", map = 1453, x = 61.2, y = 70.6, faction = "A" } }
 		local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
 		local function has(item) return M.Tracked()[item] == true end
-		local function tabEvent() Polestar.Fire("TABS_CHANGED", E.GetTabs()) end -- as after the next step change
+		local function tabEvent() HopHopQuest.Fire("TABS_CHANGED", E.GetTabs()) end -- as after the next step change
 		-- A profession guide no tab shows: 300 steps buying and gathering four items.
 		local steps = {}
 		for i = 1, 300 do
@@ -295,8 +295,8 @@ fn the_materials_counted_are_every_profession_guide_s_and_the_tabs_items_without
 				{ t = "collect", item = item, itemName = "Ore", count = 5, gather = true },
 			} }
 		end
-		Polestar.RegisterGuide({ id = "test/mining", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = steps })
-		Polestar.RegisterGuide({ id = "test/level", pack = "test", title = "Level", faction = "Alliance", minLevel = 1, maxLevel = 20, stepCount = 1,
+		HopHopQuest.RegisterGuide({ id = "test/mining", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = steps })
+		HopHopQuest.RegisterGuide({ id = "test/level", pack = "test", title = "Level", faction = "Alliance", minLevel = 1, maxLevel = 20, stepCount = 1,
 			stepsSrc = 'return { { title = "Hide", goals = { { t = "collect", item = 4001, itemName = "Light Hide", count = 2, gather = true } } } }' })
 		flush(); tabEvent()
 		local before = full()
@@ -348,14 +348,14 @@ fn prices_are_for_the_count_cheapest_first_auctionator_fills_in_and_counts_shrin
 		r.leather = { M.Price(2318, 10) }
 		r.few = { M.Price(2318, 200) }
 		Auctionator = { API = { v1 = {
-			GetAuctionPriceByItemID = function(caller, id) if caller == "Polestar" and id == 2589 then return 25 end end,
+			GetAuctionPriceByItemID = function(caller, id) if caller == "HopHopQuest" and id == 2589 then return 25 end end,
 			GetAuctionAgeByItemID = function() return 2 end,
 		} } }
 		r.linen = { M.Price(2589, 40) }
 		E.RequestUpdate(); flush()
 		r.view = { goal(2, 1).price, goal(2, 2).price }
-		r.line = Polestar.UI.MaterialsLine({ t = "auction", materials = { bank = 40, mail = 0, alts = {}, toGet = 47, price = 8700, age = 4 * 86400, listed = 30 } })
-		r.gather = Polestar.UI.MaterialsLine({ t = "collect", materials = { bank = 0, mail = 5, alts = { { name = "Kaelia", count = 120 } }, toGet = 0 } }) or false
+		r.line = HopHopQuest.UI.MaterialsLine({ t = "auction", materials = { bank = 40, mail = 0, alts = {}, toGet = 47, price = 8700, age = 4 * 86400, listed = 30 } })
+		r.gather = HopHopQuest.UI.MaterialsLine({ t = "collect", materials = { bank = 0, mail = 5, alts = { { name = "Kaelia", count = 120 } }, toGet = 0 } }) or false
 		w.skillUp(197, 10); flush()
 		r.shrunk = open()
 		"#,
@@ -392,7 +392,7 @@ fn the_rows_split_what_the_character_holds_over_the_ranges_ahead_and_the_buy_row
 		r.auto = rows()
 		r.buy = M.BuyRows()
 		-- Two ranges buying Linen Cloth: the 40 in the bags go to the first range's 30 first.
-		Polestar.RegisterGuide({ id = "test/two", pack = "test", title = "Two ranges", category = "Professions", minLevel = 1, maxLevel = 60,
+		HopHopQuest.RegisterGuide({ id = "test/two", pack = "test", title = "Two ranges", category = "Professions", minLevel = 1, maxLevel = 60,
 			sections = { { skill = "Tailoring", skillLine = 197, from = 1, to = 50 }, { skill = "Tailoring", skillLine = 197, from = 50, to = 75 } },
 			steps = {
 				{ title = "Auction House", section = 1, goals = { { t = "auction", item = 2589, itemName = "Linen Cloth", count = 30 } } },
@@ -472,7 +472,7 @@ fn in_gamepad_mode_a_search_is_only_the_game_s_browse_query_by_name_3700() {
 		CORE,
 		"",
 		r#"
-		Polestar.GamepadUI = function() return true end
+		HopHopQuest.GamepadUI = function() return true end
 		local selected, quantities, queries, known = {}, {}, {}, { [2318] = { isCommodity = true, itemName = "Silk Cloth" } }
 		AuctionHouseFrameMixin = { Event = { CommoditiesQuantitySelectionChanged = 7 } }
 		AuctionHouseFrame = {
@@ -523,13 +523,13 @@ fn a_gather_way_the_guide_trains_in_an_earlier_step_is_available_before_that_ste
 			{ title = "Light Leather", goals = { gather(2318, "Light Leather", 34, 50) } },
 			{ title = "Medium Leather", goals = { gather(2319, "Medium Leather", 20, 100) } },
 		} end
-		Polestar.RegisterGuide({ id = "test/skinner", pack = "test", title = "Skinning", category = "Professions", minLevel = 1, maxLevel = 60,
+		HopHopQuest.RegisterGuide({ id = "test/skinner", pack = "test", title = "Skinning", category = "Professions", minLevel = 1, maxLevel = 60,
 			steps = steps(trains) })
-		Polestar.RegisterGuide({ id = "test/untrained", pack = "test", title = "Tailoring", category = "Professions", minLevel = 1, maxLevel = 60,
+		HopHopQuest.RegisterGuide({ id = "test/untrained", pack = "test", title = "Tailoring", category = "Professions", minLevel = 1, maxLevel = 60,
 			steps = steps({ title = "Learn Tailoring", goals = { { t = "train", skill = "Tailoring", skillLine = 197, rank = 1, rankMax = 75 } } }) })
-		local P = Polestar.Compat.GetPlayerInfo()
+		local P = HopHopQuest.Compat.GetPlayerInfo()
 		local function ways(id)
-			local g = Polestar.Guides.Get(id)
+			local g = HopHopQuest.Guides.Get(id)
 			local out = {}
 			for _, item in ipairs({ 2934, 2318, 2319 }) do out[#out + 1] = table.concat({ M.Way(g, item, P) }, "/") end
 			return out

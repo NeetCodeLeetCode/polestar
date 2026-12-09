@@ -43,7 +43,7 @@ w.moveTo(1443, 31, 60.8)
 -- Desolace, 15 from Orgrimmar.
 local Z = { [1443] = "des", [1454] = "org", [1450] = "moon" }
 local FAR = { des = { org = 1200, moon = 1500 }, org = { des = 1200, moon = 900 }, moon = { des = 1500, org = 900 } }
-Polestar.TravelCost = function(a, b)
+HopHopQuest.TravelCost = function(a, b)
 	local za, zb = Z[a.map], Z[b.map]
 	if not (za and zb) then return nil end
 	if za == zb then return 5 + 4 * (math.abs(a.x - b.x) + math.abs(a.y - b.y)) end
@@ -105,7 +105,7 @@ PAGE = {
 	zone = 1443, zoneName = "Desolace", entrance = { map = 1443, x = 31, y = 60.8 },
 	quests = { pq(7068), pq(7029), pq(7067), pq(7028), pq(7066), pq(90401), pq(4866) },
 }
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Ready = function() return true end
 C.Load = function() return true end
 C.Quest = function(id) return QUESTS[id] end
@@ -119,7 +119,7 @@ end
 C.FollowUps = function() return {} end
 local BY_ID = {}
 for _, q in ipairs(PAGE.quests) do BY_ID[q.id] = q end
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load = function() return true end
 D.Get = function(key) return key == PAGE.key and PAGE or nil end
 D.List = function() return { PAGE } end
@@ -146,7 +146,7 @@ on(7066)
 ${DESCRIBE}
 `;
 
-const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: WORLD + script }).emitted;
+const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: WORLD + script }).emitted;
 
 const at = (steps, pred) => steps.findIndex(pred);
 const has = (s, goal) => s.goals.includes(goal);
@@ -155,7 +155,7 @@ const notes = (steps) => steps.flatMap((s) => s.goals.filter((g) => g.startsWith
 test("after the run, the quests' work out in the world is a step before each turn-in; a part only the dungeon gives is a note", () => {
 	const [steps] = run(`
 on(7068, false); on(7029, false); on(7067, false)
-emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
+emit(describe(HopHopQuest.Dungeons.HandinGuide("maraudon")))
 `);
 	const titles = steps.map((s) => s.title).join(' | ');
 	const shards = at(steps, (s) => s.title === 'Shadowshard Fragments');
@@ -177,7 +177,7 @@ test('with the inside gem in the bags, The Pariah\'s Instructions is led to the 
 	const [steps] = run(`
 on(7067, false)
 w.addItem(17764, 1)
-emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
+emit(describe(HopHopQuest.Dungeons.HandinGuide("maraudon")))
 `);
 	const titles = steps.map((s) => s.title).join(' | ');
 	const gem = at(steps, (s) => s.title === "The Pariah's Instructions");
@@ -190,7 +190,7 @@ emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
 test('an objective the run gives too (sources inside and out) is no trip: "Not finished yet" says what it still needs', () => {
 	const [steps] = run(`
 w.onQuest(90401, { { text = "Creeper Silk", type = "item", required = 6, fulfilled = 2 } }, "Creeper Silk")
-emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
+emit(describe(HopHopQuest.Dungeons.HandinGuide("maraudon")))
 `);
 	assert.equal(at(steps, (s) => s.title === 'Creeper Silk'), -1);
 	assert.equal(at(steps, (s) => has(s, 'turnin:90401')), -1);
@@ -200,10 +200,10 @@ emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
 test("a quest done before something wears off (Mother's Milk's poison) is led first, its how on the step; once done it waits its turn", () => {
 	const [poisoned, milked] = run(`
 on(4866, false)
-emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
+emit(describe(HopHopQuest.Dungeons.HandinGuide("maraudon")))
 on(4866, true)
 stub.advance(1)
-emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))
+emit(describe(HopHopQuest.Dungeons.HandinGuide("maraudon")))
 `);
 	assert.deepEqual(poisoned.slice(0, 2), [
 		{ title: 'Milked', note: 'Go to Ragged John while the poison is still on you.', goals: ['kill:4866'] },
@@ -225,12 +225,12 @@ end
 QUESTS[90501] = quest(90501, "Twisted Again", 90103, { { type = "item", id = 17684, count = 5, text = "Theradric Crystal Carving" } })
 QUESTS[90502] = quest(90502, "Shards Again", 90103, { { type = "item", id = 17756, count = 5, text = "Shadowshard Fragment" } })
 QUESTS[90501].pre, QUESTS[90502].pre = { 7028 }, { 7028 }
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90501], QUESTS[90502] } or {} end
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90501], QUESTS[90502] } or {} end
 `;
 
 test('a follow-up taken after the run that needs another run says what is inside where; one done outside says nothing', () => {
 	const [accepts] = run(`${ACCEPT_NOTES}
-emit(acceptNotes(Polestar.Dungeons.HandinGuide("maraudon")))
+emit(acceptNotes(HopHopQuest.Dungeons.HandinGuide("maraudon")))
 `);
 	assert.deepEqual(accepts, [[90501, 'Next run: Theradric Crystal Carving in Maraudon.'], [90502, false]]);
 });
@@ -241,10 +241,10 @@ QUESTS[90601] = quest(90601, "Willow's Word", 90103, {})
 QUESTS[90602] = quest(90602, "Willow's Next", 90103, {})
 QUESTS[90601].pre, QUESTS[90602].pre = { 7028 }, { 90601 }
 QUESTS[90602]["end"] = { npc = { 13596 }, object = {} }
-Polestar.Codex.FollowUps = function(id)
+HopHopQuest.Codex.FollowUps = function(id)
 	return (id == 7028 and { QUESTS[90601] }) or (id == 90601 and { QUESTS[90602] }) or {}
 end
-local def = Polestar.Dungeons.HandinGuide("maraudon")
+local def = HopHopQuest.Dungeons.HandinGuide("maraudon")
 emit(acceptNotes(def))
 emit(describe(def)[1])
 `);
@@ -260,10 +260,10 @@ QUESTS[90604] = quest(90604, "Word to Remulos", 90103, {})
 QUESTS[90604]["end"] = { npc = { 11832 }, object = {} }
 QUESTS[90605] = quest(90605, "Uthel'nay's Reply", 90101, {})
 QUESTS[90603].pre, QUESTS[90604].pre, QUESTS[90605].pre = { 7028 }, { 7028 }, { 90603 }
-Polestar.Codex.FollowUps = function(id)
+HopHopQuest.Codex.FollowUps = function(id)
 	return (id == 7028 and { QUESTS[90603], QUESTS[90604] }) or (id == 90603 and { QUESTS[90605] }) or {}
 end
-local def = Polestar.Dungeons.HandinGuide("maraudon")
+local def = HopHopQuest.Dungeons.HandinGuide("maraudon")
 emit(acceptNotes(def))
 local t = {}
 for _, s in ipairs(describe(def)) do t[#t + 1] = s.title .. ": " .. table.concat(s.goals, " ") end
@@ -288,9 +288,9 @@ QUESTS[90611]["end"] = { npc = { 90110 }, object = {} }
 QUESTS[90612] = quest(90612, "Word to the Walker", 90103, {})
 QUESTS[90612]["end"] = { npc = { 90111 }, object = {} }
 QUESTS[90611].pre, QUESTS[90612].pre = { 7028 }, { 7028 }
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90611], QUESTS[90612] } or {} end
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90611], QUESTS[90612] } or {} end
 function trip()
-	local def = Polestar.Dungeons.HandinGuide("maraudon")
+	local def = HopHopQuest.Dungeons.HandinGuide("maraudon")
 	local t = {}
 	for _, s in ipairs(describe(def)) do t[#t + 1] = s.title .. ": " .. table.concat(s.goals, " ") end
 	return { acceptNotes(def), t }
@@ -310,7 +310,7 @@ test("a follow-up's talks and placed events are done on the way to its turn-in",
 	const [[accepts, titles]] = run(`${FAR_DESOLACE}
 QUESTS[90613] = quest(90613, "Council at the Pool", 90103, { { type = "event", count = 1, text = "Council held", map = 1443, x = 60, y = 42 } })
 QUESTS[90613].pre = { 7028 }
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90613] } or {} end
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90613] } or {} end
 emit(trip())
 `);
 	assert.deepEqual(accepts, [[90613, false]]);
@@ -325,8 +325,8 @@ local shards = { { type = "item", id = 17756, count = 5, text = "Shadowshard Fra
 QUESTS[90620] = quest(90620, "Word From the Twin", 90120, shards)
 QUESTS[90620].start.npc = { 90120, 90103 }
 -- As with Deliana, the planner takes the quest from the other placement, not from the NPC the turn-in is at.
-local questEnd = Polestar.Lookup.QuestEnd
-Polestar.Lookup.QuestEnd = function(ends, ...)
+local questEnd = HopHopQuest.Lookup.QuestEnd
+HopHopQuest.Lookup.QuestEnd = function(ends, ...)
 	if ends == QUESTS[90620].start then
 		local s = NPCS[90120].spawns[1]
 		return { npc = 90120, name = "Willow", spawn = { map = s.map, x = s.x, y = s.y } }
@@ -335,7 +335,7 @@ Polestar.Lookup.QuestEnd = function(ends, ...)
 end
 QUESTS[90621] = quest(90621, "Word From Ash", 90121, shards)
 QUESTS[90620].pre, QUESTS[90621].pre = { 7028 }, { 7028 }
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90620], QUESTS[90621] } or {} end
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90620], QUESTS[90621] } or {} end
 emit(trip())
 `);
 	// Desolace is 20 yards a map unit here: the second Willow 2 yards from the first, Ash 4.
@@ -348,7 +348,7 @@ NPCS[90122] = npc(90122, "Willow", 1443, 62.2, 39.5)
 local shards = { { type = "item", id = 17756, count = 5, text = "Shadowshard Fragment" } }
 QUESTS[90622] = quest(90622, "Word From the Other Willow", 90122, shards)
 QUESTS[90622].pre = { 7028 }
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90622] } or {} end
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90622] } or {} end
 emit(trip())
 `);
 	assert.deepEqual(titles, ['Willow: turnin:7028 accept:90622']);
@@ -359,11 +359,11 @@ test("a follow-up's way off the trip counts the planner's Hearthstone or telepor
 QUESTS[90614] = quest(90614, "Word to Uthel'nay", 90103, {})
 QUESTS[90614]["end"] = { npc = { 90101 }, object = {} }
 QUESTS[90614].pre = { 7028 }
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90614] } or {} end
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90614] } or {} end
 -- A hearth bound in Orgrimmar: from anywhere, 30 s there; without it the fixture's 20 minutes.
-Polestar.Nav.EstimateTravel = function(a, b, _, noHearth, _, later)
+HopHopQuest.Nav.EstimateTravel = function(a, b, _, noHearth, _, later)
 	if later and not noHearth and b and b.map == 1454 then return 30 end
-	return Polestar.TravelCost(a, b)
+	return HopHopQuest.TravelCost(a, b)
 end
 emit(trip())
 `);
@@ -375,10 +375,10 @@ emit(trip())
 // with the chain before its accept: pick it up for the next run, or be done with the dungeon (a skip, undone by
 // Unskip it). The trip's guide is the "handin" kind; its region "nextrun" covers the accept until a choice is made.
 const CHOICE = `${ACCEPT_NOTES}
-Polestar.Set("ui.shown", true)
-local E, GF, KD = Polestar.Engine, Polestar.UI.GuideFrame, Polestar.KindDungeon
+HopHopQuest.Set("ui.shown", true)
+local E, GF, KD = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame, HopHopQuest.KindDungeon
 local function plain(t) return (tostring(t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
-assert(Polestar.Dungeons.HandIn("maraudon"))
+assert(HopHopQuest.Dungeons.HandIn("maraudon"))
 stub.advance(0.5)
 function card()
 	GF.Render() GF.Layout()
@@ -417,12 +417,12 @@ test('the stop offering a quest for another run asks: pick it up for the next ru
 emit(card())
 click(GF.RegionFrame("nextrun").Pick)
 emit(card())
-assert(Polestar.Dungeons.HandIn("maraudon"))
+assert(HopHopQuest.Dungeons.HandIn("maraudon"))
 stub.advance(0.5)
 emit(card())
 stub.world.onQuest(90501, nil, "Twisted Again")
 stub.advance(0.5)
-emit({ picks = Polestar.CharState().nextRunPicks, model = E.KindModel("nextrun", { index = 1, goals = {} }) ~= nil })
+emit({ picks = HopHopQuest.CharState().nextRunPicks, model = E.KindModel("nextrun", { index = 1, goals = {} }) ~= nil })
 `);
 	assert.deepEqual(before, UNDECIDED, 'undecided: the choice stands for the accept of Twisted Again');
 	assert.deepEqual(picked, { kind: 'handin', step: 1, shown: false, rows: ['turnin:7028', 'accept:90501', 'accept:90502'] });
@@ -455,7 +455,7 @@ emit({ banner = GF.BannerNotice() or false })
 test('a trip whose follow-ups need no other run has no choice; nor has a repeatable one that does, its note kept', () => {
 	const [none, repeatable] = run(`${CHOICE}
 local function look()
-	assert(Polestar.Dungeons.HandIn("maraudon"))
+	assert(HopHopQuest.Dungeons.HandIn("maraudon"))
 	stub.advance(0.5)
 	local c = card()
 	local any = false
@@ -483,12 +483,12 @@ const TODAY = [
 ];
 
 test('nothing unfinished: the trip as before', () => {
-	const [steps] = run(`emit(describe(Polestar.Dungeons.HandinGuide("maraudon")))`);
+	const [steps] = run(`emit(describe(HopHopQuest.Dungeons.HandinGuide("maraudon")))`);
 	assert.deepEqual(steps, TODAY);
 });
 
 // The real Maraudon page (Corey's report): the run's quests done, the three quests with work outside not.
-const skip = !fs.existsSync(path.join(ADDONS, 'Polestar_Codex', 'Polestar_Codex.toc')) && 'the Codex is not built (forge data codex)';
+const skip = !fs.existsSync(path.join(ADDONS, 'HopHopQuest_Codex', 'HopHopQuest_Codex.toc')) && 'the Codex is not built (forge data codex)';
 
 function corey(faction, race, unfinished) {
 	const H = faction === 'Horde';
@@ -496,15 +496,15 @@ function corey(faction, race, unfinished) {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 48, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D, C = Polestar.Dungeons, Polestar.Codex
+local D, C = HopHopQuest.Dungeons, HopHopQuest.Codex
 D.Load()
-Polestar.Compat.MapToWorld = function(m, x, y) return 0, (x or 0) * 10, (y or 0) * 10 end
+HopHopQuest.Compat.MapToWorld = function(m, x, y) return 0, (x or 0) * 10, (y or 0) * 10 end
 w.complete({ 92914, 96010, 96018, 93016, 93394, 93341, 93594 })
 local function on(id, fin)
 	local r = C.Quest(id)
@@ -577,13 +577,13 @@ function trip(faction, race, key, log, accepts, setup = '') {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 60, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D, C = Polestar.Dungeons, Polestar.Codex
+local D, C = HopHopQuest.Dungeons, HopHopQuest.Codex
 D.Load()
 ${maps()}
 ${setup}
@@ -610,7 +610,7 @@ emit(${accepts ? 'notes' : 'describe(def)'})`,
 // Mother's Milk (4866): after the run, still poisoned, the trip went to Kargath (Horde) or Kibler and Helendis
 // Riverhorn (Alliance) and said "Not finished yet": Ragged John first now, saying the poison must still be on.
 // Its place comes from forever-db/corrections (a data build, then the Codex): a Codex built from older data has none.
-const codexDir = path.join(ADDONS, 'Polestar_Codex');
+const codexDir = path.join(ADDONS, 'HopHopQuest_Codex');
 const milkSkip = tripSkip || (!fs.readdirSync(codexDir).some((f) => /^Quests\d*\.lua$/.test(f) && fs.readFileSync(path.join(codexDir, f), 'utf8').includes('e,1,Milked;p1428'))
 	&& 'the Codex predates the Mother\'s Milk place (forge data build, then forge data codex)');
 for (const [faction, race, done] of [['Horde', 'Orc', ['4724!', '4729!']], ['Alliance', 'Human', ['4701!', '4729!']]]) {
@@ -730,20 +730,20 @@ OBJECTS[90203] = { id = 90203, name = "Sack of Oats", spawns = { { map = 1443, x
 ITEMS[90302] = { id = 90302, name = "一捆干草", sources = { { type = "object", object = 90202, chance = 100 } } }
 ITEMS[90303] = { id = 90303, name = "燕麦", sources = { { type = "object", object = 90203, chance = 100 } } }
 local ENGLISH = { item = { [90302] = "Bundle of Hay", [90303] = "Oats" }, object = { [90202] = "Bundle of Hay", [90203] = "Sack of Oats" } }
-Polestar.Codex.EnglishName = function(kind, id) return ENGLISH[kind] and ENGLISH[kind][id] end
+HopHopQuest.Codex.EnglishName = function(kind, id) return ENGLISH[kind] and ENGLISH[kind][id] end
 QUESTS[90701] = quest(90701, "Stuffed Scarecrows", 90103, { { type = "item", id = 90302, count = 3, text = "一捆干草" },
 	{ type = "item", id = 90303, count = 2, text = "燕麦" } })
 QUESTS[90701].pre = { 7028 }
 -- One of the page's quests, as Unending Torment's errand is (#2173).
-local pageQuest = Polestar.Dungeons.Quest
-Polestar.Dungeons.Quest = function(key, id)
+local pageQuest = HopHopQuest.Dungeons.Quest
+HopHopQuest.Dungeons.Quest = function(key, id)
 	if key == "maraudon" and id == 90701 then return { id = 90701, title = "Stuffed Scarecrows", faction = "Horde", level = 45, minLevel = 38, chain = {} } end
 	return pageQuest(key, id)
 end
-Polestar.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90701] } or {} end
-local id, reason = Polestar.Lookup.Guide("handin", "maraudon")
+HopHopQuest.Codex.FollowUps = function(id) return id == 7028 and { QUESTS[90701] } or {} end
+local id, reason = HopHopQuest.Lookup.Guide("handin", "maraudon")
 assert(id, "not opened: " .. tostring(reason))
-local E, out = Polestar.Engine, {}
+local E, out = HopHopQuest.Engine, {}
 for s, step in ipairs(E.GetGuide().steps) do
 	for g, goal in ipairs(step.goals) do
 		if goal.t == "collect" and goal.quest == 90701 then

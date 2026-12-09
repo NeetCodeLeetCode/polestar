@@ -10,7 +10,7 @@ use forge_i18n::keys::{extract_keys, DATA_KEYS};
 
 #[test]
 fn keys_are_the_literal_l_and_lc_calls_by_first_use_plus_the_data_keys() {
-	let t = forge_addontest::tmp::TempDir::new("polestar-i18n-keys-");
+	let t = forge_addontest::tmp::TempDir::new("hophopquest-i18n-keys-");
 	let (data_file, data_keys) = DATA_KEYS[0];
 	write(
 		t.path(),
@@ -140,13 +140,13 @@ fn a_new_file_has_every_key_commented_out_filled_ones_translated_unknown_ones_re
 	let keys = extract_keys(root(), dir.path()).unwrap();
 	let fill = V::Obj(forge_guide::obj! { "Bye" => "Au revoir" });
 	let retire = V::Obj(forge_guide::obj! { "Old" => "Vieux" });
-	let out = new_locale_text("frFR", &keys.by_file(), &fill, &retire, "Polestar's interface strings", true).unwrap();
+	let out = new_locale_text("frFR", &keys.by_file(), &fill, &retire, "HopHopQuest's interface strings", true).unwrap();
 	assert!(
-		out.text.contains("\nlocal ns = Polestar\nif not (ns and ns.Names and ns.Names.Language and ns.Names.Language() == \"frFR\") then return end\nlocal L = ns.L\n"),
-		"Polestar_frFR is an addon of its own: Polestar's namespace is the global\n{}",
+		out.text.contains("\nlocal ns = HopHopQuest\nif not (ns and ns.Names and ns.Names.Language and ns.Names.Language() == \"frFR\") then return end\nlocal L = ns.L\n"),
+		"HopHopQuest_frFR is an addon of its own: HopHopQuest's namespace is the global\n{}",
 		out.text
 	);
-	let recorder = new_locale_text("frFR", &keys.by_file(), &fill, &retire, "Polestar Recorder's interface strings", false).unwrap();
+	let recorder = new_locale_text("frFR", &keys.by_file(), &fill, &retire, "HopHopQuest Recorder's interface strings", false).unwrap();
 	assert!(
 		recorder.text.contains("\nlocal _, ns = ...\nif not (GetLocale and GetLocale() == \"frFR\") then return end\nlocal L = ns.L\n"),
 		"the Recorder's file is its own addon's\n{}",
@@ -159,7 +159,7 @@ fn a_new_file_has_every_key_commented_out_filled_ones_translated_unknown_ones_re
 		assert_eq!((x.1, x.2.clone()), (if k == "Bye" { "entry" } else { "todo" }, vec![w[0].file.clone()]), "{k}");
 	}
 	assert_eq!(retired, ["-- L[\"Old\"] = \"Vieux\""]);
-	let file = write(dir.path(), "Polestar_frFR/Interface.lua", &out.text);
+	let file = write(dir.path(), "HopHopQuest_frFR/Interface.lua", &out.text);
 	let f = file.to_string_lossy().into_owned();
 	let r = read_locale_files(&[(f.clone(), "frFR".into()), (f, "deDE".into())]).unwrap();
 	assert_eq!(r[0].layout.as_deref(), Some("L"));
@@ -169,8 +169,8 @@ fn a_new_file_has_every_key_commented_out_filled_ones_translated_unknown_ones_re
 }
 
 #[test]
-fn the_reader_takes_polestars_layout_dings_add_translations_and_a_returned_table() {
-	let t = forge_addontest::tmp::TempDir::new("polestar-i18n-read-");
+fn the_reader_takes_hophopquests_layout_dings_add_translations_and_a_returned_table() {
+	let t = forge_addontest::tmp::TempDir::new("hophopquest-i18n-read-");
 	let files = [
 		("ours.lua", "local _, ns = ...\nif not (GetLocale and GetLocale() == \"frFR\") then return end\nlocal L = ns.L\nL[\"Accept\"] = \"Accepter\"\n"),
 		("ding.lua", "local _, ns = ...\nif ns.locale ~= \"frFR\" then return end\nns.AddTranslations(\"frFR\", {\n\t[\"Accept\"] = \"Accepter\",\n\t-- [\"Skip\"] = \"\",\n})\n"),
@@ -187,8 +187,8 @@ fn the_reader_takes_polestars_layout_dings_add_translations_and_a_returned_table
 
 #[test]
 fn the_reader_reads_a_pack_of_many_files_in_batches_each_file_its_own_result_in_order() {
-	// Polestar's own pack translates 2,394 files; read in one Lua state they passed its memory cap.
-	let t = forge_addontest::tmp::TempDir::new("polestar-i18n-many-");
+	// HopHopQuest's own pack translates 2,394 files; read in one Lua state they passed its memory cap.
+	let t = forge_addontest::tmp::TempDir::new("hophopquest-i18n-many-");
 	let entries: Vec<(String, String)> =
 		(0..1000).map(|i| (write(t.path(), &format!("g{i}.lua"), &format!("return {{ [\"Accept {i}\"] = \"Accepter {i}\" }}\n")).to_string_lossy().into_owned(), "frFR".to_string())).collect();
 	let r = read_locale_files(&entries).unwrap();
@@ -215,14 +215,14 @@ fn glossary_warns_on_a_translation_without_its_word_and_every_glossary_names_kno
 	for e in std::fs::read_dir(&dir).unwrap().flatten() {
 		let name = e.file_name().to_string_lossy().into_owned();
 		let Some(locale) = name.strip_suffix(".json") else { continue };
-		assert!(forge_guide::locales::locale(locale).is_some(), "{name}: not a locale Polestar ships");
+		assert!(forge_guide::locales::locale(locale).is_some(), "{name}: not a locale HopHopQuest ships");
 		for entry in read_glossary(locale, &dir).unwrap().unwrap() {
 			assert!(TERMS.iter().any(|(t, _)| *t == entry.id), "{name}: {}", entry.id);
 		}
 		n += 1;
 	}
 	assert!(n > 0, "the glossaries are in {}", dir.display());
-	let bad = forge_addontest::tmp::TempDir::new("polestar-i18n-gloss-");
+	let bad = forge_addontest::tmp::TempDir::new("hophopquest-i18n-gloss-");
 	write(bad.path(), "deDE.json", "{ \"nonsense\": { \"term\": \"x\" } }");
 	assert!(read_glossary("deDE", bad.path()).unwrap_err().contains("is not a glossary term"));
 }

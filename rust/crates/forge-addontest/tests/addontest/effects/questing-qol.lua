@@ -53,8 +53,8 @@ local GEAR = {
 	GetItemInfo = function() end,
 	GainText = function(pct) return "+" .. math.floor(pct + 0.5) .. "%" end,
 }
-local function withGear() Polestar.Gear = GEAR end
-local function noGear() Polestar.Gear = nil end
+local function withGear() HopHopQuest.Gear = GEAR end
+local function noGear() HopHopQuest.Gear = nil end
 local looted, LOOT = 0, { 14, 15, 17 }
 local announced = 0
 local function macro(b) return b:GetAttribute("macrotext") or "" end
@@ -62,19 +62,19 @@ local function killStep() q.step({ { t = "kill", target = "Kobold Vermin", quest
 local function npcStep() q.step({ { t = "turnin", quest = 9, npc = 240, npcName = "Marshal Dughan" } }) end
 return {
 	setup = function()
-		q, QoL = stub.qol, Polestar.QoL
+		q, QoL = stub.qol, HopHopQuest.QoL
 		B = QoL.Buttons
 		q.items[11] = { name = "Cloak", price = 120, quality = 2, equipLoc = "INVTYPE_FEET" }
 		q.items[12] = { name = "Potion", price = 400 }
 		q.items[14] = { name = "Ridge Helm", quality = 2, equipLoc = "INVTYPE_HEAD" }
 		q.items[15] = { name = "Dusty Cloak", quality = 2, equipLoc = "INVTYPE_CLOAK" }
 		q.items[17] = { name = "Watcher's Bracers", quality = 2, equipLoc = "INVTYPE_WRIST" }
-		q.bindings["CLICK PolestarStepButton:LeftButton"] = { "F" }
+		q.bindings["CLICK HopHopQuestStepButton:LeftButton"] = { "F" }
 		-- The player's own instant quest text (off), which the setting turns on.
 		stub.cvars.instantQuestText = "0"
-		local was = Polestar.GetStored("qol.instantQuestText")
-		Polestar.Set("qol.instantQuestText", false)
-		Polestar.Set("qol.instantQuestText", was)
+		local was = HopHopQuest.GetStored("qol.instantQuestText")
+		HopHopQuest.Set("qol.instantQuestText", false)
+		HopHopQuest.Set("qol.instantQuestText", was)
 		-- The game's objective tracker (qol.rs's TRACKER).
 		local f = CreateFrame("Frame", "ObjectiveTrackerFrame", UIParent)
 		f.updates, f.hasContents, f.protected = 0, true, false
@@ -151,14 +151,14 @@ return {
 			killStep()
 			return after - before
 		end,
-		["qol.markTarget"] = function() return { macro(PolestarTargetButton), macro(PolestarStepButton) } end,
+		["qol.markTarget"] = function() return { macro(HopHopQuestTargetButton), macro(HopHopQuestStepButton) } end,
 		-- The left click's macro and the step key's take the /ping line (the right click's always has it).
-		["qol.pingTarget"] = function() return { macro(PolestarTargetButton), macro(PolestarStepButton) } end,
-		["qol.markMob"] = { with = { ["qol.markTarget"] = true }, probe = function() return macro(PolestarTargetButton) end },
+		["qol.pingTarget"] = function() return { macro(HopHopQuestTargetButton), macro(HopHopQuestStepButton) } end,
+		["qol.markMob"] = { with = { ["qol.markTarget"] = true }, probe = function() return macro(HopHopQuestTargetButton) end },
 		["qol.markNpc"] = { with = { ["qol.markTarget"] = true }, probe = function()
 			npcStep()
 			stub.runTimers()
-			local out = macro(PolestarStepButton)
+			local out = macro(HopHopQuestStepButton)
 			killStep()
 			return out
 		end },
@@ -175,13 +175,13 @@ return {
 			return key
 		end,
 		["Questing:Reset button positions"] = { press = true,
-			prepare = function() QoL.State().buttonPos = { "CENTER", "CENTER", 0, 0 }; Polestar.Fire("SETTING_CHANGED", "buttons") end,
+			prepare = function() QoL.State().buttonPos = { "CENTER", "CENTER", 0, 0 }; HopHopQuest.Fire("SETTING_CHANGED", "buttons") end,
 			probe = function() local p, _, rp, x, y = B.Holder():GetPoint(1); return { p, rp, x, y } end },
 		-- A starter looted (A Dusty Letter, its quest one the character can take, by a quest database faked as
 		-- qol-loot-track.rs fakes it): on the quest item button, glowing.
 		["qol.questLoot"] = { prepare = function()
 			q.items[700] = { name = "A Dusty Letter", classID = 12, questID = 7700 }
-			Polestar.QuestDB = {
+			HopHopQuest.QuestDB = {
 				IsLoaded = function() return true end,
 				PlayerContext = function(_, ctx) ctx = ctx or {}; ctx.level = q.level; return ctx end,
 				StartedBy = function() end,
@@ -190,8 +190,8 @@ return {
 					return true
 				end,
 			}
-		end, cleanup = function() Polestar.QuestDB = nil end, probe = function()
-			local b = PolestarQuestItemButton
+		end, cleanup = function() HopHopQuest.QuestDB = nil end, probe = function()
+			local b = HopHopQuestQuestItemButton
 			q.addItem(0, 9, 700, 1)
 			stub.fire("BAG_UPDATE_DELAYED")
 			stub.runTimers()
@@ -204,13 +204,13 @@ return {
 		-- Into Ragefire Chasm (a Dungeons journal faked as qol-loot-track.rs fakes it) with two of its quests and
 		-- two others watched: the game's quest watch list inside.
 		["qol.instanceTrack"] = { prepare = function()
-			Polestar.Dungeons = {
+			HopHopQuest.Dungeons = {
 				ForMap = function(map) if map == 389 then return "ragefire-chasm" end end,
 				Quests = function(key) return key == "ragefire-chasm" and { { id = 5722 }, { id = 5723 } } or {} end,
 			}
 			for _, id in ipairs({ 100, 5722, 101, 5723 }) do q.log[id] = true end
 		end, cleanup = function()
-			Polestar.Dungeons = nil
+			HopHopQuest.Dungeons = nil
 			for _, id in ipairs({ 100, 5722, 101, 5723 }) do q.log[id] = nil end
 			q.watches = {}
 		end, probe = function()

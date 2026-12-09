@@ -2,14 +2,14 @@
 // Fishing waters (tools/lib/professions/gathering/fishing-waters.json): per zone map, what its water gives
 // and where players stand to fish it.
 //
-//   node tools/polestar.js profession gathering waters [--tdb FILE] [--recordings DIR]
+//   node tools/hophopquest.js profession gathering waters [--tdb FILE] [--recordings DIR]
 //
 // - `full`: the Fishing skill from which the zone loses no fish (the Forever TrinityCore world database's
 //   skill_fishing_base_level for the zone's area, + 95);
 // - `loot`: the zone's fishing loot in percent (its fishing_loot_template rows; a group's rows without a
 //   chance share what the rows with one leave; quest-only rows left out);
 // - `stands`: where players stood when they caught fish. The Recorder writes a `loot` record for every
-//   catch with the player's position (Polestar_Recorder/Finds.lua); those positions, per map, are
+//   catch with the player's position (HopHopQuest_Recorder/Finds.lua); those positions, per map, are
 //   clustered at STAND_YARDS around the densest ones, and a stand is kept when at least MIN_PEOPLE
 //   independent people fished there (the recordings' spot threshold). Each stand has its catches, the
 //   items caught there and `deaths`: the deaths the recordings place within DEATH_YARDS of it (any
@@ -30,7 +30,7 @@ const { areaNamed } = require('../../data/areas');
 
 const FILE = path.join(__dirname, 'fishing-waters.json');
 const ABOUT =
-	"Fishing waters per zone map: full (the Fishing skill from which the zone loses no fish: the Forever TrinityCore world database's base skill + 95), loot (its fishing loot, percent), stands (where players stood when they caught fish, from Polestar_Recorder sessions: clusters of catch positions kept at 3 or more people, with catches, the items caught and the deaths recorded within 30 yards) and tracks (per water-named subzone, where the client put players in it: Polestar_Recorder zone records, 2 or more people). Written by `node tools/polestar.js profession gathering waters` (tools/lib/professions/gathering/waters.js); read by the fishing guides.";
+	"Fishing waters per zone map: full (the Fishing skill from which the zone loses no fish: the Forever TrinityCore world database's base skill + 95), loot (its fishing loot, percent), stands (where players stood when they caught fish, from HopHopQuest_Recorder sessions: clusters of catch positions kept at 3 or more people, with catches, the items caught and the deaths recorded within 30 yards) and tracks (per water-named subzone, where the client put players in it: HopHopQuest_Recorder zone records, 2 or more people). Written by `node tools/hophopquest.js profession gathering waters` (tools/lib/professions/gathering/waters.js); read by the fishing guides.";
 const STAND_YARDS = 20;
 const MIN_PEOPLE = 3;
 const DEATH_YARDS = 30;

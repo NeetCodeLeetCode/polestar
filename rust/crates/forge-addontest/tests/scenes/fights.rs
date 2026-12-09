@@ -7,7 +7,7 @@
 //!   (qol.fastLoot takes each slot of an auto-loot window);
 //! - with every feature on (every setting of qol, rares, nav, maps and behavior that is off by default turned on)
 //!   and the Arcade played and put away by a fight once before: the Arcade's own lines belong to that fight only
-//!   (#2899: 0.4.1 ended every later fight with "combat over. Type /doom to get back to Doom."); Polestar says only
+//!   (#2899: 0.4.1 ended every later fight with "combat over. Type /doom to get back to Doom."); HopHopQuest says only
 //!   what a setting asks for, at most once (qol.targetAnnounce: "Targeting: <names>" when the step's mobs change);
 //! - with the class-training banner up (trained two levels ago: TRAIN_DUE): the same silence, and a kill costs no
 //!   more at the end than at the start.
@@ -30,7 +30,7 @@ w.zone, w.subzone = "The Barrens", "The Crossroads"
 /// before it in the log (the kill quest's objectives open, every other objective done), the player at its mobs.
 /// `killStep()` -> the step, its kill goals.
 const TO_KILL_STEP: &str = r#"
-local E = assert(Polestar.Engine, "no Polestar.Engine")
+local E = assert(HopHopQuest.Engine, "no HopHopQuest.Engine")
 local w, S = stub.world, stub.scenes
 function killStep()
 	local g = assert(E.GetGuide(), "no guide open at login")
@@ -95,18 +95,18 @@ end
 const ALL_ON: &str = r#"
 local on = {}
 for _, sec in ipairs({ "qol", "rares", "nav", "maps", "behavior" }) do
-	for key, v in pairs(Polestar.GetDefault(sec) or {}) do
-		if v == false then Polestar.Set(sec .. "." .. key, true); on[#on + 1] = sec .. "." .. key end
+	for key, v in pairs(HopHopQuest.GetDefault(sec) or {}) do
+		if v == false then HopHopQuest.Set(sec .. "." .. key, true); on[#on + 1] = sec .. "." .. key end
 	end
 end
 table.sort(on)
 stub.advance(1)
 "#;
 
-/// The Arcade opened (/polestar arcade), in a level, and put away by a fight: what that showed.
+/// The Arcade opened (/hophopquest arcade), in a level, and put away by a fight: what that showed.
 const ARCADE_PAUSED_ONCE: &str = r#"
 local s = Scene.snap()
-Polestar.RunCommand("arcade")
+HopHopQuest.RunCommand("arcade")
 stub.advance(1)
 local A = FreedoomArcade
 if A and A.G and A.G.InitNew then A.G.InitNew(2, 1, 1) end
@@ -127,7 +127,7 @@ fn run(level: u32, saved: Option<&str>, setup: &str, script: &str) -> Value {
 	play(&Play {
 		stubs: vec!["stub_rares.lua", "stub_scenes_world.lua"],
 		before: format!("{WORLD}\nstub.world.level = {level}"),
-		saved: saved.map(|s| vec![("Polestar".to_string(), s.to_string())]).unwrap_or_default(),
+		saved: saved.map(|s| vec![("HopHopQuest".to_string(), s.to_string())]).unwrap_or_default(),
 		script: format!("{TO_KILL_STEP}\nstub.advance(3)\n{setup}\nlocal k, kills = killStep()\n{script}"),
 		..Default::default()
 	})
@@ -199,7 +199,7 @@ fn ten_fights_with_every_feature_on_and_the_arcade_paused_once_bring_no_combat_o
 	let Some(_) = release_or_skip() else { return };
 	let d = run(14, None, &format!("{ALL_ON}\n{ARCADE_PAUSED_ONCE}"), "local d = tenKills(kills); d.arcade = arcade; d.on = on; emit(d)");
 	let arcade = &d["arcade"];
-	assert_eq!(arcade["opened"], true, "/polestar arcade did not open the Arcade (chat: {:?})", lines(arcade));
+	assert_eq!(arcade["opened"], true, "/hophopquest arcade did not open the Arcade (chat: {:?})", lines(arcade));
 	assert_eq!(arcade["level"], "level", "the Arcade is not in a level, so a fight would not pause it");
 	let paused = lines(arcade);
 	assert!(paused.iter().any(|l| l.contains("Freedoom Arcade") && l.contains("in combat")), "the fight with the Arcade open did not say it paused the game: {paused:?}");
@@ -207,9 +207,9 @@ fn ten_fights_with_every_feature_on_and_the_arcade_paused_once_bring_no_combat_o
 	let arcade_lines: Vec<&String> = said.iter().filter(|l| l.contains("Freedoom Arcade")).collect();
 	assert!(arcade_lines.is_empty(), "every feature on, the Arcade put away by an earlier fight: {} Arcade lines after 10 more fights: {arcade_lines:?}", arcade_lines.len());
 	// The settings that may print in a fight, once each: qol.targetAnnounce names the step's mobs when they change.
-	let targeting = said.iter().filter(|l| l.starts_with("Polestar: Targeting: ")).count();
+	let targeting = said.iter().filter(|l| l.starts_with("HopHopQuest: Targeting: ")).count();
 	assert!(targeting <= 1, "every feature on: {targeting} \"Targeting:\" lines after 10 fights: {said:?}");
-	let other: Vec<&String> = said.iter().filter(|l| !l.starts_with("Polestar: Targeting: ")).collect();
+	let other: Vec<&String> = said.iter().filter(|l| !l.starts_with("HopHopQuest: Targeting: ")).collect();
 	assert!(other.is_empty(), "every feature on ({}): chat lines no setting asks for after 10 fights: {other:?}", d["on"]);
 	quiet_but_the_loot("every feature on", &d);
 	// 0.4.1.1: 67-74 ms a kill, 3 s of client frames included.
@@ -222,9 +222,9 @@ fn ten_fights_under_the_class_training_banner_cost_the_same_at_the_end_as_at_the
 	// Trained at 12, logged in at 13 (odd: no reminder), then 14: the banner comes up.
 	let d = run(
 		13,
-		Some("PolestarCharDB = { schema = 1, classTrainLevel = 12 }"),
+		Some("HopHopQuestCharDB = { schema = 1, classTrainLevel = 12 }"),
 		r#"due = {}
-Polestar.On("TRAIN_DUE", function(level, t) due[#due + 1] = { level = level, npc = t and t.npc } end)
+HopHopQuest.On("TRAIN_DUE", function(level, t) due[#due + 1] = { level = level, npc = t and t.npc } end)
 stub.world.setLevel(14)
 stub.advance(3)
 "#,
@@ -243,7 +243,7 @@ emit(d)"#,
 	let said = lines(&d);
 	assert!(said.is_empty(), "training banner up: {} chat lines after 10 fights: {said:?}", said.len());
 	quiet_but_the_loot("training banner up", &d);
-	// 0.4.1.1: 11-13 ms a kill, 3 s of client frames included (a character Polestar has seen before: the first two
+	// 0.4.1.1: 11-13 ms a kill, 3 s of client frames included (a character HopHopQuest has seen before: the first two
 	// cases are a character's first session, which costs more a frame).
 	per_kill("training banner up", &d, 40.0);
 }

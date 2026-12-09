@@ -2,7 +2,7 @@
 // Zone crossings in the toolchain (tools/lib/travel/crossings.js, `travel
 // build`): validation of the crossings file with errors naming the entry,
 // crossings learned from recordings (TravelData.lua), the local data addon
-// Polestar_Travel built from the optional local crossings file, and that the
+// HopHopQuest_Travel built from the optional local crossings file, and that the
 // addon planner routes through them.
 
 const { test } = require('node:test');
@@ -155,7 +155,7 @@ test('Zephras Isle routes between Valanaar and the Rohashi Spires via portals (#
 		['areas[0] (rohashi-spires): subzone must be a positive AreaTable id and requires z'],
 	);
 	const generated = crossingsLua(set, crossingFrames, { complete: true, live }).find((line) => line.includes('id = "rohashi-spires"'));
-	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
+	assert.ok(fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Nav', 'TravelData.lua'), 'utf8').includes(generated));
 
 	const { emitted: [routes] } = runAddon({ script: plannerLua() + `
 		local N = ns.Nav
@@ -213,7 +213,7 @@ test('Zephras Isle routes between Valanaar and the Rohashi Spires via portals (#
 
 test('the crossings file is optional; a broken one stops the build with its errors', async () => {
 	assert.equal(readCrossingsFile(path.join(FIX, 'missing.json'), frames), null);
-	const dir = tmpdir('polestar-crossings-');
+	const dir = tmpdir('hophopquest-crossings-');
 	try {
 		const bad = path.join(dir, 'crossings.json');
 		fs.writeFileSync(bad, JSON.stringify({ schema: 1, crossings: [{ id: 'x', a: { map: 1429, x: 1, y: 1 }, b: { map: 1453, x: 1, y: 1, radius: 10 } }] }));
@@ -221,7 +221,7 @@ test('the crossings file is optional; a broken one stops the build with its erro
 		fs.writeFileSync(bad, '{ not json');
 		await assert.rejects(buildTravel(opts({ crossingsFile: bad })), /crossings\.json: .*JSON/);
 		const { travelAddon } = await buildTravel(opts());
-		assert.equal(travelAddon, null, 'no local file next to the data: no Polestar_Travel');
+		assert.equal(travelAddon, null, 'no local file next to the data: no HopHopQuest_Travel');
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
@@ -239,35 +239,35 @@ test('zone changes in recordings become crossings in TravelData.lua, which only 
 	assert.match(lua, /learned path nodes: continent, wx, wy, gateway \(1 = zone-border crossing\), uiMap/);
 });
 
-test('the local crossings file builds Polestar_Travel (never TravelData.lua), and the planner walks through it', async () => {
-	const dir = tmpdir('polestar-crossings-');
+test('the local crossings file builds HopHopQuest_Travel (never TravelData.lua), and the planner walks through it', async () => {
+	const dir = tmpdir('hophopquest-crossings-');
 	try {
 		const result = await buildTravel(opts({ crossingsFile: CROSSINGS }));
 		assert.ok(!result.lua.includes('elwynn-stormwind') && !result.lua.includes('Test Cave'), 'local crossings stay out of TravelData.lua');
 		const files = result.travelAddon;
-		assert.deepEqual(Object.keys(files).sort(), ['Crossings.lua', 'Polestar_Travel.toc']);
-		assert.match(files['Polestar_Travel.toc'], /^## Dependencies: Polestar$/m);
-		assert.doesNotMatch(files['Polestar_Travel.toc'], /LoadOnDemand/);
-		assert.match(files['Crossings.lua'], /local N = Polestar and Polestar\.Nav\nif not \(N and N\.RegisterCrossings\) then return end/);
+		assert.deepEqual(Object.keys(files).sort(), ['Crossings.lua', 'HopHopQuest_Travel.toc']);
+		assert.match(files['HopHopQuest_Travel.toc'], /^## Dependencies: HopHopQuest$/m);
+		assert.doesNotMatch(files['HopHopQuest_Travel.toc'], /LoadOnDemand/);
+		assert.match(files['Crossings.lua'], /local N = HopHopQuest and HopHopQuest\.Nav\nif not \(N and N\.RegisterCrossings\) then return end/);
 		assert.match(files['Crossings.lua'], /complete = true,/);
 		assert.deepEqual(result.localCounts, { 0: { crossings: 1, open: 1, chains: 1, chainNodes: 3 } });
 
-		writeTravel(result, { jsonOut: path.join(dir, 'travel.json'), luaOut: path.join(dir, 'TravelData.lua'), travelAddonDir: path.join(dir, 'Polestar_Travel') });
+		writeTravel(result, { jsonOut: path.join(dir, 'travel.json'), luaOut: path.join(dir, 'TravelData.lua'), travelAddonDir: path.join(dir, 'HopHopQuest_Travel') });
 		for (const f of ['map-frames.json', 'zones.json']) fs.copyFileSync(path.join(FIX, 'data', f), path.join(dir, f));
 		const common = { dataDir: dir, travelLua: path.join(dir, 'TravelData.lua'), from: { map: 1436, x: 56, y: 47 }, to: { map: 1453, x: 60, y: 60 } };
 		const plain = planRoute(common);
-		const crossed = planRoute({ ...common, crossingsLua: path.join(dir, 'Polestar_Travel', 'Crossings.lua') });
+		const crossed = planRoute({ ...common, crossingsLua: path.join(dir, 'HopHopQuest_Travel', 'Crossings.lua') });
 		assert.deepEqual(plain.map((l) => l.label), ['Stormwind City 60, 60']);
 		assert.deepEqual(crossed.map((l) => l.label), ['Enter Stormwind City', 'Enter Stormwind City', 'Stormwind City 60, 60'], 'Westfall -> Elwynn is open ground, then the gate');
 		assert.deepEqual([crossed[0].radius, crossed[0].waypoint, crossed[0].to.map], [20, true, 1429]);
-		const back = planRoute({ ...common, from: common.to, to: common.from, crossingsLua: path.join(dir, 'Polestar_Travel', 'Crossings.lua') });
+		const back = planRoute({ ...common, from: common.to, to: common.from, crossingsLua: path.join(dir, 'HopHopQuest_Travel', 'Crossings.lua') });
 		assert.deepEqual(back.map((l) => l.label), ['Leave Stormwind City', 'Leave Stormwind City', 'Westfall 56, 47']);
-		const cave = planRoute({ ...common, to: { map: 1436, x: 38.3, y: 77.4 }, crossingsLua: path.join(dir, 'Polestar_Travel', 'Crossings.lua') });
+		const cave = planRoute({ ...common, to: { map: 1436, x: 38.3, y: 77.4 }, crossingsLua: path.join(dir, 'HopHopQuest_Travel', 'Crossings.lua') });
 		assert.deepEqual(cave.map((l) => l.label), ['Enter the cave', 'Follow the path', 'Westfall 38.3, 77.4']);
 
 		// The CLI writes the addon where it is told and reports the counts.
 		const cli = spawnSync(process.execPath, [
-			path.join(ROOT, 'tools', 'polestar.js'), 'travel', 'build', '--offline', '--shipped', 'none', '--grid', 'none', '--data', path.join(FIX, 'data'), '--recordings', path.join(FIX, 'recordings'),
+			path.join(ROOT, 'tools', 'hophopquest.js'), 'travel', 'build', '--offline', '--shipped', 'none', '--grid', 'none', '--data', path.join(FIX, 'data'), '--recordings', path.join(FIX, 'recordings'),
 			'--sources', path.join(FIX, 'sources'), '--crossings', CROSSINGS, '--json', path.join(dir, 'cli.json'), '--lua', path.join(dir, 'Cli.lua'),
 			'--travel-addon', path.join(dir, 'CliTravel'),
 		], { encoding: 'utf8' });
@@ -280,17 +280,17 @@ test('the local crossings file builds Polestar_Travel (never TravelData.lua), an
 	}
 });
 
-test('Polestar_Travel installs when built and is never a release addon', async () => {
+test('HopHopQuest_Travel installs when built and is never a release addon', async () => {
 	const { RELEASE_ADDONS, RELEASE_DATA_ADDONS } = require('../tools/lib/dsl/project');
-	assert.ok(![...RELEASE_ADDONS, ...RELEASE_DATA_ADDONS].includes('Polestar_Travel'));
-	const src = fakeAddons(tmpdir('polestar-crossings-'));
-	const dest = tmpdir('polestar-crossings-');
+	assert.ok(![...RELEASE_ADDONS, ...RELEASE_DATA_ADDONS].includes('HopHopQuest_Travel'));
+	const src = fakeAddons(tmpdir('hophopquest-crossings-'));
+	const dest = tmpdir('hophopquest-crossings-');
 	try {
 		const before = await quiet(() => install.run(['--dest', dest, '--addons', src, '--dry-run'], {}));
-		assert.match(before.out, /note: Polestar_Travel not built \(no Polestar_Travel\/Polestar_Travel\.toc\); skipping it/);
-		fakeAddons(src, ['Polestar_Travel']);
+		assert.match(before.out, /note: HopHopQuest_Travel not built \(no HopHopQuest_Travel\/HopHopQuest_Travel\.toc\); skipping it/);
+		fakeAddons(src, ['HopHopQuest_Travel']);
 		const after = await quiet(() => install.run(['--dest', dest, '--addons', src, '--dry-run'], {}));
-		assert.match(after.out, /would add Polestar_Travel/);
+		assert.match(after.out, /would add HopHopQuest_Travel/);
 	} finally {
 		fs.rmSync(src, { recursive: true, force: true });
 		fs.rmSync(dest, { recursive: true, force: true });
@@ -374,7 +374,7 @@ test('shipped crossings: from the Barrens to Astranaar the walk from Sun Rock Re
 const legText = (legs) => legs.map((l) => `${l.kind} ${l.label} -> ${l.to.map}`).join(' | ');
 
 // Ioney (#371): leaving Sven's camp on the Duskwood bank of the Westfall river
-// for a Stormwind trainer, Polestar said to hearth to Darkshire and fly, when
+// for a Stormwind trainer, HopHopQuest said to hearth to Darkshire and fly, when
 // a swim across the river and a short walk to Sentinel Hill saves the stone.
 test('shipped crossings: from Sven\'s camp the walk crosses the river to Sentinel Hill; the Hearthstone stays (#371)', { skip: realData === true ? false : realData }, () => {
 	const legs = planRoute({ from: { map: 1431, x: 7.8, y: 34.1 }, to: { map: 1453, x: 78.6, y: 45.8 }, known: ['Sentinel Hill', 'Darkshire', 'Stormwind'], hearth: 'Darkshire' });

@@ -1,5 +1,5 @@
 'use strict';
-// `polestar media game-art` and wago.tools: CI reads the atlas tables from the
+// `hophopquest media game-art` and wago.tools: CI reads the atlas tables from the
 // cache with --offline (no request at all), a wago.tools outage falls back to
 // the newest cached build holding them, and a 429/5xx is retried before it
 // fails a run.
@@ -27,7 +27,7 @@ function atlasCsv() {
 // 1.60.1.70500 holds the atlas tables; the newer 1.60.1.70600 only the map
 // tables `forge data sources --only wago` fetches.
 function cache() {
-	const sourcesDir = tmpdir('polestar-game-art-');
+	const sourcesDir = tmpdir('hophopquest-game-art-');
 	const put = (build, files) => {
 		const dir = path.join(sourcesDir, 'wago', build);
 		fs.mkdirSync(dir, { recursive: true });
@@ -35,10 +35,10 @@ function cache() {
 	};
 	put('1.60.1.70500', atlasCsv());
 	put('1.60.1.70600', { UiMap: 'ID\n1\n', UiMapAssignment: 'ID\n1\n', AreaTable: 'ID\n1\n' });
-	// The generator writes into the addon folder it is given (addon/Polestar):
+	// The generator writes into the addon folder it is given (addon/HopHopQuest):
 	// Theme/Looks, where the game looks live since 0.4.3.
-	const addons = tmpdir('polestar-game-art-addon-');
-	const addon = path.join(addons, 'Polestar');
+	const addons = tmpdir('hophopquest-game-art-addon-');
+	const addon = path.join(addons, 'HopHopQuest');
 	fs.mkdirSync(path.join(addon, 'Theme', 'Looks'), { recursive: true });
 	return { sourcesDir, addon };
 }
@@ -79,9 +79,9 @@ test('wago.tools 429/5xx are retried after each delay, then fail; a 404 fails at
 		return { impl, seen };
 	};
 	const ok = respond([522, 500, 200]);
-	assert.equal(await fetchText(ok.impl, 'https://wago.tools/x', { userAgent: 'polestar-media', delays: [5, 9], wait }), 'ID\n1\n');
+	assert.equal(await fetchText(ok.impl, 'https://wago.tools/x', { userAgent: 'hophopquest-media', delays: [5, 9], wait }), 'ID\n1\n');
 	assert.deepEqual(waits, [5, 9]);
-	assert.deepEqual(ok.seen, ['polestar-media', 'polestar-media', 'polestar-media'], 'every try names us');
+	assert.deepEqual(ok.seen, ['hophopquest-media', 'hophopquest-media', 'hophopquest-media'], 'every try names us');
 	waits.length = 0;
 	await assert.rejects(fetchText(respond([521, 429, 503]).impl, 'https://wago.tools/x', { delays: [5, 9], wait }), /HTTP 503/);
 	assert.deepEqual(waits, [5, 9]);

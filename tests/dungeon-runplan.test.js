@@ -48,7 +48,7 @@ QUESTS = {
 	[90725] = quest(90725, "Far Away", 90703, 90703, kill(90714), { 90724 }, 800),
 	[90726] = quest(90726, "The Toll", 90713, 90713, kill(90712), {}, 300),
 }
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Ready = function() return true end
 C.Load = function() return true end
 C.Quest = function(id) return QUESTS[id] end
@@ -67,7 +67,7 @@ local PAGES = {
 	[KEY] = { key = KEY, name = "Deep Hold", quests = { { id = 90721, title = "The Bad News", faction = "Horde" }, { id = 90726, title = "The Toll", faction = "Horde" } } },
 	[OTHER] = { key = OTHER, name = "Other Hold", quests = {} },
 }
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Get = function(key) return PAGES[key] end
 D.Quests = function(key) return PAGES[key] and PAGES[key].quests or {} end
 PLAN = { take = { { quest = { id = 90721 }, rec = QUESTS[90721] } }, carried = {} }
@@ -81,10 +81,10 @@ end
 
 // An empty Lua table comes back as {}.
 const list = (x) => (Array.isArray(x) ? x : []);
-const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: WORLD + script }).emitted;
+const run = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: WORLD + script }).emitted;
 
 test('one run: the takes and what is given inside with them; the chains opened outside that need an instance again, with their quests, XP and runs', () => {
-	const [rp] = run('emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))');
+	const [rp] = run('emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))');
 	assert.deepEqual(rp, {
 		one: [2, 1300],
 		more: [
@@ -97,23 +97,23 @@ test('one run: the takes and what is given inside with them; the chains opened o
 test('runs are counted per chain: handed in outside, a quest the instance gives after it is one more run', () => {
 	const [rp] = run(`
 QUESTS[90722]["end"].npc = { 90702 }
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))`);
 	assert.deepEqual(rp.more[0], ['The Fate', 90722, [90722, 90723], 2500, 2, 'deep-hold']);
 });
 
 test('the errands out in the world before a chain are after the run: a follow-up of theirs in the same dungeon is a second run', () => {
 	const [rp] = run(`
 QUESTS[90725].objectives = { { type = "kill", id = 90711, count = 1, text = "Gate Boss" } }
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))`);
 	assert.deepEqual(rp.more[1], ['Far Away', 90725, [90725], 800, 1, 'deep-hold']);
 });
 
 test('a chain done or in the log already is no more runs; a quest of the other side is none either', () => {
 	const [done, other] = run(`
 w.complete({ 90722 })
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))
 QUESTS[90725].faction = "A"
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))`);
 	assert.deepEqual(list(done.more).map((m) => m[1]), [90725], 'The Fate done: Far Away stays');
 	assert.deepEqual(list(other.more), [], 'Far Away is the Alliance\'s');
 });
@@ -121,14 +121,14 @@ emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
 test('a quest above the character\'s level still counts: it will be taken by the second run', () => {
 	const [rp] = run(`
 QUESTS[90722].minLevel = 40
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))`);
 	assert.deepEqual(list(rp.more).map((m) => m[1]), [90722, 90725]);
 });
 
 test('nothing opened that needs a run: no more runs', () => {
 	const [rp] = run(`
 QUESTS[90722], QUESTS[90723], QUESTS[90725] = nil, nil, nil
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))`);
 	assert.deepEqual(rp.one, [2, 1300]);
 	assert.deepEqual(list(rp.more), []);
 });
@@ -137,13 +137,13 @@ test('a repeatable is no chain: one the game offers again once handed in is left
 	const [rp] = run(`
 QUESTS[90722].repeatable = true
 QUESTS[90725].repeatable = true
-emit(describe(Polestar.Dungeons.RunPlan("deep-hold", PLAN)))`);
+emit(describe(HopHopQuest.Dungeons.RunPlan("deep-hold", PLAN)))`);
 	assert.deepEqual(list(rp.more), []);
 });
 
 test('ChainRun: the run of its instance a quest is done in, of the runs its chain needs, from its start whatever is done; the rest of the chain from it', () => {
 	const [two, rest, three] = run(`
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 local function cr(id) local r, o, w = D.ChainRun(id); return { r, o, w } end
 emit({ cr(90721), cr(90722), cr(90723), cr(90725), cr(90724) })
 local _, _, _, rest = D.ChainRun(90722)
@@ -158,20 +158,20 @@ emit({ cr(90721), cr(90722), cr(90723) })`);
 });
 
 // The real pages at their level.
-const skip = !fs.existsSync(path.join(ADDONS, 'Polestar_Codex', 'Polestar_Codex.toc')) && 'the Codex is not built (forge data codex)';
+const skip = !fs.existsSync(path.join(ADDONS, 'HopHopQuest_Codex', 'HopHopQuest_Codex.toc')) && 'the Codex is not built (forge data codex)';
 
 function real(faction, race, level, keys) {
 	const packs = localPacks();
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = ${level}, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local out = {}
 for _, key in ipairs(${JSON.stringify(keys).replace('[', '{').replace(/]$/, '}')}) do
@@ -232,13 +232,13 @@ test('the real pages, ChainRun along a chain of three runs and more: run N of M 
 	const at = (faction, race, ids) => runAddon({
 		stubs: ['stub_world.lua', ...localPacks().stubs],
 		before: localPacks().before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 60, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local out = {}
 for _, id in ipairs({ ${ids.join(', ')} }) do local r, o, w = D.ChainRun(id); out[#out + 1] = { r, o, w } end
@@ -254,14 +254,14 @@ emit(out)`,
 
 test('the XP figure: whole thousands, hundreds under a thousand, none for 0', () => {
 	const [xp] = run(`
-local x = Polestar.Dungeons.RunXP
+local x = HopHopQuest.Dungeons.RunXP
 emit({ x(24400), x(950), x(640), x(40), x(0) or false, x(nil) or false })`);
 	assert.deepEqual(xp, ['24k', '1k', '600', '100', false, false]);
 });
 
 test('the choice\'s quests and XP in words, without XP data too', () => {
 	const [facts] = run(`
-local KD = Polestar.KindDungeon
+local KD = HopHopQuest.KindDungeon
 emit({ KD.RunFacts({ n = 2, xp = 9000 }), KD.RunFacts({ n = 1, xp = 0 }) })`);
 	assert.deepEqual(facts, ['+2 quests, about 9k XP', '+1 quest']);
 });
@@ -269,10 +269,10 @@ emit({ KD.RunFacts({ n = 2, xp = 9000 }), KD.RunFacts({ n = 1, xp = 0 }) })`);
 // The pick-up guide says nothing of the runs after this one: the dungeon kind's regions are the picture, the level,
 // what was left out and the step; the hand-in trip's end keeps its choice.
 test('the pick-up guide has no second-run heads-up; the hand-in trip keeps its next-run choice', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: `
-local GF = Polestar.UI.GuideFrame
-emit({ dungeon = GF.REGIONS.dungeon, handin = GF.REGIONS.handin, runs = Polestar.Engine.KindModels.runs ~= nil,
-	nextrun = Polestar.Engine.KindModels.nextrun ~= nil })` }).emitted;
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: `
+local GF = HopHopQuest.UI.GuideFrame
+emit({ dungeon = GF.REGIONS.dungeon, handin = GF.REGIONS.handin, runs = HopHopQuest.Engine.KindModels.runs ~= nil,
+	nextrun = HopHopQuest.Engine.KindModels.nextrun ~= nil })` }).emitted;
 	assert.deepEqual(out, { dungeon: ['brief', 'ready', 'skipped', 'step'], handin: ['step', 'nextrun'], runs: false, nextrun: true });
 });
 
@@ -284,13 +284,13 @@ test('the real pages: ChainRun agrees with RunPlan on every chain (runs, quests)
 		const [bad] = runAddon({
 			stubs: ['stub_world.lua', ...packs.stubs],
 			before: packs.before,
-			addons: ['Polestar'],
+			addons: ['HopHopQuest'],
 			login: true,
 			script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 60, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D, C = Polestar.Dungeons, Polestar.Codex
+local D, C = HopHopQuest.Dungeons, HopHopQuest.Codex
 D.Load()
 local bad = {}
 for _, d in ipairs(D.List()) do
@@ -325,13 +325,13 @@ test('the real pages: the Icebane quests need a second run in RunPlan as on the 
 		const [out] = runAddon({
 			stubs: ['stub_world.lua', ...packs.stubs],
 			before: packs.before,
-			addons: ['Polestar'],
+			addons: ['HopHopQuest'],
 			login: true,
 			script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 60, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local heads = {}
 for _, key in ipairs({ "naxxramas", "gnomeregan" }) do

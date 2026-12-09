@@ -32,7 +32,7 @@ test('!bug and !bugs answer with how to report, linking the #bugs forum', async 
 	assert.equal(await say(GENERAL, '!bug'), true);
 	assert.equal(discord.sent.length, 1);
 	assert.equal(discord.sent[0].channel, GENERAL);
-	assert.match(discord.sent[0].content, /\/polestar report/);
+	assert.match(discord.sent[0].content, /\/hophopquest report/);
 	assert.match(discord.sent[0].content, /Copy report/);
 	assert.ok(discord.sent[0].content.includes(`<#${FORUM}>`));
 	assert.ok(discord.sent[0].content.length <= 2000);

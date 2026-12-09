@@ -1,5 +1,5 @@
 -- C_EncodingUtil for tests: DecodeBase64 and DecompressString (zlib), in plain
--- Lua 5.1 (no bit library), so Polestar_Nav's walking maps decode the way the
+-- Lua 5.1 (no bit library), so HopHopQuest_Nav's walking maps decode the way the
 -- client decodes them. Inflate follows RFC 1950/1951 (puff's canonical
 -- Huffman decoding); the Adler-32 trailer is not checked.
 
@@ -196,7 +196,7 @@ function C_EncodingUtil.DecompressString(s)
 end
 Enum.CompressionMethod.Zlib = Enum.CompressionMethod.Zlib or 1
 
--- The encoders, for strings Polestar writes (Core/Profiles.lua): base64, and
+-- The encoders, for strings HopHopQuest writes (Core/Profiles.lua): base64, and
 -- zlib as stored (uncompressed) blocks with the Adler-32 trailer, which any
 -- zlib reader takes. A test sets them to nil to write without the client.
 local ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"

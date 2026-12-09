@@ -3,7 +3,7 @@ name: Textures
 # The textures are generated from code alone (and Theme/GameArt.lua from the client's atlas
 # tables), so CI rebuilds them to verify the generators work, when a generator or its inputs
 # change. Committed copies are kept fresh by the maintainer after merging PRs that touch
-# tools/media (polestar regen). The atlas tables come from the Actions cache wago-cache.yml fills
+# tools/media (hophopquest regen). The atlas tables come from the Actions cache wago-cache.yml fills
 # and are read offline: no request to wago.tools unless the pull request changed the code that
 # picks or fetches them (then it fetches what the cache lacks, as wago-cache.yml would).
 on:
@@ -17,7 +17,7 @@ on:
       - "tools/lib/data/csv.js"
       - "tools/lib/paths.js"
       - "tools/preview/font.js"
-      - "addon/Polestar/Theme/**"
+      - "addon/HopHopQuest/Theme/**"
       - ".github/workflows/textures.yml"
   pull_request:
     paths:
@@ -28,7 +28,7 @@ on:
       - "tools/lib/data/csv.js"
       - "tools/lib/paths.js"
       - "tools/preview/font.js"
-      - "addon/Polestar/Theme/**"
+      - "addon/HopHopQuest/Theme/**"
       - ".github/workflows/textures.yml"
 
 permissions:
@@ -74,6 +74,6 @@ jobs:
           MATCHED: ${{ steps.wago.outputs.cache-matched-key }}
         run: |
           case "$MATCHED" in
-            "$PREFIX"*) node tools/polestar.js media --offline ;;
-            *) node tools/polestar.js media ;;
+            "$PREFIX"*) node tools/hophopquest.js media --offline ;;
+            *) node tools/hophopquest.js media ;;
           esac

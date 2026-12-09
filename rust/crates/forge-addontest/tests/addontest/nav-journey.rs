@@ -1,4 +1,4 @@
-//! Journeys (addon/Polestar/Nav/Journey.lua, Nearby.lua): plan to anywhere from the world map and minimap, the
+//! Journeys (addon/HopHopQuest/Nav/Journey.lua, Nearby.lua): plan to anywhere from the world map and minimap, the
 //! public Nav API, the TomTom stand-in and following TomTom's arrow, /way, nearby services, and the death helper
 //! handing a picked point back. Runs Core/Init.lua + Nav/Nav.xml against tests/lua/stub_nav.lua, plus a
 //! continent map, a world map canvas with click handlers and mouse foci. Test names cite the rows of
@@ -57,7 +57,7 @@ Menu = { ModifyMenu = function(tag, fn) stub.menus[tag] = fn end }
 "#;
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local API = N.API
 local J = N.journey
 local nav = stub.nav
@@ -72,9 +72,9 @@ local function keys(shift, alt, ctrl) stub.keys.shift, stub.keys.alt, stub.keys.
 fn run_with(script: &str, before: &str, saved: Option<&str>, login: bool) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/ProfessionTrainers.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Core/ProfessionTrainers.lua", "Nav/Nav.xml"])],
 		before: format!("{WORLD}{before}"),
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login,
 		script: format!("{PRELUDE}{script}"),
 	})
@@ -185,7 +185,7 @@ fn plan_anywhere_shift_click_on_the_planned_spot_s_own_pin_lets_it_go_pins_take_
 }
 
 #[test]
-fn plan_anywhere_alt_click_plans_over_map_icons_by_their_name_and_leaves_polestar_s_clickable_pins_alone_row_9() {
+fn plan_anywhere_alt_click_plans_over_map_icons_by_their_name_and_leaves_hophopquest_s_clickable_pins_alone_row_9() {
 	let out = run(r#"
 		nav.showWorldMap(9000)
 		keys(false, true)
@@ -198,7 +198,7 @@ fn plan_anywhere_alt_click_plans_over_map_icons_by_their_name_and_leaves_polesta
 		stub.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
 		t = N.GetTarget()
 		emit({ x = t.x, y = t.y, label = t.label })
-		Polestar.Pins.SetLayer("test.click", { { map = 9000, x = 90, y = 90, onClick = function() end } })
+		HopHopQuest.Pins.SetLayer("test.click", { { map = 9000, x = 90, y = 90, onClick = function() end } })
 		for _, p in ipairs(nav.pins()) do if p.data.layer.name == "test.click" then stub.foci = { p } end end
 		stub.canvas.cursor = { 0.9, 0.9 }
 		stub.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
@@ -241,7 +241,7 @@ fn plan_anywhere_shift_click_on_the_minimap_goes_to_the_spot_under_the_cursor_of
 #[test]
 fn plan_anywhere_off_in_settings_map_clicks_are_the_map_s_own() {
 	let out = run(r#"
-		Polestar.Set("nav.mapPlan", false)
+		HopHopQuest.Set("nav.mapPlan", false)
 		nav.showWorldMap(9000)
 		keys(true)
 		local took = stub.canvasClick()
@@ -304,7 +304,7 @@ fn api_target_gives_the_guide_s_goal_in_c_map_terms_and_the_leg_the_arrow_is_on_
 		emit({ map = t.map, x = t.x, y = t.y, title = t.title, kind = t.kind, quest = t.quest, area = t.area,
 			next = t.next or false, fresh = API.Target() ~= t })
 		-- A route of two legs: the walk to a flight master at Testshire 30, 30, then the flight.
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local c, wx, wy = C.MapToWorld(9000, 30, 30)
 		local legs = { { kind = "walk", to = { c = c, wx = wx, wy = wy }, label = "Walk to the flight master" },
 			{ kind = "fly", to = { c = c, wx = wx, wy = wy }, label = "Fly to Testshire" } }
@@ -384,7 +384,7 @@ fn api_a_follower_that_pins_takes_the_game_s_waypoint_and_one_that_shows_can_tak
 			return n
 		end
 		local function arrow() return N.arrow.frame:IsShown() and true or false end
-		Polestar.Set("nav.blizzardWaypoint", true)
+		HopHopQuest.Set("nav.blizzardWaypoint", true)
 		nav.setWaypoint({ map = 9000, x = 40, y = 60, label = "Camp", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 })
 		emit({ sets = sets(), arrow = arrow() })
 		nav.userWaypoints = {}
@@ -392,7 +392,7 @@ fn api_a_follower_that_pins_takes_the_game_s_waypoint_and_one_that_shows_can_tak
 		local cleared = nav.userWaypoints[1] and nav.userWaypoints[1][1] == "clear"
 		nav.setWaypoint({ map = 9000, x = 45, y = 60, label = "Next", stepIndex = 1, goalIndex = 2, kind = "goto", r = 8 })
 		emit({ sets = sets(), cleared = cleared or false, arrow = arrow() })
-		Polestar.Set("nav.arrowToFollower", true)
+		HopHopQuest.Set("nav.arrowToFollower", true)
 		emit({ arrow = arrow() })
 		API.Follow("Pin", function() end, { pin = true, shows = false })
 		local back = arrow()
@@ -409,22 +409,22 @@ fn api_a_follower_that_pins_takes_the_game_s_waypoint_and_one_that_shows_can_tak
 }
 
 #[test]
-fn api_while_a_follower_has_the_arrow_hidden_polestar_still_samples_so_the_floor_and_arrivals_are_followed() {
+fn api_while_a_follower_has_the_arrow_hidden_hophopquest_still_samples_so_the_floor_and_arrivals_are_followed() {
 	let out = run(r#"
 		local samples, real = 0, N.Sample
 		N.Sample = function(...) samples = samples + 1; return real(...) end
 		nav.setWaypoint({ map = 9000, x = 40, y = 60, label = "Camp", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 })
 		API.Follow("Pin", function() end, { pin = true, shows = true })
-		Polestar.Set("nav.arrowToFollower", true)
+		HopHopQuest.Set("nav.arrowToFollower", true)
 		stub.advance(0.1)
 		samples = 0
 		stub.advance(1)
 		local hidden = samples
-		Polestar.Set("nav.arrowToFollower", false)
+		HopHopQuest.Set("nav.arrowToFollower", false)
 		stub.advance(0.1)
 		local shownBy = samples
 		API.Unfollow("Pin")
-		Polestar.Set("nav.arrow", false) -- the arrow off and no follower: nothing samples
+		HopHopQuest.Set("nav.arrow", false) -- the arrow off and no follower: nothing samples
 		stub.advance(0.1)
 		samples = 0
 		stub.advance(1)
@@ -469,19 +469,19 @@ fn api_a_route_sent_while_a_ghost_is_taken_without_error_c11() {
 // ---------------------------------------------------------------------------
 
 // The stand-in is off by default ("Let other addons set waypoints"): these tests turn it on as a player would.
-const ANSWER: Option<&str> = Some("PolestarDB = { schema = 1, settings = { nav = { answerTomTom = true } } }");
+const ANSWER: Option<&str> = Some("HopHopQuestDB = { schema = 1, settings = { nav = { answerTomTom = true } } }");
 
 #[test]
 fn tomtom_stand_in_off_by_default_so_no_tomtom_global_an_addon_reading_tomtom_db_would_error_and_no_way() {
 	let out = run(r#"
-		emit({ tomtom = TomTom == nil, answering = J.AnsweringTomTom(), way = SLASH_POLESTARWAY1 == nil,
-			default = Polestar.Get("nav.answerTomTom") })
+		emit({ tomtom = TomTom == nil, answering = J.AnsweringTomTom(), way = SLASH_HOPHOPQUESTWAY1 == nil,
+			default = HopHopQuest.Get("nav.answerTomTom") })
 	"#);
 	assert_eq!(out[0], json!({ "tomtom": true, "answering": false, "way": true, "default": false }));
 }
 
 #[test]
-fn tomtom_stand_in_other_addons_waypoints_point_the_arrow_one_at_a_time_corpse_and_polestar_s_own_are_ignored_row_7() {
+fn tomtom_stand_in_other_addons_waypoints_point_the_arrow_one_at_a_time_corpse_and_hophopquest_s_own_are_ignored_row_7() {
 	let out = run_with(
 		r#"
 		emit(TomTom == N.tomtomShim)
@@ -492,14 +492,14 @@ fn tomtom_stand_in_other_addons_waypoints_point_the_arrow_one_at_a_time_corpse_a
 			exists = TomTom:WaypointExists(9000, 0.25, 0.75, "Quest giver"), from = uid.from })
 		emit({ removed = TomTom:RemoveWaypoint(uid), target = N.GetTarget() == nil, valid = TomTom:IsValidWaypoint(uid) })
 		emit({ corpse = TomTom:AddWaypoint(9000, 0.5, 0.5, { title = "My Corpse", corpse = true }) == nil,
-			mirror = TomTom:AddWaypoint(9000, 0.5, 0.5, { from = "Polestar" }) == nil, target = N.GetTarget() == nil,
+			mirror = TomTom:AddWaypoint(9000, 0.5, 0.5, { from = "HopHopQuest" }) == nil, target = N.GetTarget() == nil,
 			bad = TomTom:AddWaypoint(9000, 0.5, 0.5, "nope") == nil })
 		TomTom:AddZWaypoint(0, 9000, 30, 40, "Old style")
 		t = N.GetTarget()
 		emit({ x = t.x, y = t.y, label = t.label })
 		TomTom:ClearAllWaypoints()
 		emit(N.GetTarget() == nil)
-		Polestar.Set("nav.answerTomTom", false)
+		HopHopQuest.Set("nav.answerTomTom", false)
 		emit(TomTom == nil)
 	"#,
 		"",
@@ -516,7 +516,7 @@ fn tomtom_stand_in_other_addons_waypoints_point_the_arrow_one_at_a_time_corpse_a
 }
 
 #[test]
-fn tomtom_stand_in_polestar_s_own_targets_are_never_mirrored_into_it_no_loop() {
+fn tomtom_stand_in_hophopquest_s_own_targets_are_never_mirrored_into_it_no_loop() {
 	let out = run_with(
 		r#"
 		N.SetTarget(9000, 60, 60, "Picked")
@@ -594,7 +594,7 @@ function TomTom:AddWaypoint(m, x, y, opts)
 	return uid
 end
 "#;
-const FOLLOW: Option<&str> = Some("PolestarDB = { schema = 1, settings = { nav = { followTomTom = true } } }");
+const FOLLOW: Option<&str> = Some("HopHopQuestDB = { schema = 1, settings = { nav = { followTomTom = true } } }");
 
 #[test]
 fn follow_tomtom_restores_the_arrow_s_waypoint_one_frame_after_player_entering_world_never_mirrored_back_row_7() {
@@ -619,7 +619,7 @@ fn follow_tomtom_restores_the_arrow_s_waypoint_one_frame_after_player_entering_w
 }
 
 #[test]
-fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_are_ignored_off_means_never_row_7() {
+fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_hophopquest_s_own_mirror_are_ignored_off_means_never_row_7() {
 	let out = run_with(
 		r#"
 		stub.runTimers()
@@ -627,13 +627,13 @@ fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_a
 		emit(label())
 		TomTom:AddWaypoint(9000, 0.5, 0.5, { title = "My Corpse", corpse = true })
 		emit(label())
-		N.SetTarget(9000, 60, 60, "Picked") -- Bridges mirrors it (from = "Polestar", crazy off unless the TomTom arrow is used)
+		N.SetTarget(9000, 60, 60, "Picked") -- Bridges mirrors it (from = "HopHopQuest", crazy off unless the TomTom arrow is used)
 		TomTom:SetCrazyArrow(TomTom.adds[#TomTom.adds])
 		emit({ label = label(), from = TomTom.adds[#TomTom.adds].from })
 		TomTom:SetCrazyArrow(uid)
 		TomTom:ClearWaypoint(uid) -- "Remove all waypoints" clears through ClearWaypoint alone
 		emit(N.GetTarget() == nil)
-		Polestar.Set("nav.followTomTom", false)
+		HopHopQuest.Set("nav.followTomTom", false)
 		TomTom:AddWaypoint(9000, 0.1, 0.1, { title = "Ignored", from = "Helper" })
 		emit(N.GetTarget() == nil)
 	"#,
@@ -643,7 +643,7 @@ fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_a
 	);
 	assert_eq!(out[0], "Guide pin");
 	assert_eq!(out[1], "Guide pin");
-	assert_eq!(out[2], json!({ "label": "Picked", "from": "Polestar" }));
+	assert_eq!(out[2], json!({ "label": "Picked", "from": "HopHopQuest" }));
 	assert_eq!(out[3], true);
 	assert_eq!(out[4], true);
 }
@@ -656,8 +656,8 @@ fn follow_tomtom_remove_all_ends_it_the_corpse_arrow_and_polestar_s_own_mirror_a
 fn way_x_y_on_your_map_mapid_a_zone_named_inside_its_name_an_ambiguous_name_reset_row_7() {
 	let out = run_with(
 		r##"
-		emit(SLASH_POLESTARWAY1)
-		local way = SlashCmdList.POLESTARWAY
+		emit(SLASH_HOPHOPQUESTWAY1)
+		local way = SlashCmdList.HOPHOPQUESTWAY
 		way("45 61 Camp")
 		local t = N.GetTarget()
 		emit({ map = t.map, x = t.x, y = t.y, label = t.label })
@@ -687,7 +687,7 @@ fn way_x_y_on_your_map_mapid_a_zone_named_inside_its_name_an_ambiguous_name_rese
 
 #[test]
 fn way_left_alone_when_another_addon_has_it() {
-	let out = run_with("emit(SLASH_POLESTARWAY1 == nil)", r#"SLASH_OTHERWAY1 = "/WAY""#, ANSWER, true);
+	let out = run_with("emit(SLASH_HOPHOPQUESTWAY1 == nil)", r#"SLASH_OTHERWAY1 = "/WAY""#, ANSWER, true);
 	assert_eq!(out[0], true);
 }
 
@@ -706,13 +706,13 @@ local npcs = {
 }
 local roles = { repair = { 1, 2, 3, 4 }, vendor = { 1, 5 }, ["trainer:186"] = { 6 } }
 stub.codexLoaded = true
-Polestar.Codex = {
+HopHopQuest.Codex = {
 	IsLoaded = function() return stub.codexLoaded end,
 	Load = function() stub.codexLoaded = true; return true end,
 	WithRole = function(r) return roles[r] or {} end,
 	Npc = function(id) return npcs[id] end,
 }
-Polestar.QoL = { data = { reagentVendors = { [5] = true } } }
+HopHopQuest.QoL = { data = { reagentVendors = { [5] = true } } }
 nav.faction = "Alliance"
 local Near = N.nearby
 "#;
@@ -781,7 +781,7 @@ fn nearby_a_profession_trainer_teaches_the_next_rank_and_accepts_the_skill_3784(
 				trainerSkill = { [14] = 125, [15] = 50 },
 			},
 		}
-		Polestar.Codex.Profession = function(l) return profs[l] end
+		HopHopQuest.Codex.Profession = function(l) return profs[l] end
 		local skill, max
 		nav.Compat.GetSkillRank = function() return skill, max end
 
@@ -837,7 +837,7 @@ fn nearby_flight_in(faction: &str, class: &str, grove: &str) -> Vec<Value> {
 			[9] = {{ id = 9, name = "Sindrayl", faction = "A", spawns = {{ {{ map = 9000, x = 80, y = 50 }} }} }},
 			[10] = {{ id = 10, name = "Faustron", faction = "H", spawns = {{ {{ map = 9000, x = 20, y = 50 }} }} }},
 		}}
-		Polestar.Codex = {{
+		HopHopQuest.Codex = {{
 			IsLoaded = function() return true end,
 			Load = function() return true end,
 			WithRole = function(r) return r == "flightmaster" and {{ 7, 8, 9, 10 }} or r == "vendor" and {{ 9 }} or {{}} end,
@@ -881,7 +881,7 @@ fn nearby_flight_master_a_class_s_own_is_its_taxi_node_s_side_alone_when_the_cod
 	assert_eq!(nearby_flight_in("Alliance", "WARRIOR", grove), vec![real, json!("Sindrayl")], "an Alliance Warrior");
 }
 
-// A French client whose names pack lands after the first /polestar near: the Codex then names its NPCs in
+// A French client whose names pack lands after the first /hophopquest near: the Codex then names its NPCs in
 // French (Codex drops its records on NAMES_LOADED), and so must the places Nearby kept.
 #[test]
 fn nearby_a_names_pack_landing_late_renames_the_places_a_learned_npc_name_too() {
@@ -892,11 +892,11 @@ fn nearby_a_names_pack_landing_late_renames_the_places_a_learned_npc_name_too() 
 		Near.Go("repair")
 		emit(label())
 		npcs[2].name = "Forgeron lointain"
-		Polestar.Fire("NAMES_LOADED")
+		HopHopQuest.Fire("NAMES_LOADED")
 		Near.Go("repair")
 		emit(label())
 		npcs[2].name = "Forgeron du lointain"
-		Polestar.Fire("NAME_LEARNED", "npc", 2)
+		HopHopQuest.Fire("NAME_LEARNED", "npc", 2)
 		Near.Go("repair")
 		emit(label())
 	"#,
@@ -956,7 +956,7 @@ fn nearby_rank_keeps_a_city_npc_on_the_city_map_not_its_zone_copy_a_yard_nearer(
 fn nearby_no_codex_combat_and_nothing_known_each_say_their_own_line_c14() {
 	let out = run(&[
 		r#"
-		Polestar.Codex = nil
+		HopHopQuest.Codex = nil
 		stub.messages = {}
 		emit({ ok = N.nearby.Go("bank"), said = said("Nearby services need the HopHopQuest Codex addon, which is not installed") })
 	"#,
@@ -971,7 +971,7 @@ fn nearby_no_codex_combat_and_nothing_known_each_say_their_own_line_c14() {
 		emit({ ok = Near.Go("stable"), said = said("No stable master known for your faction.") })
 		stub.messages = {}
 		Near.Command("spaceport")
-		emit(said("Usage: /polestar near"))
+		emit(said("Usage: /hophopquest near"))
 	"#,
 	]
 	.concat());
@@ -988,8 +988,8 @@ fn nearby_each_codex_failure_says_its_own_line_missing_disabled_empty_any_other_
 		r#"
 		local function try(loadReason, roleList)
 			stub.codexLoaded = loadReason == nil
-			Polestar.Codex.Load = function() return false, loadReason end
-			Polestar.Codex.WithRole = function() return roleList or {} end
+			HopHopQuest.Codex.Load = function() return false, loadReason end
+			HopHopQuest.Codex.WithRole = function() return roleList or {} end
 			stub.messages = {}
 			local _, why = Near.Find("bank")
 			Near.Go("bank")
@@ -1035,7 +1035,7 @@ fn nearby_the_tracking_menus_carry_a_nearby_services_submenu_with_every_kind_pic
 		for _, k in ipairs(sub.kids[1].kids) do trainers[#trainers + 1] = k.text end
 		sub.kids[5].fn() -- Repair
 		local world = stub.menus.MENU_WORLD_MAP_TRACKING ~= nil
-		Polestar.Set("nav.nearbyMenu", false)
+		HopHopQuest.Set("nav.nearbyMenu", false)
 		local empty = node("root")
 		stub.menus.MENU_MINIMAP_TRACKING(nil, empty)
 		emit({ title = sub.text, texts = texts, trainers = trainers, label = label(), world = world, off = #empty.kids })
@@ -1071,17 +1071,17 @@ fn nearby_the_tracking_menus_carry_a_nearby_services_submenu_with_every_kind_pic
 
 #[test]
 fn nearby_riding_routes_to_the_characters_racial_trainer_without_the_codex() {
-	let qol_dir = addons_dir().join("Polestar/QoL");
+	let qol_dir = addons_dir().join("HopHopQuest/QoL");
 	let qol = lua_string(&qol_dir.join("QoL.lua").to_string_lossy());
 	let riding = lua_string(&qol_dir.join("Riding.lua").to_string_lossy());
 	let out = run(&format!(
-		"assert(loadfile({qol}))(\"Polestar\", Polestar)\nassert(loadfile({riding}))(\"Polestar\", Polestar)\n{}",
+		"assert(loadfile({qol}))(\"HopHopQuest\", HopHopQuest)\nassert(loadfile({riding}))(\"HopHopQuest\", HopHopQuest)\n{}",
 		r#"
-		local Near, C = N.nearby, Polestar.Compat
+		local Near, C = N.nearby, HopHopQuest.Compat
 		nav.maps[1429], nav.maps[1454], nav.maps[2521] = nav.maps[9000], nav.maps[9000], nav.maps[9002]
 		local race, faction = "Human", "Alliance"
 		C.GetPlayerInfo = function() return { race = race, faction = faction, class = "WARLOCK", level = 10 } end
-		Polestar.Set("qol.ridingReminder", false)
+		HopHopQuest.Set("qol.ridingReminder", false)
 		Near.Command("riding")
 		local t = N.GetTarget()
 		assert(t and t.label == "Randal Hunter" and t.map == 1429 and t.stop == "trainer")
@@ -1107,11 +1107,11 @@ fn nearby_a_trip_ends_at_the_service_or_on_back_to_the_guide_and_the_arrow_is_ba
 		CODEX,
 		r#"
 		local trips = 0
-		Polestar.On("NAV_TRIP", function() trips = trips + 1 end)
+		HopHopQuest.On("NAV_TRIP", function() trips = trips + 1 end)
 		Near.Go("repair")
 		local going = N.Trip()
 		local onTrip = { name = going and going.name, label = going and going.label, override = N.IsOverride() }
-		Polestar.Fire("NAV_ARRIVED", N.GetTarget())
+		HopHopQuest.Fire("NAV_ARRIVED", N.GetTarget())
 		local before = N.Trip() ~= nil
 		stub.runTimers()
 		local arrived = { trip = N.Trip() == nil, override = N.IsOverride(), said = said("At Far Smith: the arrow is back on the guide.") }
@@ -1144,7 +1144,7 @@ fn a_trip_to_a_dungeon_entrance_ends_through_the_portal_in_or_out_never_at_the_d
 		local t = N.SetTarget(9000, 70, 30, "Blackfathom Deeps", nil, "dungeon")
 		local trip = N.StartTrip(t, "Blackfathom Deeps", "Dungeon", "instance")
 		local r = { going = { label = label(), ends = trip.ends, label2 = trip.label, own = N.IsOverride() } }
-		Polestar.Fire("NAV_ARRIVED", t)
+		HopHopQuest.Fire("NAV_ARRIVED", t)
 		stub.runTimers()
 		r.door = { label = label(), trip = N.Trip() ~= nil }
 		nav.instance = true
@@ -1196,10 +1196,10 @@ fn nearby_weapon_masters_the_class_s_weapons_a_master_of_its_side_teaches_known_
 	let out = run(&[
 		CODEX,
 		r#"
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local info = { name = "Testchar", level = 12, faction = "Alliance", class = "ROGUE" }
 		C.GetPlayerInfo = function() return info end
-		Polestar.Gear = { PROFICIENCY = { ROGUE = { weapons = { [2] = true, [3] = true, [4] = true, [7] = true, [13] = true, [15] = true, [16] = true, [18] = true } } } }
+		HopHopQuest.Gear = { PROFICIENCY = { ROGUE = { weapons = { [2] = true, [3] = true, [4] = true, [7] = true, [13] = true, [15] = true, [16] = true, [18] = true } } } }
 		C.IsPlayerSpell = function(id) return id == 1180 end -- daggers
 		C.GetSkillRank = function() return nil end
 		local function names(list)
@@ -1209,8 +1209,8 @@ fn nearby_weapon_masters_the_class_s_weapons_a_master_of_its_side_teaches_known_
 		end
 		local rogue = names(Near.Weapons())
 		-- Woo Ping (Stormwind) teaches swords; Bixi Wobblebonk (Ironforge) daggers.
-		local codexNpc = Polestar.Codex.Npc
-		Polestar.Codex.Npc = function(id)
+		local codexNpc = HopHopQuest.Codex.Npc
+		HopHopQuest.Codex.Npc = function(id)
 			if id == 11867 then return { id = id, name = "Woo Ping", faction = "A", spawns = { { map = 9000, x = 60, y = 50 } } } end
 			if id == 13084 then return { id = id, name = "Bixi Wobblebonk", faction = "A", spawns = { { map = 9000, x = 70, y = 50 } } } end
 			return codexNpc(id)
@@ -1221,12 +1221,12 @@ fn nearby_weapon_masters_the_class_s_weapons_a_master_of_its_side_teaches_known_
 		info.faction = "Horde"
 		local horde = names(Near.Weapons())
 		info.class, info.level = "WARRIOR", 12
-		Polestar.Gear.PROFICIENCY.WARRIOR = { weapons = { [0] = true, [6] = true, [7] = true } }
+		HopHopQuest.Gear.PROFICIENCY.WARRIOR = { weapons = { [0] = true, [6] = true, [7] = true } }
 		local polearms
 		for _, w in ipairs(Near.Weapons()) do if w.label == "Polearms" then polearms = w.level end end
 		local listed
 		for _, e in ipairs(Near.MenuItems()) do if e.weapons then listed = #e.weapons end end
-		Polestar.Gear = nil
+		HopHopQuest.Gear = nil
 		emit({ rogue = rogue, swords = swords, said = said1, horde = horde, polearms = polearms, listed = listed, none = #Near.Weapons() })
 	"#,
 	]
@@ -1261,11 +1261,11 @@ fn nearby_the_vendor_page_food_and_drink_arrows_bullets_bows_and_guns_by_class_t
 		roles["sells:ranged"] = { 7 }
 		roles["sells:food"] = { 8, 9 }
 		roles["sells:general"] = { 10 }
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local info = { name = "Testchar", level = 12, faction = "Alliance", class = "HUNTER" }
 		C.GetPlayerInfo = function() return info end
 		C.GetSkillRank = function() return nil end
-		Polestar.Gear = { PROFICIENCY = { HUNTER = { weapons = { [2] = true, [3] = true, [18] = true } }, MAGE = { weapons = { [10] = true, [15] = true } } } }
+		HopHopQuest.Gear = { PROFICIENCY = { HUNTER = { weapons = { [2] = true, [3] = true, [18] = true } }, MAGE = { weapons = { [10] = true, [15] = true } } } }
 		local function page()
 			local out = {}
 			for _, e in ipairs(Near.MenuItems()) do
@@ -1318,12 +1318,12 @@ fn nearby_the_nearest_mailbox_of_the_player_s_side_from_the_codex_s_objects() {
 			[104] = { id = 104, name = "Mailbox", mailbox = true, spawns = { { map = 9000, x = 50.5, y = 50 } } },
 			[105] = { id = 105, name = "Battered Chest", treasure = true, spawns = { { map = 9000, x = 50.2, y = 50 } } },
 		}
-		Polestar.Codex.Each = function(kind, fn)
+		HopHopQuest.Codex.Each = function(kind, fn)
 			if kind ~= "object" then return end
 			for _, id in ipairs({ 101, 102, 103, 104, 105 }) do fn(id, objects[id].name) end
 		end
-		Polestar.Codex.Object = function(id) return objects[id] end
-		Polestar.Compat.GetSkillRank = function() return nil end
+		HopHopQuest.Codex.Object = function(id) return objects[id] end
+		HopHopQuest.Compat.GetSkillRank = function() return nil end
 		local listed = false
 		for _, e in ipairs(Near.MenuItems()) do if e.key == "mailbox" then listed = e.label end end
 		Near.Go("mailbox")
@@ -1338,7 +1338,7 @@ fn nearby_the_nearest_mailbox_of_the_player_s_side_from_the_codex_s_objects() {
 	let out = &out[0];
 	assert_eq!(out["listed"], "Mailbox", "the guide window's list carries it");
 	assert_eq!(out["first"], json!(["Mailbox", 54, true]), "the both-sides mailbox's nearer spawn; the Horde's and the sideless ones, nearer, never count");
-	assert_eq!(out["alias"], "Mailbox", "/polestar near mail");
+	assert_eq!(out["alias"], "Mailbox", "/hophopquest near mail");
 }
 
 // #1639: Nearby services' Reagents sent a Scourge Mage in the Undercity to Thomas Mordan (4562) at the top
@@ -1352,16 +1352,16 @@ fn nearby_a_codex_spawn_s_height_reaches_the_arrow_so_a_city_npc_under_the_lifts
 		r#"
 		npcs[5].spawns = { { map = 9000, x = 40, y = 50, z = -43 } }
 		npcs[1].spawns[1].z = -61.4
-		Polestar.Codex.Each = function(kind, fn) if kind == "object" then fn(101, "Mailbox") end end
-		Polestar.Codex.Object = function(id)
+		HopHopQuest.Codex.Each = function(kind, fn) if kind == "object" then fn(101, "Mailbox") end end
+		HopHopQuest.Codex.Object = function(id)
 			if id == 101 then return { id = 101, name = "Mailbox", mailbox = true, faction = "A", spawns = { { map = 9000, x = 58, y = 50, z = -45.5 } } } end
 		end
-		Polestar.Compat.GetSkillRank = function() return nil end
+		HopHopQuest.Compat.GetSkillRank = function() return nil end
 		local info = { name = "Testchar", level = 12, faction = "Alliance", class = "ROGUE" }
-		Polestar.Compat.GetPlayerInfo = function() return info end
-		Polestar.Gear = { PROFICIENCY = { ROGUE = { weapons = { [7] = true } } } }
-		local codexNpc = Polestar.Codex.Npc
-		Polestar.Codex.Npc = function(id)
+		HopHopQuest.Compat.GetPlayerInfo = function() return info end
+		HopHopQuest.Gear = { PROFICIENCY = { ROGUE = { weapons = { [7] = true } } } }
+		local codexNpc = HopHopQuest.Codex.Npc
+		HopHopQuest.Codex.Npc = function(id)
 			if id == 11867 then return { id = id, name = "Woo Ping", faction = "A", spawns = { { map = 9000, x = 60, y = 50, z = 12.5 } } } end
 			return codexNpc(id)
 		end
@@ -1389,12 +1389,12 @@ fn nearby_the_guide_window_s_list_puts_the_everyday_services_first_then_a_traine
 			return out
 		end
 		local MINING = 186
-		Polestar.Compat.GetSkillRank = function(line) if line == MINING then return 75, 150 end end
+		HopHopQuest.Compat.GetSkillRank = function(line) if line == MINING then return 75, 150 end end
 		local items = Near.MenuItems()
 		local miningKey
 		for _, e in ipairs(items) do if e.line == MINING then miningKey = e.key end end
 		emit({ texts = texts(), key = miningKey })
-		Polestar.Compat.GetSkillRank = function() return nil end
+		HopHopQuest.Compat.GetSkillRank = function() return nil end
 		emit(texts())
 	"#,
 	]
@@ -1453,7 +1453,7 @@ fn hold_nothing_takes_the_arrow_off_the_corpse_once_it_lets_go_what_is_underneat
 		nav.changeStep(1, wp(1, 50, "Step one"))
 		stub.runTimers()
 		local announced = 0
-		Polestar.On("WAYPOINT_CHANGED", function(t) if t == N.GetTarget() then announced = announced + 1 end end)
+		HopHopQuest.On("WAYPOINT_CHANGED", function(t) if t == N.GetTarget() then announced = announced + 1 end end)
 		-- Picked before dying, same step: back once alive.
 		N.SetTarget(9000, 30, 30, "Picked")
 		local held = N.Hold(9000, 70, 50, "Your corpse")

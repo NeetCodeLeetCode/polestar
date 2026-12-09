@@ -9,8 +9,8 @@ local NAMES, RANKS = {}, {}
 local function spell(id, name, rank) NAMES[id] = name; RANKS[id] = rank end
 return {
 	setup = function()
-		q, S, C = stub.qol, Polestar.QoL.Spells, Polestar.Compat
-		Polestar.QoL.SetClassSpells({ PRIEST = "6=591:100:2:585;10=139:300:2:136,586:300:1,594:300:2:589" })
+		q, S, C = stub.qol, HopHopQuest.QoL.Spells, HopHopQuest.Compat
+		HopHopQuest.QoL.SetClassSpells({ PRIEST = "6=591:100:2:585;10=139:300:2:136,586:300:1,594:300:2:589" })
 		local known = { [589] = true, [136] = true, [585] = true }
 		C.IsSpellKnown = function(id) return known[id] == true end
 		IsPlayerSpell = function(id) return known[id] == true end
@@ -29,8 +29,8 @@ return {
 		HasAction = function(s) return actions[s] ~= nil end
 		GetActionInfo = function(s) local a = actions[s]; if a then return a[1], a[2] end end
 		GetCursorInfo = function() end
-		Polestar.On("LEVELUP_SPELLS", function() cards = cards + 1 end)
-		Polestar.On("OLD_RANKS", function(n) if n then ranks = ranks + 1 end end)
+		HopHopQuest.On("LEVELUP_SPELLS", function() cards = cards + 1 end)
+		HopHopQuest.On("OLD_RANKS", function(n) if n then ranks = ranks + 1 end end)
 		q.money = 1000
 		-- Past the login's snapshot of the bars.
 		stub.advance(7)

@@ -12,9 +12,9 @@ use serde_json::{json, Value};
 
 const FILES: &[&str] = &["Core/Core.xml", "Quests/Party.lua", "Quests/PartyChat.lua", "Quests/QuestLogLink.lua"];
 const STUBS: &[&str] = &["stub_world.lua", "stub_party.lua"];
-const DEFAULTS: &str = "PolestarDB = { schema = 1 }";
+const DEFAULTS: &str = "HopHopQuestDB = { schema = 1 }";
 const MARK: &str = "{rt1} HopHopQuest: ";
-const ICON: &str = "|TInterface\\AddOns\\Polestar\\Media\\UI\\logo:0|t";
+const ICON: &str = "|TInterface\\AddOns\\HopHopQuest\\Media\\UI\\logo:0|t";
 
 const HELPERS: &str = r#"
 local w, p = stub.world, stub.party
@@ -33,8 +33,8 @@ fn run_full(script: &str, login: bool, saved: &str, before: &str) -> Vec<Value> 
 	emitted(&RunAddon {
 		stubs: STUBS.to_vec(),
 		before: before.to_string(),
-		saved: vec![("Polestar".to_string(), saved.to_string())],
-		addons: vec![Addon::files("Polestar", FILES)],
+		saved: vec![("HopHopQuest".to_string(), saved.to_string())],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
 		login,
 		script: format!("{HELPERS}\n{script}"),
 	})
@@ -51,7 +51,7 @@ fn live(script: &str) -> Vec<Value> {
 
 // Logged in with these party settings ("chatEcho = true").
 fn with_settings(script: &str, party: &str) -> Vec<Value> {
-	run_with(script, true, &format!("PolestarDB = {{ schema = 1, settings = {{ party = {{ {party} }} }} }}"))
+	run_with(script, true, &format!("HopHopQuestDB = {{ schema = 1, settings = {{ party = {{ {party} }} }} }}"))
 }
 
 // Logged in on a client in `locale`.
@@ -346,7 +346,7 @@ w.accept(33, plagued(), "Plagued Lands")
 stub.advance(1)
 w.progress(33, 1, 1); stub.advance(5)
 w.progress(33, 2, 5); stub.advance(3)
-emit(before); emit(told()); emit(#p.chat); emit(PolestarDB.partyChatTold == true)"#,
+emit(before); emit(told()); emit(#p.chat); emit(HopHopQuestDB.partyChatTold == true)"#,
 	);
 	assert_eq!(out, vec![json!(0), json!(1), json!(2), json!(true)]);
 }
@@ -397,7 +397,7 @@ fn party_chat_looting_an_item_that_starts_a_quest_says_the_item_and_the_quest() 
 	let script = r#"
 w.titles[77] = "The Dark Iron War"
 w.titles[78] = "A Done Deal"
-Polestar.QuestDB = { StartedBy = function(id)
+HopHopQuest.QuestDB = { StartedBy = function(id)
 	if id == 9001 then return { 77 } end
 	if id == 9002 then return { 78 } end
 end }
@@ -443,7 +443,7 @@ emit(p.show("CHAT_MSG_PARTY", "{rt1} pull now", "Ana-TestRealm") or "dropped")"#
 }
 
 #[test]
-fn party_chat_only_when_someone_lacks_polestar_stays_quiet_while_everyone_runs_it() {
+fn party_chat_only_when_someone_lacks_hophopquest_stays_quiet_while_everyone_runs_it() {
 	let script = r#"
 p.join("Ana")
 p.receive("Ana-TestRealm", "1Y|0.3.5")

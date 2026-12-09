@@ -1,5 +1,5 @@
 'use strict';
-// Gathering areas in the profession window, on the maps and on the arrow (Polestar 0.4.4; docs/GUIDE_FORMAT.md
+// Gathering areas in the profession window, on the maps and on the arrow (HopHopQuest 0.4.4; docs/GUIDE_FORMAT.md
 // "Gathering areas"; Core/KindCraft.lua KC.Areas, UI/GuideFrameKindCraft.lua, Nav/Layers.lua, Nav/Arrow.lua). A way
 // that gathers in areas ('Mine it', 'Gather it', 'Kill and skin it') lists up to three, best first and marked, each
 // with about how many nodes are up, the level it is safe from, how far it is and Guide me (the player's pick, kept by
@@ -38,7 +38,7 @@ const SMITHING = `{ id = "test/smithing", pack = "test", title = "Blacksmithing 
 // The Engine's area calls as the core hands them over (CONTRACT §2): AREAS[verb] is AreaChoices' view; PickArea
 // moves `current` and notes the call.
 const ENGINE = `
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.IsAreaGoal = function(g) local c = g and g.candidates and g.candidates[1]; return c ~= nil and c.poly ~= nil end
 picks, aims = {}, {}
 local function view(verb)
@@ -55,7 +55,7 @@ E.AreaChoices = function(s, gi) return AREAS end
 E.PickArea = function(s, gi, i)
 	picks[#picks + 1] = { s, gi, i }
 	for _, a in ipairs(AREAS.list) do a.current = a.i == i or nil end
-	Polestar.Fire("AREA_CHANGED")
+	HopHopQuest.Fire("AREA_CHANGED")
 end
 local aim = E.AimGoal
 E.AimGoal = function(s, gi, ...) aims[#aims + 1] = { s, gi }; return aim(s, gi, ...) end
@@ -66,13 +66,13 @@ w = stub.world
 w.addMap(1412, { name = "Mulgore", c = 1, left = 2047.917, right = -3089.583, top = -272.917, bottom = -3697.917 })
 w.moveTo(1412, 45.5, 83.8)
 w.setLevel(9)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${MINING})
-Polestar.RegisterGuide(${SMITHING})
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide(${MINING})
+HopHopQuest.RegisterGuide(${SMITHING})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+HopHopQuest.Set("ui.shown", true)
+local C = HopHopQuest.Compat
 C.GetSkillRank = function(line) if line == 186 or line == "Mining" then return 23, 75 end return nil end
 C.GetSkillLineName = function(line) return line == 186 and "Mining" or nil end
 local names = { [2770] = "Copper Ore", [2835] = "Rough Stone", [2318] = "Light Leather", [2447] = "Peacebloom", [765] = "Silverleaf" }
@@ -82,9 +82,9 @@ ${ENGINE}
 ${setup}
 E.SetGuide("test/mining")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 -- A step looked at; the Engine's areas changed (the core fires AREA_CHANGED): the window paints them again.
-local function at(n) E.Goto(n); stub.advance(0.5); Polestar.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5) end
+local function at(n) E.Goto(n); stub.advance(0.5); HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5) end
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " ")) or s end
 local function rows(id)
 	local f, out = GF.RegionFrame(id), {}
@@ -105,7 +105,7 @@ local function rows(id)
 end
 ${body}`;
 
-const run = (setup, body, addons = ['Polestar']) => runAddon({ stubs: ['stub_world.lua'], addons, script: script(setup, body) }).emitted[0];
+const run = (setup, body, addons = ['HopHopQuest']) => runAddon({ stubs: ['stub_world.lua'], addons, script: script(setup, body) }).emitted[0];
 
 test('a skill step in areas: one action row in the step\'s words with the count, then three areas best first and marked, the arrow\'s with the dot; no way row', () => {
 	const out = run('', `at(1)
@@ -158,7 +158,7 @@ emit(rows("areas"))`)[0].sub;
 });
 
 test('none safe yet at the narrowest window: the line keeps to one line and its lead, giving up the zone (left to the tooltip), then the level', () => {
-	const out = run('w.setLevel(2); AREAS = { verb = "fish", list = {}, safeFrom = 38, safeZone = "Stranglethorn Vale" }', `GF.frame:SetWidth(Polestar.UI.MIN_WIDTH)
+	const out = run('w.setLevel(2); AREAS = { verb = "fish", list = {}, safeFrom = 38, safeZone = "Stranglethorn Vale" }', `GF.frame:SetWidth(HopHopQuest.UI.MIN_WIDTH)
 at(1)
 local r = GF.RegionFrame("areas").List[1]
 emit({ sub = plain(r.Sub:GetText()), one = r.Sub:GetStringHeight() <= r.Sub:GetLineHeight() * 1.5, tip = r.psSubTip })`);
@@ -194,14 +194,14 @@ AREAS = { verb = "skin", list = { { i = 1, name = "The Golden Plains", count = 2
 	{ i = 4, name = "Thunder Bluff", count = 12, levels = { min = 4, max = 5 }, safeFrom = 5, minutes = 5, beasts = { 2956, 2959 } } },
 	out = { name = "Bloodhoof Village", from = 3, next = "The Golden Plains", i = 1 } }
 local beasts = { [2956] = "Adult Plainstrider", [2959] = "Prairie Stalker", [3035] = "Flatland Cougar" }
-Polestar.Names.Npc = function(id) return beasts[id] end
-Polestar.KindCraft.AREA_ROWS = 4
+HopHopQuest.Names.Npc = function(id) return beasts[id] end
+HopHopQuest.KindCraft.AREA_ROWS = 4
 cs[1].area, cs[1].map, cs[1].near = "The Golden Plains", 1412, nil
 cs[2].area, cs[2].map, cs[2].near = "Red Cloud Mesa", 1412, nil
 cs[3].area, cs[3].map, cs[3].near = "Bloodhoof Village", 1412, true
 -- A wide window: every line whole (at the default width a long one gives way to a shorter form, a test of its own).
 GF.frame:SetWidth(900)
-Polestar.Fire("AREA_CHANGED"); stub.advance(0.5); GF.Layout(); stub.advance(0.5)
+HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.5); GF.Layout(); stub.advance(0.5)
 emit({ herbs = herbs, skins = rows("areas") })`);
 	assert.equal(out.herbs[0].text, 'Mine Copper Veins', 'the action row: what the areas offer');
 	assert.deepEqual([out.herbs[1].text, out.herbs[1].sub], ['Try Valley of Trials next', 'Near Razor Hill, Durotar, is picked clean for now']);
@@ -222,7 +222,7 @@ goal.skill, goal.skillLine = "Skinning", 393
 local cs = goal.candidates
 cs[3].beasts, cs[1].beasts = "2956:30,2959:20", "2959:12"
 local beasts = { [2956] = "Adult Plainstrider", [2959] = "Prairie Stalker", [1513] = "Mangy Duskbat" }
-Polestar.Names.Npc = function(id) return beasts[id] end
+HopHopQuest.Names.Npc = function(id) return beasts[id] end
 -- Every area offered (the markers' wants) counts a far zone's bats most.
 E.StepNodeWants = function() return { { line = 393, beasts = { { npc = 1513, count = 500 }, { npc = 2956, count = 30 } } } } end
 AREAS.verb = "skin"
@@ -234,7 +234,7 @@ emit({ row = rows("areas")[1].text })`);
 test('a gathering guide\'s get step: the item\'s row and its areas right under it, no way row, no Auction House way even with one in the data', () => {
 	const out = run('', `at(2)
 local r = rows("get")
-Polestar.Materials.SetWay("test/mining", 2770, "buy"); stub.advance(0.5); Polestar.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5)
+HopHopQuest.Materials.SetWay("test/mining", 2770, "buy"); stub.advance(0.5); HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5)
 emit({ r = r, picked = rows("get") })`);
 	const g = out.r;
 	assert.match(g[0].text, /^Get Copper Ore/);
@@ -248,7 +248,7 @@ test('a crafting guide\'s get step (Rough Stone for Blacksmithing): mine or buy;
 	const out = run('E.SetGuide("test/smithing"); stub.advance(0.5)', `E.SetGuide("test/smithing"); stub.advance(0.5)
 at(1)
 local mine = rows("get")
-Polestar.Materials.SetWay("test/smithing", 2835, "buy"); stub.advance(0.5); Polestar.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5)
+HopHopQuest.Materials.SetWay("test/smithing", 2835, "buy"); stub.advance(0.5); HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5)
 emit({ mine = mine, buy = rows("get") })`);
 	const m = out.mine;
 	assert.match(m[0].text, /^Get Rough Stone/);
@@ -265,7 +265,7 @@ test('the profession\'s icon is the skill line\'s alone: the action row wears wh
 C.ItemIcon = function(id) return "item" .. id end`, `AREAS.out = { name = "Red Cloud Mesa", from = 3, next = "The Golden Plains", i = 2 }
 at(1)
 local mine = rows("areas")
-AREAS.verb = "herb"; Polestar.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.3)
+AREAS.verb = "herb"; HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.3)
 emit({ mine = mine, herb = rows("areas"), meter = tostring(GF.RegionFrame("meter").Glyph:GetTexture()) })`);
 	const icons = (r) => r.map((a) => a.icon);
 	assert.deepEqual(icons(out.mine), ['item2770', 'icon-goto-open', 'icon-goto', 'icon-goto-open', 'icon-goto-open'],
@@ -308,25 +308,25 @@ emit({ smith = smith, near = tip(areas[3]) })`);
 });
 
 test('compact: the goal\'s row and one line for the arrow\'s area: its pin, name and how far, no button', () => {
-	const out = run('Polestar.Set("ui.compact", true)', `at(1)
+	const out = run('HopHopQuest.Set("ui.compact", true)', `at(1)
 emit(rows("areas"))`);
 	assert.equal(out.length, 2);
 	assert.deepEqual([out[1].text, out[1].on, out[1].button, out[1].x, out[1].best], ['Red Cloud Mesa  ·  you\'re here', true, false, 16, false]);
 });
 
 test('Atlas keeps the area rows in the window', () => {
-	const out = run('Polestar.Set("ui.layout", "atlas")', `at(1)
+	const out = run('HopHopQuest.Set("ui.layout", "atlas")', `at(1)
 emit({ card = GF.RegionFrame("areas"):GetParent() == GF.parts.card, n = #rows("areas") })`,
-	['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }]);
+	['HopHopQuest', { name: 'HopHopQuest_Skins', files: ['Layouts/Atlas/Atlas.lua'] }]);
 	assert.deepEqual(out, { card: true, n: 4 });
 });
 
 test('no area text is cut at the narrowest window but the one-line names: sub-lines whole, clear of the button; an area\'s name and the spawns line give way ("…")', () => {
-	const out = run('', `Polestar.UI.GuideFrame.frame:SetWidth(Polestar.UI.MIN_WIDTH)
+	const out = run('', `HopHopQuest.UI.GuideFrame.frame:SetWidth(HopHopQuest.UI.MIN_WIDTH)
 AREAS.list[2].name = "Near the Venture Co. Mine and Bael'dun Digsite, Mulgore"
 at(1)
 local f, bad, n = GF.RegionFrame("areas"), {}, 0
-local width, TEXT_X = Polestar.UI.GuideFrame.frame:GetWidth(), GF.metrics and GF.metrics.TEXT_X or 38
+local width, TEXT_X = HopHopQuest.UI.GuideFrame.frame:GetWidth(), GF.metrics and GF.metrics.TEXT_X or 38
 for _, r in ipairs(f.List) do
 	if r:IsShown() then
 		for _, fs in ipairs({ r.Text, r.Sub }) do
@@ -351,17 +351,17 @@ emit({ bad = bad, n = n })`);
 // The map (Nav/Layers.lua): no area is shaded anywhere, on any surface (Fitz, 0.4.4: "No shaded areas anywhere").
 test('the map: no area is shaded and no area node dots are drawn, on zone maps, continents or the minimap', () => {
 	const out = run('', `local hulls, names = 0, {}
-local set = Polestar.Pins.SetLayer
-Polestar.Pins.SetLayer = function(name, pins, opts)
+local set = HopHopQuest.Pins.SetLayer
+HopHopQuest.Pins.SetLayer = function(name, pins, opts)
 	names[#names + 1] = name
 	for _, p in ipairs(pins or {}) do if p.hull then hulls = hulls + 1 end end
 	return set(name, pins, opts)
 end
-Polestar.Set("nav.worldPins", true); Polestar.Set("nav.minimapPins", true)
+HopHopQuest.Set("nav.worldPins", true); HopHopQuest.Set("nav.minimapPins", true)
 at(1)
 E.AimGoal(1, 1); stub.advance(0.5)
-Polestar.Nav.layers.Update()
-Polestar.Fire("AREA_CHANGED"); stub.advance(0.2)
+HopHopQuest.Nav.layers.Update()
+HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2)
 local area = false
 for _, n in ipairs(names) do if n == "nav.areaShape" or n == "nav.areaNodes" then area = n end end
 emit({ hulls = hulls, area = area, shape = E.AreaShape ~= nil })`);
@@ -385,7 +385,7 @@ emit(subs)`);
 
 test('a Skinning area\'s line keeps one line at the default width (its beasts\' names, else its levels alone, else without "safe from"), two at most at the narrowest', () => {
 	const out = run('', `local beasts = { [3099] = "Durotar Tiger", [3125] = "Scorpid Worker", [3100] = "Elder Mottled Boar" }
-Polestar.Names.Npc = function(id) return beasts[id] end
+HopHopQuest.Names.Npc = function(id) return beasts[id] end
 AREAS.verb = "skin"
 for _, a in ipairs(AREAS.list) do
 	a.beasts, a.levels, a.here, a.minutes, a.safeFrom = { 3099, 3125, 3100 }, { min = 6, max = 9 }, nil, 12, 8
@@ -404,7 +404,7 @@ local function look()
 	return out
 end
 local wide = look()
-GF.frame:SetWidth(Polestar.UI.MIN_WIDTH)
+GF.frame:SetWidth(HopHopQuest.UI.MIN_WIDTH)
 emit({ wide = wide, narrow = look() })`);
 	assert.deepEqual(out.wide[0].all, ['Durotar Tiger and 2 more, level 6-9  ·  safe from 8  ·  12 min', 'level 6-9  ·  safe from 8  ·  12 min', 'level 6-9  ·  12 min'],
 		'the names, then the levels alone, then without "safe from"');
@@ -415,9 +415,9 @@ emit({ wide = wide, narrow = look() })`);
 
 // The arrow (Nav/Arrow.lua): resting inside the area, the roam line in the needle's place.
 test('the roam line per profession: Mining, Herbalism, Skinning; a skill step\'s in its row\'s words', () => {
-	const out = run('', `local A = Polestar.Nav.arrow
+	const out = run('', `local A = HopHopQuest.Nav.arrow
 local beasts = { [3099] = "Durotar Tiger", [3125] = "Scorpid Worker", [3100] = "Elder Mottled Boar" }
-Polestar.Names.Npc = function(id) return beasts[id] end
+HopHopQuest.Names.Npc = function(id) return beasts[id] end
 local function two(r) local a, b = A.RoamLines(r); return { a or false, b or false } end
 emit({
 	mine = two({ name = "Red Cloud Mesa", verb = "mine", items = { 2770, 2835 } }),
@@ -453,7 +453,7 @@ emit({
 });
 
 test('the arrow inside the area: the roam line where "Arrived" would be, wrapped at the label\'s width, the label on the way giving way; written again on AREA_CHANGED', () => {
-	const out = run('', `local N = Polestar.Nav
+	const out = run('', `local N = HopHopQuest.Nav
 local A = N.arrow
 E.AreaRoam = function() return { name = "Red Cloud Mesa", verb = "mine", items = { 2770 } } end
 N.SetTarget(1412, 45.5, 83.8, "Red Cloud Mesa")
@@ -469,7 +469,7 @@ A:Refresh(); stub.advance(0.3)
 local p = A.skinParts
 local first = { mode = A.GetMode(), dist = p.distance:GetText(), eta = p.eta:IsShown() and p.eta:GetText() or false, w = p.distance:GetWidth() > 0, label = p.label:IsShown() }
 E.AreaRoam = function() return { name = "The Golden Plains", verb = "mine", items = { 2770 } } end
-Polestar.Fire("AREA_CHANGED"); stub.advance(0.3)
+HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.3)
 local second = p.distance:GetText()
 roam = false
 A:Refresh(); stub.advance(0.3)
@@ -497,30 +497,30 @@ w.addMap(1412, { name = "Mulgore", c = 1, left = 0, right = -5000, top = 0, bott
 w.race, w.raceName, w.faction = "Tauren", "Tauren", "Horde"
 w.level = 8
 w.moveTo(1412, 45, 84)`,
-	addons: ['Polestar'],
-	saved: saved ? { Polestar: saved } : undefined,
-	script: `Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("nav.travel", false)
-Polestar.Nav.danger.ZoneAt = function() return 1412 end
-Polestar.Maps.GetZoneLevels = function(id) if id == 1412 then return 1, 10, 1 end end
-Polestar.RegisterGuide({ id = "test/areas", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+	addons: ['HopHopQuest'],
+	saved: saved ? { HopHopQuest: saved } : undefined,
+	script: `HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("nav.travel", false)
+HopHopQuest.Nav.danger.ZoneAt = function() return 1412 end
+HopHopQuest.Maps.GetZoneLevels = function(id) if id == 1412 then return 1, 10, 1 end end
+HopHopQuest.RegisterGuide({ id = "test/areas", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Mine 140 Copper Ore", goals = { { t = "collect", item = 2770, itemName = "Copper Ore", count = 140, gather = { rank = 1, skill = "Mining", skillLine = 186 }, candidates = { ${REAL.join(', ')} } } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/other", pack = "test", title = "Other", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Bolts", goals = { { t = "craft", spell = 2964, spellName = "Bolt of Woolen Cloth", item = 2997, itemName = "Bolt of Woolen Cloth", skillLine = 197, count = 1 } } } } })
-E = Polestar.Engine
-N = Polestar.Nav
-local itemName = Polestar.Compat.GetItemName
-Polestar.Compat.GetItemName = function(id) if id == 2770 then return "Copper Ore" end return itemName(id) end
+E = HopHopQuest.Engine
+N = HopHopQuest.Nav
+local itemName = HopHopQuest.Compat.GetItemName
+HopHopQuest.Compat.GetItemName = function(id) if id == 2770 then return "Copper Ore" end return itemName(id) end
 stub.login()
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 E.SetGuide("test/areas")
 stub.advance(0.6)
-GF = Polestar.UI.GuideFrame
+GF = HopHopQuest.UI.GuideFrame
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or s end
 function areaRows()
-	Polestar.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.3)
+	HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.3)
 	local out = {}
 	for _, r in ipairs(GF.RegionFrame("get").List) do
 		if r:IsShown() and r.psArea then out[#out + 1] = { name = plain(r.Text:GetText()):gsub("  Best$", ""), on = tostring(r.Icon:GetTexture() or ""):find("icon%-goto$") ~= nil, row = r } end
@@ -561,7 +561,7 @@ E.SetGuide("test/other"); stub.advance(0.6); E.SetGuide("test/areas"); stub.adva
 local back = {}
 for i, r in ipairs(areaRows()) do back[i] = r.name .. (r.on and "*" or "") end
 emit({ roam = roamText or false, before = table.concat(before, "|"), current = cur or false, target = t and t.stepIndex == 1 and t.goalIndex == 1 or false,
-	after = table.concat(after, "|"), back = table.concat(back, "|"), saved = "PolestarCharDB = " .. dump(PolestarCharDB) })`);
+	after = table.concat(after, "|"), back = table.concat(back, "|"), saved = "HopHopQuestCharDB = " .. dump(HopHopQuestCharDB) })`);
 	assert.equal(first.before, 'Near Bael\'dun Digsite, Mulgore*|Skywatcher Plateau', 'the best first with the filled pin; Red Cloud Mesa\'s starter area outgrown at level 8');
 	assert.equal(first.current, 'Skywatcher Plateau', 'Guide me is the Engine\'s pick');
 	assert.equal(first.roam, 'Roam near Bael\'dun Digsite, Mulgore, for Copper Ore', 'the roam line through the real Engine and Nav');
@@ -586,9 +586,9 @@ emit({ alt = r.Alt:IsShown(), text = plain(r.Text:GetText()) })`);
 });
 
 test('the skill line heads the card, over the steps before; the step\'s first row is its title (GF.TitleRow)', () => {
-	const out = run('Polestar.Set("guideWindow.lastSteps", 1)', `at(2)
+	const out = run('HopHopQuest.Set("guideWindow.lastSteps", 1)', `at(2)
 local meter, get = GF.RegionFrame("meter"), GF.RegionFrame("get")
-local last = Polestar.Theme.GuideParts().last
+local last = HopHopQuest.Theme.GuideParts().last
 local function y(f) return select(5, f:GetPoint(1)) end
 local second = get.List[2]
 emit({ meterY = y(meter), getY = y(get), lastShown = last:IsShown(), lastY = y(last),

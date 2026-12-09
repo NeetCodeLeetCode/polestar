@@ -18,7 +18,7 @@ test('Update all counts addon updates and routine guide updates in a mixed catal
 		[
 			pack(),
 			pack({ changes: changes({ publisher: { from: 'Old publisher', to: 'New publisher' } }) }),
-			pack({ blocked: 'This guide needs a newer version of Polestar.' }),
+			pack({ blocked: 'This guide needs a newer version of HopHopQuest.' }),
 		],
 	);
 	assert.equal(updateAllCount(s), 2);
@@ -26,8 +26,8 @@ test('Update all counts addon updates and routine guide updates in a mixed catal
 
 for (const [name, change] of [
 	['publisher', { publisher: { from: 'Old publisher', to: 'New publisher' } }],
-	['added folders', { added: ['PolestarPack_guide_maps'] }],
-	['removed folders', { removed: ['PolestarPack_guide_deDE'] }],
+	['added folders', { added: ['HopHopQuestPack_guide_maps'] }],
+	['removed folders', { removed: ['HopHopQuestPack_guide_deDE'] }],
 ]) {
 	test(`an update that needs confirmation for ${name} does not offer Update all by itself`, () => {
 		assert.equal(updateAllCount(snapshot([], [pack({ changes: changes(change) })])), 0);
@@ -62,9 +62,9 @@ test('the Community Guides badge counts the guide updates the client announces: 
 	const packs = [
 		pack(),
 		pack({ changes: changes({ publisher: { from: 'Old publisher', to: 'New publisher' } }) }),
-		pack({ changes: changes({ added: ['PolestarPack_guide_maps'] }) }),
+		pack({ changes: changes({ added: ['HopHopQuestPack_guide_maps'] }) }),
 		pack({ status: 'replaced' }),
-		pack({ blocked: 'This guide needs a newer version of Polestar.' }),
+		pack({ blocked: 'This guide needs a newer version of HopHopQuest.' }),
 		pack({ status: 'replaced', blocked: 'This guide does not match the game version.' }),
 		...['install', 'upToDate', 'unlisted', 'noGame', 'disabled', 'removed'].map((status) => pack({ status })),
 	];
@@ -81,7 +81,7 @@ test('the Update all tooltip says it installs community guide updates too (#3832
 test('the Update all tooltip points guide updates that need confirmation to Community Guides', () => {
 	const s = snapshot(
 		[{ status: 'update' }],
-		[pack(), pack({ changes: changes({ removed: ['PolestarPack_guide_deDE'] }) }), pack({ status: 'replaced' }), pack({ blocked: 'This guide needs a newer version of Polestar.' })],
+		[pack(), pack({ changes: changes({ removed: ['HopHopQuestPack_guide_deDE'] }) }), pack({ status: 'replaced' }), pack({ blocked: 'This guide needs a newer version of HopHopQuest.' })],
 	);
 	assert.equal(
 		updateAllTitle(s),

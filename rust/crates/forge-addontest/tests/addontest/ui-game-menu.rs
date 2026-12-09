@@ -1,4 +1,4 @@
-//! The "Polestar" button in the game menu (addon/Polestar/UI/GameMenu.lua, setting ui.gameMenuButton, on by
+//! The "HopHopQuest" button in the game menu (addon/HopHopQuest/UI/GameMenu.lua, setting ui.gameMenuButton, on by
 //! default): it shows with the menu, opens the guide menu, closes the game menu, and touches nothing of
 //! Blizzard's. The menu here is the classic one (no InitButtons/AddButton): GameMenuFrame with its secure
 //! buttons, made by the client (the test's `before`), each layout method of the menu and its buttons
@@ -57,7 +57,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: MENU.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{script}"),
 		..Default::default()
 	})
@@ -65,7 +65,7 @@ fn run(script: &str) -> Value {
 }
 
 #[test]
-fn the_game_menu_shows_a_polestar_button_that_opens_the_guide_menu_and_closes_the_game_menu_touching_none_of_blizzards_frames() {
+fn the_game_menu_shows_a_hophopquest_button_that_opens_the_guide_menu_and_closes_the_game_menu_touching_none_of_blizzards_frames() {
 	let out = run(r#"
 		local keys = stub.menuKeys()
 		local function layout()
@@ -77,10 +77,10 @@ fn the_game_menu_shows_a_polestar_button_that_opens_the_guide_menu_and_closes_th
 			return out
 		end
 		local before = { size = { GameMenuFrame:GetWidth(), GameMenuFrame:GetHeight() }, layout = layout() }
-		local P = Polestar.UI.Picker
+		local P = HopHopQuest.UI.Picker
 		local pickerBefore = P.frame ~= nil and P.frame:IsShown() or false
 		GameMenuFrame:Show()
-		local b = PolestarGameMenuButton
+		local b = HopHopQuestGameMenuButton
 		local shown = b ~= nil and b:IsVisible() or false
 		local point = { b:GetPoint(1) }
 		local anchor = { point[1], point[2] == GameMenuFrame, point[3] }
@@ -113,15 +113,15 @@ fn the_game_menu_shows_a_polestar_button_that_opens_the_guide_menu_and_closes_th
 #[test]
 fn turned_off_under_appearance_the_button_goes_and_the_menu_is_blizzards_alone_turned_on_again_it_comes_back() {
 	let out = run(r#"
-		local on = Polestar.Get("ui.gameMenuButton")
-		Polestar.Set("ui.gameMenuButton", false)
+		local on = HopHopQuest.Get("ui.gameMenuButton")
+		HopHopQuest.Set("ui.gameMenuButton", false)
 		GameMenuFrame:Show()
-		local off = PolestarGameMenuButton ~= nil and PolestarGameMenuButton:IsVisible() or false
-		Polestar.Set("ui.gameMenuButton", true)
-		local back = PolestarGameMenuButton ~= nil and PolestarGameMenuButton:IsVisible() or false
+		local off = HopHopQuestGameMenuButton ~= nil and HopHopQuestGameMenuButton:IsVisible() or false
+		HopHopQuest.Set("ui.gameMenuButton", true)
+		local back = HopHopQuestGameMenuButton ~= nil and HopHopQuestGameMenuButton:IsVisible() or false
 		-- Esc: the client hides the menu; the button goes with it.
 		GameMenuFrame:Hide()
-		emit({ on = on, off = off, back = back, esc = PolestarGameMenuButton:IsVisible() })"#);
+		emit({ on = on, off = off, back = back, esc = HopHopQuestGameMenuButton:IsVisible() })"#);
 	assert_eq!(out, json!({ "on": true, "off": false, "back": true, "esc": false }));
 }
 
@@ -279,7 +279,7 @@ fn run_forever(ellesmere: bool, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: format!("{FOREVER_MENU}\n{}", if ellesmere { ELLESMERE_LIKE } else { "" }),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{script}"),
 		..Default::default()
 	})
@@ -304,11 +304,11 @@ fn standalone(script: &str) -> String {
 const OPEN: &str = r#"
 GameMenuFrame:Show()
 local order = stub.order()
-local P = Polestar.UI.Picker
+local P = HopHopQuest.UI.Picker
 stub.inCombat = true
 GameMenuFrame:Hide() GameMenuFrame:Show()
 local combat = stub.order()
-PolestarGameMenuButton:Click()
+HopHopQuestGameMenuButton:Click()
 stub.inCombat = false
 emit({ order = order, combat = combat, closed = not GameMenuFrame:IsShown(), picker = P.frame ~= nil and P.frame:IsShown(),
 	touched = table.concat(stub.menuTouched, " "), under = table.concat(stub.underGameFrames, " "), kept = stub.pooledKept() })
@@ -317,7 +317,7 @@ emit({ order = order, combat = combat, closed = not GameMenuFrame:IsShown(), pic
 // Fitz in game, 2026-11-09: the button sat under "Return to Game". On Forever's menu it is a small section of its
 // own after Shop, in combat too, and the click opens the guide menu; no Blizzard button is touched.
 #[test]
-fn on_forevers_menu_polestar_is_a_section_of_its_own_right_after_shop_in_combat_too() {
+fn on_forevers_menu_hophopquest_is_a_section_of_its_own_right_after_shop_in_combat_too() {
 	let out = run_forever(false, OPEN);
 	let order = "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20";
 	assert_eq!(out["order"], order);
@@ -333,7 +333,7 @@ fn on_forevers_menu_polestar_is_a_section_of_its_own_right_after_shop_in_combat_
 // EllesmereUI leaves under its own); in combat, when
 // EllesmereUI hides its button, HopHopQuest's is the section after Shop again.
 #[test]
-fn with_ellesmereui_polestar_comes_right_under_its_button_and_after_shop_in_combat_when_it_hides() {
+fn with_ellesmereui_hophopquest_comes_right_under_its_button_and_after_shop_in_combat_when_it_hides() {
 	let out = run_forever(true, OPEN);
 	assert_eq!(out["order"], "Options, Shop, EllesmereUI +12, HopHopQuest +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
 	assert_eq!(out["combat"], "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
@@ -347,11 +347,11 @@ fn on_forevers_menu_turned_off_there_is_no_button_and_no_gap() {
 	let out = run_forever(
 		true,
 		r#"
-Polestar.Set("ui.gameMenuButton", false)
+HopHopQuest.Set("ui.gameMenuButton", false)
 GameMenuFrame:Show()
 local off = stub.order()
 GameMenuFrame:Hide()
-Polestar.Set("ui.gameMenuButton", true)
+HopHopQuest.Set("ui.gameMenuButton", true)
 GameMenuFrame:Show()
 emit({ off = off, on = stub.order() })"#,
 	);
@@ -363,11 +363,11 @@ emit({ off = off, on = stub.order() })"#,
 // standalone build names its button differently from the suite, so HopHopQuest did not see it and put its own in the
 // menu's layout, where EllesmereUI's (anchored under Shop by hand) sits. The same layout as with the suite.
 #[test]
-fn with_a_standalone_ellesmereui_polestar_comes_right_under_its_button_4014() {
+fn with_a_standalone_ellesmereui_hophopquest_comes_right_under_its_button_4014() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: format!("{FOREVER_MENU}\n{}", standalone(ELLESMERE_LIKE)),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{OPEN}"),
 		..Default::default()
 	})
@@ -382,11 +382,11 @@ fn with_a_standalone_ellesmereui_polestar_comes_right_under_its_button_4014() {
 // The standalone's own settings (not the suite's EllesmereUIDB) say whether it shows its button: hidden there,
 // HopHopQuest's is the section after Shop.
 #[test]
-fn a_standalone_ellesmereuis_own_settings_decide_whether_polestar_follows_its_button_4014() {
+fn a_standalone_ellesmereuis_own_settings_decide_whether_hophopquest_follows_its_button_4014() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: format!("{FOREVER_MENU}\n{}\n{STANDALONE}DB = {{ hideGameMenuButton = true }}", standalone(ELLESMERE_LIKE)),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: "uistub.install()\nstub.login()\nGameMenuFrame:Show()\nemit({ order = stub.order() })".into(),
 		..Default::default()
 	})
@@ -399,7 +399,7 @@ fn a_standalone_ellesmereuis_own_settings_decide_whether_polestar_follows_its_bu
 #[test]
 fn with_a_standalone_ellesmereuis_skin_the_button_mirrors_its_neighbours_flat_dark_look_4014() {
 	let out = run_look(&standalone(&format!("{ELLESMERE_LIKE}\n{ELLESMERE_SKIN}")), &standalone(LOOK));
-	let (p, shop) = (&out["open"]["polestar"], &out["open"]["shop"]);
+	let (p, shop) = (&out["open"]["hophopquest"], &out["open"]["shop"]);
 	assert_eq!(p["slices"], "0 0 0");
 	assert_eq!(p["inset"], json!({ "bg": [0.05, 0.06, 0.07, 0.9], "border": "popupMenuButton" }));
 	assert_eq!(p["inset"], shop["inset"]);
@@ -442,7 +442,7 @@ fn run_look(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: format!("{FOREVER_MENU}\n{before}"),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{script}"),
 		..Default::default()
 	})
@@ -476,10 +476,10 @@ end
 GameMenuFrame:Show()
 local shop
 for b in GameMenuFrame.buttonPool:EnumerateActive() do if b:GetText() == "Shop" then shop = b end end
-local open = { polestar = lookOf(PolestarGameMenuButton), shop = lookOf(shop) }
+local open = { hophopquest = lookOf(HopHopQuestGameMenuButton), shop = lookOf(shop) }
 stub.inCombat = true
 GameMenuFrame:Hide() GameMenuFrame:Show()
-local combat = lookOf(PolestarGameMenuButton)
+local combat = lookOf(HopHopQuestGameMenuButton)
 stub.inCombat = false
 emit({ open = open, combat = combat, touched = table.concat(stub.menuTouched, " "), under = table.concat(stub.underGameFrames, " "), kept = stub.pooledKept() })
 "#;
@@ -490,7 +490,7 @@ emit({ open = open, combat = combat, touched = table.concat(stub.menuTouched, " 
 #[test]
 fn without_a_skin_the_button_is_the_menus_own_template_and_looks_like_shop() {
 	let out = run_look("", LOOK);
-	let (p, shop) = (&out["open"]["polestar"], &out["open"]["shop"]);
+	let (p, shop) = (&out["open"]["hophopquest"], &out["open"]["shop"]);
 	assert_eq!(p["template"], "GameMenuFrameButtonTemplate", "the menu's buttonTemplate");
 	assert_eq!(p["slices"], "1 1 1");
 	assert_eq!(p["font"], shop["font"]);
@@ -507,8 +507,8 @@ fn without_a_skin_the_button_is_the_menus_own_template_and_looks_like_shop() {
 #[test]
 fn with_ellesmereuis_skin_the_button_mirrors_its_neighbours_flat_dark_look_in_combat_too() {
 	let out = run_look(&format!("{ELLESMERE_LIKE}\n{ELLESMERE_SKIN}"), LOOK);
-	let (p, shop) = (&out["open"]["polestar"], &out["open"]["shop"]);
-	eprintln!("render: polestar {p}\nrender: shop {shop}");
+	let (p, shop) = (&out["open"]["hophopquest"], &out["open"]["shop"]);
+	eprintln!("render: hophopquest {p}\nrender: shop {shop}");
 	assert_eq!(shop["slices"], "0 0 0", "the stub skinned Shop");
 	assert_eq!(p["slices"], "0 0 0", "our red slices hidden as Shop's are");
 	assert_eq!(p["font"], "Expressway.ttf 14");
@@ -572,15 +572,15 @@ local function shop()
 	for b in GameMenuFrame.buttonPool:EnumerateActive() do if b:GetText() == "Shop" then return b end end
 end
 GameMenuFrame:Show()
-local first = { polestar = look(PolestarGameMenuButton), shop = look(shop()), order = stub.order() }
+local first = { hophopquest = look(HopHopQuestGameMenuButton), shop = look(shop()), order = stub.order() }
 GameMenuFrame:Hide() GameMenuFrame:Show()
-local again = look(PolestarGameMenuButton)
+local again = look(HopHopQuestGameMenuButton)
 emit({ first = first, again = again, order = stub.order(), touched = table.concat(stub.menuTouched, " "), kept = stub.pooledKept() })
 "#,
 	);
 	let want = json!({ "slices": "0 0 0", "normal": "Interface\\Buttons\\UI-Panel-Button-Up", "pushed": "Interface\\Buttons\\UI-Panel-Button-Down", "size": [144, 23], "inset": false });
 	assert_eq!(out["first"]["shop"], want, "the stub skinned Shop");
-	assert_eq!(out["first"]["polestar"], want, "ours as Shop on the first opening");
+	assert_eq!(out["first"]["hophopquest"], want, "ours as Shop on the first opening");
 	assert_eq!(out["again"], want, "and on the next");
 	let order = "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20";
 	assert_eq!(out["first"]["order"], order, "laid out at the skin's size on the first opening");
@@ -639,7 +639,7 @@ end)
 // ours, and kept the red slices among ElvUI's flat buttons. Now it is a row of its own right under ElvUI's button
 // (in combat too, as ElvUI's stays), skinned by ElvUI's own button skin as Shop is; the menu's buttons are only read.
 #[test]
-fn with_elvui_polestar_comes_right_under_its_button_skinned_as_its_neighbours_3942() {
+fn with_elvui_hophopquest_comes_right_under_its_button_skinned_as_its_neighbours_3942() {
 	let out = run_look(
 		ELVUI_LIKE,
 		r#"
@@ -656,10 +656,10 @@ local function shop()
 	for b in GameMenuFrame.buttonPool:EnumerateActive() do if b:GetText() == "Shop" then return b end end
 end
 GameMenuFrame:Show()
-local open = { polestar = look(PolestarGameMenuButton), shop = look(shop()), order = stub.order() }
+local open = { hophopquest = look(HopHopQuestGameMenuButton), shop = look(shop()), order = stub.order() }
 stub.inCombat = true
 GameMenuFrame:Hide() GameMenuFrame:Show()
-local combat = { polestar = look(PolestarGameMenuButton), order = stub.order() }
+local combat = { hophopquest = look(HopHopQuestGameMenuButton), order = stub.order() }
 stub.inCombat = false
 emit({ open = open, combat = combat, touched = table.concat(stub.menuTouched, " "), under = table.concat(stub.underGameFrames, " "), kept = stub.pooledKept() })
 "#,
@@ -669,8 +669,8 @@ emit({ open = open, combat = combat, touched = table.concat(stub.menuTouched, " 
 	assert_eq!(out["combat"]["order"], order, "the same in combat");
 	let want = json!({ "slices": "hidden hidden hidden", "backdrop": true, "inside": [1, 1], "font": "FRIZQT__.TTF 16", "size": [200, 35] });
 	assert_eq!(out["open"]["shop"], want, "the stub skinned Shop");
-	assert_eq!(out["open"]["polestar"], want, "ours skinned as Shop is");
-	assert_eq!(out["combat"]["polestar"], want, "in combat too");
+	assert_eq!(out["open"]["hophopquest"], want, "ours skinned as Shop is");
+	assert_eq!(out["combat"]["hophopquest"], want, "in combat too");
 	assert_eq!(out["touched"], "", "nothing of the menu's is laid out or restyled from addon code");
 	assert_eq!(out["under"], "");
 	assert_eq!(out["kept"], true);
@@ -678,14 +678,14 @@ emit({ open = open, combat = combat, touched = table.concat(stub.menuTouched, " 
 
 // Architecture v3: a left click opens the guide menu, a right click the settings window (and closes the game menu).
 #[test]
-fn a_right_click_on_the_polestar_button_opens_the_settings_window() {
+fn a_right_click_on_the_hophopquest_button_opens_the_settings_window() {
 	let out = run_forever(
 		false,
 		r#"
 		GameMenuFrame:Show()
-		PolestarGameMenuButton:Click("RightButton")
-		local P = Polestar.UI.Picker
-		emit({ closed = not GameMenuFrame:IsShown(), settings = PolestarOptions ~= nil and PolestarOptions:IsShown(),
+		HopHopQuestGameMenuButton:Click("RightButton")
+		local P = HopHopQuest.UI.Picker
+		emit({ closed = not GameMenuFrame:IsShown(), settings = HopHopQuestOptions ~= nil and HopHopQuestOptions:IsShown(),
 			picker = P.frame ~= nil and P.frame:IsShown() })"#,
 	);
 	assert_eq!(out, json!({ "closed": true, "settings": true, "picker": false }));

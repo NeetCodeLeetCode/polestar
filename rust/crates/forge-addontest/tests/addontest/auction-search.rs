@@ -1,6 +1,6 @@
-//! Searching at the Auction House (addon/Polestar/Core/Materials.lua, Materials.Search; the Search buttons of
+//! Searching at the Auction House (addon/HopHopQuest/Core/Materials.lua, Materials.Search; the Search buttons of
 //! UI/AuctionBuys.lua). The server throttles the Auction House's queries: one sent too soon is queued, one queued
-//! behind another is dropped, and the game's window then sits on "Searching...". So one Polestar search is out at a
+//! behind another is dropped, and the game's window then sits on "Searching...". So one HopHopQuest search is out at a
 //! time, sent only while the throttle is ready; a click meanwhile waits (the last one wins) while every Search reads
 //! "Wait…"; a search dropped before it went out is sent again once, then its row says the Auction House is busy; one
 //! unanswered for Materials.SEARCH_TIMEOUT seconds is let go. And nothing ever queries without the player's click.
@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 // 15-30) are bought, Linen Cloth gathered.
 const GUIDE: &str = r#"
 local auctioneer = { { npc = 8719, npcName = "Auctioneer Fitch", map = 1453, x = 61.2, y = 70.6, faction = "A" } }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/tailoring", pack = "test", title = "Tailoring 1-150", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Tailoring", skillLine = 197, from = 1, to = 75 }, { skill = "Tailoring", skillLine = 197, from = 75, to = 150 } },
 	steps = {
@@ -65,8 +65,8 @@ function copy(t) local o = {} for i, v in ipairs(t) do o[i] = v end return o end
 fn core(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login(); stub.advance(1.1)", "M, r = Polestar.Materials, {}", AUCTION_HOUSE, script, "emit(r)"].join("\n"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login(); stub.advance(1.1)", "M, r = HopHopQuest.Materials, {}", AUCTION_HOUSE, script, "emit(r)"].join("\n"),
 		..Default::default()
 	})
 	.remove(0)
@@ -189,7 +189,7 @@ fn with_the_buy_view_already_up_the_search_asks_for_the_listings_as_its_refresh_
 fn in_gamepad_mode_the_browse_query_waits_its_turn_too() {
 	let out = core(
 		r#"
-		Polestar.GamepadUI = function() return true end
+		HopHopQuest.GamepadUI = function() return true end
 		M.Search(2589, 40); M.Search(2318, 10)
 		r.out = { copy(selected), M.SearchWait() }
 		stub.fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
@@ -213,8 +213,8 @@ fn nothing_queries_the_auction_house_without_a_click_and_the_search_buttons_wait
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/tailoring" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/tailoring" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -222,7 +222,7 @@ fn nothing_queries_the_auction_house_without_a_click_and_the_search_buttons_wait
 			"stub.login()",
 			"stub.advance(1)",
 			r#"
-			local w, E, r, calls, ready = stub.world, Polestar.Engine, {}, {}, true
+			local w, E, r, calls, ready = stub.world, HopHopQuest.Engine, {}, {}, true
 			local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 			C_AuctionHouse = setmetatable({
 				MakeItemKey = function(id) return { itemID = id } end,
@@ -238,7 +238,7 @@ fn nothing_queries_the_auction_house_without_a_click_and_the_search_buttons_wait
 			function AuctionHouseFrame:TriggerEvent() end
 			AuctionHouseFrame:Show()
 			stub.fire("AUCTION_HOUSE_SHOW"); stub.advance(0.5)
-			local F = PolestarAuctionBuys
+			local F = HopHopQuestAuctionBuys
 			r.shown = F:IsShown()
 			-- The list on screen, a step change, the player's own search of a material (a price), the bags, the
 			-- throttle's events for the game's own queries, time, the Auction House closed and opened again.

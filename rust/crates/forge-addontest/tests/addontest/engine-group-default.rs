@@ -16,7 +16,7 @@ w.onQuest(783, {})
 "#;
 
 const GROUP_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Group quest", when = { { k = "group", q = 7 } }, goals = {
@@ -39,13 +39,13 @@ fn run_guide(guide: &str, all: Option<&str>, answers: Option<Value>, script: &st
 	if let Some(a) = answers {
 		char["groupQuests"] = a;
 	}
-	let account = all.map(|a| format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ groupQuests = {} }} }} }}\n", lua_value(&json!(a)))).unwrap_or_default();
+	let account = all.map(|a| format!("HopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ groupQuests = {} }} }} }}\n", lua_value(&json!(a)))).unwrap_or_default();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), format!("{account}PolestarCharDB = {}", lua_value(&char)))],
-		script: [TEST_PACK, TEST_SOURCE, guide, "E = Polestar.Engine", "function flush() stub.advance(0.25) end", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script]
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), format!("{account}HopHopQuestCharDB = {}", lua_value(&char)))],
+		script: [TEST_PACK, TEST_SOURCE, guide, "E = HopHopQuest.Engine", "function flush() stub.advance(0.25) end", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script]
 			.join("\n"),
 		..Default::default()
 	})
@@ -78,7 +78,7 @@ fn group_quests_an_answer_for_one_quest_wins_over_the_answer_for_all() {
 
 #[test]
 fn group_quests_changing_the_answer_for_all_re_evaluates_the_route() {
-	let out = run(None, None, &format!("{STATE}\nPolestar.Set(\"behavior.groupQuests\", \"skip\"); flush()\n{STATE}"));
+	let out = run(None, None, &format!("{STATE}\nHopHopQuest.Set(\"behavior.groupQuests\", \"skip\"); flush()\n{STATE}"));
 	let (asked, skipped) = (&out[0], &out[1]);
 	assert_eq!(asked["q"], 7);
 	assert_eq!(skipped["q"], false);
@@ -89,7 +89,7 @@ fn group_quests_changing_the_answer_for_all_re_evaluates_the_route() {
 // (`when group`), the solo way another (`when !group`), and a step needs a level. Looked at ahead, each step with
 // nothing for this character says why (GetStepView `why`); a step with something to do says nothing.
 const WHY_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Marshal McBride", goals = {

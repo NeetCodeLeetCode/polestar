@@ -1,4 +1,4 @@
-//! Import a guide (addon/Polestar/UI/Import.lua), a section of Settings > Community guides (UI/Packs.lua builds it
+//! Import a guide (addon/HopHopQuest/UI/Import.lua), a section of Settings > Community guides (UI/Packs.lua builds it
 //! into that page), over the real Core (Core/Import.lua, the guide registry) and the UI's fake Engine
 //! (tests/lua/stub_ui.lua); the guide menu's "Imported" entry and its "+ Import a guide" row under Community guides.
 
@@ -44,14 +44,14 @@ fn string() -> String {
 
 const SETUP: &str = r#"
 uistub.install()
-Polestar.Guides = uistub.realGuides
+HopHopQuest.Guides = uistub.realGuides
 G = uistub.realGuides
-assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Polestar Guides", author = "Polestar", version = "0.1.0", license = "GPL-3.0" }))
-assert(Polestar.RegisterGuide({ id = "forever/westfall", pack = "guides", title = "Westfall", minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } }))
+assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "HopHopQuest", version = "0.1.0", license = "GPL-3.0" }))
+assert(HopHopQuest.RegisterGuide({ id = "forever/westfall", pack = "guides", title = "Westfall", minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } }))
 stub.login()
-Polestar.UI.LoadOptions()
-UI, P, IV = Polestar.UI, Polestar.UI.Picker, Polestar.UI.Import
-function page() UI.ShowOptions("guidepacks"); return Polestar.UI.Packs.view end
+HopHopQuest.UI.LoadOptions()
+UI, P, IV = HopHopQuest.UI, HopHopQuest.UI.Picker, HopHopQuest.UI.Import
+function page() UI.ShowOptions("guidepacks"); return HopHopQuest.UI.Packs.view end
 function paste(text)
 	local box = IV.parts.Box
 	box:SetText(text)
@@ -67,7 +67,7 @@ end
 "#;
 
 fn run(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua", "stub_encoding.lua"], addons: vec![Addon::files("Polestar", &FILES)], script: format!("{SETUP}\n{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua", "stub_encoding.lua"], addons: vec![Addon::files("HopHopQuest", &FILES)], script: format!("{SETUP}\n{script}"), ..Default::default() })
 }
 
 fn str_(s: &str) -> String {
@@ -83,16 +83,16 @@ fn size(v: &Value) -> usize {
 }
 
 #[test]
-fn import_is_no_section_of_the_hub_it_is_in_settings_community_guides_and_polestar_import_opens_it() {
+fn import_is_no_section_of_the_hub_it_is_in_settings_community_guides_and_hophopquest_import_opens_it() {
 	let out = run(r#"
-		SlashCmdList.POLESTAR("import")
-		local view = Polestar.UI.Packs.view
-		local options, page = PolestarOptions:IsShown(), view and view:IsVisible() or false
+		SlashCmdList.HOPHOPQUEST("import")
+		local view = HopHopQuest.UI.Packs.view
+		local options, page = HopHopQuestOptions:IsShown(), view and view:IsVisible() or false
 		local shown = IV.parts.Box and IV.parts.Box:IsVisible() or false
 		UI.ShowPicker()
 		local sections = {}
 		for _, s in ipairs(P.Sections()) do sections[#sections + 1] = s.key end
-		emit({ options = options, page = page, shown = shown, hub = rail(PolestarPicker), sections = sections, foot = P.FootItems() })
+		emit({ options = options, page = page, shown = shown, hub = rail(HopHopQuestPicker), sections = sections, foot = P.FootItems() })
 	"#);
 	let out = &out[0];
 	assert_eq!(out["options"], true);
@@ -110,7 +110,7 @@ fn the_guide_menu_ends_its_community_guides_with_a_plus_import_a_guide_row_that_
 		UI.ShowPicker()
 		P.ShowSection("Guides")
 		local nav, row = {}, nil
-		for _, b in ipairs(PolestarPicker.navButtons) do
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do
 			if b:IsShown() then
 				nav[#nav + 1] = (b.psHeading and "# " or "") .. b.Label:GetText()
 				if b.Label:GetText() == "Import a guide" then row = b end
@@ -118,7 +118,7 @@ fn the_guide_menu_ends_its_community_guides_with_a_plus_import_a_guide_row_that_
 		end
 		local cats = P.categories
 		row:Click()
-		emit({ nav = nav, cats = cats, options = PolestarOptions:IsShown(), page = Polestar.UI.Packs.view:IsVisible(), category = P.Category() })
+		emit({ nav = nav, cats = cats, options = HopHopQuestOptions:IsShown(), page = HopHopQuest.UI.Packs.view:IsVisible(), category = P.Category() })
 	"##);
 	let out = &out[0];
 	let nav: Vec<&str> = out["nav"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
@@ -136,14 +136,14 @@ fn a_pasted_string_shows_its_preview_before_anything_is_saved_import_saves_it_li
 		page()
 		paste($S)
 		emit(IV.Shown())
-		emit({ saved = PolestarDB.imports == nil })
+		emit({ saved = HopHopQuestDB.imports == nil })
 		IV.parts.Apply:Click()
 		emit(IV.Shown())
 		local g = G.Get("yendi/cozy-sleeping-bag")
 		local nav = {}
 		UI.ShowPicker()
 		P.ShowSection("Guides")
-		for _, b in ipairs(PolestarPicker.navButtons) do
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do
 			if b:IsShown() then nav[#nav + 1] = (b.psHeading and "# " or "") .. b.Label:GetText() end
 		end
 		emit({ credits = (P.Credits(g)), nav = nav, entries = #P.Entries("", "pack:imported") })
@@ -196,7 +196,7 @@ fn a_refused_string_shows_why_and_saves_nothing_the_same_string_again_says_it_is
 	let out = run(&r#"
 		page()
 		paste("!PS1!garbage")
-		emit({ shown = IV.Shown(), saved = PolestarDB.imports == nil })
+		emit({ shown = IV.Shown(), saved = HopHopQuestDB.imports == nil })
 		paste($S)
 		IV.parts.Apply:Click()
 		paste($S)
@@ -226,7 +226,7 @@ fn delete_asks_for_a_second_click_then_removes_the_guide_from_the_list_and_the_s
 		row.Delete:Click()
 		emit({ label = row.Delete.Label:GetText(), list = #IV.Shown().list })
 		row.Delete:Click()
-		emit({ list = #IV.Shown().list, stored = PolestarDB.imports["yendi/cozy-sleeping-bag"] == nil, got = G.Get("yendi/cozy-sleeping-bag") == nil })
+		emit({ list = #IV.Shown().list, stored = HopHopQuestDB.imports["yendi/cozy-sleeping-bag"] == nil, got = G.Get("yendi/cozy-sleeping-bag") == nil })
 	"#
 	.replace("$S", &str_(&string())));
 	let (one, two) = (&out[0], &out[1]);

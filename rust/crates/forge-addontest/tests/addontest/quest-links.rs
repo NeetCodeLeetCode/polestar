@@ -17,17 +17,17 @@ end
 
 const PRELUDE: &str = r#"
 uistub.install()
-Polestar.Guides.Matches = uistub.realGuides.Matches
-Polestar.Compat.GetQuestTitle = function(id) return id == 7 and "Kobold Camp Cleanup" or nil end
+HopHopQuest.Guides.Matches = uistub.realGuides.Matches
+HopHopQuest.Compat.GetQuestTitle = function(id) return id == 7 and "Kobold Camp Cleanup" or nil end
 stub.login()
-local P = Polestar.UI.Picker
+local P = HopHopQuest.UI.Picker
 "#;
 
 fn run_with(script: &str, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: format!("{before}{BEFORE}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
 		script: format!("{PRELUDE}{script}"),
 		..Default::default()
 	})
@@ -42,13 +42,13 @@ fn run(script: &str) -> Value {
 fn quest_log_action_opens_guide_search_and_matching_steps_without_codex_or_changing_the_active_guide() {
 	let r = run(r#"
 uistub.setGuide(uistub.tailoring, 2)
-local before = Polestar.Engine.GetGuide().id
+local before = HopHopQuest.Engine.GetGuide().id
 local buttons = questMenu("MENU_QUEST_MAP_LOG_TITLE", { questID = 7 })
 buttons[2].click()
-emit({ label = buttons[2].text, native = buttons[1].text, shown = PolestarPicker:IsShown(),
+emit({ label = buttons[2].text, native = buttons[1].text, shown = HopHopQuestPicker:IsShown(),
 	section = P.Section(), query = P.Query(), search = P.search:GetText(), selected = P.Selected(),
-	preview = P.details.Pitch:GetText(), active = Polestar.Engine.GetGuide().id,
-	before = before, step = Polestar.Engine.GetStepIndex() })
+	preview = P.details.Pitch:GetText(), active = HopHopQuest.Engine.GetGuide().id,
+	before = before, step = HopHopQuest.Engine.GetStepIndex() })
 "#);
 	assert_eq!(r["label"], "HopHopQuest: Show in Guides");
 	assert_eq!(r["native"], "Native action");
@@ -129,11 +129,11 @@ emit({ counts = counts })
 #[test]
 fn a_quest_absent_from_installed_guides_shows_an_empty_search_with_no_unrelated_selection() {
 	let r = run(r#"
-Polestar.UI.ShowPicker()
-local active = Polestar.Engine.GetGuide()
+HopHopQuest.UI.ShowPicker()
+local active = HopHopQuest.Engine.GetGuide()
 P.ShowQuest(999999)
 emit({ query = P.Query(), count = P.shown.guides, selected = P.Selected(),
-	empty = PolestarPicker.Empty:GetText(), active = Polestar.Engine.GetGuide() == active })
+	empty = HopHopQuestPicker.Empty:GetText(), active = HopHopQuest.Engine.GetGuide() == active })
 "#);
 	assert_eq!(r["query"], "999999");
 	assert_eq!(r["count"], 0);
@@ -148,7 +148,7 @@ fn quest_context_uses_the_client_title_filters_inapplicable_steps_and_clears_on_
 local westfall = uistub.guides["forever/alliance/02-westfall"]
 westfall.steps[1].only = { classes = { "Mage" } }
 westfall.steps[1].goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup" } }
-Polestar.Compat.GetQuestTitle = function() return "Client quest title" end
+HopHopQuest.Compat.GetQuestTitle = function() return "Client quest title" end
 P.ShowQuest(7)
 local found, query = P.shown.guides, P.Query()
 P.SetQuery("westfall")
@@ -165,7 +165,7 @@ emit({ found = found, query = query, selected = P.Selected(), count = P.shown.gu
 fn menu_wording_and_quest_preview_follow_the_client_language() {
 	let r = run_with(
 		r#"
-Polestar.Compat.GetQuestTitle = function() return "Titolo della missione" end
+HopHopQuest.Compat.GetQuestTitle = function() return "Titolo della missione" end
 local buttons = questMenu("MENU_QUEST_MAP_LOG_TITLE", { questID = 7 })
 buttons[2].click()
 emit({ label = buttons[2].text, query = P.Query(), preview = P.details.Pitch:GetText() })
@@ -188,10 +188,10 @@ stub.world.faction = "Horde"
 stub.world.titles[364] = "The Mindless Ones"
 "#,
 		// The pack and the Horde part (HopHopQuest loads it on demand in game).
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Lookup/Lookup.xml", "UI/UI.xml"]), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Horde")],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Lookup/Lookup.xml", "UI/UI.xml"]), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Guides_Horde")],
 		saved: vec![(
-			"Polestar".into(),
-			"PolestarDB = { schema = 1, welcomeSeen = 1, settings = { behavior = { autoSelectGuide = false } } }; PolestarCharDB = { schema = 1, welcomeSeen = 1 }".into(),
+			"HopHopQuest".into(),
+			"HopHopQuestDB = { schema = 1, welcomeSeen = 1, settings = { behavior = { autoSelectGuide = false } } }; HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }".into(),
 		)],
 		login: true,
 		script: r#"
@@ -201,11 +201,11 @@ block.id, block.parentModule = 364, QuestObjectiveTracker
 QuestObjectiveTracker.GetExistingBlock = function(_, id) if id == 364 then return block end end
 local header = CreateFrame("Button", nil, block)
 GetMouseFoci = function() return { header } end
-local before = Polestar.Engine.GetGuide()
+local before = HopHopQuest.Engine.GetGuide()
 questMenu("MENU_QUEST_OBJECTIVE_TRACKER", {})[2].click()
-local P = Polestar.UI.Picker
+local P = HopHopQuest.UI.Picker
 emit({ query = P.Query(), selected = P.Selected(), preview = P.details.Pitch:GetText(),
-	active = Polestar.Engine.GetGuide() == before })
+	active = HopHopQuest.Engine.GetGuide() == before })
 "#
 		.into(),
 	})

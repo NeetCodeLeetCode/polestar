@@ -214,15 +214,15 @@ test('the profession routes credit passes in the About credits and nowhere else'
 	const credit = `Profession routes: based on the guides by Peter at ${site}.`;
 	const rules = loadRules();
 	const rulesOf = (text, file) => hits(text, rules, undefined, file).map((h) => h.rule);
-	for (const f of ['addon/Polestar_Options/UI/Options.lua', 'addon/Polestar_deDE/Interface.lua', 'addon/Polestar_zhTW/Interface.lua', 'README.md', 'CHANGELOG.md', 'changes/profession-routes-credit.md']) {
+	for (const f of ['addon/HopHopQuest_Options/UI/Options.lua', 'addon/HopHopQuest_deDE/Interface.lua', 'addon/HopHopQuest_zhTW/Interface.lua', 'README.md', 'CHANGELOG.md', 'changes/profession-routes-credit.md']) {
 		assert.deepEqual(rulesOf(`L["${credit}"] = "x"`, f), [], `${f} may carry the credit`);
 	}
-	for (const f of ['guides/forever/sample.guide', 'forge/seed/guides/sample.guide', 'addon/Polestar/UI/Hub.lua', 'tools/sample.js', 'docs/sample.md', null]) {
+	for (const f of ['guides/forever/sample.guide', 'forge/seed/guides/sample.guide', 'addon/HopHopQuest/UI/Hub.lua', 'tools/sample.js', 'docs/sample.md', null]) {
 		assert.deepEqual(rulesOf(credit, f), ['site-name'], `${f} still flags it`);
 	}
 	// The real About page and locale files carry the credit and pass the tree rules; the command line refuses
 	// a file outside the allowed ones and a message, without printing the name.
-	for (const f of ['addon/Polestar_Options/UI/Options.lua', 'addon/Polestar_deDE/Interface.lua']) {
+	for (const f of ['addon/HopHopQuest_Options/UI/Options.lua', 'addon/HopHopQuest_deDE/Interface.lua']) {
 		assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes(credit), `${f} has the credit`);
 		assert.deepEqual(hits(fs.readFileSync(path.join(ROOT, f), 'utf8'), rules, ['tree'], f), [], f);
 	}
@@ -243,12 +243,12 @@ test('the node spawn points\' sources are named in their credit and nowhere else
 	const rules = loadRules();
 	const rulesOf = (text, f) => hits(text, rules, undefined, f).map((h) => h.rule);
 	for (const name of names) {
-		for (const f of ['THIRD_PARTY.md', 'addon/Polestar/LICENSE-NODES.txt']) assert.deepEqual(rulesOf(`Points from ${name}.`, f), [], `${f} may name it`);
-		for (const f of ['addon/Polestar/Nav/Nodes.lua', 'tools/lib/professions/gathering/import.js', 'changes/x.md', null]) {
+		for (const f of ['THIRD_PARTY.md', 'addon/HopHopQuest/LICENSE-NODES.txt']) assert.deepEqual(rulesOf(`Points from ${name}.`, f), [], `${f} may name it`);
+		for (const f of ['addon/HopHopQuest/Nav/Nodes.lua', 'tools/lib/professions/gathering/import.js', 'changes/x.md', null]) {
 			assert.deepEqual(rulesOf(`Points from ${name}.`, f), ['node-source-name'], `${f} still flags it`);
 		}
 	}
-	for (const f of ['THIRD_PARTY.md', 'addon/Polestar/LICENSE-NODES.txt']) {
+	for (const f of ['THIRD_PARTY.md', 'addon/HopHopQuest/LICENSE-NODES.txt']) {
 		const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
 		assert.ok(names.every((n) => text.includes(n)), `${f} credits both`);
 		assert.deepEqual(hits(text, rules, ['tree'], f), [], f);

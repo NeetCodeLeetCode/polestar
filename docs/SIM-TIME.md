@@ -74,7 +74,7 @@ The costs are the priors of Forge's time model ([forge/model.md](forge/model.md)
 
 ### Camp size
 
-The addon, the camp sim (`tools/camp-sim`) and this simulator read one camp model, `addon/Polestar/Core/Course/CampModel.lua`.
+The addon, the camp sim (`tools/camp-sim`) and this simulator read one camp model, `addon/HopHopQuest/Core/Course/CampModel.lua`.
 The addon prices the work of every planner with it (`Own.workSecs`): the arrow's side work, the step reorder and the Still to do verdict.
 Guide work that the arrow takes early costs only the walk its camp adds over the guide's own camp.
 It holds the respawn time, the share of mobs other players took, and the camp size in yards.
@@ -86,7 +86,7 @@ In a smaller camp, each kill adds a walk of 660 yards divided by the square root
 `node tools/camp-sim/model-check.js` fits the 660 yards to the camp sim and prints both prices by camp size.
 `SIM_CAMP_MODEL=0` turns the camp model off: every camp then costs the kill time above.
 
-The simulator travels with the addon's travel planner (`addon/Polestar/Nav/`), the planner of the game.
+The simulator travels with the addon's travel planner (`addon/HopHopQuest/Nav/`), the planner of the game.
 At each new leg the player asks it for the route to the arrow's place and rides what it leads.
 The player gives the planner what a character has:
 

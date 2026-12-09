@@ -35,7 +35,7 @@ forge-i18n = { path = "../forge-i18n" }
 forge-judge = { path = "../forge-judge" }
 forge-writer = { path = "../forge-writer" }
 forge-release = { path = "../forge-release" }
-polestar-recording = { path = "../polestar-recording" }
+hophopquest-recording = { path = "../hophopquest-recording" }
 forge-diag = { path = "../forge-diag" }
 
 [[bin]]

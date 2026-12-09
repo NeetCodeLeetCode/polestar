@@ -19,13 +19,17 @@ w.race, w.faction, w.class, w.className, w.level = "{race}", "Horde", "{class}",
 w.setXP({xp}, {xp_max})
 w.complete({{ {done} }})"#
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("{guide}"); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 -- The player is at step `at` (of the guide as planned): the steps before it skipped.
@@ -35,7 +39,7 @@ local at
 for i, step in ipairs(g.steps) do if step.title == "{at}" then at = at or i; if E.Applies(i) then at = i break end end end
 local sk = {{}}
 for i = 1, at - 1 do sk[i] = true end
-Polestar.CharState().skipped["{guide}"] = sk
+HopHopQuest.CharState().skipped["{guide}"] = sk
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(1)
 local live = E.GetLiveStep()
 local v = E.GetStepView(at)
@@ -100,7 +104,7 @@ fn tincho(reload: bool, away: bool) -> Value {
 	let dir = forge_addontest::run::addons_dir();
 	// A reload: the guide saved in its tab, started before.
 	let saved = if reload {
-		vec![("Polestar".to_string(), format!(r#"PolestarCharDB = {{ schema = 1, tabs = {{ "{HILLSBRAD}" }}, activeTab = 1, flags = {{ started = {{ ["{HILLSBRAD}"] = true }} }} }}"#))]
+		vec![("HopHopQuest".to_string(), format!(r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ "{HILLSBRAD}" }}, activeTab = 1, flags = {{ started = {{ ["{HILLSBRAD}"] = true }} }} }}"#))]
 	} else {
 		vec![]
 	};
@@ -115,12 +119,16 @@ w.setXP(53000, 75700)
 w.complete({{ {TINCHO_DONE}, {needles} }})
 for _, q in ipairs({{ {TINCHO_LOG} }}) do w.onQuest(q, {{ 0 }}) end"#
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		saved,
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.world.moveTo({at})
 stub.login(); stub.advance(0.25)
 {open}
@@ -176,12 +184,16 @@ w.race, w.faction, w.class, w.className, w.level = "Orc", "Horde", "ROGUE", "Rog
 w.setXP(20000, 50000)
 w.onQuest(2458, { 0 })"#
 			.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("forever/horde/05-stonetalon-mountains"); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local g = E.GetGuide()
@@ -189,15 +201,15 @@ local at
 for i, step in ipairs(g.steps) do if step.title == "Taskmaster Fizzule" and E.Applies(i) then at = i break end end
 local sk = {}
 for i = 1, at - 1 do sk[i] = true end
-Polestar.CharState().skipped["forever/horde/05-stonetalon-mountains"] = sk
+HopHopQuest.CharState().skipped["forever/horde/05-stonetalon-mountains"] = sk
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(1)
 local v, accept = E.GetStepView(at), nil
 for k, gv in ipairs(v.goals) do
 	local goal = g.steps[at].goals[k]
 	if goal.t == "accept" and goal.quest == 2478 then accept = { optional = goal.optional == true, status = gv.status } end
 end
-local pace = Polestar.Levels.Pace()
-emit({ live = E.GetLiveStep(), at = at, accept = accept or false, hint = Polestar.Levels.StepHint ~= nil, hard = pace and pace.hard ~= nil or false })"#
+local pace = HopHopQuest.Levels.Pace()
+emit({ live = E.GetLiveStep(), at = at, accept = accept or false, hint = HopHopQuest.Levels.StepHint ~= nil, hard = pace and pace.hard ~= nil or false })"#
 			.to_string(),
 		..Default::default()
 	})

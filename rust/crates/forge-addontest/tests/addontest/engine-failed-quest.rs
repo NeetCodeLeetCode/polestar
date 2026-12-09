@@ -1,5 +1,5 @@
 //! A quest that failed in the log (an escort lost, an event's NPC killed: C_QuestLog.IsFailed, via
-//! Compat.IsQuestFailed) can't be done until it is abandoned and taken again (addon/Polestar/Core/Engine.lua,
+//! Compat.IsQuestFailed) can't be done until it is abandoned and taken again (addon/HopHopQuest/Core/Engine.lua,
 //! Own.lostGoal / Own.failedQuest / Own.failedAim). Its goals are greyed with "failed: abandon it and take it
 //! again", the step waits as before, other open work of the step comes first, then the arrow leads to the
 //! giver; abandoning it sends the route back there without asking. Players' recordings: The Absent Minded
@@ -20,7 +20,7 @@ function C_QuestLog.IsFailed(q) return FAILED[q] == true end
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/failed", pack = "test", title = "Failed", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Prospector Remtravel", goals = {
@@ -46,7 +46,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25) end
 function state(s)
 	local live = E.GetLiveStep()
@@ -68,8 +68,8 @@ fn run(before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\n{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/failed" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/failed" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})

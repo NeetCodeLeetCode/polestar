@@ -71,7 +71,7 @@ end
 "#;
 
 const HELPERS: &str = r#"
-local B = Polestar.QoL.Buttons
+local B = HopHopQuest.QoL.Buttons
 local L = layers
 -- The lowest and highest level, and the strata, of the frames under each root.
 local function span(roots)
@@ -98,14 +98,14 @@ local function list()
 end
 -- Each layer, bottom to top, and whether each sits whole over the one under it.
 function order()
-	local b, w, t = span(bars()), span({ PolestarGuideFrame }), span(list())
+	local b, w, t = span(bars()), span({ HopHopQuestGuideFrame }), span(list())
 	return { bars = b.strata, window = w.strata, list = t.strata, windowOverBars = w.lo > b.hi, listOverWindow = t.lo > w.hi,
 		rows = #B.rows, listShown = B.anchor:IsShown() }
 end
 "#;
 
 fn run(stubs: Vec<&'static str>, script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs, before: CLIENT.into(), addons: vec![Addon::files("Polestar", &MODS)], script: format!("uistub.install()\nstub.login()\n{HELPERS}\n{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs, before: CLIENT.into(), addons: vec![Addon::files("HopHopQuest", &MODS)], script: format!("uistub.install()\nstub.login()\n{HELPERS}\n{script}"), ..Default::default() })
 }
 
 #[test]

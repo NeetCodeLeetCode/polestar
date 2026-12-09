@@ -74,11 +74,11 @@ when one did not pass. Pushes to `main` and `next` run everything on
 | Documentation only (`docs/CI.md`, `CONTRIBUTING.md`, an issue form) | docs | skip | `Base branch`, `Public text`, `Generated guides` |
 | A document a Node test reads (`docs/GUIDE_CHEATSHEET.md`) | part | skip | as above |
 | A document a Rust test reads (`docs/FORGE.md`, `docs/forge/`, `docs/API.md`, `docs/GUIDE_FORMAT.md`, `docs/PACK_FORMAT.md`, `docs/PACKS.md`, `README.md`, `THIRD_PARTY.md`, `CHANGELOG.md`: the settings coverage test reads a retired setting's release notes) | docs | run | as above |
-| Addon Lua (`addon/`, `tests/lua/`) | part | addon | `Textures` for `addon/Polestar/Theme/` |
-| A guide with its compile (`guides/`, `addon/Polestar_Guides*/`, `Texts.lua`) | part | addon | `Release data` (the guide texts check) |
+| Addon Lua (`addon/`, `tests/lua/`) | part | addon | `Textures` for `addon/HopHopQuest/Theme/` |
+| A guide with its compile (`guides/`, `addon/HopHopQuest_Guides*/`, `Texts.lua`) | part | addon | `Release data` (the guide texts check) |
 | Data (`data/`, `forever-db/`) | part | addon | `Data corrections`, `Release data` |
 | A changelog fragment (`changes/`) | part | skip | |
-| Rust (`rust/`) | full | run | `Client` for `rust/crates/polestar-recording/` |
+| Rust (`rust/`) | full | run | `Client` for `rust/crates/hophopquest-recording/` |
 | A Node test file (`tests/*.test.js`) | part (the file itself) | skip | |
 | Node tools, the tests' helpers and fixtures (`tools/`, `tests/helpers/`, `tests/fixtures/`) | full | addon for `tests/lua/`, run for `tests/fixtures/dsl/` | `Textures` for `tools/media/` |
 
@@ -113,7 +113,7 @@ Some tests hold a figure read off a clock to a budget: a settings slider's
 repaint, a recorder burst, a tooltip, a route plan (forge-addontest's
 `assert_timing!`, the Node tests' `assertTiming`). The budgets are set on a
 quiet machine; GitHub's shared runners are neither quiet nor alike, so CI
-sets `POLESTAR_TIMING_BUDGETS=warn` (`ci.yml`, `forge.yml`,
+sets `HOPHOPQUEST_TIMING_BUDGETS=warn` (`ci.yml`, `forge.yml`,
 `ondemand-suites.yml`) and a figure over its budget there is a warning
 annotation on the run, not a failure. Everything else those tests check
 (allocations, counts, what shows) still fails as usual. Anywhere the
@@ -129,7 +129,7 @@ open, catch-up, a walking frame, a quest-log burst, a gathering guide's
 play) runs alone after the Node suite, with its budgets enforced. Those
 budgets scale with the load its reference timing sees, and in warn mode
 their figures went 3x over for two days unnoticed (#3730, #4065).
-`POLESTAR_PERF_WARN` (comma-separated figure names) lets a figure known to
+`HOPHOPQUEST_PERF_WARN` (comma-separated figure names) lets a figure known to
 be over only warn while its issue is open. The workflow names the issue
 beside it, and the fix takes the figure out of the list.
 
@@ -394,9 +394,9 @@ levels after the merge (the post-merge gates and the weekly run below).
 Every Monday `route-health.yml` runs the whole route on the release data:
 every leveling guide played, the level model for every race and class on
 `next` and on the last release, and the flow diff against the release
-(`polestar flow-diff`: zone visits, one-quest trips, carried quests, travel,
+(`hophopquest flow-diff`: zone visits, one-quest trips, carried quests, travel,
 moved quests), the release's guides played on the data that release shipped
-with (the runner's `$POLESTAR_DATA/releases/<tag>/`, RELEASING.md step 11).
+with (the runner's `$HOPHOPQUEST_DATA/releases/<tag>/`, RELEASING.md step 11).
 The table goes to the open issue labelled `route-health`; a flow check that
 could not run says so there. A stuck play or a guide end more than 0.3 level
 lower than in the release also files a `next-gates` issue.
@@ -413,7 +413,7 @@ together.
 | Gate | What fails it |
 |---|---|
 | Node suite on the release data | any failing test among those that read the data: the guide suites, danger, levels, guide ends, while-here (`tools/ci-data-tests.js`; `ci.yml`'s push run has the rest), all but `perf.test.js` |
-| Perf budgets | `tests/perf.test.js` alone, its timing budgets enforced ([Timing budgets](#timing-budgets)): a figure over its scaled budget, but one `POLESTAR_PERF_WARN` names while its issue is open (now `burst`, #4066) |
+| Perf budgets | `tests/perf.test.js` alone, its timing budgets enforced ([Timing budgets](#timing-budgets)): a figure over its scaled budget, but one `HOPHOPQUEST_PERF_WARN` names while its issue is open (now `burst`, #4066) |
 | Guide lint | a lint error, leveling or experimental guides |
 | Addon tests | any of forge-addontest's tests, all of them (the cached test binaries) |
 | Playtest | a guide stuck or failing, leveling or experimental |
@@ -422,7 +422,7 @@ together.
 | Arrow stretches | a guide stretch the arrow does not walk to its end; the table compares with 0.4.2's runs |
 
 The route-speed, cadence and stretch gates' harnesses and baselines come
-from the release gates and live with the runner (`$POLESTAR_GATES`), not in
+from the release gates and live with the runner (`$HOPHOPQUEST_GATES`), not in
 the repository. Their Lua is the distro's `lua5.1`. A gate that cannot run (no data, no harness) fails like one
 that finds something: nothing is skipped quietly.
 

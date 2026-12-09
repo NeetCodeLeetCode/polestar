@@ -1,7 +1,7 @@
 -- A contract-faithful stand-in for the Engine, the guide registry, Nav and
 -- Compat (docs/ARCHITECTURE.md), plus sample guides, for the UI's tests and
--- for `node tools/polestar.js preview`. Load after wow_stub.lua; call
--- uistub.install() once the addon has loaded (it replaces Polestar.Engine,
+-- for `node tools/hophopquest.js preview`. Load after wow_stub.lua; call
+-- uistub.install() once the addon has loaded (it replaces HopHopQuest.Engine,
 -- .Guides, .Nav and .Compat), then stub.login().
 --
 --   uistub.calls              every Engine/Nav call the UI made: { fn, args... }
@@ -41,7 +41,7 @@ local elwynn = {
 	id = "forever/alliance/human/01-elwynn-forest", pack = "guides",
 	title = "Elwynn Forest", faction = "Alliance", races = { "Human" },
 	minLevel = 1, maxLevel = 13, category = "Leveling", zone = ELWYNN, zoneName = "Elwynn Forest",
-	next = "forever/alliance/02-westfall", author = "Polestar", version = 1,
+	next = "forever/alliance/02-westfall", author = "HopHopQuest", version = 1,
 	steps = {
 		{ title = "Deputy Willem", goals = {
 			G("accept", { verb = "Accept", subject = "A Threat Within", subjectKind = "quest", quest = 783, npc = 823, npcName = "Deputy Willem", map = ELWYNN, x = 48.2, y = 42.0, status = "done" }),
@@ -86,7 +86,7 @@ local STORMWIND = 1453
 local tailoring = {
 	id = "forever/professions/tailoring", pack = "guides",
 	title = "Tailoring 1-300", faction = nil, minLevel = 5, maxLevel = 60, category = "Professions",
-	zone = 947, zoneName = "Azeroth", author = "Polestar", version = 1,
+	zone = 947, zoneName = "Azeroth", author = "HopHopQuest", version = 1,
 	steps = {
 		{ title = "Apprentice Tailoring", goals = {
 			G("train", { verb = "Learn new spells from", subject = "Georgio Bolero", subjectKind = "npc", npc = 1346, map = STORMWIND, x = 53.2, y = 81.6, status = "done",
@@ -121,7 +121,7 @@ local tailoring = {
 local stormwindRep = {
 	id = "forever/reputation/stormwind", pack = "guides",
 	title = "Stormwind Reputation", faction = "Alliance", minLevel = 12, maxLevel = 60, category = "Reputation",
-	zone = STORMWIND, zoneName = "Stormwind City", author = "Polestar", version = 1,
+	zone = STORMWIND, zoneName = "Stormwind City", author = "HopHopQuest", version = 1,
 	steps = {
 		{ title = "Into the City", goals = {
 			G("goto", { verb = "Go to", subject = "the Trade District", subjectKind = "place", map = STORMWIND, x = 62.0, y = 70.0, status = "done" }),
@@ -155,7 +155,7 @@ local function simple(id, title, faction, lo, hi, zoneName, category, races, n, 
 	end
 	local g = {
 		id = id, pack = "guides", title = title, faction = faction, races = races,
-		minLevel = lo, maxLevel = hi, category = category, zone = ZONE_MAP[zoneName] or 0, zoneName = zoneName, author = "Polestar", version = 1,
+		minLevel = lo, maxLevel = hi, category = category, zone = ZONE_MAP[zoneName] or 0, zoneName = zoneName, author = "HopHopQuest", version = 1,
 		steps = steps,
 	}
 	for k, v in pairs(extra or {}) do g[k] = v end
@@ -283,10 +283,10 @@ end
 uistub.skipped = {} -- step index -> true: the step view says `skipped`
 
 -- A goal's line as the Engine writes it: a quest in the client's quote marks
--- ("Accept “A Threat Within”", Polestar.Quoted).
+-- ("Accept “A Threat Within”", HopHopQuest.Quoted).
 local function goalLine(goal)
 	local subject = goal.subject or ""
-	if goal.subjectKind == "quest" then subject = Polestar.Quoted(subject) end
+	if goal.subjectKind == "quest" then subject = HopHopQuest.Quoted(subject) end
 	return (goal.verb or "") .. " " .. subject
 end
 
@@ -352,13 +352,13 @@ end
 
 local function tabsChanged()
 	local list, a = Engine.GetTabs()
-	Polestar.Fire("TABS_CHANGED", list, a)
+	HopHopQuest.Fire("TABS_CHANGED", list, a)
 end
 
 local function activated()
-	Polestar.Fire("GUIDE_CHANGED", guide and guide.id or nil)
-	Polestar.Fire("STEP_CHANGED", current)
-	Polestar.Fire("WAYPOINT_CHANGED", nil)
+	HopHopQuest.Fire("GUIDE_CHANGED", guide and guide.id or nil)
+	HopHopQuest.Fire("STEP_CHANGED", current)
+	HopHopQuest.Fire("WAYPOINT_CHANGED", nil)
 end
 
 function Engine.GetTabs()
@@ -493,7 +493,7 @@ local function move(i)
 	current = i
 	uistub.aim = nil
 	saveTab()
-	Polestar.Fire("STEP_CHANGED", i)
+	HopHopQuest.Fire("STEP_CHANGED", i)
 	tabsChanged()
 end
 function Engine.Next() record("Next"); if guide and current then move(current < #guide.steps and current + 1 or nil) end end
@@ -504,7 +504,7 @@ function Engine.Skip()
 	local s = current
 	if s then uistub.skipped[s] = true end
 	Engine.Next()
-	if s then Polestar.Fire("PLAYER_SKIPPED_STEP", guide.id, s) end
+	if s then HopHopQuest.Fire("PLAYER_SKIPPED_STEP", guide.id, s) end
 	return s
 end
 function Engine.Unskip(i)
@@ -550,7 +550,7 @@ function Engine.ToggleGoal(s, g)
 	if not goal or goal.t == "note" then return false end
 	goal.ticked = not goal.ticked
 	goal.status = goal.ticked and "done" or "active"
-	Polestar.Fire("STEP_UPDATED", s)
+	HopHopQuest.Fire("STEP_UPDATED", s)
 	return true
 end
 -- A quest skips, with every goal of it, and comes back (on = false).
@@ -570,13 +570,13 @@ function Engine.SkipQuest(q, on)
 			end
 		end
 	end
-	Polestar.Fire("STEP_UPDATED", current)
+	HopHopQuest.Fire("STEP_UPDATED", current)
 	if on ~= false then
 		local title
 		for _, step in ipairs(guide and guide.steps or {}) do
 			for _, goal in ipairs(step.goals) do if goal.quest == q and not title then title = goal.subject end end
 		end
-		Polestar.Fire("PLAYER_SKIPPED_QUEST", q, title)
+		HopHopQuest.Fire("PLAYER_SKIPPED_QUEST", q, title)
 	end
 	return true
 end
@@ -593,7 +593,7 @@ function Engine.SkipGoal(s, g)
 	if not (goal and goal.optional) then return false end
 	goal.dismissed = not goal.dismissed or nil
 	goal.status = goal.dismissed and "skipped" or "active"
-	Polestar.Fire("STEP_UPDATED", s)
+	HopHopQuest.Fire("STEP_UPDATED", s)
 	return true
 end
 -- A goal of the step shown with a place: the arrow is aimed there
@@ -603,7 +603,7 @@ function Engine.AimGoal(s, g)
 	local goal = guide and guide.steps[s] and guide.steps[s].goals[g]
 	if not (s == current and goal and goal.x) then return false end
 	uistub.aim = { s, g }
-	Polestar.Fire("WAYPOINT_CHANGED", Engine.GetWaypoint())
+	HopHopQuest.Fire("WAYPOINT_CHANGED", Engine.GetWaypoint())
 	return true
 end
 local function waypointOf(g, goal)
@@ -640,32 +640,32 @@ function Engine.ResetProgress(everything) record("ResetProgress", everything) en
 -- or is ({ map, name, quests, runIn, steps }; Engine.DungeonQuestion,
 -- DungeonRun, DungeonSoon); uistub.dungeonKept: SkipDungeon's titles.
 function Engine.DungeonAnswer(map)
-	local s = Polestar.CharState()
+	local s = HopHopQuest.CharState()
 	if s.dungeons[map] ~= nil then return s.dungeons[map] end
-	local all = Polestar.Get("behavior.dungeons")
+	local all = HopHopQuest.Get("behavior.dungeons")
 	if all == "run" then return true elseif all == "ask" then return nil end
 	return false
 end
 function Engine.DungeonChosen(map) return Engine.DungeonAnswer(map) == true end
 function Engine.ChooseDungeon(map, answer)
 	record("ChooseDungeon", map, answer)
-	Polestar.CharState().dungeons[map] = answer
+	HopHopQuest.CharState().dungeons[map] = answer
 end
 uistub.dungeonQuestion, uistub.dungeonRun, uistub.dungeonSoon, uistub.dungeonKept = nil, nil, nil, {}
 function Engine.DungeonQuestion()
 	local d = uistub.dungeonQuestion
-	if not d or Polestar.CharState().dungeons[d.map] ~= nil then return nil end
+	if not d or HopHopQuest.CharState().dungeons[d.map] ~= nil then return nil end
 	return d
 end
 function Engine.DungeonRun()
 	local d = uistub.dungeonRun
-	if not d or Polestar.CharState().dungeons[d.map] == false then return nil end
+	if not d or HopHopQuest.CharState().dungeons[d.map] == false then return nil end
 	return d
 end
 function Engine.DungeonSoon() return uistub.dungeonSoon end
 function Engine.SkipDungeon(map)
 	record("SkipDungeon", map)
-	Polestar.CharState().dungeons[map] = false
+	HopHopQuest.CharState().dungeons[map] = false
 	return uistub.dungeonKept
 end
 -- uistub.guideDungeons: the maps the character's guides have `when dungeon`
@@ -681,19 +681,19 @@ uistub.groupQuests = {}
 function Engine.GroupQuests() return uistub.groupQuests end
 function Engine.GroupQuestion()
 	local g = uistub.groupQuestion
-	if not g or Polestar.CharState().groupQuests[g.quest] ~= nil then return nil end
+	if not g or HopHopQuest.CharState().groupQuests[g.quest] ~= nil then return nil end
 	return g.quest, g.title
 end
 -- Engine.GroupDoing: the stub's group question while it is answered "do".
 function Engine.GroupDoing()
 	local g = uistub.groupQuestion
-	if g and Polestar.CharState().groupQuests[g.quest] == "do" then return g.quest, g.title end
+	if g and HopHopQuest.CharState().groupQuests[g.quest] == "do" then return g.quest, g.title end
 	return nil
 end
-function Engine.GroupAnswer(q) return Polestar.CharState().groupQuests[q] end
+function Engine.GroupAnswer(q) return HopHopQuest.CharState().groupQuests[q] end
 function Engine.AnswerGroup(q, answer)
 	record("AnswerGroup", q, answer)
-	Polestar.CharState().groupQuests[q] = answer
+	HopHopQuest.CharState().groupQuests[q] = answer
 end
 -- Candidate goals: the next-best trainer/vendor/inn.
 function Engine.CycleCandidate(s, g)
@@ -708,7 +708,7 @@ function Engine.CycleCandidate(s, g)
 	else
 		goal.subject, goal.npc, goal.map, goal.x, goal.y = c.npcName, c.npc, c.map, c.x, c.y
 	end
-	Polestar.Fire("STEP_UPDATED", s)
+	HopHopQuest.Fire("STEP_UPDATED", s)
 end
 -- Goals with spawn areas: the next spot (recorded only).
 function Engine.CycleSpot(s, g, index) record("CycleSpot", s, g, index) end
@@ -754,7 +754,7 @@ function Nav.SetTarget(map, x, y, label, f, stop, z)
 	record("SetTarget", map, x, y, label, f)
 	-- `stop` and `z` sit after a nil `f` for most callers, so they are kept here, not in the call record.
 	uistub.target = { map = map, x = x, y = y, label = label, f = f, stop = stop, z = z }
-	Polestar.Fire("WAYPOINT_CHANGED", uistub.target)
+	HopHopQuest.Fire("WAYPOINT_CHANGED", uistub.target)
 	return uistub.target
 end
 function Nav.ClearTarget() record("ClearTarget"); uistub.target = nil end
@@ -762,7 +762,7 @@ function Nav.ClearTarget() record("ClearTarget"); uistub.target = nil end
 function Nav.ReleaseTarget()
 	record("ReleaseTarget")
 	uistub.target = nil
-	Polestar.Fire("WAYPOINT_CHANGED", Engine.GetWaypoint())
+	HopHopQuest.Fire("WAYPOINT_CHANGED", Engine.GetWaypoint())
 end
 function Nav.GetTarget() return uistub.target or Engine.GetWaypoint() end
 function Nav.GetDistance() return 42 end
@@ -783,7 +783,7 @@ function Nav.StartTrip(t, name, label, ends)
 	if not t then return nil end
 	record("StartTrip", name or t.label, label, ends)
 	uistub.trip = { target = t, name = name or t.label, label = label, ends = ends or "arrive" }
-	Polestar.Fire("NAV_TRIP", uistub.trip)
+	HopHopQuest.Fire("NAV_TRIP", uistub.trip)
 	return uistub.trip
 end
 function Nav.Trip() return uistub.trip end
@@ -791,7 +791,7 @@ function Nav.EndTrip()
 	record("EndTrip")
 	local was = uistub.trip ~= nil
 	uistub.trip = nil
-	Polestar.Fire("NAV_TRIP", nil)
+	HopHopQuest.Fire("NAV_TRIP", nil)
 	return was
 end
 -- Nearby services (Nav/Nearby.lua): the guide window's list, and Go.
@@ -855,37 +855,37 @@ function uistub.install(opts)
 	if opts.noTabs then
 		for _, k in ipairs({ "GetTabs", "OpenTab", "CloseTab", "SelectTab", "MoveTab", "GetGuideState" }) do Engine[k] = nil end
 	end
-	if Polestar.Engine ~= Engine then uistub.realEngine = Polestar.Engine end
-	Polestar.Engine = Engine
+	if HopHopQuest.Engine ~= Engine then uistub.realEngine = HopHopQuest.Engine end
+	HopHopQuest.Engine = Engine
 	-- The real registry stays reachable for pages that show its records
-	-- (the Community guides page): Polestar.Guides = uistub.realGuides.
-	if Polestar.Guides ~= Guides then uistub.realGuides = Polestar.Guides end
-	Polestar.Guides = Guides
+	-- (the Community guides page): HopHopQuest.Guides = uistub.realGuides.
+	if HopHopQuest.Guides ~= Guides then uistub.realGuides = HopHopQuest.Guides end
+	HopHopQuest.Guides = Guides
 	-- So does the real Nav, for tests that load it (its transport banner):
 	-- uistub.realNav.alerts.
 	if not opts.noNav then
-		if Polestar.Nav ~= Nav then uistub.realNav = Polestar.Nav end
-		Polestar.Nav = Nav
+		if HopHopQuest.Nav ~= Nav then uistub.realNav = HopHopQuest.Nav end
+		HopHopQuest.Nav = Nav
 	end
 	-- Whether another addon is there: the real check, over the C_AddOns stub.
-	if Polestar.Compat ~= Compat then Compat.AddOnPresent, Compat.ON_DEMAND = Polestar.Compat.AddOnPresent, Polestar.Compat.ON_DEMAND end
-	Polestar.Compat = Compat
+	if HopHopQuest.Compat ~= Compat then Compat.AddOnPresent, Compat.ON_DEMAND = HopHopQuest.Compat.AddOnPresent, HopHopQuest.Compat.ON_DEMAND end
+	HopHopQuest.Compat = Compat
 	-- The real modules register these; the fakes stand in for them.
-	if not opts.noNav and Polestar.GetDefault("nav.arrow") == nil then
-		Polestar.RegisterDefaults("nav", { arrow = true, arrowStyle = "3d", arrowScale = 1, arrowAlpha = 1, arrowEta = true,
+	if not opts.noNav and HopHopQuest.GetDefault("nav.arrow") == nil then
+		HopHopQuest.RegisterDefaults("nav", { arrow = true, arrowStyle = "3d", arrowScale = 1, arrowAlpha = 1, arrowEta = true,
 			worldPins = true, minimapPins = true, trailDots = true, tomtom = true, useTomTomArrow = false, blizzardWaypoint = false, arrivalSound = true, travel = true,
 			arrowColor = false, arrowNearColor = false })
 	end
-	if Polestar.GetDefault("behavior.autoAccept") == nil then
-		Polestar.RegisterDefaults("behavior", { autoAccept = true, autoTurnin = true, guideEnd = "ask", autoSelectGuide = true, skipGrey = true, offerClassQuests = true, groupQuests = "ask", dungeons = "skip" })
+	if HopHopQuest.GetDefault("behavior.autoAccept") == nil then
+		HopHopQuest.RegisterDefaults("behavior", { autoAccept = true, autoTurnin = true, guideEnd = "ask", autoSelectGuide = true, skipGrey = true, offerClassQuests = true, groupQuests = "ask", dungeons = "skip" })
 	end
 	-- An account and a character that have seen the welcome, the newest
 	-- notes and the 0.4.3 layout card, so none opens over windows under test;
 	-- ui-welcome.rs, ui-whatsnew.rs and ui-layout-card.rs restore the saved values.
-	Polestar.DB().welcomeSeen = 1
-	Polestar.CharState().welcomeSeen = 1
-	Polestar.DB().whatsNewSeen = Polestar.UI.WhatsNew and Polestar.UI.WhatsNew.LATEST or nil
-	Polestar.DB().layoutCardSeen = Polestar.UI.LayoutCard and Polestar.UI.LayoutCard.VERSION or nil
+	HopHopQuest.DB().welcomeSeen = 1
+	HopHopQuest.CharState().welcomeSeen = 1
+	HopHopQuest.DB().whatsNewSeen = HopHopQuest.UI.WhatsNew and HopHopQuest.UI.WhatsNew.LATEST or nil
+	HopHopQuest.DB().layoutCardSeen = HopHopQuest.UI.LayoutCard and HopHopQuest.UI.LayoutCard.VERSION or nil
 end
 
 -- Show guide `id` at step `step` in the active tab (opening a first tab).
@@ -909,7 +909,7 @@ function uistub.setGuide(id, step)
 		end
 		uistub.started[id] = true
 	end
-	Polestar.Fire("GUIDE_CHANGED", id)
+	HopHopQuest.Fire("GUIDE_CHANGED", id)
 	if Engine.GetTabs then tabsChanged() end
 end
 
@@ -921,25 +921,25 @@ function uistub.openTabs(list, active)
 		uistub.started[e[1]] = true
 	end
 	loadTab(active or 1)
-	Polestar.Fire("GUIDE_CHANGED", guide and guide.id)
+	HopHopQuest.Fire("GUIDE_CHANGED", guide and guide.id)
 	tabsChanged()
 end
 
 function uistub.setStep(i)
 	current = i
 	saveTab()
-	Polestar.Fire("STEP_CHANGED", i)
+	HopHopQuest.Fire("STEP_CHANGED", i)
 end
 
 function uistub.complete()
 	current = nil
 	saveTab()
-	Polestar.Fire("GUIDE_COMPLETED", guide.id)
-	Polestar.Fire("STEP_CHANGED", nil)
+	HopHopQuest.Fire("GUIDE_COMPLETED", guide.id)
+	HopHopQuest.Fire("STEP_CHANGED", nil)
 end
 
 function uistub.goal(s, g) return guide.steps[s].goals[g] end
-function uistub.update() Polestar.Fire("STEP_UPDATED", current) end
+function uistub.update() HopHopQuest.Fire("STEP_UPDATED", current) end
 
 -- Frames the UI created so far.
 function uistub.frameCount() return #stub.frames end

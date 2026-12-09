@@ -21,12 +21,12 @@ pub fn lua_to_value(files: &[&Path], prelude: &str, expr: &str) -> Result<V, Str
 	for (i, f) in files.iter().enumerate() {
 		list.set(i + 1, f.to_string_lossy().to_string()).map_err(|e| e.to_string())?;
 	}
-	lua.globals().set("__polestar_files", list).map_err(|e| e.to_string())?;
+	lua.globals().set("__hophopquest_files", list).map_err(|e| e.to_string())?;
 	let script = format!(
-		"{SANDBOX}\n{prelude}\nfor i = 1, #__polestar_files do\n  local ok, err = __polestar_loaddata(__polestar_files[i])\n  if not ok then error(err, 0) end\nend\n__polestar_result = (function() {expr} end)()\n"
+		"{SANDBOX}\n{prelude}\nfor i = 1, #__hophopquest_files do\n  local ok, err = __hophopquest_loaddata(__hophopquest_files[i])\n  if not ok then error(err, 0) end\nend\n__hophopquest_result = (function() {expr} end)()\n"
 	);
 	lua.load(&script).set_name("=polestar-data").exec().map_err(|e| format!("Lua failed: {e}"))?;
-	let v: Value = lua.globals().get("__polestar_result").map_err(|e| e.to_string())?;
+	let v: Value = lua.globals().get("__hophopquest_result").map_err(|e| e.to_string())?;
 	Ok(convert(&v))
 }
 
@@ -151,7 +151,7 @@ mod tests {
 
 	#[test]
 	fn sandbox_blocks_os() {
-		let dir = std::env::temp_dir().join(format!("polestar-data-lua-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("hophopquest-data-lua-{}", std::process::id()));
 		std::fs::create_dir_all(&dir).unwrap();
 		let f = dir.join("evil.lua");
 		std::fs::write(&f, "X = os").unwrap();

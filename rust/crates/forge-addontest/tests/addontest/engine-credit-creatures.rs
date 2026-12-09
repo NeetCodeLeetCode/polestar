@@ -1,6 +1,6 @@
 //! A kill, tame or use objective that several creatures count for (Kodo Roundup, #1614: an Aged, a Dying or an Ancient Kodo)
-//! is worked at every one of them (addon/Polestar/Core/Engine.lua, Own.goalNpcs: the one rule). The report of 2026-12-05:
-//! Polestar marked only the Aged Kodo, and its routing report's shared-work line named the Aged Kodo alone. Real Core
+//! is worked at every one of them (addon/HopHopQuest/Core/Engine.lua, Own.goalNpcs: the one rule). The report of 2026-12-05:
+//! HopHopQuest marked only the Aged Kodo, and its routing report's shared-work line named the Aged Kodo alone. Real Core
 //! manifest, stub world, a quest database built from the fixture plus one quest whose line credits three creatures.
 
 use forge_addontest::questdb::{build_db, data_with, QuestDb};
@@ -18,7 +18,7 @@ w.titles[5561] = "Kodo Roundup"
 
 // Step 1 (live), as Kodo Roundup's: use an item on the creatures (no quest), then talk to the tamed one (quest 5561 line 1).
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/credit", pack = "test", title = "Credit", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Tame", goals = {
@@ -33,7 +33,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 "#;
 
@@ -59,15 +59,15 @@ fn run(db: &QuestDb, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/credit" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/credit" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 }
 
 const SETUP: &str = r#"
-Polestar.Set("behavior.whileHereRadius", 60)
+HopHopQuest.Set("behavior.whileHereRadius", 60)
 stub.world.accept(5561, { { text = "Kobold Vermin slain: 0/5", type = "monster", required = 5, fulfilled = 0 } })
 stub.advance(0.6)
 "#;
@@ -98,7 +98,7 @@ fn a_pack_without_the_credit_list_reads_the_creatures_from_the_guide() {
 	let out = run(
 		&db,
 		&format!(
-			"{SETUP}\nlocal out = {{}}\nfor _, v in ipairs(E.GetWhileHereList()) do out[#out + 1] = v.step .. \":\" .. v.index end\nemit(table.concat(out, \" \"))\nemit(Polestar.QuestDB.ObjectiveNpcs(5561, 1))"
+			"{SETUP}\nlocal out = {{}}\nfor _, v in ipairs(E.GetWhileHereList()) do out[#out + 1] = v.step .. \":\" .. v.index end\nemit(table.concat(out, \" \"))\nemit(HopHopQuest.QuestDB.ObjectiveNpcs(5561, 1))"
 		),
 	);
 	assert_eq!(out[0], json!("-4:556101"), "the line beside the wolves");
@@ -112,7 +112,7 @@ fn the_quest_marks_read_the_guides_creatures_when_the_pack_has_one_target() {
 	let db = roundup(false);
 	let out = run(
 		&db,
-		&format!("{SETUP}\nlocal Q = Polestar.QuestDB\nemit({{ Q.ObjectivesForNpc(6) ~= nil, Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForNpc(299) ~= nil, Q.ObjectivesForNpc(196) ~= nil }})"),
+		&format!("{SETUP}\nlocal Q = HopHopQuest.QuestDB\nemit({{ Q.ObjectivesForNpc(6) ~= nil, Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForNpc(299) ~= nil, Q.ObjectivesForNpc(196) ~= nil }})"),
 	);
 	assert_eq!(out[0], json!([true, true, true, false]));
 }
@@ -135,7 +135,7 @@ fn an_item_line_marks_the_creatures_the_guide_names_beside_the_packs_droppers() 
 stub.world.titles[1366] = "Centaur Bounty"
 stub.world.accept(1366, { { text = "Tough Wolf Meat: 0/15", type = "item", required = 15 } })
 stub.advance(0.6)
-local Q = Polestar.QuestDB
+local Q = HopHopQuest.QuestDB
 emit({ Q.ItemExtraNpcs(1366, 1), Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForNpc(299) ~= nil, Q.ObjectivesForNpc(196) ~= nil })
 "#;
 	let out = run(&db, script);
@@ -158,12 +158,12 @@ fn an_item_line_marks_the_codexs_droppers_past_the_packs_eight_too() {
 	});
 	let db = build_db(data.path());
 	let script = r#"
-Polestar.Codex.IsLoaded = function() return true end
-Polestar.Codex.Item = function(id) if id == 750 then return { sources = { { type = "drop", npc = 7777 }, { type = "drop", npc = 7778, instance = true }, { type = "world" } } } end end
+HopHopQuest.Codex.IsLoaded = function() return true end
+HopHopQuest.Codex.Item = function(id) if id == 750 then return { sources = { { type = "drop", npc = 7777 }, { type = "drop", npc = 7778, instance = true }, { type = "world" } } } end end
 stub.world.titles[1366] = "Centaur Bounty"
 stub.world.accept(1366, { { text = "Tough Wolf Meat: 0/15", type = "item", required = 15 } })
 stub.advance(0.6)
-local Q = Polestar.QuestDB
+local Q = HopHopQuest.QuestDB
 emit({ Q.ItemExtraNpcs(1366, 1), Q.ObjectivesForNpc(7777) ~= nil, Q.ObjectivesForNpc(7778) ~= nil })
 "#;
 	let out = run(&db, script);
@@ -185,12 +185,12 @@ fn every_reader_of_an_objective_lines_creatures_names_the_same_ones() {
 	});
 	let db = build_db(data.path());
 	let script = r#"
-Polestar.Codex.IsLoaded = function() return true end
-Polestar.Codex.Item = function(id) if id == 750 then return { sources = { { type = "drop", npc = 7777 } } } end end
+HopHopQuest.Codex.IsLoaded = function() return true end
+HopHopQuest.Codex.Item = function(id) if id == 750 then return { sources = { { type = "drop", npc = 7777 } } } end end
 stub.world.titles[1366] = "Centaur Bounty"
 stub.world.accept(1366, { { text = "Tough Wolf Meat: 0/15", type = "item", required = 15 } })
 stub.advance(0.6)
-local Q = Polestar.QuestDB
+local Q = HopHopQuest.QuestDB
 local line = Q.LineCreatures(1366, 1)
 local indexed = {}
 for _, id in ipairs(line) do indexed[#indexed + 1] = Q.ObjectivesForNpc(id) ~= nil end

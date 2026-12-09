@@ -11,9 +11,9 @@ name: Routing benchmark
 on:
   pull_request:
     paths:
-      - "addon/Polestar/Core/**"
-      - "addon/Polestar/Nav/**"
-      - "addon/Polestar_Guides*/**"
+      - "addon/HopHopQuest/Core/**"
+      - "addon/HopHopQuest/Nav/**"
+      - "addon/HopHopQuest_Guides*/**"
       - "tests/lua/**"
       - "tests/fixtures/bench/**"
       - "tools/bench.js"

@@ -25,8 +25,8 @@ const GUIDES = path.join(GOLDEN, 'guide/slice');
 
 /// (case, target): the forge-judge/tests/guidetext_parity.rs CASES. `@` is the guide slice.
 const CASES = [
-	['shipped-orc', 'polestar:Horde:Orc'],
-	['shipped-human', 'polestar:Alliance:Human'],
+	['shipped-orc', 'hophopquest:Horde:Orc'],
+	['shipped-human', 'hophopquest:Alliance:Human'],
 	['dir-orc', 'file:@/forever/horde/orc-troll:Horde:Orc'],
 ];
 
@@ -41,12 +41,12 @@ for (const f of ['horde', 'alliance']) fs.writeFileSync(path.join(simDir, `world
 fs.copyFileSync(path.join(GOLDEN, 'sim/params.json'), path.join(simDir, 'params.json'));
 const env = {
 	...process.env,
-	POLESTAR_JUDGE_SIM: simDir,
-	POLESTAR_JUDGE_GUIDES: GUIDES,
-	POLESTAR_JUDGE_DATA: DATA,
-	POLESTAR_JUDGE_EXPORT: path.join(tmp, 'no-export'),
-	POLESTAR_GRID: path.join(ROOT, 'data/local/nav4'),
-	POLESTAR_CAS: 'off',
+	HOPHOPQUEST_JUDGE_SIM: simDir,
+	HOPHOPQUEST_JUDGE_GUIDES: GUIDES,
+	HOPHOPQUEST_JUDGE_DATA: DATA,
+	HOPHOPQUEST_JUDGE_EXPORT: path.join(tmp, 'no-export'),
+	HOPHOPQUEST_GRID: path.join(ROOT, 'data/local/nav4'),
+	HOPHOPQUEST_CAS: 'off',
 };
 // guidetext.js leaves the sim's data and sources dirs at the checkout's: point them at the slice.
 const preload = path.join(tmp, 'slice-defaults.js');

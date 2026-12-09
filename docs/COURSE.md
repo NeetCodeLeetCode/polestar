@@ -1,7 +1,7 @@
 # The Course
 
 The Course is the one door for the fork's planned moves of the arrow and of the step on screen. It is new code in
-`addon/Polestar/Core/Course/`. The design is in the project notes (routing architecture, 2026-11-28).
+`addon/HopHopQuest/Core/Course/`. The design is in the project notes (routing architecture, 2026-11-28).
 
 ## What exists now
 
@@ -55,7 +55,7 @@ holds none. Next stop drops that waiting trip when it hears the Back.
 
 `Course.TripWaits(who)` is the one rule for every planner's trip. It returns "back" while the Back holds. It returns the
 reason from `Course.Busy()` while the player is dead, in an instance, on a flight, on a timed quest, escorting, casting
-a Hearthstone, in combat (`Compat.InCombat`) or while Polestar is paused. `Course.Busy()` reads `Engine.Busy()` and adds the pause.
+a Hearthstone, in combat (`Compat.InCombat`) or while HopHopQuest is paused. `Course.Busy()` reads `Engine.Busy()` and adds the pause.
 The arrow's takes, the step reorder and the list read `Engine.Busy()`, the same reasons without the pause. One
 reading of a fight (`Own.fighting`, which reads `Compat.InCombat`) serves every planner, so none disagrees with another.
 The scenario rule `no-planner-move-in-combat` holds them to it. `Course.Move` refuses a planner's trip for either reason. A trip by itself, a trip that goes
@@ -63,7 +63,7 @@ on after the guide's goal, and each next pick-up all wait the same way.
 
 ## Cards on the guide window
 
-`Busy.CardWaits(kind)` in `Core/Busy.lua` is the one rule for when a card may show. A card waits while Polestar is
+`Busy.CardWaits(kind)` in `Core/Busy.lua` is the one rule for when a card may show. A card waits while HopHopQuest is
 hidden or paused, in combat, on a flight, while `Busy.Why()` gives a reason, or while another card is up. A card of the
 same `kind` is the caller's own and does not count. Next stop, Route advice, the dungeon offer, the first-login reroute
 card and the class quest heads-up read it. `Busy.Later(key, fn)` runs `fn` once the cards may show again.
@@ -151,11 +151,11 @@ routing report forgets the decisions and keeps the head.
 
 `Core/GuideLog.lua` keeps the last 40 guide changes and the last 40 step changes. Each entry says who caused it:
 
-- `click`: the outermost Polestar code on the call stack is a window, widget or map (UI, Theme, Maps, Lookup, QoL).
+- `click`: the outermost HopHopQuest code on the call stack is a window, widget or map (UI, Theme, Maps, Lookup, QoL).
 - `command`: the outermost code is `Core/Commands.lua`, a slash command or a key binding.
 - `auto`: the outermost code is `Core/Init.lua`, so a game event or a timer ran it and you gave no input.
 
-The entry also keeps the first three Polestar lines of the stack (`via`) and the caller's reason, if it set one with
+The entry also keeps the first three HopHopQuest lines of the stack (`via`) and the caller's reason, if it set one with
 `GuideLog.Because(text)`. The stack is read once per change, not per frame. The arrow log (`Nav/ArrowLog.lua`) says the
 same for each arrow change. All of it follows the switch `fork.routingReport`.
 

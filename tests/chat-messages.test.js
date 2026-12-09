@@ -1,5 +1,5 @@
 'use strict';
-// Chat messages (ui.chatMessages, #2527): the lines telling what Polestar did
+// Chat messages (ui.chatMessages, #2527): the lines telling what HopHopQuest did
 // for you (ns.Notice) show by default and stay out of chat with the setting
 // off. Two of them: the turn-in waiting on a reward and the action button
 // upgrade.
@@ -10,9 +10,9 @@ const { runAddon } = require('./helpers/lua');
 const PREFIX = '|cff4fd1c5HopHopQuest|r: ';
 
 const GUIDE = `
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({
 	id = "test/auto", pack = "test", title = "Automation", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = { { t = "accept", quest = 783, title = "A Threat Within" } } },
@@ -25,10 +25,10 @@ function turnIn(off) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
 		before: 'w = stub.world; w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }); w.moveTo(1429, 48, 42); w.onQuest(783, {}); w.choices[783] = 3',
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${GUIDE}
 stub.login()
-${off ? 'Polestar.Set("ui.chatMessages", false)' : ''}
+${off ? 'HopHopQuest.Set("ui.chatMessages", false)' : ''}
 stub.messages = {}
 w.questProgress(197, 783)
 emit({ frame = w.frame and w.frame.kind, said = stub.messages })`,
@@ -45,8 +45,8 @@ test('the turn-in waiting on a reward says so by default, and not with Chat mess
 });
 
 const SPELLS = `
-local S = Polestar.QoL.Spells
-local C = Polestar.Compat
+local S = HopHopQuest.QoL.Spells
+local C = HopHopQuest.Compat
 KNOWN = { [136] = true, [139] = true, [6074] = true }
 C.IsSpellKnown = function(id) return KNOWN[id] == true end
 IsPlayerSpell = function(id) return KNOWN[id] == true end
@@ -79,10 +79,10 @@ stub.advance(7)
 function upgrade(off) {
 	return runAddon({
 		stubs: ['stub_qol.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] }],
 		login: true,
 		script: `${SPELLS}
-${off ? 'Polestar.Set("ui.chatMessages", false)' : ''}
+${off ? 'HopHopQuest.Set("ui.chatMessages", false)' : ''}
 stub.messages = {}
 emit({ done = S.Upgrade(), slot = ACTIONS[5][2], said = stub.messages })`,
 	}).emitted[0];

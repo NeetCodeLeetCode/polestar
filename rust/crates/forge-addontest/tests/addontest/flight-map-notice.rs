@@ -1,4 +1,4 @@
-//! The flight map notice (#1795, #2189; addon/Polestar/UI/GuideFrameBanner.lua's `taxiMap`): on a continent where no
+//! The flight map notice (#1795, #2189; addon/HopHopQuest/UI/GuideFrameBanner.lua's `taxiMap`): on a continent where no
 //! flight map has opened yet for the character, HopHopQuest can't tell the flight paths it has from those it lacks, so
 //! once the route flies from, through or to a flight master the character may have there, the guide window's banner
 //! asks for any flight master's map there, once. It goes when a flight map opens there; closed, it stays closed on that
@@ -13,18 +13,18 @@ const UI_FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const PRELUDE: &str = r#"uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local B = GF.parts.banner
 uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 -- Flight master 5 (West Hold) is one the character may have; 6 and 7 it knows. The player stands on continent 0.
 local SEEN, MAYBE, PC = {}, { [5] = true }, 0
-Polestar.Nav = Polestar.Nav or {}
-Polestar.Nav.GetTaxiSeen = function() return SEEN end
-Polestar.Nav.TaxiMaybe = function(id) return MAYBE[id] == true end
-Polestar.Compat.GetPlayerWorldPosition = function() return PC, 0, 0 end
+HopHopQuest.Nav = HopHopQuest.Nav or {}
+HopHopQuest.Nav.GetTaxiSeen = function() return SEEN end
+HopHopQuest.Nav.TaxiMaybe = function(id) return MAYBE[id] == true end
+HopHopQuest.Compat.GetPlayerWorldPosition = function() return PC, 0, 0 end
 -- The route planned: walk to flight master `from`, fly to `to` (both on continent c, 0 unless given), walk on.
 local function plan(from, to, c)
-	Polestar.Fire("ROUTE_CHANGED", { { kind = "walk", label = "Walk to the flight master" },
+	HopHopQuest.Fire("ROUTE_CHANGED", { { kind = "walk", label = "Walk to the flight master" },
 		{ kind = "fly", label = "Fly to East Hold", stops = { { id = from, c = c or 0 }, { id = to, c = c or 0 } } },
 		{ kind = "walk", label = "Kobolds" } })
 	stub.advance(0.1)
@@ -36,7 +36,7 @@ end
 "#;
 
 fn run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", UI_FILES)], script: PRELUDE.to_string() + script, ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", UI_FILES)], script: PRELUDE.to_string() + script, ..Default::default() }).remove(0)
 }
 
 const ASK: &str = "Open any flight master's map once on this continent so HopHopQuest knows your flight paths.";
@@ -51,7 +51,7 @@ fn a_route_through_a_flight_master_the_character_may_have_asks_for_a_flight_map_
 		r.maybe = banner()
 		GF.DismissBanner()                           -- closed
 		r.closed = banner()
-		r.asked = Polestar.CharState().flags.taxiMapAsked[0] == true
+		r.asked = HopHopQuest.CharState().flags.taxiMapAsked[0] == true
 		plan(5, 6)                                   -- planned again: closed for good on this continent
 		r.again = banner()
 		PC = 1

@@ -18,14 +18,14 @@ w.moveTo(1413, 50, 50)
 
 const GUIDES: &str = r#"
 local B = 1413
-Polestar.RegisterGuide({ id = "test/call-of-fire", pack = "test", title = "Call of Fire", faction = "Horde", minLevel = 10, maxLevel = 13, steps = {
+HopHopQuest.RegisterGuide({ id = "test/call-of-fire", pack = "test", title = "Call of Fire", faction = "Horde", minLevel = 10, maxLevel = 13, steps = {
 	{ title = "The Minor Manifestation of Fire", goals = {
 		{ t = "level", level = 13 },
 		{ t = "collect", item = 6655, itemName = "Glowing Ember", count = 1, quest = 1526, oi = 1, map = B, x = 38.9, y = 58.3 },
 	} },
 	{ title = "Kranal Fiss", goals = { { t = "turnin", quest = 1527, title = "Call of Fire", map = B, x = 52.0, y = 30.0 } } },
 } })
-Polestar.RegisterGuide({ id = "test/whirlwind", pack = "test", title = "Whirlwind Weapon", faction = "Horde", minLevel = 30, maxLevel = 32, steps = {
+HopHopQuest.RegisterGuide({ id = "test/whirlwind", pack = "test", title = "Whirlwind Weapon", faction = "Horde", minLevel = 30, maxLevel = 32, steps = {
 	{ title = "Fray Island", goals = {
 		{ t = "turnin", quest = 1718, title = "The Islander", map = B, x = 68.6, y = 49.1 },
 		{ t = "level", level = 32 },
@@ -36,9 +36,9 @@ Polestar.RegisterGuide({ id = "test/whirlwind", pack = "test", title = "Whirlwin
 "#;
 
 const OPEN: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
 E.SetGuide("{GUIDE}"); stub.advance(0.25)
 emit({ at = E.GetStepIndex() })
@@ -48,7 +48,7 @@ fn at(level: u32, log: &str, guide: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nlocal w = stub.world\nw.level = {level}\n{log}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDES}\n{}", OPEN.replace("{GUIDE}", guide)),
 		..Default::default()
 	})

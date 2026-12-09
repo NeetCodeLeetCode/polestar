@@ -1,6 +1,6 @@
 'use strict';
-// The Atlas look: its skin (addon/Polestar_Skins/Skins/Atlas, tokens only) and its
-// layout (addon/Polestar_Skins/Layouts/Atlas, structure hooks only). The layout
+// The Atlas look: its skin (addon/HopHopQuest_Skins/Skins/Atlas, tokens only) and its
+// layout (addon/HopHopQuest_Skins/Layouts/Atlas, structure hooks only). The layout
 // registers through Theme.RegisterLayout and is picked with SetLayout, any
 // skin's tokens on top. Its hooks are also run here one by one on the live
 // window's parts, to show they keep to the parts they are handed.
@@ -9,26 +9,26 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { runAddon, ADDONS } = require('./helpers/lua');
 
-const LAYOUT = path.join(ADDONS, 'Polestar_Skins', 'Layouts', 'Atlas', 'Atlas.lua');
-// Our skins and layouts live in Polestar_Skins since 0.4.3 (#3507): the files a test loads, alone.
+const LAYOUT = path.join(ADDONS, 'HopHopQuest_Skins', 'Layouts', 'Atlas', 'Atlas.lua');
+// Our skins and layouts live in HopHopQuest_Skins since 0.4.3 (#3507): the files a test loads, alone.
 const SKIN_ATLAS = 'Skins/Atlas/Atlas.lua';
 const LAYOUT_ATLAS = 'Layouts/Atlas/Atlas.lua';
-const own = (...files) => ({ name: 'Polestar_Skins', files });
-const SKINS_TOC = path.join(ADDONS, 'Polestar_Skins', 'Polestar_Skins.toc');
+const own = (...files) => ({ name: 'HopHopQuest_Skins', files });
+const SKINS_TOC = path.join(ADDONS, 'HopHopQuest_Skins', 'HopHopQuest_Skins.toc');
 const luaPath = (p) => JSON.stringify(p);
 
 test('the Atlas skin registers as given and is legible', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS)],
 		login: true,
 		script: `
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local notes = {}
-for _, l in ipairs(Polestar.DebugLog(800)) do
+for _, l in ipairs(HopHopQuest.DebugLog(800)) do
 	if tostring(l):find("skin atlas (", 1, true) then notes[#notes + 1] = tostring(l) end
 end
-Polestar.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.skin", "atlas")
 emit({ inUse = T.SkinId(), notes = #notes, legible = T.Legibility(T.Palette()) >= 1 })`,
 	}).emitted;
 	assert.deepEqual(out, { inUse: 'atlas', notes: 0, legible: true });
@@ -41,9 +41,9 @@ const GUIDE = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({
 	id = "test/atlas", pack = "test", title = "Atlas", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ goals = {
@@ -58,17 +58,17 @@ stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)`;
 
 const RUN_HOOKS = (compact) => `${GUIDE}
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local spec
 local register = T.RegisterLayout
 T.RegisterLayout = function(id, s) spec = s; spec.id = id; return true end
 local chunk = assert(loadfile(${luaPath(LAYOUT)}))
-chunk("Polestar_Skins", {})
+chunk("HopHopQuest_Skins", {})
 T.RegisterLayout = register
-Polestar.Set("ui.skin", "atlas")
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.compact", ${compact})
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.compact", ${compact})
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)
 local h, parts = spec.hooks, T.GuideParts()
 local ran = {}
@@ -101,12 +101,12 @@ run("guideAnchor")
 run("card", nil, "headsupGap")
 run("guideTitle", parts.nav, parts)
 spec.onLeave()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)
 emit({ id = spec.id, api = spec.api, ran = #ran, rows = #(parts.rows or {}), person = parts.person ~= nil })`;
 
 test('the Atlas layout hooks run on the window parts without raising', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', own(SKIN_ATLAS)], script: RUN_HOOKS(false) }).emitted;
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest', own(SKIN_ATLAS)], script: RUN_HOOKS(false) }).emitted;
 	assert.equal(out.id, 'atlas');
 	assert.equal(out.api, 2);
 	assert.ok(out.ran > 5, `hooks ran: ${out.ran}`);
@@ -114,23 +114,23 @@ test('the Atlas layout hooks run on the window parts without raising', () => {
 });
 
 test('the Atlas layout hooks run in compact mode without raising', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', own(SKIN_ATLAS)], script: RUN_HOOKS(true) }).emitted;
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest', own(SKIN_ATLAS)], script: RUN_HOOKS(true) }).emitted;
 	assert.ok(out.ran > 5, `hooks ran: ${out.ran}`);
 });
 
 // Full mode's air (the player's gaps, guideWindow.*: Atlas's defaults, and
 // the step header): the tip further under the goals with more room round its
 // text, the XP row a few px shorter, the title further down; the rail rows
-// and under Up next as Polestar. Compact mode keeps Polestar's own gaps and
+// and under Up next as HopHopQuest. Compact mode keeps HopHopQuest's own gaps and
 // the header's.
 test('the Atlas layout opens up its gaps in full mode only', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.upcoming", 2)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.upcoming", 2)
 T.SetLayout("atlas")
 local function draw()
 	GF.Layout()
@@ -146,9 +146,9 @@ draw()
 local out = { cap = T.HasCapability("surfaces.guideSpace"), full = space(), fullH = person:GetHeight() }
 out.keys = {}
 for _, k in ipairs({ "stepSpace", "titleSpace", "tipSpace", "tipPadding", "upRowHeight", "lastRowHeight", "xpRowHeight" }) do
-	out.keys[#out.keys + 1] = Polestar.Get("guideWindow." .. k)
+	out.keys[#out.keys + 1] = HopHopQuest.Get("guideWindow." .. k)
 end
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 draw()
 out.compact, out.compactH = space(), person:GetHeight()
 out.failed = T.LayoutInfo("atlas").failed or false
@@ -158,10 +158,10 @@ out.own = space()
 emit(out)`,
 	}).emitted;
 	assert.equal(out.cap, true);
-	assert.deepEqual(out.keys, [9, 4, 9, 8, false, false, 26], "Atlas's defaults for the player's gaps; the rows keep Polestar's");
-	assert.deepEqual(out.full, [10, 10, 8, 9, 26, 10], "full mode: rows and under Up next as Polestar, the tip's room and gap and the XP row Atlas's defaults (whole sizes, whatever Polestar's own)");
-	assert.deepEqual(out.compact, [10, 10, 10, 10, 10, 10], "compact mode: Polestar's own");
-	assert.deepEqual(out.own, [10, 10, 10, 10, 10, 10], "Polestar's own layout: its own");
+	assert.deepEqual(out.keys, [9, 4, 9, 8, false, false, 26], "Atlas's defaults for the player's gaps; the rows keep HopHopQuest's");
+	assert.deepEqual(out.full, [10, 10, 8, 9, 26, 10], "full mode: rows and under Up next as HopHopQuest, the tip's room and gap and the XP row Atlas's defaults (whole sizes, whatever HopHopQuest's own)");
+	assert.deepEqual(out.compact, [10, 10, 10, 10, 10, 10], "compact mode: HopHopQuest's own");
+	assert.deepEqual(out.own, [10, 10, 10, 10, 10, 10], "HopHopQuest's own layout: its own");
 	assert.equal(out.fullH - out.compactH, 2, 'the title: 9 over it (10 in compact mode); its line 4 under it, 7 over the goals (8 under it in compact mode)');
 	assert.equal(out.failed, false);
 });
@@ -172,10 +172,10 @@ emit(out)`,
 test("under Atlas the step number is three quarters of its size, the arrows round it and the title up to it", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local nav = T.GuideParts().nav
 local function read()
@@ -191,11 +191,11 @@ local function read()
 	local _, next = nav.Next:GetPoint(1)
 	return { size = size, w = nav.Steps:GetWidth(), cw = nav.Steps.Count:GetWidth(), title = title or false, next = next == nav.Steps.Count }
 end
-local out = { key = Polestar.Get("guideWindow.stepNumberSize") }
+local out = { key = HopHopQuest.Get("guideWindow.stepNumberSize") }
 out.atlas = read()
-Polestar.Set("guideWindow.stepNumberSize", 1)
+HopHopQuest.Set("guideWindow.stepNumberSize", 1)
 out.full = read()
-Polestar.Set("guideWindow.stepNumberSize", Polestar.GetDefault("guideWindow.stepNumberSize"))
+HopHopQuest.Set("guideWindow.stepNumberSize", HopHopQuest.GetDefault("guideWindow.stepNumberSize"))
 out.reset = read()
 out.failed = T.LayoutInfo("atlas").failed or false
 emit(out)`,
@@ -216,10 +216,10 @@ emit(out)`,
 test("under Atlas the player's gaps win in full mode, compact keeps its own, a reset gives Atlas's back", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local person = T.GuideParts().person
 local function draw()
@@ -228,18 +228,18 @@ local function draw()
 end
 local function read() draw(); return { GF.Space("tipPad", 10), GF.Space("tipGap", 10), GF.Space("xpRow", 10), GF.Space("upRow", 10), person:GetHeight() } end
 local out = { atlas = read() }
-Polestar.Set("guideWindow.tipPadding", 3)
-Polestar.Set("guideWindow.tipSpace", 0)
-Polestar.Set("guideWindow.xpRowHeight", 30)
-Polestar.Set("guideWindow.upRowHeight", 20)
-Polestar.Set("guideWindow.stepSpace", 20)
-Polestar.Set("guideWindow.titleSpace", 30)
+HopHopQuest.Set("guideWindow.tipPadding", 3)
+HopHopQuest.Set("guideWindow.tipSpace", 0)
+HopHopQuest.Set("guideWindow.xpRowHeight", 30)
+HopHopQuest.Set("guideWindow.upRowHeight", 20)
+HopHopQuest.Set("guideWindow.stepSpace", 20)
+HopHopQuest.Set("guideWindow.titleSpace", 30)
 out.mine = read()
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 out.compact = read()
-Polestar.Set("ui.compact", false)
+HopHopQuest.Set("ui.compact", false)
 for _, k in ipairs({ "stepSpace", "titleSpace", "tipSpace", "tipPadding", "upRowHeight", "lastRowHeight", "xpRowHeight" }) do
-	Polestar.Set("guideWindow." .. k, Polestar.GetDefault("guideWindow." .. k))
+	HopHopQuest.Set("guideWindow." .. k, HopHopQuest.GetDefault("guideWindow." .. k))
 end
 out.reset = read()
 out.failed = T.LayoutInfo("atlas").failed or false
@@ -247,7 +247,7 @@ emit(out)`,
 	}).emitted;
 	assert.deepEqual(out.mine.slice(0, 4), [3, 0, 30, 20], "the player's values, whole sizes");
 	assert.equal(out.mine[4] - out.atlas[4], (20 - 9) + (30 - 4), 'the title 11 lower, its line 26 further under it');
-	assert.deepEqual(out.compact.slice(0, 4), [10, 10, 10, 10], "compact mode: Polestar's own, the player's gaps aside");
+	assert.deepEqual(out.compact.slice(0, 4), [10, 10, 10, 10], "compact mode: HopHopQuest's own, the player's gaps aside");
 	assert.deepEqual(out.reset, out.atlas, "a reset: Atlas's defaults again");
 	assert.equal(out.failed, false);
 });
@@ -258,10 +258,10 @@ emit(out)`,
 test('without a Journey the window keeps its own bottom border, never a solid line', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local function draw()
 	GF.Layout()
@@ -278,7 +278,7 @@ end
 local out = { painted = foot() }
 -- The joined Journey's seam, then none: Atlas's guideLayout with the card
 -- under the window shown, then hidden.
-local h = Polestar.ThemeInternal.LAYOUTS.atlas.hooks
+local h = HopHopQuest.ThemeInternal.LAYOUTS.atlas.hooks
 local parts = T.GuideParts()
 local J = CreateFrame("Frame", nil, F)
 J:SetHeight(40)
@@ -301,16 +301,16 @@ emit(out)`,
 
 // The XP row under Atlas: its line starts at the card's text column, so the
 // row takes its second line when the line wraps in Atlas's room (GF.Space
-// "xpRoom"), not Polestar's. The level and its percent are parts of the
+// "xpRoom"), not HopHopQuest's. The level and its percent are parts of the
 // core's own line, so Atlas puts nothing before it.
 test('the Atlas XP row grows by a line when its whole text wraps', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-local Q = Polestar.QoL
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+local Q = HopHopQuest.QoL
 Q.GetXPStats = function() return { rate = 1 } end
 T.SetLayout("atlas")
 GF.Layout()
@@ -334,17 +334,17 @@ local out = { room = room, own = own, h = GF.XPHeight(width), one = one }
 xp.psLine = "x"
 xp.Text:SetText("x")
 out.short = GF.XPHeight(width)
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 out.compactRoom = GF.Space("xpRoom", own, width)
-Polestar.Set("ui.compact", false)
+HopHopQuest.Set("ui.compact", false)
 T.SetLayout()
-out.polestar = { GF.Space("xpRoom", own, width), GF.XPHeight(width), GF.XPROW.h }
+out.hophopquest = { GF.Space("xpRoom", own, width), GF.XPHeight(width), GF.XPROW.h }
 emit(out)`,
 	}).emitted;
-	assert.ok(out.room > 0 && out.room !== out.own, `Atlas answers its own room: ${out.room} (Polestar's ${out.own})`);
+	assert.ok(out.room > 0 && out.room !== out.own, `Atlas answers its own room: ${out.room} (HopHopQuest's ${out.own})`);
 	assert.ok(out.h > out.one, `a line past the room takes a second line: ${out.h} over ${out.one}`);
 	assert.equal(out.short, out.one, 'a short line keeps one line');
-	assert.equal(out.polestar[0], out.own, "Polestar's own layout: its own room");
+	assert.equal(out.hophopquest[0], out.own, "HopHopQuest's own layout: its own room");
 });
 
 // The XP line's switch (guideWindow.xpLine, #3304) under Atlas too: off, the
@@ -353,11 +353,11 @@ emit(out)`,
 test('under Atlas the XP line switch takes the level and percent with it and leaves Boosted Rest', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-local Q = Polestar.QoL
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+local Q = HopHopQuest.QoL
 local stats = { rate = 48000, timeToLevel = 30, maxed = false }
 Q.GetXPStats = function() return stats end
 Q.Duration = function() return "30s" end
@@ -373,11 +373,11 @@ local function row()
 	return { shown = GF.xp:IsShown(), text = GF.xp:IsShown() and GF.xp.Text:GetText() or false }
 end
 local out = { on = row() }
-Polestar.Set("guideWindow.xpLine", false)
+HopHopQuest.Set("guideWindow.xpLine", false)
 out.off = row()
 rest = { "Boosted Rest 12m" }
 out.rest = row()
-Polestar.Set("guideWindow.xpLine", true)
+HopHopQuest.Set("guideWindow.xpLine", true)
 rest = nil
 out.back = row()
 emit(out)`,
@@ -394,12 +394,12 @@ emit(out)`,
 test('the Atlas goal rows draw no quest level', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-Polestar.Levels = Polestar.Levels or {}
-Polestar.Levels.QuestLevel = function() return 24 end
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Levels = HopHopQuest.Levels or {}
+HopHopQuest.Levels.QuestLevel = function() return 24 end
 T.SetLayout("atlas")
 if GF.Render then GF.Render() end
 GF.Layout()
@@ -432,25 +432,25 @@ emit(out)`,
 
 // The real thing: the layout addon registers, SetLayout picks it, the window
 // draws in normal and compact mode with nothing failed, another skin's tokens
-// colour it, and SetLayout() gives Polestar's own layout back.
+// colour it, and SetLayout() gives HopHopQuest's own layout back.
 test('the Atlas layout registers, draws under another skin and leaves', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, 'Skins/Beacon/Beacon.lua', LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, 'Skins/Beacon/Beacon.lua', LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local function hex(c) return string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
 local function draw()
-	Polestar.UI.GuideFrame.Layout()
-	if Polestar.UI.GuideFrame.Render then Polestar.UI.GuideFrame.Render() end
+	HopHopQuest.UI.GuideFrame.Layout()
+	if HopHopQuest.UI.GuideFrame.Render then HopHopQuest.UI.GuideFrame.Render() end
 	stub.advance(1)
 end
 local refused = {}
-for _, l in ipairs(Polestar.DebugLog(800)) do
+for _, l in ipairs(HopHopQuest.DebugLog(800)) do
 	if tostring(l):find("layout atlas (", 1, true) then refused[#refused + 1] = tostring(l) end
 end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "beacon")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.skin", "beacon")
 draw()
 local beacon = hex(T.Palette().accent)
 local info = T.LayoutInfo("atlas")
@@ -466,33 +466,33 @@ local function skip() return nav.Skip:IsShown() and true or false end
 local function report() return nav.Report:IsShown() and true or false end
 out.switches = { skip(), report() }
 -- Atlas's defaults (spec.defaults) start Report off; the player's choice wins.
-Polestar.Set("guideWindow.reportButton", true)
+HopHopQuest.Set("guideWindow.reportButton", true)
 draw()
 out.switches[3] = report()
 -- Atlas starts with tabs on, as the icon strip down the left; the player's style wins.
-out.tabs = { Polestar.Get("guideWindow.tabs"), Polestar.Get("guideWindow.tabStyle") }
-Polestar.Set("guideWindow.tabStyle", "edge")
-out.tabs[3] = Polestar.Get("guideWindow.tabStyle")
-Polestar.Set("guideWindow.tabStyle", "strip")
-Polestar.Set("guideWindow.rules", false)
-Polestar.Set("guideWindow.skipButton", false)
-Polestar.Set("guideWindow.reportButton", false)
+out.tabs = { HopHopQuest.Get("guideWindow.tabs"), HopHopQuest.Get("guideWindow.tabStyle") }
+HopHopQuest.Set("guideWindow.tabStyle", "edge")
+out.tabs[3] = HopHopQuest.Get("guideWindow.tabStyle")
+HopHopQuest.Set("guideWindow.tabStyle", "strip")
+HopHopQuest.Set("guideWindow.rules", false)
+HopHopQuest.Set("guideWindow.skipButton", false)
+HopHopQuest.Set("guideWindow.reportButton", false)
 draw()
 out.off = { rule(), skip(), report() }
-Polestar.Set("guideWindow.rules", true)
-Polestar.Set("guideWindow.skipButton", true)
-Polestar.Set("guideWindow.reportButton", true)
+HopHopQuest.Set("guideWindow.rules", true)
+HopHopQuest.Set("guideWindow.skipButton", true)
+HopHopQuest.Set("guideWindow.reportButton", true)
 draw()
 out.skipLabel = nav.Skip.Label:IsShown() and true or false
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 draw()
-Polestar.Set("ui.compact", false)
-Polestar.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.compact", false)
+HopHopQuest.Set("ui.skin", "atlas")
 draw()
 out.atlasAccent = hex(T.Palette().accent)
 out.failed = T.LayoutInfo("atlas").failed or false
 T.SetLayout()
-Polestar.Set("ui.skin", "beacon")
+HopHopQuest.Set("ui.skin", "beacon")
 draw()
 out.back = T.LayoutId() or false
 out.rule[2] = rule()
@@ -507,7 +507,7 @@ emit(out)`,
 	assert.deepEqual(out.inUse, ['atlas', 'beacon', true], "the layout in use, Beacon's tokens on top");
 	assert.equal(out.atlasAccent, 'e6ba66', "the Atlas skin's own accent");
 	assert.equal(out.failed, false, 'no hook failed in normal or compact mode');
-	assert.equal(out.back, false, "Polestar's own layout again");
+	assert.equal(out.back, false, "HopHopQuest's own layout again");
 	assert.deepEqual(out.rule, [true, true], 'the header keeps its rule (guideWindow.rules) under Atlas and after');
 	assert.deepEqual(out.switches, [true, false, true], "Skip shows, Report starts off by Atlas's default, the player's choice turns it on");
 	assert.deepEqual(out.tabs, [true, 'strip', 'edge'], "tabs on as the left icon strip by Atlas's default, the player's style wins");
@@ -518,31 +518,31 @@ emit(out)`,
 // The layout's hooks, captured from a stand-in RegisterLayout, with the
 // window on screen: `h` the hooks, `parts` the window's parts.
 const HOOKS = `${GUIDE}
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local spec
 local register = T.RegisterLayout
 T.RegisterLayout = function(id, s) spec = s; return true end
-assert(loadfile(${luaPath(LAYOUT)}))("Polestar_Skins", {})
+assert(loadfile(${luaPath(LAYOUT)}))("HopHopQuest_Skins", {})
 T.RegisterLayout = register
-Polestar.Set("ui.skin", "atlas")
-Polestar.Set("ui.shown", true)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)
 local h, parts = spec.hooks, T.GuideParts()`;
 
-const hooks = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar', own(SKIN_ATLAS)], script: `${HOOKS}\n${script}` }).emitted[0];
+const hooks = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest', own(SKIN_ATLAS)], script: `${HOOKS}\n${script}` }).emitted[0];
 
 test('an area goal loses its spots line, and on the rail its next-spot button', () => {
 	const out = hooks(`
 local row = parts.rows[1]
 local goal = { index = 1, t = "kill", text = "Kill Rockjaw Trogg", subject = "Rockjaw Trogg", spots = 12, spread = true, status = "active", quest = 7 }
-local area = Polestar.UI.AreaLine(goal)
+local area = HopHopQuest.UI.AreaLine(goal)
 row.Sub:SetText("Ask the guard first\\n" .. area)
 row.Sub:Show()
 row.Alt:Show()
 h.guideRow(row, goal, { current = true })
 local railSub, railAlt = row.Sub:GetText(), row.Alt:IsShown()
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 row.Sub:SetText(area)
 row.Sub:Show()
 row.Alt:Show()
@@ -557,10 +557,10 @@ emit({ area = area ~= nil, sub = railSub, rail = railAlt, compactAlt = row.Alt:I
 
 test("While you're here keeps its line: no step line or × of its own, the count by the distance", () => {
 	const out = hooks(`
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local r = GF.HereRow(1)
 r.psView, r.psOff = { step = 7, index = 1 }, nil
-Polestar.UI.SetCounted(r.Text, "Kill Small Crag Boar 2/12")
+HopHopQuest.UI.SetCounted(r.Text, "Kill Small Crag Boar 2/12")
 r.Sub:SetText("Step 7")
 r.Sub:Show()
 r.Dist:SetText("80 yd")
@@ -586,8 +586,8 @@ emit({ text = first[1], sub = first[2], close = first[3], count = own or false, 
 
 test('an Up next row not laid out yet takes Up next width, not the narrowest', () => {
 	const out = hooks(`
-Polestar.Set("ui.upcoming", 3)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.Set("ui.upcoming", 3)
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)
 local rows = {}
 for _, r in ipairs({ parts.upnext:GetChildren() }) do if rawget(r, "psIndex") then rows[#rows + 1] = r end end
@@ -608,13 +608,13 @@ emit({ rows = #rows, text = math.floor(r.Text:GetWidth() + 0.5) })`);
 test('on the rail a folded Up next shows its heading and no rows; a click on it opens it to rows without one', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.upcoming", 2)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.upcoming", 2)
 T.SetLayout("atlas")
-Polestar.Set("ui.upcomingOpen", false)
+HopHopQuest.Set("ui.upcomingOpen", false)
 local up = T.GuideParts().upnext
 local function draw()
 	GF.Layout()
@@ -631,7 +631,7 @@ draw()
 local out = { folded = look() }
 up.Toggle:GetScript("OnClick")(up.Toggle)
 draw()
-out.open, out.setting = look(), Polestar.Get("ui.upcomingOpen")
+out.open, out.setting = look(), HopHopQuest.Get("ui.upcomingOpen")
 out.failed = T.LayoutInfo("atlas").failed or false
 emit(out)`,
 	}).emitted;
@@ -644,48 +644,48 @@ emit(out)`,
 });
 
 // Atlas's defaults may name any setting but the layout and the skin: Up next
-// starts open on the rail (ui.upcomingOpen, off in Polestar's own layout),
+// starts open on the rail (ui.upcomingOpen, off in HopHopQuest's own layout),
 // the player's own choice still wins, and ui.skin is refused.
 test('Atlas opens Up next by default, the player\'s choice wins, a layout cannot default the skin', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T = Polestar.Theme
-local out = { before = Polestar.Get("ui.upcomingOpen") }
+local T = HopHopQuest.Theme
+local out = { before = HopHopQuest.Get("ui.upcomingOpen") }
 T.SetLayout("atlas")
-out.atlas = Polestar.Get("ui.upcomingOpen")
-Polestar.Set("ui.upcomingOpen", false)
-out.player = Polestar.Get("ui.upcomingOpen")
+out.atlas = HopHopQuest.Get("ui.upcomingOpen")
+HopHopQuest.Set("ui.upcomingOpen", false)
+out.player = HopHopQuest.Get("ui.upcomingOpen")
 out.failed = T.LayoutInfo("atlas").failed or false
-local ok, why = T.RegisterLayout("probe", { addon = "Polestar_Layout_Atlas", name = "Probe", defaults = { ["ui.skin"] = "atlas" } })
+local ok, why = T.RegisterLayout("probe", { addon = "HopHopQuest_Layout_Atlas", name = "Probe", defaults = { ["ui.skin"] = "atlas" } })
 out.skinOk, out.skinWhy = ok or false, why
 emit(out)`,
 	}).emitted;
 	assert.equal(out.failed, false);
-	assert.equal(out.before, false, "Polestar's own default: folded");
+	assert.equal(out.before, false, "HopHopQuest's own default: folded");
 	assert.equal(out.atlas, true, "Atlas's default: open");
 	assert.equal(out.player, false, "the player's choice wins");
 	assert.equal(out.skinOk, false);
 	assert.match(String(out.skinWhy), /not a setting a layout can default/);
 });
 
-// The steps before (guideWindow.lastSteps, Polestar's part `last`): 1 by
+// The steps before (guideWindow.lastSteps, HopHopQuest's part `last`): 1 by
 // Atlas's default, each row on the rail with a node of its own, done or
 // skipped, the oldest on top; never more than come before; the player's count
 // wins, a reset goes back to Atlas's; none in compact mode or under
-// Polestar's own layout (0 by default).
+// HopHopQuest's own layout (0 by default).
 test('the steps before show on the rail: as many as asked and come before, done or skipped, oldest on top', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({
 	id = "test/before", pack = "test", title = "Before", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } },
@@ -697,18 +697,18 @@ Polestar.RegisterGuide({
 })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local T, E = Polestar.Theme, Polestar.Engine
+local T, E = HopHopQuest.Theme, HopHopQuest.Engine
 local function draw()
-	Polestar.UI.GuideFrame.Layout()
-	if Polestar.UI.GuideFrame.Render then Polestar.UI.GuideFrame.Render() end
+	HopHopQuest.UI.GuideFrame.Layout()
+	if HopHopQuest.UI.GuideFrame.Render then HopHopQuest.UI.GuideFrame.Render() end
 	stub.advance(1)
 end
 local function accept(q, title)
 	stub.world.accept(q, {}, title)
 	stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.skin", "atlas")
 T.SetLayout("atlas")
 draw()
 local parts = T.GuideParts()
@@ -742,7 +742,7 @@ local out = { first = state() }
 accept(7, "Kobold Camp Cleanup")
 draw()
 out.atlas = state()
-Polestar.Set("guideWindow.lastSteps", 3)
+HopHopQuest.Set("guideWindow.lastSteps", 3)
 draw()
 out.two = state()
 accept(33, "Wolves Across the Border")
@@ -751,16 +751,16 @@ accept(783, "A Threat Within")
 draw()
 out.step = E.GetStepIndex()
 out.three = state()
-Polestar.Set("guideWindow.lastSteps", 0)
+HopHopQuest.Set("guideWindow.lastSteps", 0)
 draw()
 out.zero = state()
-Polestar.Set("guideWindow.lastSteps", nil)
+HopHopQuest.Set("guideWindow.lastSteps", nil)
 draw()
 out.back = state()
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 draw()
 out.compact = state()
-Polestar.Set("ui.compact", false)
+HopHopQuest.Set("ui.compact", false)
 T.SetLayout()
 draw()
 out.house = state()
@@ -779,25 +779,25 @@ emit(out)`,
 	assert.equal(out.zero.n, 0, '0 turns them off');
 	assert.deepEqual(out.back.rows.map((r) => r.index), [4], "reset: Atlas's 1, the newest");
 	assert.equal(out.compact.n, 0, 'compact mode leaves them out');
-	assert.equal(out.house.n, 0, "Polestar's own layout: 0 by default");
+	assert.equal(out.house.n, 0, "HopHopQuest's own layout: 0 by default");
 });
 
 // Under Atlas nothing extra sits in the window: Along the way, a banner
 // notice (Looking ahead) and the party line each go on a card above it, and
-// leave no heading or gap behind; under Polestar's own layout each stays in
+// leave no heading or gap behind; under HopHopQuest's own layout each stays in
 // the window as before.
 const OUTSIDE = (layout) => `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-local E = Polestar.Engine
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+local E = HopHopQuest.Engine
 E.GetAlong = function()
 	return { { index = 1, title = "Boars", goals = {
 		{ index = 1, step = 1, t = "loot", text = "Collect Chunk of Boar Meat", status = "active", optional = true, progress = { cur = 6, max = 10 }, map = 1429, x = 0.48, y = 0.44 },
 		{ index = 2, step = 1, t = "loot", text = "Collect Stolen Blasting Powder", status = "active", progress = { cur = 3, max = 16 }, map = 1429, x = 0.5, y = 0.5 },
 	} } }
 end
-Polestar.Party = Polestar.Party or {}
-Polestar.Party.StepLine = function() return "2 of 3 on this step" end
-Polestar.Set("ui.shown", true)
+HopHopQuest.Party = HopHopQuest.Party or {}
+HopHopQuest.Party.StepLine = function() return "2 of 3 on this step" end
+HopHopQuest.Set("ui.shown", true)
 ${layout ? `T.SetLayout("${layout}")` : 'T.SetLayout()'}
 E.Goto(3)
 local function draw()
@@ -837,7 +837,7 @@ emit({
 
 const outside = (layout) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+	addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 	script: OUTSIDE(layout),
 }).emitted[0];
 
@@ -865,7 +865,7 @@ test('under Atlas the party line is a card above the window', () => {
 	assert.deepEqual(outside('atlas').party, [false, true]);
 });
 
-test("Polestar's own layout keeps Along the way, the banner and the party line in the window", () => {
+test("HopHopQuest's own layout keeps Along the way, the banner and the party line in the window", () => {
 	const out = outside(null);
 	assert.deepEqual(out.along, [true, true, 'Along the way']);
 	assert.match(out.rows[0][0], /6\/10/, 'the count stays in the line');
@@ -907,7 +907,7 @@ local function state(row)
 	return { n = n, w = t:GetWidth(), y = y }
 end`;
 
-const TARGET_BAR = (v) => `Polestar.Set("guideWindow.targetBar", ${v})`;
+const TARGET_BAR = (v) => `HopHopQuest.Set("guideWindow.targetBar", ${v})`;
 
 test("on the rail the arrow on the step's title is a ring round its node, not the bar", () => {
 	const out = hooks(`${AIM}
@@ -916,10 +916,10 @@ person.Mark:Show()
 h.guideLayout(parts)
 local h18 = halo()
 local aimed = { tex = person.Mark:GetTexture() ~= nil, w = h18 and h18:GetWidth(), c = h18 and { h18:GetVertexColor() } }
-local accent = { Polestar.Theme.Accent() }
+local accent = { HopHopQuest.Theme.Accent() }
 person.Mark:Hide()
 local plain = { halo = halo() ~= nil, ring = plainRing() ~= nil }
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 person.Mark:Show()
 h.guideLayout(parts)
 emit({ aimed = aimed, accent = accent, plain = plain, compactTex = person.Mark:GetTexture() ~= nil, compactHalo = halo() ~= nil })`);
@@ -939,7 +939,7 @@ const withSteps = (src, steps) => src.replace(/steps = \{[\s\S]*?\n\t\},\n\}\)/,
 const GOTO_STEPS = '\t\t{ goals = { { t = "goto", map = 1429, x = 0.40, y = 0.30, text = "Go to the hill" } } },';
 const TWO_STEPS = '\t\t{ goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" }, { t = "accept", quest = 33, title = "Wolves Across the Border", npc = 197, npcName = "Marshal McBride" } } },';
 const guideHooks = (steps) => (script) => runAddon({
-	stubs: ['stub_world.lua'], addons: ['Polestar', own(SKIN_ATLAS)],
+	stubs: ['stub_world.lua'], addons: ['HopHopQuest', own(SKIN_ATLAS)],
 	script: `${withSteps(HOOKS, steps)}\n${script}`,
 }).emitted[0];
 const gotoHooks = guideHooks(GOTO_STEPS);
@@ -980,21 +980,21 @@ test("the ring reads against a warm class accent and keeps the quest colour on a
 	const run = (setup) => hooks(`${AIM}
 ${setup}
 ${TARGET_BAR(false)}
-Polestar.Theme.Refresh()
+HopHopQuest.Theme.Refresh()
 person.Mark:Show()
 h.guideLayout(parts)
-local ar, ag, ab = Polestar.Theme.Accent()
-local qr, qg, qb = Polestar.Theme.Color("quest")
+local ar, ag, ab = HopHopQuest.Theme.Accent()
+local qr, qg, qb = HopHopQuest.Theme.Color("quest")
 emit({ ring = { halo():GetVertexColor() }, accent = { ar, ag, ab }, quest = { qr, qg, qb } })`);
 	const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-	const rogue = run(`Polestar.Set("ui.classAccent", true); UnitClass = function() return "Rogue", "ROGUE", 4 end; RAID_CLASS_COLORS = { ROGUE = { r = 1, g = 0.96, b = 0.41 } }`);
+	const rogue = run(`HopHopQuest.Set("ui.classAccent", true); UnitClass = function() return "Rogue", "ROGUE", 4 end; RAID_CLASS_COLORS = { ROGUE = { r = 1, g = 0.96, b = 0.41 } }`);
 	assert.ok(dist(rogue.ring, rogue.accent) >= 0.25, `ring ${rogue.ring} against accent ${rogue.accent}`);
-	const paladin = run(`Polestar.Set("ui.classAccent", true); UnitClass = function() return "Paladin", "PALADIN", 2 end; RAID_CLASS_COLORS = { PALADIN = { r = 0.96, g = 0.55, b = 0.73 } }`);
+	const paladin = run(`HopHopQuest.Set("ui.classAccent", true); UnitClass = function() return "Paladin", "PALADIN", 2 end; RAID_CLASS_COLORS = { PALADIN = { r = 0.96, g = 0.55, b = 0.73 } }`);
 	assert.ok(dist(paladin.ring, paladin.quest) < 0.01, `paladin keeps quest: ${paladin.ring}`);
 	const gold = run('');
 	assert.ok(dist(gold.ring, gold.accent) >= 0.25, `house gold: ring ${gold.ring} against accent ${gold.accent}`);
 	assert.ok(dist(gold.ring, [0.58, 0.79, 1]) < 0.01, `house gold falls back to the npc blue: ${gold.ring}`);
-	const halo = run('Polestar.Set("ui.skin", "halo")');
+	const halo = run('HopHopQuest.Set("ui.skin", "halo")');
 	assert.ok(dist(halo.ring, halo.accent) >= 0.25, `FFD100 skin: ring ${halo.ring} against accent ${halo.accent}`);
 });
 
@@ -1004,7 +1004,7 @@ emit({ ring = { halo():GetVertexColor() }, accent = { ar, ag, ab }, quest = { qr
 // style draws no fills and shows the bar instead; the target bar off, nothing.
 // The person's light stays dark: the rail's ring marks the title.
 const AIM_LOOK = `
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local function look(r)
 	local m = rawget(r, "Mark")
 	local l = m and rawget(m, "psLit")
@@ -1021,22 +1021,22 @@ local function look(r)
 end
 local function looks(r)
 	local out = { opaque = look(r) }
-	Polestar.Set("ui.style", "transparent"); out.clear = look(r)
-	Polestar.Set("ui.style", "standard")
-	Polestar.Set("guideWindow.targetBarColor", { 1, 0, 0 }); out.colour = look(r)
-	Polestar.Set("guideWindow.targetBarColor", false)
-	Polestar.Set("guideWindow.targetBar", false); out.off = look(r)
-	Polestar.Set("guideWindow.targetBar", true)
+	HopHopQuest.Set("ui.style", "transparent"); out.clear = look(r)
+	HopHopQuest.Set("ui.style", "standard")
+	HopHopQuest.Set("guideWindow.targetBarColor", { 1, 0, 0 }); out.colour = look(r)
+	HopHopQuest.Set("guideWindow.targetBarColor", false)
+	HopHopQuest.Set("guideWindow.targetBar", false); out.off = look(r)
+	HopHopQuest.Set("guideWindow.targetBar", true)
 	return out
 end`;
 const live = (steps, script) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+	addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 	script: `${steps ? withSteps(GUIDE, steps) : GUIDE}
-local T = Polestar.Theme
-Polestar.Set("ui.shown", true)
+local T = HopHopQuest.Theme
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
-Polestar.UI.GuideFrame.Layout(); if Polestar.UI.GuideFrame.Render then Polestar.UI.GuideFrame.Render() end; stub.advance(1)
+HopHopQuest.UI.GuideFrame.Layout(); if HopHopQuest.UI.GuideFrame.Render then HopHopQuest.UI.GuideFrame.Render() end; stub.advance(1)
 ${AIM_LOOK}
 ${script}`,
 }).emitted[0];
@@ -1054,7 +1054,7 @@ const washed = (out, what) => {
 test('under Atlas the aimed Go to line is lit, not underlined; transparent shows the bar; off shows nothing', () => {
 	const out = live(GOTO_STEPS, `
 local r = GF.rows[1]
-emit({ looks = looks(r), bar = Polestar.Get("guideWindow.targetBar"), failed = T.LayoutInfo("atlas").failed or false })`);
+emit({ looks = looks(r), bar = HopHopQuest.Get("guideWindow.targetBar"), failed = T.LayoutInfo("atlas").failed or false })`);
 	assert.equal(out.failed, false);
 	assert.equal(out.bar, true, 'Atlas leaves the target bar on');
 	washed(out.looks, 'Go to');
@@ -1080,7 +1080,7 @@ emit(out)`);
 
 test("under Atlas the aimed card row (Along the way, While you're here) is lit the same", () => {
 	const out = live(null, `
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.GetAlong = function()
 	return { { index = 1, title = "Boars", goals = {
 		{ index = 1, step = 1, t = "loot", text = "Collect Chunk of Boar Meat", status = "active", progress = { cur = 6, max = 10 }, map = 1429, x = 0.48, y = 0.44 },
@@ -1092,7 +1092,7 @@ E.GetWhileHereList = function()
 end
 E.Goto(3)
 local target = { stepIndex = 1, goalIndex = 2, map = 1429, x = 0.5, y = 0.5 }
-Polestar.Nav.GetTarget = function() return target end
+HopHopQuest.Nav.GetTarget = function() return target end
 GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1); GF.Layout(); stub.advance(1)
 local aimed, other
 for _, r in ipairs(GF.alongRows) do
@@ -1132,10 +1132,10 @@ emit(out)`);
 test("under Atlas a notice's long jump link stays inside its card", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local banner = T.GuideParts().banner
 local label = banner.Jump.Label
@@ -1143,7 +1143,7 @@ label.GetStringWidth = label.GetUnboundedStringWidth
 local width = 260
 GF.LayoutBanner(width, true, "outlevel", { guideId = "test/atlas", title = "Western Elwynn, Westfall and the Road to Darkshire" })
 emit({
-	links = Polestar.Get("guideWindow.bannerLinks"),
+	links = HopHopQuest.Get("guideWindow.bannerLinks"),
 	link = banner.Jump:GetWidth(), label = label:GetWidth(), full = label:GetUnboundedStringWidth(),
 	shown = banner.Jump:IsShown(), width = width,
 })`,
@@ -1162,13 +1162,13 @@ emit({
 test('under Atlas the class card is handed to the layout, not stacked in the window', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF, UI = Polestar.Theme, Polestar.UI.GuideFrame, Polestar.UI
-Polestar.Set("ui.shown", true)
+local T, GF, UI = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame, HopHopQuest.UI
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local CC = UI.ClassCard
-local f = CreateFrame("Frame", nil, PolestarGuideFrame)
+local f = CreateFrame("Frame", nil, HopHopQuestGuideFrame)
 f:Show()
 CC.Layout = function() return 60 end
 CC.Frame = function() return f end
@@ -1184,7 +1184,7 @@ emit({ seen = seen == true })`,
 	assert.equal(out.seen, true, 'guidePlace "classCard" runs');
 });
 
-test('Atlas writes its caps labels through Polestar.Upper, so accents and Cyrillic rise too', () => {
+test('Atlas writes its caps labels through HopHopQuest.Upper, so accents and Cyrillic rise too', () => {
 	const src = require('node:fs').readFileSync(LAYOUT, 'utf8');
 	const raw = src.split('\n').filter((l) => /string\.upper\(|:upper\(\)/.test(l) && !/^function Core\.upper/.test(l));
 	assert.deepEqual(raw, [], 'caps go through Core.upper');
@@ -1193,34 +1193,34 @@ test('Atlas writes its caps labels through Polestar.Upper, so accents and Cyrill
 
 // Compact mode under Atlas is the full window with the current step alone:
 // the cards above (Still to do), the XP row and the Journey keep their places
-// (GF.Shows "along", "xp", "journey"); Polestar's own layout leaves them out.
+// (GF.Shows "along", "xp", "journey"); HopHopQuest's own layout leaves them out.
 // Done goals fold into "✓ N done" in compact mode (GF.Shows "done"), and in
 // full mode with Fold finished goals on (guideWindow.foldDone, #4450).
-test('Atlas compact mode keeps Still to do, the XP row and the Journey, folds done goals; Polestar compact leaves them out', () => {
+test('Atlas compact mode keeps Still to do, the XP row and the Journey, folds done goals; HopHopQuest compact leaves them out', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
 local function draw() GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1) end
 local function state()
 	-- A line for the XP row (the stub has no XP pace), laid out again.
 	GF.xp.psHas = true
 	GF.Layout()
-	return { along = GF.Shows("along", not Polestar.Get("ui.compact")), xpShows = GF.Shows("xp", not Polestar.Get("ui.compact")), journey = GF.Shows("journey", not Polestar.Get("ui.compact")),
+	return { along = GF.Shows("along", not HopHopQuest.Get("ui.compact")), xpShows = GF.Shows("xp", not HopHopQuest.Get("ui.compact")), journey = GF.Shows("journey", not HopHopQuest.Get("ui.compact")),
 		xp = GF.xp:IsShown(), done = GF.Shows("done", false) }
 end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.skin", "atlas")
 T.SetLayout("atlas")
 draw()
 local out = { full = state() }
 -- Fold finished goals (#4450): full mode folds them too.
-Polestar.Set("guideWindow.foldDone", true)
+HopHopQuest.Set("guideWindow.foldDone", true)
 draw()
 out.fullFold = GF.Shows("done", false)
-Polestar.Set("guideWindow.foldDone", false)
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("guideWindow.foldDone", false)
+HopHopQuest.Set("ui.compact", true)
 draw()
 out.compact = state()
 T.SetLayout()
@@ -1234,47 +1234,47 @@ emit(out)`,
 	assert.deepEqual([out.compact.along, out.compact.xpShows, out.compact.journey], [true, true, true], 'Atlas compact: the cards above (Still to do), the XP row and the Journey kept');
 	assert.equal(out.compact.xp, true, 'the XP row shows in compact mode');
 	assert.equal(out.full.done, true, 'full mode: done goals stay in place');
-	assert.equal(out.compact.done, false, 'Atlas compact: done goals fold into the done line, as Polestar\'s own');
+	assert.equal(out.compact.done, false, 'Atlas compact: done goals fold into the done line, as HopHopQuest\'s own');
 	assert.equal(out.fullFold, false, 'full mode with Fold finished goals on: done goals fold too');
-	assert.deepEqual([out.house.along, out.house.xpShows, out.house.journey, out.house.xp], [false, false, false, false], "Polestar's own compact: none");
+	assert.deepEqual([out.house.along, out.house.xpShows, out.house.journey, out.house.xp], [false, false, false, false], "HopHopQuest's own compact: none");
 });
 
 // The Atlas card in Presets carries a Beta tag, from its TOC
-// (## X-Polestar-Layout-Stage: beta), loaded or not.
+// (## X-HopHopQuest-Layout-Stage: beta), loaded or not.
 test('the Atlas layout preset is tagged beta', () => {
 	const toc = require('node:fs').readFileSync(SKINS_TOC, 'utf8');
 	const fields = [...toc.matchAll(/^## (X-[\w-]+):\s*(.*?)\s*$/gm)].map((m) => `[${JSON.stringify(m[1])}] = ${JSON.stringify(m[2])}`);
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(LAYOUT_ATLAS)],
 		login: true,
 		script: `
-stub.addons = { { name = "Polestar", loaded = true }, { name = "Polestar_Skins", loaded = true } }
-stub.addonMeta["Polestar_Skins"] = { ${fields.join(', ')} }
+stub.addons = { { name = "HopHopQuest", loaded = true }, { name = "HopHopQuest_Skins", loaded = true } }
+stub.addonMeta["HopHopQuest_Skins"] = { ${fields.join(', ')} }
 local stage
-for _, lp in ipairs(Polestar.Theme.LayoutPresets()) do if lp.id == "atlas" then stage = lp.stage end end
+for _, lp in ipairs(HopHopQuest.Theme.LayoutPresets()) do if lp.id == "atlas" then stage = lp.stage end end
 emit({ stage = stage or false })`,
 	}).emitted;
 	assert.deepEqual(out, { stage: 'beta' });
 });
 
 // The install's look page offers the guide window's layout when a layout
-// addon is installed: Polestar's own, then Atlas tagged Beta; picking it
+// addon is installed: HopHopQuest's own, then Atlas tagged Beta; picking it
 // puts it on.
 test('the install offers Atlas as the guide window layout, tagged Beta', () => {
 	const toc = require('node:fs').readFileSync(SKINS_TOC, 'utf8');
 	const fields = [...toc.matchAll(/^## (X-[\w-]+):\s*(.*?)\s*$/gm)].map((m) => `[${JSON.stringify(m[1])}] = ${JSON.stringify(m[2])}`);
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(LAYOUT_ATLAS)],
 		login: true,
 		script: `
-stub.addons = { { name = "Polestar", loaded = true }, { name = "Polestar_Skins", loaded = true } }
-stub.addonMeta["Polestar_Skins"] = { ${fields.join(', ')} }
+stub.addons = { { name = "HopHopQuest", loaded = true }, { name = "HopHopQuest_Skins", loaded = true } }
+stub.addonMeta["HopHopQuest_Skins"] = { ${fields.join(', ')} }
 -- The fork's layout page (UI/WelcomeLayout.lua) picks the layout in Install and takes this group off the look page: these
 -- tests are of the maintainer's look page, so the fork's page is off.
-Polestar.Set("fork.setupPage", false)
-local UI = Polestar.UI
+HopHopQuest.Set("fork.setupPage", false)
+local UI = HopHopQuest.UI
 UI.Welcome.Show("look")
 stub.advance(0.5)
 local F = UI.Welcome.frame
@@ -1286,7 +1286,7 @@ for _, c in ipairs(F.LayoutPick and F.LayoutPick.cards or {}) do
 	end
 end
 if atlas then atlas:GetScript("OnClick")(atlas, "LeftButton") end
-emit({ names = names, layout = Polestar.Theme.LayoutId() or false })`,
+emit({ names = names, layout = HopHopQuest.Theme.LayoutId() or false })`,
 	}).emitted;
 	assert.deepEqual(out.names, ['HopHopQuest', 'Atlas (Beta)'], JSON.stringify(out));
 	assert.equal(out.layout, 'atlas');
@@ -1300,13 +1300,13 @@ test("under Atlas a look's card drawn again shows that look alone", () => {
 	const fields = [...toc.matchAll(/^## (X-[\w-]+):\s*(.*?)\s*$/gm)].map((m) => `[${JSON.stringify(m[1])}] = ${JSON.stringify(m[2])}`);
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', 'Polestar_Skins'],
+		addons: ['HopHopQuest', 'HopHopQuest_Skins'],
 		login: true,
 		script: `
-stub.addons = { { name = "Polestar", loaded = true }, { name = "Polestar_Skins", loaded = true } }
-stub.addonMeta["Polestar_Skins"] = { ${fields.join(', ')} }
-Polestar.Set("fork.setupPage", false) -- the maintainer's look page, as above
-local T, UI = Polestar.Theme, Polestar.UI
+stub.addons = { { name = "HopHopQuest", loaded = true }, { name = "HopHopQuest_Skins", loaded = true } }
+stub.addonMeta["HopHopQuest_Skins"] = { ${fields.join(', ')} }
+HopHopQuest.Set("fork.setupPage", false) -- the maintainer's look page, as above
+local T, UI = HopHopQuest.Theme, HopHopQuest.UI
 UI.Welcome.Show("look")
 stub.advance(0.5)
 local F = UI.Welcome.frame
@@ -1330,9 +1330,9 @@ local function shown()
 	table.sort(out)
 	return out
 end
-T.DrawSkinCard(art, "polestar")
+T.DrawSkinCard(art, "hophopquest")
 local fresh = shown()
-for _, id in ipairs({ "vellum", "lumen", "sheen", "aurora", "polestar" }) do T.DrawSkinCard(art, id) end
+for _, id in ipairs({ "vellum", "lumen", "sheen", "aurora", "hophopquest" }) do T.DrawSkinCard(art, id) end
 emit({ layout = T.LayoutId() or false, fresh = fresh, again = shown() })`,
 	}).emitted;
 	assert.equal(out.layout, 'atlas');
@@ -1348,11 +1348,11 @@ emit({ layout = T.LayoutId() or false, fresh = fresh, again = shown() })`,
 test('under Atlas a goal row follows a text size changed after Atlas dressed it', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(LAYOUT_ATLAS)],
 		script: `${GUIDE}
-Polestar.Set("ui.shown", true)
-local GF = Polestar.UI.GuideFrame
-local F = _G.PolestarGuideFrame
+HopHopQuest.Set("ui.shown", true)
+local GF = HopHopQuest.UI.GuideFrame
+local F = _G.HopHopQuestGuideFrame
 local function goalSize()
 	GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1)
 	local found
@@ -1368,11 +1368,11 @@ local function goalSize()
 	return found
 end
 local plain = goalSize()
-Polestar.Set("guideWindow.goalSize", 1.25)
+HopHopQuest.Set("guideWindow.goalSize", 1.25)
 local large = goalSize()
-Polestar.Theme.SetLayout("atlas")
+HopHopQuest.Theme.SetLayout("atlas")
 local atlasLarge = goalSize()
-Polestar.Set("guideWindow.goalSize", nil)
+HopHopQuest.Set("guideWindow.goalSize", nil)
 emit({ plain = plain, large = large, atlasLarge = atlasLarge, after = goalSize() })`,
 	}).emitted;
 	assert.ok(out.large > out.plain, JSON.stringify(out));
@@ -1381,21 +1381,21 @@ emit({ plain = plain, large = large, atlasLarge = atlasLarge, after = goalSize()
 
 // A game look (Forever) under Atlas: the quest tracker band the kit draws
 // behind the step's title stays out (guideShows "kitHeader"; Atlas underlines
-// the title itself), and back in Polestar's own layout. The goal the kit
+// the title itself), and back in HopHopQuest's own layout. The goal the kit
 // lights with its own selected card (Theme.KitRowLit) wears that card alone:
 // the mark's wash over it ran out past the card's inset.
 test('under Atlas a game look draws no title band and no wash over its lit goal', () => {
 	const run = (layout) => runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T = Polestar.Theme
-local GF = Polestar.UI.GuideFrame
+local T = HopHopQuest.Theme
+local GF = HopHopQuest.UI.GuideFrame
 local header
 local kitHeader = T.KitHeader
 T.KitHeader = function(f, shown) if f == T.GuideParts().person then header = shown end return kitHeader(f, shown) end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "forever")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.skin", "forever")
 ${layout ? `T.SetLayout("${layout}")` : ''}
 GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1)
 GF.ApplyStyle()
@@ -1426,8 +1426,8 @@ emit({ kit = T.Kit() ~= nil, header = header, kitLit = rawget(r, "psKitLit") or 
 	assert.equal(atlas.count.top, true, "the count sits on the text's first line");
 	assert.equal(atlas.litInset, 0, "the layout sets where the kit's card stands: the row's edges");
 	const plain = run(null);
-	assert.equal(plain.header, true, "Polestar's own layout keeps the band");
-	assert.equal(plain.litInset, plain.inset, "Polestar's own layout keeps the look's inset");
+	assert.equal(plain.header, true, "HopHopQuest's own layout keeps the band");
+	assert.equal(plain.litInset, plain.inset, "HopHopQuest's own layout keeps the look's inset");
 });
 
 // Still to do's carried row reads as Optional's rows do: one line, the XP on
@@ -1437,12 +1437,12 @@ emit({ kit = T.Kit() ~= nil, header = header, kitLit = rawget(r, "psKitLit") or 
 test("under Atlas Still to do's carried row is one line, its View shown on hover", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T = Polestar.Theme
-local GF = Polestar.UI.GuideFrame
-Polestar.RoutePlan.Carried = function() return { { quest = 0, title = "The Absent Minded Prospector", status = "missed", xp = 6150 } } end
-Polestar.Set("ui.shown", true)
+local T = HopHopQuest.Theme
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.RoutePlan.Carried = function() return { { quest = 0, title = "The Absent Minded Prospector", status = "missed", xp = 6150 } } end
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1)
 local row
@@ -1485,26 +1485,26 @@ emit(out)`,
 // Every card above the window wears one card's measures (Optional's): its
 // heading 14 in and 9 down, its first row right under the heading, a one-line row
 // 23 tall with its icon and right column on the line's middle, its foot 6
-// under the last row. While you're here's second line stays unseen (Polestar
+// under the last row. While you're here's second line stays unseen (HopHopQuest
 // shows it again at each distance refresh).
 test('under Atlas every card above the window has the same heading, row and foot', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T = Polestar.Theme
-local GF = Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T = HopHopQuest.Theme
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
--- Every card at once on its own data (the /polestar atlas test preview is
+-- Every card at once on its own data (the /hophopquest atlas test preview is
 -- out of the layout addon): a While you're here row, a carried quest, an
 -- optional goal on the step and Training due.
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.GetWhileHereList = function()
 	return { { step = 3, index = 1, here = "turnin", t = "turnin", quest = 0,
 		hereText = 'Turn in "A Delivery On The Way" to the next giver', yards = 160 } }
 end
-Polestar.RoutePlan.Carried = function() return { { quest = 0, title = "The Absent Minded Prospector", status = "missed", xp = 410 } } end
+HopHopQuest.RoutePlan.Carried = function() return { { quest = 0, title = "The Absent Minded Prospector", status = "missed", xp = 410 } } end
 local view = E.GetStepView
 E.GetStepView = function(index, ...)
 	local v = view(index, ...)
@@ -1518,7 +1518,7 @@ end
 GF.notices.train = { level = 20, trainer = { npcName = "Your class trainer" } }
 GF.Layout(); if GF.Render then GF.Render() end; stub.advance(1); GF.Layout(); stub.advance(1)
 local parts = T.GuideParts()
-local stack = PolestarGuideFrameCards
+local stack = HopHopQuestGuideFrameCards
 local function y(f) local _, _, _, _, v = f:GetPoint(1) return v end
 local function head(label)
 	local _, _, _, x, v = label:GetPoint(1)
@@ -1558,27 +1558,27 @@ emit(out)`,
 	assert.equal(out.train.icon, out.train.head[2] - 12, "training: its icon on the row's middle");
 	assert.equal(out.train.foot, -(out.train.head[2] - 23) + 6, 'training: its foot 6 under the row');
 	assert.equal(out.here.sub, 0, "While you're here: its second line unseen");
-	assert.equal(out.here.subAfter, 0, 'and still unseen when Polestar shows it again');
+	assert.equal(out.here.subAfter, 0, 'and still unseen when HopHopQuest shows it again');
 });
 
-// Atlas sets the header's row out itself, from Polestar's list of buttons
+// Atlas sets the header's row out itself, from HopHopQuest's list of buttons
 // (nav.psButtons): Lookup starts in the menu (its spec.defaults), a menu
 // action the player puts in the header joins the row with no gap, Skip left
-// of the last, and leaving gives Polestar's own row back with Lookup as the
+// of the last, and leaving gives HopHopQuest's own row back with Lookup as the
 // player has it.
 test('under Atlas the header actions the player picks line up, Lookup in the menu by default', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
 local function draw()
 	GF.Layout()
 	GF.Render()
 	stub.advance(1)
 end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.skin", "atlas")
 T.SetLayout("atlas")
 draw()
 local nav = T.GuideParts().nav
@@ -1600,13 +1600,13 @@ local function row()
 	return { shown = shown, leftOf = leftOf }
 end
 local out = { start = row() }
-Polestar.Set("guideWindow.settingsButton", true)
-Polestar.Set("guideWindow.chooseGuideButton", true)
+HopHopQuest.Set("guideWindow.settingsButton", true)
+HopHopQuest.Set("guideWindow.chooseGuideButton", true)
 draw()
 out.picked = row()
-Polestar.Set("guideWindow.lookupButton", true)
+HopHopQuest.Set("guideWindow.lookupButton", true)
 T.SetLayout()
-Polestar.Set("ui.skin", "polestar")
+HopHopQuest.Set("ui.skin", "hophopquest")
 draw()
 out.back = row()
 emit(out)`,
@@ -1627,13 +1627,13 @@ emit(out)`,
 // Every button of the header bar takes the skin's plate alike: Hearth's plank
 // on all of them (Skip and All steps with Menu, Lookup, Report, Nearby), none
 // of them in another skin.
-test('the header bar buttons are plated alike in Hearth and bare in Polestar', () => {
+test('the header bar buttons are plated alike in Hearth and bare in HopHopQuest', () => {
 	const script = (skin) => `${GUIDE}
-Polestar.Set("ui.skin", ${JSON.stringify(skin)})
-Polestar.Set("ui.shown", true)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.Set("ui.skin", ${JSON.stringify(skin)})
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)
-local nav = Polestar.Theme.GuideParts().nav
+local nav = HopHopQuest.Theme.GuideParts().nav
 local out = {}
 for _, key in ipairs({ "Menu", "Lookup", "Report", "Nearby", "AllSteps", "Settings", "QuickSettings", "HandIn", "ChooseGuide", "Skip" }) do
 	local f = rawget(nav[key], "psFrame")
@@ -1641,8 +1641,8 @@ for _, key in ipairs({ "Menu", "Lookup", "Report", "Nearby", "AllSteps", "Settin
 end
 emit(out)`;
 	const keys = ['Menu', 'Lookup', 'Report', 'Nearby', 'AllSteps', 'Settings', 'QuickSettings', 'HandIn', 'ChooseGuide', 'Skip'];
-	for (const [skin, want] of [['hearth', true], ['polestar', false]]) {
-		const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(skin) }).emitted;
+	for (const [skin, want] of [['hearth', true], ['hophopquest', false]]) {
+		const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: script(skin) }).emitted;
 		for (const k of keys) assert.equal(out[k], want, `${skin}: ${k}`);
 	}
 });
@@ -1653,26 +1653,26 @@ emit(out)`;
 test('on the rail a three-digit step number clears its node, in the steps before and Up next', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
 local steps = {}
 for i = 1, 130 do steps[i] = { goals = { { t = "note", text = "Step note " .. i } } } end
-Polestar.RegisterGuide({ id = "test/long", pack = "test", title = "Long", minLevel = 1, maxLevel = 20, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/long", pack = "test", title = "Long", minLevel = 1, maxLevel = 20, steps = steps })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
 if not GF.FitNum then emit({ rows = {}, noFit = true }) return end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "atlas")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.skin", "atlas")
 T.SetLayout("atlas")
-Polestar.Set("ui.upcoming", 3)
-Polestar.Set("ui.upcomingOpen", true)
-Polestar.Set("guideWindow.lastSteps", 3)
+HopHopQuest.Set("ui.upcoming", 3)
+HopHopQuest.Set("ui.upcomingOpen", true)
+HopHopQuest.Set("guideWindow.lastSteps", 3)
 local parts = T.GuideParts()
 local rows, twos = {}, {}
 -- Wide digits, 0.7 of the size each (the stub's 0.5 leaves room anywhere):
@@ -1707,12 +1707,12 @@ local function sweep(kind, pool, n)
 		end
 	end
 end
-Polestar.Engine.Goto(100)
+HopHopQuest.Engine.Goto(100)
 stub.advance(1)
 GF.Render(); GF.Layout(); stub.advance(1)
 wide()
 for _, at in ipairs({ 30, 104, 108, 117, 121 }) do
-	Polestar.Engine.Goto(at)
+	HopHopQuest.Engine.Goto(at)
 	stub.advance(1)
 	GF.Render(); GF.Layout(); stub.advance(1)
 	local up = {}
@@ -1746,10 +1746,10 @@ emit({ rows = rows, twos = twos })`,
 test('under Atlas a narrow window keeps the title: Next goes, then the total, then the title; Previous stays', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local nav = T.GuideParts().nav
 local function read(w)
@@ -1803,14 +1803,14 @@ emit(out)`,
 	assert.deepEqual(out.back, out['900'], 'widening again gives everything back');
 });
 
-// The same in Polestar's own header: Previous step shows at narrow widths too.
-test("in Polestar's own header the Previous step button shows at every width", () => {
+// The same in HopHopQuest's own header: Previous step shows at narrow widths too.
+test("in HopHopQuest's own header the Previous step button shows at every width", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true)
+local T, GF = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
 local nav = T.GuideParts().nav
 local out = {}
 for _, w in ipairs({ 900, 340, 270, 200 }) do
@@ -1830,10 +1830,10 @@ emit(out)`,
 test("under Atlas an optional goal's Skip stands left of its count", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		addons: ['HopHopQuest', own(SKIN_ATLAS, LAYOUT_ATLAS)],
 		script: `${GUIDE}
-local T, GF, E = Polestar.Theme, Polestar.UI.GuideFrame, Polestar.Engine
-Polestar.Set("ui.shown", true)
+local T, GF, E = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame, HopHopQuest.Engine
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 -- The row stays in the window, as it does when the Optional card does not take it.
 local hookValue = T.SkinHookValue

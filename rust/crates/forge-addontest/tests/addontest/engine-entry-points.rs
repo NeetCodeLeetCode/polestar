@@ -21,7 +21,7 @@ w.level = 20
 // placement starts at step 5: it passes the trip to the farm and the quest 102, listed as skipped earlier.
 // test/other is the guide the player plays in front of it.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
 	{ goals = { { t = "accept", quest = 101, title = "Grey done", qlvl = 5 } } },
 	{ goals = { { t = "goto", map = 1429, x = 10, y = 10, label = "Farm" } } },
 	{ goals = { { t = "accept", quest = 102, title = "Grey not done", qlvl = 6 } } },
@@ -29,17 +29,17 @@ Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction 
 	{ goals = { { t = "goto", map = 1429, x = 20, y = 20, label = "Town" } } },
 	{ goals = { { t = "goto", map = 1429, x = 30, y = 30, label = "Camp" } } },
 } })
-Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/other", pack = "test", title = "Other", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
 	{ goals = { { t = "goto", map = 1429, x = 70, y = 70, label = "Mine" } } },
 } })
 "#;
 
 const SETUP: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function skips()
 	local out = {}
-	for k in pairs(Polestar.CharState().skipped["test/low"] or {}) do out[#out + 1] = tostring(k) end
+	for k in pairs(HopHopQuest.CharState().skipped["test/low"] or {}) do out[#out + 1] = tostring(k) end
 	table.sort(out)
 	return table.concat(out, " ")
 end
@@ -56,14 +56,14 @@ stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 "#;
 
 // No catch-up and no guide picked at login: placement alone moves the player.
-const SAVED: &str = r#"PolestarDB = { schema = 1, settings = { behavior = { skipGrey = false, autoSelectGuide = false } } }; PolestarCharDB = nil"#;
+const SAVED: &str = r#"HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = false, autoSelectGuide = false } } }; HopHopQuestCharDB = nil"#;
 
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), SAVED.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), SAVED.into())],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDES}\n{SETUP}{script}"),
 		..Default::default()
 	})
@@ -165,7 +165,7 @@ fn a_new_zone_that_places_the_guide_again_keeps_the_arrows_pick() {
 	// The player points the arrow at the second of two places of the step; a quest event and a new zone place the
 	// guide again without moving it. The arrow stays on the place the player picked.
 	let out = run(r#"
-		Polestar.RegisterGuide({ id = "test/pick", pack = "test", title = "Pick", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/pick", pack = "test", title = "Pick", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
 			{ goals = { { t = "goto", map = 1429, x = 60, y = 60, label = "Mill" }, { t = "goto", map = 1429, x = 40, y = 40, label = "Well" } } },
 			{ goals = { { t = "goto", map = 1429, x = 30, y = 30, label = "Camp" } } },
 		} })

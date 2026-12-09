@@ -3,8 +3,8 @@
 // Fishing, Cooking, First Aid) from their specs (specs.js) and the reference
 // data:
 //
-//   node tools/polestar.js profession gathering build    # rewrite guides/forever/professions/<those>.guide
-//   node tools/polestar.js profession gathering check    # exit 1 when a guide is out of date
+//   node tools/hophopquest.js profession gathering build    # rewrite guides/forever/professions/<those>.guide
+//   node tools/hophopquest.js profession gathering check    # exit 1 when a guide is out of date
 //   ... build|check --only fishing,skinning               # those guides alone, as the whole build writes them
 //
 // Herbalism, Mining and Skinning: each skill range is one step whose skill goal

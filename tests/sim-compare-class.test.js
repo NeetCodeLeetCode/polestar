@@ -30,7 +30,7 @@ function fixture() {
 }
 
 const opts = (f) => ({ dataDir: f.dataDir, simDir: f.simDir, sourcesDir: f.sourcesDir, benchDir: f.benchDir, offline: true, extraStarts: syn.START, log: () => {} });
-const row = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).rows.find((x) => x.id === 'polestar');
+const row = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).rows.find((x) => x.id === 'hophopquest');
 
 test('sim compare --class scores the chain for that class and writes its own file', async () => {
 	const f = fixture();

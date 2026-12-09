@@ -1,4 +1,4 @@
-//! Conditions checked during play (`when` on a step, addon/Polestar/Core/Engine.lua): a step applies only while
+//! Conditions checked during play (`when` on a step, addon/HopHopQuest/Core/Engine.lua): a step applies only while
 //! its predicates hold, checked on the live state until the route moves past the step; from then on the outcome
 //! is stored (CharState().when), so a passed step never comes back when the condition changes, and a reload
 //! keeps it. Real Core manifest, stub world (a level 1 Human Warrior in Elwynn Forest).
@@ -16,7 +16,7 @@ w.titles[783] = "A Threat Within"; w.titles[7] = "Kobold Camp Cleanup"
 // Step 2 is the conditional one: a trainer visit between taking and handing in A Threat Within. `when` is Lua
 // for step 2's predicates.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/when", pack = "test", title = "When", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -37,16 +37,16 @@ fn guide(when: &str) -> String {
 }
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The live step and step 2's status.
 function state() local v = E.GetStepView(2); return { live = E.GetLiveStep(), status = v.status } end
 "#;
 
-const DEFAULT_SAVED: &str = r#"PolestarCharDB = { schema = 1, guide = "test/when" }"#;
+const DEFAULT_SAVED: &str = r#"HopHopQuestCharDB = { schema = 1, guide = "test/when" }"#;
 
 fn core() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml"])
 }
 
 // `login` runs right after PLAYER_LOGIN; the quest log is read (QUEST_LOG_UPDATE) after it.
@@ -55,7 +55,7 @@ fn run(when: &str, before: &str, saved: Option<&str>, login: &str, script: &str)
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
 		addons: vec![core()],
-		saved: vec![("Polestar".into(), saved.unwrap_or(DEFAULT_SAVED).into())],
+		saved: vec![("HopHopQuest".into(), saved.unwrap_or(DEFAULT_SAVED).into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide(when), HELPERS, "stub.login()", login, r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -96,7 +96,7 @@ fn once_the_route_has_moved_past_a_step_its_outcome_is_stored_a_failed_when_neve
 			stub.world.addItem(159, -1); flush()
 			emit(state())
 			stub.fire("PLAYER_LOGOUT")
-			emit({ skipped = PolestarCharDB.skipped, when = PolestarCharDB.when })
+			emit({ skipped = HopHopQuestCharDB.skipped, when = HopHopQuestCharDB.when })
 		"#,
 	);
 	assert_eq!(out[0], json!({ "live": 3, "status": "skipped" }));
@@ -104,7 +104,7 @@ fn once_the_route_has_moved_past_a_step_its_outcome_is_stored_a_failed_when_neve
 	assert_eq!(out[1], json!({ "live": 3, "status": "skipped" }));
 	assert_eq!(out[2], json!({ "skipped": { "test/when": { "2": true } }, "when": {} }));
 
-	let saved = format!("PolestarCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "skipped": { "test/when": { "2": true } } })));
+	let saved = format!("HopHopQuestCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "skipped": { "test/when": { "2": true } } })));
 	let reloaded = run(r#"{ { k = "has", item = 159, n = 1, neg = true } }"#, TAKEN, Some(&saved), "", "emit(state())");
 	assert_eq!(reloaded[0], json!({ "live": 3, "status": "skipped" }));
 }
@@ -113,7 +113,7 @@ fn once_the_route_has_moved_past_a_step_its_outcome_is_stored_a_failed_when_neve
 fn nothing_is_stored_before_the_quest_log_can_be_read_a_step_whose_when_reads_the_log_is_decided_once_it_can() {
 	// Step 1's accept checked off by hand (which never stands for the quest log, #739); 783 shows in the log
 	// only with QUEST_LOG_UPDATE.
-	let saved = format!("PolestarCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "manual": { "test/when": { "1:1": true } } })));
+	let saved = format!("HopHopQuestCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "manual": { "test/when": { "1:1": true } } })));
 	let out = run(
 		r#"{ { k = "onquest", q = { 783 } } }"#,
 		"",
@@ -122,7 +122,7 @@ fn nothing_is_stored_before_the_quest_log_can_be_read_a_step_whose_when_reads_th
 		r#"
 			emit(state())
 			stub.fire("PLAYER_LOGOUT")
-			emit({ skipped = PolestarCharDB.skipped, when = PolestarCharDB.when })
+			emit({ skipped = HopHopQuestCharDB.skipped, when = HopHopQuestCharDB.when })
 		"#,
 	);
 	assert_eq!(out[0], json!({ "live": 1, "status": "na" }), "the tick alone keeps the guide at Willem");
@@ -141,7 +141,7 @@ fn a_step_stored_off_can_be_unskipped_and_then_applies_whatever_its_when() {
 			emit(state())
 			E.Unskip(2); flush()
 			emit(state())
-			emit(PolestarCharDB.when)
+			emit(HopHopQuestCharDB.when)
 		"#,
 	);
 	assert_eq!(out[0], json!({ "live": 3, "status": "skipped" }));
@@ -179,10 +179,10 @@ fn quest_predicates_onquest_any_of_complete_turnedin_and_their_negations() {
 		None,
 		"",
 		r#"
-			local G = Polestar.Guides.Get("test/when")
+			local G = HopHopQuest.Guides.Get("test/when")
 			local w = stub.world
 			local out = {}
-			local function check(label, preds) PolestarCharDB.when["test/when"] = nil; G.steps[2].when = preds; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
+			local function check(label, preds) HopHopQuestCharDB.when["test/when"] = nil; G.steps[2].when = preds; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
 			check("onquest 7,783", { { k = "onquest", q = { 7, 783 } } })
 			check("onquest 7", { { k = "onquest", q = { 7 } } })
 			check("!onquest 7", { { k = "onquest", q = { 7 }, neg = true } })
@@ -216,7 +216,7 @@ fn a_failed_complete_on_a_quest_the_player_carries_is_checked_again_and_its_step
 		r#"
 			emit(state())
 			stub.fire("PLAYER_LOGOUT")
-			emit({ skipped = PolestarCharDB.skipped })
+			emit({ skipped = HopHopQuestCharDB.skipped })
 			stub.world.progress(783, 1, 1); flush()
 			emit(state())
 		"#,
@@ -226,7 +226,7 @@ fn a_failed_complete_on_a_quest_the_player_carries_is_checked_again_and_its_step
 	assert_eq!(out[2], json!({ "live": 2, "status": "current" }), "783 done: the step is back");
 
 	// Not in the log (its accept skipped): stored as skipped, as any failed `when` is.
-	let saved = format!("PolestarCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "skipped": { "test/when": { "1": true } } })));
+	let saved = format!("HopHopQuestCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "skipped": { "test/when": { "1": true } } })));
 	let off = run(
 		r#"{ { k = "complete", q = 783 } }"#,
 		"",
@@ -235,7 +235,7 @@ fn a_failed_complete_on_a_quest_the_player_carries_is_checked_again_and_its_step
 		r#"
 			emit(state())
 			stub.fire("PLAYER_LOGOUT")
-			emit({ skipped = PolestarCharDB.skipped })
+			emit({ skipped = HopHopQuestCharDB.skipped })
 		"#,
 	);
 	assert_eq!(off[0]["status"], "skipped", "{}", off[0]);
@@ -250,10 +250,10 @@ fn available_not_taken_or_done_the_level_reached_prerequisites_done_and_nothing_
 		None,
 		"",
 		r#"
-			local G = Polestar.Guides.Get("test/when")
+			local G = HopHopQuest.Guides.Get("test/when")
 			local w = stub.world
 			local out = {}
-			local function check(label, pred) pred.k = "available"; PolestarCharDB.when["test/when"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
+			local function check(label, pred) pred.k = "available"; HopHopQuestCharDB.when["test/when"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
 			check("free", { q = 60 })
 			check("in log", { q = 783 })
 			check("level 4", { q = 60, minLevel = 4 })
@@ -283,9 +283,9 @@ fn zone_subzone_and_bound_read_the_area_name_in_the_client_s_language_else_the_n
 		None,
 		"",
 		r#"
-			local G = Polestar.Guides.Get("test/when")
+			local G = HopHopQuest.Guides.Get("test/when")
 			local out = {}
-			local function check(label, pred) PolestarCharDB.when["test/when"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
+			local function check(label, pred) HopHopQuestCharDB.when["test/when"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
 			check("zone area", { k = "zone", name = "Elwynn Forest", area = 12 })
 			check("zone name", { k = "zone", name = "Forêt d'Elwynn" })
 			check("zone other", { k = "zone", name = "Westfall" })
@@ -311,10 +311,10 @@ fn taxi_holds_for_a_flight_path_the_character_knows_by_its_node_else_by_its_name
 		None,
 		"",
 		r#"
-			local G = Polestar.Guides.Get("test/when")
-			local flags = Polestar.CharState().flags
+			local G = HopHopQuest.Guides.Get("test/when")
+			local flags = HopHopQuest.CharState().flags
 			local out = {}
-			local function check(label, pred) PolestarCharDB.when["test/when"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
+			local function check(label, pred) HopHopQuestCharDB.when["test/when"] = nil; G.steps[2].when = { pred }; flush(); out[#out + 1] = label .. "=" .. E.GetStepView(2).status end
 			check("node not known", { k = "taxi", name = "Ironforge", node = 6 })
 			check("!node not known", { k = "taxi", name = "Ironforge", node = 6, neg = true })
 			flags.taxi = { [6] = true }
@@ -335,11 +335,11 @@ fn a_turn_in_whose_only_accept_sits_in_a_step_passed_by_its_when_goes_with_it() 
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
 		addons: vec![core()],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/side" }"#.into())],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/side" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
-			r#"Polestar.RegisterGuide({
+			r#"HopHopQuest.RegisterGuide({
 	id = "test/side", pack = "test", title = "Side", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Side quest", when = { { k = "level", op = ">=", n = 5 } }, goals = {
@@ -371,7 +371,7 @@ fn a_guide_with_a_malformed_when_is_refused() {
 		before: WORLD.into(),
 		addons: vec![core()],
 		script: r#"
-local V = Polestar.Guides.Validate
+local V = HopHopQuest.Guides.Validate
 local function step(when) return { id = "test/x", title = "X", steps = { { when = when, goals = { { t = "level", level = 2 } } } } } end
 emit({
 	ok = V(step({ { k = "level", op = "<", n = 3 }, { k = "onquest", q = { 7 } }, { k = "has", item = 159 }, { k = "zone", name = "Elwynn Forest" }, { k = "dungeon", name = "Ragefire Chasm", map = 389 }, { k = "dungeon", name = "Ragefire Chasmm" }, { k = "taxi", name = "Ironforge", node = 6 }, { k = "taxi", name = "Thelsamar" } })) or false,
@@ -415,7 +415,7 @@ emit({
 // comes back once the quest is ready. Unskipped before the quest is taken, the same.
 #[test]
 fn an_unskipped_step_whose_when_fails_only_on_complete_waits_for_the_quest_to_be_ready_1934() {
-	let saved = format!("PolestarCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "skipped": { "test/when": { "1": true } } })));
+	let saved = format!("HopHopQuestCharDB = {}", lua_value(&json!({ "schema": 1, "guide": "test/when", "skipped": { "test/when": { "1": true } } })));
 	// Whether step 2 is the live step, and its status.
 	let script = |order: &str| {
 		format!(
@@ -443,7 +443,7 @@ fn an_unskipped_step_whose_when_fails_only_on_complete_waits_for_the_quest_to_be
 // 783`, hands 783 in and takes 7; step 2 is elsewhere. The hand-in at the step itself, a few seconds of reading
 // the follow-up's text, then the accept; and the hand-in done on the way while the route is still at step 2 (While
 // you're here, or a stop at the NPC in passing). Both keep the step for the follow-up (its `when` stored as held).
-const SWARM: &str = r#"Polestar.RegisterGuide({
+const SWARM: &str = r#"HopHopQuest.RegisterGuide({
 	id = "test/swarm", pack = "test", title = "Swarm", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -467,7 +467,7 @@ fn swarm(before: &str, script: &str) -> Vec<Value> {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.titles[33] = \"Wolves Across the Border\"\n{before}"),
 		addons: vec![core()],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/swarm" }"#.into())],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/swarm" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -529,7 +529,7 @@ fn a_step_when_onquest_whose_quest_is_handed_in_on_the_way_keeps_its_follow_up_2
 #[test]
 fn a_step_passed_because_its_quest_is_not_in_the_log_says_so_unskipped_it_still_holds_nothing_2847() {
 	let g = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/when", pack = "test", title = "When", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -554,7 +554,7 @@ Polestar.RegisterGuide({
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{TAKEN}"),
 		addons: vec![core()],
-		saved: vec![("Polestar".into(), DEFAULT_SAVED.into())],
+		saved: vec![("HopHopQuest".into(), DEFAULT_SAVED.into())],
 		script: [TEST_PACK, TEST_SOURCE, g, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// The offline guide audit: the compiled guides (addon/Polestar_Guides*) against the public reference data
+// The offline guide audit: the compiled guides (addon/HopHopQuest_Guides*) against the public reference data
 // (forever-db), per goal and along each race's route. It needs no data/forever and no game client.
 //
 //   node tools/guide-audit.js [--only goals,order,walking] [--severity error|warn|info] [--check NAME[,NAME]]

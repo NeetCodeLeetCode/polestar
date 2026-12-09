@@ -30,7 +30,8 @@ step End
 /// The pack folder with the shared guide and `legs` as its legs.json (None: no file).
 fn pack(name: &str, legs: Option<&str>) -> std::path::PathBuf {
 	let dir = scratch(&format!("legs-shared-{name}"));
-	let mut files = vec![("pack.json", r#"{"id":"parts","title":"Parts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Parts"}"#), ("guides/shared.guide", SHARED)];
+	let mut files =
+		vec![("pack.json", r#"{"id":"parts","title":"Parts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Parts"}"#), ("guides/shared.guide", SHARED)];
 	if let Some(l) = legs {
 		files.push(("legs.json", l));
 	}
@@ -89,8 +90,8 @@ fn a_shared_guide_ships_each_factions_legs_in_that_factions_race_parts() {
 	let b = build(&pack("sides", Some(&legs)));
 	assert_eq!(b.project.stale_legs, Vec::<String>::new());
 	let files = b.files.unwrap();
-	let orc = text(&files, "../PolestarPack_Parts_Orc/Legs.lua");
-	let human = text(&files, "../PolestarPack_Parts_Human/Legs.lua");
+	let orc = text(&files, "../HopHopQuestPack_Parts_Orc/Legs.lua");
+	let human = text(&files, "../HopHopQuestPack_Parts_Human/Legs.lua");
 	assert!(orc.contains(r#"["parts/shared"] = { [2] = "HHH", [4] = "HHH" }"#), "{orc}");
 	assert!(!orc.contains("AAA"), "{orc}");
 	assert!(human.contains(r#"["parts/shared"] = { [3] = "AAA", [4] = "AAA" }"#), "{human}");

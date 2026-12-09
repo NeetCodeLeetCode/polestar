@@ -1,4 +1,4 @@
-//! The journey panel (addon/Polestar/UI/JourneyPanel.lua) in the guide window, against the real Core + Theme + UI
+//! The journey panel (addon/HopHopQuest/UI/JourneyPanel.lua) in the guide window, against the real Core + Theme + UI
 //! manifests, the fake Engine of tests/lua/stub_ui.lua and a fake route: Nav.GetRoute, Nav.travel (Active,
 //! Progress), Nav.prompts (the skip menu) and ns.Transit (departures). Ids in test names are the rows of
 //! docs/NAV_QA.md.
@@ -11,8 +11,8 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 // SPF's own example: 36:48 and 8.0k yd over a walk to the Great Lift, the lift, and the walk to Silithus.
 const ROUTE: &str = r#"
-local Nav = Polestar.Nav
-Polestar.RegisterDefaults("nav", { distanceUnit = "yards", journeySteps = true, journeyOpen = true })
+local Nav = HopHopQuest.Nav
+HopHopQuest.RegisterDefaults("nav", { distanceUnit = "yards", journeySteps = true, journeyOpen = true })
 R = { ci = 1, ps = 670, py = 3000, timed = false, wait = 15, ride = 10, active = true }
 R.legs = {
 	{ kind = "walk", step = "lift", label = "Walk to The Great Lift, Top", seconds = 670, yards = 3000, to = { name = "The Great Lift, Top" } },
@@ -26,13 +26,13 @@ Nav.travel = {
 function Nav.GetRoute() return R.legs, R.legs and R.ci end
 MENU = 0
 Nav.prompts = { MenuItems = function() return { { text = "Mark this leg done" } } end, CanSkip = function() return true end, OpenMenu = function() MENU = MENU + 1 end }
-Polestar.Transit = {
+HopHopQuest.Transit = {
 	Now = function() return 1000 + GetTime() end,
 	NextDeparture = function(kind, id, at, side) DEP = { kind, id, side }; return R.wait, R.ride, R.timed end,
 }
 uistub.target = { label = "Silithus" }
-JP = Polestar.UI.JourneyPanel
-GF = Polestar.UI.GuideFrame
+JP = HopHopQuest.UI.JourneyPanel
+GF = HopHopQuest.UI.GuideFrame
 LAYOUTS = 0
 local layout = GF.Layout
 GF.Layout = function(...) LAYOUTS = LAYOUTS + 1; return layout(...) end
@@ -54,8 +54,8 @@ end
 fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: ["uistub.install()", "stub.login()", ROUTE, "uistub.setGuide(uistub.elwynn, 3)", r#"Polestar.Fire("ROUTE_CHANGED", R.legs)"#, script].join("\n"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: ["uistub.install()", "stub.login()", ROUTE, "uistub.setGuide(uistub.elwynn, 3)", r#"HopHopQuest.Fire("ROUTE_CHANGED", R.legs)"#, script].join("\n"),
 		..Default::default()
 	})
 }
@@ -99,15 +99,15 @@ fn header_destination_and_numbered_steps_36_48_8_0k_yd_the_lift_with_its_departu
 #[test]
 fn a_walk_that_goes_round_a_hostile_town_says_detour_around_under_its_step_only_with_the_option_on_a_hostile_town_it_enters_comes_first() {
 	let out = run(r#"
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		T.AvoidText = function(leg) return leg.hubs and leg.hubs.avoided and ("Detour around " .. leg.hubs.avoided[1].name) or nil end
 		T.HubText = function(leg) return leg.hubs and leg.hubs[1] and ("Hostile town: " .. leg.hubs[1].name) or nil end
 		R.legs[3].hubs = { avoided = { { id = 12, name = "Southshore" } } }
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
-		Polestar.Set("nav.detourCaption", true)
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		HopHopQuest.Set("nav.detourCaption", true)
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
 		R.legs[3].hubs = { { id = 13, name = "Tarren Mill" }, avoided = { { id = 12, name = "Southshore" } } }
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#);
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#);
 	assert_eq!(out[0]["rows"][2]["sub"], false, "off by default: no caption");
 	assert_eq!(out[1]["rows"][2]["sub"], "Detour around Southshore");
 	assert_eq!(out[1]["rows"][0]["sub"], false, "a walk with no detour has no line");
@@ -117,9 +117,9 @@ fn a_walk_that_goes_round_a_hostile_town_says_detour_around_under_its_step_only_
 #[test]
 fn a_split_walk_shows_the_detour_caption_once_not_under_every_piece() {
 	let out = run(r#"
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		T.AvoidText = function(leg) return leg.hubs and leg.hubs.avoided and ("Detour around " .. leg.hubs.avoided[1].name) or nil end
-		Polestar.Set("nav.detourCaption", true)
+		HopHopQuest.Set("nav.detourCaption", true)
 		local P = {}
 		R.legs = {
 			{ kind = "walk", label = "Cross the bridge", seconds = 60, yards = 300, parent = P, to = { name = "Bridge" } },
@@ -129,7 +129,7 @@ fn a_split_walk_shows_the_detour_caption_once_not_under_every_piece() {
 			{ kind = "walk", label = "Walk to the target", seconds = 30, yards = 150, parent = P, to = { name = "Target" } },
 		}
 		R.ci = 1
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#);
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#);
 	let subs: Vec<Value> = rows(&out[0]).iter().map(|r| r["sub"].clone()).collect();
 	assert_eq!(subs, vec![json!(false), json!("Detour around Southshore"), json!(false), json!(false)], "one caption, under the piece that carries the town");
 }
@@ -143,7 +143,7 @@ fn times_read_0_15_11_10_1_02_03_nothing_unreadable_reaches_the_screen() {
 
 #[test]
 fn t_16_distances_follow_nav_distanceunit_8_0k_yd_or_7_3_km_in_metres() {
-	let out = run(r#"Polestar.Set("nav.distanceUnit", "metres"); emit(shot())"#);
+	let out = run(r#"HopHopQuest.Set("nav.distanceUnit", "metres"); emit(shot())"#);
 	assert_eq!(out[0]["dist"], "7.3 km");
 }
 
@@ -161,13 +161,13 @@ fn countdown_the_current_step_and_the_total_tick_down_once_a_second_from_travel_
 
 #[test]
 fn countdown_without_travel_progress_the_planned_time_less_the_time_since_the_step_began() {
-	let out = run(r#"Polestar.Nav.travel.Progress = nil; R.legs = { R.legs[1], R.legs[2], R.legs[3] }; Polestar.Fire("ROUTE_CHANGED", R.legs); stub.advance(3); emit(shot())"#);
+	let out = run(r#"HopHopQuest.Nav.travel.Progress = nil; R.legs = { R.legs[1], R.legs[2], R.legs[3] }; HopHopQuest.Fire("ROUTE_CHANGED", R.legs); stub.advance(3); emit(shot())"#);
 	assert_eq!(out[0]["rows"][0]["time"], "11:07");
 }
 
 #[test]
 fn the_current_step_advances_the_finished_step_drops_off_numbers_keep_their_place_in_the_route() {
-	let out = run(r#"R.ci = 2; R.ps = 25; Polestar.Fire("ROUTE_ADVANCED", R.legs, 2); emit(shot())"#);
+	let out = run(r#"R.ci = 2; R.ps = 25; HopHopQuest.Fire("ROUTE_ADVANCED", R.legs, 2); emit(shot())"#);
 	let s = &out[0];
 	assert_eq!(pick(s, &["num", "text", "bar"]), json!([["2", "Ride the elevator down", true], ["3", "Walk to Silithus", false]]));
 	assert_eq!(s["time"], "25:38");
@@ -176,12 +176,12 @@ fn the_current_step_advances_the_finished_step_drops_off_numbers_keep_their_plac
 #[test]
 fn t_5_hidden_with_no_route_a_lone_walk_the_setting_off_or_compact_mode_back_when_the_route_returns() {
 	let out = run(r#"
-		R.legs = { R.legs[3] }; R.ci = 1; Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
-		R.legs = nil; Polestar.Fire("ROUTE_CHANGED", nil); emit(shot())
-		R.legs = { { kind = "walk", label = "a", seconds = 5 }, { kind = "walk", label = "b", seconds = 5 } }; Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
-		Polestar.Set("nav.journeySteps", false); emit(shot())
-		Polestar.Set("nav.journeySteps", true); Polestar.Set("ui.compact", true); emit(shot())
-		Polestar.Set("ui.compact", false); emit(shot())"#);
+		R.legs = { R.legs[3] }; R.ci = 1; HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		R.legs = nil; HopHopQuest.Fire("ROUTE_CHANGED", nil); emit(shot())
+		R.legs = { { kind = "walk", label = "a", seconds = 5 }, { kind = "walk", label = "b", seconds = 5 } }; HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		HopHopQuest.Set("nav.journeySteps", false); emit(shot())
+		HopHopQuest.Set("nav.journeySteps", true); HopHopQuest.Set("ui.compact", true); emit(shot())
+		HopHopQuest.Set("ui.compact", false); emit(shot())"#);
 	let got: Vec<Value> = out.iter().map(|s| json!([s["has"], s["shown"]])).collect();
 	assert_eq!(json!(got), json!([[false, false], [false, false], [true, true], [false, false], [true, false], [true, true]]));
 }
@@ -231,7 +231,7 @@ fn a_journey_to_a_point_of_your_own_has_an_x_back_to_the_guide_that_ends_it_the_
 		local calls = #uistub.calls
 		h.Close:Click()
 		local back = { asked = uistub.calls[calls + 1] and uistub.calls[calls + 1][1] or false, target = uistub.target == nil }
-		Polestar.Fire("ROUTE_CHANGED", R.legs) -- the guide's step has a route of its own
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs) -- the guide's step has a route of its own
 		local _, rel2 = h.Icon:GetPoint(1)
 		emit({ own = own, back = back, guide = { shown = h.Close:IsShown(), chevron = rel2 == h } })"#);
 	let out = &out[0];
@@ -245,7 +245,7 @@ fn more_than_eight_steps_eight_rows_and_a_count_of_the_rest() {
 	let out = run(r#"
 		local legs = {}
 		for i = 1, 11 do legs[i] = { kind = "walk", label = "Step " .. i, seconds = 10, yards = 10 } end
-		R.legs = legs; R.ps = 10; R.py = 10; Polestar.Fire("ROUTE_CHANGED", legs); emit(shot())"#);
+		R.legs = legs; R.ps = 10; R.py = 10; HopHopQuest.Fire("ROUTE_CHANGED", legs); emit(shot())"#);
 	let s = &out[0];
 	assert_eq!(rows(s).len(), 8);
 	assert_eq!(s["more"], "3 more steps");
@@ -260,7 +260,7 @@ fn k1_c9_a_step_without_a_caption_reads_its_kind_and_place_never_unknown() {
 			{ kind = "tram", seconds = 60, transport = { id = 3 }, to = { map = 1451 } },
 			{ kind = "fly", seconds = 90, to = { name = "Ironforge" } },
 		}
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#);
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#);
 	let s = &out[0];
 	let texts: Vec<&Value> = rows(s).iter().map(|r| &r["text"]).collect();
 	for t in &texts {
@@ -275,8 +275,8 @@ fn k1_c9_a_step_without_a_caption_reads_its_kind_and_place_never_unknown() {
 #[test]
 fn k3_a_lift_gives_its_average_wait_until_timed_then_leaves_in_walks_gates_and_bridges_carry_no_wait() {
 	let out = run(r#"
-		R.legs[1].step = "gate"; R.legs[3].step = "bridge"; Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
-		R.timed = true; Polestar.Fire("NAV_TRANSIT"); emit(shot())"#);
+		R.legs[1].step = "gate"; R.legs[3].step = "bridge"; HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		R.timed = true; HopHopQuest.Fire("NAV_TRANSIT"); emit(shot())"#);
 	let (about, timed) = (&out[0], &out[1]);
 	assert_eq!(about["rows"][1]["sub"], "average wait 0:15 \u{b7} ride 0:10");
 	assert_eq!(timed["rows"][1]["sub"], "leaves in 0:15 \u{b7} ride 0:10");
@@ -313,7 +313,7 @@ fn t_1_k7_zero_yard_zero_second_and_nan_legs_keep_every_time_and_distance_finite
 			{ kind = "walk", label = "c", seconds = math.huge, yards = -5 },
 		}
 		R.ps, R.py = 0/0, 0/0
-		Polestar.Fire("ROUTE_CHANGED", R.legs); stub.advance(1); emit(shot())"#);
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); stub.advance(1); emit(shot())"#);
 	let s = &out[0];
 	assert_eq!(s["time"], "0:00");
 	assert_eq!(s["dist"], false);
@@ -325,15 +325,15 @@ fn t_1_k7_zero_yard_zero_second_and_nan_legs_keep_every_time_and_distance_finite
 #[test]
 fn the_countdown_stops_while_the_guide_window_is_hidden_and_resumes_with_it() {
 	let out = run(r#"
-		PolestarGuideFrame:Hide(); stub.advance(2); emit(JP.Ticking())
-		PolestarGuideFrame:Show(); stub.advance(1); emit(JP.Ticking())"#);
+		HopHopQuestGuideFrame:Hide(); stub.advance(2); emit(JP.Ticking())
+		HopHopQuestGuideFrame:Show(); stub.advance(1); emit(JP.Ticking())"#);
 	assert_eq!(out[0], false);
 	assert_eq!(out[1], true);
 }
 
 #[test]
 fn t_6_the_panel_makes_no_protected_calls_no_secure_templates_supertrack_or_gamepad_focus() {
-	let src = std::fs::read_to_string(addons_dir().join("Polestar").join("UI").join("JourneyPanel.lua")).unwrap();
+	let src = std::fs::read_to_string(addons_dir().join("HopHopQuest").join("UI").join("JourneyPanel.lua")).unwrap();
 	assert!(!is_match(&src, r"Secure|C_SuperTrack|Gamepad|SetBinding|InCombatLockdown"));
 }
 
@@ -343,9 +343,9 @@ fn review_p2_4_the_current_flight_counts_down_and_the_header_with_it_even_when_t
 		R.legs = { { kind = "fly", label = "Fly to Ironforge", seconds = 300, yards = 2000, to = { name = "Ironforge" } },
 			{ kind = "walk", label = "Walk to the bank", seconds = 100, yards = 300 } }
 		R.ci = 1; R.ps, R.py = 300, 2000 -- a Progress that never moves for non-walk legs
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
 		stub.advance(5); emit(shot())
-		PolestarGuideFrame:Hide(); stub.advance(10); PolestarGuideFrame:Show(); stub.advance(0.05); emit(shot())"#);
+		HopHopQuestGuideFrame:Hide(); stub.advance(10); HopHopQuestGuideFrame:Show(); stub.advance(0.05); emit(shot())"#);
 	let (a, b, c) = (&out[0], &out[1], &out[2]);
 	assert_eq!(a["rows"][0]["time"], "5:00");
 	assert_eq!(a["time"], "6:40");
@@ -356,7 +356,7 @@ fn review_p2_4_the_current_flight_counts_down_and_the_header_with_it_even_when_t
 
 #[test]
 fn review_p3_11_no_empty_second_line_when_the_departure_is_unknown() {
-	let out = run(r#"R.wait = nil; Polestar.Fire("NAV_TRANSIT"); emit(shot())"#);
+	let out = run(r#"R.wait = nil; HopHopQuest.Fire("NAV_TRANSIT"); emit(shot())"#);
 	let s = &out[0];
 	assert_eq!(s["rows"][1]["sub"], false);
 	assert_eq!(s["rows"][1]["h"], s["rows"][0]["h"]);
@@ -370,11 +370,11 @@ fn review_p3_11_at_the_dock_a_boat_leaving_within_the_boarding_window_shows_its_
 				from = { c = 0, wx = 100, wy = 200 }, to = { name = "Auberdine" } },
 			{ kind = "walk", label = "Walk to the inn", seconds = 60, yards = 200 } }
 		R.ci = 1; R.timed = true; R.wait = 600; R.ride = 120
-		Polestar.Transit.NextArrival = function() return 0, 8, true end
+		HopHopQuest.Transit.NextArrival = function() return 0, 8, true end
 		local here = { 0, 110, 205 }
-		Polestar.Compat.GetPlayerWorldPosition = function() return here[1], here[2], here[3] end
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())
-		here = { 0, 400, 205 }; Polestar.Fire("NAV_TRANSIT"); emit(shot())"#);
+		HopHopQuest.Compat.GetPlayerWorldPosition = function() return here[1], here[2], here[3] end
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())
+		here = { 0, 400, 205 }; HopHopQuest.Fire("NAV_TRANSIT"); emit(shot())"#);
 	let (docked, away) = (&out[0], &out[1]);
 	assert_eq!(docked["rows"][0]["sub"], "leaves in 0:08 \u{b7} ride 2:00");
 	assert_eq!(docked["rows"][0]["time"], "2:08");
@@ -385,14 +385,14 @@ fn review_p3_11_at_the_dock_a_boat_leaving_within_the_boarding_window_shows_its_
 fn a_walk_that_enters_a_hostile_town_says_so_under_its_step_hostile_town_southshore() {
 	let out = run(r#"
 		-- Travel.HubText's wording (the panel asks Nav.travel for it).
-		Polestar.Nav.travel.HubText = function(leg)
+		HopHopQuest.Nav.travel.HubText = function(leg)
 			local names = {}
 			for _, h in ipairs(leg.hubs or {}) do names[#names + 1] = h.name end
 			return #names > 0 and ("Hostile town: " .. table.concat(names, ", ")) or nil
 		end
 		R.legs[3].hubs = { { id = 12, name = "Southshore" } }
 		R.legs[1].hubs = { { id = 13, name = "Tarren Mill" }, { id = 14, name = "Hammerfall" } }
-		Polestar.Fire("ROUTE_CHANGED", R.legs)
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs)
 		emit(shot())"#);
 	let s = &out[0];
 	assert_eq!(s["rows"][2]["sub"], "Hostile town: Southshore");
@@ -414,7 +414,7 @@ R.legs = {
 	{ kind = "walk", label = "Collect Wool Cloth", seconds = 208, yards = 1500 },
 }
 R.ps, R.py = 28, 180
-Polestar.Fire("ROUTE_CHANGED", R.legs)
+HopHopQuest.Fire("ROUTE_CHANGED", R.legs)
 "#;
 
 #[test]
@@ -422,8 +422,8 @@ fn consecutive_walks_to_the_same_place_are_one_row_with_their_times_added() {
 	let out = run(&format!(
 		r#"{CROSSINGS}
 		emit(shot())
-		R.ci, R.ps, R.py = 2, 21, 140; Polestar.Fire("ROUTE_ADVANCED", R.legs, 2); emit(shot())
-		R.ci, R.ps, R.py = 3, 622, 4300; Polestar.Fire("ROUTE_ADVANCED", R.legs, 3); emit(shot())"#
+		R.ci, R.ps, R.py = 2, 21, 140; HopHopQuest.Fire("ROUTE_ADVANCED", R.legs, 2); emit(shot())
+		R.ci, R.ps, R.py = 3, 622, 4300; HopHopQuest.Fire("ROUTE_ADVANCED", R.legs, 3); emit(shot())"#
 	));
 	assert_eq!(
 		pick(&out[0], &["num", "text", "time", "bar"]),
@@ -442,10 +442,10 @@ fn consecutive_walks_to_the_same_place_are_one_row_with_their_times_added() {
 fn a_walk_through_a_hostile_town_keeps_a_row_of_its_own() {
 	let out = run(&format!(
 		r#"{CROSSINGS}
-		Polestar.Nav.travel.HubText = function(leg) return leg.hubs and "Hostile town: Crossroads" or nil end
+		HopHopQuest.Nav.travel.HubText = function(leg) return leg.hubs and "Hostile town: Crossroads" or nil end
 		R.legs[4].hubs = {{ "Crossroads" }}
 		R.legs = {{ R.legs[1], R.legs[2], R.legs[3], R.legs[4], R.legs[5] }}
-		Polestar.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs); emit(shot())"#
 	));
 	assert_eq!(
 		pick(&out[0], &["num", "text", "time"]),
@@ -460,12 +460,12 @@ fn a_walk_through_a_hostile_town_keeps_a_row_of_its_own() {
 #[test]
 fn a_departure_line_too_long_for_the_width_wraps_and_its_row_grows_never_cut_short() {
 	let out = run(r#"
-		local L = Polestar.L
+		local L = HopHopQuest.L
 		local function row()
 			local r = JP.rows[2]
 			return { lines = r.Sub:GetNumLines(), cut = r.Sub:IsTruncated(), h = r:GetHeight(), sub = r.Sub:GetText() }
 		end
-		PolestarGuideFrame:SetWidth(300); GF.Layout(); stub.advance(0.1)
+		HopHopQuestGuideFrame:SetWidth(300); GF.Layout(); stub.advance(0.1)
 		local en = row()
 		L["average wait %s"] = "durchschnittliche Wartezeit %s"
 		L["%s \194\183 ride %s"] = "%s \194\183 Fahrt %s"
@@ -492,10 +492,10 @@ fn a_new_plan_of_the_same_shape_repaints_the_rows_without_laying_the_window_out_
 		end
 		legs[3].seconds = 1400
 		R.legs = legs
-		Polestar.Fire("ROUTE_CHANGED", R.legs)
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs)
 		emit(shot()); emit(LAYOUTS)
 		R.legs[4] = { kind = "walk", label = "Walk to Cenarion Hold", seconds = 300, yards = 900, to = { name = "Cenarion Hold" } }
-		Polestar.Fire("ROUTE_CHANGED", R.legs)
+		HopHopQuest.Fire("ROUTE_CHANGED", R.legs)
 		emit(shot()); emit(LAYOUTS)"#);
 	let (same, same_layouts, longer, layouts) = (&out[0], &out[1], &out[2], &out[3]);
 	assert_eq!(pick(same, &["num", "text", "time"]), json!([["1", "Walk to The Great Lift, Top", "11:10"], ["2", "Ride the elevator down", "0:25"], ["3", "Walk to Silithus", "23:20"]]));

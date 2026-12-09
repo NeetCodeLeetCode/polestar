@@ -1,15 +1,15 @@
-//! `forge data gear`: the inputs of Polestar's upgrade advice -> the addon's data:
-//!   addon/Polestar_ItemDB/Forever.lua      Forever's item stats over the Era table (gear/forever.rs,
+//! `forge data gear`: the inputs of HopHopQuest's upgrade advice -> the addon's data:
+//!   addon/HopHopQuest_ItemDB/Forever.lua      Forever's item stats over the Era table (gear/forever.rs,
 //!                                          from the Forever client's tables), and which quests
 //!                                          reward which gear (gear/leveling.rs, from the Codex)
-//!   addon/Polestar_ItemDB/Polestar_ItemDB.toc, LICENSE-DATA.txt
-//!   addon/Polestar/Gear/SpecData.lua       weight bands (Polestar + wowsims), racial traits
+//!   addon/HopHopQuest_ItemDB/HopHopQuest_ItemDB.toc, LICENSE-DATA.txt
+//!   addon/HopHopQuest/Gear/SpecData.lua       weight bands (HopHopQuest + wowsims), racial traits
 //!                                          (gear/racials.rs, from the Forever client's racial spells)
-//!   addon/Polestar/Gear/LICENSE-DATA.txt
+//!   addon/HopHopQuest/Gear/LICENSE-DATA.txt
 //!   data/forever/gear/report.json          counts and provenance (`builtAt` from Options)
 //! Reads the Forever client's tables (cached wago.tools tables, the client's hotfixes over them:
-//! gear/client.rs), addon/Polestar_ItemDB/Items.lua (`forge data itemdb`), the Codex's output
-//! (data/forever/codex, `forge data codex`), addon/Polestar/Gear/Weights.lua and the wowsims cache.
+//! gear/client.rs), addon/HopHopQuest_ItemDB/Items.lua (`forge data itemdb`), the Codex's output
+//! (data/forever/codex, `forge data codex`), addon/HopHopQuest/Gear/Weights.lua and the wowsims cache.
 
 pub mod addonlua;
 pub mod client;
@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use forge_guide::js::{stringify, to_fixed, Arr, Obj, V};
 use rustc_hash::{FxHashMap, FxHashSet};
 
-pub const ITEMDB: &str = "Polestar_ItemDB";
+pub const ITEMDB: &str = "HopHopQuest_ItemDB";
 
 pub struct Options {
 	/// The checkout: addon/, package.json.
@@ -58,16 +58,16 @@ pub struct Output {
 
 /// itemdb/build.js `emitToc(version, files)`.
 pub fn emit_toc(version: &str, files: &[&str]) -> String {
-	let mut l: Vec<String> = vec!["## Interface: 16001".into(), "## Title: Polestar Item Data".into(), "## Notes: Item stats for Polestar's gear advice. Loaded on demand.".into()];
+	let mut l: Vec<String> = vec!["## Interface: 16001".into(), "## Title: HopHopQuest Item Data".into(), "## Notes: Item stats for HopHopQuest's gear advice. Loaded on demand.".into()];
 	l.extend(forge_guide::toc::toc_lines(ITEMDB));
 	l.extend([
-		"## Author: Polestar".into(),
+		"## Author: HopHopQuest".into(),
 		"## X-License: GPL-3.0-only".into(),
 		format!("## Version: {version}"),
-		"## Category: Polestar".into(),
-		"## Group: Polestar".into(),
+		"## Category: HopHopQuest".into(),
+		"## Group: HopHopQuest".into(),
 		"## LoadOnDemand: 1".into(),
-		"## Dependencies: Polestar".into(),
+		"## Dependencies: HopHopQuest".into(),
 		String::new(),
 	]);
 	l.extend(files.iter().map(|f| f.to_string()));
@@ -100,12 +100,12 @@ fn pfquest_notice(data: &Path) -> Option<String> {
 	meta.get("sources")?.as_array()?.iter().find(|s| s.get("name").and_then(|n| n.as_str()) == Some("pfQuest"))?.get("notice")?.as_str().map(str::to_string)
 }
 
-const ITEMDB_NOTICE: &str = "Polestar_ItemDB: Items.lua and Forever.lua hold game data (c) Blizzard Entertainment, read from
+const ITEMDB_NOTICE: &str = "HopHopQuest_ItemDB: Items.lua and Forever.lua hold game data (c) Blizzard Entertainment, read from
 the Classic Era and Forever client tables and used as facts for interoperability. Forever.lua's
-quest rewards and item sources come from Polestar's Codex (`forge data codex`), built from
+quest rewards and item sources come from HopHopQuest's Codex (`forge data codex`), built from
 release-safe sources only: the client tables, QuestieDB facts (credited, used with the Questie
 maintainers' agreement), pfQuest (MIT), the web quest database's per-entity Forever facts, and
-Polestar's own recordings and guides. See THIRD_PARTY.md.";
+HopHopQuest's own recordings and guides. See THIRD_PARTY.md.";
 
 /// The gear build -> the files and the report.
 pub fn build(opts: &Options) -> Result<Output, String> {
@@ -152,14 +152,14 @@ pub fn build_logged(opts: &Options, log: &dyn Fn(&str)) -> Result<Output, String
 	let ws = match wowsims::read_wowsims(&sim_cache) {
 		Ok(w) => Some(w),
 		Err(e) => {
-			gaps.push(format!("wowsims: {e}; the bands are Polestar's own weights"));
+			gaps.push(format!("wowsims: {e}; the bands are HopHopQuest's own weights"));
 			warnings.push(format!("wowsims: not used ({e})"));
 			None
 		}
 	};
 
 	// 4. SpecData.lua and its notices
-	let authored = specdata::authored_weights(&root.join("addon").join("Polestar").join("Gear").join("Weights.lua"))?;
+	let authored = specdata::authored_weights(&root.join("addon").join("HopHopQuest").join("Gear").join("Weights.lua"))?;
 	let (bands, band_counts) = specdata::weight_bands(ws.as_ref(), &authored);
 	let spec_data = specdata::emit_spec_data(&bands, &rac, ws.is_some(), &t.build);
 	let mut parts = vec![format!("SpecData.lua: racial gear traits from the Forever client's racial spells (build {}), game data (c) Blizzard Entertainment, used as facts.\n", t.build)];
@@ -278,8 +278,8 @@ pub fn build_logged(opts: &Options, log: &dyn Fn(&str)) -> Result<Output, String
 			(format!("addon/{ITEMDB}/Forever.lua"), pack.lua),
 			(format!("addon/{ITEMDB}/{ITEMDB}.toc"), toc),
 			(format!("addon/{ITEMDB}/LICENSE-DATA.txt"), item_licence),
-			("addon/Polestar/Gear/SpecData.lua".into(), spec_data),
-			("addon/Polestar/Gear/LICENSE-DATA.txt".into(), gear_licence),
+			("addon/HopHopQuest/Gear/SpecData.lua".into(), spec_data),
+			("addon/HopHopQuest/Gear/LICENSE-DATA.txt".into(), gear_licence),
 			("data/forever/gear/report.json".into(), report_text),
 		],
 		report,
@@ -295,7 +295,7 @@ mod tests {
 	#[test]
 	fn toc_lists_both_files() {
 		let t = emit_toc("1.2.3", &["Items.lua", "Forever.lua"]);
-		assert!(t.starts_with("## Interface: 16001\n## Title: Polestar Item Data\n"));
-		assert!(t.ends_with("## Version: 1.2.3\n## Category: Polestar\n## Group: Polestar\n## LoadOnDemand: 1\n## Dependencies: Polestar\n\nItems.lua\nForever.lua\n"));
+		assert!(t.starts_with("## Interface: 16001\n## Title: HopHopQuest Item Data\n"));
+		assert!(t.ends_with("## Version: 1.2.3\n## Category: HopHopQuest\n## Group: HopHopQuest\n## LoadOnDemand: 1\n## Dependencies: HopHopQuest\n\nItems.lua\nForever.lua\n"));
 	}
 }

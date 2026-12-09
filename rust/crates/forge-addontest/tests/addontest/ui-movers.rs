@@ -1,5 +1,5 @@
-//! Unlock mode (addon/Polestar_Options/UI/Movers.lua, loaded on its first use through core's door,
-//! addon/Polestar/UI/Movers.lua): a box over every movable HopHopQuest frame, dragged with a grid and
+//! Unlock mode (addon/HopHopQuest_Options/UI/Movers.lua, loaded on its first use through core's door,
+//! addon/HopHopQuest/UI/Movers.lua): a box over every movable HopHopQuest frame, dragged with a grid and
 //! snapping, each frame's spot kept in its own saved key and format, against the whole addon.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
 stub.login()
-local M = Polestar.Movers
+local M = HopHopQuest.Movers
 local function r(v) return math.floor(v + 0.5) end
 local function rect(key) local l, b, w, h = M.Rect(key); return { r(l), r(b), r(w), r(h) } end
 local function shownKeys()
@@ -24,21 +24,21 @@ local function frameRect(f)
 	local l, b = M.RectOf(p, rp, x * s, y * s, f:GetWidth() * s, f:GetHeight() * s)
 	return { r(l), r(b) }
 end
-local root = function() return PolestarMovers end
+local root = function() return HopHopQuestMovers end
 local function key(k) stub.RunScript(root(), "OnKeyDown", k) end
 -- The shared menu's shown rows: their texts, and one by its text.
 local function menuTexts()
 	local out = {}
-	for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
+	for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
 	return out
 end
 local function menuRow(text)
-	for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then return r end end
+	for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() == text then return r end end
 end
 "#;
 
 fn run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("Polestar")], script: format!("{PRELUDE}{script}"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("HopHopQuest")], script: format!("{PRELUDE}{script}"), ..Default::default() }).remove(0)
 }
 
 const ALL: [&str; 11] = ["guide", "arrow", "launcher", "buttons", "flightTimer", "instances", "dungeonTracker", "party", "rareAlert", "transportAlert", "whileHere"];
@@ -49,7 +49,7 @@ const ALL: [&str; 11] = ["guide", "arrow", "launcher", "buttons", "flightTimer",
 fn unlock_lays_a_box_over_every_movable_frame_hidden_ones_too_and_builds_nothing_before() {
 	let out = run(r#"
 		local before = root() ~= nil
-		Polestar.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcher", true)
 		local ok = M.Unlock()
 		local placed = true
 		for _, k in ipairs(shownKeys()) do
@@ -57,10 +57,10 @@ fn unlock_lays_a_box_over_every_movable_frame_hidden_ones_too_and_builds_nothing
 			if b.psLeft ~= l or b.psBottom ~= bt or b:GetWidth() ~= w or b:GetHeight() ~= h then placed = false end
 		end
 		local all = shownKeys()
-		Polestar.Set("ui.launcher", false)
+		HopHopQuest.Set("ui.launcher", false)
 		emit({ before = before, ok = ok, unlocked = M.IsUnlocked(), shown = root():IsShown(), keys = M.Keys(), all = all,
 			placed = placed, withoutLauncher = shownKeys(), idle = root():GetScript("OnUpdate") == nil,
-			grid = #M.GridLines() > 0, bar = PolestarMoversBar:IsShown() })"#);
+			grid = #M.GridLines() > 0, bar = HopHopQuestMoversBar:IsShown() })"#);
 	assert_eq!(out["before"], false, "no frame before the first unlock");
 	assert_eq!(out["ok"], true);
 	assert_eq!(out["unlocked"], true);
@@ -80,26 +80,26 @@ fn unlock_lays_a_box_over_every_movable_frame_hidden_ones_too_and_builds_nothing
 #[test]
 fn with_nothing_saved_each_box_stands_where_its_module_puts_the_frame() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcher", true)
 		local out = {}
 		local function check(k, f)
 			local box = rect(k)
 			out[k] = { box[1], box[2] }
 			out[k .. "Frame"] = f and frameRect(f) or false
 		end
-		check("guide", PolestarGuideFrame)
-		check("arrow", PolestarNavArrow)
-		check("launcher", PolestarLauncher)
-		Polestar.Rares.Toast.Show({ kind = "rare", name = "Hogger" })
-		check("rareAlert", PolestarRareToast)
-		Polestar.Rares.Toast.Hide()
-		Polestar.Nav.alerts.ShowNotice("Notice", "A line", 5)
-		check("transportAlert", PolestarAlert)
-		PolestarAlert:Hide()
-		Polestar.UI.WhileHereToast.Show({ t = "kill", text = "Kill a boar", here = "goal" })
-		check("whileHere", PolestarWhileHereToast)
+		check("guide", HopHopQuestGuideFrame)
+		check("arrow", HopHopQuestNavArrow)
+		check("launcher", HopHopQuestLauncher)
+		HopHopQuest.Rares.Toast.Show({ kind = "rare", name = "Hogger" })
+		check("rareAlert", HopHopQuestRareToast)
+		HopHopQuest.Rares.Toast.Hide()
+		HopHopQuest.Nav.alerts.ShowNotice("Notice", "A line", 5)
+		check("transportAlert", HopHopQuestAlert)
+		HopHopQuestAlert:Hide()
+		HopHopQuest.UI.WhileHereToast.Show({ t = "kill", text = "Kill a boar", here = "goal" })
+		check("whileHere", HopHopQuestWhileHereToast)
 		-- The quest buttons: the box is the column, centred on the holder (the quest item button's slot).
-		local B = Polestar.QoL.Buttons
+		local B = HopHopQuest.QoL.Buttons
 		local p = B.SavedPos()
 		local l, b, w, h = M.Rect("buttons")
 		local hs = B.Size("item")
@@ -113,13 +113,13 @@ fn with_nothing_saved_each_box_stands_where_its_module_puts_the_frame() {
 	}
 	// The compact frames are built only in flight, in an instance or a group: their defaults are the
 	// arguments of their Maps.CompactFrame calls. Unlock mode is the settings' addon's (core keeps its door).
-	let root = forge_addontest::run::addons_dir().join("Polestar");
+	let root = forge_addontest::run::addons_dir().join("HopHopQuest");
 	let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap();
-	let movers = read("../Polestar_Options/UI/Movers.lua");
+	let movers = read("../HopHopQuest_Options/UI/Movers.lua");
 	for (file, call, default) in [
-		("Maps/FlightTimer.lua", r#"CompactFrame("PolestarFlightTimer", "maps.timerPos", "TOP", 0, -140)"#, r#""maps.timerPos", { "TOP", 0, -140 })"#),
-		("Maps/Instances.lua", r#"CompactFrame("PolestarInstanceTracker", "maps.trackerPos", "TOPRIGHT", -220, -220)"#, r#""maps.trackerPos", { "TOPRIGHT", -220, -220 })"#),
-		("UI/PartyPanel.lua", r#"CompactFrame("PolestarPartyPanel", "party.panelPos", "TOPLEFT", 280, -220)"#, r#""party.panelPos", { "TOPLEFT", 280, -220 })"#),
+		("Maps/FlightTimer.lua", r#"CompactFrame("HopHopQuestFlightTimer", "maps.timerPos", "TOP", 0, -140)"#, r#""maps.timerPos", { "TOP", 0, -140 })"#),
+		("Maps/Instances.lua", r#"CompactFrame("HopHopQuestInstanceTracker", "maps.trackerPos", "TOPRIGHT", -220, -220)"#, r#""maps.trackerPos", { "TOPRIGHT", -220, -220 })"#),
+		("UI/PartyPanel.lua", r#"CompactFrame("HopHopQuestPartyPanel", "party.panelPos", "TOPLEFT", 280, -220)"#, r#""party.panelPos", { "TOPLEFT", 280, -220 })"#),
 	] {
 		assert!(read(file).contains(call), "{file} places its frame as {call}");
 		assert!(movers.contains(default), "Movers.lua's default for {file}: {default}");
@@ -131,9 +131,9 @@ fn with_nothing_saved_each_box_stands_where_its_module_puts_the_frame() {
 #[test]
 fn a_drag_saves_the_spot_in_the_frames_own_key_and_format_and_places_the_frame() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("movers.grid", false)
-		Polestar.Set("movers.snap", false)
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("movers.grid", false)
+		HopHopQuest.Set("movers.snap", false)
 		M.Unlock()
 		local b = M.Box("launcher")
 		local l, bt, w, h = M.Rect("launcher")
@@ -142,11 +142,11 @@ fn a_drag_saves_the_spot_in_the_frames_own_key_and_format_and_places_the_frame()
 		local ticking = root():GetScript("OnUpdate") ~= nil
 		stub.cursor = { l + w / 2 - 300.4, bt + h / 2 - 200 }
 		root():GetScript("OnUpdate")(root(), 0.02)
-		local _, _, _, fx = PolestarLauncher:GetPoint(1)
+		local _, _, _, fx = HopHopQuestLauncher:GetPoint(1)
 		local followed = fx
 		stub.RunScript(b, "OnMouseUp", "LeftButton")
-		local p, rel, rp, x, y = PolestarLauncher:GetPoint(1)
-		emit({ ticking = ticking, followed = followed, saved = Polestar.Get("ui.launcherPos"), placed = { p, rel == UIParent, rp, x, y },
+		local p, rel, rp, x, y = HopHopQuestLauncher:GetPoint(1)
+		emit({ ticking = ticking, followed = followed, saved = HopHopQuest.Get("ui.launcherPos"), placed = { p, rel == UIParent, rp, x, y },
 			idle = root():GetScript("OnUpdate") == nil, selected = M.Selected(), start = { r(l + w / 2), r(bt + h / 2) } })"#);
 	assert_eq!(out["ticking"], true, "a drag runs per frame");
 	let start = out["start"].as_array().unwrap();
@@ -163,7 +163,7 @@ fn a_drag_saves_the_spot_in_the_frames_own_key_and_format_and_places_the_frame()
 #[test]
 fn a_move_writes_every_frames_own_key_in_its_own_format() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcher", true)
 		M.Unlock()
 		local out, back = {}, {}
 		local to = { guide = { 200, 500 }, arrow = { 900, 300 }, launcher = { 40, 60 }, buttons = { 1500, 300 }, flightTimer = { 700, 900 },
@@ -173,12 +173,12 @@ fn a_move_writes_every_frames_own_key_in_its_own_format() {
 			local box = rect(k)
 			back[k] = { box[1], box[2] }
 		end
-		local A = PolestarNavArrow
+		local A = HopHopQuestNavArrow
 		local p, _, rp, x, y = A:GetPoint(1)
-		emit({ back = back, to = to, guide = Polestar.Get("ui.pos"), arrow = Polestar.Get("nav.arrowPos"), arrowAt = { p, rp, x, y },
-			launcher = Polestar.Get("ui.launcherPos"), buttons = Polestar.CharState().qol.buttonPos, timer = Polestar.Get("maps.timerPos"),
-			tracker = Polestar.Get("maps.trackerPos"), party = Polestar.Get("party.panelPos"), rare = Polestar.Get("rares.toastPoint"),
-			transport = Polestar.Get("toasts.transport.point"), here = Polestar.Get("toasts.whilehere.point"),
+		emit({ back = back, to = to, guide = HopHopQuest.Get("ui.pos"), arrow = HopHopQuest.Get("nav.arrowPos"), arrowAt = { p, rp, x, y },
+			launcher = HopHopQuest.Get("ui.launcherPos"), buttons = HopHopQuest.CharState().qol.buttonPos, timer = HopHopQuest.Get("maps.timerPos"),
+			tracker = HopHopQuest.Get("maps.trackerPos"), party = HopHopQuest.Get("party.panelPos"), rare = HopHopQuest.Get("rares.toastPoint"),
+			transport = HopHopQuest.Get("toasts.transport.point"), here = HopHopQuest.Get("toasts.whilehere.point"),
 			guideH = rect("guide")[4], arrowW = rect("arrow")[3], arrowH = rect("arrow")[4] })"#);
 	assert_eq!(out["back"], out["to"], "every box lands where it was put");
 	let gh = out["guideH"].as_i64().unwrap();
@@ -232,26 +232,26 @@ fn snapping_takes_the_screen_centre_and_other_edges_within_six_pixels_else_the_g
 #[test]
 fn arrow_keys_nudge_the_menu_resets_one_and_reset_all_resets_every_frame() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("ui.launcherPos", { 500, 500 })
-		Polestar.Set("maps.timerPos", { "CENTER", 10, 10 })
-		Polestar.Set("ui.pos", { 100, 900 })
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcherPos", { 500, 500 })
+		HopHopQuest.Set("maps.timerPos", { "CENTER", 10, 10 })
+		HopHopQuest.Set("ui.pos", { 100, 900 })
 		M.Unlock("launcher")
 		local sel = M.Selected()
 		key("UP"); key("RIGHT")
-		local one = Polestar.Get("ui.launcherPos")
+		local one = HopHopQuest.Get("ui.launcherPos")
 		stub.keys.shift = true
 		key("LEFT")
 		stub.keys.shift = false
-		local ten = Polestar.Get("ui.launcherPos")
+		local ten = HopHopQuest.Get("ui.launcherPos")
 		stub.RunScript(M.Box("launcher"), "OnMouseUp", "RightButton")
 		local item = menuRow("Reset position")
 		item:Click(); item:Click()
-		local reset = Polestar.Get("ui.launcherPos")
-		Polestar.QoL.Buttons.SetPosition({ "CENTER", "CENTER", 0, 0 })
+		local reset = HopHopQuest.Get("ui.launcherPos")
+		HopHopQuest.QoL.Buttons.SetPosition({ "CENTER", "CENTER", 0, 0 })
 		M.ResetAll()
-		emit({ sel = sel, one = one, ten = ten, reset = reset or false, timer = Polestar.Get("maps.timerPos") or false,
-			guide = Polestar.Get("ui.pos") or false, buttons = Polestar.CharState().qol.buttonPos or false })"#);
+		emit({ sel = sel, one = one, ten = ten, reset = reset or false, timer = HopHopQuest.Get("maps.timerPos") or false,
+			guide = HopHopQuest.Get("ui.pos") or false, buttons = HopHopQuest.CharState().qol.buttonPos or false })"#);
 	assert_eq!(out["sel"], "launcher", "Unlock(key) selects that box");
 	assert_eq!(out["one"], json!([501, 501]));
 	assert_eq!(out["ten"], json!([491, 501]));
@@ -268,26 +268,26 @@ fn arrow_keys_nudge_the_menu_resets_one_and_reset_all_resets_every_frame() {
 #[test]
 fn a_right_click_opens_the_boxs_menu_and_shift_right_click_hides_the_box_for_the_session() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("ui.launcherPos", { 500, 500 })
-		Polestar.Set("behavior.whileHere", true)
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcherPos", { 500, 500 })
+		HopHopQuest.Set("behavior.whileHere", true)
 		M.Unlock()
 		local b = M.Box("launcher")
 		stub.RunScript(b, "OnMouseUp", "RightButton")
-		local menu = { shown = PolestarMenu:IsShown(), items = menuTexts(), selected = M.Selected() or false }
+		local menu = { shown = HopHopQuestMenu:IsShown(), items = menuTexts(), selected = M.Selected() or false }
 		local item = menuRow("Reset position")
 		item:Click()
-		local armed = { item.Text:GetText(), Polestar.Get("ui.launcherPos"), PolestarMenu:IsShown() }
-		Polestar.Widgets.HideMenu()
+		local armed = { item.Text:GetText(), HopHopQuest.Get("ui.launcherPos"), HopHopQuestMenu:IsShown() }
+		HopHopQuest.Widgets.HideMenu()
 		stub.RunScript(M.Box("arrow"), "OnMouseUp", "RightButton")
 		menuRow("Its settings"):Click()
-		local settings = { shown = PolestarOptions:IsShown(), page = Polestar.UI.Options.page.key, unlocked = M.IsUnlocked() }
+		local settings = { shown = HopHopQuestOptions:IsShown(), page = HopHopQuest.UI.Options.page.key, unlocked = M.IsUnlocked() }
 		stub.keys.shift = true
 		stub.RunScript(M.Box("whileHere"), "OnMouseUp", "RightButton")
 		stub.keys.shift = false
-		local bar = PolestarMoversBar
+		local bar = HopHopQuestMoversBar
 		local hidden = { box = M.Box("whileHere"):IsShown(), count = M.HiddenCount(), offer = bar.Unhide:IsShown() and bar.Unhide.Label:GetText() or false,
-			menu = PolestarMenu:IsShown() }
+			menu = HopHopQuestMenu:IsShown() }
 		M.Unlock("whileHere")
 		local asked = { M.Box("whileHere"):IsShown(), M.Selected() or false }
 		stub.keys.shift = true
@@ -312,13 +312,13 @@ fn a_right_click_opens_the_boxs_menu_and_shift_right_click_hides_the_box_for_the
 }
 
 // A fight pauses the session before the lockdown (no unlocking in one) and its end brings it back as it was: the
-// boxes, the selection and what moved since the unlock (Revert still puts it back). Escape and /polestar unlock
+// boxes, the selection and what moved since the unlock (Revert still puts it back). Escape and /hophopquest unlock
 // lock (nothing moved: no question).
 #[test]
 fn a_fight_pauses_the_session_and_its_end_brings_it_back_with_what_moved() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("ui.launcherPos", { 500, 500 })
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcherPos", { 500, 500 })
 		M.Unlock("launcher")
 		key("UP")
 		stub.inCombat = true
@@ -328,20 +328,20 @@ fn a_fight_pauses_the_session_and_its_end_brings_it_back_with_what_moved() {
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
 		local after = { M.IsUnlocked(), M.IsSuspended(), root():IsShown(), M.Selected() or false, M.Changed() }
-		local reverted = { M.Revert(), Polestar.Get("ui.launcherPos"), M.Changed() }
+		local reverted = { M.Revert(), HopHopQuest.Get("ui.launcherPos"), M.Changed() }
 		key("ESCAPE")
-		local esc = { M.IsUnlocked(), root():IsShown(), root():GetScript("OnUpdate") == nil, Polestar.Widgets.ModalShown() }
-		SlashCmdList.POLESTAR("unlock")
+		local esc = { M.IsUnlocked(), root():IsShown(), root():GetScript("OnUpdate") == nil, HopHopQuest.Widgets.ModalShown() }
+		SlashCmdList.HOPHOPQUEST("unlock")
 		local cmd = M.IsUnlocked()
-		SlashCmdList.POLESTAR("unlock")
+		SlashCmdList.HOPHOPQUEST("unlock")
 		emit({ fight = fight, refused = refused, after = after, reverted = reverted, esc = esc, cmd = cmd, toggled = M.IsUnlocked() })"#);
 	assert_eq!(out["fight"], json!([false, true, false, "|cff4fd1c5HopHopQuest|r: Unlock mode waits for the fight to end; what you moved is kept."]));
 	assert_eq!(out["refused"], json!([false, false, "|cff4fd1c5HopHopQuest|r: You can't move frames in combat."]));
 	assert_eq!(out["after"], json!([true, false, true, "launcher", 1]), "back after the fight: the box selected, the move kept");
 	assert_eq!(out["reverted"], json!([1, [500, 500], 0]), "Revert puts the launcher back where it stood at the unlock");
 	assert_eq!(out["esc"], json!([false, false, true, false]), "Escape with nothing moved locks, no question; nothing left running");
-	assert_eq!(out["cmd"], true, "/polestar unlock");
-	assert_eq!(out["toggled"], false, "/polestar unlock again locks");
+	assert_eq!(out["cmd"], true, "/hophopquest unlock");
+	assert_eq!(out["toggled"], false, "/hophopquest unlock again locks");
 }
 
 // The session keeps where every frame stood when it began, as stored (nil at the default): Revert puts back what
@@ -349,12 +349,12 @@ fn a_fight_pauses_the_session_and_its_end_brings_it_back_with_what_moved() {
 #[test]
 fn revert_puts_every_frame_back_where_it_stood_at_the_unlock_and_the_session_goes_on() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("ui.launcherPos", { 500, 500 })
-		Polestar.Set("ui.pos", { 100, 900 })
-		Polestar.QoL.Buttons.SetPosition({ "CENTER", "CENTER", 40, 40 })
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcherPos", { 500, 500 })
+		HopHopQuest.Set("ui.pos", { 100, 900 })
+		HopHopQuest.QoL.Buttons.SetPosition({ "CENTER", "CENTER", 40, 40 })
 		M.Unlock()
-		local bar = PolestarMoversBar
+		local bar = HopHopQuestMoversBar
 		local idle = { M.Changed(), bar.Revert:IsEnabled() }
 		M.MoveTo("launcher", 40, 60)
 		M.MoveTo("arrow", 900, 300)
@@ -363,8 +363,8 @@ fn revert_puts_every_frame_back_where_it_stood_at_the_unlock_and_the_session_goe
 		local moved = { M.Changed(), bar.Revert:IsEnabled() }
 		local n = M.Revert()
 		emit({ idle = idle, moved = moved, n = n, after = { M.Changed(), bar.Revert:IsEnabled(), M.IsUnlocked() },
-			launcher = Polestar.Get("ui.launcherPos"), arrow = Polestar.GetStored("nav.arrowPos") or false,
-			guide = Polestar.Get("ui.pos"), buttons = Polestar.CharState().qol.buttonPos })"#);
+			launcher = HopHopQuest.Get("ui.launcherPos"), arrow = HopHopQuest.GetStored("nav.arrowPos") or false,
+			guide = HopHopQuest.Get("ui.pos"), buttons = HopHopQuest.CharState().qol.buttonPos })"#);
 	assert_eq!(out["idle"], json!([0, false]), "nothing moved: Revert is off");
 	assert_eq!(out["moved"], json!([4, true]));
 	assert_eq!(out["n"], 4);
@@ -380,30 +380,30 @@ fn revert_puts_every_frame_back_where_it_stood_at_the_unlock_and_the_session_goe
 #[test]
 fn exit_asks_when_something_moved_discard_puts_it_back_and_save_keeps_it() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("ui.launcherPos", { 500, 500 })
-		local box = function() return PolestarModal.Box end
-		local function shown() return Polestar.Widgets.ModalShown() end
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcherPos", { 500, 500 })
+		local box = function() return HopHopQuestModal.Box end
+		local function shown() return HopHopQuest.Widgets.ModalShown() end
 		M.Unlock("launcher")
 		key("RIGHT")
 		key("ESCAPE")
 		local asked = { shown(), M.IsUnlocked(), box().Title:GetText(), box().Text:GetText(), box().Action.Label:GetText(),
 			box().Cancel.Label:GetText(), box().Alt:IsShown() and box().Alt.Label:GetText() or false }
 		box().Cancel:Click()
-		local kept = { shown(), M.IsUnlocked(), Polestar.Get("ui.launcherPos") }
-		PolestarMoversBar.Exit:Click()
+		local kept = { shown(), M.IsUnlocked(), HopHopQuest.Get("ui.launcherPos") }
+		HopHopQuestMoversBar.Exit:Click()
 		box().Action:Click()
-		local discarded = { shown(), M.IsUnlocked(), Polestar.Get("ui.launcherPos") }
+		local discarded = { shown(), M.IsUnlocked(), HopHopQuest.Get("ui.launcherPos") }
 		M.Unlock("launcher")
 		key("RIGHT"); key("RIGHT")
-		PolestarMoversBar.Exit:Click()
+		HopHopQuestMoversBar.Exit:Click()
 		box().Alt:Click()
-		local saved = { shown(), M.IsUnlocked(), Polestar.Get("ui.launcherPos") }
+		local saved = { shown(), M.IsUnlocked(), HopHopQuest.Get("ui.launcherPos") }
 		M.Unlock("launcher")
 		key("UP")
-		PolestarMoversBar.Save:Click()
+		HopHopQuestMoversBar.Save:Click()
 		emit({ asked = asked, kept = kept, discarded = discarded, saved = saved,
-			bar = { shown(), M.IsUnlocked(), Polestar.Get("ui.launcherPos") } })"#);
+			bar = { shown(), M.IsUnlocked(), HopHopQuest.Get("ui.launcherPos") } })"#);
 	assert_eq!(out["asked"], json!([true, true, "Discard your changes?", "One frame moved since you unlocked. Discard puts it back where it stood.", "Discard", "Keep editing", "Save and exit"]));
 	assert_eq!(out["kept"], json!([false, true, [501, 500]]), "Keep editing: still unlocked, the move kept");
 	assert_eq!(out["discarded"], json!([false, false, [500, 500]]), "Discard: back where it stood, locked");
@@ -417,27 +417,27 @@ fn exit_asks_when_something_moved_discard_puts_it_back_and_save_keeps_it() {
 #[test]
 fn the_selected_frames_centre_can_be_typed_under_the_bar() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		Polestar.Set("ui.launcherPos", { 500, 500 })
+		HopHopQuest.Set("ui.launcher", true)
+		HopHopQuest.Set("ui.launcherPos", { 500, 500 })
 		M.Unlock()
-		local pick = PolestarMoversBar.Pick
+		local pick = HopHopQuestMoversBar.Pick
 		local idle = pick:IsShown()
 		M.Unlock("launcher")
 		local shown = { pick:IsShown(), pick.Name:GetText(), pick.X:GetText(), pick.Y:GetText() }
 		pick.X:SetText("100")
 		stub.RunScript(pick.X, "OnEnterPressed")
-		local x = Polestar.Get("ui.launcherPos")
+		local x = HopHopQuest.Get("ui.launcherPos")
 		pick.Y:SetText("60")
 		stub.RunScript(pick.Y, "OnEnterPressed")
-		local y = Polestar.Get("ui.launcherPos")
+		local y = HopHopQuest.Get("ui.launcherPos")
 		pick.Y:SetFocus()
 		pick.Y:SetText("up a bit")
 		stub.RunScript(pick.Y, "OnEnterPressed")
-		local bad = { Polestar.Get("ui.launcherPos"), pick.Y:GetText() }
+		local bad = { HopHopQuest.Get("ui.launcherPos"), pick.Y:GetText() }
 		pick.X:SetFocus()
 		pick.X:SetText("-200")
 		stub.RunScript(pick.X, "OnTabPressed")
-		local tab = { Polestar.Get("ui.launcherPos"), pick.Y:HasFocus(), M.Box("launcher").Size:GetText() }
+		local tab = { HopHopQuest.Get("ui.launcherPos"), pick.Y:HasFocus(), M.Box("launcher").Size:GetText() }
 		stub.RunScript(pick.Y, "OnEscapePressed")
 		local esc = { pick.Y:HasFocus(), M.IsUnlocked() }
 		M.Save()
@@ -458,12 +458,12 @@ fn the_selected_frames_centre_can_be_typed_under_the_bar() {
 #[test]
 fn the_bar_lists_every_control_shift_fades_it_and_the_first_unlock_says_how_it_goes_once() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		local before = PolestarDB.moversHint or false
+		HopHopQuest.Set("ui.launcher", true)
+		local before = HopHopQuestDB.moversHint or false
 		M.Unlock()
-		local bar = PolestarMoversBar
+		local bar = HopHopQuestMoversBar
 		local c = rawget(bar, "psCallout")
-		local first = { c ~= nil and c:IsShown(), c and c.Title:GetText() or false, PolestarDB.moversHint or false }
+		local first = { c ~= nil and c:IsShown(), c and c.Title:GetText() or false, HopHopQuestDB.moversHint or false }
 		local info = { bar.Info:IsShown(), #bar.Info.psTipLines, select(2, bar.Info:GetPoint(1)) == bar.Title }
 		c.Close:Click()
 		local closed = c:IsShown()

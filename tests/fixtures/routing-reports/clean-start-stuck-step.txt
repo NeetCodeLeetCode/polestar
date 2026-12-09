@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: no arrow
 Arrow target: none · no target
 Guide goal: none (the guide has no point to lead to now)
@@ -73,9 +73,9 @@ Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.wh
   behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
   behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
   behavior.routeChoice=ask nav.routeStyle=balanced nav.navRouting=on nav.travel=on
-Polestar 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
 Tauren Druid · level 25 (66%) · Horde
-Guide: Ashenvale & Silverpine Forest (forever/horde/05-stonetalon-mountains) · pack Polestar Gui...
+Guide: Ashenvale & Silverpine Forest (forever/horde/05-stonetalon-mountains) · pack HopHopQuest Gui...
 Step 1 of 27 (guide step 2): Kadrak · the guide is at step 2
 [x] Turn in “Report to Kadrak” · quest 6541 · npc 8582 · map 1413 @48.07,5.41 live
 Arrow: none

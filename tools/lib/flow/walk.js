@@ -2,7 +2,7 @@
 // The flow audit's walk (docs/ROUTE-FEEL.md): one start x class branch played through the compiled guides, start to
 // end, as a list of goal entries with positions, clock and level. The strict walk does exactly the guide's lines; the
 // dynamic walk (Dynamic Questing, `dyn` "036", "037" or "042") is a player who also takes the "While you're here"
-// lines the addon shows (addon/Polestar/Core/Engine.lua, Own.hereBuild / hereFits / hereTick / hereBlocked, with its
+// lines the addon shows (addon/HopHopQuest/Core/Engine.lua, Own.hereBuild / hereFits / hereTick / hereBlocked, with its
 // radius and rules). "042" is "037" with the rest of what the addon does there: pick-up lines for a later step's
 // accept, accepts at an NPC's window, and hand-ins of finished quests the loaded guide no longer hands in.
 //
@@ -21,7 +21,7 @@ const SAMPLE_YD = 8.0;
 const OBJ_TYPES = new Set(['kill', 'collect', 'interact', 'use', 'talk', 'complete', 'escort']);
 const NEUTRAL = new Set(['goto', 'note', 'fly', 'level', 'die', 'vendor', 'buy', 'getfp', 'sethome', 'hearth']);
 
-// Dynamic Questing, as addon/Polestar/Core/Engine.lua (Own.HERE_*; behavior.whileHere* defaults)
+// Dynamic Questing, as addon/HopHopQuest/Core/Engine.lua (Own.HERE_*; behavior.whileHere* defaults)
 const WH_RADIUS = 180.0;                 // behavior.whileHereRadius, to a spawn spot's centre
 const WH_MOBS_ABOVE = 1;                 // Own.HERE_MOBS_ABOVE: a line's mobs at most this many levels over the player
 const WH_ABOVE_036 = 2;                  // 0.3.6 Own.HERE_ABOVE, for mobs too

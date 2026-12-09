@@ -28,12 +28,12 @@ const GUIDES: &str = r#"
 local E1 = 1429
 local function at(t) t.npc, t.npcName, t.map, t.x, t.y = 240, "Someone", E1, 42, 35; return t end
 local function acc(q, title) return at({ t = "accept", quest = q, title = title }) end
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "The Barrens", faction = "Alliance", minLevel = 1, maxLevel = 10, next = "test/b", steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "The Barrens", faction = "Alliance", minLevel = 1, maxLevel = 10, next = "test/b", steps = {
 	{ title = "Errand", goals = { acc(90, "Goblin Errand"), acc(93, "Own Errand"), acc(89, "Ready Errand") } },
 	{ title = "Errand back", goals = { at({ t = "turnin", quest = 90, title = "Goblin Errand" }) } },
 } })
 local function needs(q) return { { k = "turnedin", q = q } } end
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Stonetalon", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "Stonetalon", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
 	{ title = "Taker", goals = { acc(93, "Own Errand") } },
 	{ title = "Seereth Stonebreak", when = needs(90), goals = { acc(91, "Venture Errand") } },
 	{ title = "Own chain", when = needs(93), goals = { acc(94, "Own Follow-up") } },
@@ -47,22 +47,22 @@ Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Stonetalon", fac
 	{ title = "Late", when = { { k = "level", op = ">=", n = 50 } }, goals = { acc(83, "Late Errand") } },
 	{ title = "Last", goals = { acc(96, "Last Errand") } },
 } })
-Polestar.RegisterGuide({ id = "test/c", pack = "test", title = "Skips", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/c", pack = "test", title = "Skips", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
 	{ title = "On errand", when = { { k = "onquest", q = { 97 } } }, goals = { acc(98, "Side Errand") } },
 	{ title = "Before hand-in", when = { { k = "turnedin", q = 92, neg = true } }, goals = { acc(99, "Other Errand") } },
 	{ title = "Last", goals = { acc(96, "Last Errand") } },
 } })
-Polestar.RegisterGuide({ id = "test/d", pack = "test", title = "Plain", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/d", pack = "test", title = "Plain", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
 	{ title = "Only", goals = { acc(82, "Plain Errand") } },
 } })
-Polestar.RegisterGuide({ id = "test/e", pack = "test", title = "Gates", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/e", pack = "test", title = "Gates", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
 	{ title = "Start", goals = { acc(100, "Start Errand") } },
 	{ title = "Trainer", when = { { k = "level", op = ">=", n = 12 } }, goals = { acc(106, "Trainer Errand") } },
 	{ title = "Gate", when = needs(90), goals = { acc(107, "Gate Errand") } },
 	{ title = "Plain", goals = { acc(108, "Plain Errand") } },
 	{ title = "Last", goals = { acc(104, "Last Errand") } },
 } })
-Polestar.RegisterGuide({ id = "test/f", pack = "test", title = "Reset", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/f", pack = "test", title = "Reset", faction = "Alliance", minLevel = 10, maxLevel = 15, steps = {
 	{ title = "Start", goals = { acc(100, "Start Errand") } },
 	{ title = "Early gate", when = needs(90), goals = { acc(109, "Early Errand") } },
 	{ title = "Plain", goals = { acc(108, "Plain Errand") } },
@@ -72,7 +72,7 @@ Polestar.RegisterGuide({ id = "test/f", pack = "test", title = "Reset", faction 
 "#;
 
 const STUBS: &str = r#"
-E, UI, w, SL, GF = Polestar.Engine, Polestar.UI, stub.world, Polestar.UI.StepList, Polestar.UI.GuideFrame
+E, UI, w, SL, GF = HopHopQuest.Engine, HopHopQuest.UI, stub.world, HopHopQuest.UI.StepList, HopHopQuest.UI.GuideFrame
 function flush() stub.advance(0.6) end
 function plain(t) return t and (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or nil end
 -- The step browser's cards for steps 1..upto: { tab, lines, the lines' Unskip shown }.
@@ -99,7 +99,7 @@ function tabs()
 end
 -- Guide id's saved skips and route marks, as sorted step lists.
 function marks(id)
-	local st = Polestar.CharState()
+	local st = HopHopQuest.CharState()
 	local function keys(t)
 		local out = {}
 		for k, v in pairs(t or {}) do if type(k) == "number" and v then out[#out + 1] = k end end
@@ -120,14 +120,14 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDES,
 			STUBS,
 			"stub.login()",
-			r#"Polestar.Set("behavior.autoAccept", false); Polestar.Set("ui.shown", true)"#,
+			r#"HopHopQuest.Set("behavior.autoAccept", false); HopHopQuest.Set("ui.shown", true)"#,
 			r#"stub.fire("QUEST_LOG_UPDATE"); flush()"#,
 			script,
 		]
@@ -197,7 +197,7 @@ fn a_step_the_player_skipped_stays_theirs_when_its_when_stops_holding_later_4158
 		E.SetGuide("test/c"); flush(); flush()
 		local r = { at = E.GetStepIndex() }
 		-- A route's mark left on step 1 (a save edited by hand, a step moved): the player's skip drops it.
-		Polestar.CharState().whenPassed["test/c"] = { [1] = true }
+		HopHopQuest.CharState().whenPassed["test/c"] = { [1] = true }
 		E.Skip(); flush(); flush()
 		E.Skip(); flush(); flush()
 		r.live = E.GetLiveStep()
@@ -242,7 +242,7 @@ fn a_step_the_route_passed_in_play_says_so_once_its_when_holds_and_unskip_brings
 		cards(2)
 		local u = SL.rows[2].G[1].Unskip
 		u:GetScript("OnClick")(u); flush()
-		local st = Polestar.CharState()
+		local st = HopHopQuest.CharState()
 		r.after = { live = E.GetLiveStep(), skipped = (st.skipped["test/b"] or {})[2] or false, mark = (st.whenPassed["test/b"] or {})[2] or false }
 		emit(r)
 	"#);
@@ -351,7 +351,7 @@ fn a_level_step_settled_behind_the_player_is_the_route_s_and_goto_then_skip_make
 fn skip_up_to_skips_as_the_player_marks_what_the_route_passes_and_its_undo_takes_both_back_4158() {
 	let out = run(r#"
 		E.SetGuide("test/e"); flush(); flush()
-		Polestar.CharState().whenPassed["test/e"] = { [1] = true }
+		HopHopQuest.CharState().whenPassed["test/e"] = { [1] = true }
 		local n = E.SkipUpTo(4); flush()
 		local r = { n = n, live = E.GetLiveStep(), skipped = marks("test/e") }
 		E.Unskip(1); flush()
@@ -374,7 +374,7 @@ fn reset_progress_keeps_skips_and_marks_before_the_restart_and_the_gate_after_it
 		E.Skip(); flush(); flush()
 		w.accept(108); flush(); flush()
 		local r = { live = E.GetLiveStep(), before = marks("test/f") }
-		Polestar.CharState().whenPassed["test/f"][5] = true
+		HopHopQuest.CharState().whenPassed["test/f"][5] = true
 		E.ResetProgress(); flush(); flush()
 		r.after, r.cards = marks("test/f"), cards(2)
 		emit(r)
@@ -404,9 +404,9 @@ const REMAP_STEPS: [&str; 5] = [
 
 fn remap_login(version: &str, steps: &[&str], saved: Option<String>, script: &str) -> Vec<Value> {
 	let guide = format!(
-		r#"Polestar.RegisterPack({{ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "{version}", license = "MIT" }})
+		r#"HopHopQuest.RegisterPack({{ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "{version}", license = "MIT" }})
 local function acc(q, title) return {{ t = "accept", quest = q, title = title, npc = 240, npcName = "Someone", map = 1429, x = 42, y = 35 }} end
-Polestar.RegisterGuide({{ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
 	{}
 }} }})"#,
 		steps.join("\n\t")
@@ -414,22 +414,22 @@ Polestar.RegisterGuide({{ id = "test/up", pack = "test", title = "Upgraded", fac
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.complete({{ 100 }})"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: saved.map(|s| vec![("Polestar".to_string(), s)]).unwrap_or_default(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: saved.map(|s| vec![("HopHopQuest".to_string(), s)]).unwrap_or_default(),
 		login: false,
 		script: format!("{guide}\n{TEST_SOURCE}\n{script}"),
 	})
 }
 
 const REMAP_MARKS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local function keys(t)
 	local out = {}
 	for k, v in pairs(t or {}) do if type(k) == "number" and v then out[#out + 1] = k end end
 	table.sort(out)
 	return table.concat(out, ",")
 end
-function marks() local st = Polestar.CharState(); return { skipped = keys(st.skipped["test/up"]), passed = keys(st.whenPassed["test/up"]) } end
+function marks() local st = HopHopQuest.CharState(); return { skipped = keys(st.skipped["test/up"]), passed = keys(st.whenPassed["test/up"]) } end
 "#;
 
 #[test]
@@ -455,7 +455,7 @@ fn a_pack_update_moves_the_route_s_marks_with_their_steps_4158() {
 			end
 			return "{" .. table.concat(parts, ",") .. "}"
 		end
-		emit({ save = "PolestarCharDB = " .. ser(PolestarCharDB) })
+		emit({ save = "HopHopQuestCharDB = " .. ser(HopHopQuestCharDB) })
 	"#),
 	);
 	assert_eq!(first[0], json!({ "live": 5, "marks": { "skipped": "2,3,4", "passed": "2,4" } }), "{}", first[0]);

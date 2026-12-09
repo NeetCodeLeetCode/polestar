@@ -15,8 +15,8 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Widgets
 uistub.setGuide(uistub.elwynn, 3)
 local nav = GF.menuButton:GetParent()
 local KEYS = { "Lookup", "Report", "Nearby", "AllSteps", "Settings", "QuickSettings", "HandIn", "ChooseGuide" }
@@ -63,9 +63,9 @@ test('by default Lookup and Nearby services are in the header, the menu has Sett
 
 test('each switch moves its action between the header and the menu, and the header closes up', () => {
 	const [out] = run(`
-		Polestar.Set("guideWindow.lookupButton", false)
-		Polestar.Set("nav.nearbyButton", false)
-		${MOVED.map((k) => `Polestar.Set("guideWindow.${k}", true)`).join('\n')}
+		HopHopQuest.Set("guideWindow.lookupButton", false)
+		HopHopQuest.Set("nav.nearbyButton", false)
+		${MOVED.map((k) => `HopHopQuest.Set("guideWindow.${k}", true)`).join('\n')}
 		GF.Render()
 		emit(snap())`);
 	assert.ok(!out.shown.includes('Lookup') && !out.shown.includes('Nearby'), `Lookup and Nearby left the header: ${out.shown}`);
@@ -85,8 +85,8 @@ test('each switch moves its action between the header and the menu, and the head
 
 test('All steps off in the header is a row in the menu, and Nearby services opens its own page from there', () => {
 	const [out] = run(`
-		Polestar.Set("guideWindow.allStepsButton", false)
-		Polestar.Set("nav.nearbyButton", false)
+		HopHopQuest.Set("guideWindow.allStepsButton", false)
+		HopHopQuest.Set("nav.nearbyButton", false)
 		GF.Render()
 		local s = snap()
 		local opened

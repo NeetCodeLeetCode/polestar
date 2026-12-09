@@ -11,24 +11,24 @@ const script = (guide, setup = '') => `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide(${guide})
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide(${guide})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+HopHopQuest.Set("ui.shown", true)
+local C = HopHopQuest.Compat
 C.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
 C.GetSkillLineName = function(line) return line == 197 and "Tailoring" or nil end
-Polestar.Handins.Ready = function() return { 1, 2 } end
-Polestar.RoutePlan.Unneeded = function() return { { quest = 1 } } end
+HopHopQuest.Handins.Ready = function() return { 1, 2 } end
+HopHopQuest.RoutePlan.Unneeded = function() return { { quest = 1 } } end
 ${setup}
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide("test/kind")
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 GF.Layout(); stub.advance(1)
 GF.UpdateXP({ rate = 12000, timeToLevel = 1800 })
-local W = Polestar.Widgets
+local W = HopHopQuest.Widgets
 local got
 local show = W.ShowMenu
 W.ShowMenu = function(_, items) got = items end
@@ -68,7 +68,7 @@ const PROFESSION = (extra = '') => `{ id = "test/kind", pack = "test", title = "
 const LEVELING = `{ id = "test/kind", pack = "test", title = "Elwynn", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } } }`;
 
-const run = (guide, setup) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(guide, setup) }).emitted[0];
+const run = (guide, setup) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: script(guide, setup) }).emitted[0];
 
 test('a profession guide: no XP or pace (its skill is the meter over the step); its menu leads with its trainer, no hand-ins, Free mode or log clean-up', () => {
 	const out = run(PROFESSION());
@@ -91,9 +91,9 @@ test('no kind has a hand-in row: two finished quests in the log put no line in t
 		assert.deepEqual(shownLines(out).filter((t) => /ready to hand in/i.test(t)), [], `${name}: ${shownLines(out).join(' | ')}`);
 	}
 	assert.ok(run(LEVELING).menu.includes('Hand in finished quests (2)'), 'the menu counts them');
-	const parts = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `stub.login()
+	const parts = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: `stub.login()
 local n = 0
-for _, def in pairs(Polestar.GuideKinds.KINDS) do
+for _, def in pairs(HopHopQuest.GuideKinds.KINDS) do
 	if def.parts and def.parts.handinRow ~= nil then n = n + 1 end
 end
 emit({ n = n })` }).emitted[0];
@@ -102,8 +102,8 @@ emit({ n = n })` }).emitted[0];
 
 test('`kind` beats the category; a part turned off in the settings stays off in a leveling guide', () => {
 	assert.equal(run(PROFESSION(', kind = "reputation"')).kind, 'reputation');
-	assert.equal(run(PROFESSION(', kind = "nonsense"')).kind, 'profession', 'a kind Polestar does not know: the category');
-	assert.equal(run(LEVELING, 'Polestar.Set("guideWindow.xpLine", false)').xp, false);
+	assert.equal(run(PROFESSION(', kind = "nonsense"')).kind, 'profession', 'a kind HopHopQuest does not know: the category');
+	assert.equal(run(LEVELING, 'HopHopQuest.Set("guideWindow.xpLine", false)').xp, false);
 });
 
 const DUNGEON = (extra = '') => `{ id = "test/kind", pack = "test", title = "Blackfathom Deeps", minLevel = 20, maxLevel = 30, category = "Dungeons"${extra},

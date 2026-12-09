@@ -75,7 +75,7 @@ fn when_equipped_and_when_indoors() {
 }
 
 #[test]
-fn a_guide_with_either_goal_or_either_predicate_is_written_in_format_11_read_by_polestar_0_4_1_and_later() {
+fn a_guide_with_either_goal_or_either_predicate_is_written_in_format_11_read_by_hophopquest_0_4_1_and_later() {
 	assert_eq!((DEPOSIT_EQUIP_FORMAT, needs(DEPOSIT_EQUIP_FORMAT)), (11, Some("0.4.1")));
 	let step = |extra: Value| {
 		let mut s = json!({ "goals": [{ "t": "accept", "quest": 1 }] });

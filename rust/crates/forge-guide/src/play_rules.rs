@@ -11,7 +11,7 @@
 //!   step holds (An Apple Treat, reported six times).
 //! - `gate-consumed`: a step with `when has <item>` in which a goal takes the item (a direct hand-in of it, the
 //!   accept of a quest it starts, unless the quest counts the item as an objective) before other goals of the
-//!   step: once the item is gone the step's `when` fails and Polestar drops the rest of the step on the spot.
+//!   step: once the item is gone the step's `when` fails and HopHopQuest drops the rest of the step on the spot.
 //! - `talk-kill`: a `kill` goal on a quest-log line the data types as a talk objective (`talk`): the player is
 //!   told to kill an NPC they are meant to speak to.
 //! - `item-skippable`: a required `use <item>`, or an `accept` of a quest an item starts, whose item every
@@ -216,7 +216,7 @@ fn its_outcome(x: &V, consumer: &V, data: &Data) -> bool {
 }
 
 /// gate-consumed (module docs): a step with `when has <item>` whose goal uses the item up before other goals of the
-/// step: once the item is gone the step's `when` fails, and Polestar drops the rest of the step on the spot. Goals
+/// step: once the item is gone the step's `when` fails, and HopHopQuest drops the rest of the step on the spot. Goals
 /// that are the consuming goal's own outcome (its_outcome) and notes lose nothing.
 pub fn check_consumed_gates(g: &V, data: &Data, allow: &Allow, diag: &mut Diagnostics) {
 	for step in g.get("steps").items() {

@@ -1,5 +1,5 @@
 //! A hand-in straight from the bags gated on carrying what it asks for (#2561: An Apple Treat, 91738, handed to
-//! Sergeant De Vries only with the Thunder Applejack in the bags; addon/Polestar/Core/Engine.lua, `when has`,
+//! Sergeant De Vries only with the Thunder Applejack in the bags; addon/HopHopQuest/Core/Engine.lua, `when has`,
 //! Own.hereDirect). The step holds the route only while the bags hold the item, so no path leaves the player on a
 //! hand-in the giver never offers: the still skipped, the Applejack drunk on the way, the still without four
 //! apples, An Apple Treat already done. A hand-in the route passed without the item comes back as a "While you're
@@ -26,7 +26,7 @@ w.onQuest(11, { 1 }, "Riverpaw Gnoll Bounty")
 // 1 Homer's apples · 2 the still: four apples and An Apple Treat still to do · 3 Deputy Rainer (an accept that
 // holds the route for everyone) · 4 De Vries: only with the Applejack · 5 the gnolls south of the garrison.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/apple", pack = "test", title = "Apple", faction = "Alliance", minLevel = 1, maxLevel = 12,
 	steps = {
 		{ title = "The Stonefield Farm", goals = { { t = "buy", item = 4536, itemName = "Shiny Red Apple", count = 4, npc = 894, npcName = "Homer Stonefield", map = 1429, x = 33.69, y = 82.9 } } },
@@ -44,7 +44,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(0.6) end
@@ -69,8 +69,8 @@ fn run(before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/apple" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/apple" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -291,17 +291,17 @@ fn elwynn(apple: &str, upgrade: bool) -> Option<Value> {
 			}
 		}
 		format!(
-			r#"PolestarCharDB = {{ schema = 1, tabs = {{ "{ELWYNN}" }}, activeTab = 1, shapes = {{ ["{ELWYNN}"] = "{shape}" }},
+			r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ "{ELWYNN}" }}, activeTab = 1, shapes = {{ ["{ELWYNN}"] = "{shape}" }},
 	stepKeys = {{ ["{ELWYNN}"] = {{ {} }} }}, manual = {{ ["{ELWYNN}"] = {{ {} }} }}, pins = {{ ["{ELWYNN}"] = {{ step = {} }} }} }}"#,
 			keys.join(", "),
 			manual.join(", "),
 			rainer + 1
 		)
 	} else {
-		"PolestarCharDB = { schema = 1 }".to_string()
+		"HopHopQuestCharDB = { schema = 1 }".to_string()
 	};
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let mut maps = String::new();
 	for (id, f) in data.map_frames.get("forever").as_obj().map(|o| o.entries()).unwrap_or_default() {
 		maps.push_str(&format!(
@@ -325,7 +325,7 @@ fn elwynn(apple: &str, upgrade: bool) -> Option<Value> {
 		r#"do local ns = {{}}
 {}
 end
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login(); stub.advance(0.25)
 {open}
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
@@ -339,7 +339,7 @@ emit({{ guide = g.id, live = titleOf(E.GetLiveStep()), liveStep = E.GetLiveStep(
 		rainer + 1,
 		rainer + 2
 	);
-	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], saved: vec![("Polestar".into(), saved)], script, ..Default::default() }).remove(0))
+	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], saved: vec![("HopHopQuest".into(), saved)], script, ..Default::default() }).remove(0))
 }
 
 // #2561 as reported: at De Vries without the Applejack, the guide is on the gnolls, not on a hand-in he never offers.

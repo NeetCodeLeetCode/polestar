@@ -1,5 +1,5 @@
-//! Polestar_QuestDB's memory budget (issue #693): what the quest database costs once loaded, under Lua 5.1 as
-//! the client counts it (collectgarbage("count")), with Polestar.QuestDB reading it (addon/Polestar/Quests/
+//! HopHopQuest_QuestDB's memory budget (issue #693): what the quest database costs once loaded, under Lua 5.1 as
+//! the client counts it (collectgarbage("count")), with HopHopQuest.QuestDB reading it (addon/HopHopQuest/Quests/
 //! QuestDB.lua: the records stay LuaChunks text, decoded when read). Built by `forge data questdb` from
 //! data/forever; skipped when that data is absent. Each figure fails the test when it grows past its
 //! budget: the figure measured at the release's code freeze plus 3 %, moved only then (docs/CI.md, "Memory budgets").
@@ -15,7 +15,7 @@
 //! follows the whole addon's heap: a few lines more in Nav/Travel.lua moved `read` from 1,555 to 1,811 KiB
 //! with the quest database unchanged.
 //!
-//! The id list is built and its garbage collected before the collector stops (the list stays: Polestar.QuestDB
+//! The id list is built and its garbage collected before the collector stops (the list stays: HopHopQuest.QuestDB
 //! keeps it). Lua 5.1's string table doubles its slots (8 bytes each) once it holds as many strings as slots,
 //! dead ones counted, and halves them only when fewer than a quarter are live; the addon's strings sit 2,000 to
 //! 3,000 below a doubling. Built with the collector stopped, the id list's throwaway strings crossed it and
@@ -50,12 +50,12 @@ fn the_quest_database_stays_within_its_memory_budget_693() {
 	let db = build_db(&data);
 	let script = format!(
 		r#"
-local Q = Polestar.QuestDB
+local Q = HopHopQuest.QuestDB
 local files = {files}
 local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
 local base = full()
 collectgarbage("stop")
-for _, f in ipairs(files) do assert(loadfile(f))("Polestar_QuestDB", {{}}) end
+for _, f in ipairs(files) do assert(loadfile(f))("HopHopQuest_QuestDB", {{}}) end
 local peak = collectgarbage("count") - base
 collectgarbage("restart")
 local resident = full() - base
@@ -73,7 +73,7 @@ emit({{ resident = resident, peak = peak, read = read, quests = n, loaded = Q.Is
 		files = db.lua_files(),
 		batch = READ_BATCH
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], addons: vec![Addon::name("Polestar")], script, ..Default::default() });
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() });
 	let m = &out[0];
 	assert_eq!(m["quests"], db.out.db.quests.len(), "every quest reads back");
 	assert_eq!(m["loaded"], true);

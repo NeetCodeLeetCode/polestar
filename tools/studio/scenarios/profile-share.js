@@ -1,5 +1,5 @@
 'use strict';
-// The Profiles page's Share tab (Polestar_Options/UI/Profiles.lua) in every
+// The Profiles page's Share tab (HopHopQuest_Options/UI/Profiles.lua) in every
 // look at the game's UI scales 0.64, 1.0 and 1.5. Make a string: the
 // checklist of categories (every one ticked but Window positions, and the
 // line saying why), the Guide window's list open under its row, and the
@@ -19,7 +19,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 const SCALES = ['0.64', '1.0', '1.5'];
@@ -27,7 +27,7 @@ const SCALES = ['0.64', '1.0', '1.5'];
 // Settings of the profile in use, off their defaults in every category but
 // the skin (the look is the shot's), enough for a string longer than its
 // well at every scale.
-const MINE = `local set = Polestar.Set
+const MINE = `local set = HopHopQuest.Set
 set("ui.textSize", 1.1)
 set("ui.compact", true)
 set("ui.width", 380)
@@ -69,21 +69,21 @@ const luaStr = (s) => JSON.stringify(String(s));
 // Guide window's changes open, the page scrolled to the Import card. The
 // skin audit's Share surfaces (tools/preview/audit.js) run them too.
 const STATES = {
-	export: `local PV = Polestar.UI.Profiles
+	export: `local PV = HopHopQuest.UI.Profiles
 PV.Open("export", "window")
 PV.Export()
 stub.advance(0.3)
-local v, sf = PV.views[Polestar.L["Share"]], PolestarOptions.Scroll
-Polestar.Widgets.ScrollTo(sf, math.max(0, (v.psCopyTop or 0) + v.CopyWell:GetHeight() + 60 - sf:GetHeight()))`,
-	import: `local PV = Polestar.UI.Profiles
-local text = Polestar.Profiles.Pack(${luaStr(FRIEND)})
+local v, sf = PV.views[HopHopQuest.L["Share"]], HopHopQuestOptions.Scroll
+HopHopQuest.Widgets.ScrollTo(sf, math.max(0, (v.psCopyTop or 0) + v.CopyWell:GetHeight() + 60 - sf:GetHeight()))`,
+	import: `local PV = HopHopQuest.UI.Profiles
+local text = HopHopQuest.Profiles.Pack(${luaStr(FRIEND)})
 PV.Check(text)
 PV.Open("import", "window")
 stub.advance(0.3)
-local v = PV.views[Polestar.L["Share"]]
+local v = PV.views[HopHopQuest.L["Share"]]
 -- The box as a paste leaves it: the string's start and its size.
 v.PasteBox:SetText(text:sub(1, 40) .. "\\226\\128\\166 (" .. math.ceil(#text / 1024) .. " KB)")
-Polestar.Widgets.ScrollTo(PolestarOptions.Scroll, math.max(0, (v.ImportCard.psTop or 0) - 16))`,
+HopHopQuest.Widgets.ScrollTo(HopHopQuestOptions.Scroll, math.max(0, (v.ImportCard.psTop or 0) - 16))`,
 };
 
 function share(scale, part) {
@@ -92,16 +92,16 @@ UIParent:SetScale(s)
 function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end
 -- The window alone: the arrow and the guide window stay out of its frame.
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
 ${MINE}
-Polestar.UI.ShowOptions("profiles")
+HopHopQuest.UI.ShowOptions("profiles")
 stub.advance(1)
-Polestar.UI.Options.Select("profiles", Polestar.L["Share"])
+HopHopQuest.UI.Options.Select("profiles", HopHopQuest.L["Share"])
 stub.advance(0.5)
 ${STATES[part]}
 stub.advance(0.5)
-return Polestar.UI.Profiles.Shown()`;
+return HopHopQuest.UI.Profiles.Shown()`;
 }
 
 const shots = {};
@@ -119,7 +119,7 @@ module.exports = {
 	place: skins.place,
 	settings: {},
 	art: skins.art,
-	capture: ['PolestarOptions'],
+	capture: ['HopHopQuestOptions'],
 	pad: 24,
 	LOOKS,
 	MINE,

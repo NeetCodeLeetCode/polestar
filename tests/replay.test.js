@@ -8,12 +8,12 @@ const { replayStart, levelXp, raceOf } = require('../tools/lib/replay');
 const { table } = require('../tools/replay-report');
 
 const report = (o = {}) => [
-	'Polestar routing report',
-	'Polestar 0.4.3.1 Beta · client 1.60.1 (71139) · enUS',
+	'HopHopQuest routing report',
+	'HopHopQuest 0.4.3.1 Beta · client 1.60.1 (71139) · enUS',
 	...(o.stamp === false ? [] : ['Build stamp: 0628446bf']),
 	...(o.finished === false ? ['Finished quests: not available from the game'] : ['Finished quests: 9 · ids and ranges', '  1-5, 9, 12-14']),
 	`${o.who || 'Gnome Warlock'} · level ${o.level || 34} (${o.pct == null ? 50 : o.pct}%) · Alliance`,
-	'Guide: Hillsbrad Foothills (forever/alliance/30-40/01-hillsbrad-foothills) · pack Polestar Guides',
+	'Guide: Hillsbrad Foothills (forever/alliance/30-40/01-hillsbrad-foothills) · pack HopHopQuest Guides',
 	'Where: Southshore · map 1424 @51.24,58.78 live · height zero',
 	'Quest log 3/40: 303 0/15, 559 done, 600 2/5',
 ].join('\n');

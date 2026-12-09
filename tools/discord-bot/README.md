@@ -25,8 +25,8 @@ sequenceDiagram
 | What happens | Who does it | What the player sees |
 |---|---|---|
 | A new post | the bot, at once | "Tracked as fitzforge/polestar#N. Replies in this thread, from anyone, are copied to the issue.", tag **Tracked** |
-| A new post whose report is from an older Polestar than the latest full release (GitHub's latest release; drafts, prereleases, other releases such as the Client's, and `dev` builds never count; read at most every 10 minutes) | the bot, at once, after "Tracked as" | "You're on 0.3.6, 0.3.7 is out. Please update and tell us if it still happens. Download it from CurseForge: <link>", and the same as a comment on the issue (marked `polestar-bot:update`: never relayed back to the thread, never quoted as a maintainer's word). Once per issue: only as the post is filed |
-| An issue opened on GitHub with a bug form whose **Polestar version** is older than the latest full release | `discord-issue-sync.yml` | the same reply as a comment on the issue, once (a re-run finds the mark). Issues filed from Discord are left to the bot |
+| A new post whose report is from an older HopHopQuest than the latest full release (GitHub's latest release; drafts, prereleases, other releases such as the Client's, and `dev` builds never count; read at most every 10 minutes) | the bot, at once, after "Tracked as" | "You're on 0.3.6, 0.3.7 is out. Please update and tell us if it still happens. Download it from CurseForge: <link>", and the same as a comment on the issue (marked `hophopquest-bot:update`: never relayed back to the thread, never quoted as a maintainer's word). Once per issue: only as the post is filed |
+| An issue opened on GitHub with a bug form whose **HopHopQuest version** is older than the latest full release | `discord-issue-sync.yml` | the same reply as a comment on the issue, once (a re-run finds the mark). Issues filed from Discord are left to the bot |
 | Anyone writes in the thread (text, screenshots, a new report) | the bot | nothing; it becomes a comment on the issue, the reporter's marked "(the reporter)". What is said before the post is filed (while it waits for the hourly limit) is copied, in order, once it is. The bot's own messages, pins, renames and a sticker or embed alone are not copied. Everyone's images and videos are copied to GitHub (the reporter's and other players'); other files are linked on Discord. Each Discord user gets 5 new reports and 20 follow-ups (edits included) an hour; past that, the bot logs them and files them a second after the hour allows (up to 100 waiting; a restart drops the wait, and its backfill and catch-up file skipped posts and copy skipped follow-ups). A held post gets one reply, "Thanks! You've sent a few reports this hour; this one will be filed automatically in about N minutes.", which becomes the "Tracked as" reply once it is filed. Server staff (the owner, and roles with Administrator, Manage Server, Manage Messages or Manage Threads) and the users in `RATE_EXEMPT_IDS` have no limits |
 | The maintainer replies `!report` or `!suggest` to a player's message in chat (anywhere the bot can read) | the bot, at once | under their message, "Thanks @player! This has now been reported as a bug: #N. You can follow it and add details in #post" (an idea: "Your idea has been added as a suggestion"); the bot starts a #bugs post for it, which then works like any other. Anyone else gets "Naughty naughty, you're not Master Fitz." See "`!report` and `!suggest`" below |
 | The maintainer types `!suggest` (an idea) or `!report` / `!bug <text>` (a bug) in a post of the suggestions forum | the bot, at once | the whole post filed as one issue (the first message and every reply); "Tracked as #N" in the post and the forum's **Tracked** tag (a bug also gets "This has now been reported as a bug: #N"); a second command says "Already filed as #N". See "`!suggest` in the suggestions forum" below |
@@ -35,13 +35,13 @@ sequenceDiagram
 | The reporter edits the post's first message | the bot | nothing; the issue body is written again |
 | Anyone edits a later message | the bot | nothing; its comment is written again |
 | A pull request addresses the issue for the first time (its title names `#N`, or it says `closes`/`fixes`/`resolves #N`) | `pr-links.yml` | ping: "A fix for this is open (#M). It still has to be reviewed; we'll tell you here when it's fixed.", tag **In progress**. Once per issue: more pull requests, edits and closes tell the thread nothing. On GitHub the issue gets one comment listing its pull requests, kept up to date, and the label `has-pr` (CONTRIBUTING.md, "Before you start") |
-| A maintainer (owner, member or collaborator) comments on the issue | `discord-issue-replies.yml` | ping: "Reply on GitHub (#N):" and the comment as Discord shows Markdown (bold, bullets, quotes and code kept; headings bold; HTML comments and tags dropped; images and links as links, #N linked), cut under 2000 characters with "… full reply: <link>". Editing the comment edits that message; a re-run posts nothing twice. Never anyone else's comment, a bot's, the bot's copies of Discord follow-ups (`polestar-bot:followup`), the pull request lists, or a bare `Duplicate of #M` |
+| A maintainer (owner, member or collaborator) comments on the issue | `discord-issue-replies.yml` | ping: "Reply on GitHub (#N):" and the comment as Discord shows Markdown (bold, bullets, quotes and code kept; headings bold; HTML comments and tags dropped; images and links as links, #N linked), cut under 2000 characters with "… full reply: <link>". Editing the comment edits that message; a re-run posts nothing twice. Never anyone else's comment, a bot's, the bot's copies of Discord follow-ups (`hophopquest-bot:followup`), the pull request lists, or a bare `Duplicate of #M` |
 | Issue labelled **needs-info** | `discord-issue-sync.yml` | ping: "We need a little more to go on with this one", quoting the maintainer's last comment on the issue, and "Please answer here in the thread" ("please answer the question above" when that comment is in the thread already as a reply). The answer comes back to the issue as a follow-up. Tags unchanged. A not-planned or duplicate close likewise leaves out a quote the thread has already. Closed or labelled with a comment (the same action, or within 2 minutes): the notice waits 20 seconds for the comment's relay; if it came, no quote, else the notice quotes the comment and links it, and the relay then posts nothing (and leaves the notice alone on an edit). Either way the thread hears the comment once |
-| Issue closed as **completed** (button, or `Fixes #N` in a commit) | `discord-issue-sync.yml` | ping: "This is fixed and will ship in the next Polestar update", tag **Fixed**, thread locked. When the fix is out already, "This is fixed, and the fix is out in **Polestar X**: update Polestar to get it", with the release notes: the issue is labelled `released:vX` (a sweep after a release), or its milestone is a full release published before it closed (a tidy-up after the release); the latter then gets `released:vX`, so the next release does not tell it again |
+| Issue closed as **completed** (button, or `Fixes #N` in a commit) | `discord-issue-sync.yml` | ping: "This is fixed and will ship in the next HopHopQuest update", tag **Fixed**, thread locked. When the fix is out already, "This is fixed, and the fix is out in **HopHopQuest X**: update HopHopQuest to get it", with the release notes: the issue is labelled `released:vX` (a sweep after a release), or its milestone is a full release published before it closed (a tidy-up after the release); the latter then gets `released:vX`, so the next release does not tell it again |
 | Issue closed as **not planned** | the same | ping: "We've decided not to change this one" (or, from `/close`, "No change is needed here", "We couldn't reproduce this one", "We're closing this one without a fix for now"), quoting your last comment on the issue as the reason; tag **Won't fix**, locked |
-| Issue closed as **duplicate** of #M (`gh issue close N --duplicate-of M`, GitHub's "Close as duplicate", or `/close`), or closed as **not planned** with a maintainer's `Duplicate of #M` comment (what GitHub's website and older `gh` leave) and no other `resolution:` label | the same | ping: where #M stands, read from GitHub: labelled `released:vX` "It's the same bug as #M, and the fix is out in Polestar X"; labelled `fix-merged` or closed as completed "It's the same bug as #M, and that's already fixed: it ships in the next Polestar update"; closed as not planned "It's the same as #M, and we've decided not to change it" (or its `resolution:` label's words), quoting #M's last maintainer comment when it is 300 characters or less; open "we're tracking it in #M", with "A fix is in progress." when #M has `has-pr`. Then the maintainer's explanation on this issue: their latest comment that is more than the bare `Duplicate of #M` line. Tag **Duplicate**, locked |
+| Issue closed as **duplicate** of #M (`gh issue close N --duplicate-of M`, GitHub's "Close as duplicate", or `/close`), or closed as **not planned** with a maintainer's `Duplicate of #M` comment (what GitHub's website and older `gh` leave) and no other `resolution:` label | the same | ping: where #M stands, read from GitHub: labelled `released:vX` "It's the same bug as #M, and the fix is out in HopHopQuest X"; labelled `fix-merged` or closed as completed "It's the same bug as #M, and that's already fixed: it ships in the next HopHopQuest update"; closed as not planned "It's the same as #M, and we've decided not to change it" (or its `resolution:` label's words), quoting #M's last maintainer comment when it is 300 characters or less; open "we're tracking it in #M", with "A fix is in progress." when #M has `has-pr`. Then the maintainer's explanation on this issue: their latest comment that is more than the bare `Duplicate of #M` line. Tag **Duplicate**, locked |
 | Issue reopened | the same | "We've reopened this", tag **Tracked**, unlocked |
-| A release published | `discord-release-notify.yml` | ping: "The fix is out in **Polestar 0.2.x**", for every issue closed as completed that the release ships; the issue gets `released:v0.2.x` so it is never told twice. An issue closed by a commit (`Fixes #N`, a merged pull request) ships in the first full release whose tag holds that commit, so a fix merged into `next` waits for the feature release, however many patches go out first. One closed by hand (a patch's fix) ships in the first full release published after it closed. Prereleases do not count as the release before. Each issue from Discord closed as a duplicate of one the release ships (filed from Discord or not; found by GitHub's search for `reason:duplicate` and for a `Duplicate of` comment) gets "The fix for #M, the same bug as yours, is out in **Polestar 0.2.x**" and the same `released:` label, so it too is told once. Issues closed after the run (a close even a minute after publishing misses it): Actions, Discord release notes, Run workflow with the tag and `issues` (e.g. `1390 1402`) tells exactly those, closed as completed and without a `released:` label, whatever their close time, and their duplicates |
+| A release published | `discord-release-notify.yml` | ping: "The fix is out in **HopHopQuest 0.2.x**", for every issue closed as completed that the release ships; the issue gets `released:v0.2.x` so it is never told twice. An issue closed by a commit (`Fixes #N`, a merged pull request) ships in the first full release whose tag holds that commit, so a fix merged into `next` waits for the feature release, however many patches go out first. One closed by hand (a patch's fix) ships in the first full release published after it closed. Prereleases do not count as the release before. Each issue from Discord closed as a duplicate of one the release ships (filed from Discord or not; found by GitHub's search for `reason:duplicate` and for a `Duplicate of` comment) gets "The fix for #M, the same bug as yours, is out in **HopHopQuest 0.2.x**" and the same `released:` label, so it too is told once. Issues closed after the run (a close even a minute after publishing misses it): Actions, Discord release notes, Run workflow with the tag and `issues` (e.g. `1390 1402`) tells exactly those, closed as completed and without a `released:` label, whatever their close time, and their duplicates |
 | A prerelease published (`v0.3.0-rc.1`: GitHub's prerelease flag, or a tag with a `-` part) | the same | nothing in the threads, and no `released:` label. The testers channel gets one message pinging the tester role: the tag, the release's link, the player entries from the tag's `changes/` (as many as fit), and a request to report in #bugs. A re-run finds that message (a bot message with the tag in bold, among the channel's last 50) and pings no one again |
 | An issue labelled `known-issue` changes, or a maintainer comments `Known issue:`/`Workaround:` on one; a release; daily; by hand | `discord-known-issues.yml` | the #known-issues board, edited in place (below) |
 
@@ -101,7 +101,7 @@ each with what to do meanwhile. It is written again from GitHub on every
 run, so it never drifts and a run can be repeated at will.
 
 ```
-**Known issues in Polestar 0.3.6**
+**Known issues in HopHopQuest 0.3.6**
 -# Last updated <date, in the reader's time zone>
 Problems we know about and are fixing, with what to do meanwhile. Something else wrong? Report it in #bugs.
 
@@ -165,7 +165,7 @@ Problems we know about and are fixing, with what to do meanwhile. Something else
 ### 1. Discord
 
 1. In the [Developer Portal](https://discord.com/developers/applications),
-   New Application, "Polestar Bot". Under **Bot**: Reset Token (that is
+   New Application, "HopHopQuest Bot". Under **Bot**: Reset Token (that is
    `DISCORD_TOKEN`), turn off Public Bot, and turn on **Message Content
    Intent**.
 2. Invite it, with your application id in place of `APP_ID`:
@@ -242,8 +242,8 @@ On any Linux host with Docker, apart from whatever else runs there (its own
 Compose project and network, no ports, read-only, 256 MB):
 
 ```sh
-git clone --depth 1 --filter=blob:none --sparse https://github.com/fitzforge/polestar.git ~/polestar-bot
-cd ~/polestar-bot && git sparse-checkout set tools/discord-bot
+git clone --depth 1 --filter=blob:none --sparse https://github.com/fitzforge/polestar.git ~/hophopquest-bot
+cd ~/hophopquest-bot && git sparse-checkout set tools/discord-bot
 cd tools/discord-bot && cp .env.example .env && chmod 600 .env
 $EDITOR .env                       # the tokens and the forum id
 docker compose up -d --build
@@ -254,7 +254,7 @@ docker compose logs -f             # "connected as ...", "backfill: N open posts
 open post made after it (all open posts when it is empty), skipping locked
 ones and ones already carrying a status tag.
 
-Update: `git -C ~/polestar-bot pull && docker compose up -d --build` in
+Update: `git -C ~/hophopquest-bot pull && docker compose up -d --build` in
 `tools/discord-bot`.
 
 After a change to how posts are read, `docker compose run --rm bot node
@@ -276,7 +276,7 @@ other: only the status tags moderators set mean a post was handled.
 
 Anyone who types `!bug` or `!bugs` (the whole message, any case) in a channel
 the bot can see gets how to report a bug from the game: the bug icon or
-`/polestar report`, Copy report, a new post in #bugs. Capped against spam: a
+`/hophopquest report`, Copy report, a new post in #bugs. Capped against spam: a
 channel gets it at most once every 10 minutes, a person can call it once an
 hour, and the server gets at most 6 answers an hour; past a cap it is ignored
 (logged as "!bug ignored (cap)"). Never in the #bugs forum or its threads
@@ -448,8 +448,8 @@ flowchart TD
   | On GitHub | In the post |
   |---|---|
   | A pull request addresses it | "This idea is in progress: a change for it is open (#M). It still has to be reviewed; we'll tell you here when it ships." |
-  | Closed as completed | "This idea is planned and will ship in the next Polestar update." |
-  | Closed as completed, its release already out, or the release published | "This idea has shipped in **Polestar X**: update Polestar to get it." |
+  | Closed as completed | "This idea is planned and will ship in the next HopHopQuest update." |
+  | Closed as completed, its release already out, or the release published | "This idea has shipped in **HopHopQuest X**: update HopHopQuest to get it." |
   | Closed as not planned | "Not planned for now." and the maintainer's last note |
   | Closed as a duplicate | "This was already suggested, so we're tracking it in #M." |
   | Labelled needs-info | "We'd like to know a little more about this idea:" and the maintainer's question |
@@ -479,7 +479,7 @@ the thread, as when it is closed there. Only you see the bot's answer.
 
 | Command | The issue | The reporter is told |
 |---|---|---|
-| `/close reason:Fixed` | closed as completed | "This is fixed and will ship in the next Polestar update", **Fixed** |
+| `/close reason:Fixed` | closed as completed | "This is fixed and will ship in the next HopHopQuest update", **Fixed** |
 | `/close reason:Won't fix` | not planned, `resolution:wontfix` | "We've decided not to change this one", **Won't fix** |
 | `/close reason:No action needed` | not planned, `resolution:no-action` | "No change is needed here", **Won't fix** |
 | `/close reason:Can't reproduce` | not planned, `resolution:cannot-reproduce` | "We couldn't reproduce this one", **Won't fix** |
@@ -509,7 +509,7 @@ the bot, `notify.js`, `links.js` or `known.js` against something else,
 | `notify.js` | The Actions' entry: `issue` (closed, reopened), `comment`, `release`, and `update` (an issue opened on GitHub) |
 | `links.js` | The Actions' entry for pull requests: `event`, and `sweep` for every open one (`--dry-run`) |
 | `known.js` | The Actions' entry for the #known-issues board (`--dry-run` prints it) |
-| `lib/report.js` | The addon's report (`addon/Polestar/UI/Report.lua`) read back into fields |
+| `lib/report.js` | The addon's report (`addon/HopHopQuest/UI/Report.lua`) read back into fields |
 | `lib/issue.js` | Issue title, body, labels and comments; the marker; making player text inert |
 | `lib/sync.js` | Posts, follow-ups and edits to issues; the index and the backfill |
 | `lib/notify.js` | Close, reopen and release messages, tags and locks; the testers' ping for a prerelease |

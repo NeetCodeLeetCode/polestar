@@ -1,4 +1,4 @@
-//! The On the way list's look (addon/Polestar/UI/OnTheWayFx.lua, fork switch fork.onTheWayList): a bar on the panel's
+//! The On the way list's look (addon/HopHopQuest/UI/OnTheWayFx.lua, fork switch fork.onTheWayList): a bar on the panel's
 //! left edge and a rule under its header, nothing else. An earlier glow and sweep showed in game as a solid block over
 //! the row text, so these tests hold the idle state of every texture the look makes: only the two small ones, each with
 //! an explicit alpha, hidden with the switch off, none wide and opaque; the bar's breath stops in combat and with
@@ -21,7 +21,7 @@ w.onQuest(60, { { text = "Large Candle: 1/3", type = "item", required = 3, fulfi
 // 1 (live) kill 8 wolves far away · 2 kill 10 vermin (8 done) at 47.6,35.1 · 3 collect 3 candles (1 done) in two
 // spawn areas around 52,35.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/here", pack = "test", title = "Here", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -34,7 +34,7 @@ Polestar.RegisterGuide({
 
 const HELPERS: &str = r#"
 local w = stub.world
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 local H = GF.parts.here
 local function keys(t) local o = {}; for k in pairs(t) do o[#o + 1] = k end; table.sort(o); return o end
 "#;
@@ -43,15 +43,16 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/here" }"#.into())],
-		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"Polestar.Set("behavior.whileHereRadius", 60)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script].join("\n"),
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/here" }"#.into())],
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"HopHopQuest.Set("behavior.whileHereRadius", 60)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script]
+			.join("\n"),
 		..Default::default()
 	})
 }
 
 const NEAR: &str = r#"w.moveTo(1429, 47.6, 37.6); stub.advance(1.1)"#;
-const WIDEN: &str = r#"Polestar.Set("behavior.whileHereRadius", 400); stub.advance(1.1)"#;
+const WIDEN: &str = r#"HopHopQuest.Set("behavior.whileHereRadius", 400); stub.advance(1.1)"#;
 
 // Every texture the look makes, idle: only the bar, the rule and a faint wash behind the text, the first two narrow, with an explicit alpha under 1 for the
 // rule and no wide opaque block, and no frame or sweep added to a row.
@@ -88,8 +89,8 @@ fn with_the_switch_off_the_bar_and_rule_are_hidden() {
 	let out = run(&format!(
 		r#"
 		{NEAR}
-		Polestar.Set("fork.onTheWayList", false)
-		Polestar.UI.WayFx.Fill(H)
+		HopHopQuest.Set("fork.onTheWayList", false)
+		HopHopQuest.UI.WayFx.Fill(H)
 		local d = H.psFx
 		emit({{ bar = d.bar:IsShown(), rule = d.rule:IsShown() }})
 	"#
@@ -102,13 +103,13 @@ fn the_bars_breath_stops_with_reduced_motion_and_in_combat_and_restores_full_alp
 	let out = run(&format!(
 		r#"
 		{NEAR}
-		local Fx = Polestar.UI.WayFx
+		local Fx = HopHopQuest.UI.WayFx
 		local function starts() local d = H.psFx; return d.bar.psBreath and d.bar.psBreath.plays or 0 end
 		local on = starts()
-		Polestar.Set("ui.reduceMotion", true); Fx.Fill(H); local reduced = starts()
-		Polestar.Set("ui.reduceMotion", false)
+		HopHopQuest.Set("ui.reduceMotion", true); Fx.Fill(H); local reduced = starts()
+		HopHopQuest.Set("ui.reduceMotion", false)
 		stub.inCombat = true; Fx.Fill(H); local combat = starts(); stub.inCombat = false
-		Polestar.Set("fork.onTheWayList", false); Fx.Fill(H)
+		HopHopQuest.Set("fork.onTheWayList", false); Fx.Fill(H)
 		emit({{ on = on, reduced = reduced, combat = combat, off = starts(), alpha = H.psFx.bar:GetAlpha() }})
 	"#
 	));

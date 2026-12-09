@@ -1,0 +1,37 @@
+## Interface: 16001
+## Title: HopHopQuest Nav
+## Notes: Part of HopHopQuest: walking routes for the arrow, by HopHopQuest's walking router, started from Shortest Path Forever's pathing (Cillian Berragan, github.com/cjber/shortest-path-forever, used with his permission). Loaded on demand.
+## Title-deDE: HopHopQuest Navigation
+## Notes-deDE: Teil von HopHopQuest: Laufwege für den Pfeil, mit HopHopQuests eigener Wegfindung, entstanden aus der Wegfindung von Shortest Path Forever (Cillian Berragan, github.com/cjber/shortest-path-forever, mit seiner Erlaubnis verwendet). Wird bei Bedarf geladen.
+## Title-esES: HopHopQuest: navegación
+## Notes-esES: Parte de HopHopQuest: rutas a pie para la flecha, con el cálculo de rutas propio de HopHopQuest, que partió del de Shortest Path Forever (Cillian Berragan, github.com/cjber/shortest-path-forever, usado con su permiso). Se carga bajo demanda.
+## Title-esMX: HopHopQuest: navegación
+## Notes-esMX: Parte de HopHopQuest: rutas a pie para la flecha, con el cálculo de rutas propio de HopHopQuest, que partió del de Shortest Path Forever (Cillian Berragan, github.com/cjber/shortest-path-forever, usado con su permiso). Se carga bajo demanda.
+## Title-frFR: HopHopQuest : navigation
+## Notes-frFR: Fait partie de HopHopQuest : itinéraires à pied pour la flèche, calculés par le routeur de HopHopQuest, issu de celui de Shortest Path Forever (Cillian Berragan, github.com/cjber/shortest-path-forever, utilisé avec sa permission). Chargé à la demande.
+## Title-koKR: HopHopQuest 길찾기
+## Notes-koKR: HopHopQuest의 일부: 화살표용 도보 경로. Shortest Path Forever의 길찾기(Cillian Berragan, github.com/cjber/shortest-path-forever, 허락을 받아 사용)에서 출발한 HopHopQuest 자체 길찾기를 씁니다. 필요할 때 불러옵니다.
+## Title-ptBR: HopHopQuest: navegação
+## Notes-ptBR: Parte do HopHopQuest: rotas a pé para a seta, com o cálculo de rotas próprio do HopHopQuest, que partiu do Shortest Path Forever (Cillian Berragan, github.com/cjber/shortest-path-forever, usado com permissão dele). Carregado sob demanda.
+## Title-ruRU: HopHopQuest: навигация
+## Notes-ruRU: Часть HopHopQuest: пешие маршруты для стрелки, построенные собственным алгоритмом HopHopQuest, выросшим из алгоритма Shortest Path Forever (Cillian Berragan, github.com/cjber/shortest-path-forever, используется с его разрешения). Загружается по требованию.
+## Title-zhCN: HopHopQuest 导航
+## Notes-zhCN: HopHopQuest 的组成部分：为箭头提供步行路线，采用 HopHopQuest 自己的寻路，源自 Shortest Path Forever 的寻路（Cillian Berragan，github.com/cjber/shortest-path-forever，经其许可使用）。按需加载。
+## Title-zhTW: HopHopQuest 導航
+## Notes-zhTW: HopHopQuest 的一部分：為箭頭提供步行路線，採用 HopHopQuest 自己的尋路，源自 Shortest Path Forever 的尋路（Cillian Berragan，github.com/cjber/shortest-path-forever，經其許可使用）。按需載入。
+## Author: HopHopQuest; router started from Cillian Berragan's Shortest Path Forever
+## Version: 0.4.4.2
+## Category: HopHopQuest
+## Group: HopHopQuest
+## LoadOnDemand: 1
+## Dependencies: HopHopQuest
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/fitzforge/polestar
+
+Nav\Nav.xml
+Trails\Trails.lua
+Routing\Costs.lua
+Routing\PathGrid.lua
+Routing\Path.lua
+Routing\PathJobs.lua
+API.lua

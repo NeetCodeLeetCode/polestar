@@ -21,22 +21,22 @@ const MANIFEST: &str = include_str!("settings-controls.json");
 // group quests. Then reach(c) -> nil | why, and reachId(id) -> nil | why over every control with that id.
 const REACH: &str = r#"
 _G.ShortestPathForever = { API = { version = 1, Cancel = function() end, Navigate = function() end, NavigateRoute = function() end } }
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 T.IsEllesmere = function() return true end
 C_AddOns.IsAddOnLoaded = function() return true end
 if T.RegisterSkin then
 	assert(T.RegisterSkin("coverage", { name = "Coverage", addon = "Test_Coverage", preset = { ["ui.fontOutline"] = "thick" },
 		variants = { { id = "a", name = "A" }, { id = "b", name = "B" } } }))
-	Polestar.Set("ui.skin", "coverage")
+	HopHopQuest.Set("ui.skin", "coverage")
 end
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 if E then E.GroupQuests = function() return { { id = 1, title = "Coverage" } } end end
 -- Guides with steps for every dungeon a leveling guide can run (Dungeons.ROUTE): their rows wait for dungeons in the
 -- route, held back as this build ships them (Core/Init.lua's switch).
 if E then
 	E.GuideDungeons = function()
 		local t = {}
-		for _, d in ipairs(Polestar.Dungeons and Polestar.Dungeons.ROUTE or {}) do t[d[1]] = true end
+		for _, d in ipairs(HopHopQuest.Dungeons and HopHopQuest.Dungeons.ROUTE or {}) do t[d[1]] = true end
 		return t
 	end
 end
@@ -60,11 +60,11 @@ for _, c in ipairs(O.References()) do controls[#controls + 1] = c end
 -- A setting kept in the window's own chrome: -> nil | why.
 local CHROME = {
 	["ui.menuScale"] = function()
-		local h = PolestarOptions.HeaderTools
+		local h = HopHopQuestOptions.HeaderTools
 		if not (h and h:IsShown()) then return "no Menu scale in the header" end
-		Polestar.Set("ui.menuScale", 0.9)
+		HopHopQuest.Set("ui.menuScale", 0.9)
 		local text = h.Value:GetText()
-		Polestar.Set("ui.menuScale", nil)
+		HopHopQuest.Set("ui.menuScale", nil)
 		if text ~= "90%" then return "the header's Menu scale shows " .. tostring(text) end
 	end,
 }
@@ -75,7 +75,7 @@ local function modeFor(test, page)
 	for pass = 1, 2 do
 		for _, h in ipairs(homes) do
 			if (pass == 1) == (h.page == page) and h.key and (h.kind == "dropdown" or h.kind == "cards" or h.kind == "toggle") then
-				local was = Polestar.Get(h.key)
+				local was = HopHopQuest.Get(h.key)
 				local values = {}
 				if h.kind == "toggle" then
 					values = { not was }
@@ -85,10 +85,10 @@ local function modeFor(test, page)
 					for _, ch in ipairs(list or {}) do values[#values + 1] = ch.value end
 				end
 				for _, v in ipairs(values) do
-					Polestar.Set(h.key, v)
-					if test() then return function() Polestar.Set(h.key, was) end end
+					HopHopQuest.Set(h.key, v)
+					if test() then return function() HopHopQuest.Set(h.key, was) end end
 				end
-				Polestar.Set(h.key, was)
+				HopHopQuest.Set(h.key, was)
 			end
 		end
 	end
@@ -174,9 +174,9 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: format!("stub.advance(1)\nassert(Polestar.UI.LoadOptions())\nlocal UI, O = Polestar.UI, Polestar.UI.Options\n{REACH}\n{script}"),
+		script: format!("stub.advance(1)\nassert(HopHopQuest.UI.LoadOptions())\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options\n{REACH}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -189,8 +189,8 @@ fn version(s: &str) -> Vec<u64> {
 
 // This build's release, from HopHopQuest's TOC.
 fn build_version() -> Vec<u64> {
-	let toc = std::fs::read_to_string(addons_dir().join("Polestar/Polestar.toc")).expect("Polestar.toc");
-	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in Polestar.toc");
+	let toc = std::fs::read_to_string(addons_dir().join("HopHopQuest/HopHopQuest.toc")).expect("HopHopQuest.toc");
+	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in HopHopQuest.toc");
 	version(line.trim_start_matches("## Version:"))
 }
 
@@ -238,7 +238,7 @@ function pending(c)
 	if type(label) == "function" then label = label() end
 	local id = c.key or (c.kind == "binding" and ("action:" .. tostring(c.action))) or ("label:" .. tostring(label))
 	if not later[id] then return false end
-	if c.key and Polestar.GetDefault(c.key) == nil then return true end
+	if c.key and HopHopQuest.GetDefault(c.key) == nil then return true end
 	return c.needs ~= nil and not c.needs()
 end
 "#,
@@ -328,7 +328,7 @@ fn every_control_registered_now_is_reachable_on_its_page() {
 // (Talents/Builds.lua's specs lists; the game keeps only the player's class at runtime).
 #[test]
 fn no_setting_s_label_is_a_talent_tree_s_name() {
-	let builds = std::fs::read_to_string(addons_dir().join("Polestar/Talents/Builds.lua")).expect("Talents/Builds.lua");
+	let builds = std::fs::read_to_string(addons_dir().join("HopHopQuest/Talents/Builds.lua")).expect("Talents/Builds.lua");
 	let mut trees: Vec<String> = vec![];
 	for line in builds.lines().filter(|l| l.trim_start().starts_with("specs = {")) {
 		for name in line.split('"').skip(1).step_by(2) {
@@ -498,8 +498,8 @@ fn a_setting_retired_without_a_search_entry_or_a_release_note_fails_the_check() 
 
 /// This build's release from HopHopQuest's TOC, a candidate's suffix dropped ("0.4.5-rc.1" -> "0.4.5").
 fn build_release() -> String {
-	let toc = std::fs::read_to_string(addons_dir().join("Polestar/Polestar.toc")).expect("Polestar.toc");
-	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in Polestar.toc");
+	let toc = std::fs::read_to_string(addons_dir().join("HopHopQuest/HopHopQuest.toc")).expect("HopHopQuest.toc");
+	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in HopHopQuest.toc");
 	let v = line.trim_start_matches("## Version:").trim();
 	v.split('-').next().unwrap_or(v).to_string()
 }

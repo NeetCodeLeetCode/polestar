@@ -1,7 +1,7 @@
-//! The interface strings come from the client's language folder, Polestar_<locale> (#919): Core/Core.xml
+//! The interface strings come from the client's language folder, HopHopQuest_<locale> (#919): Core/Core.xml
 //! lists no translation, Core/Locale.lua loads the one folder of the client's language before any file
 //! reads L at load, and the folder's names and guide texts come in with it. An English client loads no
-//! folder; a missing one leaves the interface in English. The Language setting (PolestarLanguage, #3643)
+//! folder; a missing one leaves the interface in English. The Language setting (HopHopQuestLanguage, #3643)
 //! replaces the client's language at ADDON_LOADED with English or another shipped language.
 
 use forge_addontest::run::{root, toc_files, xml_files};
@@ -13,8 +13,8 @@ use serde_json::json;
 /// __opened (a locale file under Locales/ or a file of a language folder).
 fn client(locale: &str, folder: bool) -> String {
 	let files = if folder {
-		let list = toc_files("Polestar_deDE").unwrap().iter().map(|f| lua_string(&f.to_string_lossy())).collect::<Vec<_>>().join(", ");
-		format!("stub.packs.Polestar_deDE = {{ {list} }}")
+		let list = toc_files("HopHopQuest_deDE").unwrap().iter().map(|f| lua_string(&f.to_string_lossy())).collect::<Vec<_>>().join(", ");
+		format!("stub.packs.HopHopQuest_deDE = {{ {list} }}")
 	} else {
 		String::new()
 	};
@@ -26,7 +26,7 @@ do
 	local load = loadfile
 	function loadfile(file)
 		local rel = file:gsub("\\", "/"):match("/addon/(.*)$")
-		if rel and (rel:find("/Locales/") or rel:find("^Polestar_%a%a%u%u/")) then __opened[#__opened + 1] = rel end
+		if rel and (rel:find("/Locales/") or rel:find("^HopHopQuest_%a%a%u%u/")) then __opened[#__opened + 1] = rel end
 		return load(file)
 	end
 end"#,
@@ -38,10 +38,10 @@ fn run(locale: &str, folder: bool) -> Vec<serde_json::Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_packs.lua"],
 		before: client(locale, folder),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: r#"
-local L, N, T = Polestar.L, Polestar.Names, Polestar.GuideTexts
-emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.Cached("quest", 7) or false, T.PackText("guides", "Polestar Guides"), stub.packLoads.Polestar_deDE or 0, table.concat(__opened, " ") })"#
+local L, N, T = HopHopQuest.L, HopHopQuest.Names, HopHopQuest.GuideTexts
+emit({ BINDING_NAME_HOPHOPQUEST_NEXT, L["Previous step"], N.Cached("quest", 7) or false, T.PackText("guides", "HopHopQuest Guides"), stub.packLoads.HopHopQuest_deDE or 0, table.concat(__opened, " ") })"#
 			.into(),
 		..Default::default()
 	})
@@ -49,13 +49,13 @@ emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.Cached("quest", 7) or f
 
 #[test]
 fn core_xml_loads_no_translation_and_asks_for_the_language_folder_after_names_and_guide_texts() {
-	let files: Vec<String> = xml_files(&root().join("addon/Polestar/Core/Core.xml")).unwrap().iter().map(|f| f.file_name().unwrap().to_string_lossy().into_owned()).collect();
-	let core = std::fs::read_to_string(root().join("addon/Polestar/Core/Core.xml")).unwrap();
+	let files: Vec<String> = xml_files(&root().join("addon/HopHopQuest/Core/Core.xml")).unwrap().iter().map(|f| f.file_name().unwrap().to_string_lossy().into_owned()).collect();
+	let core = std::fs::read_to_string(root().join("addon/HopHopQuest/Core/Core.xml")).unwrap();
 	assert!(!core.contains("Locales"), "Core.xml lists a translation:\n{core}");
 	let at = |name: &str| files.iter().position(|f| f == name).unwrap_or_else(|| panic!("Core.xml has no {name}"));
 	assert!(at("Locale.lua") > at("Names.lua") && at("Locale.lua") > at("GuideTexts.lua"), "the language folder's Names.lua and Texts.lua need Names and GuideTexts: {files:?}");
 	assert_eq!(at("Locale.lua"), at("GuideTexts.lua") + 1, "nothing between GuideTexts.lua and Locale.lua may read L at load: {files:?}");
-	assert!(!root().join("addon/Polestar/Locales").exists(), "addon/Polestar/Locales is gone: the strings are in each Polestar_<locale>");
+	assert!(!root().join("addon/HopHopQuest/Locales").exists(), "addon/HopHopQuest/Locales is gone: the strings are in each HopHopQuest_<locale>");
 }
 
 #[test]
@@ -67,9 +67,9 @@ fn a_german_client_has_its_strings_before_the_first_file_reads_one_and_opens_no_
 			"Nächster Schritt",
 			"Vorheriger Schritt",
 			"Säuberung im Koboldlager",
-			"Polestar-Guides",
+			"HopHopQuest-Guides",
 			1,
-			"Polestar_deDE/Interface.lua Polestar_deDE/Names.lua Polestar_deDE/Subzones.lua Polestar_deDE/Texts.lua"
+			"HopHopQuest_deDE/Interface.lua HopHopQuest_deDE/Names.lua HopHopQuest_deDE/Subzones.lua HopHopQuest_deDE/Texts.lua"
 		]),
 		"the key binding's name is read while Core/Commands.lua loads; the folder loads once, names and guide texts with it"
 	);
@@ -79,10 +79,10 @@ fn a_german_client_has_its_strings_before_the_first_file_reads_one_and_opens_no_
 fn an_english_client_opens_no_language_folder_and_a_missing_one_leaves_the_interface_in_english() {
 	for locale in ["enUS", "enGB"] {
 		let out = run(locale, true);
-		assert_eq!(out[0], json!(["Next step", "Previous step", false, "Polestar Guides", 0, ""]), "{locale}");
+		assert_eq!(out[0], json!(["Next step", "Previous step", false, "HopHopQuest Guides", 0, ""]), "{locale}");
 	}
 	let out = run("deDE", false);
-	assert_eq!(out[0], json!(["Next step", "Previous step", false, "Polestar Guides", 0, ""]), "a German client without Polestar_deDE");
+	assert_eq!(out[0], json!(["Next step", "Previous step", false, "HopHopQuest Guides", 0, ""]), "a German client without HopHopQuest_deDE");
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn a_failed_early_load_that_a_later_one_makes_up_leaves_only_what_was_read_at_lo
 do
 	local load, failed = C_AddOns.LoadAddOn, false
 	function C_AddOns.LoadAddOn(name)
-		if name == "Polestar_deDE" and not failed then
+		if name == "HopHopQuest_deDE" and not failed then
 			failed = true
 			return false, "DEMAND_LOADED"
 		end
@@ -107,16 +107,16 @@ do
 end"#,
 			client("deDE", true)
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: r#"
-local L, N = Polestar.L, Polestar.Names
+local L, N = HopHopQuest.L, HopHopQuest.Names
 local early = L["Previous step"]
 local name = N.Cached("quest", 7) or false
 local logged = false
-for _, line in ipairs(Polestar.DebugLog()) do
-	if line:find("Locale: Polestar_deDE not loaded: DEMAND_LOADED", 1, true) then logged = true end
+for _, line in ipairs(HopHopQuest.DebugLog()) do
+	if line:find("Locale: HopHopQuest_deDE not loaded: DEMAND_LOADED", 1, true) then logged = true end
 end
-emit({ BINDING_NAME_POLESTAR_NEXT, early, name, L["Previous step"], logged })"#
+emit({ BINDING_NAME_HOPHOPQUEST_NEXT, early, name, L["Previous step"], logged })"#
 			.into(),
 		..Default::default()
 	});
@@ -124,16 +124,16 @@ emit({ BINDING_NAME_POLESTAR_NEXT, early, name, L["Previous step"], logged })"#
 }
 
 /// The chat lines at login naming a language folder, for a client in `locale` whose folder is installed
-/// (`folder`), and turned off in the AddOns list with `reason` "DISABLED"; `language`: PolestarLanguage.
+/// (`folder`), and turned off in the AddOns list with `reason` "DISABLED"; `language`: HopHopQuestLanguage.
 fn login_lines(locale: &str, folder: bool, reason: Option<&str>, language: Option<&str>) -> serde_json::Value {
 	let disabled = match reason {
 		Some(r) => format!(
 			r#"
-table.insert(stub.addons, {{ name = "Polestar_{locale}", reason = {r} }})
+table.insert(stub.addons, {{ name = "HopHopQuest_{locale}", reason = {r} }})
 do
 	local load = C_AddOns.LoadAddOn
 	function C_AddOns.LoadAddOn(name)
-		if name == "Polestar_{locale}" then return false, {r} end
+		if name == "HopHopQuest_{locale}" then return false, {r} end
 		return load(name)
 	end
 	LoadAddOn = C_AddOns.LoadAddOn
@@ -145,8 +145,8 @@ end"#,
 	emitted(&RunAddon {
 		stubs: vec!["stub_packs.lua"],
 		before: format!("{}\n{disabled}", client(locale, folder)),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: language.map(|l| ("Polestar".to_string(), format!("PolestarLanguage = {}", lua_string(l)))).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: language.map(|l| ("HopHopQuest".to_string(), format!("HopHopQuestLanguage = {}", lua_string(l)))).into_iter().collect(),
 		login: true,
 		script: r#"
 local out = {}
@@ -159,32 +159,32 @@ emit(table.concat(out, "\n"))"#
 
 #[test]
 fn a_language_folder_missing_from_disk_is_named_in_one_english_chat_line_at_login_one_turned_off_is_not() {
-	let line = "HopHopQuest: the German language files (Polestar_deDE) are missing, so HopHopQuest shows in English.";
+	let line = "HopHopQuest: the German language files (HopHopQuest_deDE) are missing, so HopHopQuest shows in English.";
 	assert_eq!(login_lines("deDE", false, None, None), json!(line), "not installed");
 	assert_eq!(login_lines("deDE", true, Some("DISABLED"), None), json!(""), "turned off in the AddOns list: on purpose (#3643)");
 	assert_eq!(login_lines("deDE", true, None, None), json!(""), "loaded: nothing to say");
 	assert_eq!(login_lines("enUS", false, None, None), json!(""), "an English client has no language folder");
 	assert_eq!(login_lines("itIT", false, None, None), json!(""), "HopHopQuest ships no Italian, so there is none to miss");
-	assert_eq!(login_lines("zhTW", false, None, None), json!("HopHopQuest: the Traditional Chinese language files (Polestar_zhTW) are missing, so HopHopQuest shows in English."));
+	assert_eq!(login_lines("zhTW", false, None, None), json!("HopHopQuest: the Traditional Chinese language files (HopHopQuest_zhTW) are missing, so HopHopQuest shows in English."));
 	assert_eq!(login_lines("deDE", false, None, Some("game")), json!(line), "Follow the game, saved as such");
 	assert_eq!(login_lines("deDE", false, None, Some("enUS")), json!(""), "English chosen: no folder is wanted");
 }
 
-/// A client in `locale` with the German folder installed, PolestarLanguage `language`, logged in: the key
+/// A client in `locale` with the German folder installed, HopHopQuestLanguage `language`, logged in: the key
 /// binding's name (read at load), L, our guide texts, a quest's name from the folder, the language shown,
-/// Polestar_deDE's loads and the chat lines about language files.
+/// HopHopQuest_deDE's loads and the chat lines about language files.
 fn chosen(locale: &str, language: &str) -> serde_json::Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_packs.lua"],
 		before: client(locale, true),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), format!("PolestarLanguage = {}", lua_string(language)))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), format!("HopHopQuestLanguage = {}", lua_string(language)))],
 		login: true,
 		script: r#"
-local L, N, T = Polestar.L, Polestar.Names, Polestar.GuideTexts
+local L, N, T = HopHopQuest.L, HopHopQuest.Names, HopHopQuest.GuideTexts
 local said = 0
 for _, m in ipairs(stub.messages) do if m:find("language files", 1, true) then said = said + 1 end end
-emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], next(L) == nil, T.PackText("guides", "Polestar Guides"), N.Cached("quest", 7) or false, N.Language(), stub.packLoads.Polestar_deDE or 0, said })"#
+emit({ BINDING_NAME_HOPHOPQUEST_NEXT, L["Previous step"], next(L) == nil, T.PackText("guides", "HopHopQuest Guides"), N.Cached("quest", 7) or false, N.Language(), stub.packLoads.HopHopQuest_deDE or 0, said })"#
 			.into(),
 	})
 	.remove(0)
@@ -194,7 +194,7 @@ emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], next(L) == nil, T.PackTex
 fn english_chosen_on_a_german_client_empties_l_and_the_guide_texts_and_says_nothing() {
 	assert_eq!(
 		chosen("deDE", "enUS"),
-		json!(["Nächster Schritt", "Previous step", true, "Polestar Guides", false, "enUS", 1, 0]),
+		json!(["Nächster Schritt", "Previous step", true, "HopHopQuest Guides", false, "enUS", 1, 0]),
 		"the folder loaded while the files did (the key binding's name, read then, stays German until the setting is \
 		 read at ADDON_LOADED); from there on L is empty, the guide texts and names English, and no chat line"
 	);
@@ -204,7 +204,7 @@ fn english_chosen_on_a_german_client_empties_l_and_the_guide_texts_and_says_noth
 fn german_chosen_on_an_english_client_loads_the_german_folder_at_addon_loaded() {
 	assert_eq!(
 		chosen("enUS", "deDE"),
-		json!(["Next step", "Vorheriger Schritt", false, "Polestar-Guides", "Säuberung im Koboldlager", "deDE", 1, 0]),
+		json!(["Next step", "Vorheriger Schritt", false, "HopHopQuest-Guides", "Säuberung im Koboldlager", "deDE", 1, 0]),
 		"the key binding's name was read in the client's English; the rest is German"
 	);
 	assert_eq!(chosen("deDE", "deDE")[6], json!(1), "the client's own language chosen: the folder loads once");
@@ -217,15 +217,15 @@ fn the_language_command_sets_the_saved_choice_for_the_next_reload() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_packs.lua"],
 		before: client("deDE", true),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		login: true,
 		script: r#"
-local Lang, L = Polestar.Language, Polestar.L
+local Lang, L = HopHopQuest.Language, HopHopQuest.L
 local seen = {}
 local function run(arg)
 	local before = #stub.messages
-	SlashCmdList.POLESTAR("language" .. arg)
-	seen[#seen + 1] = { Lang.Get(), PolestarLanguage or false, (stub.messages[#stub.messages] or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") }
+	SlashCmdList.HOPHOPQUEST("language" .. arg)
+	seen[#seen + 1] = { Lang.Get(), HopHopQuestLanguage or false, (stub.messages[#stub.messages] or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") }
 end
 run(" English")
 run(" frfr")
@@ -237,7 +237,7 @@ emit({ seen = seen, shown = L["Previous step"], set = Lang.Set("ruRU"), bad = La
 	});
 	let seen = &out[0]["seen"];
 	assert_eq!(seen[0][0], json!("enUS"));
-	assert_eq!(seen[0][1], json!("enUS"), "kept in PolestarLanguage");
+	assert_eq!(seen[0][1], json!("enUS"), "kept in HopHopQuestLanguage");
 	assert_eq!(seen[1][0], json!("frFR"));
 	assert_eq!(seen[2][0], json!("frFR"), "an unknown name changes nothing");
 	assert!(seen[2][2].as_str().unwrap().contains("klingon"), "{seen}");
@@ -247,15 +247,15 @@ emit({ seen = seen, shown = L["Previous step"], set = Lang.Set("ruRU"), bad = La
 	assert_eq!((&out[0]["set"], &out[0]["bad"], &out[0]["get"]), (&json!(true), &json!(false), &json!("ruRU")));
 }
 
-// tools/dev/!PolestarLocaleTest: on an English client, HopHopQuest's own files (and the language folder's) read the
-// test's locale, so Core/Locale.lua loads Polestar_deDE while HopHopQuest loads, as on a German client; anything else
+// tools/dev/!HopHopQuestLocaleTest: on an English client, HopHopQuest's own files (and the language folder's) read the
+// test's locale, so Core/Locale.lua loads HopHopQuest_deDE while HopHopQuest loads, as on a German client; anything else
 // still reads the client's language. debugstack is the client's: the caller's chunk, by its file path.
 #[test]
 fn the_locale_test_addon_loads_the_german_folder_through_core_locale_on_an_english_client() {
-	let helper = root().join("tools/dev/!PolestarLocaleTest/PolestarLocaleTest.lua");
-	let toc = std::fs::read_to_string(root().join("tools/dev/!PolestarLocaleTest/!PolestarLocaleTest.toc")).unwrap();
+	let helper = root().join("tools/dev/!HopHopQuestLocaleTest/HopHopQuestLocaleTest.lua");
+	let toc = std::fs::read_to_string(root().join("tools/dev/!HopHopQuestLocaleTest/!HopHopQuestLocaleTest.toc")).unwrap();
 	let interface = |s: &str| s.lines().find(|l| l.starts_with("## Interface:")).map(str::to_owned);
-	assert_eq!(interface(&toc), interface(&std::fs::read_to_string(root().join("addon/Polestar/Polestar.toc")).unwrap()), "the client loads it only on HopHopQuest's interface version");
+	assert_eq!(interface(&toc), interface(&std::fs::read_to_string(root().join("addon/HopHopQuest/HopHopQuest.toc")).unwrap()), "the client loads it only on HopHopQuest's interface version");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_packs.lua"],
 		before: format!(
@@ -268,19 +268,19 @@ dofile({})"#,
 			client("enUS", true),
 			lua_string(&helper.to_string_lossy())
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		login: true,
 		script: r#"
-local L, N = Polestar.L, Polestar.Names
+local L, N = HopHopQuest.L, HopHopQuest.Names
 local said = false
 for _, m in ipairs(stub.messages) do if m:find("language files", 1, true) then said = true end end
-emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.PackName() or false, N.Cached("quest", 7) or false, stub.packLoads.Polestar_deDE or 0, GetLocale(), said })"#
+emit({ BINDING_NAME_HOPHOPQUEST_NEXT, L["Previous step"], N.PackName() or false, N.Cached("quest", 7) or false, stub.packLoads.HopHopQuest_deDE or 0, GetLocale(), said })"#
 			.into(),
 		..Default::default()
 	});
 	assert_eq!(
 		out[0],
-		json!(["Nächster Schritt", "Vorheriger Schritt", "Polestar_deDE", "Säuberung im Koboldlager", 1, "enUS", false]),
+		json!(["Nächster Schritt", "Vorheriger Schritt", "HopHopQuest_deDE", "Säuberung im Koboldlager", 1, "enUS", false]),
 		"the folder loaded once, early (the key binding's name is German), and code outside HopHopQuest still reads enUS"
 	);
 }
@@ -289,8 +289,8 @@ emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.PackName() or false, N.
 fn a_translation_that_puts_the_arguments_in_its_own_order_formats_as_the_client_does() {
 	let out = emitted(&RunAddon {
 		before: forge_addontest::fake_locale("itIT", &[("Kill %s for %s", "Per %2$s uccidi %1$s")]),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: r#"emit(Polestar.L["Kill %s for %s"]:format("Hogger", "Gryan Stoutmantle"))"#.into(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: r#"emit(HopHopQuest.L["Kill %s for %s"]:format("Hogger", "Gryan Stoutmantle"))"#.into(),
 		..Default::default()
 	});
 	assert_eq!(out[0], "Per Gryan Stoutmantle uccidi Hogger");
@@ -313,7 +313,7 @@ local locales, files, count, bad = {{ {locales} }}, {{ {files} }}, 0, {{}}
 for i, loc in ipairs(locales) do
 	local L = {{}}
 	function GetLocale() return loc end
-	Polestar = {{ L = L, Names = {{ Language = GetLocale }} }}
+	HopHopQuest = {{ L = L, Names = {{ Language = GetLocale }} }}
 	dofile(files[i])
 	for key, text in pairs(L) do
 		if type(text) == "string" and text:find("%%%d+%$") then

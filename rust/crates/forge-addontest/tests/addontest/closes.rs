@@ -1,17 +1,17 @@
-//! Missable quests (addon/Polestar/Core/Closes.lua): what taking a quest closes for good, the chat line on the
+//! Missable quests (addon/HopHopQuest/Core/Closes.lua): what taking a quest closes for good, the chat line on the
 //! quest window, and Automation leaving such an accept to the player (behavior.warnClosing).
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
 fn core() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml"])
 }
 
 // 164 is a breadcrumb to 95; 97 also closes it. The Night Elf accept and the second "Sven's Revenge" are
 // closed by 95 too, but a Human never loses them: one is not his, the other is the same quest. 95 is in the
 // live step with them: automation takes only the live step's quests.
-const GUIDE_BODY: &str = r#"Polestar.RegisterGuide({
+const GUIDE_BODY: &str = r#"HopHopQuest.RegisterGuide({
 	id = "test/closes", pack = "test", title = "Closes", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ goals = {
@@ -44,7 +44,7 @@ fn run(before: &str, addons: Vec<Addon>, script: &str) -> Value {
 
 const OFFER: &str = r#"w.questDetail(311, 95, { title = "Sven's Revenge" })"#;
 
-const WARN: &str = r#"Polestar.Set("behavior.warnClosing", true)"#;
+const WARN: &str = r#"HopHopQuest.Set("behavior.warnClosing", true)"#;
 
 fn warn_offer() -> String {
 	format!("{WARN}\n{OFFER}")
@@ -72,8 +72,8 @@ fn nothing_to_lose_once_the_closed_quest_is_done_or_already_closed_by_another_qu
 #[test]
 fn the_warning_stands_without_quest_automation_and_a_quest_the_game_accepts_itself_gets_none() {
 	let script = r#"
-			Polestar.Set("behavior.warnClosing", true)
-			Polestar.Set("behavior.autoAccept", false)
+			HopHopQuest.Set("behavior.warnClosing", true)
+			HopHopQuest.Set("behavior.autoAccept", false)
 			OFFER
 			w.close()
 			w.questDetail(311, 95, { title = "Sven's Revenge", auto = true })"#
@@ -88,21 +88,21 @@ fn a_night_elf_loses_the_night_elf_quest_too() {
 	assert_eq!(out["said"], json!(["Taking “Sven's Revenge” closes “Deliveries to Sven”, “Elune's Grace” for good. Decline to keep them, or click Accept to skip them."]));
 }
 
-const SILITHUS: &str = r#"Polestar.RegisterGuide({
+const SILITHUS: &str = r#"HopHopQuest.RegisterGuide({
 	id = "test/silithus-a", pack = "test", title = "Silithus (Alliance)", faction = "Alliance", minLevel = 55, maxLevel = 60,
 	steps = { { goals = { { t = "accept", quest = 8275, title = "Taking Back Silithus", closedBy = { 8280 }, preTitles = { [8280] = "Securing the Supply Lines" } } } } },
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/silithus-h", pack = "test", title = "Silithus (Horde)", faction = "Horde", minLevel = 55, maxLevel = 60,
 	steps = { { goals = { { t = "accept", quest = 8276, title = "Taking Back Silithus", closedBy = { 8280 }, preTitles = { [8280] = "Securing the Supply Lines" } } } } },
 })
 stub.login()
-Polestar.Set("behavior.warnClosing", true)
+HopHopQuest.Set("behavior.warnClosing", true)
 w.questDetail(15270, 8280, { title = "Securing the Supply Lines" })
 local said = {}
 for _, m in ipairs(stub.messages) do if m:find("for good", 1, true) then said[#said + 1] = m:gsub("^.-|r: ", "") end end
 local closes = {}
-for _, e in ipairs(Polestar.Closes.For(8280) or {}) do closes[#closes + 1] = e.id end
+for _, e in ipairs(HopHopQuest.Closes.For(8280) or {}) do closes[#closes + 1] = e.id end
 emit({ said = said, closes = closes })"#;
 
 // Securing the Supply Lines (8280) closes Taking Back Silithus for good: the Alliance's 8275 and the Horde's
@@ -127,7 +127,7 @@ fn the_quest_database_adds_the_quests_no_guide_takes_read_the_way_its_links_poin
 	// handed in to 1965, the NPC offering 287: nothing to miss there.
 	// Layout: title, level, minLevel, races, classes, faction, start, finish, startItem, pre, excl.
 	let script = r#"
-			local Q = Polestar.QuestDB
+			local Q = HopHopQuest.QuestDB
 			AddRecords("quests", {
 				[282] = { "Senir's Observations", 5, 1, nil, nil, 1, nil, nil, nil, nil, { 287 } },
 				[283] = { "Horde Errand", 5, 1, nil, nil, 2, nil, nil, nil, nil, { 287 } },
@@ -135,13 +135,13 @@ fn the_quest_database_adds_the_quests_no_guide_takes_read_the_way_its_links_poin
 				[287] = { "Frostmane Hold", 8, 5, nil, nil, 1 },
 			})
 			Q.SetMeta({})
-			Polestar.Set("behavior.warnClosing", true)
+			HopHopQuest.Set("behavior.warnClosing", true)
 			w.questDetail(1965, 287, { title = "Frostmane Hold" })
 			w.close()
 			OFFER"#
 		.replace("OFFER", OFFER);
 	let script = format!("{}{script}", forge_addontest::questdb::ADD_RECORDS_LUA);
-	let out = run("", vec![Addon::name("Polestar")], &script);
+	let out = run("", vec![Addon::name("HopHopQuest")], &script);
 	assert_eq!(
 		out["said"],
 		json!([
@@ -160,7 +160,7 @@ fn a_quest_the_game_accepted_itself_is_still_acknowledged_by_automation() {
 		script: guide()
 			+ "\nstub.login()"
 			+ r#"
-			Polestar.Set("behavior.warnClosing", true)
+			HopHopQuest.Set("behavior.warnClosing", true)
 			w.questDetail(311, 95, { title = "Sven's Revenge", auto = true })
 			local c = {}
 			for _, x in ipairs(w.calls) do c[#c + 1] = x[1] end
@@ -173,7 +173,7 @@ fn a_quest_the_game_accepted_itself_is_still_acknowledged_by_automation() {
 // Daily Delivery (469) is a breadcrumb to James Halloran (2094); taking Young Crocolisk Skins (484) closes it for
 // good. The compiler puts on 469's accept where it is handed in (endNpcs) and its XP. 9001 closes for good when
 // 9002 is taken, and gives no XP.
-const DELIVERY: &str = r#"Polestar.RegisterGuide({
+const DELIVERY: &str = r#"HopHopQuest.RegisterGuide({
 	id = "test/delivery", pack = "test", title = "Delivery", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ goals = {

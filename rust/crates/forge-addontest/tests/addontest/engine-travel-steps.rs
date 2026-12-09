@@ -1,4 +1,4 @@
-//! Travel steps defer to the travel planner (#3922; addon/Polestar/Core/Engine.lua, "Travel steps defer to the
+//! Travel steps defer to the travel planner (#3922; addon/HopHopQuest/Core/Engine.lua, "Travel steps defer to the
 //! travel planner"). A step that is only a way somewhere says where to get to and the planner picks how: the
 //! Hearthstone, a flight, a boat. The live step's title and its travel row read the way the planner chose, arriving
 //! there by any way finishes the step, and the Hearthstone stays out of the way where the guide wants it later. Runs
@@ -42,11 +42,11 @@ fn run(start: &str, setup: &str, guides: &str, script: &str) -> Option<Value> {
 		r#"{TEST_PACK}
 {TEST_SOURCE}
 {guides}
-E, N = Polestar.Engine, Polestar.Nav
+E, N = HopHopQuest.Engine, HopHopQuest.Nav
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
 function known(...)
-	local f = Polestar.CharState().flags
+	local f = HopHopQuest.CharState().flags
 	f.taxi, f.taxiSeen = {{}}, {{ [0] = true, [1] = true }}
 	for _, id in ipairs({{ ... }}) do f.taxi[id] = true end
 end
@@ -65,7 +65,7 @@ end
 {script}"#
 	);
 	// The guide pack's map frames: the taxi nodes and transport ends sit on the Era frames.
-	let addons = vec![Addon::name("Polestar"), Addon::files("Polestar_Guides", &["MapFrames.lua"])];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])];
 	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons, script, ..Default::default() }).remove(0))
 }
 
@@ -75,7 +75,7 @@ end
 // arrow said "Hearth to Everlook: saves 3 min". Its landing is now the town's flight master for the character's
 // side, the planner hearths, and the step says so.
 const HYJAL: &str = r#"
-Polestar.RegisterGuide({ id = "test/hyjal", pack = "test", title = "Mount Hyjal", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/hyjal", pack = "test", title = "Mount Hyjal", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Fly to Everlook", goals = {
 		{ t = "getfp", npc = 10897, npcName = "Sindrayl", location = "Moonglade", node = 49, area = 493, map = 1450, x = 48.21, y = 67.24, only = { factions = { "Alliance" } } },
 		{ t = "getfp", npc = 12740, npcName = "Faustron", location = "Moonglade", node = 69, area = 493, map = 1450, x = 32.31, y = 66.57, only = { factions = { "Horde" } } },
@@ -168,7 +168,7 @@ fn with_the_planner_off_the_flight_to_everlook_reads_as_written_3922() {
 		&hyjal(""),
 		r#"
 		known(26, 27, 49, 52, 64, 65)
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		E.SetGuide("test/hyjal"); stub.advance(1)
 		emit(look())
 		"#,
@@ -235,7 +235,7 @@ fn a_travel_step_keeps_the_hearthstone_the_guide_wants_later_3922() {
 	// A flight away from the inn (to Talonbranch Glade in Felwood) with work back at Everlook's inn after it: kept;
 	// with no such work, not.
 	let away = r#"
-Polestar.RegisterGuide({ id = "test/away", pack = "test", title = "Felwood", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/away", pack = "test", title = "Felwood", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Fly to Talonbranch Glade", goals = { { t = "fly", location = "Talonbranch Glade" } } },
 	{ title = "Talonbranch", goals = { { t = "accept", quest = 9001, title = "A", npc = 1, map = 1448, x = 62.5, y = 24.2 } } },
 	BACK
@@ -254,7 +254,7 @@ Polestar.RegisterGuide({ id = "test/away", pack = "test", title = "Felwood", min
 // Auberdine nearest the work after it, and reads "Take the boat to Auberdine"; with the Hearthstone bound in
 // Auberdine it reads "Hearth to Auberdine", and hearthing there passes the step.
 const BOAT: &str = r#"
-Polestar.RegisterGuide({ id = "test/boat", pack = "test", title = "Wetlands", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/boat", pack = "test", title = "Wetlands", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Boat to Auberdine", goals = { { t = "goto", map = 1437, x = 4.6, y = 57.0, text = "Boat to Auberdine" } } },
 	{ title = "Auberdine", goals = { { t = "accept", quest = 9003, title = "Darkshore work", npc = 3, map = 1439, x = 37.0, y = 44.0 } } },
 } })

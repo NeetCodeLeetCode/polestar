@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the level sim's camp price (addon/Polestar/Core/Course/CampModel.lua, CampModel.seconds) against the camp sim, which plays
+// Checks the level sim's camp price (addon/HopHopQuest/Core/Course/CampModel.lua, CampModel.seconds) against the camp sim, which plays
 // each mob. For every kill goal with 2+ camps, the player starts in the camp the arrow picks first; the camp sim
 // gives the seconds for the goal's kills (calm world, respawn 180, 300 and 420 s, seeds 1-4), and the Lua model
 // gives its price from that camp's spawns. Prints the seconds a kill of both by camp size, and the `spacing` that fits
@@ -38,7 +38,7 @@ function main() {
 	const med = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 	const each = med(rows.filter((r) => r.n >= MODEL.typical).map((r) => r.sim / r.kills));
 	const lua = process.env.LUA || 'lua5.1';
-	const file = path.join(__dirname, '..', '..', 'addon', 'Polestar', 'Core', 'Course', 'CampModel.lua');
+	const file = path.join(__dirname, '..', '..', 'addon', 'HopHopQuest', 'Core', 'Course', 'CampModel.lua');
 	const body = rows.map((r) => `print(CAMP_MODEL.seconds(${r.kills}, ${r.n}, 0, ${each}, ${PER_YARD}))`).join('\n');
 	const out = execFileSync(lua, ['-e', `CAMP_MODEL = dofile(${JSON.stringify(file)})\n${body}`], { encoding: 'utf8' }).trim().split('\n').map(Number);
 	rows.forEach((r, i) => { r.model = out[i]; r.ratio = r.sim / r.model; });

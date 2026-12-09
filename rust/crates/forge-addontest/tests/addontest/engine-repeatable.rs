@@ -1,4 +1,4 @@
-//! A repeatable quest taken from the log (addon/Polestar/Core/Engine.lua, #3334): the client never flags it
+//! A repeatable quest taken from the log (addon/HopHopQuest/Core/Engine.lua, #3334): the client never flags it
 //! completed, so its hand-in is stored per turn-in goal (compiled `repeatable`) and the step stays done after a
 //! reload, with the accept and work of the same round before it; a later round of the same quest keeps its own
 //! hand-in. Zorbin Fandazzle's Again With the Zapped Giants (7725) in Horde 40-50/06 Azshara, the Ultra-Shrinker
@@ -20,7 +20,7 @@ w.repeatable[7725] = true
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/zorbin", pack = "test", title = "Zorbin", minLevel = 45, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/zorbin", pack = "test", title = "Zorbin", minLevel = 45, maxLevel = 60, steps = {
 	{ title = "Zorbin Fandazzle", goals = {
 		{ t = "accept", quest = 7725, title = "Again With the Zapped Giants", npc = 14637, npcName = "Zorbin Fandazzle", map = 1444, x = 44.8, y = 43.4 },
 	} },
@@ -39,7 +39,7 @@ Polestar.RegisterGuide({ id = "test/zorbin", pack = "test", title = "Zorbin", mi
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function state()
 	local out = { live = E.GetLiveStep() }
@@ -52,15 +52,15 @@ fn run(before: &str, saved: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved.to_string())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved.to_string())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 	.remove(0)
 }
 
-const FRESH: &str = r#"PolestarCharDB = { schema = 1, guide = "test/zorbin" }"#;
+const FRESH: &str = r#"HopHopQuestCharDB = { schema = 1, guide = "test/zorbin" }"#;
 
 /// Hands 7725 in after `setup`, logs out, and returns (the session's state, the state after a reload).
 fn hand_in_and_reload(setup: &str) -> (Value, Value) {
@@ -77,11 +77,11 @@ fn hand_in_and_reload(setup: &str) -> (Value, Value) {
 			local r = state()
 			r.before = before
 			stub.fire("PLAYER_LOGOUT")
-			emit({{ r = r, db = PolestarCharDB }})
+			emit({{ r = r, db = HopHopQuestCharDB }})
 		"#
 		),
 	);
-	let reload = run("", &format!("PolestarCharDB = {}", lua_value(&first["db"])), "emit(state())");
+	let reload = run("", &format!("HopHopQuestCharDB = {}", lua_value(&first["db"])), "emit(state())");
 	(first["r"].clone(), reload)
 }
 
@@ -121,7 +121,7 @@ fn the_second_round_s_hand_in_closes_only_the_second_round() {
 			w.accept(7725, { 10 }); w.finish(7725); flush()
 			local taken = E.GetStepView(5).status
 			w.turnIn(7725); flush()
-			emit({ first = first, taken = taken, keys = PolestarCharDB.manual["test/zorbin"] })
+			emit({ first = first, taken = taken, keys = HopHopQuestCharDB.manual["test/zorbin"] })
 		"#,
 	);
 	assert_eq!(out["first"]["5"], "upcoming", "{out}");

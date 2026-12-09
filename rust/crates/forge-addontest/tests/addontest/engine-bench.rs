@@ -121,15 +121,15 @@ fn cases() -> Vec<Case> {
 /// setting of their own are also in the saved settings, so they are off before the login places the character (and the guide
 /// order, which reads its switch as the guide is read in). The ones with a setting of their own are off by default or follow
 /// AllOff. A tree without the switches (upstream) has no Fork.
-const ALL_OFF: &str = "if Polestar.Fork then Polestar.Fork.AllOff(); stub.advance(0.6) end";
+const ALL_OFF: &str = "if HopHopQuest.Fork then HopHopQuest.Fork.AllOff(); stub.advance(0.6) end";
 
-const ALL_OFF_BEFORE_LOGIN: &str = "if Polestar.Fork then Polestar.Fork.AllOff() end";
+const ALL_OFF_BEFORE_LOGIN: &str = "if HopHopQuest.Fork then HopHopQuest.Fork.AllOff() end";
 
 /// `fork.<id>` = false for each switch of ForkFlags.lua that is a setting of its own `fork.<id>` (the spec names no `key`).
 fn all_off_settings() -> &'static [(&'static str, &'static str)] {
 	static OFF: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std::sync::OnceLock::new();
 	OFF.get_or_init(|| {
-		let text = std::fs::read_to_string(forge_addontest::run::addons_dir().join("Polestar/Core/ForkFlags.lua")).unwrap_or_default();
+		let text = std::fs::read_to_string(forge_addontest::run::addons_dir().join("HopHopQuest/Core/ForkFlags.lua")).unwrap_or_default();
 		text.lines()
 			.filter(|l| l.starts_with("Fork.Add({ id = \"") && !l.contains(" key = "))
 			.filter_map(|l| l.split('"').nth(1))

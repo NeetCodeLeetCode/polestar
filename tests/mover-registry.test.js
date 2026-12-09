@@ -10,7 +10,7 @@ const { ROOT } = require('../tools/lib/paths');
 const { movers, moverNames } = require('./helpers/movers');
 const { runAddon } = require('./helpers/lua');
 
-const ENGINE = fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Core', 'Engine.lua'), 'utf8');
+const ENGINE = fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Core', 'Engine.lua'), 'utf8');
 const engineFns = new Set([...ENGINE.matchAll(/^function Engine\.(\w+)\(/gm)].map((m) => m[1]));
 
 // Engine functions whose name looks like a mover and that are not one, each with its reason.
@@ -51,10 +51,10 @@ test('a hand call of every "act" mover is one log entry', () => {
 	const acts = movers().filter((m) => m.kind === 'act').map((m) => m.name);
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local PL, E = Polestar.PlayerLog, Polestar.Engine
-debugstack = function() return "Interface/AddOns/Polestar/UI/GuideFrame.lua:1: in function <x>" end
+local PL, E = HopHopQuest.PlayerLog, HopHopQuest.Engine
+debugstack = function() return "Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:1: in function <x>" end
 local names = { ${acts.map((n) => `"${n}"`).join(', ')} }
 local seen = {}
 for _, name in ipairs(names) do
@@ -71,10 +71,10 @@ emit({ seen = seen })`,
 test('a mover that calls another mover writes one entry, and an error leaves the count right', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local PL = Polestar.PlayerLog
-debugstack = function() return "Interface/AddOns/Polestar/UI/GuideFrame.lua:1: in function <x>" end
+local PL = HopHopQuest.PlayerLog
+debugstack = function() return "Interface/AddOns/HopHopQuest/UI/GuideFrame.lua:1: in function <x>" end
 local E = {}
 E.Inner = function() return true end
 E.Outer = function() E.Inner() return "ok", 2 end

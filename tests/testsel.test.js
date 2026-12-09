@@ -26,7 +26,7 @@ test('runFiles runs each file in its own process, one at a time while memory is 
 	const fs = require('node:fs');
 	const { runFiles } = require('../tools/testsel');
 	const { tmpdir } = require('./helpers/tmp');
-	const dir = tmpdir('polestar-testsel-');
+	const dir = tmpdir('hophopquest-testsel-');
 	const write = (name, body) => {
 		const f = path.join(dir, name);
 		fs.writeFileSync(f, `const { test } = require('node:test');\ntest('t', () => { ${body} });\n`);
@@ -48,7 +48,7 @@ test('runFiles rejects invalid job counts, including when no files are selected'
 	const fs = require('node:fs');
 	const { runFiles } = require('../tools/testsel');
 	const { tmpdir } = require('./helpers/tmp');
-	const dir = tmpdir('polestar-testsel-jobs-');
+	const dir = tmpdir('hophopquest-testsel-jobs-');
 	const file = path.join(dir, 'fail.test.js');
 	fs.writeFileSync(file, "throw new Error('fixture ran');\n");
 	for (const jobs of [0, -1, 1.5, NaN, Infinity, '1', '', null]) {
@@ -77,7 +77,7 @@ test('CLI validates job counts and still runs tests with valid or default jobs',
 	const fs = require('node:fs');
 	const { spawnSync } = require('node:child_process');
 	const { tmpdir } = require('./helpers/tmp');
-	const dir = tmpdir('polestar-testsel-cli-');
+	const dir = tmpdir('hophopquest-testsel-cli-');
 	// A small project exercises the real CLI without recursively running this test.
 	// Keep this list in sync with the runner's local requires.
 	for (const file of ['tools/testsel.js', 'tools/lib/requires.js']) {

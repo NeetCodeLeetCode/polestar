@@ -10,7 +10,7 @@
 // first (ON). The held shots leave it off with the same engine answers and saved choices, so they show what a
 // player of the held-back build sees: no banner, no row.
 //
-// Shots: <skin>-<scale>-<surface> (studio dungeon-route/polestar-064-ask ...), scale 064, 100 or 150; surface
+// Shots: <skin>-<scale>-<surface> (studio dungeon-route/hophopquest-064-ask ...), scale 064, 100 or 150; surface
 // ask, soon, nogroup, kept, automation, discovery, and held-guide, held-automation, held-discovery (switch off). The
 // skins and their loading are the skins scenario's.
 
@@ -27,7 +27,7 @@ const SCALE = (s) => `local s = ${s}
 UIParent:SetScale(s)
 function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end
-Polestar.Set("ui.pos", { 1300 / s, 900 / s })`;
+HopHopQuest.Set("ui.pos", { 1300 / s, 900 / s })`;
 
 // The skin set up as the skins scenario sets it (its pick: the skin addon loaded, the skin and variant chosen,
 // the settings window's addon loaded, the skin's layout preset applied). Halo, a built-in look the skins
@@ -36,50 +36,50 @@ function pick(name) {
 	if (name === 'halo') return skins.shots['forever-guide'].lua.split('"forever"').join('"halo"');
 	return skins.shots[`${name}-guide`].lua;
 }
-const LOOKS = ['polestar', 'halo', ...Object.keys(SKINS).filter((n) => n !== 'polestar')];
+const LOOKS = ['hophopquest', 'halo', ...Object.keys(SKINS).filter((n) => n !== 'hophopquest')];
 
 // What the engine says about the dungeon, for the guide window's banner (Engine.DungeonQuestion, DungeonSoon,
 // DungeonRun; the notice SkipDungeon leaves). Wailing Caverns' real quests on this guide.
 const BANNER = {
-	ask: `local E = Polestar.Engine
+	ask: `local E = HopHopQuest.Engine
 E.DungeonQuestion = function() return { map = 43, name = "Wailing Caverns", quests = 3, runIn = 5 } end`,
-	soon: `local E = Polestar.Engine
+	soon: `local E = HopHopQuest.Engine
 E.DungeonSoon = function() return { map = 43, name = "Wailing Caverns", steps = 3 } end`,
-	nogroup: `local E = Polestar.Engine
+	nogroup: `local E = HopHopQuest.Engine
 E.DungeonRun = function() return { map = 43, name = "Wailing Caverns" } end`,
-	kept: `Polestar.UI.GuideFrame.notices.dungeonKept = { map = 43, titles = { "Deviate Hides", "Smart Drinks", "Serpentbloom" } }`,
+	kept: `HopHopQuest.UI.GuideFrame.notices.dungeonKept = { map = 43, titles = { "Deviate Hides", "Smart Drinks", "Serpentbloom" } }`,
 };
 
 // Dungeons in the route turned on (Core/Init.lua's switch), before the settings' addon loads and lists its rows.
-const ON = 'Polestar.dungeonRoute = true';
+const ON = 'HopHopQuest.dungeonRoute = true';
 
 // Every banner's engine answer at once and a saved Run them: with the switch off, the window shows none of them.
 const HELD = `${Object.values(BANNER).join('\n')}
-Polestar.Set("behavior.dungeons", "run")
-Polestar.UI.GuideFrame.Layout()`;
+HopHopQuest.Set("behavior.dungeons", "run")
+HopHopQuest.UI.GuideFrame.Layout()`;
 
 // The settings window alone, on a page and tab; a few dungeons answered one by one.
-const SETTINGS = (page, tab) => `if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-Polestar.Set("behavior.dungeons", "ask")
-local s = Polestar.CharState()
+const SETTINGS = (page, tab) => `if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+HopHopQuest.Set("behavior.dungeons", "ask")
+local s = HopHopQuest.CharState()
 s.dungeons[43] = true
 s.dungeons[389] = false
-Polestar.UI.ShowOptions(${luaStr(page)})
+HopHopQuest.UI.ShowOptions(${luaStr(page)})
 stub.advance(0.5)
-${tab ? `Polestar.UI.Options.Select(${luaStr(page)}, ${luaStr(tab)})` : ''}
+${tab ? `HopHopQuest.UI.Options.Select(${luaStr(page)}, ${luaStr(tab)})` : ''}
 stub.advance(1)`;
 
 const SURFACES = {
-	ask: { capture: ['PolestarGuideFrame'], lua: `${ON}\n${BANNER.ask}\nPolestar.UI.GuideFrame.Layout()` },
-	soon: { capture: ['PolestarGuideFrame'], lua: `${ON}\n${BANNER.soon}\nPolestar.UI.GuideFrame.Layout()` },
-	nogroup: { capture: ['PolestarGuideFrame'], lua: `${ON}\n${BANNER.nogroup}\nPolestar.UI.GuideFrame.Layout()` },
-	kept: { capture: ['PolestarGuideFrame'], lua: `${ON}\n${BANNER.kept}\nPolestar.UI.GuideFrame.Layout()` },
-	automation: { capture: ['PolestarOptions'], lua: `${ON}\n${SETTINGS('guide', 'Automation')}` },
-	discovery: { capture: ['PolestarOptions'], lua: `${ON}\n${SETTINGS('dungeons')}` },
-	'held-guide': { capture: ['PolestarGuideFrame'], lua: HELD },
-	'held-automation': { capture: ['PolestarOptions'], lua: SETTINGS('guide', 'Automation') },
-	'held-discovery': { capture: ['PolestarOptions'], lua: SETTINGS('dungeons') },
+	ask: { capture: ['HopHopQuestGuideFrame'], lua: `${ON}\n${BANNER.ask}\nHopHopQuest.UI.GuideFrame.Layout()` },
+	soon: { capture: ['HopHopQuestGuideFrame'], lua: `${ON}\n${BANNER.soon}\nHopHopQuest.UI.GuideFrame.Layout()` },
+	nogroup: { capture: ['HopHopQuestGuideFrame'], lua: `${ON}\n${BANNER.nogroup}\nHopHopQuest.UI.GuideFrame.Layout()` },
+	kept: { capture: ['HopHopQuestGuideFrame'], lua: `${ON}\n${BANNER.kept}\nHopHopQuest.UI.GuideFrame.Layout()` },
+	automation: { capture: ['HopHopQuestOptions'], lua: `${ON}\n${SETTINGS('guide', 'Automation')}` },
+	discovery: { capture: ['HopHopQuestOptions'], lua: `${ON}\n${SETTINGS('dungeons')}` },
+	'held-guide': { capture: ['HopHopQuestGuideFrame'], lua: HELD },
+	'held-automation': { capture: ['HopHopQuestOptions'], lua: SETTINGS('guide', 'Automation') },
+	'held-discovery': { capture: ['HopHopQuestOptions'], lua: SETTINGS('dungeons') },
 };
 
 const shots = {};
@@ -105,6 +105,6 @@ module.exports = {
 	settings: {},
 	window: skins.window,
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots,
 };

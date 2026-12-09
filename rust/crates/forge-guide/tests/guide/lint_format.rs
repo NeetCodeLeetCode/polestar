@@ -8,7 +8,7 @@ use forge_guide::diag::{format_diagnostics, Diag};
 use forge_guide::js::parse_json;
 use forge_guide::manifest::validate_manifest;
 
-const HINT: &str = "find the id with `polestar find <name>`, or give its name in quotes";
+const HINT: &str = "find the id with `hophopquest find <name>`, or give its name in quotes";
 
 fn d(file: &str, line: f64, severity: &'static str, message: &str, hint: Option<&str>) -> Diag {
 	Diag { severity, file: Some(file.into()), line, message: message.into(), hint: hint.map(String::from), rule: None }
@@ -39,10 +39,10 @@ fn the_required_fix_hints() {
 	let r = compile(&guide_text(&["guide forever/h", "title H", "faction Alliance", "levels 1-6", "zone Elwynn Forest", "next forever/nope", "", "step S", "  talk 999999", "  goto 50,50 \"a | b\""]));
 	let hint_of = |list: &[Diag], pat: &str| list.iter().find(|d| re(pat).is_match(&d.message)).unwrap_or_else(|| panic!("{pat}")).hint.clone().unwrap_or_default();
 	assert_eq!(hint_of(&r.diag.list, r"npc 999999 is not in data"), HINT);
-	assert_eq!(hint_of(&r.diag.list, r"unknown guide"), "list guide ids with `polestar find --kind guide <text>`");
+	assert_eq!(hint_of(&r.diag.list, r"unknown guide"), "list guide ids with `hophopquest find --kind guide <text>`");
 	assert_match(&hint_of(&r.diag.list, r"prints literally"), r"^drop the `\|`");
 	let manifest = |id: &str| validate_manifest(&parse_json(&format!(r#"{{"id":"{id}","title":"T","author":"A","version":"1","license":"MIT"}}"#)).unwrap(), "pack.json", false, None);
-	assert_match(&hint_of(&manifest("polestar"), "reserved"), r"pick an id like `<author>-<name>`");
+	assert_match(&hint_of(&manifest("hophopquest"), "reserved"), r"pick an id like `<author>-<name>`");
 	assert_match(&hint_of(&manifest("Bad Id"), "malformed"), r"pick an id like `<author>-<name>`");
 }
 

@@ -22,13 +22,13 @@ return {
 	-- {area:16591} Riverglades
 	["Into the {area:16591}"] = "進入{area:16591}",
 	-- {area:16591} Riverglades · {area:340} Kargath · {area:3} Badlands · {area:16685} Twilight's Shroud · {area:16743} Rog'mar
-	["New in Forever: this guide follows what players did in the {area:16591}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nFrom {area:340}, ride south-east across the {area:3} to the zone's southern edge: the pass of {area:16685} leads down into the {area:16591}. {area:16743}, the Horde's fort, stands in the middle of the zone, east along the valley."] = "Forever新內容：本指南依照玩家在{area:16591}的實際進度編寫。若有步驟錯誤，請在Polestar的Discord或GitHub告訴我們，並註明是哪個步驟。\n從{area:340}向東南騎過{area:3}，到達該地區南緣：{area:16685}的山道會往下通往{area:16591}。部落的要塞{area:16743}位於地區中央，沿山谷往東走即可到達。",
+	["New in Forever: this guide follows what players did in the {area:16591}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nFrom {area:340}, ride south-east across the {area:3} to the zone's southern edge: the pass of {area:16685} leads down into the {area:16591}. {area:16743}, the Horde's fort, stands in the middle of the zone, east along the valley."] = "Forever新內容：本指南依照玩家在{area:16591}的實際進度編寫。若有步驟錯誤，請在HopHopQuest的Discord或GitHub告訴我們，並註明是哪個步驟。\n從{area:340}向東南騎過{area:3}，到達該地區南緣：{area:16685}的山道會往下通往{area:16591}。部落的要塞{area:16743}位於地區中央，沿山谷往東走即可到達。",
 
 	-- Step 3: Fly to Freewind Post
 	-- {area:484} Freewind Post
 	["Fly to {area:484}"] = "飛往{area:484}",
 	-- {zone:2548} Riverglades · {zone:1446} Tanaris · {area:977} Steamwheedle Port · {area:976} Gadgetzan · {area:16727} Powderfuse Port · {area:484} Freewind Post · {zone:1441} Thousand Needles · {area:439} Shimmering Flats · {area:340} Kargath · {area:3} Badlands · {area:16685} Twilight's Shroud
-	["New in Forever: this guide follows what players did in the {zone:2548}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nThe {zone:2548} lie across the sea from {zone:1446}: a goblin boat sails from {area:977}, north-east of {area:976}, to {area:16727}. Fly to {area:484} in {zone:1441} and head south-east through the {area:439} to {area:976}. (If you already know {area:340} in the {area:3}, the way in through {area:16685} works too.)"] = "Forever新內容：本指南依照玩家在{zone:2548}的實際進度編寫。若有步驟錯誤，請在Polestar的Discord或GitHub告訴我們，並註明是哪個步驟。\n{zone:2548}與{zone:1446}隔海相望：哥布林的船從{area:976}東北方的{area:977}開往{area:16727}。飛往{zone:1441}的{area:484}，再向東南穿過{area:439}前往{area:976}。（如果你已經有{area:3}的{area:340}飛行路線，也可以從{area:16685}進入。）",
+	["New in Forever: this guide follows what players did in the {zone:2548}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nThe {zone:2548} lie across the sea from {zone:1446}: a goblin boat sails from {area:977}, north-east of {area:976}, to {area:16727}. Fly to {area:484} in {zone:1441} and head south-east through the {area:439} to {area:976}. (If you already know {area:340} in the {area:3}, the way in through {area:16685} works too.)"] = "Forever新內容：本指南依照玩家在{zone:2548}的實際進度編寫。若有步驟錯誤，請在HopHopQuest的Discord或GitHub告訴我們，並註明是哪個步驟。\n{zone:2548}與{zone:1446}隔海相望：哥布林的船從{area:976}東北方的{area:977}開往{area:16727}。飛往{zone:1441}的{area:484}，再向東南穿過{area:439}前往{area:976}。（如果你已經有{area:3}的{area:340}飛行路線，也可以從{area:16685}進入。）",
 
 	-- Step 4: Gadgetzan
 	-- {area:976} Gadgetzan
@@ -42,7 +42,7 @@ return {
 
 	-- Step 6: Powderfuse Port
 	-- {npc:255897} Friz Frazzlespark
-	["New in Forever: if a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{npc:255897} keeps a stall at the west end of the docks. The port's other jobs are for later in this guide: this crate goes to the Horde's fort."] = "Forever新內容：若有步驟錯誤，請在Polestar的Discord或GitHub告訴我們，並註明是哪個步驟。\n{npc:255897}在碼頭西端擺攤。港口的其他任務留待本指南稍後再做：這個箱子要送到部落的要塞。",
+	["New in Forever: if a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{npc:255897} keeps a stall at the west end of the docks. The port's other jobs are for later in this guide: this crate goes to the Horde's fort."] = "Forever新內容：若有步驟錯誤，請在HopHopQuest的Discord或GitHub告訴我們，並註明是哪個步驟。\n{npc:255897}在碼頭西端擺攤。港口的其他任務留待本指南稍後再做：這個箱子要送到部落的要塞。",
 	-- {quest:95062} Frazzlespark's Crate · {npc:256418} Krom'rosh · {area:16743} Rog'mar
 	["{quest:95062}: for {npc:256418} in {area:16743}"] = "{quest:95062}：交給{area:16743}的{npc:256418}",
 

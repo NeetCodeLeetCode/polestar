@@ -1,5 +1,5 @@
 'use strict';
-// The Course's solver (addon/Polestar/Core/Course/Solve.lua): the order of the next units of work for the live order.
+// The Course's solver (addon/HopHopQuest/Core/Course/Solve.lua): the order of the next units of work for the live order.
 // Real Core manifest, stub world. A random world is built in Lua with a fixed generator, so a failure is a repro.
 
 const { test } = require('node:test');
@@ -9,9 +9,9 @@ const { runAddon } = require('./helpers/lua');
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		saved: { Polestar: 'PolestarDB = { schema = 1, settings = {} }' },
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
-		script: `local S = Polestar.Course.Solve
+		saved: { HopHopQuest: 'HopHopQuestDB = { schema = 1, settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
+		script: `local S = HopHopQuest.Course.Solve
 stub.login()
 -- A tiny deterministic generator (the same on every Lua).
 local seed = 12345

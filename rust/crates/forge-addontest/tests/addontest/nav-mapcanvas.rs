@@ -1,9 +1,9 @@
-//! Polestar on Blizzard's map frames (addon/Polestar/Nav/MapCanvas.lua): the world map and the battlefield map
-//! are only read. With the keyboard and mouse interface and with the gamepad one, every drawing Polestar makes on
+//! HopHopQuest on Blizzard's map frames (addon/HopHopQuest/Nav/MapCanvas.lua): the world map and the battlefield map
+//! are only read. With the keyboard and mouse interface and with the gamepad one, every drawing HopHopQuest makes on
 //! them shows (Nav's pins, areas, regions and trail; Maps' zone levels, info bar, route lines and unexplored
 //! areas), and no code of the addon writes into the maps' tables: in game a value it wrote there taints the
 //! gamepad interface's secure code, and the game blocks its protected calls as the map opens and closes ("An
-//! action was blocked because of taint from Polestar - SetPreferredGamepadInteractTarget()"). stub.guardMap
+//! action was blocked because of taint from HopHopQuest - SetPreferredGamepadInteractTarget()"). stub.guardMap
 //! (tests/lua/wow_stub.lua) makes such a write fail and lists what the addon reads. Nor does the addon call
 //! CreateFrame with a parent on the maps (or the minimap): the gamepad interface hooks it and rebuilds the open
 //! map's buttons in the caller's code, tainted (wow_stub.lua's stub.underGameFrames). Core, Theme, Nav, Maps and
@@ -31,20 +31,20 @@ fn before(style: &str) -> String {
 }
 
 const SCRIPT: &str = r#"
-local M, m, P, N = Polestar.Maps, stub.maps, Polestar.Pins, Polestar.Nav
+local M, m, P, N = HopHopQuest.Maps, stub.maps, HopHopQuest.Pins, HopHopQuest.Nav
 C_Map.GetMapArtLayers = function(id)
 	if id == 9000 then return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } end
 	return {}
 end
 C_Map.GetMapArtID = function(id) return id == 9000 and 9001 or nil end
 C_MapExplorationInfo = { GetExploredMapTextures = function() return {} end }
-Polestar.UI.ZoneArt.RegisterOverlays("test", { [9001] = { 256, 256, { 300, 200, 600, 100, 501, 502 }, { 100, 100, 50, 300, 503 } } })
+HopHopQuest.UI.ZoneArt.RegisterOverlays("test", { [9001] = { 256, 256, { 300, 200, 600, 100, 501, 502 }, { 100, 100, 50, 300, 503 } } })
 M.RegisterZoneLevels({ [9000] = { 10, 20, 50, 50 } })
-Polestar.Set("maps.reveal", "tint")
-Polestar.Set("maps.coords", true)
-Polestar.Set("maps.zoneLevels", true)
-Polestar.Set("maps.dungeonPins", true)
-Polestar.Set("nav.navRouting", false) -- Draw the direct way to the mark on both canvases.
+HopHopQuest.Set("maps.reveal", "tint")
+HopHopQuest.Set("maps.coords", true)
+HopHopQuest.Set("maps.zoneLevels", true)
+HopHopQuest.Set("maps.dungeonPins", true)
+HopHopQuest.Set("nav.navRouting", false) -- Draw the direct way to the mark on both canvases.
 
 local clicked
 P.SetLayer("test.marks", {
@@ -53,7 +53,7 @@ P.SetLayer("test.marks", {
 })
 N.SetTarget(9000, 70, 60, "Somewhere")
 
--- Polestar's frames under a canvas, at any depth (the map's view frame holds the drawings).
+-- HopHopQuest's frames under a canvas, at any depth (the map's view frame holds the drawings).
 local function under(f, canvas)
 	local p = f.parent
 	while p do
@@ -79,7 +79,7 @@ local function drawn()
 		if under(f, m.canvas) and rawget(f, "Range") and f:IsVisible() then labels = labels + 1 end
 	end
 	-- The way to the target: the route lines (Maps/RouteLines.lua), or the trail's dots while they draw nothing.
-	local R = Polestar.RouteLines
+	local R = HopHopQuest.RouteLines
 	local lines = R and R.GetWorldFrame() and R.GetWorldFrame():IsVisible() and R.GetStrokes("world").n or 0
 	-- The marks and the target; the route's steps (pins with a step) come and
 	-- go with Nav/Travel.lua's choice of way and are left out.
@@ -96,7 +96,7 @@ m.showMap(9100)                                      -- the continent: its zones
 m.cursor = { 0.4, 0.3 }
 stub.advance(0.5)
 r.continent = drawn()
-r.bar = stub.frame("PolestarMapInfo").Zone:GetText()
+r.bar = stub.frame("HopHopQuestMapInfo").Zone:GetText()
 m.showMap(9000)                                      -- the zone
 stub.advance(0.5)
 r.zone = drawn()
@@ -161,7 +161,7 @@ fn run(style: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: before(style),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
 		script: script.into(),
 		..Default::default()
@@ -169,7 +169,7 @@ fn run(style: &str, script: &str) -> Value {
 	.remove(0)
 }
 
-// What Polestar may call or read on a map frame: Blizzard_MapCanvas getters that return a field or work one out
+// What HopHopQuest may call or read on a map frame: Blizzard_MapCanvas getters that return a field or work one out
 // (Blizzard_MapCanvas.lua, MapCanvas_ScrollContainerMixin.lua, MapCanvas_PinFrameLevelsManager.lua), and the
 // client's own frame methods, all reads. The one call that hands the map something is Nav/Journey.lua's
 // AddCanvasClickHandler: the map keeps such handlers in Blizzard_MapCanvasSecureUtil's registry, a table of its
@@ -231,7 +231,7 @@ fn check(style: &str) {
 		let list: Vec<Value> = expected["WorldMapFrame"].as_array().unwrap().iter().filter(|k| k.as_str() != Some("AddCanvasClickHandler")).cloned().collect();
 		expected["WorldMapFrame"] = Value::Array(list);
 	}
-	assert_eq!(out["reads"], expected, "what Polestar reads on the maps");
+	assert_eq!(out["reads"], expected, "what HopHopQuest reads on the maps");
 }
 
 #[test]
@@ -254,10 +254,10 @@ fn a_map_listener_that_errors_is_reported_once_left_out_until_the_map_reopens_an
 		r#"
 local reported, broken, fine = 0, 0, 0
 geterrorhandler = function() return function() reported = reported + 1 end end
-Polestar.MapCanvas.Watch(WorldMapFrame, function(_, what)
+HopHopQuest.MapCanvas.Watch(WorldMapFrame, function(_, what)
 	if what == "tick" then broken = broken + 1; error("boom") end
 end)
-Polestar.MapCanvas.Watch(WorldMapFrame, function(_, what) if what == "tick" then fine = fine + 1 end end)
+HopHopQuest.MapCanvas.Watch(WorldMapFrame, function(_, what) if what == "tick" then fine = fine + 1 end end)
 stub.maps.showMap(9000)
 for _ = 1, 5 do stub.runMapFrame(WorldMapFrame, 0.01) end
 local open = { reported = reported, broken = broken, fine = fine }
@@ -274,17 +274,17 @@ emit({ open = open, reported = reported, broken = broken, fine = fine })
 	assert_eq!(r["reported"], 2, "called again, and reported again, once the map reopens");
 }
 
-// Another addon's map canvas (Polestar: UI's world map), handed over with MapCanvas.Add: Polestar's drawings show
-// on it as on the world map, with frames of their own, it is only read, and hiding Polestar takes them off it.
+// Another addon's map canvas (HopHopQuest: UI's world map), handed over with MapCanvas.Add: HopHopQuest's drawings show
+// on it as on the world map, with frames of their own, it is only read, and hiding HopHopQuest takes them off it.
 #[test]
-fn a_map_canvas_another_addon_adds_shows_polestars_drawings_is_only_read_and_hides_with_polestar() {
+fn a_map_canvas_another_addon_adds_shows_hophopquests_drawings_is_only_read_and_hides_with_hophopquest() {
 	let r = run(
 		"keyboard and mouse",
 		r#"
-local P, M = Polestar.Pins, Polestar.MapCanvas
-Polestar.Set("maps.coords", true)
+local P, M = HopHopQuest.Pins, HopHopQuest.MapCanvas
+HopHopQuest.Set("maps.coords", true)
 P.SetLayer("test.marks", { { map = 9000, x = 30, y = 30, tooltip = "A mark" } })
-local own = stub.newMapCanvas("PolestarUIWorldMapCanvas")
+local own = stub.newMapCanvas("HopHopQuestUIWorldMapCanvas")
 own.mapID = 9000
 stub.guardMap(own)
 M.Add(own)
@@ -309,9 +309,9 @@ local function marks(map)
 end
 local shown = marks(own)
 local onWorldMap = marks(WorldMapFrame)
-Polestar.SetHidden(true)
+HopHopQuest.SetHidden(true)
 local hidden = marks(own)
-Polestar.SetHidden(false)
+HopHopQuest.SetHidden(false)
 stub.runMapFrame(own, 0.1)
 emit({ shown = shown, onWorldMap = onWorldMap, hidden = hidden, back = marks(own),
 	writes = table.concat(stub.mapWrites, "; "), under = table.concat(stub.underGameFrames, "; ") })
@@ -321,7 +321,7 @@ emit({ shown = shown, onWorldMap = onWorldMap, hidden = hidden, back = marks(own
 	assert_eq!(r["under"], "", "every frame on it is made with no parent, then set under it");
 	assert_eq!(r["shown"], 1, "the mark on the added map");
 	assert_eq!(r["onWorldMap"], 0, "a frame of its own: the closed world map shows none");
-	assert_eq!(r["hidden"], 0, "hiding Polestar takes it off");
+	assert_eq!(r["hidden"], 0, "hiding HopHopQuest takes it off");
 	assert_eq!(r["back"], 1, "and shows it again");
 }
 
@@ -329,7 +329,7 @@ emit({ shown = shown, onWorldMap = onWorldMap, hidden = hidden, back = marks(own
 // its "OpenMap's map with the Gamepad UI" switch, its controller view is a frame on the world map over the scroll
 // frame whose canvas, anchored by its top left on that frame's centre, is OpenMap's whole stitched world; in a fight
 // its usual map moves onto a frame of its own on the scroll frame, its canvas laid out as the map's. Either way it
-// makes the map's canvas see-through, so Polestar's drawings there don't show. Its API (stubbed here: zone 9000 at
+// makes the map's canvas see-through, so HopHopQuest's drawings there don't show. Its API (stubbed here: zone 9000 at
 // u 0.4-0.5, v 0.2-0.3 of the world, continent 9100 at u 0.2-0.7, v 0.1-0.6, as their yards place them) says
 // IsStitched false in the controller view and has nothing more for either.
 const OPENMAP: &str = r#"
@@ -357,12 +357,12 @@ OpenMapAPI = {
 "#;
 
 const OPENMAP_SCRIPT: &str = r#"
-local P, m = Polestar.Pins, stub.maps
+local P, m = HopHopQuest.Pins, stub.maps
 stub.cascadeVisibility = true
-Polestar.Set("nav.navRouting", false)
+HopHopQuest.Set("nav.navRouting", false)
 local clicked
 P.SetLayer("test.marks", { { map = 9000, x = 30, y = 30, tooltip = "A mark", onClick = function(button) clicked = button end } })
-Polestar.Nav.SetTarget(9000, 70, 60, "Somewhere")
+HopHopQuest.Nav.SetTarget(9000, 70, 60, "Somewhere")
 
 -- OpenMap's controller view (its PadView.lua): the stitched world 10000 x 10000 units, the view 800 x 600.
 local sc = WorldMapFrame.ScrollContainer
@@ -461,10 +461,10 @@ r.padHost = place(r.padSeen.host)
 -- at (240, 560)), then where the unseen mark on Blizzard's canvas is ((300, 700)).
 r.padMark = tipAt(240, 560)
 r.hiddenMark = tipAt(300, 700)
--- Hiding Polestar takes them off OpenMap's view too; showing it puts them back.
-Polestar.SetHidden(true)
+-- Hiding HopHopQuest takes them off OpenMap's view too; showing it puts them back.
+HopHopQuest.SetHidden(true)
 r.whileHidden = seen(padCanvas)
-Polestar.SetHidden(false)
+HopHopQuest.SetHidden(false)
 frames()
 r.unhidden = seen(padCanvas).marks
 -- Zoomed out: the zone 100 px across, the continent 500 of the view's 800.
@@ -498,7 +498,7 @@ fn run_openmap() -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: format!("{}{OPENMAP}", before("gamepad")),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		login: true,
 		script: OPENMAP_SCRIPT.into(),
 		..Default::default()
@@ -519,7 +519,7 @@ fn openmaps_controller_view_and_its_view_in_a_fight_show_the_route_line_and_the_
 	assert_eq!(r["plain"]["marks"], 1, "Blizzard's map: the mark");
 	assert!(num(&r["plain"]["lines"]) > 0.0, "Blizzard's map: the route line");
 
-	// The controller view: Polestar's frame on OpenMap's canvas over zone 9000 (u 0.4-0.5, v 0.2-0.3 of 10000 units),
+	// The controller view: HopHopQuest's frame on OpenMap's canvas over zone 9000 (u 0.4-0.5, v 0.2-0.3 of 10000 units),
 	// above OpenMap's art (its top level 91), the mark and the route line on it.
 	assert_eq!(r["padSeen"]["marks"], 1, "the mark on OpenMap's controller view: {}", r["padSeen"]);
 	assert!(num(&r["padSeen"]["lines"]) > 0.0, "the route line on OpenMap's controller view: {}", r["padSeen"]);
@@ -531,7 +531,7 @@ fn openmaps_controller_view_and_its_view_in_a_fight_show_the_route_line_and_the_
 	assert!(num(&host["level"]) > 91.0, "over OpenMap's art");
 	assert_eq!(r["padMark"], json!({ "tip": "A mark", "clicked": "LeftButton" }), "the gamepad's cursor and A on the mark there");
 	assert_eq!(r["hiddenMark"], json!({ "tip": false, "clicked": false }), "the unseen mark under OpenMap's view takes neither");
-	assert_eq!(r["whileHidden"], json!({ "marks": 0, "lines": 0 }), "hidden with Polestar");
+	assert_eq!(r["whileHidden"], json!({ "marks": 0, "lines": 0 }), "hidden with HopHopQuest");
 	assert_eq!(r["unhidden"], 1, "and back");
 	let out_host = &r["zoomedOut"];
 	assert!((num(&out_host["x"]) - 2000.0).abs() < 1e-6 && (num(&out_host["w"]) - 5000.0).abs() < 1e-6, "zoomed out: the continent, the zone too small to fill the view: {out_host}");
@@ -541,7 +541,7 @@ fn openmaps_controller_view_and_its_view_in_a_fight_show_the_route_line_and_the_
 	assert_eq!(r["padClosed"]["pad"], json!({ "marks": 0, "lines": 0 }), "the controller view closed: nothing left on it");
 	assert_eq!(r["padClosed"]["blizzard"]["marks"], 1, "and Blizzard's map shows the mark again");
 
-	// In a fight: Polestar's frame over all of OpenMap's canvas, laid out as the map's.
+	// In a fight: HopHopQuest's frame over all of OpenMap's canvas, laid out as the map's.
 	assert_eq!(r["fightSeen"]["marks"], 1, "the mark on OpenMap's view in a fight: {}", r["fightSeen"]);
 	assert!(num(&r["fightSeen"]["lines"]) > 0.0, "the route line there");
 	let fight = &r["fightHost"];

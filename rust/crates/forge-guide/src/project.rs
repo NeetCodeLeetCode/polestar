@@ -101,12 +101,12 @@ pub fn compile_sources(sources: &[Source], data: &Data, diag: &mut Diagnostics, 
 	Compiled { guides, tokens }
 }
 
-/// Phase timings on stderr when POLESTAR_TIME is set (native).
+/// Phase timings on stderr when HOPHOPQUEST_TIME is set (native).
 struct Lap(Option<std::time::Instant>);
 impl Lap {
 	fn new() -> Lap {
 		#[cfg(feature = "native")]
-		if std::env::var_os("POLESTAR_TIME").is_some() {
+		if std::env::var_os("HOPHOPQUEST_TIME").is_some() {
 			return Lap(Some(std::time::Instant::now()));
 		}
 		Lap(None)
@@ -229,7 +229,7 @@ pub fn read_retired_text(text: Option<&str>, file: &str, guides: &[V], diag: &mu
 	let mut out: Vec<Retired> = Vec::new();
 	for r in entries {
 		if live.contains(&r.id) {
-			diag.warn(file, 1.0, format!("retired guide id \"{}\" is still a guide of the pack: Polestar keeps opening it", r.id), None);
+			diag.warn(file, 1.0, format!("retired guide id \"{}\" is still a guide of the pack: HopHopQuest keeps opening it", r.id), None);
 		}
 		if let Some(to) = r.to.as_ref().filter(|to| !live.contains(*to)) {
 			diag.error(file, 1.0, format!("retired guide id \"{}\" goes to \"{to}\", which is not a guide of the pack", r.id), Some("name the guide it became, or leave `to` out".into()));
@@ -369,10 +369,10 @@ pub fn part_addon(folder: &str, race: &str) -> String {
 	format!("{folder}_{race}")
 }
 
-/// The factions of Polestar's own pack's faction parts (`<folder>_<faction>`, format 8).
+/// The factions of HopHopQuest's own pack's faction parts (`<folder>_<faction>`, format 8).
 pub const FACTION_PARTS: [&str; 2] = ["Alliance", "Horde"];
 
-/// The faction part a guide of Polestar's own pack ships in: its faction's, unless a race part holds it
+/// The faction part a guide of HopHopQuest's own pack ships in: its faction's, unless a race part holds it
 /// or it has none (those stay in Guides.lua).
 pub fn faction_part(g: &V) -> Option<&'static str> {
 	if race_part(g).is_some() {
@@ -382,7 +382,7 @@ pub fn faction_part(g: &V) -> Option<&'static str> {
 	FACTION_PARTS.into_iter().find(|p| f.as_str() == Some(*p))
 }
 
-/// A side-shelf guide of Polestar's own pack (format 8): every guide that is not a leveling guide (class,
+/// A side-shelf guide of HopHopQuest's own pack (format 8): every guide that is not a leveling guide (class,
 /// profession, reputation, collectible, exploration, ...). Its steps ship as source and are read in only
 /// when the guide is opened (docs/PACK_FORMAT.md, "Format 8").
 pub fn shelf(g: &V) -> bool {
@@ -391,14 +391,14 @@ pub fn shelf(g: &V) -> bool {
 }
 
 /// Our guide pack's folder (pack id `guides`).
-pub const OWN_FOLDER: &str = "Polestar_Guides";
+pub const OWN_FOLDER: &str = "HopHopQuest_Guides";
 
-/// One of Polestar's own extra guide packs (docs/PACK_FORMAT.md, "Polestar's own extra packs"): built from its
+/// One of HopHopQuest's own extra guide packs (docs/PACK_FORMAT.md, "HopHopQuest's own extra packs"): built from its
 /// folder in the checkout (pack.json and .guide files, checked as a community pack's, with our guides as
-/// context) into a folder inside Polestar's own addon (`dir`, under addon/), with no TOC of its own: Polestar's
-/// TOC lists its Pack.lua, MapFrames.lua and Guides.lua, so it registers as Polestar loads and its setting
+/// context) into a folder inside HopHopQuest's own addon (`dir`, under addon/), with no TOC of its own: HopHopQuest's
+/// TOC lists its Pack.lua, MapFrames.lua and Guides.lua, so it registers as HopHopQuest loads and its setting
 /// shows or hides its guides (#3507: no addon folder of its own). Its id is reserved (format.rs RESERVED_IDS):
-/// only its own pack.json may give it (manifest.rs read_extra_manifest), and in game only Polestar may
+/// only its own pack.json may give it (manifest.rs read_extra_manifest), and in game only HopHopQuest may
 /// register it.
 pub struct OwnExtra {
 	/// Its folder in the checkout.
@@ -407,19 +407,19 @@ pub struct OwnExtra {
 	pub id: &'static str,
 	/// Its pack's folder name (pack.json's `folder`, which a community pack.json cannot name).
 	pub folder: &'static str,
-	/// Where its files go, under addon/: inside Polestar's own folder.
+	/// Where its files go, under addon/: inside HopHopQuest's own folder.
 	pub dir: &'static str,
 }
 
 /// The extra packs: the experimental guides (Forever's new zones, alpha), never suggested in game.
-pub static OWN_EXTRAS: [OwnExtra; 1] = [OwnExtra { source: "experimental", id: "polestar-experimental", folder: "Polestar_Experimental", dir: "Polestar/Experimental" }];
+pub static OWN_EXTRAS: [OwnExtra; 1] = [OwnExtra { source: "experimental", id: "hophopquest-experimental", folder: "HopHopQuest_Experimental", dir: "HopHopQuest/Experimental" }];
 
 /// The extra pack whose addon folder is `folder`.
 pub fn own_extra(folder: &str) -> Option<&'static OwnExtra> {
 	OWN_EXTRAS.iter().find(|e| e.folder == folder)
 }
 
-/// The extra pack (OWN_EXTRAS) a guide id belongs to (`polestar-experimental/...`), if any.
+/// The extra pack (OWN_EXTRAS) a guide id belongs to (`hophopquest-experimental/...`), if any.
 pub fn extra_of(id: &str) -> Option<&'static str> {
 	OWN_EXTRAS.iter().find(|e| id.strip_prefix(e.id).is_some_and(|rest| rest.starts_with('/'))).map(|e| e.id)
 }
@@ -464,8 +464,8 @@ fn next_list(g: &V) -> Vec<String> {
 	list.iter().map(V::to_js_string).collect()
 }
 
-/// The index of Polestar's experimental guides our route choices offer (docs/PACK_FORMAT.md, "Polestar's own
-/// extra packs"; Core/Guides.lua, Polestar.RegisterExperimental): for every guide of an extra pack that a
+/// The index of HopHopQuest's experimental guides our route choices offer (docs/PACK_FORMAT.md, "HopHopQuest's own
+/// extra packs"; Core/Guides.lua, HopHopQuest.RegisterExperimental): for every guide of an extra pack that a
 /// `next` line of `ours` names, in id order, its header as a guide registers it (its localised texts, with the
 /// name tokens they use) and its route until it is back on ours ([`index_entry`]). `extras`: the extra packs'
 /// guides, resolved and localised. Each such `next` line is checked: an id the extra pack lacks, another
@@ -491,7 +491,7 @@ pub fn experimental_index(ours: &[V], extras: &[V], data: &Data, diag: &mut Diag
 				continue;
 			}
 			let Some(other) = by_id.get(to) else {
-				diag.error(&file, line_of(to), format!("`next` points to unknown guide \"{to}\""), Some("list guide ids with `polestar find --kind guide <text>`".into()));
+				diag.error(&file, line_of(to), format!("`next` points to unknown guide \"{to}\""), Some("list guide ids with `hophopquest find --kind guide <text>`".into()));
 				continue;
 			};
 			let (gf, of) = (g.get("faction"), other.get("faction"));
@@ -703,8 +703,8 @@ fn index_entry(g: &V, extras: &rustc_hash::FxHashMap<String, &V>, data: &Data) -
 }
 
 /// Takes `manifest` (the extra's pack.json, read by manifest.rs read_extra_manifest: as a community pack's,
-/// no folder of Polestar's, but its own reserved id) as extra pack `extra`'s and gives it the extra's
-/// folder. Its pack.json must give the extra's id and Polestar as its author, and leave `folder` out. Err: why
+/// no folder of HopHopQuest's, but its own reserved id) as extra pack `extra`'s and gives it the extra's
+/// folder. Its pack.json must give the extra's id and HopHopQuest as its author, and leave `folder` out. Err: why
 /// not.
 pub fn own_extra_manifest(extra: &OwnExtra, manifest: &V) -> Result<(), String> {
 	let pack = format!("{}/pack.json", extra.source);
@@ -713,8 +713,8 @@ pub fn own_extra_manifest(extra: &OwnExtra, manifest: &V) -> Result<(), String> 
 		return Err(format!("{pack}: id is \"{id}\"; {} holds the pack \"{}\"", extra.folder, extra.id));
 	}
 	let author = manifest.get("author").to_js_string();
-	if author != "Polestar" {
-		return Err(format!("{pack}: author is \"{author}\"; {} is Polestar's own, author \"Polestar\"", extra.folder));
+	if author != "HopHopQuest" {
+		return Err(format!("{pack}: author is \"{author}\"; {} is HopHopQuest's own, author \"HopHopQuest\"", extra.folder));
 	}
 	let named = manifest.get("folder").to_js_string();
 	if named != crate::format::default_folder(manifest.get("title").as_str(), Some(&id)) {
@@ -725,7 +725,7 @@ pub fn own_extra_manifest(extra: &OwnExtra, manifest: &V) -> Result<(), String> 
 }
 
 /// The texts addon of pack folder `folder` in `locale` (Core/GuideTexts.lua TextsAddon): <folder>_<locale>,
-/// and for our own pack the language folder Polestar_<locale> it shares with the game's names.
+/// and for our own pack the language folder HopHopQuest_<locale> it shares with the game's names.
 pub fn texts_addon(folder: &str, locale: &str) -> String {
 	if folder == OWN_FOLDER {
 		crate::toc::language_addon(locale)
@@ -799,8 +799,8 @@ pub fn build_pack_files(
 	} else {
 		data.meta.clone()
 	};
-	// Polestar's own pack is written for memory (format 8): spawn spots as strings, and each faction's
-	// guides in a load-on-demand part Polestar loads for a player of that faction only.
+	// HopHopQuest's own pack is written for memory (format 8): spawn spots as strings, and each faction's
+	// guides in a load-on-demand part HopHopQuest loads for a player of that faction only.
 	let ours = manifest.get("id").as_str() == Some("guides");
 	// A community pack that asks for it (pack.json `load`: "on-demand") is written the same way, and
 	// every guide's steps deferred as our side shelves' are (emit.rs emit_on_demand_guides).
@@ -813,7 +813,7 @@ pub fn build_pack_files(
 		obj! { "guide" => if loc.truthy() { loc } else { g.clone() }, "source" => if src.truthy() { src } else { V::Null } }.into()
 	};
 	// Leveling guides for one class and named races go into an addon per race (race_part), which
-	// Polestar loads for the player's race only; so do the baked legs of every leveling guide
+	// HopHopQuest loads for the player's race only; so do the baked legs of every leveling guide
 	// (read_legs_text, legs_sides), in its Legs.lua: a guide both factions share, each faction's
 	// legs in that faction's races' (#3360), as a guide of that faction with those legs.
 	let mut parts: Vec<(String, Vec<V>)> = Vec::new();
@@ -872,7 +872,7 @@ pub fn build_pack_files(
 	let id = manifest.get("id").to_js_string();
 	let mut files: Vec<(String, FileContent)> = Vec::new();
 	let t = FileContent::Text;
-	// One of Polestar's own extra packs has no TOC: Polestar's lists its files (OwnExtra).
+	// One of HopHopQuest's own extra packs has no TOC: HopHopQuest's lists its files (OwnExtra).
 	if own_extra(&folder).is_none() {
 		files.push((format!("{folder}.toc"), t(crate::emit::emit_toc(manifest, iface, format))));
 	}
@@ -895,7 +895,7 @@ pub fn build_pack_files(
 			None => FACTION_PARTS.into_iter().filter(|f| crate::races::race_by_file_ref(race).is_some_and(|x| x.sides.iter().any(|s| s.0 == *f))).collect(),
 		}
 	};
-	// Polestar's own pack: the ids each faction part registers (`<faction>`: for every race, `<faction>_<race>`:
+	// HopHopQuest's own pack: the ids each faction part registers (`<faction>`: for every race, `<faction>_<race>`:
 	// for that race only), so a saved tab loads the other faction's part only for a guide it has (#3924).
 	let mut part_index: Vec<(String, Vec<String>)> = Vec::new();
 	if ours {
@@ -932,7 +932,7 @@ pub fn build_pack_files(
 		gl.push_str(&crate::emit::emit_part_index(&id, &part_index));
 	}
 	gl.push_str(&crate::emit::emit_experimental(offers));
-	// One of Polestar's own extra packs: its guides come in when it is first shown (Core/Guides.lua DeferGuides).
+	// One of HopHopQuest's own extra packs: its guides come in when it is first shown (Core/Guides.lua DeferGuides).
 	if own_extra(&folder).is_some() {
 		gl = crate::emit::defer_guides(&id, &gl);
 	}
@@ -942,7 +942,7 @@ pub fn build_pack_files(
 	if let Some(l) = license {
 		files.push(("LICENSE.txt".into(), t(l.to_string())));
 	}
-	// Polestar's own pack: a race's own guides and baked legs go into the faction part of each side they are for,
+	// HopHopQuest's own pack: a race's own guides and baked legs go into the faction part of each side they are for,
 	// as Guides_<race>.lua and Legs_<race>.lua, each returning at once for a player of another race (emit.rs
 	// race_guard; #3507: two faction folders instead of nine race folders). Any other pack keeps an addon per race.
 	let mut races: Vec<String> = parts.iter().chain(leg_parts.iter()).map(|(r, _)| r.clone()).collect();
@@ -1125,8 +1125,8 @@ mod native {
 		real(a) == real(b)
 	}
 
-	/// Polestar's own extra pack (OWN_EXTRAS) whose folder in checkout `root` is `dir`, if any (locate.js
-	/// ownExtra): read with manifest.rs read_extra_manifest, built as Polestar's.
+	/// HopHopQuest's own extra pack (OWN_EXTRAS) whose folder in checkout `root` is `dir`, if any (locate.js
+	/// ownExtra): read with manifest.rs read_extra_manifest, built as HopHopQuest's.
 	pub fn own_extra_at(root: &Path, dir: &Path) -> Option<&'static OwnExtra> {
 		OWN_EXTRAS.iter().find(|e| same_path(dir, &root.join(e.source)))
 	}
@@ -1188,9 +1188,9 @@ mod native {
 		})
 	}
 
-	/// coreInterface: the `## Interface:` value of addon/Polestar/Polestar.toc under `root`.
+	/// coreInterface: the `## Interface:` value of addon/HopHopQuest/HopHopQuest.toc under `root`.
 	pub fn core_interface(root: &Path) -> Result<String, String> {
-		let file = root.join("addon/Polestar/Polestar.toc");
+		let file = root.join("addon/HopHopQuest/HopHopQuest.toc");
 		let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
 		for line in text.lines() {
 			if let Some(v) = line.strip_prefix("## Interface:") {
@@ -1215,14 +1215,14 @@ mod native {
 			diag.warn(
 				&rel_to_cwd(&file),
 				(at + 1) as f64,
-				"LICENSE still holds the placeholder line `polestar new` writes, not the licence text",
+				"LICENSE still holds the placeholder line `hophopquest new` writes, not the licence text",
 				Some(format!("replace the line with the full text of the {} licence: the built addon ships LICENSE as LICENSE.txt", manifest.get("license"))),
 			);
 		}
 		Some(text)
 	}
 
-	/// The `## <key>: <value>` line of a TOC (`X-Polestar-Pack`, `-Part`, `-Texts`), when generated.
+	/// The `## <key>: <value>` line of a TOC (`X-HopHopQuest-Pack`, `-Part`, `-Texts`), when generated.
 	fn toc_line(text: &str, key: &str) -> Option<String> {
 		let prefix = format!("## {key}:");
 		text.lines().find_map(|l| {
@@ -1241,8 +1241,8 @@ mod native {
 	}
 
 	/// packDirRefusal (project.js): an absent or empty folder, or one we generated (a TOC or the old
-	/// Pack.xml with the marker, new or legacy; with no TOC at all, one of Polestar's own extra packs inside
-	/// Polestar, its Pack.lua with the marker), may be replaced; with `pack_id`, a generated folder of
+	/// Pack.xml with the marker, new or legacy; with no TOC at all, one of HopHopQuest's own extra packs inside
+	/// HopHopQuest, its Pack.lua with the marker), may be replaced; with `pack_id`, a generated folder of
 	/// another pack may not. -> None, or why not: `--out` at the repository on a case-insensitive file
 	/// system, or at someone's own addon, must never be touched.
 	pub fn pack_dir_refusal(dir: &Path, pack_id: Option<&str>) -> Option<String> {
@@ -1268,7 +1268,7 @@ mod native {
 		let owner = pack_id.and_then(|_| {
 			list.iter().filter(|e| e.file_type().is_ok_and(|t| t.is_file()) && is_toc(&e.file_name().to_string_lossy())).find_map(|e| {
 				let t = text(e);
-				crate::format::is_generated(&t).then(|| toc_line(&t, "X-Polestar-Pack")).flatten()
+				crate::format::is_generated(&t).then(|| toc_line(&t, "X-HopHopQuest-Pack")).flatten()
 			})
 		});
 		match (owner, pack_id) {
@@ -1278,8 +1278,8 @@ mod native {
 	}
 
 	/// partDirRefusal / textsDirRefusal (project.js): whether `dir` may hold pack `pack_id`'s race part
-	/// (`what` "race part", key X-Polestar-Part), faction part ("faction part", X-Polestar-Part) or texts
-	/// addon ("texts addon", X-Polestar-Texts).
+	/// (`what` "race part", key X-HopHopQuest-Part), faction part ("faction part", X-HopHopQuest-Part) or texts
+	/// addon ("texts addon", X-HopHopQuest-Texts).
 	fn sibling_refusal(dir: &Path, pack_id: Option<&str>, what: &str, key: &str) -> Option<String> {
 		let Some(list) = entries(dir) else { return dir.exists().then(|| "it is not a folder".into()) };
 		if list.is_empty() {
@@ -1306,8 +1306,8 @@ mod native {
 	/// `../<texts addon>/...` (texts addons, [`texts_addon`]), `../<folder>_<race>/...` (race parts) and
 	/// `../<folder>_<faction>/...` (faction parts) are each written whole beside `out`, named after `out` as
 	/// the pack folder is; one of the pack the build no longer has is removed. Our pack's texts go into
-	/// the language folders Polestar_<locale>, which the game's names share: there only the TOC and
-	/// Texts.lua are written (or Texts.lua removed), and the retired Polestar_Guides_<locale> folders are
+	/// the language folders HopHopQuest_<locale>, which the game's names share: there only the TOC and
+	/// Texts.lua are written (or Texts.lua removed), and the retired HopHopQuest_Guides_<locale> folders are
 	/// removed.
 	pub fn write_pack_dir(out: &Path, files: &[(String, FileContent)]) -> Result<(), String> {
 		let content = |c: &FileContent| match c {
@@ -1315,7 +1315,7 @@ mod native {
 			FileContent::Bytes(b) => b.clone(),
 		};
 		let toc = files.iter().find(|(n, _)| !n.starts_with("../") && is_toc(n));
-		let pack_id = toc.and_then(|(_, c)| toc_line(&String::from_utf8_lossy(&content(c)), "X-Polestar-Pack"));
+		let pack_id = toc.and_then(|(_, c)| toc_line(&String::from_utf8_lossy(&content(c)), "X-HopHopQuest-Pack"));
 		let pack_id = pack_id.as_deref();
 		let parent = out.parent().unwrap_or(Path::new("."));
 		let base = out.file_name().map(|b| b.to_string_lossy().into_owned()).unwrap_or_default();
@@ -1343,11 +1343,11 @@ mod native {
 		let refusal = |folder: &str| {
 			let dir = parent.join(folder);
 			if texts.iter().any(|t| t == folder) {
-				sibling_refusal(&dir, pack_id, "texts addon", "X-Polestar-Texts")
+				sibling_refusal(&dir, pack_id, "texts addon", "X-HopHopQuest-Texts")
 			} else if factions.iter().any(|f| f == folder) {
-				sibling_refusal(&dir, pack_id, "faction part", "X-Polestar-Part")
+				sibling_refusal(&dir, pack_id, "faction part", "X-HopHopQuest-Part")
 			} else {
-				sibling_refusal(&dir, pack_id, "race part", "X-Polestar-Part")
+				sibling_refusal(&dir, pack_id, "race part", "X-HopHopQuest-Part")
 			}
 		};
 		for folder in texts.iter().chain(parts.iter()).chain(factions.iter()) {
@@ -1405,11 +1405,11 @@ mod native {
 				}
 			}
 		}
-		// The texts folders the language folders replaced (Polestar_Guides_<locale>, before 0.3.0).
+		// The texts folders the language folders replaced (HopHopQuest_Guides_<locale>, before 0.3.0).
 		if shared {
 			for l in crate::locales::LOCALE_CODES {
 				let dir = parent.join(format!("{OWN_FOLDER}_{l}"));
-				if entries(&dir).is_some_and(|l| !l.is_empty()) && sibling_refusal(&dir, pack_id, "texts addon", "X-Polestar-Texts").is_none() {
+				if entries(&dir).is_some_and(|l| !l.is_empty()) && sibling_refusal(&dir, pack_id, "texts addon", "X-HopHopQuest-Texts").is_none() {
 					let _ = std::fs::remove_dir_all(&dir);
 				}
 			}
@@ -1430,7 +1430,7 @@ mod native {
 		pub force: bool,
 	}
 
-	/// The guides of Polestar's own extra packs (OWN_EXTRAS) in checkout `root` (each one's folder with its
+	/// The guides of HopHopQuest's own extra packs (OWN_EXTRAS) in checkout `root` (each one's folder with its
 	/// pack.json), resolved with `data` and localised; their own diagnostics are their pack's lint's.
 	pub fn read_extras(root: &Path, data: &Data) -> Vec<V> {
 		let mut out = Vec::new();
@@ -1440,7 +1440,7 @@ mod native {
 				continue;
 			}
 			let sources = read_sources(&dir, &find_guide_files(&dir, false));
-			let guides = resolve_sources(&sources, data, &mut Diagnostics::new(), Some(e.id), Some("Polestar"));
+			let guides = resolve_sources(&sources, data, &mut Diagnostics::new(), Some(e.id), Some("HopHopQuest"));
 			localise(&guides, data, &mut Diagnostics::new());
 			out.extend(guides);
 		}
@@ -1474,10 +1474,10 @@ mod native {
 			for w in got.get("warnings").items() {
 				project.diag.warn(&w.get("file").to_js_string(), 0.0, w.get("message").to_js_string(), None);
 			}
-			// An extra pack inside Polestar has no texts addon of its own to put them in (OwnExtra).
+			// An extra pack inside HopHopQuest has no texts addon of its own to put them in (OwnExtra).
 			if own_extra(&manifest.get("folder").to_js_string()).is_some() && !translations.keys().is_empty() {
 				let at = shown(&pack_dir.join("locales"));
-				project.diag.error(&at, 0.0, format!("{at}: Polestar's own extra packs are compiled into Polestar itself and have no language folder for their translations"), None);
+				project.diag.error(&at, 0.0, format!("{at}: HopHopQuest's own extra packs are compiled into HopHopQuest itself and have no language folder for their translations"), None);
 			}
 		}
 		let ok = !project.diag.has_errors();
@@ -1488,12 +1488,17 @@ mod native {
 		} else {
 			None
 		};
-		// An extra pack inside Polestar has no folders beside it either: a guide that would need a race part of
+		// An extra pack inside HopHopQuest has no folders beside it either: a guide that would need a race part of
 		// its own (a class chain for named races, baked legs) is refused.
 		if let (Some(e), Some(f)) = (own_extra(&manifest.get("folder").to_js_string()), files.as_ref()) {
 			if let Some((name, _)) = f.iter().find(|(n, _)| n.starts_with("../")) {
 				let at = shown(&pack_dir.join("pack.json"));
-				project.diag.error(&at, 0.0, format!("{}: Polestar's own extra packs are compiled into Polestar itself (addon/{}) and have no folder beside it for {name}", e.source, e.dir), None);
+				project.diag.error(
+					&at,
+					0.0,
+					format!("{}: HopHopQuest's own extra packs are compiled into HopHopQuest itself (addon/{}) and have no folder beside it for {name}", e.source, e.dir),
+					None,
+				);
 			}
 		}
 		Ok(Built { project, files })

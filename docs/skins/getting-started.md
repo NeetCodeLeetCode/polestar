@@ -1,65 +1,65 @@
 # Getting started: a skin addon from zero
 
 You will make a separate addon that registers a colour scheme and a skin with
-Polestar, see it in game, and know how to find out what went wrong. You need
-Polestar 0.3.8 or newer installed (the first with the Skin API, version 2)
+HopHopQuest, see it in game, and know how to find out what went wrong. You need
+HopHopQuest 0.3.8 or newer installed (the first with the Skin API, version 2)
 and a text editor; nothing else.
 
 ## 1. The folder and the TOC
 
 Addons live in the game's `Interface/AddOns/`, one folder each, with a
-`.toc` file of the same name. Call yours `Polestar_Skin_<Name>`:
+`.toc` file of the same name. Call yours `HopHopQuest_Skin_<Name>`:
 
 ```
 Interface/AddOns/
-  Polestar/                      <- Polestar itself
-  Polestar_Skin_Ember/           <- yours
-    Polestar_Skin_Ember.toc
+  HopHopQuest/                      <- HopHopQuest itself
+  HopHopQuest_Skin_Ember/           <- yours
+    HopHopQuest_Skin_Ember.toc
     Ember.lua
 ```
 
-The prefix matters: Polestar's install check compares every other
-`Polestar_*` folder's version with its own and warns about stale ones, and
-`Polestar_Skin_*` is the one prefix it leaves alone. Any name that does not
-start with `Polestar_` works too (`EmberForPolestar`).
+The prefix matters: HopHopQuest's install check compares every other
+`HopHopQuest_*` folder's version with its own and warns about stale ones, and
+`HopHopQuest_Skin_*` is the one prefix it leaves alone. Any name that does not
+start with `HopHopQuest_` works too (`EmberForHopHopQuest`).
 
-`Polestar_Skin_Ember.toc`:
+`HopHopQuest_Skin_Ember.toc`:
 
 ```
 ## Interface: 16001
-## Title: Polestar Skin: Ember
-## Notes: Warm embers for Polestar's windows. Needs Polestar.
+## Title: HopHopQuest Skin: Ember
+## Notes: Warm embers for HopHopQuest's windows. Needs HopHopQuest.
 ## Author: You
 ## Version: 1.0.0
 ## X-License: MIT
-## Dependencies: Polestar
-## Category: Polestar
-## Group: Polestar
-## X-Polestar-Skin: gs-ember
+## Dependencies: HopHopQuest
+## Category: HopHopQuest
+## Group: HopHopQuest
+## X-HopHopQuest-Skin: gs-ember
 ## LoadOnDemand: 1
 
 Ember.lua
 ```
 
 - `## Interface` is the client build the addon is for; copy the number from
-  `Polestar/Polestar.toc` of the Polestar you have (16001 at the time of
+  `HopHopQuest/HopHopQuest.toc` of the HopHopQuest you have (16001 at the time of
   writing).
-- `## Dependencies: Polestar` makes the game load Polestar before you, and
-  disables your addon when Polestar is missing. Prefer it. `## OptionalDeps:
-  Polestar` also loads Polestar first but keeps your addon enabled without
-  it; then your code must cope with `Polestar` being nil (the guard below
+- `## Dependencies: HopHopQuest` makes the game load HopHopQuest before you, and
+  disables your addon when HopHopQuest is missing. Prefer it. `## OptionalDeps:
+  HopHopQuest` also loads HopHopQuest first but keeps your addon enabled without
+  it; then your code must cope with `HopHopQuest` being nil (the guard below
   does).
-- `## Category: Polestar` and `## Group: Polestar` list your addon with
-  Polestar's own in the game's AddOns window.
-- `## X-Polestar-Skin` names the ids your addon registers (several:
+- `## Category: HopHopQuest` and `## Group: HopHopQuest` list your addon with
+  HopHopQuest's own in the game's AddOns window.
+- `## X-HopHopQuest-Skin` names the ids your addon registers (several:
   `gs-ember, gs-ember-dark`; one id covers a skin and a scheme of that id).
   With it, `## LoadOnDemand: 1` keeps your addon out of memory until a
-  player wants one of its skins: Polestar loads it at login when the
+  player wants one of its skins: HopHopQuest loads it at login when the
   player's saved skin or scheme is yours, when they pick it, and when the
   settings list the skins so your card shows
   ([installed skin addons](reference.md#installed-skin-addons)). Without
   `LoadOnDemand` the game loads your addon at login as usual. Never set
-  `LoadOnDemand` without the `X-Polestar-Skin` line: Polestar would never
+  `LoadOnDemand` without the `X-HopHopQuest-Skin` line: HopHopQuest would never
   load it.
 
 ## 2. The code
@@ -67,13 +67,13 @@ Ember.lua
 `Ember.lua`:
 
 ```lua
-local ADDON = ...   -- the folder name, "Polestar_Skin_Ember"
+local ADDON = ...   -- the folder name, "HopHopQuest_Skin_Ember"
 
--- Polestar 0.3.7 and older have no Skin API: do nothing on them.
-local Theme = Polestar and Polestar.Theme
+-- HopHopQuest 0.3.7 and older have no Skin API: do nothing on them.
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.API_VERSION and Theme.API_VERSION >= 2) then return end
 
--- Show a refusal, or a note about something Polestar corrected, in chat.
+-- Show a refusal, or a note about something HopHopQuest corrected, in chat.
 local function check(what, ok, message)
 	if not ok then
 		print(("|cffff8040%s|r: %s refused: %s"):format(ADDON, what, tostring(message)))
@@ -101,7 +101,7 @@ check("scheme", Theme.RegisterScheme("gs-ember", {
 	washes = { border = 0.1, divider = 0.1 },
 }))
 
--- The skin: Polestar's own frames wearing that scheme, in Inter, with a
+-- The skin: HopHopQuest's own frames wearing that scheme, in Inter, with a
 -- slightly larger goal line and the flat arrow.
 check("skin", Theme.RegisterSkin("gs-ember", {
 	api = 2,
@@ -109,8 +109,8 @@ check("skin", Theme.RegisterSkin("gs-ember", {
 	addon = ADDON,
 	author = "You",
 	version = "1.0.0",
-	desc = "Polestar in ember light, set in Inter.",
-	base = "polestar",
+	desc = "HopHopQuest in ember light, set in Inter.",
+	base = "hophopquest",
 	scheme = "gs-ember",
 	font = "inter",
 	fontSizes = { goal = 15 },
@@ -127,10 +127,10 @@ registered before the skin.
 
 1. Start the game (or `/reload` if it is running: new addon folders need a
    full restart, changed files only a reload).
-2. Check the AddOns window shows "Polestar Skin: Ember" enabled (loaded on
-   demand: the game lists it as such until Polestar loads it).
-3. `/polestar options` opens Polestar's settings. Under **Look > Theme**, the
-   **Skin** cards now include Ember with "Polestar_Skin_Ember" under it and
+2. Check the AddOns window shows "HopHopQuest Skin: Ember" enabled (loaded on
+   demand: the game lists it as such until HopHopQuest loads it).
+3. `/hophopquest options` opens HopHopQuest's settings. Under **Look > Theme**, the
+   **Skin** cards now include Ember with "HopHopQuest_Skin_Ember" under it and
    your `desc` as its tooltip; **Colour scheme** includes Ember too. Picking
    either repaints everything at once.
 4. Try the player's controls on top of your skin: accent colour, background
@@ -142,13 +142,13 @@ registered before the skin.
 
 Edit `Ember.lua`, save, `/reload`. A skin cannot be registered twice in one
 session (the second call answers `the id "gs-ember" is taken
-(Polestar_Skin_Ember)`), so a reload is the loop. The player's saved choice
+(HopHopQuest_Skin_Ember)`), so a reload is the loop. The player's saved choice
 survives the reload, so you stay on your skin while you iterate.
 
 Things worth trying next, each a few lines:
 
 - Swap `font = "inter"` for `"fira"`, `"opensans"`, `"game"`, or your own
-  `.ttf` files: `font = { regular = "Interface\\AddOns\\Polestar_Skin_Ember\\Fonts\\X-Regular.ttf", semibold = "...\\X-Bold.ttf" }`.
+  `.ttf` files: `font = { regular = "Interface\\AddOns\\HopHopQuest_Skin_Ember\\Fonts\\X-Regular.ttf", semibold = "...\\X-Bold.ttf" }`.
 - Recolour subjects: `tokens = { quest = "#ffd27a", npc = "#9fd4ff" }` in
   the skin spec (not the scheme: those tokens belong to skins).
 - Start from another look: `base = "halo"` (drop `scheme`, give `tokens`
@@ -167,41 +167,41 @@ ran.
 - Is the addon enabled, and does the chat show a line from your `check`?
   A refusal prints the reason: a missing token, a colour that is not one,
   an unknown field (a typo), an id already taken, an `api` newer than the
-  Polestar installed. If the player had chosen your skin, Polestar says it
-  too, once: "The skin gs-ember (from Polestar_Skin_Ember) could not be
-  added: <reason>. Polestar's own look stands in."
-- No line at all: the guard returned early (Polestar missing or older than
+  HopHopQuest installed. If the player had chosen your skin, HopHopQuest says it
+  too, once: "The skin gs-ember (from HopHopQuest_Skin_Ember) could not be
+  added: <reason>. HopHopQuest's own look stands in."
+- No line at all: the guard returned early (HopHopQuest missing or older than
   0.3.8), or your file is not listed in the TOC, or a Lua error stopped the
   file before the registration (see below). With `## LoadOnDemand: 1`,
-  check the `## X-Polestar-Skin` line names your ids exactly: Polestar loads
+  check the `## X-HopHopQuest-Skin` line names your ids exactly: HopHopQuest loads
   your addon only for those.
-- Polestar's debug log also records refusals and corrections as `scheme
-  <id> (<addon>): refused: <reason>`: `/polestar debug` turns debug output on.
+- HopHopQuest's debug log also records refusals and corrections as `scheme
+  <id> (<addon>): refused: <reason>`: `/hophopquest debug` turns debug output on.
 
 **A Lua error.** Turn on *Display Lua Errors* in the game's interface
 options (or install an error-catching addon) so a syntax error in your file
 shows instead of silently loading nothing. The error names your file and
 line.
 
-**It shows, but looks like Polestar's own look.** Either the registration
+**It shows, but looks like HopHopQuest's own look.** Either the registration
 answered with a note (the grounds were darkened: read it and give darker
 grounds yourself, or lighter text), or a painter or hook raised an error
-*after* registration. In the second case Polestar printed one line, "The
-skin Ember (from Polestar_Skin_Ember) ran into an error, so Polestar's own
-look stands in until you reload", recorded the error (it is in `/polestar
-report`'s list and in `Polestar.Theme.SkinInfo("gs-ember").failed`), and
+*after* registration. In the second case HopHopQuest printed one line, "The
+skin Ember (from HopHopQuest_Skin_Ember) ran into an error, so HopHopQuest's own
+look stands in until you reload", recorded the error (it is in `/hophopquest
+report`'s list and in `HopHopQuest.Theme.SkinInfo("gs-ember").failed`), and
 turned the skin off for the session. Fix it and `/reload`.
 
 **The colours are not what I gave.** The player's own settings sit over a
 skin: their accent (or class colour), their background/panel/sidebar colour
 and brightness on the house style, their window border and arrow colours.
-Right-click a colour control in Polestar's settings to reset it. Also, a
+Right-click a colour control in HopHopQuest's settings to reset it. Also, a
 scheme's grounds are darkened when text would not read on them: the
 registration's message says so.
 
 **My painter runs but my texture is never visible.** Check `frame.psBare`
 (a transparent window shows nothing), the draw layer (`BORDER` sits over the
-`BACKGROUND` fill), and that you `:Show()` it: Polestar hides everything in
+`BACKGROUND` fill), and that you `:Show()` it: HopHopQuest hides everything in
 `kit.store(frame)` when another skin paints the frame, and does not show it
 again for you.
 

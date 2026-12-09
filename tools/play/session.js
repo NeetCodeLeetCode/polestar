@@ -1,15 +1,15 @@
 'use strict';
 // One playground session: a long-lived Lua 5.1 process running the real
-// addons (Polestar, Polestar_Guides, and the data packs Polestar_QuestDB,
-// Polestar_ItemDB and Polestar_Codex loaded on demand when built, and
-// Polestar_Nav, the walking engine, its maps decoded by
+// addons (HopHopQuest, HopHopQuest_Guides, and the data packs HopHopQuest_QuestDB,
+// HopHopQuest_ItemDB and HopHopQuest_Codex loaded on demand when built, and
+// HopHopQuest_Nav, the walking engine, its maps decoded by
 // tests/lua/stub_encoding.lua) against the
 // test client stub, the stub world and the preview overlay, driven through
 // tools/play/driver.lua. Each interaction runs one Lua chunk, lets stub time
 // run, dumps the visible frames and draws them with tools/preview/render.js,
 // returning the SVG, the hit map (tools/play/public/hit.js) and the state.
 // `packs`: other guide packs' built folders (absolute), loaded by their TOC
-// after Polestar_Guides, as the client loads them.
+// after HopHopQuest_Guides, as the client loads them.
 //
 //   const s = new Session({ dataDir, artDir, config, packs });
 //   await s.start();
@@ -18,8 +18,8 @@
 //
 // The character and their SavedVariables live in dataDir (data/play/):
 //   config.json                    race, class, faction, EllesmereUI on/off
-//   SavedVariables/Polestar.lua    PolestarDB, as the client writes it
-//   Character/Polestar.lua         PolestarCharDB
+//   SavedVariables/HopHopQuest.lua    HopHopQuestDB, as the client writes it
+//   Character/HopHopQuest.lua         HopHopQuestCharDB
 //   world.lua                      the stub world (level, place, quest log...)
 
 const { spawn } = require('node:child_process');
@@ -36,7 +36,7 @@ const { svg, TextureCache, readTGA, png } = require('../preview/render');
 
 const { ROOT, DATA } = require('../lib/paths');
 const STUBS = path.join(ROOT, 'tests', 'lua');
-const MEDIA = path.join(ROOT, 'addon', 'Polestar', 'Media');
+const MEDIA = path.join(ROOT, 'addon', 'HopHopQuest', 'Media');
 const FOREVER = DATA;
 const SCREEN = { x: 0, y: 0, w: 1920, h: 1080 };
 
@@ -259,7 +259,7 @@ class Session {
 		const lines = [];
 		const dof = (f) => lines.push(`dofile(${luaString(f)})`);
 		lines.push(`package.path = ${luaString(STUBS + '/?.lua;')} .. package.path`);
-		// stub_encoding.lua: C_EncodingUtil, which Polestar_Nav's packed walking maps are decoded with.
+		// stub_encoding.lua: C_EncodingUtil, which HopHopQuest_Nav's packed walking maps are decoded with.
 		for (const s of ['wow_stub.lua', 'stub_world.lua', 'stub_encoding.lua', ...packs.stubs]) dof(path.join(STUBS, s));
 		for (const s of this.stubs) dof(path.isAbsolute(s) ? s : path.join(STUBS, s));
 		lines.push('local w = stub.world', d.mapsLua);
@@ -271,32 +271,32 @@ C_Map.GetMapArtLayerTextures = function(id) local m = ART[id]; return m and m.te
 C_Map.GetMapArtID = function(id) local m = ART[id]; return m and m.artID end`);
 		}
 		lines.push(packs.before);
-		// Our guides' faction parts (format 8) load on demand, as in the client: Polestar loads the
-		// character's faction's once Polestar_Guides is in (Core/Guides.lua), the other's when asked.
-		for (const part of ['Polestar_Guides_Alliance', 'Polestar_Guides_Horde']) {
+		// Our guides' faction parts (format 8) load on demand, as in the client: HopHopQuest loads the
+		// character's faction's once HopHopQuest_Guides is in (Core/Guides.lua), the other's when asked.
+		for (const part of ['HopHopQuest_Guides_Alliance', 'HopHopQuest_Guides_Horde']) {
 			if (fs.existsSync(path.join(ROOT, 'addon', part, `${part}.toc`))) lines.push(`stub.packs.${part} = { ${tocFiles(part).map(luaString).join(', ')} }`);
 		}
-		// Polestar_Nav loads on demand, as in the client: Data.Pack loads it at login (Nav/Walk.lua).
-		if (fs.existsSync(path.join(ROOT, 'addon', 'Polestar_Nav', 'Polestar_Nav.toc'))) {
-			lines.push(`stub.packs.Polestar_Nav = { ${tocFiles('Polestar_Nav').map(luaString).join(', ')} }`);
+		// HopHopQuest_Nav loads on demand, as in the client: Data.Pack loads it at login (Nav/Walk.lua).
+		if (fs.existsSync(path.join(ROOT, 'addon', 'HopHopQuest_Nav', 'HopHopQuest_Nav.toc'))) {
+			lines.push(`stub.packs.HopHopQuest_Nav = { ${tocFiles('HopHopQuest_Nav').map(luaString).join(', ')} }`);
 		}
-		// Polestar's own load-on-demand addons, where the addon has them, load from their TOC when Polestar asks
-		// (C_AddOns.LoadAddOn), as in the client and forge-addontest's run.rs: the quest-log modes (Polestar_FreeMode: Free mode, the hand-in planner),
-		// the settings window (Polestar_Options, UI/OptionsLoader.lua) and our skins and layouts (Polestar_Skins, when one of them
-		// is picked under Theme: Theme/SkinApi.lua finds them by its TOC's `X-Polestar-Skin`, listed below).
-		for (const part of ['Polestar_FreeMode', 'Polestar_Options', 'Polestar_Skins']) {
+		// HopHopQuest's own load-on-demand addons, where the addon has them, load from their TOC when HopHopQuest asks
+		// (C_AddOns.LoadAddOn), as in the client and forge-addontest's run.rs: the quest-log modes (HopHopQuest_FreeMode: Free mode, the hand-in planner),
+		// the settings window (HopHopQuest_Options, UI/OptionsLoader.lua) and our skins and layouts (HopHopQuest_Skins, when one of them
+		// is picked under Theme: Theme/SkinApi.lua finds them by its TOC's `X-HopHopQuest-Skin`, listed below).
+		for (const part of ['HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Skins']) {
 			if (fs.existsSync(path.join(ADDONS, part, `${part}.toc`))) lines.push(`stub.packs.${part} = stub.packs.${part} or { ${tocFiles(part).map(luaString).join(', ')} }`);
 		}
-		// Freedoom Arcade (Polestar_Arcade), installed as in the client, loaded on demand by the first Play
+		// Freedoom Arcade (HopHopQuest_Arcade), installed as in the client, loaded on demand by the first Play
 		// (Maps/Arcade.lua).
-		if (fs.existsSync(path.join(ADDONS, 'Polestar_Arcade', 'Polestar_Arcade.toc'))) {
-			lines.push(`stub.packs.Polestar_Arcade = stub.packs.Polestar_Arcade or { ${tocFiles('Polestar_Arcade').map(luaString).join(', ')} }`);
-			lines.push('stub.addons[#stub.addons + 1] = { name = "Polestar_Arcade", reason = "DEMAND_LOADED" }');
+		if (fs.existsSync(path.join(ADDONS, 'HopHopQuest_Arcade', 'HopHopQuest_Arcade.toc'))) {
+			lines.push(`stub.packs.HopHopQuest_Arcade = stub.packs.HopHopQuest_Arcade or { ${tocFiles('HopHopQuest_Arcade').map(luaString).join(', ')} }`);
+			lines.push('stub.addons[#stub.addons + 1] = { name = "HopHopQuest_Arcade", reason = "DEMAND_LOADED" }');
 		}
 		// Our other folders in the AddOns list too, each with its TOC's version, as the client lists them: once the
-		// list is not empty, Polestar's install check (Core/Data.lua) reads it, and a folder missing from it or of
+		// list is not empty, HopHopQuest's install check (Core/Data.lua) reads it, and a folder missing from it or of
 		// another version would read as a mixed install.
-		for (const part of fs.readdirSync(ADDONS).filter((n) => /^Polestar/.test(n) && !/^Polestar_Skin_/.test(n)).sort()) {
+		for (const part of fs.readdirSync(ADDONS).filter((n) => /^HopHopQuest/.test(n) && !/^HopHopQuest_Skin_/.test(n)).sort()) {
 			const toc = path.join(ADDONS, part, `${part}.toc`);
 			if (!fs.existsSync(toc)) continue;
 			const meta = {};
@@ -306,9 +306,9 @@ C_Map.GetMapArtID = function(id) local m = ART[id]; return m and m.artID end`);
 			}
 			const demand = meta.LoadOnDemand === '1' ? ', reason = "DEMAND_LOADED"' : '';
 			lines.push(`stub.addons[#stub.addons + 1] = { name = ${luaString(part)}, title = ${luaString(meta.Title || part)}${demand} }`);
-			// A pack's or our skins' TOC fields too (X-Polestar-Pack and its format, X-Polestar-Skin and the
+			// A pack's or our skins' TOC fields too (X-HopHopQuest-Pack and its format, X-HopHopQuest-Skin and the
 			// layout lines), as Core/Guides.lua's and Theme/SkinApi.lua's scans read them.
-			const fields = meta['X-Polestar-Pack'] || meta['X-Polestar-Skin'] ? Object.entries(meta) : [['Version', meta.Version || ''], ['Title', meta.Title || part]];
+			const fields = meta['X-HopHopQuest-Pack'] || meta['X-HopHopQuest-Skin'] ? Object.entries(meta) : [['Version', meta.Version || ''], ['Title', meta.Title || part]];
 			lines.push(`stub.addonMeta[${luaString(part)}] = { ${fields.map(([k, v]) => `[${luaString(k)}] = ${luaString(v)}`).join(', ')} }`);
 		}
 		lines.push(d.metrics);
@@ -338,12 +338,12 @@ w.zone, w.subzone = ${luaString(zone ? zone.name : '')}, ""`);
 	for _, f in ipairs(saved) do dofile(f) end
 	stub.addonLoaded(name)
 end`);
-		const sv = [this.file('SavedVariables', 'Polestar.lua'), this.file('Character', 'Polestar.lua')].filter((f) => fs.existsSync(f));
-		lines.push(`__load("Polestar", { ${tocFiles('Polestar').map(luaString).join(', ')} }, { ${sv.map(luaString).join(', ')} })`);
-		lines.push(`__load("Polestar_Guides", { ${tocFiles('Polestar_Guides').map(luaString).join(', ')} }, {})`);
-		// The local crossings addon loads with Polestar in the client when it is built.
-		if (fs.existsSync(path.join(ROOT, 'addon', 'Polestar_Travel', 'Polestar_Travel.toc'))) {
-			lines.push(`__load("Polestar_Travel", { ${tocFiles('Polestar_Travel').map(luaString).join(', ')} }, {})`);
+		const sv = [this.file('SavedVariables', 'HopHopQuest.lua'), this.file('Character', 'HopHopQuest.lua')].filter((f) => fs.existsSync(f));
+		lines.push(`__load("HopHopQuest", { ${tocFiles('HopHopQuest').map(luaString).join(', ')} }, { ${sv.map(luaString).join(', ')} })`);
+		lines.push(`__load("HopHopQuest_Guides", { ${tocFiles('HopHopQuest_Guides').map(luaString).join(', ')} }, {})`);
+		// The local crossings addon loads with HopHopQuest in the client when it is built.
+		if (fs.existsSync(path.join(ROOT, 'addon', 'HopHopQuest_Travel', 'HopHopQuest_Travel.toc'))) {
+			lines.push(`__load("HopHopQuest_Travel", { ${tocFiles('HopHopQuest_Travel').map(luaString).join(', ')} }, {})`);
 		}
 		for (const dir of this.packs) lines.push(`__load(${luaString(path.basename(dir))}, { ${dirFiles(dir).map(luaString).join(', ')} }, {})`);
 		lines.push('stub.login()', 'stub.advance(1)', 'play.serve()');
@@ -355,7 +355,7 @@ end`);
 		fs.mkdirSync(this.dataDir, { recursive: true });
 		// A restart's program replaces the last one; stop() removes the final file.
 		if (this.programFile) fs.rmSync(this.programFile, { force: true });
-		const file = path.join(os.tmpdir(), `polestar-play-${process.pid}-${this.generation}.lua`);
+		const file = path.join(os.tmpdir(), `hophopquest-play-${process.pid}-${this.generation}.lua`);
 		fs.writeFileSync(file, this.program());
 		this.programFile = file;
 		const t0 = Date.now();
@@ -466,16 +466,16 @@ end`);
 			case 'dragStop': return `play.dragStop(${xy})`;
 			case 'key': return `play.key(${luaString(String(a.key || ''))}, ${a.text == null ? 'nil' : luaString(String(a.text))})`;
 			case 'slash': return `play.slash(${luaString(String(a.text || ''))})`;
-			case 'set': return `Polestar.Set(${luaString(String(a.path))}, ${a.value == null ? 'nil' : luaValue(a.value)})`;
-			case 'resetLook': return `for _, k in ipairs({ "style", "compact", "scale", "width", "bgOpacity", "opacity", "scheme", "accent", "bgColor", "brightness", "upcoming", "upcomingOpen", "showNotes", "menuScale", "font", "locked", "pos" }) do Polestar.Set("ui." .. k, Polestar.GetDefault("ui." .. k)) end`;
+			case 'set': return `HopHopQuest.Set(${luaString(String(a.path))}, ${a.value == null ? 'nil' : luaValue(a.value)})`;
+			case 'resetLook': return `for _, k in ipairs({ "style", "compact", "scale", "width", "bgOpacity", "opacity", "scheme", "accent", "bgColor", "brightness", "upcoming", "upcomingOpen", "showNotes", "menuScale", "font", "locked", "pos" }) do HopHopQuest.Set("ui." .. k, HopHopQuest.GetDefault("ui." .. k)) end`;
 			case 'goal': return 'return play.doGoal()';
 			case 'step': return 'return play.playStep()';
 			case 'guide': return 'return play.playGuide()';
-			case 'gotoStep': return `Polestar.Engine.Goto(${n(a.step, 1)})`;
-			case 'prevStep': return 'Polestar.Engine.Prev()';
-			case 'nextStep': return 'Polestar.Engine.Next()';
-			case 'loadGuide': return `Polestar.Engine.SetGuide(${luaString(String(a.guide))})`;
-			case 'tip': return 'local p = Polestar.UI.GuideFrame.parts; if p and p.tip and p.tip.shown then p.tip:Click() end';
+			case 'gotoStep': return `HopHopQuest.Engine.Goto(${n(a.step, 1)})`;
+			case 'prevStep': return 'HopHopQuest.Engine.Prev()';
+			case 'nextStep': return 'HopHopQuest.Engine.Next()';
+			case 'loadGuide': return `HopHopQuest.Engine.SetGuide(${luaString(String(a.guide))})`;
+			case 'tip': return 'local p = HopHopQuest.UI.GuideFrame.parts; if p and p.tip and p.tip.shown then p.tip:Click() end';
 			case 'time': return `stub.advance(${Math.max(0, Math.min(3600, n(a.seconds, 60)))})`;
 			case 'level': return `stub.world.setLevel(${Math.max(1, Math.min(60, Math.round(n(a.level, 1))))})`;
 			case 'move': return `stub.world.moveTo(${n(a.map)}, ${n(a.x, 50)}, ${n(a.y, 50)}); play.syncZone()`;
@@ -501,12 +501,12 @@ end`);
 		switch (which) {
 			// The waiting route choice: the active guide's, else play a guide that
 			// offers one (the active one when it does) to its end.
-			case 'route': return `local E, G = Polestar.Engine, Polestar.Guides
+			case 'route': return `local E, G = HopHopQuest.Engine, HopHopQuest.Guides
 local from = E.PendingRouteChoice()
-if from then Polestar.Fire("ROUTE_CHOICE", from); return "shown" end
+if from then HopHopQuest.Fire("ROUTE_CHOICE", from); return "shown" end
 local g = E.GetGuide()
 if not (g and g.nextChoices) then
-	local me = Polestar.Compat.GetPlayerInfo()
+	local me = HopHopQuest.Compat.GetPlayerInfo()
 	for _, h in ipairs(G.List()) do
 		local full = G.Get(h.id)
 		if full and full.nextChoices and G.GuideMatches(full, me) then g = full; break end
@@ -518,17 +518,17 @@ end
 local r = play.playGuide()
 if E.OfferRouteChoice() then return "shown" end
 return r`;
-			case 'outlevel': return `local E, G = Polestar.Engine, Polestar.Guides
+			case 'outlevel': return `local E, G = HopHopQuest.Engine, HopHopQuest.Guides
 local g = E.GetGuide()
 if not g then return "noguide" end
 local to = g.next or (g.nextChoices and g.nextChoices[1]) or G.Suggest()
 if to == g.id then to = nil end
-Polestar.Fire("GUIDE_OUTLEVELED", g.id, to)`;
-			case 'train': return `local E = Polestar.Engine
+HopHopQuest.Fire("GUIDE_OUTLEVELED", g.id, to)`;
+			case 'train': return `local E = HopHopQuest.Engine
 local t = E.NearestClassTrainer and E.NearestClassTrainer()
-Polestar.Fire("TRAIN_DUE", stub.world.level, t or { npcName = "your class trainer" })`;
-			case 'clearBanners': return 'Polestar.Fire("CLASS_TRAINED"); local GF = Polestar.UI.GuideFrame; if GF.notices then GF.notices.outlevel = nil end; GF.Layout()';
-			case 'doneStep': return `local E = Polestar.Engine
+HopHopQuest.Fire("TRAIN_DUE", stub.world.level, t or { npcName = "your class trainer" })`;
+			case 'clearBanners': return 'HopHopQuest.Fire("CLASS_TRAINED"); local GF = HopHopQuest.UI.GuideFrame; if GF.notices then GF.notices.outlevel = nil end; GF.Layout()';
+			case 'doneStep': return `local E = HopHopQuest.Engine
 local i = E.GetStepIndex()
 if not i then return "noguide" end
 play.playStep()
@@ -540,13 +540,13 @@ E.Goto(i)`;
 	openLua(what, arg) {
 		switch (what) {
 			// side: beside the guide window (at its default place), as if dragged there.
-			case 'hub': return `Polestar.UI.ShowPicker(); Polestar.UI.Picker.ShowSection("Guides")${arg === 'side' ? '\nif PolestarPicker then PolestarPicker:ClearAllPoints(); PolestarPicker:SetPoint("LEFT", UIParent, "LEFT", 48, 40) end' : ''}`;
-			case 'section': return `Polestar.UI.ShowPicker(); Polestar.UI.Picker.ShowSection(${luaString(String(arg || 'Guides'))})`;
-			case 'lookup': return `Polestar.UI.ShowPicker(); Polestar.UI.Picker.ShowSection("Lookup")${arg ? `; Polestar.UI.Picker.SetQuery(${luaString(String(arg))})` : ''}`;
-			case 'guide': return 'Polestar.Set("ui.shown", true)';
-			case 'options': return `Polestar.UI.ShowOptions(${arg ? luaString(String(arg)) : ''})`;
+			case 'hub': return `HopHopQuest.UI.ShowPicker(); HopHopQuest.UI.Picker.ShowSection("Guides")${arg === 'side' ? '\nif HopHopQuestPicker then HopHopQuestPicker:ClearAllPoints(); HopHopQuestPicker:SetPoint("LEFT", UIParent, "LEFT", 48, 40) end' : ''}`;
+			case 'section': return `HopHopQuest.UI.ShowPicker(); HopHopQuest.UI.Picker.ShowSection(${luaString(String(arg || 'Guides'))})`;
+			case 'lookup': return `HopHopQuest.UI.ShowPicker(); HopHopQuest.UI.Picker.ShowSection("Lookup")${arg ? `; HopHopQuest.UI.Picker.SetQuery(${luaString(String(arg))})` : ''}`;
+			case 'guide': return 'HopHopQuest.Set("ui.shown", true)';
+			case 'options': return `HopHopQuest.UI.ShowOptions(${arg ? luaString(String(arg)) : ''})`;
 			case 'map': return 'play.toggleMap()';
-			case 'route': return 'Polestar.Engine.OfferRouteChoice()';
+			case 'route': return 'HopHopQuest.Engine.OfferRouteChoice()';
 			default: throw new Error(`unknown window "${what}"`);
 		}
 	}
@@ -597,15 +597,15 @@ return snap`, timeout);
 	// SavedVariables and the world, written the way the client writes them.
 	async save({ logout = false } = {}) {
 		if (!this.proc) return false;
-		const r = await this.call(`${logout ? 'stub.fire("PLAYER_LOGOUT")\n' : ''}return { db = play.savedVariables({ "PolestarDB" }), char = play.savedVariables({ "PolestarCharDB" }), world = play.worldSnapshot() }`);
+		const r = await this.call(`${logout ? 'stub.fire("PLAYER_LOGOUT")\n' : ''}return { db = play.savedVariables({ "HopHopQuestDB" }), char = play.savedVariables({ "HopHopQuestCharDB" }), world = play.worldSnapshot() }`);
 		if (!r.ok) return false;
 		const write = (rel, text) => {
 			const f = this.file(...rel);
 			fs.mkdirSync(path.dirname(f), { recursive: true });
 			fs.writeFileSync(f, text);
 		};
-		write(['SavedVariables', 'Polestar.lua'], r.value.db);
-		write(['Character', 'Polestar.lua'], r.value.char);
+		write(['SavedVariables', 'HopHopQuest.lua'], r.value.db);
+		write(['Character', 'HopHopQuest.lua'], r.value.char);
 		write(['world.lua'], r.value.world);
 		this.lastSave = Date.now();
 		return true;

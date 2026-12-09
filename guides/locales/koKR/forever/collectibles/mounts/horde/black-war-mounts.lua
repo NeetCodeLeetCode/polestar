@@ -12,7 +12,7 @@ return {
 	-- Step 1: PvP rank 11
 	["PvP rank 11"] = "PvP 11계급",
 	-- {spell:1299382} Rank Points · {spell:436438} Lieutenant General · {skill:762} Riding
-	["{spell:1299382} come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. {skill:762} one at full speed needs Journeyman {skill:762} (level 60). Polestar cannot read your rank, so this step waits for level 60 and Journeyman {skill:762}."] = "{spell:1299382}은(는) 전장, PvP 퀘스트, 시즌 주간 과제에서 오며 주간 상한이 있습니다. {spell:436438}(11계급)이 검은 전쟁 탈것을 엽니다. 캐릭터 창의 사람 대 사람 탭에 계급과 구매 가능한 것이 나옵니다. 전속도로 {skill:762}하려면 수습 {skill:762}(60레벨)이(가) 필요합니다. Polestar는 계급을 읽을 수 없으니 이 단계는 60레벨과 수습 {skill:762}을(를) 기다립니다.",
+	["{spell:1299382} come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. {skill:762} one at full speed needs Journeyman {skill:762} (level 60). HopHopQuest cannot read your rank, so this step waits for level 60 and Journeyman {skill:762}."] = "{spell:1299382}은(는) 전장, PvP 퀘스트, 시즌 주간 과제에서 오며 주간 상한이 있습니다. {spell:436438}(11계급)이 검은 전쟁 탈것을 엽니다. 캐릭터 창의 사람 대 사람 탭에 계급과 구매 가능한 것이 나옵니다. 전속도로 {skill:762}하려면 수습 {skill:762}(60레벨)이(가) 필요합니다. HopHopQuest는 계급을 읽을 수 없으니 이 단계는 60레벨과 수습 {skill:762}을(를) 기다립니다.",
 
 	-- Step 2: Raider Bork
 	-- {npc:12796} Raider Bork · {area:2917} Hall of Legends · {zone:1454} Orgrimmar · {object:172958} Valley of Honor
@@ -28,6 +28,6 @@ return {
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["100g"] = "100골드",
-	-- ["Forever's PvP ranks come from {spell:1299382} earned in battlegrounds and world PvP, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. Polestar cannot read your rank, so this step waits for level 40 and the riding skill."] = "Forever의 PvP 계급은 전장과 필드 PvP에서 얻는 {spell:1299382}(으)로 오르며, 주간 상한이 있습니다. {spell:436438}(11계급)이 되면 검은 전투 탈것이 열립니다. Polestar는 계급을 읽을 수 없으므로 이 단계는 40레벨과 탈것 타기 기술을 기다립니다.",
+	-- ["Forever's PvP ranks come from {spell:1299382} earned in battlegrounds and world PvP, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. HopHopQuest cannot read your rank, so this step waits for level 40 and the riding skill."] = "Forever의 PvP 계급은 전장과 필드 PvP에서 얻는 {spell:1299382}(으)로 오르며, 주간 상한이 있습니다. {spell:436438}(11계급)이 되면 검은 전투 탈것이 열립니다. HopHopQuest는 계급을 읽을 수 없으므로 이 단계는 40레벨과 탈것 타기 기술을 기다립니다.",
 	-- ["{npc:12796} sells the mounts in the {area:2917} in {zone:1454}'s {object:172958}, beside the other honor quartermasters such as {npc:12799}. The Forever client lists each at 100g; choose one."] = "{npc:12796}은(는) {zone:1454} {object:172958}의 {area:2917}에서 {npc:12799} 같은 다른 명예 병참장교 옆에서 탈것을 팝니다. Forever 클라이언트 기준 각 100골드이며, 하나를 고르십시오.",
 }

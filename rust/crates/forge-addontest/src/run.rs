@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 pub fn root() -> &'static Path {
 	static ROOT: LazyLock<PathBuf> = LazyLock::new(|| {
 		let cwd = std::env::current_dir().expect("working directory");
-		checkout_root(&cwd).unwrap_or_else(|| panic!("no Polestar checkout (tests/lua/wow_stub.lua) at or above {}", cwd.display()))
+		checkout_root(&cwd).unwrap_or_else(|| panic!("no HopHopQuest checkout (tests/lua/wow_stub.lua) at or above {}", cwd.display()))
 	});
 	&ROOT
 }
@@ -31,10 +31,10 @@ pub fn stubs_dir() -> PathBuf {
 	root().join("tests/lua")
 }
 
-/// Polestar's own load-on-demand addons besides the walking maps' parts, which [`run_addon`] loads from their
+/// HopHopQuest's own load-on-demand addons besides the walking maps' parts, which [`run_addon`] loads from their
 /// TOC when the addon asks (C_AddOns.LoadAddOn): the quest-log modes (Free mode, the hand-in planner), settings window, our skins and layouts, and Freedoom Arcade
 /// (the first Play), and the session log (when its switch is on).
-pub const LOAD_ON_DEMAND: &[&str] = &["Polestar_FreeMode", "Polestar_Options", "Polestar_Skins", "Polestar_Arcade", "Polestar_SessionLog"];
+pub const LOAD_ON_DEMAND: &[&str] = &["HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Arcade", "HopHopQuest_SessionLog"];
 
 /// An addon to load, as the client loads it.
 #[derive(Clone, Debug)]
@@ -108,7 +108,7 @@ pub fn join(dir: &Path, rel: &str) -> PathBuf {
 	out
 }
 
-/// Files an XML manifest loads, in order. Only `<Script file>` and `<Include file>` are used by Polestar's
+/// Files an XML manifest loads, in order. Only `<Script file>` and `<Include file>` are used by HopHopQuest's
 /// manifests.
 pub fn xml_files(xml: &Path) -> Result<Vec<PathBuf>, String> {
 	static COMMENT: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"(?s)<!--.*?-->").unwrap());
@@ -201,11 +201,11 @@ end"
 		.into(),
 	);
 	// The load-on-demand addons, loaded as the client loads them, when asked (a test's own stub.packs entry for
-	// one, stub_packs.lua, wins): the walking maps' part addons (Polestar_Nav_EK, _Kalimdor: Routing/PathGrid.lua
-	// asks for one the first time it searches its continent), the settings window (Polestar_Options:
-	// UI/OptionsLoader.lua asks for it the first time the settings open), our skins and layouts (Polestar_Skins:
-	// Theme/SkinApi.lua, when one of them is wanted), Freedoom Arcade (Polestar_Arcade: Maps/Arcade.lua, the
-	// first Play) and the quest-log modes (Polestar_FreeMode: Lookup/Free.lua or Lookup/Handins.lua, when one opens).
+	// one, stub_packs.lua, wins): the walking maps' part addons (HopHopQuest_Nav_EK, _Kalimdor: Routing/PathGrid.lua
+	// asks for one the first time it searches its continent), the settings window (HopHopQuest_Options:
+	// UI/OptionsLoader.lua asks for it the first time the settings open), our skins and layouts (HopHopQuest_Skins:
+	// Theme/SkinApi.lua, when one of them is wanted), Freedoom Arcade (HopHopQuest_Arcade: Maps/Arcade.lua, the
+	// first Play) and the quest-log modes (HopHopQuest_FreeMode: Lookup/Free.lua or Lookup/Handins.lua, when one opens).
 	static PART_FILES: LazyLock<Result<Vec<(String, String)>, String>> = LazyLock::new(|| {
 		let names = forge_nav::pack::PARTS.iter().map(|(_, p)| *p).chain(LOAD_ON_DEMAND.iter().copied());
 		Ok(names
@@ -416,7 +416,7 @@ mod tests {
 
 	#[test]
 	fn the_root_is_the_checkout_the_tests_run_in_not_the_one_they_were_built_in() {
-		let other = TempDir::new("polestar-checkout-");
+		let other = TempDir::new("hophopquest-checkout-");
 		std::fs::create_dir_all(other.path().join("tests/lua")).unwrap();
 		std::fs::write(other.path().join("tests/lua/wow_stub.lua"), "").unwrap();
 		let crate_dir = other.path().join("rust/crates/forge-addontest");

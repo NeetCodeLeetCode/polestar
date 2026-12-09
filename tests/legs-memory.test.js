@@ -2,9 +2,9 @@
 // The baked legs' memory budget (data/local/research/NavArchitecture.md §4.1:
 // layer L1, "≤ 1 MB per race part"): what a race's legs (pack format 7, forge
 // build's legs stage; since 0.4.3 Legs_<race>.lua in its faction's part,
-// #3507) keep resident once Polestar.RegisterLegs has taken them, and the heap
+// #3507) keep resident once HopHopQuest.RegisterLegs has taken them, and the heap
 // they grow while loading, under Lua 5.1 as the client counts it
-// (collectgarbage("count")), with Polestar and its guides loaded as in game,
+// (collectgarbage("count")), with HopHopQuest and its guides loaded as in game,
 // for a character of that race. A figure past its budget fails the test. The
 // resident budget is the architecture's 1 MB a race; the peak is the figure
 // measured at the release's code freeze plus 3 %, moved only then
@@ -13,7 +13,7 @@
 //
 // Every race file of our pack's faction parts is measured (none until the
 // maintainer compiles guides with their legs.json: the test then says so and
-// passes). POLESTAR_ADDON_DIR measures another build's addons
+// passes). HOPHOPQUEST_ADDON_DIR measures another build's addons
 // (tests/helpers/lua.js).
 
 const { test } = require('node:test');
@@ -29,7 +29,7 @@ const { RACE_FILES, RACE_BY_FILE } = require('../tools/lib/game/races');
 const BUDGET = { resident: 1024, peak: 972 };
 
 // Each race's legs file in the part of each side it is played on (Skyborne's on both).
-const parts = RACE_FILES.flatMap((race) => Object.keys(RACE_BY_FILE[race].sides).map((side) => ({ race, side, file: path.join(ADDONS, `Polestar_Guides_${side}`, `Legs_${race}.lua`) }))).filter((p) => fs.existsSync(p.file));
+const parts = RACE_FILES.flatMap((race) => Object.keys(RACE_BY_FILE[race].sides).map((side) => ({ race, side, file: path.join(ADDONS, `HopHopQuest_Guides_${side}`, `Legs_${race}.lua`) }))).filter((p) => fs.existsSync(p.file));
 
 test('baked legs stay within their budget: each race\'s legs file, resident and while loading', (t) => {
 	if (!parts.length) {
@@ -40,14 +40,14 @@ test('baked legs stay within their budget: each race\'s legs file, resident and 
 		const [got] = runAddon({
 			stubs: ['stub_world.lua'],
 			before: `stub.world.faction, stub.world.race = ${JSON.stringify(side)}, ${JSON.stringify(race)}`,
-			addons: ['Polestar', 'Polestar_Guides'],
+			addons: ['HopHopQuest', 'HopHopQuest_Guides'],
 			login: true,
 			script: `
 local function full() collectgarbage("collect") collectgarbage("collect") return collectgarbage("count") end
 local base = full()
 collectgarbage("stop")
 local chunk = assert(loadfile(${JSON.stringify(file)}))
-chunk("Polestar_Guides_${side}", {})
+chunk("HopHopQuest_Guides_${side}", {})
 chunk = nil
 local peak = collectgarbage("count") - base
 collectgarbage("restart")

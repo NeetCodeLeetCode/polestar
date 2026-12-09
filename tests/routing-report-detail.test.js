@@ -12,11 +12,11 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: FILES }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install({ noNav = true })
 stub.login()
-local GF, UI, N = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Nav
+local GF, UI, N = HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Nav
 local function report() return table.concat(UI.RoutingReport.Lines(), "\\n") end
 ${script}`,
 	}).emitted;
@@ -43,7 +43,7 @@ test('a Next stop trip reads as a trip with its age, not as the player\'s own wa
 const STATE = `
 local state = { reorder = { on = false, live = 3, take = 20, switch = 30, release = 5 },
 	aim = { on = false, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3 }, arrowFrom = "guide" }
-Polestar.Engine.RoutingState = function() return state end
+HopHopQuest.Engine.RoutingState = function() return state end
 `;
 
 test('"Arrow follows" names the trip or the point that holds the arrow, not the guide\'s own goal', () => {
@@ -98,7 +98,7 @@ test('the arrow log lists each change with its time and the event it followed', 
 test('Next stop: the report lists every place with its numbers, the winner and the reason each one lost', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		local NS, Log = Polestar.NextStop, Polestar.NextStopLog
+		local NS, Log = HopHopQuest.NextStop, HopHopQuest.NextStopLog
 		local here = { id = "hub:1:1", kind = "hub", name = "Razor Hill", zone = "Durotar", tripSecs = 0, quests = { { xp = 3, secs = 240 } } }
 		local zone = { id = "zone:2", kind = "zone", name = "The Barrens", zone = "The Barrens", tripSecs = 505, quests = { { xp = 15, secs = 240, id = 7101 }, { xp = 15, secs = 240, id = 7102 } } }
 		local near = { id = "hub:1:2", kind = "hub", name = "Sen'jin Village", zone = "Durotar", tripSecs = 120, quests = { { xp = 2, secs = 240 } } }
@@ -130,7 +130,7 @@ test('Next stop: with nothing logged, the report says no look yet; a latest look
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local first = report()
-		Polestar.NextStopLog.Look("no card: the guide has work here", { guideSecs = 20 })
+		HopHopQuest.NextStopLog.Look("no card: the guide has work here", { guideSecs = 20 })
 		emit({ first = first, second = report() })`);
 	assert.ok(lineWith(out.first, 'Next stop looks:').includes('none yet'), out.first);
 	assert.ok(lineWith(out.second, 'Next stop latest look:').includes('the guide has work here'), out.second);
@@ -153,7 +153,7 @@ test('the report keeps the player\'s name out of the new lines too', () => {
 		local t = N.SetTarget(1429, 50, 50, "Walk to Testchar")
 		N.StartTrip(t, "Testchar's camp", "Next stop")
 		UI.ShowRoutingReport()
-		emit(PolestarCopy.ScrollBox and PolestarCopy.ScrollBox:GetText() or PolestarCopy.Box:GetText())`);
+		emit(HopHopQuestCopy.ScrollBox and HopHopQuestCopy.ScrollBox:GetText() or HopHopQuestCopy.Box:GetText())`);
 	assert.ok(!out.toLowerCase().includes('testchar'), out);
 	assert.ok(out.includes('<character>'), out);
 });
@@ -161,12 +161,12 @@ test('the report keeps the player\'s name out of the new lines too', () => {
 test('the pace lines give the XP rate, the session and the guide\'s pace numbers', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.QoL = Polestar.QoL or {}
-		Polestar.QoL.GetXPStats = function()
+		HopHopQuest.QoL = HopHopQuest.QoL or {}
+		HopHopQuest.QoL.GetXPStats = function()
 			return { level = 12, percent = 45.2, rollingRate = 23400, sessionRate = 19800, timeToLevel = 600, restedPercent = 0,
 				sessionSeconds = 2280, sessionXP = 12000, sessionQuests = 12, sessionKills = 87, levelSeconds = 370, avgKillXP = 120.4, avgQuestXP = 410 }
 		end
-		Polestar.Levels.Pace = function() return { target = 17, step = 58, reach = 15.3, bars = 34, short = 1.7, xp = 5400, kind = "goal", live = 55 } end
+		HopHopQuest.Levels.Pace = function() return { target = 17, step = 58, reach = 15.3, bars = 34, short = 1.7, xp = 5400, kind = "goal", live = 55 } end
 		emit(report())`);
 	assert.ok(lineWith(out, 'Level pace:').includes('level 12, 45.2% into it'), out);
 	assert.ok(lineWith(out, 'Level pace:').includes('23400 XP/h now, 19800 for the session'), out);
@@ -180,7 +180,7 @@ test('the pace lines give the XP rate, the session and the guide\'s pace numbers
 
 test('RouteAdvice.Why names the rule that keeps an entry from drawing advice, and the judge agrees with it', () => {
 	const [out] = run(`
-		local RA = Polestar.RouteAdvice
+		local RA = HopHopQuest.RouteAdvice
 		local cases = {
 			{ kind = "off", seconds = 100, age = 9999 },
 			{ kind = "off", seconds = 500, age = 9999 },
@@ -209,25 +209,25 @@ test('RouteAdvice.Why names the rule that keeps an entry from drawing advice, an
 	assert.deepEqual(out.map((r) => r.judged), [0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0], 'advice is due exactly where there is no reason against it');
 });
 
-test('/polestar routing clear forgets the arrow log, Next stop\'s looks and the Engine\'s history, and nothing else', () => {
+test('/hophopquest routing clear forgets the arrow log, Next stop\'s looks and the Engine\'s history, and nothing else', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local cleared = 0
-		Polestar.Engine.ClearRoutingHistory = function() cleared = cleared + 1 end
+		HopHopQuest.Engine.ClearRoutingHistory = function() cleared = cleared + 1 end
 		local AL = N.ArrowLog
 		local t = N.SetTarget(1429, 50, 50, "The Barrens")
 		N.StartTrip(t, "The Barrens", "Next stop")
 		stub.advance(1)
-		Polestar.NextStopLog.Look("card shown", { level = 12 }, true)
-		Polestar.Set("behavior.stepReorder", true)
-		local before = { log = #AL.Entries(), last = Polestar.NextStopLog.Last() ~= nil, shown = Polestar.NextStopLog.Shown() ~= nil }
-		Polestar.RunCommand("routing clear")
+		HopHopQuest.NextStopLog.Look("card shown", { level = 12 }, true)
+		HopHopQuest.Set("behavior.stepReorder", true)
+		local before = { log = #AL.Entries(), last = HopHopQuest.NextStopLog.Last() ~= nil, shown = HopHopQuest.NextStopLog.Shown() ~= nil }
+		HopHopQuest.RunCommand("routing clear")
 		-- It asks first: nothing goes until Clear is pressed.
-		local asked = { shown = PolestarModal:IsShown(), log = #AL.Entries() }
-		stub.mouseClick(PolestarModal.Box.Action, {})
+		local asked = { shown = HopHopQuestModal:IsShown(), log = #AL.Entries() }
+		stub.mouseClick(HopHopQuestModal.Box.Action, {})
 		stub.advance(1)
-		emit({ before = before, asked = asked, log = #AL.Entries(), last = Polestar.NextStopLog.Last() == nil, shown = Polestar.NextStopLog.Shown() == nil,
-			cleared = cleared, trip = N.Trip() ~= nil, setting = Polestar.Get("behavior.stepReorder"), copyShown = PolestarCopy ~= nil and PolestarCopy:IsShown() })`);
+		emit({ before = before, asked = asked, log = #AL.Entries(), last = HopHopQuest.NextStopLog.Last() == nil, shown = HopHopQuest.NextStopLog.Shown() == nil,
+			cleared = cleared, trip = N.Trip() ~= nil, setting = HopHopQuest.Get("behavior.stepReorder"), copyShown = HopHopQuestCopy ~= nil and HopHopQuestCopy:IsShown() })`);
 	assert.ok(out.before.log >= 1 && out.before.last && out.before.shown, 'there was history to clear');
 	assert.deepEqual(out.asked, { shown: true, log: out.before.log }, 'the dialog asks before anything is cleared');
 	assert.deepEqual([out.log, out.last, out.shown, out.cleared], [0, true, true, 1]);
@@ -245,10 +245,10 @@ test('a section can register a clearer of its own, and a clearer that fails is n
 		RR.AddClearer("broken", function() error("boom") end)
 		RR.AddClearer("last", function() ran[#ran + 1] = "last" end)
 		local said = {}
-		local print = Polestar.Print
-		Polestar.Print = function(...) said[#said + 1] = table.concat({ ... }, " ") end
+		local print = HopHopQuest.Print
+		HopHopQuest.Print = function(...) said[#said + 1] = table.concat({ ... }, " ") end
 		local n = RR.Clear()
-		Polestar.Print = print
+		HopHopQuest.Print = print
 		emit({ n = n, ran = ran, said = said })`);
 	assert.deepEqual(out.ran, ['mine', 'last']);
 	assert.ok(out.said.some((l) => l.includes('Routing report cleared')), JSON.stringify(out.said));
@@ -258,8 +258,8 @@ test('a section can register a clearer of its own, and a clearer that fails is n
 test('the guide window\'s menu has a Clear routing report row next to Copy routing report', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under Tools
-		local W = Polestar.Widgets
+		HopHopQuest.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under Tools
+		local W = HopHopQuest.Widgets
 		local got
 		local show = W.ShowMenu
 		W.ShowMenu = function(_, items) got = items end
@@ -275,8 +275,8 @@ test('the guide window\'s menu has a Clear routing report row next to Copy routi
 		stub.advance(1)
 		local had = #AL.Entries()
 		got[clear].onClick()
-		local asked = PolestarModal:IsShown()
-		stub.mouseClick(PolestarModal.Box.Cancel, {})
+		local asked = HopHopQuestModal:IsShown()
+		stub.mouseClick(HopHopQuestModal.Box.Cancel, {})
 		local kept = #AL.Entries()
 		emit({ copy = copy, clear = clear, enabled = clear and got[clear].disabled ~= true, tip = clear and got[clear].tip ~= nil,
 			danger = clear and got[clear].color == "danger", asked = asked, had = had, kept = kept })`);
@@ -292,7 +292,7 @@ test('the guide order section says whether the order is on and lists the guides 
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local before = report()
-		Polestar.GuideOrder.Apply({ id = "forever/none" }, {})
+		HopHopQuest.GuideOrder.Apply({ id = "forever/none" }, {})
 		emit({ text = before })`);
 	assert.ok(lineWith(out.text, 'HopHopQuest Plus guide: on'), out.text);
 	assert.ok(lineWith(out.text, 'applied to no guide when the guides were read in'), out.text);
@@ -301,8 +301,8 @@ test('the guide order section says whether the order is on and lists the guides 
 test('the guide order section shows the saving for the guide in use only', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.GuideOrder.Moved = function() return { { id = "other/guide", runs = 1, seconds = 526 }, { id = "this/guide", runs = 2, seconds = 90 } } end
-		Polestar.Engine.GetGuide = function() return { id = "this/guide" } end
+		HopHopQuest.GuideOrder.Moved = function() return { { id = "other/guide", runs = 1, seconds = 526 }, { id = "this/guide", runs = 2, seconds = 90 } } end
+		HopHopQuest.Engine.GetGuide = function() return { id = "this/guide" } end
 		emit({ text = report() })`);
 	assert.ok(lineWith(out.text, 'applied to 2 guide(s) when the guides were read in'), out.text);
 	assert.ok(lineWith(out.text, 'Guide order, this guide: 2 run(s) moved, about 90 s'), out.text);

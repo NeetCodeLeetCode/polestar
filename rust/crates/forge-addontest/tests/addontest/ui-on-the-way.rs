@@ -1,4 +1,4 @@
-//! The "On the way" toast and the route strip (fork switch fork.onTheWayToast; addon/Polestar/Core/OnTheWay.lua,
+//! The "On the way" toast and the route strip (fork switch fork.onTheWayToast; addon/HopHopQuest/Core/OnTheWay.lua,
 //! UI/OnTheWayToast.lua and UI/RouteStrip.lua): when the arrow that takes nearby objectives leaves the guide's next
 //! stop, the guide window's strip says where the arrow leads now, and a toast for a bigger detour says what it took,
 //! why, the XP and the extra walking, with Skip (the arrow has taken the line already: nothing needs a press). Skip
@@ -22,7 +22,7 @@ w.onQuest(7, { { required = 10, fulfilled = 8 } }, "Kobold Camp Cleanup")
 
 // The wolves 800 yd south, the vermin on the way 500 yd south; three goto steps put the vermin past the lookahead.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 } } },
@@ -35,39 +35,39 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 -- What the toast says, as shown: its header and its line; false while it is hidden.
 function toast()
-	local t = PolestarOnTheWayToast
+	local t = HopHopQuestOnTheWayToast
 	if not (t and t:IsShown()) then return false end
 	return plain(t.Head:GetText()) .. " / " .. plain(t.Text:GetText())
 end
 -- The guide window's strip (UI/RouteStrip.lua), as shown; false while it is hidden.
 function strip()
-	local f = Polestar.UI.RouteStrip.Frame()
+	local f = HopHopQuest.UI.RouteStrip.Frame()
 	if not (f and f:IsShown()) then return false end
 	return plain(f.Text:GetText())
 end
 -- The advisor's two lines on the toast (fork.betterWay, Core/Advice.lua); false for one that is hidden.
 function advice()
-	local t = PolestarOnTheWayToast
+	local t = HopHopQuestOnTheWayToast
 	local function line(fs) return t ~= nil and fs:IsShown() and plain(fs:GetText()) or false end
 	return { says = t and line(t.Says) or false, better = t and line(t.Better) or false }
 end
 -- The routing report's Advice lines (UI/RoutingReportAdvice.lua): the count line, then one for each notice.
 function report()
 	local out = {}
-	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^Advice") then out[#out + 1] = l end end
+	for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do if l:find("^Advice") then out[#out + 1] = l end end
 	return out
 end
 "#;
 
 // The toast's rule for a small line (OTW.Small) is off in most tests: the stub world's line is on the way, 0 s off the
 // guide's path, which the real rule takes without a toast. The tests of that rule use run_real.
-const LOUD: &str = r#"Polestar.OnTheWay.QUIET_SECS, Polestar.OnTheWay.MIN_PCT = -1, 0"#;
+const LOUD: &str = r#"HopHopQuest.OnTheWay.QUIET_SECS, HopHopQuest.OnTheWay.MIN_PCT = -1, 0"#;
 
 pub(super) fn run(setup: &str, script: &str) -> Vec<Value> {
 	run_with(&format!("{LOUD}\n{setup}"), script)
@@ -81,18 +81,18 @@ fn run_with(setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/way" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/way" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDE,
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#,
+			r#"HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(0.6)"#,
 			// The strip and the toast as they work with the One On the way list off. With it on, the list's first row
 			// names the held line and the two step aside (the tests at the end of this file set it on).
-			r#"Polestar.Set("fork.onTheWayList", false)"#,
+			r#"HopHopQuest.Set("fork.onTheWayList", false)"#,
 			setup,
 			HELPERS,
 			script,
@@ -109,8 +109,8 @@ fn the_toast_says_what_the_arrow_took_and_why_and_asks_for_no_press() {
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		local s = E.RoutingState()
-		emit({ from = s.arrowFrom, held = s.aim.held and s.aim.held.quest, toast = toast(), window = Polestar.UI.GuideFrame.frame:IsVisible(),
-			skip = PolestarOnTheWayToast.Skip:IsShown() })
+		emit({ from = s.arrowFrom, held = s.aim.held and s.aim.held.quest, toast = toast(), window = HopHopQuest.UI.GuideFrame.frame:IsVisible(),
+			skip = HopHopQuestOnTheWayToast.Skip:IsShown() })
 		stub.advance(8)
 		emit({ from = E.RoutingState().arrowFrom, toast = toast(), held = E.HeldLine() and E.HeldLine().quest })"#,
 	);
@@ -132,13 +132,13 @@ fn a_small_line_is_taken_without_a_toast_but_the_strip_still_says_where_the_arro
 	let out = run_real(
 		"",
 		r#"
-		local N = Polestar.Nav
+		local N = HopHopQuest.Nav
 		local before = N.OnLine()
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		local last = Polestar.OnTheWay.Last()
+		local last = HopHopQuest.OnTheWay.Last()
 		emit({ from = E.RoutingState().arrowFrom, toast = toast(), told = last.told or false, why = last.quiet, strip = strip(),
-			line = Polestar.Detour.Line() ~= nil, before = before, onLine = N.OnLine() })"#,
+			line = HopHopQuest.Detour.Line() ~= nil, before = before, onLine = N.OnLine() })"#,
 	);
 	assert_eq!(out[0]["from"], "auto", "{out:?}");
 	assert_eq!(out[0]["toast"], false, "{out:?}");
@@ -157,7 +157,7 @@ fn a_pick_up_gets_no_toast_whatever_it_costs_in_walking() {
 	let out = run_real(
 		"",
 		r#"
-		local OTW = Polestar.OnTheWay
+		local OTW = HopHopQuest.OnTheWay
 		emit({ take = OTW.Small({ kind = "take", secs = 15 }), tiny = OTW.Small({ kind = "take", secs = 5 }),
 			work = OTW.Small({ kind = "work", secs = 15 }) })"#,
 	);
@@ -175,7 +175,7 @@ fn the_strip_follows_the_held_line_and_goes_when_the_arrow_lets_it_go() {
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		emit({ held = strip(), line = E.HeldLine() and E.HeldLine().quest })
-		PolestarOnTheWayToast.Skip:Click()
+		HopHopQuestOnTheWayToast.Skip:Click()
 		stub.advance(1.2)
 		emit({ skipped = strip(), line = E.HeldLine() and E.HeldLine().quest or false })"#,
 	);
@@ -193,10 +193,10 @@ fn the_strip_keeps_one_gap_on_both_sides_and_the_toast_skip_says_what_it_does() 
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		local RS, f = Polestar.UI.RouteStrip, Polestar.UI.RouteStrip.Frame()
+		local RS, f = HopHopQuest.UI.RouteStrip, HopHopQuest.UI.RouteStrip.Frame()
 		local used = RS.Layout(300, 0)
 		local _, _, _, _, top = f:GetPoint()
-		local skip = PolestarOnTheWayToast.Skip
+		local skip = HopHopQuestOnTheWayToast.Skip
 		emit({ gapAbove = -top, gapBelow = used - f:GetHeight() + top, tip = skip.psTip, lines = #(skip.psTipLines or {}) })"#,
 	);
 	assert_eq!(out[0]["gapAbove"], out[0]["gapBelow"], "{out:?}");
@@ -208,7 +208,7 @@ fn the_strip_keeps_one_gap_on_both_sides_and_the_toast_skip_says_what_it_does() 
 #[test]
 fn with_the_switch_off_there_is_no_strip() {
 	let out = run(
-		r#"Polestar.Set("fork.onTheWayToast", false); stub.advance(0.6)"#,
+		r#"HopHopQuest.Set("fork.onTheWayToast", false); stub.advance(0.6)"#,
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
@@ -223,7 +223,7 @@ fn skip_mutes_the_line_near_here_and_the_arrow_goes_back_to_the_guide() {
 		"",
 		r#"
 		at(47.6, 62); at(47.6, 62)
-		PolestarOnTheWayToast.Skip:Click()
+		HopHopQuestOnTheWayToast.Skip:Click()
 		stub.advance(1.2)
 		local s = E.RoutingState()
 		emit({ from = s.arrowFrom, held = s.aim.held ~= nil, toast = toast(), lines = #E.GetWhileHereList() })"#,
@@ -234,7 +234,7 @@ fn skip_mutes_the_line_near_here_and_the_arrow_goes_back_to_the_guide() {
 #[test]
 fn with_the_switch_off_the_arrow_takes_the_line_without_a_word() {
 	let out = run(
-		r#"Polestar.Set("fork.onTheWayToast", false); stub.advance(0.6)"#,
+		r#"HopHopQuest.Set("fork.onTheWayToast", false); stub.advance(0.6)"#,
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		emit({ from = E.RoutingState().arrowFrom, toast = toast() })"#,
@@ -250,10 +250,10 @@ fn the_advisor_says_what_the_guide_says_and_the_better_way_and_the_report_keeps_
 	let out = run(
 		REWARD,
 		r#"
-		Polestar.UI.GuideFrame.frame:Hide(); stub.advance(0.2)
+		HopHopQuest.UI.GuideFrame.frame:Hide(); stub.advance(0.2)
 		at(47.6, 62); at(47.6, 62)
 		emit({ advice = advice(), report = report() })
-		PolestarOnTheWayToast.Skip:Click()
+		HopHopQuestOnTheWayToast.Skip:Click()
 		stub.advance(1)
 		emit(report())"#,
 	);
@@ -292,10 +292,10 @@ fn the_gain_is_in_the_success_colour_and_the_cost_is_not() {
 	let out = run(
 		REWARD,
 		r#"
-		Polestar.UI.GuideFrame.frame:Hide(); stub.advance(0.2)
+		HopHopQuest.UI.GuideFrame.frame:Hide(); stub.advance(0.2)
 		at(47.6, 62); at(47.6, 62)
-		local hex = Polestar.Theme.Hex("success")
-		local t = PolestarOnTheWayToast
+		local hex = HopHopQuest.Theme.Hex("success")
+		local t = HopHopQuestOnTheWayToast
 		emit({ hex = hex, better = t.Better:GetText(), says = t.Says:GetText(), body = t.Text:GetText() })"#,
 	);
 	let hex = out[0]["hex"].as_str().unwrap_or_default();
@@ -321,7 +321,7 @@ fn a_toast_nobody_presses_is_logged_as_timed_out_and_skip_as_skipped() {
 		"",
 		r#"
 		at(47.6, 62); at(47.6, 62)
-		PolestarOnTheWayToast.Skip:Click()
+		HopHopQuestOnTheWayToast.Skip:Click()
 		stub.advance(1.2)
 		emit(report())"#,
 	);
@@ -332,7 +332,7 @@ fn a_toast_nobody_presses_is_logged_as_timed_out_and_skip_as_skipped() {
 #[test]
 fn with_the_advisor_off_the_toast_says_only_what_it_takes() {
 	let out = run(
-		r#"Polestar.Set("fork.betterWay", false); stub.advance(0.6)"#,
+		r#"HopHopQuest.Set("fork.betterWay", false); stub.advance(0.6)"#,
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		emit({ advice = advice(), shown = toast() ~= false, report = report() })"#,
@@ -349,14 +349,14 @@ fn with_the_advisor_off_the_toast_says_only_what_it_takes() {
 const MAP_LINK: &str = r#"
 opened = {}
 C_Map.OpenWorldMap = function(map) opened[#opened + 1] = map end
-AL = Polestar.UI.AdviceLink
+AL = HopHopQuest.UI.AdviceLink
 function link()
-	local b = PolestarOnTheWayToast and PolestarOnTheWayToast.Text.psLink
+	local b = HopHopQuestOnTheWayToast and HopHopQuestOnTheWayToast.Text.psLink
 	return b ~= nil and b:IsShown()
 end
 function marker()
 	local s = AL.Shown()
-	local pins = Polestar.Pins.GetLayer(AL.LAYER)
+	local pins = HopHopQuest.Pins.GetLayer(AL.LAYER)
 	return s and { map = s.map, x = s.x, y = s.y, quest = s.quest, pins = pins and #pins or 0, tip = pins and pins[1] and pins[1].tooltip } or false
 end
 "#;
@@ -369,11 +369,11 @@ fn the_toasts_name_opens_the_map_at_the_lines_place_with_a_marker() {
 			r#"{MAP_LINK}
 		at(47.6, 62); at(47.6, 62)
 		local shown = link()
-		PolestarOnTheWayToast.Text.psLink:Click()
+		HopHopQuestOnTheWayToast.Text.psLink:Click()
 		emit({{ link = shown, opened = opened, marker = marker() }})
 		stub.inCombat = true
 		AL.Clear(); opened = {{}}
-		PolestarOnTheWayToast.Text.psLink:Click()
+		HopHopQuestOnTheWayToast.Text.psLink:Click()
 		emit({{ opened = opened, marker = marker() }})"#
 		),
 	);
@@ -386,7 +386,7 @@ fn the_toasts_name_opens_the_map_at_the_lines_place_with_a_marker() {
 #[test]
 fn with_the_advisor_off_the_toasts_name_is_no_link() {
 	let out = run(
-		r#"Polestar.Set("fork.betterWay", false); stub.advance(0.6)"#,
+		r#"HopHopQuest.Set("fork.betterWay", false); stub.advance(0.6)"#,
 		&format!(
 			r#"{MAP_LINK}
 		at(47.6, 62); at(47.6, 62)
@@ -406,15 +406,15 @@ fn the_toast_says_the_xp_the_quest_pays_not_the_arrows_weight() {
 	let out = run(
 		&format!(
 			r#"{REWARD}
-		Polestar.Compat.GetLogCap = function() return 4 end"#
+		HopHopQuest.Compat.GetLogCap = function() return 4 end"#
 		),
 		r#"
 		at(47.6, 62); at(47.6, 62)
-		emit({ toast = toast(), xp = Polestar.OnTheWay.Last().xp })"#,
+		emit({ toast = toast(), xp = HopHopQuest.OnTheWay.Last().xp })"#,
 	);
 	assert_eq!(out[0]["xp"], 450, "{out:?}");
 	assert!(out[0]["toast"].as_str().unwrap_or_default().contains("about 450 XP"), "{out:?}");
-	let unknown = run("", r#"at(47.6, 62); at(47.6, 62); emit({ xp = Polestar.OnTheWay.Last().xp or false })"#);
+	let unknown = run("", r#"at(47.6, 62); at(47.6, 62); emit({ xp = HopHopQuest.OnTheWay.Last().xp or false })"#);
 	assert_eq!(unknown[0]["xp"], false, "no reward known, no XP said: {unknown:?}");
 }
 
@@ -426,7 +426,7 @@ fn a_line_let_go_stays_said_for_a_moment_so_the_strip_does_not_blink() {
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		Polestar.OnTheWay.Let("test")
+		HopHopQuest.OnTheWay.Let("test")
 		stub.advance(0.5)
 		emit({ held = E.HeldLine() ~= nil, strip = strip() })
 		stub.advance(2.5)
@@ -444,7 +444,7 @@ fn the_on_the_way_colour_is_its_own_and_the_arrow_wears_it_at_every_distance() {
 	let out = run(
 		"",
 		r#"
-		local T, N, A = Polestar.Theme, Polestar.Nav, Polestar.Nav.arrow
+		local T, N, A = HopHopQuest.Theme, HopHopQuest.Nav, HopHopQuest.Nav.arrow
 		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
 		local pal = T.Palette()
 		local function c(name) return { T.Color(name) } end
@@ -461,7 +461,7 @@ fn the_on_the_way_colour_is_its_own_and_the_arrow_wears_it_at_every_distance() {
 		local live = { N.LiveRGB("arrow", true) }
 		-- Let the line go (a walk away from it), give the arrow a colour of its own (and no blend toward the near colour,
 		-- so the body is that colour alone) and take the line again.
-		Polestar.Set("nav.arrowColor", { 0.2, 0.4, 0.9 }); Polestar.Set("nav.arrowNearRange", 0)
+		HopHopQuest.Set("nav.arrowColor", { 0.2, 0.4, 0.9 }); HopHopQuest.Set("nav.arrowNearRange", 0)
 		at(47.6, 40); at(47.6, 40); at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		local own = drawn()
 		local mine = { N.LiveRGB("arrow", true) }
@@ -495,17 +495,17 @@ fn the_arrow_and_the_dotted_walk_line_wear_the_pink_for_any_held_line_with_the_l
 	let out = run_real(
 		LIST_ON,
 		r#"
-		local T, N = Polestar.Theme, Polestar.Nav
+		local T, N = HopHopQuest.Theme, HopHopQuest.Nav
 		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
 		local pink = { T.Color("detour") }
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		local held = E.ListHoldsArrow()
 		local on = { N.LiveRGB("arrow", true) }
-		local walkOn = { Polestar.RouteLines.WalkColor() }
-		Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
+		local walkOn = { HopHopQuest.RouteLines.WalkColor() }
+		HopHopQuest.Set("fork.onTheWayList", false); stub.advance(0.6)
 		local off = { N.LiveRGB("arrow", true) }
-		local walkOff = { Polestar.RouteLines.WalkColor() }
-		Polestar.Set("fork.onTheWayToast", false); stub.advance(0.6)
+		local walkOff = { HopHopQuest.RouteLines.WalkColor() }
+		HopHopQuest.Set("fork.onTheWayToast", false); stub.advance(0.6)
 		local none = { N.LiveRGB("arrow", true) }
 		emit({ held = held, onPink = same(on, pink), walkOn = same(walkOn, pink), offPink = same(off, pink), walkOff = same(walkOff, pink),
 			noSwitch = same(none, pink), noSwitchLine = N.OnLine() })"#,
@@ -527,7 +527,7 @@ fn the_report_says_what_the_arrow_is_on_and_the_colour_it_wears_and_the_gates() 
 		"",
 		r#"
 		local function cues()
-			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^Route cues") then return l end end
+			for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do if l:find("^Route cues") then return l end end
 			return false
 		end
 		emit(cues())
@@ -542,26 +542,26 @@ fn the_report_says_what_the_arrow_is_on_and_the_colour_it_wears_and_the_gates() 
 
 // On a flight nothing can be done on the way yet: the toast waits, and the record says why. Off the flight, or with
 // the switch fork.holdOnFlights off, the same line is told.
-// A toast on screen follows the arrow to a new line, but not while Polestar is hidden: Due returns before it sets
+// A toast on screen follows the arrow to a new line, but not while HopHopQuest is hidden: Due returns before it sets
 // `quiet`, and the follow branch took that for a line big enough.
 #[test]
-fn a_toast_does_not_follow_the_arrow_to_a_new_line_while_polestar_is_hidden() {
+fn a_toast_does_not_follow_the_arrow_to_a_new_line_while_hophopquest_is_hidden() {
 	let out = run(
 		"",
 		r#"
-		local OTW = Polestar.OnTheWay
+		local OTW = HopHopQuest.OnTheWay
 		OTW.Reset()
 		local told = 0
-		Polestar.On("ON_THE_WAY", function() told = told + 1 end)
+		HopHopQuest.On("ON_THE_WAY", function() told = told + 1 end)
 		OTW.Took({ quest = 7, secs = 30, xp = 5, kind = "kill" })
 		local first = told
 		OTW.Took({ quest = 8, secs = 30, xp = 5, kind = "kill" })
 		local followed = told
-		local hidden = Polestar.Hidden
-		Polestar.Hidden = function() return true end
+		local hidden = HopHopQuest.Hidden
+		HopHopQuest.Hidden = function() return true end
 		OTW.Took({ quest = 9, secs = 30, xp = 5, kind = "kill" })
 		local whileHidden = told
-		Polestar.Hidden = hidden
+		HopHopQuest.Hidden = hidden
 		emit({ first = first, followed = followed, whileHidden = whileHidden })"#,
 	);
 	assert_eq!(out[0], json!({ "first": 1, "followed": 2, "whileHidden": 2 }), "{out:?}");
@@ -572,15 +572,15 @@ fn the_toast_waits_on_a_flight() {
 	let out = run(
 		"",
 		r#"
-		local OTW = Polestar.OnTheWay
+		local OTW = HopHopQuest.OnTheWay
 		local function line() return { goal = {}, quest = 7, kind = "work", xp = 1e9, secs = 60 } end
 		local r, later = {}, GetTime() + 100
 		w.onTaxi = true
 		local d = line()
 		r.aloft, r.why = OTW.Due(d, later), d.quiet
-		Polestar.Set("fork.holdOnFlights", false)
+		HopHopQuest.Set("fork.holdOnFlights", false)
 		r.switchOff = OTW.Due(line(), later)
-		Polestar.Set("fork.holdOnFlights", true)
+		HopHopQuest.Set("fork.holdOnFlights", true)
 		w.onTaxi = false
 		r.landed = OTW.Due(line(), later)
 		emit(r)"#,
@@ -596,7 +596,7 @@ fn with_autopilot_hands_off_there_is_no_toast_and_the_strip_and_the_arrow_stay()
 		at(47.6, 62); at(47.6, 62)
 		local s = E.RoutingState()
 		emit({ held = s.aim.held and s.aim.held.quest, toast = toast(), strip = strip() ~= false, why = E.HeldLine() and E.HeldLine().quiet or false })"#;
-	let hands = |autopilot: bool| run(&format!(r#"Polestar.FastestXP.On = function() return {autopilot} end; stub.advance(0.6)"#), take);
+	let hands = |autopilot: bool| run(&format!(r#"HopHopQuest.FastestXP.On = function() return {autopilot} end; stub.advance(0.6)"#), take);
 	let off = hands(false);
 	assert_eq!(off[0]["held"], 7, "{off:?}");
 	assert!(off[0]["toast"].is_string(), "Autopilot off: the toast shows as before: {off:?}");
@@ -616,17 +616,17 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 		"",
 		r#"
 		local on = false
-		Polestar.FastestXP.On = function() return on end
-		local function skip() local f = Polestar.UI.RouteStrip.Frame(); return f ~= nil and f.Skip:IsShown() end
+		HopHopQuest.FastestXP.On = function() return on end
+		local function skip() local f = HopHopQuest.UI.RouteStrip.Frame(); return f ~= nil and f.Skip:IsShown() end
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		emit({ strip = strip(), skip = skip() })
-		on = true; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
-		Polestar.Fire("DETOUR_CHANGED"); stub.advance(0.6)
+		on = true; HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		HopHopQuest.Fire("DETOUR_CHANGED"); stub.advance(0.6)
 		emit({ strip = strip(), skip = skip(), line = E.HeldLine() and E.HeldLine().quest })
-		Polestar.UI.RouteStrip.Frame().Skip:Click()
+		HopHopQuest.UI.RouteStrip.Frame().Skip:Click()
 		stub.advance(1.2)
-		emit({ strip = strip(), line = E.HeldLine() and E.HeldLine().quest or false, never = PolestarCharDB.nearbyNever })
+		emit({ strip = strip(), line = E.HeldLine() and E.HeldLine().quest or false, never = HopHopQuestCharDB.nearbyNever })
 		-- A new leg: the wolves are done and the guide moves on. The vermin are still on the way, but put away.
 		-- The player walks off (past the dismiss's "near here") and comes back on the way.
 		w.finish(33); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.2)
@@ -634,7 +634,7 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		emit({ line = E.HeldLine() and E.HeldLine().quest or false })
 		-- Autopilot off: the hints work as before, so the skipped objective is a row again.
-		on = false; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.2)
+		on = false; HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.2)
 		emit({ rows = #E.GetWhileHereList() })"#,
 	);
 	assert_eq!(out[4]["rows"], 1, "Autopilot off: the list is not read: {out:?}");
@@ -650,7 +650,7 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 // The One On the way list on (the default). With the guide window open, the list's first row names the line the
 // arrow holds, with the detour colour's stripe: the strip and the toast do not repeat it. With Autopilot on, the close
 // on that row puts the objective away for good, as the strip's Skip does with the list off.
-pub(super) const LIST_ON: &str = r#"Polestar.Set("fork.onTheWayList", true); stub.advance(0.6)"#;
+pub(super) const LIST_ON: &str = r#"HopHopQuest.Set("fork.onTheWayList", true); stub.advance(0.6)"#;
 
 #[test]
 fn with_the_list_on_its_first_row_names_the_held_line_and_the_strip_and_toast_step_aside() {
@@ -659,13 +659,13 @@ fn with_the_list_on_its_first_row_names_the_held_line_and_the_strip_and_toast_st
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		local r = GF.here.Rows[1]
 		local v = E.GetWhileHereList()[1]
 		emit({ line = E.HeldLine() and E.HeldLine().quest or false, first = v and v.quest or false, held = v and v.wayHeld or false,
-			stripe = r ~= nil and r.psWayStripe ~= nil and r.psWayStripe:IsShown(), strip = strip(), toast = toast(), names = Polestar.UI.WayNames() })
-		Polestar.Set("fork.onTheWayList", false); Polestar.Fire("DETOUR_CHANGED"); stub.advance(0.6)
-		emit({ strip = strip(), names = Polestar.UI.WayNames() })"#,
+			stripe = r ~= nil and r.psWayStripe ~= nil and r.psWayStripe:IsShown(), strip = strip(), toast = toast(), names = HopHopQuest.UI.WayNames() })
+		HopHopQuest.Set("fork.onTheWayList", false); HopHopQuest.Fire("DETOUR_CHANGED"); stub.advance(0.6)
+		emit({ strip = strip(), names = HopHopQuest.UI.WayNames() })"#,
 	);
 	assert_eq!(out[0], json!({ "line": 7, "first": 7, "held": true, "stripe": true, "strip": false, "toast": false, "names": true }), "the row names the line, nothing repeats it: {out:?}");
 	assert_eq!(out[1], json!({ "strip": "Route now: Kobold Vermin, then Young Wolf", "names": false }), "the list off: the strip says it: {out:?}");
@@ -676,15 +676,15 @@ fn with_the_list_on_and_autopilot_the_close_on_the_held_row_puts_the_objective_a
 	let out = run(
 		LIST_ON,
 		r#"
-		Polestar.FastestXP.On = function() return true end
-		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		HopHopQuest.FastestXP.On = function() return true end
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		local before = E.HeldLine() and E.HeldLine().quest or false
-		Polestar.UI.GuideFrame.here.Rows[1].Close:Click()
+		HopHopQuest.UI.GuideFrame.here.Rows[1].Close:Click()
 		stub.advance(1.2)
 		local never = 0
-		for _ in pairs(PolestarCharDB.nearbyNever or {}) do never = never + 1 end
+		for _ in pairs(HopHopQuestCharDB.nearbyNever or {}) do never = never + 1 end
 		emit({ before = before, after = E.HeldLine() and E.HeldLine().quest or false, never = never })"#,
 	);
 	assert_eq!(out[0], json!({ "before": 7, "after": false, "never": 1 }), "{out:?}");
@@ -700,17 +700,17 @@ fn skipping_the_held_row_swaps_the_arrow_the_dotted_line_and_the_colour_back_to_
 			&format!(
 				r#"
 		if {autopilot} then
-			Polestar.FastestXP.On = function() return true end
-			Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+			HopHopQuest.FastestXP.On = function() return true end
+			HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
 		end
-		local T, N = Polestar.Theme, Polestar.Nav
+		local T, N = HopHopQuest.Theme, HopHopQuest.Nav
 		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
 		local pink = {{ T.Color("detour") }}
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
-		local before = {{ from = E.RoutingState().arrowFrom, arrow = same({{ N.LiveRGB("arrow", true) }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink) }}
-		Polestar.UI.GuideFrame.here.Rows[1].Close:Click()
+		local before = {{ from = E.RoutingState().arrowFrom, arrow = same({{ N.LiveRGB("arrow", true) }}, pink), walk = same({{ HopHopQuest.RouteLines.WalkColor() }}, pink) }}
+		HopHopQuest.UI.GuideFrame.here.Rows[1].Close:Click()
 		stub.advance(3)
-		emit({{ before = before, from = E.RoutingState().arrowFrom, arrow = same({{ N.LiveRGB("arrow", true) }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink), held = Polestar.UI.WayNames() }})"#
+		emit({{ before = before, from = E.RoutingState().arrowFrom, arrow = same({{ N.LiveRGB("arrow", true) }}, pink), walk = same({{ HopHopQuest.RouteLines.WalkColor() }}, pink), held = HopHopQuest.UI.WayNames() }})"#
 			),
 		);
 		let o = &out[0];
@@ -730,13 +730,13 @@ fn the_report_says_the_list_s_counts_and_whether_its_first_row_is_the_arrow_s_li
 		LIST_ON,
 		r#"
 		local function line()
-			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^On the way list") then return l end end
+			for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do if l:find("^On the way list") then return l end end
 			return false
 		end
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		emit(line())
-		Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
+		HopHopQuest.Set("fork.onTheWayList", false); stub.advance(0.6)
 		emit(line())"#,
 	);
 	let on = out[0].as_str().unwrap_or_default();
@@ -755,7 +755,7 @@ fn with_the_list_on_the_strip_and_toast_step_aside_when_the_list_takes_the_line_
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		local UI, GF = Polestar.UI, Polestar.UI.GuideFrame
+		local UI, GF = HopHopQuest.UI, HopHopQuest.UI.GuideFrame
 		local names = UI.WayNames
 		-- The list does not hold the line at the last layout: the strip says it.
 		UI.WayNames = function() return false end
@@ -763,7 +763,7 @@ fn with_the_list_on_the_strip_and_toast_step_aside_when_the_list_takes_the_line_
 		local before = strip()
 		-- The list takes it: only its change event comes.
 		UI.WayNames = names
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		emit({ before = before, strip = strip(), names = UI.WayNames() })"#,
 	);
 	assert_eq!(out[0], json!({ "before": "Route now: Kobold Vermin, then Young Wolf", "strip": false, "names": true }), "the strip goes when the row names the line: {out:?}");
@@ -776,14 +776,14 @@ fn with_the_list_on_a_toast_up_goes_when_the_list_takes_its_line() {
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		local UI = Polestar.UI
+		local UI = HopHopQuest.UI
 		local names = UI.WayNames
 		UI.WayNames = function() return false end
 		UI.OnTheWayToast.Show(E.HeldLine())
 		stub.advance(0.1)
 		local before = toast() ~= false
 		UI.WayNames = names
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 		stub.advance(0.6)
 		emit({ before = before, toast = toast(), names = UI.WayNames() })"#,
 	);
@@ -801,8 +801,8 @@ fn when_the_list_takes_the_line_the_strip_says_the_strip_goes_at_once() {
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		local before = strip()
-		Polestar.Set("fork.onTheWayList", true)
-		emit({ before = before, strip = strip(), names = Polestar.UI.WayNames() })"#,
+		HopHopQuest.Set("fork.onTheWayList", true)
+		emit({ before = before, strip = strip(), names = HopHopQuest.UI.WayNames() })"#,
 	);
 	assert_eq!(out[0], json!({ "before": "Route now: Kobold Vermin, then Young Wolf", "strip": false, "names": true }), "{out:?}");
 }
@@ -815,8 +815,8 @@ fn a_skip_brings_the_arrow_back_to_the_guides_goal_at_once_while_the_player_stan
 	let out = run(
 		"",
 		r#"
-		Polestar.FastestXP.On = function() return true end
-		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		HopHopQuest.FastestXP.On = function() return true end
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		local function key() local k = E.GetWaypoint(); return k and (k.stepIndex .. ":" .. k.goalIndex) or "none" end
 		local before = key()
@@ -833,8 +833,8 @@ fn a_click_on_the_guides_own_goal_is_no_pick_and_the_arrow_still_takes_what_is_o
 	let out = run(
 		"",
 		r#"
-		Polestar.FastestXP.On = function() return true end
-		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		HopHopQuest.FastestXP.On = function() return true end
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
 		local ok = E.AimGoal(1, 1)
 		stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
@@ -851,8 +851,8 @@ fn a_click_on_the_guides_goal_while_the_arrow_holds_a_line_puts_the_line_off_unt
 	let out = run(
 		"",
 		r#"
-		Polestar.FastestXP.On = function() return true end
-		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		HopHopQuest.FastestXP.On = function() return true end
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		local held = E.HeldLine() and E.HeldLine().quest or false
 		E.AimGoal(1, 1)
@@ -876,13 +876,13 @@ fn a_new_zone_ends_the_players_own_pick_and_the_arrow_goes_back_to_the_guide() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		HopHopQuest.Set("behavior.whileHereAim", false); stub.advance(0.6)
 		at(47.6, 62); stub.advance(0.5)
 		local picked
 		for i, v in ipairs(E.GetWhileHereList()) do if v.step ~= E.GetStepIndex() and not picked then picked = E.AimWhileHere(i) end end
 		stub.advance(0.6)
 		local from = E.RoutingState().arrowFrom
-		Polestar.Compat.GetUnitZone = function() return 1453 end
+		HopHopQuest.Compat.GetUnitZone = function() return 1453 end
 		stub.fire("ZONE_CHANGED_NEW_AREA"); stub.advance(1.2)
 		emit({ picked = picked, from = from, after = E.RoutingState().arrowFrom })"#,
 	);
@@ -900,24 +900,24 @@ fn a_dungeon_quest_is_a_row_but_the_arrow_takes_it_only_when_the_player_runs_dun
 	let out = run(
 		"",
 		r#"
-		local D = Polestar.Dungeons
+		local D = HopHopQuest.Dungeons
 		D.IsEnabled = function() return true end
 		D.TakeNow = function()
 			return { { quest = 970, title = "Into the Hall", key = "hall", name = "The Hall", minLevel = 1, maxLevel = 12, map = 36,
 				giver = { kind = "npc", id = 240, name = "Marshal Dughan", map = 1429, x = 47.6, y = 69.0 } } }
 		end
-		Polestar.Set("behavior.whileHereDungeons", true)
-		Polestar.Set("behavior.whileHereAim", true)
-		Polestar.Fire("SETTING_CHANGED", "behavior.whileHereDungeons")
+		HopHopQuest.Set("behavior.whileHereDungeons", true)
+		HopHopQuest.Set("behavior.whileHereAim", true)
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior.whileHereDungeons")
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 		local function listed() for _, v in ipairs(E.GetWhileHereList()) do if v.quest == 970 then return true end end return false end
 		local function taken() local h = E.HeldLine(); return h ~= nil and h.quest == 970 end
-		Polestar.Set("behavior.dungeons", "skip")
+		HopHopQuest.Set("behavior.dungeons", "skip")
 		at(47.6, 69); at(47.6, 69); stub.advance(0.5)
 		local skip = { listed = listed(), taken = taken() }
-		Polestar.dungeonRoute = true
-		Polestar.Set("behavior.dungeons", "run")
-		Polestar.Fire("SETTING_CHANGED", "behavior.dungeons"); stub.advance(0.6)
+		HopHopQuest.dungeonRoute = true
+		HopHopQuest.Set("behavior.dungeons", "run")
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior.dungeons"); stub.advance(0.6)
 		at(47.6, 69); at(47.6, 69); stub.advance(0.5)
 		emit({ skip = skip, run = { listed = listed(), taken = taken() } })"#,
 	);

@@ -1,5 +1,5 @@
 'use strict';
-// Node spawn markers (Nav/Nodes.lua; Polestar 0.4.4, Fitz: "I've loaded the guide for copper ore. Copper Ore spawn
+// Node spawn markers (Nav/Nodes.lua; HopHopQuest 0.4.4, Fitz: "I've loaded the guide for copper ore. Copper Ore spawn
 // locations have spawned on my map. I run around collecting and mine. Simple."). While a gathering guide's tab is
 // open, active or not, its current step's node kinds show on zone maps and the minimap: only the kinds the step names
 // (its areas' `nodes`), never every kind the skill could gather; never on a continent, nor on a view zoomed out past
@@ -30,7 +30,7 @@ const grid = (n, x0, y0, x1, y1) => {
 };
 // Mulgore (1412, live frame): 306 Copper Veins over the zone, a few Poor Copper Veins, Tin, Iron, Gold, Mithril,
 // herbs and pools; a creature for Skinning.
-const NODE_DATA = `Polestar.NodeData = {
+const NODE_DATA = `HopHopQuest.NodeData = {
 	kinds = {
 		{ "Copper Vein", 186, 1, 0, 2770, "2770,2835", 1731 },
 		{ "Poor Copper Vein", 186, 1, 1, 2770, "2770,2835", 562111 },
@@ -92,16 +92,16 @@ w.moveTo(1412, 44, 82)
 w.setZone("Mulgore", "Red Cloud Mesa")
 ${who}
 ${NODE_DATA}
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-for _, g in ipairs({ ${MINING}, ${HERBS}, ${FISHING}, ${SKINNING}, ${SMITHING}, ${LEVELING} }) do Polestar.RegisterGuide(g) end
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+for _, g in ipairs({ ${MINING}, ${HERBS}, ${FISHING}, ${SKINNING}, ${SMITHING}, ${LEVELING} }) do HopHopQuest.RegisterGuide(g) end
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local C = Polestar.Compat
+local C = HopHopQuest.Compat
 -- Mining far enough for every test step; the other skills low, so their one-step guides stay open.
 local ranks = { [186] = 230, Mining = 230, [182] = 20, [356] = 20, [393] = 20 }
 C.GetSkillRank = function(line) if ranks[line] then return ranks[line], 300 end return nil end
-E, N, Nodes = Polestar.Engine, Polestar.Nav, Polestar.Nodes
-Polestar.Set("nav.worldPins", true); Polestar.Set("nav.minimapPins", true)
+E, N, Nodes = HopHopQuest.Engine, HopHopQuest.Nav, HopHopQuest.Nodes
+HopHopQuest.Set("nav.worldPins", true); HopHopQuest.Set("nav.minimapPins", true)
 -- The kinds shown now, by name (a beast's by its negative creature id).
 function shown()
 	local out = {}
@@ -124,7 +124,7 @@ function mapOn(map, scale)
 	stub.runMapFrame(WorldMapFrame, 0.05); stub.runMapFrame(WorldMapFrame, 0.05)
 	return Nodes.stats.worldShown
 end
--- The saved variables as Lua (the reload's PolestarDB).
+-- The saved variables as Lua (the reload's HopHopQuestDB).
 function dump(v)
 	if type(v) == "string" then return string.format("%q", v) end
 	if type(v) ~= "table" then return tostring(v) end
@@ -136,7 +136,7 @@ function dump(v)
 end
 ${body}`;
 
-const run = (body, saved, who) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], saved: saved ? { Polestar: saved } : undefined, script: script(body, who) }).emitted[0];
+const run = (body, saved, who) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], saved: saved ? { HopHopQuest: saved } : undefined, script: script(body, who) }).emitted[0];
 
 test('an open Mining tab in the background shows its Copper step\'s veins on the zone map and the minimap, none on the continent', () => {
 	const out = run(`open({ "test/mining", "test/level" }, "test/level")
@@ -154,9 +154,9 @@ emit({ kinds = kinds, zone = zone, continent = continent, mm = mm })`);
 test('the kinds per step: Copper alone shows no Tin; Copper and Tin both; Iron, Gold and Mithril each with its own icon', () => {
 	const out = run(`open({ "test/mining" }, "test/mining")
 local copper = shown()
-E.Goto(2); stub.advance(0.6); Polestar.Fire("STEP_CHANGED"); stub.advance(0.2)
+E.Goto(2); stub.advance(0.6); HopHopQuest.Fire("STEP_CHANGED"); stub.advance(0.2)
 local both = shown()
-E.Goto(3); stub.advance(0.6); Polestar.Fire("STEP_CHANGED"); stub.advance(0.2)
+E.Goto(3); stub.advance(0.6); HopHopQuest.Fire("STEP_CHANGED"); stub.advance(0.2)
 local three = shown()
 local icons = {}
 for _, k in ipairs(Nodes.Selected()) do icons[#icons + 1] = Nodes.Kinds()[k].icon end
@@ -221,7 +221,7 @@ function iconPx(z, s)
 end
 local r = { out = iconPx(0, 1), zin = iconPx(1, 2.5) }
 iconPx(0, 1)
-Polestar.Set("nav.worldIconSize", 1.5)
+HopHopQuest.Set("nav.worldIconSize", 1.5)
 r.big = iconPx()
 emit(r)`);
 	assert.ok(out.out, 'a spawn icon on the zone map');
@@ -234,7 +234,7 @@ test('the minimap visits only the grid squares around the player, shows at most 
 	const out = run(`open({ "test/mining" }, "test/mining")
 local s = Nodes.stats
 Minimap:SetSize(140, 140)
-local c, x, y = Polestar.Compat.GetPlayerWorldPosition()
+local c, x, y = HopHopQuest.Compat.GetPlayerWorldPosition()
 s.mmVisited, s.mmDraws = 0, 0
 Nodes.DrawMinimap(c, x, y, 233, nil, false)
 local visited, shown1 = s.mmVisited, s.mmShown
@@ -252,8 +252,8 @@ emit({ visited = visited, shown = shown1, capped = capped, still = s.mmDraws - d
 
 test('the window\'s line under the areas names the spawns; its switch hides that guide\'s spawns only, kept over a reload; Settings is the master', () => {
 	const first = run(`open({ "test/herbs", "test/mining" }, "test/mining")
-local GF = Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true); stub.advance(0.5); GF.Layout(); stub.advance(0.5)
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true); stub.advance(0.5); GF.Layout(); stub.advance(0.5)
 local line = Nodes.StepLine(E.GetStepIndex())
 local f = GF.RegionFrame("get") or GF.RegionFrame("areas")
 local row = f and f.psSpawns
@@ -262,8 +262,8 @@ local glyph = row.Icon:IsShown()
 local both = shown()
 row.psButton:Click(); stub.advance(0.3)
 local off = Nodes.StepLine(E.GetStepIndex())
-emit({ line = line.texts, listed = listed, glyph = glyph, both = both, offText = off.texts, after = shown(), master = Polestar.Get("nav.gatherNodes"),
-	zone = mapOn(1412, 1), saved = "PolestarDB = " .. dump(PolestarDB) .. "\\nPolestarCharDB = " .. dump(PolestarCharDB) })`);
+emit({ line = line.texts, listed = listed, glyph = glyph, both = both, offText = off.texts, after = shown(), master = HopHopQuest.Get("nav.gatherNodes"),
+	zone = mapOn(1412, 1), saved = "HopHopQuestDB = " .. dump(HopHopQuestDB) .. "\\nHopHopQuestCharDB = " .. dump(HopHopQuestCharDB) })`);
 	assert.deepEqual(first.line, ['Copper spawns on your map and minimap', 'Ore spawns on your map and minimap', 'Ore spawns on your map'],
 		'the English node noun dropped ("spawns" says it), then the category, then the short form');
 	assert.equal(first.listed, 'Copper spawns on your map and minimap', 'under the areas, with its switch: the kind fits at the default width');
@@ -275,7 +275,7 @@ emit({ line = line.texts, listed = listed, glyph = glyph, both = both, offText =
 	assert.ok(first.zone > 0, 'the herbs still on the zone map');
 	const second = run(`open({ "test/herbs", "test/mining" }, "test/mining")
 local r = { n = shown(), text = Nodes.StepLine(E.GetStepIndex()).texts[1] }
-Polestar.Set("nav.gatherNodes", false); stub.advance(0.3)
+HopHopQuest.Set("nav.gatherNodes", false); stub.advance(0.3)
 r.masterOff = #Nodes.Selected()
 r.line = Nodes.StepLine(E.GetStepIndex())
 emit(r)`, first.saved);
@@ -303,11 +303,11 @@ emit({ tin = tin, three = three, fish = fish, skin = Nodes.StepLine(1).texts })`
 
 test('the line keeps one line at the narrowest window: the first words that fit beside the switch, which stands in the count column', () => {
 	const out = run(`open({ "test/mining" }, "test/mining")
-local GF = Polestar.UI.GuideFrame
-Polestar.Set("ui.shown", true); stub.advance(0.5)
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true); stub.advance(0.5)
 -- Mining 30: the Copper and Tin step (2) open.
-Polestar.Compat.GetSkillRank = function(line) if line == 186 then return 30, 300 end return 20, 300 end
-E.Goto(2); stub.advance(0.6); Polestar.Fire("AREA_CHANGED"); stub.advance(0.2)
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 186 then return 30, 300 end return 20, 300 end
+E.Goto(2); stub.advance(0.6); HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2)
 local texts = Nodes.StepLine(2).texts
 -- The window's row now: its words, which of its forms they are, the first form that fits its text column.
 local function look()
@@ -326,7 +326,7 @@ local function look()
 	return { at = at or false, first = first or #texts, wraps = row.Text:GetWordWrap(), edge = -bx * b:GetScale(), scale = b:GetScale(), h = row:GetHeight(), w = row.Text:GetWidth() }
 end
 local wide = look()
-GF.frame:SetWidth(Polestar.UI.MIN_WIDTH)
+GF.frame:SetWidth(HopHopQuest.UI.MIN_WIDTH)
 emit({ wide = wide, narrow = look(), n = #texts })`);
 	assert.equal(out.wide.at, out.wide.first, 'the first of its words that fits');
 	assert.equal(out.narrow.at, out.narrow.first, 'the first that fits at the narrowest window too, the last giving way when none does');
@@ -349,7 +349,7 @@ local d0 = draws()
 local function step(map, x, y, sub) w.moveTo(map, x, y); w.setZone("Mulgore", sub); stub.advance(1.2) end
 local r = { inside = E.AreaChoices(1, 1).list[1].here }
 local fired = {}
-Polestar.On("AREA_CHANGED", function(what) fired[#fired + 1] = what or "area" end)
+HopHopQuest.On("AREA_CHANGED", function(what) fired[#fired + 1] = what or "area" end)
 step(1412, 44, 50, "")
 r.outside = E.AreaChoices(1, 1).list[1].here
 step(1412, 44, 82, "Red Cloud Mesa")
@@ -370,7 +370,7 @@ emit(r)`);
 test('a crafting guide\'s material: its spawns while it is gathered, none while it is bought', () => {
 	const out = run(`open({ "test/smithing" }, "test/smithing")
 local gathered = shown()
-Polestar.Materials.SetWay("test/smithing", 2835, "buy"); stub.advance(0.5)
+HopHopQuest.Materials.SetWay("test/smithing", 2835, "buy"); stub.advance(0.5)
 local bought = shown()
 emit({ gathered = gathered, bought = bought, line = Nodes.StepLine(1) or false })`);
 	assert.deepEqual(out.gathered, ['Copper Vein', 'Poor Copper Vein'], 'the kind and its variant');
@@ -409,7 +409,7 @@ test('mined out: 70% of the area\'s spawns passed within the minimap\'s reach an
 			candidates = { ${area('Red Cloud Mesa', 'yield = 9, items = "2770,2835", nodes = "Copper Vein,Poor Copper Vein", respawn = 300')},
 				{ map = 1412, x = 30, y = 30, faction = "AH", lvl = { min = 1, max = 1 }, lap = 300, count = 2, area = "Thunder Bluff", yield = 1, items = "2770", nodes = "Copper Vein", poly = "29,29;31,29;31,31;29,31" } } } } } } }`;
 	// Zoomed in (133 yd across), the minimap shows a corner of the 410 x 274 yd area at a time.
-	const setup = `Polestar.RegisterGuide(${two})
+	const setup = `HopHopQuest.RegisterGuide(${two})
 stub.minimapZoom = 5
 open({ "test/mining2" }, "test/mining2")
 local r = {}
@@ -453,7 +453,7 @@ test('mined out in a big area: a pass counts for the area\'s sweep time when tha
 				{ map = 1412, x = 30, y = 30, faction = "AH", lvl = { min = 1, max = 1 }, lap = 300, count = 2, area = "Thunder Bluff", yield = 1, items = "2770", nodes = "Copper Vein", poly = "29,29;31,29;31,31;29,31" } } } } } } }`.replace('LAP', lap);
 	// The west half, a long time away (past the respawn, inside the sweep time), the east half, three quiet minutes:
 	// no gather anywhere.
-	const swept = (lap) => run(`Polestar.RegisterGuide(${guide(lap)})
+	const swept = (lap) => run(`HopHopQuest.RegisterGuide(${guide(lap)})
 stub.minimapZoom = 5
 open({ "test/big" }, "test/big")
 local function sweep(x0, x1)
@@ -490,13 +490,13 @@ test('Guide me leads to the nearest cluster of the area\'s own veins, never an e
 	sections = { { skill = "Mining", skillLine = 186, from = 1, to = 300 } },
 	steps = { { title = "Mine 140 Copper Ore", section = 1, goals = {
 		{ t = "collect", item = 2770, itemName = "Copper Ore", count = 140, gather = { rank = 1, skill = "Mining", skillLine = 186 }, candidates = { ${ravine}, ${mesa} } } } } } }`;
-	const setup = `Polestar.NodeData.maps[1412] = "l;1:${veins}"
+	const setup = `HopHopQuest.NodeData.maps[1412] = "l;1:${veins}"
 local names = { [220] = "Red Cloud Mesa", [358] = "Brambleblade Ravine" }
 C_Map.GetAreaInfo = function(id) return names[id] end
-Polestar.RegisterGuide(${guide})
+HopHopQuest.RegisterGuide(${guide})
 w.moveTo(1412, 55, 95); w.setZone("Mulgore", "Red Cloud Mesa")
 open({ "test/rim" }, "test/rim")
-local C = Polestar.Compat
+local C = HopHopQuest.Compat
 local function at()
 	local t = N.GetTarget()
 	local pc, px, py = C.GetPlayerWorldPosition()

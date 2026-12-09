@@ -32,7 +32,7 @@ fn status_lists_every_locale_with_its_status_and_translators() {
 		assert_eq!(l["locale"], want.code);
 		assert_eq!(l["status"], want.status);
 		assert_eq!(l["translators"].as_array().unwrap().len(), want.translators.len());
-		let file = root().join(format!("addon/Polestar_{}/Interface.lua", want.code)).exists();
+		let file = root().join(format!("addon/HopHopQuest_{}/Interface.lua", want.code)).exists();
 		assert_eq!(l["file"], file);
 		if file {
 			let n = l["translated"].as_u64().unwrap();
@@ -45,8 +45,8 @@ fn status_lists_every_locale_with_its_status_and_translators() {
 fn check_passes_on_the_shipped_files_and_refuses_an_unknown_locale() {
 	let r = forge(&["check"]);
 	assert_eq!(r.status, 0, "{}", r.stderr);
-	assert!(r.stdout.starts_with("Polestar:\n"), "{}", r.stdout);
-	assert!(r.stdout.contains("\nPolestar_Recorder:\n"));
+	assert!(r.stdout.starts_with("HopHopQuest:\n"), "{}", r.stdout);
+	assert!(r.stdout.contains("\nHopHopQuest_Recorder:\n"));
 	let bad = forge(&["check", "xxXX"]);
 	assert_eq!(bad.status, 2);
 	assert!(bad.stderr.starts_with("forge i18n: unknown locale \"xxXX\""), "{}", bad.stderr);
@@ -73,7 +73,7 @@ fn guides_sync_writes_every_text_with_its_names_and_check_fails_on_a_lost_token_
 	let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("i18n-texts-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&dir);
 	std::fs::create_dir_all(dir.join("guides")).unwrap();
-	std::fs::write(dir.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Texts"}"#).unwrap();
+	std::fs::write(dir.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Texts"}"#).unwrap();
 	std::fs::write(dir.join("guides/main.guide"), GUIDE).unwrap();
 	let data = root().join("tests/fixtures/dsl/data");
 	let (d, p) = (data.to_string_lossy().into_owned(), dir.to_string_lossy().into_owned());
@@ -103,7 +103,7 @@ fn guides_sync_writes_every_text_with_its_names_and_check_fails_on_a_lost_token_
 }
 
 /// Which objects have a name in a language comes from the names addon of the checkout `--root` names
-/// (addon/Polestar_<locale>/Names.lua), not of the checkout forge was built in: the post-merge gates'
+/// (addon/HopHopQuest_<locale>/Names.lua), not of the checkout forge was built in: the post-merge gates'
 /// runner runs a forge built elsewhere, found no names, and failed every translation that writes an
 /// unnamed object as words. Here the checkout's frFR names only the Kobold Crate, where the repository's
 /// names the Battered Chest too: the chest may be words, the crate keeps its token.
@@ -112,10 +112,10 @@ fn guides_check_takes_the_named_objects_from_the_checkout_it_is_given() {
 	let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("i18n-named-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&dir);
 	let (checkout, pack) = (dir.join("checkout"), dir.join("pack"));
-	std::fs::create_dir_all(checkout.join("addon/Polestar_frFR")).unwrap();
-	std::fs::write(checkout.join("addon/Polestar_frFR/Names.lua"), "R(\"object\", 1617, 1617, [[\n1617\tCaisse kobolde\n]])\n").unwrap();
+	std::fs::create_dir_all(checkout.join("addon/HopHopQuest_frFR")).unwrap();
+	std::fs::write(checkout.join("addon/HopHopQuest_frFR/Names.lua"), "R(\"object\", 1617, 1617, [[\n1617\tCaisse kobolde\n]])\n").unwrap();
 	std::fs::create_dir_all(pack.join("guides")).unwrap();
-	std::fs::write(pack.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Texts"}"#).unwrap();
+	std::fs::write(pack.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Texts"}"#).unwrap();
 	let tip = "  tip Marshal McBride stands at the abbey door; Brother Danil sells food inside. Kobold Vermin crowd the camp to the north.\n";
 	std::fs::write(pack.join("guides/main.guide"), GUIDE.replace(tip, "  tip The Battered Chest stands by the Kobold Crate.\n")).unwrap();
 	let data = root().join("tests/fixtures/dsl/data");
@@ -149,7 +149,7 @@ fn guides_sync_writes_a_changed_texts_old_translation_above_its_new_line_matchin
 	let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("i18n-drafts-{}", std::process::id()));
 	let _ = std::fs::remove_dir_all(&dir);
 	std::fs::create_dir_all(dir.join("guides")).unwrap();
-	std::fs::write(dir.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Texts"}"#).unwrap();
+	std::fs::write(dir.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Texts"}"#).unwrap();
 	std::fs::write(dir.join("guides/main.guide"), GUIDE).unwrap();
 	let data = root().join("tests/fixtures/dsl/data");
 	let (d, p) = (data.to_string_lossy().into_owned(), dir.to_string_lossy().into_owned());
@@ -187,7 +187,7 @@ fn guides_sync_refuses_data_whose_client_build_tables_are_not_beside_it() {
 	let _ = std::fs::remove_dir_all(&dir);
 	let pack = dir.join("pack");
 	std::fs::create_dir_all(pack.join("guides")).unwrap();
-	std::fs::write(pack.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Texts"}"#).unwrap();
+	std::fs::write(pack.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Texts"}"#).unwrap();
 	std::fs::write(pack.join("guides/main.guide"), GUIDE).unwrap();
 	let data = dir.join("forever");
 	std::fs::create_dir_all(&data).unwrap();
@@ -215,7 +215,7 @@ fn guides_sync_preserves_retired_lua_escapes_across_repeated_runs() {
 	let _ = std::fs::remove_dir_all(&dir);
 	std::fs::create_dir_all(dir.join("guides")).unwrap();
 	std::fs::create_dir_all(dir.join("locales/frFR/guides")).unwrap();
-	std::fs::write(dir.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Texts"}"#).unwrap();
+	std::fs::write(dir.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Texts"}"#).unwrap();
 	std::fs::write(dir.join("guides/main.guide"), GUIDE).unwrap();
 	let file = dir.join("locales/frFR/guides/main.lua");
 	std::fs::write(
@@ -294,7 +294,7 @@ fn guides_sync_only_writes_the_named_guides_as_the_whole_sync_does() {
 	let pack = |name: &str| {
 		let p = dir.join(name);
 		std::fs::create_dir_all(p.join("guides/more")).unwrap();
-		std::fs::write(p.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"PolestarPack_Texts"}"#).unwrap();
+		std::fs::write(p.join("pack.json"), r#"{"id":"texts","title":"Texts Pack","author":"Ann","version":"1.0.0","license":"CC0-1.0","folder":"HopHopQuestPack_Texts"}"#).unwrap();
 		std::fs::write(p.join("guides/main.guide"), GUIDE.replace("folder Warrior\n", "folder Warrior\nnext texts/second\n")).unwrap();
 		std::fs::write(p.join("guides/more/second.guide"), &second).unwrap();
 		std::fs::create_dir_all(p.join("locales/frFR")).unwrap();

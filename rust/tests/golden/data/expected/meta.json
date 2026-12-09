@@ -45,10 +45,10 @@
 			]
 		},
 		{
-			"name": "Polestar recordings",
+			"name": "HopHopQuest recordings",
 			"url": null,
 			"revision": "192a9fe9f0d70cec",
-			"license": "Polestar original work",
+			"license": "HopHopQuest original work",
 			"copyright": null,
 			"sessions": [
 				"session-a.json",
@@ -111,9 +111,9 @@
 		1453
 	],
 	"files": {
-		"quests.json": 111234,
-		"npcs.json": 121645,
-		"objects.json": 235551,
+		"quests.json": 111243,
+		"npcs.json": 121651,
+		"objects.json": 235554,
 		"items.json": 58592,
 		"zones.json": 4786,
 		"map-frames.json": 12533,

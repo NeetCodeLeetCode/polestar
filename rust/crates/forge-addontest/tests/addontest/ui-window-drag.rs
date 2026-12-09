@@ -1,4 +1,4 @@
-//! Dragging Polestar's windows and the HUD's frames (ns.DragWindow, Core/Init.lua): Install, the guide window,
+//! Dragging HopHopQuest's windows and the HUD's frames (ns.DragWindow, Core/Init.lua): Install, the guide window,
 //! the route choice, the guide end, the hub shell (the settings window's shell), the flight timer, the instance
 //! tracker, the arrow and the floating button follow the pointer from the first pixel it travels, by exactly its
 //! travel at UI scales 0.64, 1.0 and 1.5 (and a window scaled down to fit), stay where they are dropped, and a
@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const ENGINE: &str = r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.GuideEnded = function() return true end
 E.NextGuide = function() return "forever/alliance/02-westfall" end
 E.GetRouteChoice = function(id)
@@ -111,17 +111,17 @@ function handleOf(f)
 end
 
 function windows()
-	Polestar.UI.Welcome.Show("route")
-	Polestar.Fire("ROUTE_CHOICE", "elwynn")
-	Polestar.Fire("GUIDE_END", uistub.elwynn, { guideId = uistub.elwynn, undone = 0, next = "forever/alliance/02-westfall" })
-	Polestar.UI.ShowPicker()
+	HopHopQuest.UI.Welcome.Show("route")
+	HopHopQuest.Fire("ROUTE_CHOICE", "elwynn")
+	HopHopQuest.Fire("GUIDE_END", uistub.elwynn, { guideId = uistub.elwynn, undone = 0, next = "forever/alliance/02-westfall" })
+	HopHopQuest.UI.ShowPicker()
 	stub.advance(1)
 	return {
-		install = { PolestarWelcome, PolestarWelcome },
-		guide = { PolestarGuideFrame, handleOf(PolestarGuideFrame) },
-		routeChoice = { PolestarRouteChoice, PolestarRouteChoice.Header },
-		guideEnd = { PolestarGuideEnd, PolestarGuideEnd.Header },
-		hub = { PolestarPicker, PolestarPicker.Header },
+		install = { HopHopQuestWelcome, HopHopQuestWelcome },
+		guide = { HopHopQuestGuideFrame, handleOf(HopHopQuestGuideFrame) },
+		routeChoice = { HopHopQuestRouteChoice, HopHopQuestRouteChoice.Header },
+		guideEnd = { HopHopQuestGuideEnd, HopHopQuestGuideEnd.Header },
+		hub = { HopHopQuestPicker, HopHopQuestPicker.Header },
 	}
 end
 "#;
@@ -129,7 +129,7 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: ["uistub.install()", "stub.login()", ENGINE, HELPERS, script].join("\n"),
 		..Default::default()
 	})
@@ -160,17 +160,17 @@ fn a_window_scaled_down_to_fit_still_moves_by_the_pointers_exact_travel_and_stay
 	let out = run(r#"
 		atScale(1.5)
 		local w = windows()
-		PolestarWelcome:SetScale(0.8)
-		local moved = drag(PolestarWelcome, PolestarWelcome)
+		HopHopQuestWelcome:SetScale(0.8)
+		local moved = drag(HopHopQuestWelcome, HopHopQuestWelcome)
 		-- Pulled far past the left edge: clamped to it.
-		PolestarWelcome:SetClampedToScreen(true)
-		PolestarWelcome.IsClampedToScreen = function() return true end
+		HopHopQuestWelcome:SetClampedToScreen(true)
+		HopHopQuestWelcome.IsClampedToScreen = function() return true end
 		stub.cursor = { 900, 500 }
-		stub.RunScript(PolestarWelcome, "OnMouseDown", "LeftButton")
+		stub.RunScript(HopHopQuestWelcome, "OnMouseDown", "LeftButton")
 		stub.cursor = { -4000, 500 }
 		stub.advance(0.016)
-		stub.RunScript(PolestarWelcome, "OnMouseUp", "LeftButton")
-		emit({ moved = moved, left = PolestarWelcome:GetLeft() })"#);
+		stub.RunScript(HopHopQuestWelcome, "OnMouseUp", "LeftButton")
+		emit({ moved = moved, left = HopHopQuestWelcome:GetLeft() })"#);
 	assert_eq!(out["moved"], json!({ "pressStill": true, "firstPixel": true, "follows": true, "dropStays": true, "clickStill": true }));
 	assert_eq!(out["left"], json!(0));
 }
@@ -181,7 +181,7 @@ fn a_locked_guide_window_does_not_move_and_a_move_saves_its_spot() {
 		atScale(1.0)
 		local w = windows()
 		local F, h = w.guide[1], w.guide[2]
-		Polestar.Set("ui.locked", true)
+		HopHopQuest.Set("ui.locked", true)
 		local before = { F:GetPoint(1) }
 		stub.cursor = { 900, 500 }
 		stub.RunScript(h, "OnMouseDown", "LeftButton")
@@ -190,9 +190,9 @@ fn a_locked_guide_window_does_not_move_and_a_move_saves_its_spot() {
 		stub.RunScript(h, "OnMouseUp", "LeftButton")
 		local after = { F:GetPoint(1) }
 		local still = before[1] == after[1] and before[4] == after[4] and before[5] == after[5]
-		Polestar.Set("ui.locked", false)
+		HopHopQuest.Set("ui.locked", false)
 		local moved = drag(F, h)
-		emit({ still = still, moved = moved, saved = type(Polestar.Get("ui.pos")) == "table" })"#);
+		emit({ still = still, moved = moved, saved = type(HopHopQuest.Get("ui.pos")) == "table" })"#);
 	assert_eq!(out["still"], true);
 	assert_eq!(out["moved"]["follows"], true);
 	assert_eq!(out["saved"], true);
@@ -209,17 +209,17 @@ fn the_flight_timer_and_the_instance_tracker_follow_the_pointer_and_stay_where_t
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_maps.lua"],
 		before: "stub.maps.useWorld(); stub.maps.place(0, 800); stub.world.faction = \"Alliance\"".into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/Maps.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "Maps/Maps.xml"])],
 		login: true,
 		script: [
 			HELPERS,
 			r#"
-		local M = Polestar.Maps
+		local M = HopHopQuest.Maps
 		local frames = {
-			timer = M.CompactFrame("PolestarDragTimer", "maps.timerPos", "TOP", 0, -140),
-			tracker = M.CompactFrame("PolestarDragTracker", "maps.trackerPos", "TOPRIGHT", -220, -220),
+			timer = M.CompactFrame("HopHopQuestDragTimer", "maps.timerPos", "TOP", 0, -140),
+			tracker = M.CompactFrame("HopHopQuestDragTracker", "maps.trackerPos", "TOPRIGHT", -220, -220),
 		}
-		Polestar.On("SETTING_CHANGED", function(p)
+		HopHopQuest.On("SETTING_CHANGED", function(p)
 			if p == "maps.timerPos" then frames.timer.Place() elseif p == "maps.trackerPos" then frames.tracker.Place() end
 		end)
 		local out = {}
@@ -234,8 +234,8 @@ fn the_flight_timer_and_the_instance_tracker_follow_the_pointer_and_stay_where_t
 		end
 		-- The lock: a plain press and pull leaves it and its spot; Shift moves it.
 		local f = frames.timer
-		Polestar.Set("ui.lockHud", true)
-		local function spot() local p = Polestar.Get("maps.timerPos"); return p and (p[1] .. " " .. p[2] .. " " .. p[3]) or "none" end
+		HopHopQuest.Set("ui.lockHud", true)
+		local function spot() local p = HopHopQuest.Get("maps.timerPos"); return p and (p[1] .. " " .. p[2] .. " " .. p[3]) or "none" end
 		local saved, a0 = spot(), { f:GetPoint(1) }
 		stub.cursor = { 900, 500 }
 		stub.RunScript(f, "OnMouseDown", "LeftButton")
@@ -246,7 +246,7 @@ fn the_flight_timer_and_the_instance_tracker_follow_the_pointer_and_stay_where_t
 		out.locked = a0[1] == a1[1] and a0[4] == a1[4] and a0[5] == a1[5] and spot() == saved
 		stub.keys.shift = true
 		out.shift = drag(f, f).follows
-		local p = Polestar.Get("maps.timerPos")
+		local p = HopHopQuest.Get("maps.timerPos")
 		out.form = type(p) == "table" and p[1] == "CENTER" and math.floor(p[2]) == p[2] and math.floor(p[3]) == p[3]
 		emit(out)"#,
 		]
@@ -269,19 +269,19 @@ fn the_flight_timer_and_the_instance_tracker_follow_the_pointer_and_stay_where_t
 fn the_arrow_follows_the_pointer_saves_its_spot_and_a_plain_click_still_takes_the_next_spot() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])],
 		login: true,
 		script: [
 			HELPERS,
 			r#"
 		local nav = stub.nav
 		local m, x, y = nav.mapPoint(100, 0)
-		Polestar.Nav.SetTarget(m, x, y, "T")
+		HopHopQuest.Nav.SetTarget(m, x, y, "T")
 		stub.advance(0.1)
-		local f = PolestarNavArrow
+		local f = HopHopQuestNavArrow
 		local spots = 0
-		Polestar.Nav.NextSpot = function() spots = spots + 1 end
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Nav.NextSpot = function() spots = spots + 1 end
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		local out = {}
 		for _, k in ipairs({ "0.64", "1", "1.5" }) do
 			atScale(tonumber(k))
@@ -290,9 +290,9 @@ fn the_arrow_follows_the_pointer_saves_its_spot_and_a_plain_click_still_takes_th
 		out.shown = f:IsShown()
 		-- drag(): three drags, each with a plain click after it.
 		out.clicks = spots
-		local p = Polestar.Get("nav.arrowPos")
+		local p = HopHopQuest.Get("nav.arrowPos")
 		out.form = type(p) == "table" and type(p.point) == "string" and type(p.relPoint) == "string" and type(p.x) == "number"
-		Polestar.Set("ui.lockHud", true)
+		HopHopQuest.Set("ui.lockHud", true)
 		local a0 = { f:GetPoint(1) }
 		stub.cursor = { 900, 500 }
 		stub.RunScript(f, "OnMouseDown", "LeftButton")
@@ -319,11 +319,11 @@ fn the_arrow_follows_the_pointer_saves_its_spot_and_a_plain_click_still_takes_th
 #[test]
 fn the_floating_button_follows_the_pointer_saves_its_centre_and_a_click_after_a_move_is_no_click() {
 	let out = run(r#"
-		Polestar.Maps = { ShowMenu = function() end, PaintHidden = function() end, ButtonTip = function() end }
+		HopHopQuest.Maps = { ShowMenu = function() end, PaintHidden = function() end, ButtonTip = function() end }
 		local toggles = 0
-		Polestar.ToggleHidden = function() toggles = toggles + 1 end
-		Polestar.Set("ui.launcher", true)
-		local b = PolestarLauncher
+		HopHopQuest.ToggleHidden = function() toggles = toggles + 1 end
+		HopHopQuest.Set("ui.launcher", true)
+		local b = HopHopQuestLauncher
 		local out = {}
 		for _, k in ipairs({ "0.64", "1", "1.5" }) do
 			atScale(tonumber(k))
@@ -342,7 +342,7 @@ fn the_floating_button_follows_the_pointer_saves_its_centre_and_a_click_after_a_
 		stub.RunScript(b, "OnMouseUp", "LeftButton")
 		b:Click("LeftButton")
 		out.plain = toggles
-		local p = Polestar.Get("ui.launcherPos")
+		local p = HopHopQuest.Get("ui.launcherPos")
 		out.form = type(p) == "table" and type(p[1]) == "number" and math.floor(p[1]) == p[1]
 		emit(out)"#);
 	let ok: Value = serde_json::from_str(HUD_OK).unwrap();

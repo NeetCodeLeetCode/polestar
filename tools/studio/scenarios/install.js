@@ -24,7 +24,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 const PAGES = ['welcome', 'questing', 'targeting', 'groups', 'route', 'look', 'finish'];
@@ -39,29 +39,29 @@ UIParent:SetScale(s)
 function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end
 -- The window alone: the arrow and the guide window stay out of its frame.
-Polestar.Set("nav.arrow", false)
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
+HopHopQuest.Set("nav.arrow", false)
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
 ${before}
-Polestar.UI.Welcome.Show(${luaStr(key)})
+HopHopQuest.UI.Welcome.Show(${luaStr(key)})
 stub.advance(1)
-local key, at, count, title = Polestar.UI.Welcome.Page()
-return { key = key, step = at .. " of " .. count, title = title, height = PolestarWelcome:GetHeight(), scale = PolestarWelcome:GetScale() }`;
+local key, at, count, title = HopHopQuest.UI.Welcome.Page()
+return { key = key, step = at .. " of " .. count, title = title, height = HopHopQuestWelcome:GetHeight(), scale = HopHopQuestWelcome:GetScale() }`;
 }
 
 // The route with dungeons, and their setting, as the route lane brings them.
-const ROUTE = `if Polestar.GetDefault("behavior.dungeons") == nil then Polestar.RegisterDefaults("behavior", { dungeons = "skip" }) end
-local E = Polestar.Engine
+const ROUTE = `if HopHopQuest.GetDefault("behavior.dungeons") == nil then HopHopQuest.RegisterDefaults("behavior", { dungeons = "skip" }) end
+local E = HopHopQuest.Engine
 local had = E.GuideDungeons and E.GuideDungeons() or {}
 if next(had) == nil then E.GuideDungeons = function() return { [1581] = true } end end
 local gq = E.GroupQuests and E.GroupQuests() or {}
 if #gq == 0 then E.GroupQuests = function() return { { quest = 155, title = "The Defias Brotherhood" } } end end`;
-const DUNGEONS = `Polestar.dungeonRoute = true\n${ROUTE}`;
+const DUNGEONS = `HopHopQuest.dungeonRoute = true\n${ROUTE}`;
 // Held back (the switch off), with a saved Run them: the page asks about group quests only.
-const HELD = `${ROUTE}\nPolestar.Set("behavior.dungeons", "run")`;
+const HELD = `${ROUTE}\nHopHopQuest.Set("behavior.dungeons", "run")`;
 
 // A gamepad in use (Forever's gamepad interface or a pad with the mouse interface).
-const GAMEPAD = 'Polestar.Gamepad.IsActive = function() return true end';
+const GAMEPAD = 'HopHopQuest.Gamepad.IsActive = function() return true end';
 
 // Every skin addon in the download loaded, as an installed client has them,
 // so the look page lists them all (Theme.SkinChoices).
@@ -84,13 +84,13 @@ for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 		for (const plate of [false, true]) {
 			for (const mark of [false, true]) {
 				const combo = `${simple ? 'simple' : 'list'}-${plate ? 'plate' : 'noplate'}-${mark ? 'mark' : 'nomark'}`;
-				const set = `Polestar.Set("qol.targetSimple", ${simple}); Polestar.Set("qol.targetPlate", ${plate}); Polestar.Set("qol.markTarget", ${mark})`;
+				const set = `HopHopQuest.Set("qol.targetSimple", ${simple}); HopHopQuest.Set("qol.targetPlate", ${plate}); HopHopQuest.Set("qol.markTarget", ${mark})`;
 				shots[`${name}-targeting-${combo}`] = { title: `${name}: Targeting, ${combo}`, lua: `${base}\n${page('1.0', 'targeting', set)}` };
 			}
 		}
 	}
-	shots[`${name}-targeting-off`] = { title: `${name}: Targeting with the button off`, lua: `${base}\n${page('1.0', 'targeting', 'Polestar.Set("qol.targetButton", false)')}` };
-	shots[`${name}-targeting-key`] = { title: `${name}: Targeting with a key on the button`, lua: `${base}\n${page('1.0', 'targeting', 'function GetBindingKey(a) if a == "CLICK PolestarTargetButton:LeftButton" then return "SHIFT-T" end end')}` };
+	shots[`${name}-targeting-off`] = { title: `${name}: Targeting with the button off`, lua: `${base}\n${page('1.0', 'targeting', 'HopHopQuest.Set("qol.targetButton", false)')}` };
+	shots[`${name}-targeting-key`] = { title: `${name}: Targeting with a key on the button`, lua: `${base}\n${page('1.0', 'targeting', 'function GetBindingKey(a) if a == "CLICK HopHopQuestTargetButton:LeftButton" then return "SHIFT-T" end end')}` };
 }
 
 module.exports = {
@@ -99,7 +99,7 @@ module.exports = {
 	place: { map: 1429, x: 48.2, y: 42.3, zone: 'Elwynn Forest', subzone: 'Northshire Abbey' },
 	settings: {},
 	art: skins.art,
-	capture: ['PolestarWelcome'],
+	capture: ['HopHopQuestWelcome'],
 	pad: 40,
 	LOOKS,
 	PAGES,

@@ -9,9 +9,9 @@ const { loadPublicCorrections } = require('../tools/lib/data/corrections');
 
 test('Codex leaves NPCs without transmogrifier data out of the service', () => {
 	runAddon({
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
 		script: `
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Register("meta", { sources = {} })
 C.Register("npc", "\\n270513\\t\\tSpellweaver Thaldris", "\\n270513\\t20;20;A;;;;;9000,l,550,500", 270513, 270513)
 assert(#C.Npc(270513).roles == 0, "the NPC record has no service role")
@@ -20,14 +20,14 @@ assert(#C.WithRole("transmogrifier") == 0, "the role index has no transmogrifier
 });
 
 test('Codex transmogrifier roles feed faction-safe POIs and Nearby services', () => {
-	assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'Map', 'icon-transmog.tga')));
+	assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Media', 'Map', 'icon-transmog.tga')));
 	const thaldrisRoles = loadPublicCorrections().npcs[270513].set.roles;
 	const [result] = runAddon({
 		stubs: ['stub_world.lua', 'stub_maps.lua'],
 		before: 'stub.maps.useWorld(); stub.maps.place(0, 0); stub.world.faction = "Alliance"',
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Maps/Maps.xml', 'Lookup/Codex.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Maps/Maps.xml', 'Lookup/Codex.lua'] }],
 		script: `
-local C, M, Near = Polestar.Codex, Polestar.Maps, Polestar.Nav.nearby
+local C, M, Near = HopHopQuest.Codex, HopHopQuest.Maps, HopHopQuest.Nav.nearby
 C.Register("meta", { sources = {} })
 C.Register("npc", "\\n" .. [[
 7\t\tVendor
@@ -50,19 +50,19 @@ for _, id in ipairs(source.ids) do
   if rec then records[#records + 1] = rec end
 end
 local before = #M.BuildServicePins(records)
-Polestar.Set("maps.serviceFilters.transmogrifier", true)
+HopHopQuest.Set("maps.serviceFilters.transmogrifier", true)
 local pins = M.BuildServicePins(records)
 local found, reason = Near.Find("transmogrifier")
 pins[1].onClick("LeftButton")
-local pinTarget = Polestar.Nav.GetTarget()
+local pinTarget = HopHopQuest.Nav.GetTarget()
 local alias = Near.Go("transmog")
-local nearTarget = Polestar.Nav.GetTarget()
+local nearTarget = HopHopQuest.Nav.GetTarget()
 Near.Command("")
 local usage = stub.messages[#stub.messages]
 local button
 for _, item in ipairs(Near.MenuItems()) do if item.key == "transmogrifier" then button = item.label end end
 stub.world.faction = "Horde"
-Polestar.Fire("NAMES_LOADED")
+HopHopQuest.Fire("NAMES_LOADED")
 local horde = M.ServiceSource()
 local hordeRecords = {}
 for _, id in ipairs(horde.ids) do

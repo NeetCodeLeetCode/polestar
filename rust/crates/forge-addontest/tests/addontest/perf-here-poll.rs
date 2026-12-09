@@ -17,7 +17,7 @@ fn a_poll_in_a_hub_of_hand_ins_plans_the_routes_of_one_candidate_and_the_lines_s
 		&c,
 		&["stub_world.lua"],
 		r#"
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 E.SetGuide("forever/horde/02-the-barrens"); stub.advance(1)
 local g = E.GetGuide()
 local n, seen = 0, {}
@@ -34,8 +34,8 @@ end
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 -- The routes planned: each call of the router's planner (an answer kept from the last seconds plans nothing).
 local planned = 0
-local plan = Polestar.Nav.PlanRoute
-Polestar.Nav.PlanRoute = function(...) planned = planned + 1 return plan(...) end
+local plan = HopHopQuest.Nav.PlanRoute
+HopHopQuest.Nav.PlanRoute = function(...) planned = planned + 1 return plan(...) end
 local most, shown, total = 0, 0, 0
 for i = 1, 400 do
 	local before = planned

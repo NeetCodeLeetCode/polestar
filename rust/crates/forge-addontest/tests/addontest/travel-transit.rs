@@ -1,4 +1,4 @@
-//! The travel planner's newer legs (addon/Polestar/Nav/Travel.lua): timetable waits and departure captions from
+//! The travel planner's newer legs (addon/HopHopQuest/Nav/Travel.lua): timetable waits and departure captions from
 //! Nav/Transit.lua (a fake ns.Transit here), class teleports, walk-in portals, a ghost's walk-only route,
 //! skipping a leg, and the leg fields the prompts and map lines read. Runs the real Core/Init.lua + Nav/Nav.xml
 //! against tests/lua/stub_nav.lua's travel world.
@@ -7,7 +7,7 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local T = N.travel
 local nav = stub.nav
 local function target(wx, wy, label)
@@ -24,7 +24,7 @@ local function route()
 	return out
 end
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
 end
@@ -35,13 +35,13 @@ end
 "#;
 
 // The character has opened a flight map on both of the travel world's continents (flags.taxiSeen): a flight master
-// Polestar doesn't know there is one it lacks (#1795's flights to ones it may have are in travel.rs).
+// HopHopQuest doesn't know there is one it lacks (#1795's flights to ones it may have are in travel.rs).
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
-		script: format!("{PRELUDE}\nnav.faction = \"Alliance\"\nPolestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld()\n{script}"),
+		script: format!("{PRELUDE}\nnav.faction = \"Alliance\"\nHopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld()\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -54,7 +54,7 @@ fn a_ride_waits_as_the_timetable_says_from_when_the_player_reaches_the_dock_the_
 		nav.place(0, 0, 1)
 		target(-800, 100, "Docks quest")
 		r.average = leg("boat").seconds
-		Polestar.Transit = {
+		HopHopQuest.Transit = {
 			Now = function() return 1000 end,
 			NextDeparture = function(kind, id, now, side) seen = seen or { kind, id, now, side } return 500, 60 end,
 			Caption = function(kind, id, now, side) return "Next " .. kind .. " in 1:20 (" .. side .. ")" end,
@@ -87,7 +87,7 @@ fn astral_recall_is_a_second_hearthstone_cast_while_the_stone_waits_and_the_shor
 		local r = {}
 		local recall = { spell = 556, name = "Astral Recall", cast = 10, ready = 0, bind = true, length = 900 }
 		local shaman = false
-		Polestar.Transit = { Now = function() return 0 end, Teleports = function() return shaman and { recall } or {} end }
+		HopHopQuest.Transit = { Now = function() return 0 end, Teleports = function() return shaman and { recall } or {} end }
 		GetItemSpell = function(id) if id == 6948 then return "Hearthstone", 8690 end end
 		GetSpellBaseCooldown = function(id) if id == 8690 then return 3600000, 0 end end
 		nav.items[6948] = 1
@@ -143,7 +143,7 @@ fn astral_recall_is_a_second_hearthstone_cast_while_the_stone_waits_and_the_shor
 fn astral_recall_is_never_planned_for_another_class_or_a_shaman_who_has_not_learned_it_only_once_the_spell_book_has_it() {
 	let out = run(r#"
 		local r = {}
-		local X = Polestar.Transit
+		local X = HopHopQuest.Transit
 		local function state()
 			target(-520, -690, "Innkeeper quest")
 			local listed = {}
@@ -156,12 +156,12 @@ fn astral_recall_is_never_planned_for_another_class_or_a_shaman_who_has_not_lear
 		nav.place(0, 0, 1)
 		stub.advance(10)
 		nav.hearthCooldown = { GetTime(), 3600 }
-		Polestar.Compat.IsSpellKnown = nil
+		HopHopQuest.Compat.IsSpellKnown = nil
 		r.warrior = state()
 		nav.items[6948] = nil
 		r.warriorNoStone = state()
 		local book = {}
-		Polestar.Compat.IsSpellKnown = function(id) return book[id] == true end
+		HopHopQuest.Compat.IsSpellKnown = function(id) return book[id] == true end
 		r.shamanNoStone = state()
 		nav.items[6948] = 1
 		r.shaman = state()
@@ -180,7 +180,7 @@ fn astral_recall_is_never_planned_for_another_class_or_a_shaman_who_has_not_lear
 fn c11_a_class_teleport_is_a_leg_from_the_start_when_it_is_faster_a_ghost_only_walks_with_no_error() {
 	let out = run(r#"
 		local r = {}
-		Polestar.Transit = {
+		HopHopQuest.Transit = {
 			Now = function() return 0 end,
 			Teleports = function() return { { spell = 3561, name = "Teleport: Testshire", cast = 10, ready = 0,
 				to = { name = "Testshire", c = 0, wx = -500, wy = -500, map = 9000, x = 75, y = 75 } } } end,
@@ -210,7 +210,7 @@ fn issue_1515_a_class_teleport_landing_in_the_zone_the_player_stands_in_is_never
 	let out = run(r#"
 		local r = {}
 		local landing = { name = "Testshire", c = 0, wx = -500, wy = -500, map = 9000, x = 75, y = 75 }
-		Polestar.Transit = {
+		HopHopQuest.Transit = {
 			Now = function() return 0 end,
 			Teleports = function() return { { spell = 3561, name = "Teleport: Testshire", cast = 10, ready = 0, to = landing } } end,
 		}
@@ -232,7 +232,7 @@ const TELEPORT_1823: &str = r#"
 		local landing = { name = "Testshire", c = 0, wx = 0, wy = -780, map = 9002, x = 50, y = 50 }
 		local wait = 0
 		local function teleports()
-			Polestar.Transit = { Now = function() return 0 end, Teleports = function()
+			HopHopQuest.Transit = { Now = function() return 0 end, Teleports = function()
 				return { { spell = 3561, name = "Teleport: Testshire", cast = 10, ready = wait, to = landing } } end }
 		end
 		local function plan(wx, wy, label)
@@ -291,7 +291,7 @@ fn issue_1823_in_or_near_one_of_a_goal_s_spawn_areas_the_way_to_another_is_walke
 	let out = run(r#"
 		local r = {}
 		local landing = { name = "Testshire", c = 0, wx = -500, wy = -500, map = 9002, x = 75, y = 75 }
-		Polestar.Transit = { Now = function() return 0 end, Teleports = function()
+		HopHopQuest.Transit = { Now = function() return 0 end, Teleports = function()
 			return { { spell = 3561, name = "Teleport: Testshire", cast = 10, ready = 0, to = landing } } end }
 		-- The arrow on the spot by the landing (map 75,74); another of the goal's spots at (600, 600) (map 20,20).
 		local SPOTS = { { x = 75, y = 74, r = 50 }, { x = 20, y = 20, r = 50 } }
@@ -308,7 +308,7 @@ fn issue_1823_in_or_near_one_of_a_goal_s_spawn_areas_the_way_to_another_is_walke
 		r.away = spiders(600, -600, SPOTS)               -- farther than 100 yd from every spot
 		r.single = spiders(600, 600, nil)                -- a target with one place
 		-- No teleport; flights known: from the spot beside West Hold (0, 700) to the one beside East Hold (0, -780).
-		Polestar.Transit = nil
+		HopHopQuest.Transit = nil
 		known(1, 2)
 		r.flight = spiders(0, 700, { { x = 89, y = 50, r = 40 }, { x = 15, y = 50, r = 40 } }, 89, 50)
 		emit(r)"#);
@@ -384,7 +384,7 @@ fn a_portal_that_asks_for_an_item_is_taken_only_with_it_in_the_bags_2156() {
 
 // #1741: a turn-in through the walk-in portal, with the game's waypoint mirrored (nav.blizzardWaypoint), walked
 // to the portal, through it and on. `waypoint_ui`: Waypoint UI's public API (WaypointUIAPI.Navigation) is
-// loaded, recording what Polestar asks of it and of the game's quest tracking.
+// loaded, recording what HopHopQuest asks of it and of the game's quest tracking.
 fn portal_turn_in_mirrored(waypoint_ui: bool) -> Value {
 	let api = if waypoint_ui {
 		r#"WaypointUIAPI = { Navigation = {
@@ -397,7 +397,7 @@ fn portal_turn_in_mirrored(waypoint_ui: bool) -> Value {
 	};
 	run(&format!(
 		r#"
-		Polestar.Set("nav.navRouting", false) -- mirror the compass on the two fictional streets
+		HopHopQuest.Set("nav.navRouting", false) -- mirror the compass on the two fictional streets
 		local calls, current, tracked = {{}}, nil, 0
 		{api}
 		C_QuestLog = C_QuestLog or {{}}
@@ -405,7 +405,7 @@ fn portal_turn_in_mirrored(waypoint_ui: bool) -> Value {
 		C_QuestLog.GetNextWaypoint = function() return 9001, 0.8, 0.6 end
 		C_SuperTrack.SetSuperTrackedQuestID = function(q) tracked = q; calls[#calls + 1] = {{ "quest", q }} end
 		C_SuperTrack.GetSuperTrackedQuestID = function() return tracked end
-		Polestar.Set("nav.blizzardWaypoint", true)
+		HopHopQuest.Set("nav.blizzardWaypoint", true)
 		N.RegisterTravelData({{ portals = {{ {{ id = "gate", name = "Far Gate portal", seconds = 5,
 			a = {{ "West Portal", 0, 0, 900, 9000, 5, 50 }}, b = {{ "Far Gate", 1, 0, -400, 9001, 90, 50 }} }} }} }})
 		nav.place(0, 850)
@@ -449,9 +449,9 @@ fn issue_1741_without_waypoint_ui_the_game_s_pin_stays_on_the_target() {
 fn portal_turn_in_with_tomtom(arrow: bool) -> Value {
 	run(&format!(
 		r#"
-		Polestar.Set("nav.navRouting", false)
+		HopHopQuest.Set("nav.navRouting", false)
 		nav.withTomTom()
-		Polestar.Set("nav.useTomTomArrow", {arrow})
+		HopHopQuest.Set("nav.useTomTomArrow", {arrow})
 		N.RegisterTravelData({{ portals = {{ {{ id = "gate", name = "Far Gate portal", seconds = 5,
 			a = {{ "West Portal", 0, 0, 900, 9000, 5, 50 }}, b = {{ "Far Gate", 0, 0, -400, 9000, 70, 50 }} }} }} }})
 		nav.place(0, 850)
@@ -629,7 +629,7 @@ fn t_11_after_skipping_the_hearthstone_a_class_teleport_is_still_planned() {
 		nav.items[6948] = 1
 		nav.bind = "Testshire Inn"
 		nav.useTravelWorld(nil, 400)
-		Polestar.Transit = {
+		HopHopQuest.Transit = {
 			Now = function() return 0 end,
 			Teleports = function() return { { spell = 3561, name = "Teleport: Testshire", cast = 10, ready = 500,
 				to = { name = "Testshire", c = 0, wx = -480, wy = -690, map = 9000, x = 84.5, y = 74 } } } end,
@@ -663,7 +663,7 @@ fn t_2_3_no_flight_leg_lands_at_or_passes_through_an_unknown_flight_master_the_k
 		target(0, -890, "South")
 		r.unknownMiddle = route()
 		r.unknownStops = stopsOf()
-		Polestar.CharState().flags.taxi[2] = true      -- learned in place, as the client does
+		HopHopQuest.CharState().flags.taxi[2] = true      -- learned in place, as the client does
 		target(0, -890, "South")
 		r.known = route()
 		r.stops = stopsOf()
@@ -720,13 +720,13 @@ fn review_p0_1_a_timetable_that_raises_or_answers_nonsense_never_breaks_planning
 	let out = run(r#"
 		local r = {}
 		nav.place(0, 0, 1)
-		Polestar.Transit = { Now = function() return 0 end, NextDeparture = function() error("stops[0]") end }
+		HopHopQuest.Transit = { Now = function() return 0 end, NextDeparture = function() error("stops[0]") end }
 		target(-800, 100, "Docks quest")
 		r.raises = leg("boat") and leg("boat").seconds
-		Polestar.Transit = { Now = function() return 0 end, NextDeparture = function() return 0 / 0, 60 end }
+		HopHopQuest.Transit = { Now = function() return 0 end, NextDeparture = function() return 0 / 0, 60 end }
 		target(-800, 100, "Docks quest")
 		r.nan = leg("boat") and leg("boat").seconds
-		Polestar.Transit = { Now = function() return 0 end, NextDeparture = function() return -5, 60 end }
+		HopHopQuest.Transit = { Now = function() return 0 end, NextDeparture = function() return -5, 60 end }
 		target(-800, 100, "Docks quest")
 		r.negative = leg("boat") and leg("boat").seconds
 		emit(r)"#);
@@ -737,12 +737,12 @@ fn review_p0_1_a_timetable_that_raises_or_answers_nonsense_never_breaks_planning
 fn security_m3_shared_times_replan_only_a_route_using_the_changed_service_at_most_every_20_s_own_rides_at_once() {
 	let out = run(r#"
 		local r, plans = {}, 0
-		Polestar.On("ROUTE_CHANGED", function() plans = plans + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() plans = plans + 1 end)
 		nav.place(0, 0, 1)
 		target(-800, 100, "Docks quest")
 		local function count(changed, own)
 			local before = plans
-			Polestar.Fire("NAV_TRANSIT", changed, own)
+			HopHopQuest.Fire("NAV_TRANSIT", changed, own)
 			return plans - before
 		end
 		stub.advance(30)
@@ -754,7 +754,7 @@ fn security_m3_shared_times_replan_only_a_route_using_the_changed_service_at_mos
 		r.tooSoon = count({ ["boat-test"] = "boat" })
 		local before = plans
 		stub.advance(21)
-		Polestar.Nav.Refresh()
+		HopHopQuest.Nav.Refresh()
 		r.owed = plans - before
 		emit(r)"#);
 	assert_eq!(out, json!({ "other": 0, "used": 1, "tooSoon": 0, "own": 1, "all": 1, "owed": 1 }));
@@ -768,7 +768,7 @@ fn review_p2_4_progress_counts_a_ride_flight_or_hearth_down_from_when_it_became_
 		nav.useTravelWorld(nil, 400)
 		nav.place(0, 0, 1)
 		target(-520, -690, "Innkeeper quest")
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		local a = T.Progress()
 		stub.advance(5)
 		local b = T.Progress()
@@ -783,7 +783,7 @@ fn review_p2_5_the_arrow_eta_adds_the_1_25_detour_only_to_straight_distances_not
 		known(1, 2)
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		local legs = N.GetRoute()
 		local rest = legs[1].rest
 		emit({ T.Remaining(70, true) - rest, T.Remaining(70) - rest })"#);
@@ -794,7 +794,7 @@ fn review_p2_5_the_arrow_eta_adds_the_1_25_detour_only_to_straight_distances_not
 fn review_p2_6_skipping_a_teleport_a_flight_or_a_ride_plans_the_rest_of_the_way_without_it() {
 	let out = run(&r#"
 		local r = {}
-		Polestar.Transit = { Now = function() return 0 end, Teleports = function() return { @TELEPORT@ } end }
+		HopHopQuest.Transit = { Now = function() return 0 end, Teleports = function() return { @TELEPORT@ } end }
 		nav.place(0, 0, 1)
 		target(-500, -480, "Quest")
 		r.teleport = route()[1]
@@ -802,7 +802,7 @@ fn review_p2_6_skipping_a_teleport_a_flight_or_a_ride_plans_the_rest_of_the_way_
 		r.afterTeleport = route()[1]
 		target(-500, -470, "Other")
 		r.otherTarget = route()[1]
-		Polestar.Transit = nil
+		HopHopQuest.Transit = nil
 		known(1, 2)
 		nav.place(0, 790)
 		target(0, -780, "Kobolds")
@@ -826,7 +826,7 @@ fn review_p2_6_skipping_a_teleport_a_flight_or_a_ride_plans_the_rest_of_the_way_
 // the planner to read it again.
 const TIMER: &str = r#"
 		local running = false
-		Polestar.Compat.QuestTimerRunning = function() return running end
+		HopHopQuest.Compat.QuestTimerRunning = function() return running end
 		local function timer(on)
 			running = on
 			stub.fire("QUEST_LOG_UPDATE")
@@ -837,7 +837,7 @@ fn issue_1327_no_class_teleport_while_a_quest_timer_runs_it_comes_back_when_the_
 	let out = run(&r#"
 		@TIMER@
 		local r = {}
-		Polestar.Transit = { Now = function() return 0 end, Teleports = function() return { @TELEPORT@ } end }
+		HopHopQuest.Transit = { Now = function() return 0 end, Teleports = function() return { @TELEPORT@ } end }
 		nav.place(0, 0, 1)
 		target(-500, -480, "Quest")
 		r.free = route()[1]
@@ -887,7 +887,7 @@ fn issue_1327_no_hearthstone_while_a_quest_timer_runs_it_comes_back_when_the_tim
 fn an_escort_walks_no_hearthstone_and_no_ride_until_it_ends() {
 	let out = run(r#"
 		local running = false
-		Polestar.Engine = { EscortRunning = function() return running end }
+		HopHopQuest.Engine = { EscortRunning = function() return running end }
 		local function escort(on)
 			running = on
 			stub.fire("QUEST_LOG_UPDATE")
@@ -989,7 +989,7 @@ fn second_review_p2_api_estimate_answers_busy_past_the_budget_and_a_number_the_n
 		emit(r)"#);
 	assert_eq!(out["first"], true, "the frame's first estimate is planned");
 	assert_eq!(out["busy"], json!([true, "busy"]), "no straight line stands in for it");
-	assert_eq!(out["internal"], true, "Polestar's own estimates are never refused");
+	assert_eq!(out["internal"], true, "HopHopQuest's own estimates are never refused");
 	assert_eq!(out["nextFrame"], true);
 }
 
@@ -1004,7 +1004,7 @@ fn second_review_p3_the_arrow_and_the_panel_count_down_alike_while_waiting_at_a_
 		local s = T.Progress()
 		local secs = math.floor(T.Remaining(nil) + 0.5)
 		emit({ kind = leg.kind, waited = before - T.Remaining(nil), agree = T.Remaining(nil) - (s + leg.rest),
-			mode = Polestar.Nav.arrow.GetMode(), eta = Polestar.Nav.arrow.etaText:GetText(),
+			mode = HopHopQuest.Nav.arrow.GetMode(), eta = HopHopQuest.Nav.arrow.etaText:GetText(),
 			want = string.format("%d:%02d total", math.floor(secs / 60), secs % 60) })"#);
 	assert_eq!(out["kind"], "boat");
 	assert_eq!(out["waited"], 20);
@@ -1022,7 +1022,7 @@ fn second_review_p3_a_flight_counts_down_from_take_off_not_from_reaching_the_fli
 		local leg = T.CurrentLeg()
 		stub.advance(30)                       -- talking to the flight master
 		nav.taxi = true
-		Polestar.Nav.Refresh()
+		HopHopQuest.Nav.Refresh()
 		stub.advance(10)
 		emit({ kind = leg.kind, seconds = leg.seconds, left = T.Progress(), remaining = T.Remaining(nil) - leg.rest })"#);
 	assert_eq!(out["kind"], "fly");
@@ -1035,11 +1035,11 @@ fn second_review_p3_a_flight_counts_down_from_take_off_not_from_reaching_the_fli
 #[test]
 fn review_p3_10_the_arrow_dial_shows_the_leg_s_own_glyph_for_a_teleport() {
 	let out = run(&r#"
-		Polestar.Transit = { Now = function() return 0 end, Teleports = function() return { @TELEPORT@ } end }
+		HopHopQuest.Transit = { Now = function() return 0 end, Teleports = function() return { @TELEPORT@ } end }
 		nav.place(0, 0, 1)
 		target(-500, -480, "Quest")
 		stub.advance(0.2)
-		local A = Polestar.Nav.arrow
+		local A = HopHopQuest.Nav.arrow
 		emit({ A.GetMode(), (A.legIcon:GetTexture() or ""):match("[^\\]+$") })"#
 		.replace("@TELEPORT@", TELEPORT));
 	assert_eq!(out, json!(["instruction", "icon-use"]));

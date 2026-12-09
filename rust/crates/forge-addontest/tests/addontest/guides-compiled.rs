@@ -1,4 +1,4 @@
-//! The committed addon/Polestar_Guides/Guides.lua and its faction parts (Polestar_Guides_Alliance, _Horde),
+//! The committed addon/HopHopQuest_Guides/Guides.lua and its faction parts (HopHopQuest_Guides_Alliance, _Horde),
 //! loaded the way the game loads them, hold what `compile` writes from the .guide sources: every goal inside
 //! its step's `goals`, every goal a kind the engine knows, and per guide the source's steps with their goal
 //! kinds and quests in order. A hunk of Guides.lua spliced by hand can break that and still be valid Lua: a
@@ -20,7 +20,7 @@ use std::sync::OnceLock;
 const HINT: &str = "Guides.lua comes from `forge guide compile`, never a hand edit (CONTRIBUTING.md, \"Fixing a guide\")";
 
 fn pack_dir() -> PathBuf {
-	addons_dir().join("Polestar_Guides")
+	addons_dir().join("HopHopQuest_Guides")
 }
 
 fn official_dir() -> PathBuf {
@@ -90,7 +90,7 @@ fn lua_str(s: &str) -> String {
 }
 
 const LOAD_SCRIPT: &str = r#"
-local G = Polestar.Guides
+local G = HopHopQuest.Guides
 local r = G.Pack("guides")
 local problems = {}
 for _, p in ipairs(r and r.problems or {}) do problems[#problems + 1] = p.message end
@@ -100,10 +100,10 @@ local GOAL_KEYS = { @GOAL_KEYS@ }
 -- Format 8 writes a goal's spots as one string.
 GOAL_KEYS.spotsPacked = true
 local raw = {}
-local register = Polestar.RegisterGuide
-Polestar.RegisterGuide = function(def) raw[#raw + 1] = def end
+local register = HopHopQuest.RegisterGuide
+HopHopQuest.RegisterGuide = function(def) raw[#raw + 1] = def end
 for _, f in ipairs({ @GUIDES_LUA@ }) do dofile(f) end
-Polestar.RegisterGuide = register
+HopHopQuest.RegisterGuide = register
 
 local function isIndex(k, n) return type(k) == "number" and k >= 1 and k <= n and k % 1 == 0 end
 local function goalShaped(v)
@@ -171,11 +171,11 @@ fn str_of(v: &Value) -> String {
 	v.as_str().map(String::from).unwrap_or_else(|| v.to_string())
 }
 
-// The pack in `dir` and its faction parts beside it (Polestar_Guides_Alliance, _Horde), as (addon, folder).
+// The pack in `dir` and its faction parts beside it (HopHopQuest_Guides_Alliance, _Horde), as (addon, folder).
 fn pack_parts(dir: &Path) -> Vec<(String, PathBuf)> {
-	let mut out = vec![("Polestar_Guides".to_string(), dir.to_path_buf())];
+	let mut out = vec![("HopHopQuest_Guides".to_string(), dir.to_path_buf())];
 	for f in forge_guide::project::FACTION_PARTS {
-		let name = forge_guide::project::part_addon("Polestar_Guides", f);
+		let name = forge_guide::project::part_addon("HopHopQuest_Guides", f);
 		let part = dir.parent().unwrap().join(&name);
 		if part.exists() {
 			out.push((name, part));
@@ -184,14 +184,14 @@ fn pack_parts(dir: &Path) -> Vec<(String, PathBuf)> {
 	out
 }
 
-// Loads Polestar's core, the pack in `dir` and its faction parts through the real registry, then runs their
+// Loads HopHopQuest's core, the pack in `dir` and its faction parts through the real registry, then runs their
 // Guides.lua again with RegisterGuide capturing each table as written, and walks those.
 fn load(dir: &Path) -> Loaded {
 	let goal_keys = GOAL_KEYS.iter().map(|k| format!("[{}] = true", lua_str(k))).collect::<Vec<_>>().join(", ");
 	let parts = pack_parts(dir);
 	let files = parts.iter().map(|(_, d)| lua_str(&d.join("Guides.lua").to_string_lossy())).collect::<Vec<_>>().join(", ");
 	let script = LOAD_SCRIPT.replace("@GOAL_KEYS@", &goal_keys).replace("@GUIDES_LUA@", &files);
-	let mut addons = vec![Addon::files("Polestar", &["Core/Core.xml"])];
+	let mut addons = vec![Addon::files("HopHopQuest", &["Core/Core.xml"])];
 	addons.extend(parts.iter().map(|(n, d)| Addon::dir(n, d.clone())));
 	let out = emitted(&RunAddon { addons, script, ..Default::default() });
 	let (registry, guides) = out.split_first().expect("the registry's line");
@@ -253,7 +253,7 @@ fn setup() -> (&'static Sources, &'static Loaded) {
 }
 
 #[test]
-fn the_committed_polestar_guides_registers_every_guide_with_no_problems() {
+fn the_committed_hophopquest_guides_registers_every_guide_with_no_problems() {
 	let (_, committed) = setup();
 	assert!(committed.steps.len() > 100, "found {} guides", committed.steps.len());
 	assert_eq!(committed.problems, Vec::<String>::new(), "{HINT}");
@@ -266,7 +266,7 @@ fn every_compiled_goal_sits_in_its_step_s_goals_and_is_a_kind_the_engine_knows()
 }
 
 // Contributors leave Guides.lua to the maintainer, who recompiles it after a guide change merges
-// (CONTRIBUTING.md, `polestar regen`), so a pull request that changes a guide is out of step here until then:
+// (CONTRIBUTING.md, `hophopquest regen`), so a pull request that changes a guide is out of step here until then:
 // noted, not failed. The two checks above still fail a hand-edited file.
 #[test]
 fn every_compiled_guide_has_its_source_s_steps_goal_kinds_and_quests() {
@@ -274,7 +274,7 @@ fn every_compiled_guide_has_its_source_s_steps_goal_kinds_and_quests() {
 	let stale = diff(&committed.steps, sources);
 	if !stale.is_empty() {
 		eprintln!(
-			"Guides.lua is behind guides/ in {} place(s); the maintainer runs `node tools/polestar.js regen` after merge:\n{}",
+			"Guides.lua is behind guides/ in {} place(s); the maintainer runs `node tools/hophopquest.js regen` after merge:\n{}",
 			stale.len(),
 			stale.iter().take(10).cloned().collect::<Vec<_>>().join("\n")
 		);
@@ -297,11 +297,11 @@ fn copy_dir(from: &Path, to: &Path) {
 // The two hand-splice shapes this test exists for, made from a copy of the committed files: each must fail the
 // checks above. `edit` returns the id of the guide it broke (in the pack's own Guides.lua).
 fn broken_copy(edit: impl FnOnce(&mut Vec<String>) -> String) -> (TempDir, PathBuf, String) {
-	let tmp = TempDir::new("polestar-guides-");
+	let tmp = TempDir::new("hophopquest-guides-");
 	for (name, from) in pack_parts(&pack_dir()) {
 		copy_dir(&from, &tmp.path().join(name));
 	}
-	let dir = tmp.path().join("Polestar_Guides");
+	let dir = tmp.path().join("HopHopQuest_Guides");
 	let file = dir.join("Guides.lua");
 	let mut lines: Vec<String> = std::fs::read_to_string(&file).unwrap().split('\n').map(String::from).collect();
 	let id = edit(&mut lines);

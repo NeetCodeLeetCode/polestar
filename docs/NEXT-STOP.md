@@ -1,6 +1,6 @@
 # Next stop
 
-`ns.NextStop` (`addon/Polestar/Core/NextStop.lua`) ranks places by XP for each minute.
+`ns.NextStop` (`addon/HopHopQuest/Core/NextStop.lua`) ranks places by XP for each minute.
 A place is a hub, a zone or a dungeon. The file holds plain numbers: no game calls, no settings read.
 
 ## Rank
@@ -36,7 +36,7 @@ shows a few frames later than a look that made every plan at once, never at anot
 - A level-range guide must be open, and "Suggest the next stop" (`behavior.nextStop`, on by default) must be on. Autopilot may be on or off.
 - The guide's own arrow must be 5 minutes away or more. Nearer, the guide has work here.
 - No card while the open guide fits your level and its arrow is in your zone, however far its next goal is.
-- The card shows once for each place and level. Never in combat or while Polestar is hidden.
+- The card shows once for each place and level. Never in combat or while HopHopQuest is hidden.
 - Go starts a trip to the place's givers (`Nav.StartTrip`). "Back to the guide" ends it. With Autopilot off, the card asks once and moves the arrow only on Go. With Autopilot on, the trip goes by itself and a notice has a Back button.
 - The trip visits each giver of the place's quests, nearest first (`Places.Stops`). On arrival a chat line says what to
   pick up. The arrow stays on the giver until its quests are in the log, 90 seconds pass, or you walk off. Then it goes to

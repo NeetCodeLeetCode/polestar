@@ -181,13 +181,13 @@ return {
 	-- {npc:5497} Jennea Cannon
 	["The level 60 books: {npc:5497}"] = "60级书籍：{npc:5497}",
 	-- {npc:5497} Jennea Cannon · {npc:211033} Garion Wendell · {item:228132} Undead Potatoes · {item:228138} The Knight and the Lady · {item:228140} Scourge: Undead Menace or Misunderstood?
-	["{npc:5497}, the mage trainer beside {npc:211033} in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in {item:228132}, {item:228138} and {item:228140} the same way (their quests are not in Polestar's data yet)."] = "巫师圣殿内、{npc:211033}旁的法师训练师{npc:5497}会收取60级书籍：只要书在背包里，她就会提供对应任务。{item:228132}、{item:228138}和{item:228140}也按同样方式交还（这些任务暂未收录在Polestar数据中）。",
+	["{npc:5497}, the mage trainer beside {npc:211033} in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in {item:228132}, {item:228138} and {item:228140} the same way (their quests are not in HopHopQuest's data yet)."] = "巫师圣殿内、{npc:211033}旁的法师训练师{npc:5497}会收取60级书籍：只要书在背包里，她就会提供对应任务。{item:228132}、{item:228138}和{item:228140}也按同样方式交还（这些任务暂未收录在HopHopQuest数据中）。",
 
 	-- Step 43: The level 60 books: Oran Snakewrithe
 	-- {npc:7825} Oran Snakewrithe
 	["The level 60 books: {npc:7825}"] = "60级书籍：{npc:7825}",
 	-- {npc:7825} Oran Snakewrithe · {npc:211022} Owen Thadd · {object:36082} Magic Quarter
-	["{npc:7825}, beside {npc:211022} in the {object:36082}, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (Polestar cannot track these quests for the Horde yet)."] = "{object:36082}里、{npc:211022}旁边的{npc:7825}接收60级书籍：背包里有相应书籍时，就会提供对应任务。一本一本接受并交还（Polestar 暂时无法为部落追踪这些任务）。",
+	["{npc:7825}, beside {npc:211022} in the {object:36082}, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (HopHopQuest cannot track these quests for the Horde yet)."] = "{object:36082}里、{npc:211022}旁边的{npc:7825}接收60级书籍：背包里有相应书籍时，就会提供对应任务。一本一本接受并交还（HopHopQuest 暂时无法为部落追踪这些任务）。",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Lost books and scrolls all over the world: each pays experience at the library, and enough of them earn a {quest:78150} reward."] = "世界各地散落着书籍和卷轴：交给图书馆可获得经验，交够数量后还可领取{quest:78150}奖励。",
