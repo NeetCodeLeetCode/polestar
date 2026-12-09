@@ -136,6 +136,7 @@ Rules, each pinned by `tests/rename-old-name.test.js` and `tests/addontest/old-n
 3. Logs (Recorder, Diagnostics, SessionLog, Arcade) keep their text as it is.
 4. The old table is not changed. A stub keeps it as a way back.
 5. Key binds move once per character with `GetBindingKey`, `SetBinding` and `SaveBindings`. A flag in the character's saved table records it.
+   The stubs `Polestar` and `Polestar_Recorder` keep a `Bindings.xml`, because the old folders had one. The client caches that file and warns when it is gone.
 6. TOC keys read through `HopHopQuest.OldName.Meta`. A skin or pack with `X-Polestar-Skin` keeps working.
 7. The global `Polestar` is the same table as `HopHopQuest`, for add-ons written against it.
 

@@ -7,3 +7,5 @@
 ## LoadOnDemand: 1
 ## SavedVariables: PolestarRecorderDB
 ## SavedVariablesPerCharacter: PolestarRecorderCharDB
+Names.lua
+Bindings.xml
