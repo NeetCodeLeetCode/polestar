@@ -5043,15 +5043,18 @@ function Spots.campYards(goal, s, units)
 	return units * CM.extraYards(n)
 end
 
--- The spot of the two that the player works first: `best` (the soonest done, Spots.campYards) unless the nearest
--- spot `near` lies on the way to it, within Spots.SWITCH yards of the straight walk: work the player passes comes first
--- and never waits for a walk back (the A to B walk: bear camps beside the way, the first one smaller than the next,
--- were walked past and fetched after B). `nearD`, `bestD`: yards to their edges. -> the spot, its yards.
-function Spots.firstOf(goal, near, nearD, best, bestD)
+-- The spot of a camp the player enters first: `best` (the soonest done, Spots.campYards) unless the nearest spot `near`
+-- lies in the same camp, within the model's cluster of best's edge. A camp is its cluster: the density that ranks it
+-- is there from either side, so the near side comes first and nothing is walked past (the A to B walk: bear camps 160
+-- yd apart beside the way, the first skipped for the denser middle and fetched after B). A nearer spot of another camp
+-- does not: the walk there and its own kills cost what the weight counted (a fresh gnome warlock took 6 kills at a
+-- camp of 1 that way). `nearD`, `bestD`: yards to their edges. -> the spot, its yards.
+function Spots.entry(goal, near, nearD, best, bestD)
 	if not (near and best and nearD and bestD) or near == best or nearD >= bestD then return best, bestD end
-	local w = Spots.world[near]
-	local between = w and Spots.edge(goal, best, w[1], w[2], w[3])
-	if between and nearD + (near.r or 0) + between - bestD <= Spots.SWITCH then return near, nearD end
+	local CM, w = ns.Course.CampModel, Spots.world[near]
+	local apart = CM and w and Spots.edge(goal, best, w[1], w[2], w[3])
+	-- In best's camp, and on the walk to it: within Spots.SWITCH yards of the straight way.
+	if apart and apart <= CM.cluster and nearD + (near.r or 0) + apart - bestD <= Spots.SWITCH then return near, nearD end
 	return best, bestD
 end
 
@@ -5215,8 +5218,8 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- nearer; with none fresh, to the one visited longest ago. Searched spots and points move on at once.
 	local worn = curWorn and (spread or stale or nearer or Spots.hopsTo(stale, bestD))
 	if best and (moveOn or not cur or worn or not curD or nearer or capped) then new = best end
-	-- A fresh spot the walk to the pick passes comes first (Spots.firstOf).
-	if near and new and c and units > 0 then new = Spots.firstOf(goal, near, nearD, new, Spots.edge(goal, new, c, px, py)) end
+	-- The near side of the picked camp first (Spots.entry).
+	if near and new and c and units > 0 then new = Spots.entry(goal, near, nearD, new, Spots.edge(goal, new, c, px, py)) end
 	new = new or spots[1]
 	if new == cur then return false, stale end
 	if cur and c and not moveOn and not exact and not capped and Spots.holds(goal, c, px, py, now) then return false, stale end
@@ -9986,7 +9989,7 @@ end
 function Own.fieldDistance(goal, c, px, py, top, centre)
 	local now, places = GetTime(), false
 	local units = goal.spots and Spots.campUnits(goal) or 0
-	-- Per kind (every spot; spots at the player's level): the soonest done and the nearest, then Spots.firstOf.
+	-- Per kind (every spot; spots at the player's level): the soonest done and the nearest, then Spots.entry.
 	local all, lvl = {}, {}
 	local function note(r, s, d)
 		local k = d + Spots.campYards(goal, s, units)
@@ -9995,7 +9998,7 @@ function Own.fieldDistance(goal, c, px, py, top, centre)
 	end
 	local function value(r)
 		if not r.s then return nil end
-		local s = Spots.firstOf(goal, r.n, r.nd, r.s, r.d)
+		local s = Spots.entry(goal, r.n, r.nd, r.s, r.d)
 		if s == r.s then return r.k end
 		return r.nd + Spots.campYards(goal, s, units)
 	end
@@ -10051,7 +10054,7 @@ function Own.fieldPoint(goal, c, px, py, top, led)
 			if spot == chosen and d then held = spot end
 		end
 	end
-	best = held or Spots.firstOf(goal, near, nearD, best, bestE)
+	best = held or Spots.entry(goal, near, nearD, best, bestE)
 	local world = best and Spots.world[best]
 	if world then return best, world[2], world[3] end
 	return nil
@@ -21219,7 +21222,11 @@ function Own.hereAimAt(cur)
 	-- A line here by its mob or NPC in sight leads to where the player stands (Own.hereSeenAt).
 	cur.seenAt = Own.hereSeenAt(cur)
 	-- The arrow leads to the spot the row measures to, until it is reached.
-	if not cur.seenAt and cur.spot and cur.goal.spots then Spots.chosen[cur.goal], Spots.pinned[cur.goal] = cur.spot, cur.spot end
+	-- That camp is the one the line was weighed by (on the way, Own.hereDistance): no camp weight moves it while it holds
+	-- (Spots.byHand), so side work on the walk is done at the camps the walk passes.
+	if not cur.seenAt and cur.spot and cur.goal.spots then
+		Spots.chosen[cur.goal], Spots.pinned[cur.goal], Spots.byHand[cur.goal] = cur.spot, cur.spot, cur.spot
+	end
 	if not waypointOf(cur.g, cur.goal, cur.seenAt, cur.s) then return false end
 	aim, cur.since = cur.goal, GetTime()
 	return true

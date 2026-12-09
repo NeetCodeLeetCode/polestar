@@ -606,7 +606,9 @@ fn a_spawn_spot_holds_while_the_player_is_on_another_continent_and_is_picked_afr
 			E.GetStepView(2) -- shown ahead ("Then:"): its spot is picked from Durotar
 			stub.world.moveTo(1429, 80, 50)
 			stub.world.accept(5, {}); flush()
-			r.start = E.GetWaypoint().x -- the step starts: picked from where the player stands
+			-- the step starts: picked from where the player stands, not from Durotar (spot 1 at 20): the camp of 2 at 60 over
+			-- the camp of 1 the player stands in, for 10 kills (Spots.campYards)
+			r.start = E.GetWaypoint().x
 			stub.world.moveTo(1411, 50, 50)
 			local seen = {}
 			for i = 1, 4 do stub.advance(0.6); seen[i] = E.GetWaypoint().x end
@@ -614,8 +616,8 @@ fn a_spawn_spot_holds_while_the_player_is_on_another_continent_and_is_picked_afr
 			emit(r)
 		"#,
 	);
-	assert_eq!(out["start"], 80);
-	assert_eq!(out["away"], json!([80, 80, 80, 80]));
+	assert_eq!(out["start"], 60);
+	assert_eq!(out["away"], json!([60, 60, 60, 60]));
 }
 
 // #221: a turn-in in a step of its own after an `optional` accept (Croaky's Head: the head drops on the murloc
