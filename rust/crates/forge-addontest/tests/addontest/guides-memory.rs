@@ -318,7 +318,7 @@ local ids = {{ "forever/class/druid/t-shelf", "forever/professions/t-shelf" }}
 local out = {{}}
 for _, id in ipairs(ids) do
 	local s = {{ registered = state(id) }}
-	HopHopQuest.Unlocks.For(7)
+	HopHopQuest.Unlocks.BuildNow()
 	s.looked = state(id)
 	E.SetGuide(id)
 	local g = E.GetGuide()
@@ -502,7 +502,7 @@ local def = G.Get("joe-routes/durotar")
 local deferred = def ~= nil and rawget(def, "steps") == nil and G.StepsDeferred(def)
 local reads, read = 0, G.Steps
 G.Steps = function(d) if d == def then reads = reads + 1 end return read(d) end
-HopHopQuest.Unlocks.For(7)
+HopHopQuest.Unlocks.BuildNow()
 HopHopQuest.Closes.For(7)
 G.Steps = read
 local released = reads > 0 and rawget(def, "steps") == nil
