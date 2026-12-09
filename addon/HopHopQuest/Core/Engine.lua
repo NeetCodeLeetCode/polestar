@@ -20693,6 +20693,7 @@ function Own.hereTick(c, px, py)
 		local t0 = Stats.Begin()
 		Own.hereLater()
 		Stats.End("While-here rebuild", t0)
+		return false
 	end
 	if Own.hereOnN == 0 and Own.hereAllN == 0 and Own.hereFlyN == 0 and Own.hereGatherN == 0 and Own.hereVendorN == 0 and Own.hereTabN == 0 then
 		Own.hereWideTick()
