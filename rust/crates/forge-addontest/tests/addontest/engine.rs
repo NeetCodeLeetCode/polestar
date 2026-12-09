@@ -924,11 +924,12 @@ fn the_field_route_keeps_the_left_arm_before_heading_right_and_moves_on_when_it_
 
 #[test]
 fn a_kill_goal_with_spawn_areas_points_at_the_area_nearest_the_player_switching_only_once_another_is_clearly_nearer() {
-	// Elwynn here is 30 yd per map percent across: the two areas are 600 yd apart, radius 30.
+	// Elwynn here is 30 yd per map percent across: the two areas are 600 yd apart, radius 30. Both camps hold 5 spawns, so
+	// their camp walk is the same (Spots.campYards) and the yards alone decide.
 	const SPOTS: &str = r#"
 HopHopQuest.RegisterGuide({ id = "test/spots", pack = "test", title = "Spots", zone = 1429, steps = {
 	{ goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 40, y = 50,
-		spots = { { x = 40, y = 50, r = 30, n = 5 }, { x = 60, y = 50, r = 30, n = 4 } } } } },
+		spots = { { x = 40, y = 50, r = 30, n = 5 }, { x = 60, y = 50, r = 30, n = 5 } } } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
 "#;
@@ -1003,7 +1004,8 @@ fn an_area_objective_walks_a_circuit_a_visited_spot_is_skipped_for_a_while_the_n
 			at(80)   -- searching the third
 			at(50)   -- all visited: the one visited longest ago
 			stub.advance(400)
-			at(55)   -- visits forgotten: the nearest again
+			at(55)   -- visits forgotten: the nearest again (the camp of 3 at 20 is done sooner, and the camp of 2 at 40
+			         -- lies on the way to it: Spots.firstOf)
 			local v = E.GetStepView(1).goals[1]
 			emit({ first = first, seen = seen, view = { v.spots, v.spread, v.x } })
 		"#,

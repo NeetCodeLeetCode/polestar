@@ -242,6 +242,8 @@ SCN.rule("on-the-way-agrees",
 -- Work whose nearest camp adds no more than SCN.ALL_BUT_ON_WAY yards to the straight walk to where the arrow leads is on the
 -- way, whoever owns the guide's stop for it: a line that is one of the guide's own next stops was never weighed while the
 -- step reorder was on, and read "off the route" at 155 yd on the way (the Thousand Needles report of 2026-12-04).
+-- Work that alone costs more than the seconds limit is off by its work, not its walk (scenario.lua leaves it out):
+-- Raptor Thieves of a later step at a camp of 2, with the guide's own camp larger, costs 183 s more there.
 SCN.ALL_BUT_ON_WAY = 20
 SCN.rule("work-on-the-way-is-not-off",
 	"an objective line whose nearest camp adds only a few yards to the walk the arrow leads is never off the route in the On the way list",
