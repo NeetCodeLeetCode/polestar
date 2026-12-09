@@ -44,6 +44,8 @@ test('quest details show the existing HopHopQuest actions for the currently view
 			OnLogin = function(fn) fn() end,
 			-- Core/Init.lua's timer (loaded before UI/ in the TOC), through the stub C_Timer.
 			After = function(seconds, fn) return C_Timer.After(seconds, fn) end,
+			-- Core/Init.lua's handler wrapper (#5783): the handler itself, as with no probe running.
+			Hook = function(_, fn) return fn end,
 		}
 		local loadQuestLinks = assert(loadfile("addon/HopHopQuest/UI/QuestLinks.lua"))
 		loadQuestLinks("HopHopQuest", ns)

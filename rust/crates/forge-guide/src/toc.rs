@@ -7,12 +7,12 @@
 //! and the names of people and projects are kept as they are).
 //!
 //!   toc_lines(addon) -> ["## Title-deDE: ...", "## Notes-deDE: ...", ...]
-//!     for every locale (LOCALE_CODES order). addon: the folder name;
+//!     for every client locale (CLIENT_LOCALE_CODES order). addon: the folder name;
 //!     the language folders HopHopQuest_<locale> name their own language.
 
-use crate::locales::LOCALE_CODES;
+use crate::locales::CLIENT_LOCALE_CODES;
 
-/// Every HopHopQuest addon with fixed AddOns-list texts: (addon, titles, notes), each in LOCALE_CODES order.
+/// Every HopHopQuest addon with fixed AddOns-list texts: (addon, titles, notes), each in CLIENT_LOCALE_CODES order.
 static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 	(
 		"HopHopQuest",
@@ -180,6 +180,54 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 			"HopHopQuest 的一部分：自由模式（把你自己的任務當作指南）和繳交已完成任務的指南。開啟其中之一時載入。",
 		],
 	),
+	// The ground trail (#705): its painter and introduction, loaded when the trail is turned on or its introduction opens.
+	(
+		"HopHopQuest_GroundTrail",
+		["HopHopQuest-Bodenspur", "HopHopQuest: rastro en el suelo", "HopHopQuest: rastro en el suelo", "HopHopQuest : traînée au sol", "HopHopQuest 지면 길잡이", "HopHopQuest: rastro no chão", "HopHopQuest: след на земле", "HopHopQuest 地面轨迹", "HopHopQuest 地面軌跡"],
+		[
+			"Teil von HopHopQuest: die Bodenspur, Funken vor dir entlang deiner Route. Wird geladen, wenn du sie einschaltest.",
+			"Parte de HopHopQuest: el rastro en el suelo, destellos delante de ti a lo largo de tu ruta. Se carga al activarlo.",
+			"Parte de HopHopQuest: el rastro en el suelo, destellos delante de ti a lo largo de tu ruta. Se carga al activarlo.",
+			"Fait partie de HopHopQuest : la traînée au sol, des étincelles devant vous le long de votre itinéraire. Chargé quand vous l'activez.",
+			"HopHopQuest의 일부: 지면 길잡이, 경로를 따라 앞쪽 바닥에 반짝임을 그립니다. 켤 때 불러옵니다.",
+			"Parte do HopHopQuest: o rastro no chão, brilhos à sua frente ao longo da rota. Carregado ao ativá-lo.",
+			"Часть HopHopQuest: след на земле, искры впереди вдоль вашего маршрута. Загружается, когда вы его включаете.",
+			"HopHopQuest 的组成部分：地面轨迹，沿你的路线在前方地面上闪烁。开启时加载。",
+			"HopHopQuest 的一部分：地面軌跡，沿你的路線在前方地面上閃爍。開啟時載入。",
+		],
+	),
+	// The group finder: players on the same quests, loaded while it is on.
+	(
+		"HopHopQuest_GroupFinder",
+		["HopHopQuest-Gruppensuche", "HopHopQuest: buscador de grupo", "HopHopQuest: buscador de grupo", "HopHopQuest : recherche de groupe", "HopHopQuest 파티 찾기", "HopHopQuest: localizador de grupo", "HopHopQuest: поиск группы", "HopHopQuest 队伍查找", "HopHopQuest 隊伍搜尋"],
+		[
+			"Teil von HopHopQuest: findet Spieler, die es nutzen und an deinen Quests sind, um mit ihnen eine Gruppe zu bilden. Wird geladen, solange es eingeschaltet ist.",
+			"Parte de HopHopQuest: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.",
+			"Parte de HopHopQuest: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.",
+			"Fait partie de HopHopQuest : trouve les joueurs qui l'utilisent et font vos quêtes, pour grouper avec eux. Chargé tant qu'il est activé.",
+			"HopHopQuest의 일부: 같은 퀘스트를 하는 HopHopQuest 사용자를 찾아 함께 파티를 맺습니다. 켜져 있는 동안 불러옵니다.",
+			"Parte do HopHopQuest: encontra os jogadores que o usam e fazem suas missões, para formar grupo com eles. Carregado enquanto estiver ativado.",
+			"Часть HopHopQuest: находит игроков с HopHopQuest на ваших заданиях, чтобы собраться с ними в группу. Загружается, пока включён.",
+			"HopHopQuest 的组成部分：寻找正在做你的任务、同样使用它的玩家，与他们组队。开启时加载。",
+			"HopHopQuest 的一部分：尋找正在做你的任務、同樣使用它的玩家，與他們組隊。開啟時載入。",
+		],
+	),
+	// The Language setting's early copy (HopHopQuest_Language): loaded before HopHopQuest, so its files load in that language.
+	(
+		"HopHopQuest_Language",
+		["HopHopQuest-Sprache", "HopHopQuest: idioma", "HopHopQuest: idioma", "HopHopQuest : langue", "HopHopQuest 언어", "HopHopQuest: idioma", "HopHopQuest: язык", "HopHopQuest 语言", "HopHopQuest 語言"],
+		[
+			"Teil von HopHopQuest: hält die in den Einstellungen gewählte Sprache bereit, schon während HopHopQuest lädt, damit ganz HopHopQuest in ihr erscheint.",
+			"Parte de HopHopQuest: guarda el idioma elegido en la configuración para que HopHopQuest lo lea ya al cargarse y se muestre entero en él.",
+			"Parte de HopHopQuest: guarda el idioma elegido en la configuración para que HopHopQuest lo lea ya al cargarse y se muestre entero en él.",
+			"Fait partie de HopHopQuest : garde la langue choisie dans les réglages pour que HopHopQuest la lise dès son chargement et s'affiche entièrement dans cette langue.",
+			"HopHopQuest의 일부: 설정에서 고른 언어를 보관해 HopHopQuest가 불러오는 순간부터 읽게 하여, HopHopQuest 전체가 그 언어로 표시됩니다.",
+			"Parte do HopHopQuest: guarda o idioma escolhido nas configurações para que o HopHopQuest o leia já ao carregar e apareça todo nele.",
+			"Часть HopHopQuest: хранит язык, выбранный в настройках, чтобы HopHopQuest читал его уже при загрузке и весь отображался на нём.",
+			"HopHopQuest 的组成部分：保存在设置中选择的语言，让 HopHopQuest 加载时就能读取，使整个 HopHopQuest 都以该语言显示。",
+			"HopHopQuest 的一部分：保存在設定中選擇的語言，讓 HopHopQuest 載入時就能讀取，使整個 HopHopQuest 都以該語言顯示。",
+		],
+	),
 	// HopHopQuest's ten skins and the Atlas layout (one folder since 0.4.3, #3507): loaded with the first one used or
 	// listed.
 	(
@@ -275,9 +323,24 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 			"供皮膚作者參考的 HopHopQuest 範例皮膚（Moonlit）。不屬於 HopHopQuest 的發行版本。",
 		],
 	),
+	(
+		"HopHopQuest_trTR",
+		["HopHopQuest - Türkisch", "HopHopQuest - turco", "HopHopQuest - turco", "HopHopQuest - turc", "HopHopQuest - 터키어", "HopHopQuest - turco", "HopHopQuest - турецкий", "HopHopQuest - 土耳其语", "HopHopQuest - 土耳其語"],
+		[
+			"Oberfläche und Guide-Texte für HopHopQuest. Sprache: Türkisch. Es gibt keinen türkischen Client: wird mit HopHopQuests Spracheinstellung gewählt, die Spielnamen bleiben die des Clients.",
+			"Interfaz y textos de las guías de HopHopQuest. Idioma: turco. No hay cliente en turco: se elige con el ajuste de idioma de HopHopQuest y los nombres del juego siguen los del cliente.",
+			"Interfaz y textos de las guías de HopHopQuest. Idioma: turco. No hay cliente en turco: se elige con el ajuste de idioma de HopHopQuest y los nombres del juego siguen los del cliente.",
+			"Interface et textes des guides de HopHopQuest. Langue : turc. Il n'y a pas de client turc : se choisit avec le réglage de langue de HopHopQuest, les noms du jeu restent ceux du client.",
+			"HopHopQuest 인터페이스와 가이드 텍스트. 언어: 터키어. 터키어 클라이언트가 없으므로 HopHopQuest의 언어 설정에서 선택하며, 게임 이름은 클라이언트의 이름을 따릅니다.",
+			"Interface e textos dos guias do HopHopQuest. Idioma: turco. Não há cliente em turco: escolhido na configuração de idioma do HopHopQuest; os nomes do jogo continuam os do cliente.",
+			"Интерфейс и тексты гайдов HopHopQuest. Язык: турецкий. Турецкого клиента нет: выбирается в настройке языка HopHopQuest, названия из игры остаются как в клиенте.",
+			"HopHopQuest 的界面和指南文本。语言：土耳其语。没有土耳其语客户端：在 HopHopQuest 的语言设置中选择，游戏名称保持客户端的名称。",
+			"HopHopQuest 的介面與指南文字。語言：土耳其語。沒有土耳其語用戶端：在 HopHopQuest 的語言設定中選擇，遊戲名稱保持用戶端的名稱。",
+		],
+	),
 ];
 
-/// The per-language folders: (prefix, [(title, notes)] in LOCALE_CODES order), %1 the locale code, %2 the
+/// The per-language folders: (prefix, [(title, notes)] in CLIENT_LOCALE_CODES order), %1 the locale code, %2 the
 /// folder's language in this language. HopHopQuest_<locale> holds our guides' texts and the game's names in
 /// that language (`language_addon`).
 static PER_LANGUAGE: &[(&str, [(&str, &str); 9])] = &[(
@@ -324,15 +387,18 @@ pub const LANGUAGE_FILES: [&str; 4] = [INTERFACE_FILE, "Names.lua", "Subzones.lu
 
 /// <HopHopQuest_<locale>>.toc, written whole and alike by `forge guide compile` (Texts.lua), `forge data
 /// names` (Names.lua) and `forge data subzones` (Subzones.lua), so any may run first. `version`: the
-/// release's.
+/// release's. A language with no game client (trTR) has no names or subzones: its folder holds the
+/// interface strings and the guide texts, and the Language setting loads it.
 pub fn language_toc(locale: &str, iface: &str, version: &str) -> String {
 	let language = crate::locales::language(locale);
+	let client = crate::locales::locale(locale).is_some_and(|l| l.client);
 	let name = language_addon(locale);
-	let mut lines = vec![
-		format!("## Interface: {iface}"),
-		format!("## Title: HopHopQuest - {language}"),
-		format!("## Notes: Guide texts and the game's names (quests, NPCs, objects, items, instances and more) in {language} for HopHopQuest. Loaded on demand on a {language} client."),
-	];
+	let mut lines = vec![format!("## Interface: {iface}"), format!("## Title: HopHopQuest - {language}")];
+	lines.push(if client {
+		format!("## Notes: Guide texts and the game's names (quests, NPCs, objects, items, instances and more) in {language} for HopHopQuest. Loaded on demand on a {language} client.")
+	} else {
+		format!("## Notes: Interface and guide texts in {language} for HopHopQuest. There is no {language} game client: chosen with HopHopQuest's Language setting, the game's names stay the client's.")
+	});
 	lines.extend(toc_lines(&name));
 	lines.extend([
 		"## Author: HopHopQuest".to_string(),
@@ -344,14 +410,22 @@ pub fn language_toc(locale: &str, iface: &str, version: &str) -> String {
 		"## X-HopHopQuest-Texts: guides".into(),
 		format!("## X-HopHopQuest-Locale: {locale}"),
 		"## X-License: GPL-3.0-only".into(),
-		format!("# {} (Texts.lua), `forge data names` (Names.lua) and `forge data subzones` (Subzones.lua). Do not edit: rebuild with those commands.", crate::format::GENERATED_MARKER),
+		if client {
+			format!("# {} (Texts.lua), `forge data names` (Names.lua) and `forge data subzones` (Subzones.lua). Do not edit: rebuild with those commands.", crate::format::GENERATED_MARKER)
+		} else {
+			format!("# {} (Texts.lua). Do not edit: rebuild with that command.", crate::format::GENERATED_MARKER)
+		},
 		String::new(),
 	]);
-	lines.extend(LANGUAGE_FILES.map(String::from));
+	if client {
+		lines.extend(LANGUAGE_FILES.map(String::from));
+	} else {
+		lines.extend([INTERFACE_FILE.to_string(), "Texts.lua".to_string()]);
+	}
 	format!("{}\n", lines.join("\n"))
 }
 
-/// Each language's name in each language: LANGUAGE_NAMES[in][of], both in LOCALE_CODES order.
+/// Each language's name in each language: LANGUAGE_NAMES[in][of], both in CLIENT_LOCALE_CODES order.
 static LANGUAGE_NAMES: [[&str; 9]; 9] = [
 	["Deutsch", "Spanisch (Spanien)", "Spanisch (Lateinamerika)", "Französisch", "Koreanisch", "Portugiesisch (Brasilien)", "Russisch", "Chinesisch (vereinfacht)", "Chinesisch (traditionell)"],
 	["alemán", "español (España)", "español (Latinoamérica)", "francés", "coreano", "portugués (Brasil)", "ruso", "chino (simplificado)", "chino (tradicional)"],
@@ -369,16 +443,16 @@ pub fn toc_addons() -> Vec<&'static str> {
 	TEXT.iter().map(|t| t.0).collect()
 }
 
-/// addon -> [(locale, title, notes)] in LOCALE_CODES order.
+/// addon -> [(locale, title, notes)] in CLIENT_LOCALE_CODES order.
 pub fn toc_text(addon: &str) -> Result<Vec<(&'static str, String, String)>, String> {
 	if let Some((_, titles, notes)) = TEXT.iter().find(|t| t.0 == addon) {
-		return Ok(LOCALE_CODES.iter().enumerate().map(|(i, l)| (*l, titles[i].to_string(), notes[i].to_string())).collect());
+		return Ok(CLIENT_LOCALE_CODES.iter().enumerate().map(|(i, l)| (*l, titles[i].to_string(), notes[i].to_string())).collect());
 	}
 	for (prefix, templates) in PER_LANGUAGE {
 		let Some(pack) = addon.strip_prefix(prefix) else { continue };
-		let Some(pi) = LOCALE_CODES.iter().position(|l| *l == pack) else { break };
+		let Some(pi) = CLIENT_LOCALE_CODES.iter().position(|l| *l == pack) else { break };
 		let fill = |s: &str, li: usize| s.replacen("%1", pack, 1).replacen("%2", LANGUAGE_NAMES[li][pi], 1);
-		return Ok(LOCALE_CODES.iter().enumerate().map(|(i, l)| (*l, fill(templates[i].0, i), fill(templates[i].1, i))).collect());
+		return Ok(CLIENT_LOCALE_CODES.iter().enumerate().map(|(i, l)| (*l, fill(templates[i].0, i), fill(templates[i].1, i))).collect());
 	}
 	Err(format!("no AddOns-list translations for {addon} (tools/lib/i18n/toc.js)"))
 }

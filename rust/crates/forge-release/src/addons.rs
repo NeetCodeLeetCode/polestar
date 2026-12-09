@@ -6,6 +6,10 @@ use std::path::Path;
 /// our experimental guides inside it since 0.4.3), our guides, the walking router and maps, and the settings
 /// window and the quest-log modes, Free mode and the finished-quest planner (loaded on demand; all committed).
 pub const RELEASE_ADDONS: [&str; 5] = ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options"];
+/// The Language setting's early copy: one saved variable, in a folder that loads before HopHopQuest so HopHopQuest's
+/// files load in the chosen language (Core/Locale.lua); shipped when present (committed), right after the
+/// settings.
+pub const LANGUAGE: &str = "HopHopQuest_Language";
 /// Our ten skins and the Atlas layout, one folder loaded on demand with the first one used or listed (#3507:
 /// their own folders before 0.4.3; not in the settings folder, so a player on one of them never loads the
 /// settings for it); shipped when present (committed), right after the settings.
@@ -14,6 +18,12 @@ pub const SKINS: &str = "HopHopQuest_Skins";
 /// FREEDOOM-COPYING.txt, CREDITS.md), loaded on demand the first time Play is pressed; shipped when present
 /// (committed), right after the settings and the skins.
 pub const ARCADE: &str = "HopHopQuest_Arcade";
+/// The ground trail (#705): its painter and introduction, loaded on demand when the trail is turned on or its
+/// introduction opens; shipped when present (committed), right after Freedoom Arcade.
+pub const GROUND_TRAIL: &str = "HopHopQuest_GroundTrail";
+/// The group finder (players on the same quests), loaded at login while it is on or when turned on; shipped when
+/// present (committed), right after Freedoom Arcade.
+pub const GROUP_FINDER: &str = "HopHopQuest_GroupFinder";
 /// Parts of a shipped folder that stay in the repository and out of the release zip (archive paths; a name
 /// ending in `/` is a folder and everything in it): Freedoom Arcade's own build, test and publish scripts, its
 /// CurseForge page images, and the standalone addon's TOC under src/ (the client never reads a TOC there).
@@ -77,7 +87,7 @@ fn has_toc(addons: &Path, name: &str) -> bool {
 /// Leffe's, loaded on demand by HopHopQuest_Nav's router).
 pub const NAV_PARTS: [&str; 2] = ["HopHopQuest_Nav_EK", "HopHopQuest_Nav_Kalimdor"];
 
-/// The release's folders: the five always shipped, our skins and Freedoom Arcade's folder when there, the walking
+/// The release's folders: the five always shipped, our skins, Freedoom Arcade's and the ground trail's folders and the group finder when there, the walking
 /// maps' part addons when written, our guides' faction parts once built (with their races' guides and legs
 /// inside), then the data addons that are built (our guides' texts are in the language folders).
 pub fn release_addons(addons: &Path) -> Result<Release, String> {
@@ -85,7 +95,7 @@ pub fn release_addons(addons: &Path) -> Result<Release, String> {
 	let factions = forge_guide::project::FACTION_PARTS.iter().map(|f| forge_guide::project::part_addon(guides, f));
 	let (data, skipped): (Vec<String>, Vec<String>) = data_addons().into_iter().partition(|n| has_toc(addons, n));
 	let mut names: Vec<String> = RELEASE_ADDONS.iter().map(|s| s.to_string()).collect();
-	names.extend([SKINS, ARCADE].iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
+	names.extend([LANGUAGE, SKINS, ARCADE, GROUND_TRAIL, GROUP_FINDER].iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
 	names.extend(NAV_PARTS.iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
 	names.extend(factions.filter(|n| has_toc(addons, n)));
 	names.extend(data);
@@ -110,11 +120,16 @@ pub fn toc_version(dir: &Path, name: &str) -> Option<String> {
 	text.lines().find_map(|l| l.strip_prefix("## Version:")).and_then(|v| v.split_whitespace().next()).map(str::to_string)
 }
 
-/// The first built data addon among `names` (HopHopQuest_QuestDB, HopHopQuest_ItemDB, the language folders) that
-/// lacks its third-party notice, LICENSE-DATA.txt, with the command that writes it; None when each has one.
-/// A data addon holds facts from the sources its notice credits, so it never ships without it.
+/// The first built data addon among `names` (HopHopQuest_QuestDB, HopHopQuest_ItemDB, the language folders of the
+/// game's languages) that lacks its third-party notice, LICENSE-DATA.txt, with the command that writes it; None
+/// when each has one. A data addon holds facts from the sources its notice credits, so it never ships without it.
+/// A language with no game client (trTR) has none of the game's names, only our translations: no notice.
 pub fn notice_refusal(addons: &Path, names: &[String]) -> Option<String> {
-	for n in names.iter().filter(|n| data_addons().contains(n) && n.as_str() != CODEX) {
+	let client = |n: &str| match n.strip_prefix(forge_guide::toc::LANGUAGE_PREFIX) {
+		Some(l) if forge_guide::locales::LOCALE_CODES.contains(&l) => forge_guide::locales::CLIENT_LOCALE_CODES.contains(&l),
+		_ => true,
+	};
+	for n in names.iter().filter(|n| data_addons().contains(n) && n.as_str() != CODEX && client(n)) {
 		if !addons.join(n).join("LICENSE-DATA.txt").exists() {
 			let cmd = match n.as_str() {
 				"HopHopQuest_QuestDB" => "forge data questdb".to_string(),
@@ -249,23 +264,25 @@ mod tests {
 		assert_eq!(folded_addons(&root), ["HopHopQuest_Looks", "HopHopQuest_Skin_Sheen", "HopHopQuest_Guides_Orc"]);
 	}
 
-	// Our skins' and Freedoom Arcade's folders ship when they are there (both are committed), after the settings
-	// and before the walking maps' parts.
+	// Our skins', Freedoom Arcade's and the ground trail's folders ship when they are there (all committed), after
+	// the settings and before the walking maps' parts.
 	#[test]
-	fn the_skins_and_arcade_folders_ship_after_the_settings_when_they_are_there() {
+	fn the_skins_arcade_and_ground_trail_folders_ship_after_the_settings_when_they_are_there() {
 		let root = tmp("arcade");
 		for n in ["HopHopQuest", "HopHopQuest_Nav_EK"] {
 			addon(&root, n);
 		}
 		let names = release_addons(&root).unwrap().names;
-		assert!(!names.contains(&ARCADE.to_string()) && !names.contains(&SKINS.to_string()));
+		assert!(!names.contains(&ARCADE.to_string()) && !names.contains(&SKINS.to_string()) && !names.contains(&GROUND_TRAIL.to_string()));
 		addon(&root, ARCADE);
 		addon(&root, SKINS);
+		addon(&root, GROUND_TRAIL);
 		let names = release_addons(&root).unwrap().names;
 		let at = |n: &str| names.iter().position(|x| x == n).unwrap();
 		assert_eq!(at(SKINS), at("HopHopQuest_Options") + 1);
 		assert_eq!(at(ARCADE), at(SKINS) + 1);
-		assert!(at(ARCADE) < at("HopHopQuest_Nav_EK"));
+		assert_eq!(at(GROUND_TRAIL), at(ARCADE) + 1);
+		assert!(at(GROUND_TRAIL) < at("HopHopQuest_Nav_EK"));
 	}
 
 	#[test]
@@ -311,6 +328,17 @@ mod tests {
 		assert_eq!(notice_refusal(&root, &names).unwrap(), "HopHopQuest_QuestDB has no LICENSE-DATA.txt (rebuild it with `forge data questdb`)");
 		std::fs::write(root.join("HopHopQuest_QuestDB").join("LICENSE-DATA.txt"), "HopHopQuest quest database: third-party notices\n").unwrap();
 		assert_eq!(notice_refusal(&root, &names), None);
+	}
+
+	#[test]
+	fn a_language_with_no_game_client_ships_without_a_notice_one_with_names_does_not() {
+		let root = tmp("notice-languages");
+		addon(&root, "HopHopQuest_trTR");
+		addon(&root, "HopHopQuest_zhCN");
+		let names = vec!["HopHopQuest".to_string(), "HopHopQuest_trTR".to_string(), "HopHopQuest_zhCN".to_string()];
+		assert_eq!(notice_refusal(&root, &names).unwrap(), "HopHopQuest_zhCN has no LICENSE-DATA.txt (rebuild it with `forge data names zhCN`)");
+		std::fs::write(root.join("HopHopQuest_zhCN").join("LICENSE-DATA.txt"), "notices\n").unwrap();
+		assert_eq!(notice_refusal(&root, &names), None, "trTR: our translations only, no game's names");
 	}
 
 	#[test]

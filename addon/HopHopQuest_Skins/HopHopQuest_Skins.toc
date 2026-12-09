@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest 外觀主題
 ## Notes-zhTW: HopHopQuest 的一部分：十款外觀主題與 Atlas 版面。使用其中之一或在設定中列出它們時載入。
 ## Author: HopHopQuest
-## Version: 0.4.4.2
+## Version: 0.4.5
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1
