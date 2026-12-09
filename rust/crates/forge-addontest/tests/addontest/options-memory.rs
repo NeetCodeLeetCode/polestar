@@ -56,15 +56,18 @@ const LOGIN_BASE: f64 = 11003.0;
 // The quest item cleanup list (Quests/QuestLeftovers.lua, UI/QuestItemRoom.lua, its switch and strings) adds about
 // 25 KiB on top of the work above. The budget moves to 18,390, a margin of the same size as before.
 // The addon log (Core/AddonLog.lua, UI/RoutingReportAddons.lua, its calls in the bridges and its switch) adds about 30 KiB
-// (18,369 to 18,399 at one local path). The budget moves to 18,450, a margin of the same size as before.
-const LOGIN: f64 = 18450.0;
+// (18,369 to 18,399 at one local path). The budget moved to 18,450, a margin of the same size as before.
+// The maintainer's 0.4.5 release merged in (2,103 commits; their own budget rose to 21,125) adds about 480 KiB: 18,932 at
+// one local path. The budget moves to 19,000, a margin of the same size as before.
+const LOGIN: f64 = 19000.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger
 // figure plus 3 %.
 const LOADED: f64 = 2815.0;
 const OPENED: f64 = 4646.0;
-const PEAK: f64 = 6059.0;
+// The 0.4.5 merge (Group Finder and Sounds pages, their budget 7,762) took the peak to 6,096 at one local path: 6,150.
+const PEAK: f64 = 6150.0;
 
 fn n(v: &Value) -> f64 {
 	v.as_f64().unwrap_or_else(|| panic!("not a number: {v}"))

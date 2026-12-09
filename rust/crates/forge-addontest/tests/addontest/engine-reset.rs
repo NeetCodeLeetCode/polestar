@@ -181,21 +181,3 @@ fn issue_4111_reset_everything_lists_no_quest_as_skipped_earlier() {
 	));
 	assert_eq!(out[0], json!({ "live": 2, "earlier": 0 }));
 }
-
-// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
-// The slash commands (#4111): `reset` is the reset the guide always had, `resetall` Reset everything.
-#[test]
-fn issue_4111_the_reset_command_keeps_what_is_behind_the_progress_and_resetall_clears_everything() {
-	let out = run(&format!(
-		r#"{PLAYED}
-		HopHopQuest.RunCommand("reset"); flush(); stub.advance(11)
-		emit(state())
-		E.Skip(); E.ToggleGoal(3, 1); flush()
-		HopHopQuest.RunCommand("resetall"); flush(); stub.advance(11)
-		emit(state())"#
-	));
-	assert_eq!(out[0], json!({ "live": 6, "skipped": "2", "manual": "3:1" }));
-	assert_eq!(out[1]["skipped"], "");
-	assert_eq!(out[1]["manual"], "");
-	assert_eq!(out[1]["live"], 2);
-}

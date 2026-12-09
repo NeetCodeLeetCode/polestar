@@ -441,8 +441,8 @@ emit({ first = first, back = F.ReturnTitle() or false, menu = menu, tips = tips 
 	assert_eq!(text(&o["first"]["saved"]), "test/route");
 	assert_eq!(text(&o["first"]["after"]), "test/route", "Stop hands the arrow back to it");
 	assert_eq!(o["back"], false);
-	assert_eq!(strs(&o["menu"])[2], "Turn off Free mode", "the action, never a guide's name");
-	assert_eq!(strs(&o["tips"])[2], "Leaves you with no guide open: pick one under Guides.", "no guide to go back to");
+	assert_eq!(strs(&o["menu"])[1], "Turn off Free mode", "the action, never a guide's name");
+	assert_eq!(strs(&o["tips"])[1], "Leaves you with no guide open: pick one under Guides.", "no guide to go back to");
 }
 
 #[test]
@@ -612,8 +612,8 @@ got.slashOff = kits()
 SlashCmdList.HOPHOPQUEST("free on")
 stub.advance(1)
 got.slashOnWord = kits()
-local items = F.MenuItems()
-items[#items].onClick()
+-- Ours keeps Turn off as the second row (the order rows follow it).
+for _, it in ipairs(F.MenuItems()) do if it.text == "Turn off Free mode" then it.onClick() end end
 stub.advance(1)
 got.menuOff = kits()
 F.Toggle()

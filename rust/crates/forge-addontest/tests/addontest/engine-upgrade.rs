@@ -954,27 +954,6 @@ emit({{ keys = keys, want = {{ h("train:1453"), h("train:1455"), h("train:11867"
 	assert_eq!(out["keys"], out["want"], "{out}");
 }
 
-// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
-#[test]
-fn a_fresh_load_of_the_guide_keeps_today_s_placement() {
-	// No older shape in the save: the new accept 108 is the guide's own first open step.
-	let out = run(None);
-	assert_eq!(out["live"], 2, "{out}");
-	assert_eq!(out["behind"], "active");
-}
-
-#[test]
-fn check_offs_skips_and_the_view_of_a_changed_step_go_to_the_step_with_the_same_goal() {
-	// Skipped the old step 3 (accept 102), ticked its accept, and was looking at it: all three go to the new
-	// step 4, which has accept 102. The walk (a kept step, old 4) keeps its tick at its new number 5.
-	let out = run(Some(saved(r#"skipped = { ["test/up"] = { [3] = true } }, manual = { ["test/up"] = { ["3:1"] = "tick", ["4:1"] = true } }, pins = { ["test/up"] = { step = 3, done = true } }"#)));
-	assert_eq!(out["skipped"]["4"], true, "{out}");
-	assert_eq!(out["manual"]["4:1"], "tick", "{out}");
-	assert_eq!(out["manual"]["5:1"], true, "{out}");
-	assert_eq!(out["pin"], 4, "{out}");
-	assert_eq!(out["live"], 8, "the view kept, the player still at 103's hand-in: {out}");
-}
-
 // #3465 (0.4.1.1 -> 0.4.2.1, Horde Stranglethorn Vale 40-50 at 25 and 50%: 6 and 26 steps back): a save keeps the
 // keys of the steps its plan put in from the guides leading here (Own.feederPlan: the guide before's accept of 500,
 // its kill and hand-in, cut from that guide's steps to 500's goals), which neither the guide nor any release lists.

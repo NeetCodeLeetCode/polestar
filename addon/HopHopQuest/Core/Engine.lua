@@ -20719,6 +20719,7 @@ function Own.hereTick(c, px, py)
 		local t0 = Stats.Begin()
 		Own.hereLater()
 		Stats.End("While-here rebuild", t0)
+		return false
 	end
 	if Own.hereOnN == 0 and Own.hereAllN == 0 and Own.hereFlyN == 0 and Own.hereGatherN == 0 and Own.hereVendorN == 0 and Own.hereTabN == 0 then
 		Own.hereWideTick()
@@ -26533,7 +26534,15 @@ ns.On("SETTING_CHANGED", function(path)
 		Own.leftOut, Own.leftOutWhy = {}, {}
 		if guide then Own.applyEarlier(guide.id) end
 	end
-	if path == "behavior.groupQuests" or path == "behavior.deathskips" or path == "behavior.skipGrey" or path == "behavior.skipSlow" then requestUpdate() end
+	if path == "behavior.groupQuests" or path == "behavior.deathskips" or path == "behavior.skipGrey" or path == "behavior.skipSlow" or path == "behavior.dungeons"
+		or path == "behavior" or path == nil or path == "" then
+		-- Fork: a setting that changes which steps the route passes (or a profile switch, which changes them all)
+		-- judges the guide's end afresh. An end reached only because a step was passed (Skip slow quests on) is no
+		-- end once that step is back (Own.endReached).
+		local ends = guide and ns.CharState().guideEnds
+		if type(ends) == "table" then ends[guide.id] = nil end
+		requestUpdate()
+	end
 	-- A switch of the fork's features (Core/ForkFlags.lua) the engine reads.
 	if type(path) == "string" and path:sub(1, 5) == "fork." then requestUpdate() end
 end)
