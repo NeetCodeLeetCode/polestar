@@ -98,7 +98,7 @@ ns.OnLogin(function()
 	local ok, loaded = pcall(isLoaded, pack)
 	if ok and Readable(loaded) then return end
 	if ns.Data.Installed(pack) then return end
-	ns.Print(ns.Brand.Text("the %s language files (%s) are missing, so HopHopQuest shows in English."):format(language, pack))
+	ns.Print(("the %s language files (%s) are missing, so %s shows in English."):format(language, pack, ns.Brand.NAME))
 end)
 
 -- What a player types: a choice's code in any case, "english", "follow".
