@@ -32,7 +32,10 @@ function agoSeconds(text) {
 // Cuts the report out of a pasted message: from the title line to the end of the Log block. Words around it are dropped.
 function reportLines(text) {
 	const all = String(text).replace(/\r/g, '').split('\n');
-	let first = all.findIndex((l) => /^\s*(?:HopHopQuest|HopHopQuest) routing report\s*$/.test(l));
+	// rename:keep-start
+	// Reports saved before the rename open with the old name (the player's saved reports and the project's scorecard log).
+	let first = all.findIndex((l) => /^\s*(?:Polestar|HopHopQuest) routing report\s*$/.test(l));
+	// rename:keep-end
 	if (first < 0) first = 0;
 	const out = [];
 	let inLog = false;
@@ -298,7 +301,9 @@ function parseReport(text) {
 	const standing = get('Course standing: ');
 	const guideCheck = get('Next stop guide check: ');
 	const look = get('Next stop latest look: ');
-	const version = /^(?:HopHopQuest|HopHopQuest) (\S+(?: \w+)?) · client (\S+(?: \(\d+\))?) · (\S+)$/.exec(lines.find((l) => /^(?:HopHopQuest|HopHopQuest) \S+.* · client /.test(l)) || '');
+	// rename:keep-start
+	const version = /^(?:Polestar|HopHopQuest) (\S+(?: \w+)?) · client (\S+(?: \(\d+\))?) · (\S+)$/.exec(lines.find((l) => /^(?:Polestar|HopHopQuest) \S+.* · client /.test(l)) || '');
+	// rename:keep-end
 	const guideLine = /^(.*) \(([\w/.-]+)\)(?: · pack (.*))?$/.exec(get('Guide: ') || '');
 	const where = /^(.*?) · map (\d+) @([\d.]+),([\d.]+)/.exec(get('Where: ') || '');
 

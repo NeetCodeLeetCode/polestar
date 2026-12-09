@@ -332,7 +332,7 @@ release's Linux AppImages before a draft is made.
 
 The backend (`src-tauri/`) is its own Cargo project with its own
 `Cargo.lock`, and uses the shared library
-[`rust/crates/polestar-recording`](../../rust/crates/polestar-recording) by
+[`rust/crates/hophopquest-recording`](../../rust/crates/hophopquest-recording) by
 path. The frontend is Svelte 5 with Vite and TypeScript; it follows
 [docs/DESIGN.md](../../docs/DESIGN.md) (the Dusk scheme, one gold accent,
 Inter, the starlit band). The glyphs, band and wordmark in

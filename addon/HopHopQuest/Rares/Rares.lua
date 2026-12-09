@@ -25,7 +25,7 @@
 --   Rares.Nearest(spawns, point) -> spawn, yards      nearest spawn on the player's continent
 --   Rares.Show(kind, id)                              open the hub section at it (SHOW_RARES)
 --   Rares.Nearby() -> { name, ... }                   rares in range now, newest sighting first (reused list)
---   Rares.FOUNDER                                     the founder's character name ("Fitz HopHopQuest")
+--   Rares.FOUNDER                                     the founder's character name ("Fitz Polestar")
 --   Rares.IsFounder(name) -> bool                     that name, exactly (a "-Realm" suffix allowed)
 --   Rares.DecideFounder(ctx) -> action, reason        pure; "alert" | "skip"
 --     ctx = { get, now (GetTime), inCombat, inInstance, self, alerted (GetTime of this session's alert), present,
@@ -82,7 +82,7 @@ ns.RegisterDefaults("rares", {
 -- names carry a surname, so this is the full name as Compat.UnitFullName
 -- gives it. When he comes into sight, one alert says so and the rare button
 -- offers to target him and wave (QoL/Buttons.lua, Buttons.FounderMacro).
-Rares.FOUNDER = "Fitz HopHopQuest"
+Rares.FOUNDER = "Fitz Polestar"
 
 local HISTORY_MAX = 400
 local CLASS_RARE = { rare = true, rareelite = true }

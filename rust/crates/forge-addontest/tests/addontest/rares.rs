@@ -1130,11 +1130,11 @@ fn rare_card_the_founder_s_card_waves_with_its_button_never_pings_or_marks() {
 		"SLASH_PING1 = \"/ping\"",
 		r#"
 HopHopQuest.Set("qol.markTarget", true)
-HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz HopHopQuest", zone = "Elwynn Forest", button = true })
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz Polestar", zone = "Elwynn Forest", button = true })
 local f, s = HopHopQuestRareToast, HopHopQuestRareCardTarget
 emit({ f.Target:IsShown(), f.Target.Label:GetText(), s:IsShown(), s:GetAttribute("macrotext") })"#,
 	);
-	assert_eq!(out[0], json!([true, "Wave", true, "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave"]));
+	assert_eq!(out[0], json!([true, "Wave", true, "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave"]));
 }
 
 #[test]
@@ -1153,12 +1153,12 @@ local function glyph()
 	return { f.Glyph:GetTexture(), r == 1 and g == 1 and b == 1 and a == 1, r == tr and g == tg and b == tb,
 		w, h, f.Ring:IsShown() and true or false, rel == f.Ring and x }
 end
-HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz HopHopQuest", zone = "Elwynn Forest", button = true })
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz Polestar", zone = "Elwynn Forest", button = true })
 emit(glyph())
 -- A rare after him: its own glyph, tinted again.
 HopHopQuest.Fire("RARE_SPOTTED", R.AlertOf({ source = "nameplate", kind = "rare", id = 61, name = "Thuros Lightfingers" }, { map = 1429, x = 88, y = 78 }, true))
 emit(glyph())
-HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz HopHopQuest", zone = "Elwynn Forest", button = true })
+HopHopQuest.Fire("RARE_SPOTTED", { kind = "founder", name = "Fitz Polestar", zone = "Elwynn Forest", button = true })
 -- A theme repaint leaves his emblem untinted.
 HopHopQuest.Theme.Refresh()
 emit(glyph())"#,
@@ -1392,8 +1392,8 @@ emit({
 	wavedFuture = d(nil, { waved = 1e9 + 3600, time = 1e9 }),
 	noTime = d(nil, { last = 1e9 }),
 	name = R.FOUNDER,
-	is = { R.IsFounder("Fitz HopHopQuest"), R.IsFounder("Fitz HopHopQuest-CAMWOW EU5 Realm 8 PvP"), R.IsFounder("Fitz Poletsar"),
-		R.IsFounder("Fitz"), R.IsFounder("fitz hophopquest"), R.IsFounder("Fitz HopHopQuest Jr"), R.IsFounder(nil) },
+	is = { R.IsFounder("Fitz Polestar"), R.IsFounder("Fitz Polestar-CAMWOW EU5 Realm 8 PvP"), R.IsFounder("Fitz Poletsar"),
+		R.IsFounder("Fitz"), R.IsFounder("fitz polestar"), R.IsFounder("Fitz Polestar Jr"), R.IsFounder(nil) },
 })"#);
 	let out = &out[0];
 	assert_eq!(out["alert"], json!(["alert"]));
@@ -1415,12 +1415,12 @@ emit({
 	assert_eq!(out["wavedOver"], json!(["alert"]), "the day after the alert the wave was for: the next alert");
 	assert_eq!(out["wavedFuture"], json!(["alert"]), "a wave time in the future holds nothing");
 	assert_eq!(out["noTime"], json!(["alert"]));
-	assert_eq!(out["name"], "Fitz HopHopQuest");
+	assert_eq!(out["name"], "Fitz Polestar");
 	assert_eq!(out["is"], json!([true, true, false, false, false, false, false]));
 }
 
 /// The observer is a Forever character (a surname); `scene` runs after it, with `fitz(token, o)` showing a player
-/// named Fitz HopHopQuest (o: guid, faction, name, surname) and `founders()` the founder alerts so far.
+/// named Fitz Polestar (o: guid, faction, name, surname) and `founders()` the founder alerts so far.
 fn founder_run(scene: &str) -> Vec<Value> {
 	founder_run_saved(scene, None)
 }
@@ -1469,19 +1469,19 @@ emit({ n = founders(), kind = a.kind, name = a.name, enemy = a.enemy, zone = a.z
 local h = 0
 for _ in pairs(R.History()) do h = h + 1 end
 emit({ history = h })
--- The combined form ("Fitz HopHopQuest" in one string) is the same character.
+-- The combined form ("Fitz Polestar" in one string) is the same character.
 U.clear("nameplate4")
 stub.advance(120)
-U.unit("target", { guid = "Player-1-0000F175", name = "Fitz HopHopQuest", player = true, faction = "Alliance" })
+U.unit("target", { guid = "Player-1-0000F175", name = "Fitz Polestar", player = true, faction = "Alliance" })
 emit({ nearby = #R.Nearby(), action = { R.FounderSighting("target", "target", "Player-1-0000F175") } })"#,
 	);
 	assert_eq!(out[0], json!({ "n": 0, "nearby": 0 }), "Fitz Poletsar, Fitz and HopHopQuest Fitz are not him");
 	assert_eq!(
 		out[1],
 		json!({
-			"n": 1, "kind": "founder", "name": "Fitz HopHopQuest", "enemy": false, "zone": "Elwynn Forest", "sounds": 1,
-			"shown": true, "title": "The HopHopQuest founder is nearby!", "facts": "Fitz HopHopQuest  \u{b7}  Elwynn Forest",
-			"row": "Go say hi", "waypoint": false, "open": false, "nearby": "Fitz HopHopQuest"
+			"n": 1, "kind": "founder", "name": "Fitz Polestar", "enemy": false, "zone": "Elwynn Forest", "sounds": 1,
+			"shown": true, "title": "The HopHopQuest founder is nearby!", "facts": "Fitz Polestar  \u{b7}  Elwynn Forest",
+			"row": "Go say hi", "waypoint": false, "open": false, "nearby": "Fitz Polestar"
 		})
 	);
 	assert_eq!(out[2], json!({ "history": 0 }), "the founder never enters the rares history");
@@ -1540,7 +1540,7 @@ emit(founders())"#,
 	);
 	assert_eq!(out[0], json!([1, true]), "alerted once, the time saved account-wide");
 	assert_eq!(out[1], 1, "seen again while in range");
-	assert_eq!(out[2], json!([1, "Fitz HopHopQuest"]), "half an hour passed, but he stayed in range");
+	assert_eq!(out[2], json!([1, "Fitz Polestar"]), "half an hour passed, but he stayed in range");
 	assert_eq!(out[3], 0, "out of sight: off the rare button");
 	assert_eq!(out[4], 1, "left and came back inside the day");
 	assert_eq!(out[5], 2, "back after the day");
@@ -1629,7 +1629,7 @@ U.me = {{ "Ana", "Smith" }}
 -- stub_qol answers UnitExists, UnitName and UnitIsPlayer from q.units, stub_rares UnitGUID from its own.
 local function fitz(token)
 	U.unit(token, {{ guid = "Player-1-0000F175", name = "Fitz", surname = "HopHopQuest", player = true, faction = "Alliance" }})
-	if token == "target" then q.target = {{ name = "Fitz HopHopQuest", player = true }} else q.units[token] = {{ name = "Fitz HopHopQuest", player = true }} end
+	if token == "target" then q.target = {{ name = "Fitz Polestar", player = true }} else q.units[token] = {{ name = "Fitz Polestar", player = true }} end
 end
 local function gone(token)
 	U.clear(token)
@@ -1662,7 +1662,7 @@ end
 	})
 }
 
-const WAVE: &str = "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave";
+const WAVE: &str = "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave";
 
 #[test]
 fn founder_one_wave_from_the_card_leaves_it_waved_and_takes_him_off_the_rare_button() {
@@ -1686,7 +1686,7 @@ seen("mouseover")
 emit({ founders(), card(), waved(), button() })"#,
 		None,
 	);
-	assert_eq!(out[0], json!([1, true, "Fitz HopHopQuest"]), "the card and the rare button offer the wave");
+	assert_eq!(out[0], json!([1, true, "Fitz Polestar"]), "the card and the rare button offer the wave");
 	assert_eq!(out[1], json!([[["macro", WAVE]], true, "Waved", false, 0, true]), "one click: one wave, the card stays and says so, off the rare button");
 	assert_eq!(out[2], json!(0), "no second wave");
 	assert_eq!(out[3], json!([1, true, "Waved", false]), "still in sight: nothing comes back");
@@ -1740,7 +1740,7 @@ emit({{ #q.ran, card(), button(), HopHopQuestCharDB.founderWaved or false }})"#
 		)[0]
 		.clone()
 	};
-	let up = json!([0, true, "Fitz HopHopQuest", false]);
+	let up = json!([0, true, "Fitz Polestar", false]);
 	assert_eq!(quiet("stub.keys.shift = true\nq.mouseClick(HopHopQuestRareCardTarget)\nstub.keys.shift = false"), up, "shift-click on the card");
 	assert_eq!(quiet("q.mouseClick(HopHopQuestRareCardTarget, \"RightButton\")"), up, "right click on the card");
 	assert_eq!(quiet("stub.keys.ctrl = true\nq.mouseClick(HopHopQuestRareButton)\nstub.keys.ctrl = false"), up, "ctrl-click on the rare button");
@@ -1772,9 +1772,9 @@ q.mouseClick(HopHopQuestRareButton)
 emit({ #q.ran, button(), types(HopHopQuestRareButton), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
-	assert_eq!(out[0], json!(["Fitz HopHopQuest", [false, "macro"], [false, "macro"]]), "the founder in front, and his card");
+	assert_eq!(out[0], json!(["Fitz Polestar", [false, "macro"], [false, "macro"]]), "the founder in front, and his card");
 	assert_eq!(out[1], json!([0, "Thuros Lightfingers", ["macro", false]]), "a rare in front: type, as before");
-	assert_eq!(out[2], json!([1, "Fitz HopHopQuest", [false, "macro"], false]), "the rare's click, and back to him");
+	assert_eq!(out[2], json!([1, "Fitz Polestar", [false, "macro"], false]), "the rare's click, and back to him");
 }
 
 #[test]
@@ -1804,7 +1804,7 @@ emit({{ #q.ran, button(), #R.Nearby(), type(HopHopQuestCharDB.founderWaved) }})"
 			),
 			None,
 		);
-		assert_eq!(out[0], json!(["Fitz HopHopQuest", 3]), "ActionButtonUseKeyDown {cvar}, {click}: the founder in front");
+		assert_eq!(out[0], json!(["Fitz Polestar", 3]), "ActionButtonUseKeyDown {cvar}, {click}: the founder in front");
 		assert_eq!(out[1], json!([1, "Narg the Taskmaster", 2, "number"]), "ActionButtonUseKeyDown {cvar}, {click}: one wave, the first rare in front");
 	}
 }
@@ -1823,7 +1823,7 @@ q.mouseClick(HopHopQuestRareButton)
 emit({ q.ran, button(), #R.Nearby(), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
-	assert_eq!(out[0], json!([[["macro", WAVE]], "Fitz HopHopQuest", 1, false]));
+	assert_eq!(out[0], json!([[["macro", WAVE]], "Fitz Polestar", 1, false]));
 }
 
 #[test]
@@ -1835,7 +1835,7 @@ fn founder_after_a_wave_no_wave_again_until_his_next_alert_across_a_reload() {
 seen("nameplate1")
 emit({ founders(), card(), button() })"#;
 	assert_eq!(founder_wave_run(scene, saved(2 * 3600, 3600))[0], json!([0, false, false]), "a /reload inside the alert's day");
-	assert_eq!(founder_wave_run(scene, saved(25 * 3600, 24 * 3600 + 1800))[0], json!([1, true, "Fitz HopHopQuest"]), "the day is up: his next alert");
+	assert_eq!(founder_wave_run(scene, saved(25 * 3600, 24 * 3600 + 1800))[0], json!([1, true, "Fitz Polestar"]), "the day is up: his next alert");
 	// The same session: waved, he leaves; back later the same day, he isn't offered again.
 	let out = founder_wave_run(
 		r#"
@@ -1862,7 +1862,7 @@ HopHopQuestRareToast:GetScript("OnUpdate")(HopHopQuestRareToast, 25)
 emit({ card(), button(), HopHopQuestCharDB.founderWaved or false })"#,
 		None,
 	);
-	assert_eq!(out[0], json!([false, "Fitz HopHopQuest", false]));
+	assert_eq!(out[0], json!([false, "Fitz Polestar", false]));
 }
 
 #[test]
