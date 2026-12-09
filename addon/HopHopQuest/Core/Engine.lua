@@ -22629,32 +22629,38 @@ end
 -- goal of the step (a camp counts to its edge, 0 inside; the aim's measure, Own.hereGoalEdge), or of the one goal of a
 -- live-order unit. Where the player works one is not walking away from the step: the mob is at the camp's far side, or
 -- the step's next goal is somewhere else. With no place to measure, the yards to where the unit is entered.
--- The yards to the edge of the place the arrow leads to for goal: the camp it holds when the camp weight picked it
--- (Spots.campUnits), else the nearest edge of its places (Own.hereGoalEdge). Walking to a larger camp past a nearer
--- one is no walk away from the step (the level 52 rogue's Live order turned the arrow back three times).
+-- The yards to the edge of the place the arrow leads to for goal: while the arrow leads to it, the camp it holds when
+-- the camp weight picked it (Spots.campUnits), else the nearest edge of its places (Own.hereGoalEdge). Walking to a
+-- larger camp past a nearer one is no walk away from the step (the level 52 rogue's Live order turned the arrow back
+-- three times). -> yards, the held camp or nil.
 function Own.leadEdge(goal, c, px, py)
 	local held = goal.spots and Spots.chosen[goal]
 	local d = held and Spots.campUnits(goal) > 0 and Spots.edge(goal, held, c, px, py)
-	if d then return d end
+	if d then return d, held end
 	return Own.hereGoalEdge(goal, c, px, py)
 end
 
+-- The yards from the player to the shown step's places (Own.leadEdge), and what they are measured to: how many, and the
+-- camp the arrow holds. A new camp is a new place set for Reach.Away, as a goal done is: its edge can be farther.
 function Own.orderReach(Order, win, i, c, px, py)
-	local w, best, n = win[i], nil, 0
+	local w, best, n, lead = win[i], nil, 0, nil
 	if w.goal then
-		best, n = Own.leadEdge(w.goal, c, px, py), 1
+		best, lead = Own.leadEdge(w.goal, c, px, py)
+		n = 1
 	else
 		for g, goal in ipairs(guide.steps[w.s].goals) do
 			if goal.map and goal.x and goal.y and Own.orderOpen(w.s, g, goal) then
-				local d = Own.leadEdge(goal, c, px, py)
+				local d, held = Own.leadEdge(goal, c, px, py)
 				if d then
 					n = n + 1
 					if not best or d < best then best = d end
+					lead = lead or held
 				end
 			end
 		end
 	end
-	return best or ((px - Order.ex[i]) ^ 2 + (py - Order.ey[i]) ^ 2) ^ 0.5, n
+	local places = lead and (n .. ":" .. tostring(lead)) or n
+	return best or ((px - Order.ex[i]) ^ 2 + (py - Order.ey[i]) ^ 2) ^ 0.5, places
 end
 
 -- The window's steps in the order the best order does them, as a list. The live order's units are goals, so a step
