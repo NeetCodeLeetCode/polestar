@@ -6,6 +6,7 @@
 	"HopHopQuest/Core/Engine.lua::Engine.CycleSpot::aim": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.CycleWaypoint::aim": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.GetAlong::pin": 1,
+	"HopHopQuest/Core/Engine.lua::Engine.Goto::pin": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.Goto::view": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.Next::view": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.PinQuest::aim": 1,
@@ -49,6 +50,7 @@
 	"HopHopQuest/Core/Engine.lua::use::pin": 2,
 	"HopHopQuest/Dungeons/Dungeons.lua::Dungeons.GuideToPoint::override": 1,
 	"HopHopQuest/Maps/Services.lua::Maps.BuildServicePins::override": 1,
+	"HopHopQuest/Nav/GoTo.lua::GoTo.Go::override": 1,
 	"HopHopQuest/Nav/Journey.lua::API.Navigate::override": 1,
 	"HopHopQuest/Nav/Journey.lua::Journey.PlanTo::override": 1,
 	"HopHopQuest/Nav/Layers.lua::updateGoals::override": 1,
@@ -56,7 +58,7 @@
 	"HopHopQuest/Nav/Nav.lua::parseWay::override": 1,
 	"HopHopQuest/Nav/Nearby.lua::Nearby.Go::override": 1,
 	"HopHopQuest/QoL/Death.lua::insideAdvice::override": 1,
-	"HopHopQuest/QoL/Death.lua::point::override": 3,
+	"HopHopQuest/QoL/Death.lua::point::override": 4,
 	"HopHopQuest/Quests/Party.lua::Party.PointAt::override": 1,
 	"HopHopQuest/UI/NextStopCard.lua::NSC.Leg::override": 1
 }

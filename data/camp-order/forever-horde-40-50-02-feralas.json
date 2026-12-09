@@ -2,16 +2,16 @@
   "guide": "forever/horde/40-50/02-feralas",
   "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
   "goals": [
-    {"step":5,"t":"kill","quest":586,"oi":2,"name":"Skullsplitter Headhunter","primary":[[47.8,43],[46.1,44.7]],"stepSeconds":[982,953]},
-    {"step":12,"t":"kill","quest":604,"oi":1,"name":"Bloodsail Swashbuckler","primary":[[28.23,82.4],[26.67,82.84]],"stepSeconds":[1050,847]},
-    {"step":44,"t":"kill","quest":1426,"oi":2,"name":"Marsh Inkspewer","primary":[[65,87.2],[64.2,80.9],[67.1,75.8],[82.6,91.4],[85.1,87.7],[87.2,82.2],[88.32,78.11],[92.1,68.4],[95,60.7],[95.1,52.3]],"stepSeconds":[1787,1266]},
-    {"step":44,"t":"kill","quest":1426,"oi":3,"name":"Marsh Flesheater","primary":[[63.5,89.6],[62,83.3],[66.4,83.1],[66.1,77.6]],"stepSeconds":[1787,1266]},
-    {"step":46,"t":"kill","quest":1428,"oi":1,"name":"Marsh Inkspewer","primary":[[65,87.2],[64.2,80.9]],"stepSeconds":[1782,1074]},
-    {"step":46,"t":"kill","quest":1428,"oi":2,"name":"Marsh Flesheater","primary":"all","stepSeconds":[1782,1074]},
-    {"step":46,"t":"kill","quest":1428,"oi":3,"name":"Marsh Oracle","primary":[[61.9,86.2],[63.2,80.4]],"stepSeconds":[1782,1074]},
-    {"step":91,"t":"kill","quest":2975,"oi":1,"name":"Gordunni Ogre","primary":[[75.2,29.6],[74.6,28.4]],"stepSeconds":[1323,1161]},
-    {"step":91,"t":"kill","quest":2975,"oi":2,"name":"Gordunni Ogre Mage","primary":[[76.2,29.8],[75.61,33.91]],"stepSeconds":[1323,1161]},
-    {"step":91,"t":"kill","quest":2975,"oi":3,"name":"Gordunni Brute","primary":[[75.5,33.3]],"stepSeconds":[1323,1161]},
-    {"step":94,"t":"collect","quest":2973,"oi":1,"name":"Iridescent Sprite Darter Wing","primary":[[69.7,46.8],[68.4,48.5]],"stepSeconds":[2970,2755]}
+    {"step": 5,"t":"kill","quest":586,"oi":2,"name":"Skullsplitter Headhunter","primary":[[47.8,43],[46.1,44.7]],"stepSeconds":[982,953]},
+    {"step": 12,"t":"kill","quest":604,"oi":1,"name":"Bloodsail Swashbuckler","primary":[[28.23,82.4],[26.67,82.84]],"stepSeconds":[1050,847]},
+    {"step": 44,"t":"kill","quest":1426,"oi":2,"name":"Marsh Inkspewer","primary":[[65,87.2],[64.2,80.9],[67.1,75.8],[82.6,91.4],[85.1,87.7],[87.2,82.2],[88.32,78.11],[92.1,68.4],[95,60.7],[95.1,52.3]],"stepSeconds":[1787,1266]},
+    {"step": 44,"t":"kill","quest":1426,"oi":3,"name":"Marsh Flesheater","primary":[[63.5,89.6],[62,83.3],[66.4,83.1],[66.1,77.6]],"stepSeconds":[1787,1266]},
+    {"step": 46,"t":"kill","quest":1428,"oi":1,"name":"Marsh Inkspewer","primary":[[65,87.2],[64.2,80.9]],"stepSeconds":[1782,1074]},
+    {"step": 46,"t":"kill","quest":1428,"oi":2,"name":"Marsh Flesheater","primary":"all","stepSeconds":[1782,1074]},
+    {"step": 46,"t":"kill","quest":1428,"oi":3,"name":"Marsh Oracle","primary":[[61.9,86.2],[63.2,80.4]],"stepSeconds":[1782,1074]},
+    {"step": 99,"t":"kill","quest":2975,"oi":1,"name":"Gordunni Ogre","primary":[[75.2,29.6],[74.6,28.4]],"stepSeconds":[1323,1161]},
+    {"step": 99,"t":"kill","quest":2975,"oi":2,"name":"Gordunni Ogre Mage","primary":[[76.2,29.8],[75.61,33.91]],"stepSeconds":[1323,1161]},
+    {"step": 99,"t":"kill","quest":2975,"oi":3,"name":"Gordunni Brute","primary":[[75.5,33.3]],"stepSeconds":[1323,1161]},
+    {"step": 102,"t":"collect","quest":2973,"oi":1,"name":"Iridescent Sprite Darter Wing","primary":[[69.7,46.8],[68.4,48.5]],"stepSeconds":[2970,2755]}
   ]
 }

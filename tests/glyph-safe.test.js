@@ -116,11 +116,10 @@ const CP1252 = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–
 const KNOWN = {
 	'addon/HopHopQuest/Theme/Theme.lua': { cps: [0x2248, 0x2192, 0x2194, 0x2713, 0x221e], why: '"≈" is chosen per face by Theme.Approx; the arrows, tick and infinity are the table Theme.GlyphText reads' },
 	'addon/HopHopQuest/UI/UI.lua': { cps: [0x202f], why: 'a list of spaces to match around a quote, never drawn' },
-	'addon/HopHopQuest_Options/UI/Looks/GuideWindow.lua': { cps: [0x2713], why: 'a help line quoting the "✓ N done" fold line: drawn by a Theme.Font string, so a face without "✓" shows "OK"' },
 	'addon/HopHopQuest/UI/WhatsNew.lua': { cps: [0x221e], why: 'the "∞" of the Forever mark in a What\'s new line: drawn by a Theme.Font string, so a face without it shows "inf"' },
 };
 const SKIP_DIRS = new Set(['Libs', 'Locales', 'locales']);
-const SKIP_ADDONS = /^HopHopQuest_(deDE|frFR|esES|esMX|ptBR|ruRU|koKR|zhCN|zhTW|Guides|Guides_Alliance|Guides_Horde|ItemDB|Nav|Nav_EK|Nav_Kalimdor)$/;
+const SKIP_ADDONS = /^HopHopQuest_(deDE|frFR|esES|esMX|ptBR|ruRU|koKR|zhCN|zhTW|trTR|Guides|Guides_Alliance|Guides_Horde|ItemDB|Nav|Nav_EK|Nav_Kalimdor)$/;
 
 function luaFiles(dir, out = []) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

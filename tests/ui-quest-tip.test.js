@@ -141,7 +141,8 @@ test('a row between low and good XP keeps the route\'s reason and still shows it
 	const out = worth('{ quests = { [1] = { level = 18, xp = 1500, objectives = {} } } }', `HopHopQuest.UI.ShowQuestRoom()\n${HOVER}`);
 	assert.equal(out.why, 'Not handed in on this route');
 	assert.equal(out.xp, '1,500 XP', 'its XP in the right column without a verdict');
-	assert.equal(out.lines.at(-1), '1,500 XP');
+	// The fork's last tooltip line says On the way offers the quest's work; the XP is the line before it.
+	assert.equal(out.lines.at(-2), '1,500 XP');
 	const off = worth('{ quests = { [1] = { level = 18, xp = 1500, objectives = {} } } }', `HopHopQuest.RoutePlan.OffRoute = function() return { { quest = 1, title = "Crawler Mucus" } } end
 HopHopQuest.UI.ShowQuestRoom("offroute", "x")\n${HOVER}`);
 	assert.equal(off.why, 'Not in any guide of your route');

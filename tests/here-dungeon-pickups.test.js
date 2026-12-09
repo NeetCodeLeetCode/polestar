@@ -165,9 +165,8 @@ emit(r)`,
 // Ported from upstream 0.4.5 (the merge took ours where these conflicted).
 // #5403 (imp): The Final Tablets was offered as "saves a trip back" while its prerequisite, The Lost Tablets of
 // Mosh'aru, was still in the log unfinished. A prerequisite under way is the chain's next work, not a pick-up.
-test('a quest whose prerequisite is still in the log, unfinished, is no pick-up line; once that is ready, it is (#5403)', () => {
+// The fork keeps its offer rule (prerequisites handed in): a ready prerequisite in the log still holds the line.
+test('a quest whose prerequisite is still in the log is no pick-up line, ready or not (#5403, the fork\'s offer rule)', () => {
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: true }).here.length, 0, 'prerequisite under way');
-	const out = run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: 'ready' });
-	assert.equal(out.here.length, 1, JSON.stringify(out));
-	assert.equal(out.here[0].quest, 70);
+	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: 'ready' }).here.length, 0, 'ready, not handed in');
 });
