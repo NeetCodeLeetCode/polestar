@@ -63,8 +63,8 @@
     },
     {
       "id": "founder-names",
-      "pattern": "Fitz(?: \\| | )Polestar",
-      "note": "the maintainer's game character, which the founder alert looks for by name, and the same name in the credits exclude list: names in the game world, not this project's name"
+      "pattern": "Fitz(?: \\| | )Polestar|\"Fitz\", \"Polestar\"|surname = (?:o\\.surname == nil and )?\"Polestar\"|name = \"Polestar\", surname = \"Fitz\"",
+      "note": "the maintainer's game character (first name and surname), which the founder alert looks for by name, and the same name in the credits exclude list: names in the game world, not this project's name"
     },
     {
       "id": "upstream-products",

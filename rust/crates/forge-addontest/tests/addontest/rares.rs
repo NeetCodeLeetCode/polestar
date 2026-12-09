@@ -1433,7 +1433,7 @@ fn founder_run_saved(scene: &str, saved: Option<String>) -> Vec<Value> {
 U.me = {{ "Ana", "Smith" }}
 local function fitz(token, o)
 	o = o or {{}}
-	U.unit(token, {{ guid = o.guid or "Player-1-0000F175", name = o.name or "Fitz", surname = o.surname == nil and "HopHopQuest" or o.surname or nil,
+	U.unit(token, {{ guid = o.guid or "Player-1-0000F175", name = o.name or "Fitz", surname = o.surname == nil and "Polestar" or o.surname or nil,
 		player = true, faction = o.faction or "Alliance", level = 13 }})
 end
 local function founders()
@@ -1455,7 +1455,7 @@ fn founder_a_player_named_fitz_hophopquest_alerts_once_with_the_card_and_the_rar
 -- Near matches: the other surname, the first name alone, another player.
 fitz("nameplate1", { guid = "Player-1-0000AAAA", surname = "Poletsar" })
 fitz("nameplate2", { guid = "Player-1-0000BBBB", surname = false })
-U.unit("nameplate3", { guid = "Player-1-0000CCCC", name = "HopHopQuest", surname = "Fitz", player = true })
+U.unit("nameplate3", { guid = "Player-1-0000CCCC", name = "Polestar", surname = "Fitz", player = true })
 for i = 1, 3 do stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. i) end
 emit({ n = #got, nearby = #R.Nearby() })
 -- The founder, on the player's own side.
@@ -1475,7 +1475,7 @@ stub.advance(120)
 U.unit("target", { guid = "Player-1-0000F175", name = "Fitz Polestar", player = true, faction = "Alliance" })
 emit({ nearby = #R.Nearby(), action = { R.FounderSighting("target", "target", "Player-1-0000F175") } })"#,
 	);
-	assert_eq!(out[0], json!({ "n": 0, "nearby": 0 }), "Fitz Poletsar, Fitz and HopHopQuest Fitz are not him");
+	assert_eq!(out[0], json!({ "n": 0, "nearby": 0 }), "Fitz Poletsar, Fitz and the surname-first Fitz are not him");
 	assert_eq!(
 		out[1],
 		json!({
@@ -1578,7 +1578,7 @@ emit({{ n = founders(), nearby = #R.Nearby() }})
 {after}"#
 		))
 	};
-	let own = quiet(r#"U.me = { "Fitz", "HopHopQuest" }"#, "");
+	let own = quiet(r#"U.me = { "Fitz", "Polestar" }"#, "");
 	assert_eq!(own[0], json!({ "n": 0, "nearby": 0 }), "his own client");
 	let instance = quiet("stub.world.inInstance = true", "");
 	assert_eq!(instance[0], json!({ "n": 0, "nearby": 0 }), "inside an instance, battleground or arena");
@@ -1628,7 +1628,7 @@ fn founder_wave_run(scene: &str, saved: Option<String>) -> Vec<Value> {
 U.me = {{ "Ana", "Smith" }}
 -- stub_qol answers UnitExists, UnitName and UnitIsPlayer from q.units, stub_rares UnitGUID from its own.
 local function fitz(token)
-	U.unit(token, {{ guid = "Player-1-0000F175", name = "Fitz", surname = "HopHopQuest", player = true, faction = "Alliance" }})
+	U.unit(token, {{ guid = "Player-1-0000F175", name = "Fitz", surname = "Polestar", player = true, faction = "Alliance" }})
 	if token == "target" then q.target = {{ name = "Fitz Polestar", player = true }} else q.units[token] = {{ name = "Fitz Polestar", player = true }} end
 end
 local function gone(token)
