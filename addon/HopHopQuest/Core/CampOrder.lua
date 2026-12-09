@@ -1,5 +1,6 @@
 -- The camp kind of our own guide (Core/OwnGuide.lua): goals whose primary camps the camp sim picked. The arrow ranks a
--- goal's camps by distance only, so a sparse camp near the player beats a dense one a little farther. The pick keeps
+-- goal's camps by distance plus the walk a small camp adds (Spots.campYards), from the spawns of the data alone; the
+-- camp sim also plays respawns, other players and the step's whole tour, so its pick still narrows the camps. It keeps
 -- the camps that finish the step soonest as the goal's camps and turns the others into alternatives (the arrow takes
 -- them only on a manual move). The data (Core/CampOrderData.lua) comes from tools/camp-order.js.
 --

@@ -322,6 +322,22 @@ fn a_short_calm_run_keeps_the_rules_and_the_mode_loses_no_xp() {
 	assert_eq!(p.d["classSteps"]["skipped"], p.f["classSteps"]["skipped"]);
 }
 
+/// The arrow leads to the camp that finishes the work soonest, not the nearest (Spots.campYards, Core/Engine.lua): two
+/// hours of Autopilot in the Barrens and in Ashenvale walk little for small camps (`campWait`, the seconds small camps
+/// add over typical ones). Ranked by yards alone, the arrow took 12 Prowler Claws at a camp of 2 spawns (615 s more)
+/// and 12 Thistlefur Avengers at a camp of 4 (311 s more): 1,293 and 647 s of camp walk in these runs.
+#[test]
+fn two_hours_of_autopilot_keep_off_small_camps() {
+	for (name, most) in [("orc-shaman-12", 1100.0), ("troll-hunter-22", 500.0)] {
+		let c = CHARS.iter().find(|c| c.0 == name).unwrap();
+		let mut s = seeded(c, 1, 7200, &[]).with(FASTEST);
+		s.stop_level = 0;
+		let m = play(&s);
+		assert_rules(name, &m);
+		assert!(num(&m, "campWait") <= most, "{name}: {:.0} s of walk for small camps, more than {most}", num(&m, "campWait"));
+	}
+}
+
 /// The kill XP of quest work comes when the work ends: a run whose time ends during the work does not count it
 /// (`xpCut`). The guide-order run of the orc warrior ends at 900 s in a block of Vile Familiar kills; the simulator
 /// counted that block's XP when the work started, so the short calm run above compared one arm's XP from after its end.
