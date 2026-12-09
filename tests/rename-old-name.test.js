@@ -124,14 +124,28 @@ test('the stub folders declare exactly the old saved variables of the addon fold
 	}
 });
 
-test('the key bind list, the addon\'s Bindings.xml and the stub\'s Bindings.xml agree', () => {
-	const own = [...read('addon', 'HopHopQuest', 'Bindings.xml').matchAll(/<Binding name="([^"]+)"/g)].map((m) => m[1]).sort();
+test('the key bind list, the addons\' Bindings.xml and the stubs\' Bindings.xml agree', () => {
+	const names = (...parts) => [...read(...parts).matchAll(/<Binding name="([^"]+)"/g)].map((m) => m[1]).sort();
+	const own = [...names('addon', 'HopHopQuest', 'Bindings.xml'), ...names('addon', 'HopHopQuest_Recorder', 'Bindings.xml')].sort();
 	const [listed] = lua('emit(HopHopQuest.OldName.ACTIONS)');
 	assert.deepEqual([...listed].sort(), own);
-	const stub = [...read('legacy', 'addons', 'Polestar', 'Bindings.xml').matchAll(/<Binding name="([^"]+)"/g)].map((m) => m[1]).sort();
-	assert.deepEqual(stub, own.filter((n) => !n.startsWith('CLICK ')).map(toOld).sort());
-	const names = [...read('legacy', 'addons', 'Polestar', 'Names.lua').matchAll(/^BINDING_NAME_(\w+) =/gm)].map((m) => m[1]).sort();
-	assert.deepEqual(names, stub);
+	const wanted = own.filter((n) => !n.startsWith('CLICK ')).map(toOld).sort();
+	const stubs = ['Polestar', 'Polestar_Recorder'];
+	assert.deepEqual(stubs.flatMap((s) => names('legacy', 'addons', s, 'Bindings.xml')).sort(), wanted);
+	for (const stub of stubs) {
+		const declared = names('legacy', 'addons', stub, 'Bindings.xml');
+		const named = [...read('legacy', 'addons', stub, 'Names.lua').matchAll(/^BINDING_NAME_(\w+) =/gm)].map((m) => m[1]).sort();
+		assert.deepEqual(named, declared, stub);
+		const toc = read('legacy', 'addons', stub, `${stub}.toc`);
+		assert.match(toc, /^Names\.lua$/m, stub);
+		assert.match(toc, /^Bindings\.xml$/m, stub);
+	}
+});
+
+test('a stub folder whose old folder had a Bindings.xml keeps one, so the client\'s cached lookup finds it', () => {
+	for (const folder of ['Polestar', 'Polestar_Recorder']) {
+		assert.ok(fs.existsSync(path.join(ROOT, 'legacy', 'addons', folder, 'Bindings.xml')), folder);
+	}
 });
 
 test('the addon reads TOC keys of its own form through OldName.Meta only', () => {
