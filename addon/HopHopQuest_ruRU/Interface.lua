@@ -3131,7 +3131,6 @@ L["Mark what the target button finds"] = "Помечать то, что нахо
 L["A skull on the enemy, a star on the friendly NPC. In a group it never takes another player's icon."] = "Череп на противнике, звезда на дружественном NPC. В группе никогда не заменяет метку другого игрока."
 L["Ping it for my group"] = "Отмечать пингом для группы"
 L["Your group sees what the target button and the step key found, even behind rocks and buildings."] = "Группа видит то, что нашли кнопка цели и клавиша шага, даже за скалами и зданиями."
-L["The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is."] = "Следующие страницы настроят HopHopQuest под ваш стиль игры. Каждый выбор действует сразу, а «Пропустить установку» оставит всё как есть."
 L["Your settings come with you from your other characters. Next, the choice that is this character's own."] = "Настройки переходят к вам с других персонажей. Далее выбор, который принадлежит только этому персонажу."
 L["Your settings come with you from your other characters."] = "Настройки переходят к вам с других персонажей."
 L["Skip install keeps these as they are."] = "«Пропустить установку» оставит их как есть."
