@@ -12149,7 +12149,7 @@ HopHopQuest.Rares.History() -> { [key] = { kind, id, name, level, t, first, n, m
 HopHopQuest.Rares.Info(kind, id) -> { kind, id, name, level, levelMax, elite, instance, spawns, loot } | nil
 HopHopQuest.Rares.BuildPins(o) -> pins                 -- pure pin selection
 HopHopQuest.Rares.Show(kind, id)                       -- SHOW_RARES: the hub section at it
-HopHopQuest.Rares.FOUNDER                              -- "Fitz HopHopQuest", the founder's character
+HopHopQuest.Rares.FOUNDER                              -- "Fitz Polestar", the founder's character
 HopHopQuest.Rares.IsFounder(name) -> bool              -- that full name exactly ("-Realm" allowed)
 HopHopQuest.Rares.DecideFounder(ctx) -> action, reason -- pure; "alert" | "skip"
 HopHopQuest.Rares.FounderSighting(unit, source, guid)  -- a player unit from Detect
@@ -12232,7 +12232,7 @@ HopHopQuest.Rares.FounderSighting(unit, source, guid)  -- a player unit from Det
   history. He is listed in `Nearby()`
   for the rare button while shown (looked at every 45 s), and the button's
   macro for him is `Buttons.FounderMacro`: `/cleartarget [nocombat]`,
-  `/targetexact Fitz HopHopQuest`, `/targetexact [noexists] Fitz` (Forever's
+  `/targetexact Fitz Polestar`, `/targetexact [noexists] Fitz` (Forever's
   own unit menu targets a surnamed player by first name when regional
   unique names are off), `/wave`. Only the player's click runs it.
   One wave and done (#4987): the founder's macro is on `type1` (the card's

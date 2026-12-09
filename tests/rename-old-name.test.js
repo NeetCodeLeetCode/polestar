@@ -12,7 +12,7 @@ const { runAddon, ROOT } = require('./helpers/lua');
 const lua = (script, before) => runAddon({
 	stubs: ['stub_world.lua'],
 	before,
-	addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/OldName.lua'] }],
+	addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/OldName.lua', 'Core/Compat.lua', 'Core/AddonLog.lua', 'Core/Data.lua'] }],
 	script,
 }).emitted;
 
@@ -62,6 +62,20 @@ DEFAULT_CHAT_FRAME.AddMessage = function() lines = lines + 1 end
 local found = HopHopQuest.OldName.Guard()
 emit({ found = #found, off = stub.disabledAddOns == nil, lines = lines })`);
 	assert.deepEqual(out, { found: 0, off: true, lines: 0 });
+});
+
+test('old folders: a client that names a missing addon with the reason MISSING does not make a twin out of it', () => {
+	const [out] = lua(`stub.addons = { { name = "HopHopQuest" }, { name = "Polestar_Skin_Theirs" } }
+C_AddOns.DoesAddOnExist = nil
+local info = C_AddOns.GetAddOnInfo
+C_AddOns.GetAddOnInfo = function(key)
+	local name, a, b, c, reason = info(key)
+	if name == nil and type(key) == "string" then return key, key, "", false, "MISSING", "INSECURE", false end
+	return name, a, b, c, reason, "INSECURE", false
+end
+local found = HopHopQuest.OldName.Guard()
+emit({ found = #found, off = stub.disabledAddOns == nil })`);
+	assert.deepEqual(out, { found: 0, off: true });
 });
 
 test('the addon reads TOC keys of its own form through OldName.Meta only', () => {

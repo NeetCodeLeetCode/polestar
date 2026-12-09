@@ -259,8 +259,8 @@ fn secure_buttons_a_mouse_click_acts_once_on_its_release_a_binding_once_at_eithe
 	let out = run(r#"
 		q.items[900] = { name = "Torch" }
 		q.addItem(0, 1, 900, 1)
-		local nearby = { "Fitz HopHopQuest", "Thuros Lightfingers" }
-		HopHopQuest.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz HopHopQuest" end }
+		local nearby = { "Fitz Polestar", "Thuros Lightfingers" }
+		HopHopQuest.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz Polestar" end }
 		q.step({ { t = "use", item = 900, quest = 7 }, { t = "kill", target = "Murloc" } })
 		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
@@ -286,7 +286,7 @@ fn secure_buttons_a_mouse_click_acts_once_on_its_release_a_binding_once_at_eithe
 		end
 		emit(out)
 	"#);
-	let wave = "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave";
+	let wave = "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave";
 	for (i, row) in out[0].as_array().unwrap().iter().enumerate() {
 		let item = json!([["item", "item:900"]]);
 		assert_eq!(row["HopHopQuestQuestItemButton"]["mouse"], item, "setting {i}: a mouse click uses the item once");
@@ -1886,8 +1886,8 @@ fn rare_button_targets_the_rares_in_range_comes_up_and_goes_with_them_each_click
 fn rare_button_the_founder_in_front_targets_him_by_full_name_then_first_name_and_waves_rares_keep_their_macro() {
 	let out = run(r#"
 		local b = HopHopQuestRareButton
-		local nearby = { "Fitz HopHopQuest", "Hogger" }
-		HopHopQuest.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz HopHopQuest" end }
+		local nearby = { "Fitz Polestar", "Hogger" }
+		HopHopQuest.Rares = { Nearby = function() return nearby end, IsFounder = function(n) return n == "Fitz Polestar" end }
 		HopHopQuest.Fire("RARE_NEARBY")
 		stub.runTimers()
 		-- The founder's wave is on type1 alone (a plain left click, #4987), a rare's macro on type.
@@ -1899,8 +1899,8 @@ fn rare_button_the_founder_in_front_targets_him_by_full_name_then_first_name_and
 		emit({ types(), b:GetAttribute("macrotext") })
 		emit({ HopHopQuest.QoL.Buttons.FounderMacro("Bad\n/run X()") or "nil" })
 	"#);
-	let founder = "/cleartarget [nocombat]\n/targetexact Fitz HopHopQuest\n/targetexact [noexists] Fitz\n/wave";
-	assert_eq!(out[0], json!([[false, "macro"], founder, true, "Fitz HopHopQuest"]));
+	let founder = "/cleartarget [nocombat]\n/targetexact Fitz Polestar\n/targetexact [noexists] Fitz\n/wave";
+	assert_eq!(out[0], json!([[false, "macro"], founder, true, "Fitz Polestar"]));
 	assert_eq!(out[1], json!([["macro", false], "/cleartarget [nocombat][dead]\n/targetexact Hogger\n/cleartarget [dead]"]), "a rare in front: its own macro on type, the founder left out");
 	assert_eq!(out[2], json!([[false, "macro"], founder]), "and back to him");
 	assert_eq!(out[3], json!(["nil"]));

@@ -5,7 +5,7 @@
 --     -- options: guid (instead of npc), dead, player, controlled, secret (UnitGUID returns a secret),
 --     --   surname (UnitName's second return, as Forever gives a player's), faction (UnitFactionGroup),
 --     --   friendly (UnitCanAttack("player", unit) is false: an NPC on the player's side)
---   R.me = { "Fitz", "HopHopQuest" }  -- UnitName("player") on a Forever client: first name, surname
+--   R.me = { "Fitz", "Polestar" }  -- UnitName("player") on a Forever client: first name, surname
 --   R.clear("nameplate1")
 --   R.vignette("Vignette-1", { npc = 61 | object = 2843, name, dead, onMinimap = true, map, x, y })
 --   R.vignetteGone("Vignette-1")

@@ -62,6 +62,11 @@
       "note": "names of release files the maintainer already published"
     },
     {
+      "id": "founder-names",
+      "pattern": "Fitz(?: \\| | )Polestar|\"Fitz\", \"Polestar\"|surname = (?:o\\.surname == nil and )?\"Polestar\"|name = \"Polestar\", surname = \"Fitz\"",
+      "note": "the maintainer's game character (first name and surname), which the founder alert looks for by name, and the same name in the credits exclude list: names in the game world, not this project's name"
+    },
+    {
       "id": "upstream-products",
       "pattern": "Polestar(?: Client|-Client| Forge| Discord|-Discord| on Discord|'s Discord)",
       "note": "the maintainer's other products and community; the folder is not one, because it has the new name now"

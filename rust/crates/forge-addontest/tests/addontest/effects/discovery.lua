@@ -67,7 +67,7 @@ return {
 		["rares.founder"] = function()
 			n = n + 1
 			T.Hide()
-			U.unit("nameplate3", { guid = ("Player-1-0000F%03d"):format(n), name = "Fitz", surname = "HopHopQuest", player = true, faction = "Alliance", level = 13 })
+			U.unit("nameplate3", { guid = ("Player-1-0000F%03d"):format(n), name = "Fitz", surname = "Polestar", player = true, faction = "Alliance", level = 13 })
 			stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
 			stub.advance(0.1)
 			local shown = card()

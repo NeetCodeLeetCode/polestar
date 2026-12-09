@@ -19,7 +19,7 @@ crate-type = ["rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-polestar-recording = { path = "../../../rust/crates/polestar-recording" }
+polestar-recording = { package = "hophopquest-recording", path = "../../../rust/crates/hophopquest-recording" }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-autostart = "2"
