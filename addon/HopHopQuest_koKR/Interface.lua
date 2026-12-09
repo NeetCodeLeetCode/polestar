@@ -3147,7 +3147,6 @@ L["Mark what the target button finds"] = "대상 버튼이 찾은 대상에 징�
 L["A skull on the enemy, a star on the friendly NPC. In a group it never takes another player's icon."] = "적에게는 해골, 우호적인 NPC에게는 별. 파티에서는 다른 플레이어가 붙인 징표를 덮어쓰지 않습니다."
 L["Ping it for my group"] = "파티에 핑 표시"
 L["Your group sees what the target button and the step key found, even behind rocks and buildings."] = "대상 버튼과 단계 키가 찾은 대상을 파티원이 바위나 건물 뒤에서도 볼 수 있습니다."
-L["The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is."] = "다음 페이지들에서 플레이 방식에 맞게 HopHopQuest를 설정합니다. 선택은 바로 적용되며, 설치 건너뛰기를 누르면 모두 그대로 유지됩니다."
 L["Your settings come with you from your other characters. Next, the choice that is this character's own."] = "다른 캐릭터의 설정이 그대로 이어집니다. 다음은 이 캐릭터만의 선택입니다."
 L["Your settings come with you from your other characters."] = "다른 캐릭터의 설정이 그대로 이어집니다."
 L["Skip install keeps these as they are."] = "설치 건너뛰기를 누르면 그대로 유지됩니다."
