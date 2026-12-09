@@ -1,6 +1,7 @@
 -- The routing report's guide order section (Core/GuideOrder.lua): whether the HopHopQuest Plus guide (the improved guide order) is on, and which
 -- guides it moved runs in when they were read in (not what the player walked), and for the guide in use the seconds of
--- walking the runs save on the model's numbers. Guide ids and numbers only, never quest titles.
+-- walking the runs save on the model's numbers. Then the arrow's camp weight notes (Core/Course/CampLog.lua). Guide ids
+-- and numbers only, never quest titles.
 
 local ADDON, ns = ...
 local UI = ns.UI
@@ -44,4 +45,23 @@ RR.AddSection("guide order", function(add)
 			add(("Camp pick left empty: goal %s at %s, no progress for %d s (%s)"):format(d.key, d.spot, d.seconds, d.guide or "?"))
 		end
 	end
+	-- The arrow's camp weight (fork.campPick, Core/Course/CampLog.lua): each camp it took over the nearest one, what the
+	-- camp model expected at both, and what play measured there.
+	local CL = ns.Course and ns.Course.CampLog
+	if CL then
+		local list = CL.Entries(E and E.CampUnits, GetTime())
+		add(("Camp weight: %s, %d camp(s) taken over the nearest one"):format(ns.Fork.On("campPick") and "on" or "off", #list))
+		for _, n in ipairs(list) do
+			local measured = not n.secsHere and "not reached"
+				or ("%d s there, %d kill(s)%s, %d tapped mob(s) targeted%s"):format(n.secsHere, n.kills or 0,
+					n.perKill and (", %.0f s a kill"):format(n.perKill) or "", n.tapped,
+					n.why == "no progress" and ", left for no progress" or (n.open and ", still there" or ""))
+			add(("  goal %s, %d to do: camp of %d at %s, %d yd, %d s expected; nearest camp of %d at %s, %d yd, %d s expected; %s"):format(
+				n.key, n.units, n.spot.n, n.spot.at, n.spot.yards, n.spot.secs, n.near.n, n.near.at, n.near.yards, n.near.secs, measured))
+		end
+	end
 end, "after")
+
+RR.AddClearer("camp weight", function()
+	if ns.Course and ns.Course.CampLog then ns.Course.CampLog.Clear() end
+end)

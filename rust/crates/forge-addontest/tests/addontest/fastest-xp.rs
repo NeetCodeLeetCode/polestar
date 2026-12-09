@@ -394,6 +394,8 @@ fn best_settings_is_the_mix_the_sims_proved_and_leaves_opinions_alone() {
 			// the route decides: next stop, zone choice, next guide, travel, no deathskips
 			"behavior.nextStop": true, "behavior.routeChoice": "recommended", "behavior.guideEnd": "continue",
 			"nav.travel": true, "fork.landSpeed": true, "behavior.deathskips": false,
+			// the camp that finishes the work soonest
+			"fork.campPick": true,
 			// the On the way work: one list, shared kills, the toast, the worth-it verdict
 			"fork.onTheWayList": true, "fork.sharedWork": true, "fork.onTheWayToast": true, "fork.worthIt": true,
 			// the quest skulls
