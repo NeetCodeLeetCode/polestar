@@ -46,6 +46,7 @@ return {
 		["fork.onTheWayList"] = { probe = function() return HopHopQuest.UI.WayLabel() end },
 		["fork.betterWay"] = { probe = on("betterWay") },
 		["fork.campRelease"] = { probe = on("campRelease") },
+		["fork.campPick"] = { probe = on("campPick") },
 		["fork.landSpeed"] = { probe = on("landSpeed") },
 		["fork.liveOrder"] = { probe = on("liveOrder") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
