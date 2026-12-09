@@ -1391,7 +1391,7 @@ local function dragEnd()
 	if d.moved and d.opts.onStop then d.opts.onStop(d.frame) end
 end
 
-dragDriver:SetScript("OnUpdate", function()
+dragDriver:SetScript("OnUpdate", ns.Hook("update Init dragDriver", function()
 	local r = refused
 	if r then
 		refusedTo(r)
