@@ -44,7 +44,8 @@ fn run(before: &str, addons: Vec<Addon>, script: &str) -> Value {
 
 const OFFER: &str = r#"w.questDetail(311, 95, { title = "Sven's Revenge" })"#;
 
-const WARN: &str = r#"HopHopQuest.Set("behavior.warnClosing", true)"#;
+const WARN: &str = r#"HopHopQuest.Set("behavior.warnClosing", true)
+HopHopQuest.Closes.BuildNow()"#;
 
 fn warn_offer() -> String {
 	format!("{WARN}\n{OFFER}")
@@ -73,6 +74,7 @@ fn nothing_to_lose_once_the_closed_quest_is_done_or_already_closed_by_another_qu
 fn the_warning_stands_without_quest_automation_and_a_quest_the_game_accepts_itself_gets_none() {
 	let script = r#"
 			HopHopQuest.Set("behavior.warnClosing", true)
+			HopHopQuest.Closes.BuildNow()
 			HopHopQuest.Set("behavior.autoAccept", false)
 			OFFER
 			w.close()
@@ -98,6 +100,7 @@ HopHopQuest.RegisterGuide({
 })
 stub.login()
 HopHopQuest.Set("behavior.warnClosing", true)
+HopHopQuest.Closes.BuildNow()
 w.questDetail(15270, 8280, { title = "Securing the Supply Lines" })
 local said = {}
 for _, m in ipairs(stub.messages) do if m:find("for good", 1, true) then said[#said + 1] = m:gsub("^.-|r: ", "") end end
@@ -136,6 +139,7 @@ fn the_quest_database_adds_the_quests_no_guide_takes_read_the_way_its_links_poin
 			})
 			Q.SetMeta({})
 			HopHopQuest.Set("behavior.warnClosing", true)
+			HopHopQuest.Closes.BuildNow()
 			w.questDetail(1965, 287, { title = "Frostmane Hold" })
 			w.close()
 			OFFER"#
