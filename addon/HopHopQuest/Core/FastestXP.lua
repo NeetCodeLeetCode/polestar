@@ -308,10 +308,17 @@ ns.RegisterCommand("fast", command, L["Same as /hophopquest autopilot"], true) -
 -- The marker's look settings (Quests/QuestMark.lua): not levers, so Autopilot never writes them, but a click on Best
 -- settings puts each at its default once (nil: the default).
 FX.MARK_LOOK = { "qol.markIcon", "qol.markColour", "qol.markFrame", "qol.markGlow", "qol.markPulse" }
+-- Switches a click on Best settings turns on once. They are not levers either: they carry no routing proof, and a
+-- player who turns one off again later does not make Autopilot read "customized". The guide window shows the steps, so
+-- the game's quest tracker only repeats them (QoL/Toggles.lua gives it back when the switch is off).
+FX.BEST_ON = { "qol.hideQuestTracker" }
 
 function FX.Best()
 	command(FX.On() and "restore" or "on")
 	for _, key in ipairs(FX.MARK_LOOK) do ns.Set(key, nil) end
+	for _, key in ipairs(FX.BEST_ON) do
+		if ns.GetDefault(key) ~= nil then ns.Set(key, true) end
+	end
 end
 
 -- Quick settings (UI/QuickSettings.lua) lists the switch first, and the arrow's Recalibrate under it. Its rows are

@@ -101,13 +101,12 @@ fn without_a_layout_installed_install_has_no_layout_page_and_the_look_page_keeps
 }
 
 #[test]
-fn with_atlas_installed_the_page_comes_after_the_mode_page_with_standard_first_and_in_use() {
+fn with_atlas_installed_the_page_comes_right_before_the_look_page_with_standard_first_and_in_use() {
 	let out = run_with_atlas(
 		r#"
 		stub.advance(3)
 		local r = { keys = keys(), owns = WL.Owns() }
-		HopHopQuestWelcome.Next:Click() -- setup
-		HopHopQuestWelcome.Next:Click() -- layout
+		Wel.Show("layout")
 		r.page = key()
 		r.title = select(4, Wel.Page())
 		r.names = names()
@@ -117,7 +116,7 @@ fn with_atlas_installed_the_page_comes_after_the_mode_page_with_standard_first_a
 		for _, c in ipairs(WL.Cards()) do r.lines[#r.lines + 1] = c.Desc:GetText() end
 		emit(r)"#,
 	);
-	assert_eq!(out["keys"].as_str().unwrap().split(',').take(3).collect::<Vec<_>>(), ["welcome", "setup", "layout"], "after the mode page: {out}");
+	assert!(out["keys"].as_str().unwrap().contains(",layout,look,"), "the layout page sits right before the look page: {out}");
 	assert_eq!(out["owns"], true);
 	assert_eq!(out["page"], "layout");
 	assert_eq!(out["title"], "Pick a window layout");
@@ -138,8 +137,7 @@ fn a_click_writes_the_layout_through_theme_set_layout_and_right_click_puts_stand
 	let out = run_with_atlas(
 		r#"
 		stub.advance(3)
-		HopHopQuestWelcome.Next:Click()
-		HopHopQuestWelcome.Next:Click()
+		Wel.Show("layout")
 		local r = {}
 		card("Atlas (Beta)"):Click()
 		r.atlas = { HopHopQuest.Get("ui.layout") or false, T.LayoutId() or false, picked() }
@@ -166,8 +164,7 @@ fn each_card_draws_the_window_in_its_layout_with_the_on_the_way_block_filled() {
 	let out = run_with_atlas(
 		r#"
 		stub.advance(3)
-		HopHopQuestWelcome.Next:Click()
-		HopHopQuestWelcome.Next:Click()
+		Wel.Show("layout")
 		local r = { drawn = {} }
 		for _, c in ipairs(WL.Cards()) do
 			local copy = c.Art.psCopy

@@ -14,8 +14,9 @@ If Autopilot is on and reads "customized", or you picked Customize, it is Custom
 
 ## Skip install and use best settings
 
-The footer's left button reads "Skip install and use best settings" in the first Install of a new account, on every page.
-Install opened again, and the page shown alone for an old account, keep the plain "Skip install", which changes nothing.
+The footer's left button reads "Skip install and use best settings" in the first Install of an account, on every page.
+Any close of Install ends that, so Install opened again keeps the plain "Skip install", which changes nothing.
+The line under each page says which one the button does (`WEL.KeepText` in `UI/Welcome.lua`), so the line never contradicts the button.
 The switch `fork.setupPage` turns it off with the page.
 
 - It picks Autopilot through `FX.Best` (the Best settings button of My features), so the lever table stays in `FX.LEVERS`.
@@ -59,21 +60,21 @@ A pick of the Autopilot mode also turns on a helper that shows more where the pl
 
 ## When it shows
 
-- A new account: page 2 of Install. When the page shows, Recommended is set. A pick of another card changes it.
-- An account that had its Install: the page alone, once, 30 seconds or more after login.
-  It waits for combat, a cinematic, an instance, the Install window, What's new and the route choice.
-  Power user is marked, so closing the page changes nothing.
-- The account keeps `HopHopQuestDB.setupSeen` (the page was shown) and `HopHopQuestDB.setupChoice` (the last pick).
+- Install is the only place that shows the page. It is page 2, in the first Install of an account and in every Install opened again.
+- A new account: when the page shows, Recommended is set. A pick of another card changes it.
+- Install opened again marks the mode in use and changes nothing until the player picks.
+- No other window shows the page alone. After the rename every account starts fresh, so every player meets Install on the first login.
+- The account keeps `HopHopQuestDB.setupChoice` (the last pick).
 
 ## The hook in Welcome.lua
 
-`UI/Welcome.lua` gives the page list and the choice blocks in `WEL.Kit`. `WEL.ShowOnly(keys...)` opens Install on those pages alone.
+`UI/Welcome.lua` gives the page list and the choice blocks in `WEL.Kit`.
 `tests/addontest/ui-welcome.rs` takes the two setup pages out of the list, so it tests the maintainer's pages as before.
 `ui-welcome-setup.rs` tests the setup pages.
 
 ## The layout page
 
-The layout page comes after the mode pages (`addon/HopHopQuest/UI/WelcomeLayout.lua`). It has one card for each layout.
+The layout page comes right before the look page (`addon/HopHopQuest/UI/WelcomeLayout.lua`), so the two choices about looks sit together. It has one card for each layout.
 The switch `fork.setupPage` turns it off with the setup page.
 
 - Standard is first and in use by default. It puts the On the way block under the step.
@@ -82,5 +83,15 @@ The switch `fork.setupPage` turns it off with the setup page.
   The Presets row of Settings, Guide window uses the same drawing code.
 - A click writes `ui.layout` through `Theme.SetLayout`. A right-click puts Standard back.
 - The page shows only in the full Install, and only while a layout besides Standard is installed.
-- An account that had its Install does not see the page alone. It picks the layout in Settings, Guide window, Presets.
+- Later, the layout is in Settings, Guide window, Presets.
 - While the page shows, the look page leaves out its own "Guide window layout" group.
+
+## One flow
+
+Install has one look and one order. The pages are: welcome, mode, the Custom rows (only after a pick of Custom), questing, targeting, groups, route, layout, look, finish.
+
+- The footer keeps its places. Skip install is on the left. Back sits left of the main button on every page, the last page included.
+- The first page and the last page have the bigger hero. Every other page has the compact hero.
+- The window takes the height of its tallest page, so it never changes size from page to page.
+- The questing page holds the row "Hide the game's quest tracker". It is the setting `qol.hideQuestTracker`, on by default.
+  The Best settings button turns it on again once (`FX.BEST_ON`). Off gives the game's tracker back.

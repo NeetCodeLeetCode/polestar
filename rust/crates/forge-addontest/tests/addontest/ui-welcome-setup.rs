@@ -1,9 +1,9 @@
 //! The setup page of Install (addon/HopHopQuest/UI/WelcomeSetup.lua, fork switch fork.setupPage): "How do you want to
 //! level?", with Autopilot, Free mode and Custom. Page 2 of a new account's Install, with Autopilot set when the page
 //! first shows; Free mode puts the old settings back, keeps quests accepted and handed in, and starts Free mode when
-//! Install closes; Custom changes nothing and adds a page of the main switches, Autopilot first. An account that had
-//! its Install sees the page alone, once, a while after login, with the mode in use marked and nothing changed by
-//! closing it. The Autopilot mode also turns on the quiet helpers (kill counts on nameplates, drop chances on
+//! Install closes; Custom changes nothing and adds a page of the main switches, Autopilot first. Install is one
+//! flow: no window shows the page on its own for an account that had its Install, and one that opens again shows it
+//! in the same place with the mode in use marked. The Autopilot mode also turns on the quiet helpers (kill counts on nameplates, drop chances on
 //! tooltips) that still have their defaults; Free mode after it puts them back, and an account that picked a mode
 //! before the helpers came keeps its settings.
 
@@ -72,7 +72,7 @@ fn a_new_account_gets_the_page_second_with_autopilot_set_when_it_shows() {
 		HopHopQuestWelcome.Next:Click()
 		local names = {}
 		for _, c in ipairs(setup().cards) do if c:IsShown() then names[#names + 1] = c.Name:GetText() end end
-		local second = { key = key(), step = step(), on = FX.On(), state = FX.State(), picked = picked(), seen = HopHopQuestDB.setupSeen == true }
+		local second = { key = key(), step = step(), on = FX.On(), state = FX.State(), picked = picked() }
 		local hero = HopHopQuestWelcome.pages.setup.Hero.Title:GetText()
 		HopHopQuestWelcome.Next:Click()
 		emit({ first = first, second = second, hero = hero, names = names, third = key() })"#,
@@ -80,7 +80,7 @@ fn a_new_account_gets_the_page_second_with_autopilot_set_when_it_shows() {
 		"",
 	);
 	assert_eq!(out["first"], json!({ "key": "welcome", "on": false }), "nothing is set before the page shows");
-	assert_eq!(out["second"], json!({ "key": "setup", "step": "2 of 6", "on": true, "state": "on", "picked": "Autopilot (recommended)", "seen": true }));
+	assert_eq!(out["second"], json!({ "key": "setup", "step": "2 of 6", "on": true, "state": "on", "picked": "Autopilot (recommended)" }));
 	assert_eq!(out["hero"], "How do you want to level?");
 	assert_eq!(out["names"], json!(["Autopilot (recommended)", "Free mode", "Custom"]));
 	assert_eq!(out["third"], "questing", "Custom is not picked, so its page is not in the list");
@@ -167,69 +167,67 @@ fn free_mode_does_not_start_when_another_mode_was_picked_after_it() {
 }
 
 #[test]
-fn an_account_that_had_its_install_sees_the_page_alone_once_with_custom_marked_and_nothing_changed() {
+fn an_account_that_had_its_install_is_never_shown_the_page_on_its_own() {
 	let out = seen_account(
 		r#"
-		-- The settings as saved, in one line, to see that closing the page writes none.
-		local function saved()
-			local out = {}
-			for group, t in pairs(HopHopQuestDB.settings) do
-				for k, v in pairs(type(t) == "table" and t or {}) do out[#out + 1] = group .. "." .. k .. "=" .. tostring(v) end
-			end
-			table.sort(out)
-			return table.concat(out, ",")
-		end
-		stub.advance(10)
-		local early, before = shown(), saved()
-		stub.advance(40)
-		local up = { shown = shown(), key = key(), step = step(), picked = picked(), on = FX.On() }
-		HopHopQuestWelcome.Finish:Click()
-		local closed = { shown = shown(), on = FX.On(), seen = HopHopQuestDB.setupSeen == true, same = saved() == before }
-		stub.advance(120)
-		emit({ early = early, up = up, closed = closed, again = shown() })"#,
+		stub.advance(200)
+		emit({ shown = shown(), pending = HopHopQuest.UI.Welcome.Busy(), alone = HopHopQuest.UI.Welcome.ShowOnly, due = HopHopQuest.UI.WelcomeSetup.Due, look = HopHopQuest.UI.WelcomeSetup.Look })"#,
 		"",
 	);
-	assert_eq!(out["early"], false, "it waits after login");
-	assert_eq!(out["up"], json!({ "shown": true, "key": "setup", "step": "1 of 1", "picked": "Custom", "on": false }), "no pick of Custom, no switches page");
-	assert_eq!(out["closed"], json!({ "shown": false, "on": false, "seen": true, "same": true }), "closing it changes nothing");
-	assert_eq!(out["again"], false, "once for the account");
+	assert_eq!(out["shown"], false, "no window opens for an account that had its Install: {out}");
+	assert_eq!(out["pending"], false);
+	assert_eq!(json!([out["alone"], out["due"], out["look"]]), json!([null, null, null]), "the page-alone path is gone: {out}");
 }
 
 #[test]
-fn an_account_with_autopilot_on_sees_autopilot_marked_and_custom_adds_the_rows_page() {
+fn install_opened_again_shows_the_page_in_its_place_with_the_mode_in_use_marked_and_nothing_changed() {
 	let out = seen_account(
 		r#"
 		HopHopQuest.Set("behavior.fastestXp", true)
-		stub.advance(60)
+		HopHopQuest.UI.Welcome.Show()
+		local first = key()
+		HopHopQuestWelcome.Next:Click()
 		local up = { key = key(), picked = picked(), step = step() }
 		card("Custom"):Click()
-		emit({ up = up, custom = { picked = picked(), step = step() } })"#,
+		emit({ first = first, up = up, custom = { picked = picked(), step = step() } })"#,
 		"",
 	);
-	assert_eq!(out["up"], json!({ "key": "setup", "picked": "Autopilot (recommended)", "step": "1 of 1" }));
-	assert_eq!(out["custom"], json!({ "picked": "Custom", "step": "1 of 2" }));
+	assert_eq!(out["first"], "welcome");
+	assert_eq!(out["up"]["key"], "setup");
+	assert_eq!(out["up"]["picked"], "Autopilot (recommended)", "{out}");
+	assert!(out["up"]["step"].as_str().unwrap().starts_with("2 of "), "{out}");
+	assert_eq!(out["custom"]["picked"], "Custom");
 }
 
 #[test]
-fn the_page_waits_out_a_fight_and_never_shows_with_its_switch_off() {
-	let fight = seen_account(
-		r#"
-		stub.advance(60)
-		local during = shown()
-		stub.inCombat = false
-		stub.advance(20)
-		emit({ during = during, after = shown() })"#,
-		"stub.inCombat = true",
-	);
-	assert_eq!(fight, json!({ "during": false, "after": true }));
-	let off = seen_account(
+fn the_page_is_missing_with_its_switch_off_and_the_footer_keeps_its_places_on_every_page() {
+	let out = run_with(
 		r#"
 		HopHopQuest.Set("fork.setupPage", false)
-		stub.advance(120)
-		emit({ shown = shown(), seen = HopHopQuestDB.setupSeen == true })"#,
+		stub.advance(3)
+		local seen = {}
+		local at = 0
+		while true do
+			seen[#seen + 1] = key()
+			local W = HopHopQuestWelcome
+			-- Back sits left of the main button on every page but the first; Skip is gone from the last page.
+			local _, rel = W.Back:GetPoint(1)
+			local main = W.Next:IsShown() and W.Next or (W.Start:IsShown() and W.Start or W.Finish)
+			seen[#seen] = seen[#seen] .. ":" .. tostring(not W.Back:IsShown() or rel == main) .. ":" .. tostring(W.Skip:IsShown())
+			if W.Finish:IsShown() then break end
+			W.Next:Click()
+			at = at + 1
+			if at > 20 then break end
+		end
+		emit(seen)"#,
+		None,
 		"",
 	);
-	assert_eq!(off, json!({ "shown": false, "seen": false }));
+	let list: Vec<&str> = out.as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+	assert!(list.iter().all(|k| !k.starts_with("setup")), "no setup page with its switch off: {out}");
+	assert!(list.iter().all(|k| k.contains(":true:")), "Back stays left of the main button, and Skip hides only on the last page: {out}");
+	assert!(list.last().unwrap().ends_with(":false"), "Skip is gone from the last page: {out}");
+	assert!(list[..list.len() - 1].iter().all(|k| k.ends_with(":true")), "{out}");
 }
 
 // The quiet helpers' settings, as one table to compare.
@@ -292,7 +290,7 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 			&format!(
 				r#"{HELPERS}
 		HopHopQuest.Set("behavior.fastestXp", true)
-		stub.advance(60)
+		HopHopQuest.UI.Welcome.Show("setup")
 		local up = {{ shown = shown(), picked = picked() }}
 		card("Autopilot (recommended)"):Click()
 		emit({{ up = up, after = helpers(), on = FX.On(), mark = HopHopQuestDB.setupHelpers }})"#
@@ -308,7 +306,7 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 
 // The footer's left button in the first Install of a new account, "Skip install and use best settings": the Autopilot pick
 // through the Best settings button's own function (FX.Best), the other pages skipped, and the guide for the character
-// opened. Install opened again, and the page shown alone, keep the plain "Skip install" that changes nothing.
+// opened. Install opened again keeps the plain "Skip install" that changes nothing.
 const BEST: &str = r#"function skip() return HopHopQuestWelcome.Skip end
 function opened()
 	for _, c in ipairs(uistub.calls) do if c[1] == "OpenTab" or c[1] == "SetGuide" then return c[2] end end
@@ -423,18 +421,61 @@ fn install_opened_again_and_the_page_shown_alone_keep_the_plain_skip_that_change
 		"",
 	);
 	assert_eq!(again, json!({ "label": "Skip install", "closed": true, "on": false }), "{again}");
-	let alone = seen_account(
+	// The same session, after a first Install closed: the account is still new, but Install is not its first any more.
+	let same = run_with(
 		&format!(
 			r#"{BEST}
-		stub.advance(60)
-		local up = key()
+		stub.advance(3)
+		HopHopQuestWelcome.Finish:Click()
+		HopHopQuest.UI.Welcome.Show()
 		local label = skip().Label:GetText()
+		HopHopQuest.Set("behavior.fastestXp", false)
 		skip():Click()
-		emit({{ up = up, label = label, closed = not shown(), on = FX.On(), opened = opened() }})"#
+		emit({{ label = label, closed = not shown(), on = FX.On() }})"#
 		),
+		None,
 		"",
 	);
-	assert_eq!(alone, json!({ "up": "setup", "label": "Skip install", "closed": true, "on": false }), "{alone}");
+	assert_eq!(same, json!({ "label": "Skip install", "closed": true, "on": false }), "{same}");
+}
+
+#[test]
+fn the_line_under_each_page_says_what_the_footer_s_skip_does() {
+	let out = run_with(
+		r#"
+		stub.advance(3)
+		HopHopQuestWelcome.Next:Click()
+		local first = HopHopQuestWelcome.pages.setup.Body.Keep:GetText()
+		HopHopQuestWelcome.Finish:Click()
+		HopHopQuest.UI.Welcome.Show("setup")
+		local again = HopHopQuestWelcome.pages.setup.Body.Keep:GetText()
+		emit({ first = first, again = again })"#,
+		None,
+		"",
+	);
+	assert_eq!(out["first"], "Skip install and use best settings picks Autopilot and opens your guide.");
+	assert_eq!(out["again"], "Skip install keeps these as they are.");
+}
+
+#[test]
+fn the_questing_page_has_the_quest_tracker_row_and_best_settings_turns_the_hiding_on() {
+	let out = run_with(
+		r#"
+		stub.advance(3)
+		HopHopQuestWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
+		local row = HopHopQuestWelcome.Tracker
+		local shownRow = row ~= nil and row:IsShown() or false
+		row:Click()
+		local off = HopHopQuest.Get("qol.hideQuestTracker")
+		HopHopQuestWelcome.Skip:Click()
+		emit({ key = "questing", shownRow = shownRow, off = off, best = HopHopQuest.Get("qol.hideQuestTracker") })"#,
+		None,
+		r#"HopHopQuest.RegisterDefaults("qol", { hideQuestTracker = true })"#,
+	);
+	assert_eq!(out["shownRow"], true, "{out}");
+	assert_eq!(out["off"], false, "the row writes the real setting: {out}");
+	assert_eq!(out["best"], true, "Best settings turns the hiding back on: {out}");
 }
 
 // A new account starts on the Aurora look; an account HopHopQuest knew keeps what it has; without the skin installed nothing is written.

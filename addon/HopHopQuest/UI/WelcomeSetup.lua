@@ -8,21 +8,19 @@
 --              quest log, as they do in every mode (the placement switches).
 --   Skip install (the footer's left button, in the first Install of a new account): reads "Skip install and use best
 --              settings" and does the Autopilot mode with the Best settings button's function, the other pages skipped,
---              and the guide for the character opened (UI.WelcomeSetup.UseBest). Install opened again later, and the
---              page shown alone, keep the plain Skip install: it keeps every setting as it is.
---   Custom     no change: a second page with the main choices as switches, Autopilot first, and links to every
---              setting and to My features.
+--              and the guide for the character opened (UI.WelcomeSetup.UseBest). Install opened again later keeps the
+--              plain Skip install: it keeps every setting as it is. The line under each page says which one the button does.
+--   Custom     no change: a second page with the main choices as switches, Autopilot first.
 --
 -- The page is page 2 of Install (UI/Welcome.lua, which lends its page list and choice blocks in WEL.Kit). On the
--- first showing of a new account, Autopilot is set when the page shows. An account that had its Install before
--- sees the page alone once, a while after login: the mode in use is marked, so closing it changes nothing.
+-- first showing of a new account, Autopilot is set when the page shows. Install is one flow: no other window shows
+-- this page, and an Install opened again (/hophopquest install) shows it in the same place with the mode in use marked.
 -- The mode in use is read from the settings (Autopilot on, and customized or not) and the last pick, so it is never
--- out of step. Per account: HopHopQuestDB.setupSeen (the page was shown), HopHopQuestDB.setupChoice (the last pick; the
--- older "recommended" and "power" read as Autopilot and Custom), HopHopQuestDB.setupHelpers (the helpers, below).
+-- out of step. Per account: HopHopQuestDB.setupChoice (the last pick; the older "recommended" and "power" read as
+-- Autopilot and Custom), HopHopQuestDB.setupHelpers (the helpers, below).
 --
 --   UI.WelcomeSetup.Choice() -> "autopilot" | "free" | "custom"
 --   UI.WelcomeSetup.Choose(value)      the same as a click on that card
---   UI.WelcomeSetup.Due() -> bool      an account that had its Install, with the page not shown yet
 
 local ADDON, ns = ...
 local UI, L, W = ns.UI, ns.L, ns.Widgets
@@ -34,8 +32,6 @@ local WS = {}
 UI.WelcomeSetup = WS
 
 WS.KEY, WS.ROWS_KEY = "setup", "setup-rows"
-WS.WAIT = 30 -- seconds after login before the page can show alone
-WS.EVERY = 15 -- seconds between looks while it is due
 
 local function on() return ns.Fork == nil or ns.Fork.On("setupPage") end
 
@@ -123,27 +119,29 @@ end
 
 -- "Skip install and use best settings": the Autopilot pick through the Best settings button's own function
 -- (FX.Best, My features), so the lever table stays in one place. Then Install ends: a full Install opens the guide
--- for the character (the Start guide button of its last page), the page shown alone just closes. The layout stays as
--- it is (Standard on a new account) and the questions the skipped pages ask keep their defaults.
+-- for the character (the Start guide button of its last page). The layout stays as it is (Standard on a new account)
+-- and the questions the skipped pages ask keep their defaults.
 function WS.UseBest()
 	local fx = FX()
 	if not (fx and fx.Best) then return false end
 	freeDue = false
 	pickAutopilot(ns.DB(), fx.Best)
-	if K.Full() and not K.Only() then K.Start() else K.Close() end
+	K.Start()
 	return true
 end
 
--- The footer's Skip install does this in the first Install of a new account (this session is the account's first):
--- nothing was set before, so the best settings take no choice away. Install opened again keeps its plain Skip.
+-- The footer's Skip install does this in the account's first Install: nothing was set before, so the best settings
+-- take no choice away. Any close of Install ends that, so an Install opened again, even in the same session, keeps
+-- its plain Skip.
 function WS.SkipDue()
-	return on() and K.Full() and not K.Only() and ns.IsNewAccount ~= nil and ns.IsNewAccount() and FX() ~= nil
+	return on() and K.Full() and K.First() and ns.IsNewAccount ~= nil and ns.IsNewAccount() and FX() ~= nil
 end
 
 K.SkipBest = {
 	due = WS.SkipDue,
 	run = WS.UseBest,
 	text = L["Skip install and use best settings"],
+	note = L["Skip install and use best settings picks Autopilot and opens your guide."],
 	tip = L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings, and Install opens again from there, or with /hophopquest install."],
 }
 
@@ -154,7 +152,7 @@ ns.On("WELCOME_CLOSED", function()
 	if WS.Choice() == "free" and Free and not Free.IsOn() then ns.After(0.5, function() Free.Start() end) end
 end)
 
-local function visible() return on() and (K.Full() or K.Only()) end
+local function visible() return on() and K.Full() end
 
 ---------------------------------------------------------------------------
 -- Page 1: the three choices
@@ -175,9 +173,8 @@ local CHOICES = {
 -- First shown to a new account: Autopilot is in use, and a pick of another card changes it.
 local function shown()
 	local db = ns.DB()
-	db.setupSeen = true
 	local isNew = ns.IsNewAccount and ns.IsNewAccount()
-	if K.Full() and not K.Only() and isNew and db.setupChoice == nil then apply("autopilot") end
+	if K.Full() and isNew and db.setupChoice == nil then apply("autopilot") end
 end
 
 table.insert(K.Pages, 2, {
@@ -191,20 +188,13 @@ table.insert(K.Pages, 2, {
 			get = WS.Choice,
 			set = function(v) if v then WS.Choose(v) end end,
 			choices = function() return CHOICES end })
-		p.Settings = W.Link(p, L["Open settings"], function() ns.Fire("SHOW_OPTIONS") end, { role = "note" })
-		p.Settings.psTip = nil
-		p.Features = W.Link(p, L["Open My features"], function() ns.Fire("SHOW_OPTIONS", "myfeatures") end, { role = "note" })
-		p.Features.psTip = nil
 		p.Keep = K.keepLine(p)
 		P:HookScript("OnShow", shown)
 	end,
 	layout = function(P)
 		local heroH = K.layoutCompactHero(P.Hero)
 		local p = P.Body
-		local y = K.layGroup(group, 0, true) + 12
-		K.place(p.Settings, 0, y)
-		K.place(p.Features, p.Settings:GetWidth() + 20, y)
-		y = y + 20 + 14
+		local y = K.layGroup(group, 0, true) + 14
 		K.place(p.Keep, 0, y)
 		return heroH, y + p.Keep:GetStringHeight()
 	end,
@@ -287,38 +277,8 @@ ns.On("SETTING_CHANGED", function()
 	end
 end)
 
----------------------------------------------------------------------------
--- An account that had its Install: the page alone, once
----------------------------------------------------------------------------
-
-local loginAt = 0
-
-function WS.Due()
-	if not on() then return false end
-	if ns.IsNewAccount and ns.IsNewAccount() then return false end
-	return not ns.DB().setupSeen
-end
-
-local function blocked()
-	if InCombatLockdown() or ns.Hidden() then return true end
-	if (InCinematic and InCinematic()) or (IsInCinematicScene and IsInCinematicScene()) then return true end
-	if IsInInstance and IsInInstance() then return true end
-	if WEL.Busy() then return true end
-	local WN = UI.WhatsNew
-	if WN and WN.IsShown and WN.IsShown() then return true end
-	local RC = UI.RouteChoice
-	return RC and RC.IsShown and RC.IsShown() or false
-end
-
-function WS.Look()
-	if not WS.Due() or GetTime() - loginAt < WS.WAIT or blocked() then return end
-	WEL.ShowOnly(WS.KEY, WS.ROWS_KEY)
-end
-
+-- A mode picked before the helpers came: the player's own settings stay as they are.
 ns.OnLogin(function()
-	loginAt = GetTime()
-	-- A mode picked before the helpers came: the player's own settings stay as they are.
 	local db = ns.DB()
 	if db.setupChoice ~= nil and db.setupHelpers == nil then db.setupHelpers = "kept" end
 end)
-ns.OnInit(function() ns.NewTicker(WS.EVERY, WS.Look) end)

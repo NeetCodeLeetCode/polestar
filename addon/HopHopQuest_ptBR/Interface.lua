@@ -3066,7 +3066,6 @@ L["Mark what the target button finds"] = "Marcar o que o botão de alvo encontra
 L["A skull on the enemy, a star on the friendly NPC. In a group it never takes another player's icon."] = "Uma caveira no inimigo, uma estrela no PNJ amistoso. Em grupo, nunca tira o ícone de outro jogador."
 L["Ping it for my group"] = "Pingar para o meu grupo"
 L["Your group sees what the target button and the step key found, even behind rocks and buildings."] = "Seu grupo vê o que o botão de alvo e a tecla de etapa encontraram, mesmo atrás de rochas e construções."
-L["The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is."] = "As próximas páginas configuram o HopHopQuest do jeito que você joga. Cada escolha vale na hora, e Pular instalação deixa tudo como está."
 L["Your settings come with you from your other characters. Next, the choice that is this character's own."] = "Suas opções vêm com você dos seus outros personagens. A seguir, a escolha que é só deste personagem."
 L["Your settings come with you from your other characters."] = "Suas opções vêm com você dos seus outros personagens."
 L["Skip install keeps these as they are."] = "Pular instalação mantém estas opções como estão."
