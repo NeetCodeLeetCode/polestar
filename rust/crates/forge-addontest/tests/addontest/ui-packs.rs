@@ -76,7 +76,7 @@ end
 function shownText(fs) return fs:IsShown() and fs:GetText() or false end
 function navDot()
 	for _, b in ipairs(HopHopQuestOptions.navButtons) do
-		if b:IsShown() and b.psKey == "guidepacks" then return b.Dot:IsShown() end
+		if b:IsShown() and b.psKey == "guidepacks" then return rawget(b, "Dot") ~= nil and b.Dot:IsShown() end
 	end
 end
 "#;
@@ -327,20 +327,50 @@ fn the_source_wraps_on_its_own_line_under_the_website_box_at_the_row_s_full_widt
 }
 
 #[test]
-fn suggest_guides_from_lists_hophopquest_and_packs_with_leveling_guides_choosing_one_sets_behavior_suggestfrom() {
+fn suggest_guides_from_lists_hophopquest_and_packs_with_leveling_guides_toggling_packs_updates_behavior_suggestfrom() {
 	let out = run(r#"
 		local view = openPage()
-		view.Source.Button:Click()
-		local choices = {}
-		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() then choices[#choices + 1] = r.Text:GetText() end end
-		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() == "Joe's Routes" then r:Click() end end
-		emit({ choices = choices, setting = HopHopQuest.Get("behavior.suggestFrom"), source = G.SuggestSource(),
-			shown = view.Source.Button.Label:GetText(), sources = G.SuggestSources() })"#);
+		local choices, byId = {}, {}
+		for _, r in ipairs(view.sourceRows) do
+			if r:IsShown() then
+				choices[#choices + 1] = r.Label:GetText()
+				byId[r.psPackId] = r
+			end
+		end
+		-- HopHopQuest starts alone and cannot be unticked until another pack is ticked.
+		local hophopquestDisabledAlone = not HopHopQuest.Widgets.Enabled(byId.guides)
+		byId.guides:Click()
+		local stillHopHopQuest = G.SuggestSelected()
+		-- Tick Joe's Routes alongside HopHopQuest, then untick HopHopQuest.
+		byId.joe:Click()
+		local bothSetting = HopHopQuest.Get("behavior.suggestFrom")
+		local bothSelected = G.SuggestSelected()
+		byId.guides:Click()
+		local joeSetting = HopHopQuest.Get("behavior.suggestFrom")
+		local joeSelected = G.SuggestSelected()
+		local joeDisabledAlone = not HopHopQuest.Widgets.Enabled(byId.joe)
+		emit({
+			choices = choices,
+			sources = G.SuggestSources(),
+			hophopquestDisabledAlone = hophopquestDisabledAlone,
+			stillHopHopQuest = stillHopHopQuest,
+			bothSetting = bothSetting,
+			bothSelected = bothSelected,
+			joeSetting = joeSetting,
+			joeSelected = joeSelected,
+			joeDisabledAlone = joeDisabledAlone,
+			source = G.SuggestSource(),
+		})"#);
 	assert_eq!(out["sources"], json!(["guides", "joe", "probs"]), "the page lists what the core allows");
 	assert_eq!(out["choices"], json!(["HopHopQuest", "Joe's Routes", "Problem Pack"]));
-	assert_eq!(out["setting"], "joe");
+	assert_eq!(out["hophopquestDisabledAlone"], true, "cannot untick the last selected pack");
+	assert_eq!(out["stillHopHopQuest"], json!(["guides"]));
+	assert_eq!(out["bothSetting"], json!(["guides", "joe"]));
+	assert_eq!(out["bothSelected"], json!(["guides", "joe"]));
+	assert_eq!(out["joeSetting"], json!(["joe"]));
+	assert_eq!(out["joeSelected"], json!(["joe"]));
+	assert_eq!(out["joeDisabledAlone"], true, "last remaining pack stays locked on");
 	assert_eq!(out["source"], "joe");
-	assert_eq!(out["shown"], "Joe's Routes");
 }
 
 #[test]
@@ -360,7 +390,7 @@ fn the_navigation_dot_shows_while_a_pack_has_problems_and_goes_with_them() {
 			stub.login()
 			HopHopQuest.UI.ShowOptions("guide")
 			local dot
-			for _, b in ipairs(HopHopQuestOptions.navButtons) do if b:IsShown() and b.psKey == "guidepacks" then dot = b.Dot:IsShown() end end
+			for _, b in ipairs(HopHopQuestOptions.navButtons) do if b:IsShown() and b.psKey == "guidepacks" then dot = rawget(b, "Dot") ~= nil and b.Dot:IsShown() end end
 			emit({ dot = dot, problems = HopHopQuest.Guides.ProblemCount() })"#
 			.into(),
 		..Default::default()

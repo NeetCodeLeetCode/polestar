@@ -581,7 +581,7 @@ function Nav.StartTrip(t, name, label, ends, gives)
 	return trip
 end
 
--- The trip under way: { target, name, label, ends, inside }, or nil.
+-- The trip under way: { target, name, label, ends, inside, npc }, or nil.
 function Nav.Trip()
 	if trip and not (Nav.IsOverride() and target == trip.target) then trip = nil end
 	return trip
@@ -670,7 +670,7 @@ local function playArrival(here, r)
 	-- The arrow's own sound: it plays while hiding HopHopQuest keeps the arrow, not while the arrow is off or hidden
 	-- with the guide (the route lines sample then, Nav/Journey.lua: #3828).
 	if not ns.Get("nav.arrow") or (Nav.HiddenWithGuide and Nav.HiddenWithGuide()) then return end
-	ns.PlaySound((SOUNDKIT and SOUNDKIT.MAP_PING) or 3175, "SFX", true)
+	ns.PlaySound((SOUNDKIT and SOUNDKIT.MAP_PING) or 3175, "SFX", "arrow")
 end
 
 local function toward(C, px, py, ax, ay)
@@ -1314,6 +1314,20 @@ end
 function Nav.HiddenWithGuide()
 	if ns.GuideWindowOn() or not ns.Get("nav.hideArrowWithGuide") then return false end
 	return hold == nil
+end
+
+-- HopHopQuest hidden with nothing of its way on screen (#4841): the arrow hidden
+-- with it (ns.ArrowHidden) and no other addon following the target
+-- (Nav.Followed, Nav/Journey.lua). The walking router then starts no search
+-- (Nav/Walk.lua: what it would have asked is owed, as in combat) and the
+-- Engine ranks no candidates again (Own.onContextEvent); showing it, or
+-- keeping the arrow, asks what the way shown needs. Never idle while the
+-- flight map takes the route's flight by itself (qol.flightAutoTake): the
+-- route is acted on then, and a flight picked on straight estimates can be
+-- the wrong one (#1728).
+function Nav.Idle()
+	if ns.Get("qol.flightAutoTake") then return false end
+	return ns.ArrowHidden() and not (Nav.Followed and Nav.Followed())
 end
 
 -- The same for the guide's pins and route lines on the world map and the

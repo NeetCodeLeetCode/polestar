@@ -410,6 +410,53 @@ emit(z)"#),
 	assert_eq!(out["turnin:1010"], json!(false), "Apothecary Renferrel has no height in the Codex: none");
 }
 
+// #5460: Dire Maul's pick-up guide ended at the North portal for every quest. Its last step now goes to the door of
+// the wing its quests are done in: Lethtendris's Web (Lethtendris is behind the East portal) ends at the East door, even
+// for a player standing at the West one; a quest of no known wing keeps the nearest door.
+#[test]
+fn the_pick_up_guide_ends_at_the_door_of_the_wing_its_quests_are_in_5460() {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	c["frames"]["1444"] = json!({ "c": 1, "left": 5441.667, "right": -1508.333, "top": -2366.667, "bottom": -7000 });
+	c["zones"]["1444"] = json!({ "id": 1444, "name": "Feralas" });
+	c["instances"]["dire-maul"] = json!({
+		"key": "dire-maul", "name": "Dire Maul", "kind": "dungeon", "forever": false, "areaId": 2557, "map": 429, "levels": [54, 55, 60],
+		"entrance": { "map": 1444, "x": 62.3, "y": 25.5, "f": null, "doors": [
+			{ "map": 1444, "x": 64.8, "y": 30, "wing": "east" },
+			{ "map": 1444, "x": 60.3, "y": 30.1, "wing": "west" },
+			{ "map": 1444, "x": 62.7, "y": 24.9, "wing": "north" },
+		] },
+		"bosses": [{ "name": "Lethtendris", "npc": 14327, "items": [18426] }],
+	});
+	c["npcs"]["14327"] = json!({ "id": 14327, "name": "Lethtendris", "level": 57, "levelMax": null, "faction": null, "rare": false, "elite": true, "boss": true, "instance": "dire-maul", "wing": "east", "roles": [], "spawns": [] });
+	c["npcs"]["7877"] = json!({ "id": 7877, "name": "Latronicus Moonspear", "level": 62, "levelMax": null, "faction": "A", "rare": false, "elite": false, "boss": false, "instance": null, "roles": [], "spawns": [{ "map": 1444, "x": 30.4, "y": 46.2, "f": "e" }] });
+	c["items"]["18426"] = json!({ "id": 18426, "name": "Lethtendris's Web", "quality": 1, "kind": "item", "spell": null, "reqLevel": null, "sources": [{ "type": "drop", "npc": 14327, "chance": 100, "instance": "dire-maul", "from": ["curated"] }] });
+	c["quests"]["7488"] = json!({
+		"id": 7488, "title": "Lethtendris's Web", "level": 57, "minLevel": 54, "faction": "A", "races": null, "classes": null,
+		"start": { "npc": [7877], "object": [], "item": [] }, "end": { "npc": [7877], "object": [] },
+		"objectives": [{ "type": "item", "id": 18426, "count": 1 }], "pre": [], "zone": 1444, "rewards": [], "choices": [], "preAny": [],
+	});
+	let wingless = {
+		let mut c = c.clone();
+		c["npcs"]["14327"]["wing"] = Value::Null;
+		c
+	};
+	let script = r#"
+stub.world.addMap(1444, { name = "Feralas", c = 1, left = 5441.667, right = -1508.333, top = -2366.667, bottom = -7000 })
+stub.world.moveTo(1444, 60.4, 30.3)
+local def = D.PickupGuide("dire-maul")
+local last = def and def.steps[#def.steps]
+local way
+for _, g in ipairs(last and last.goals or {}) do if g.entrance then way = { g.map, g.x, g.y } end end
+emit({ steps = describe(def), way = way or false })"#;
+	let alliance = || Opts { level: 57, race: "NightElf", faction: "Alliance", cls: "HUNTER", at: None, done: vec![], log: vec![], ..Default::default() };
+	let out = run(&pack_of(&c, &inputs), script, alliance()).remove(0);
+	assert_eq!(out["steps"][0]["goals"], "accept:7488", "{out}");
+	assert_eq!(out["way"], json!([1444, 64.8, 30]), "the East door, though the West one is nearer: {out}");
+	let out = run(&pack_of(&wingless, &inputs), script, alliance()).remove(0);
+	assert_eq!(out["way"], json!([1444, 60.3, 30.1]), "no known wing: the nearest door: {out}");
+}
+
 #[test]
 fn a_quest_several_npcs_of_both_sides_give_tabetha_s_task_the_character_s_side_s_giver_nearest_the_player_never_the_other_side_s_though_the_page_names_the_first() {
 	let (codex, inputs) = fixture_parts();
@@ -1011,6 +1058,36 @@ emit({ tabs = s.tabs, order = s.dungeonPickup and s.dungeonPickup["{KEY}"] or fa
 	assert_eq!(after["active"], GID);
 	assert_eq!(after["steps"], first["steps"]);
 	assert_eq!(after["steps"], json!(from_undercity()));
+}
+
+// #4993: on cold login the client can supply the player position only when the world opens.
+#[test]
+fn restored_pickup_route_uses_the_login_position_4993() {
+	let pack = default_pack();
+	let first = run(
+		&pack,
+		&k(r#"
+assert(D.PickUp("{KEY}"))
+emit(HopHopQuest.CharState().dungeonPickup["{KEY}"])"#),
+		Opts::default(),
+	)
+	.remove(0);
+	let saved = format!("HopHopQuestCharDB = {{ schema = 1, tabs = {{ {GID:?} }}, activeTab = 1, dungeonPickup = {{ [{KEY:?}] = {} }} }}", lua_value(&first));
+	let [map, x, y] = BARRENS;
+	let cold = format!(
+		r#"{saved}
+local fire = stub.fire
+stub.fire = function(event, ...)
+	if event == "PLAYER_ENTERING_WORLD" then stub.world.moveTo({map}, {x}, {y}) end
+	return fire(event, ...)
+end"#
+	);
+	let script = r#"local g = HopHopQuest.Engine.GetGuide()
+emit({ tabs = tabIds(), active = g and g.id or false, steps = describe(g) })"#;
+	let login = run(&pack, script, Opts { at: None, saved: Some(cold), ..Default::default() }).remove(0);
+	let reload = run(&pack, script, Opts { at: Some(BARRENS), saved: Some(saved), ..Default::default() }).remove(0);
+	assert_eq!(reload, json!({ "tabs": [GID], "active": GID, "steps": barrens_first() }));
+	assert_eq!(login, reload, "the route plans from the Barrens on both cold login and reload");
 }
 
 #[test]
@@ -1954,6 +2031,51 @@ emit({ raw = raw, viewed = viewed, hex = HopHopQuest.Theme and HopHopQuest.Theme
 	assert_eq!(out["viewed"], json!([true]), "the goal view carries the mark to the window: {out}");
 }
 
+// #5476 (大地瓜, Blackmaw Hold's pick-up guide) and #5151: Lorekeeper Nok and Gatekeeper Rageroar are Timbermaw and
+// give their quests only from Neutral, but the guide sent a Hostile character to them. A page quest whose Codex
+// record asks a standing (repFaction, repStanding) the character lacks is no pick-up yet: the guide does not lead
+// to its giver and says what it waits for; at that standing it is taken as before.
+#[test]
+fn a_quest_whose_giver_asks_a_standing_waits_for_it_5476() {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	let mut i = inputs.clone();
+	c["npcs"]["90612"] = json!({
+		"id": 90612, "name": "Lorekeeper Nok", "level": 55, "levelMax": null, "faction": "AH", "rare": false, "elite": false, "boss": false,
+		"instance": null, "roles": [], "spawns": [{ "map": 1421, "x": 42, "y": 42, "f": "e" }],
+	});
+	c["quests"]["90681"] = json!({
+		"id": 90681, "title": "Quest 90681", "level": 22, "minLevel": 15, "faction": null, "races": null, "classes": null,
+		"start": { "npc": [90612], "object": [], "item": [] }, "end": { "npc": [90612], "object": [] },
+		"objectives": [{ "type": "kill", "id": 90611, "count": 1, "text": "Dark Iron Dwarf" }],
+		"pre": [], "zone": 1421, "rewards": [], "choices": [], "preAny": [], "repFaction": 576, "repStanding": 4,
+	});
+	i["forever"]["quests"]["90681"] = json!({ "area": 209 });
+	let pack = pack_of(&c, &i);
+	let script = |standing: i32| {
+		k(&format!(
+			r#"
+stub.world.factions[576] = {{ name = "Timbermaw Hold", standing = {standing}, barMin = 0, barMax = 3000, value = 0 }}
+D.PickUp("{{KEY}}")
+local g = HopHopQuest.Engine.GetGuide()
+local accepts, notes = {{}}, {{}}
+for _, step in ipairs(g.steps) do
+	for _, goal in ipairs(step.goals) do
+		if goal.t == "accept" and goal.quest == 90681 then accepts[#accepts + 1] = goal.quest end
+		if goal.t == "note" and tostring(goal.text):find("90681", 1, true) then notes[#notes + 1] = goal.text end
+	end
+end
+emit({{ accepts = accepts, notes = notes }})"#
+		))
+	};
+	let hostile = run(&pack, &script(2), Opts { ..Default::default() }).remove(0);
+	assert_eq!(hostile["accepts"], json!({}), "no trip to a giver who won't talk: {hostile}");
+	let line = hostile["notes"][0].as_str().unwrap_or_default();
+	assert!(line.starts_with("Comes back at Neutral with ") && line.ends_with("\u{201c}Quest 90681\u{201d}"), "it says what it waits for: {hostile}");
+	let neutral = run(&pack, &script(4), Opts { ..Default::default() }).remove(0);
+	assert_eq!(neutral["accepts"], json!([90681]), "at Neutral it is a pick-up: {neutral}");
+}
+
 // The dungeon sweep (2026-11-08): the Stockade pick-up guide of an Alliance character who had not run the
 // Deadmines sent them to "accept" The Unsent Letter (373), which only Edwin VanCleef's drop starts, before Bazil
 // Thredd (389); Scholomance's and Stratholme's left bare "First do the quest Finkle Einhorn, At Your Service!"
@@ -2776,6 +2898,43 @@ emit({ take = take, direct = page and page.direct or false, without = without, w
 	assert!(!take.is_empty() && !take.contains(&json!(90701)), "the pick-up guide takes the page's other quests, not this one: {out}");
 	assert_eq!(out["without"], false, "no ores in the bags: nothing to hand in");
 	assert_eq!(out["with"], json!({ "t": "turnin", "direct": true, "npc": 90710 }), "with the ores: handed in at Pozzik, a direct turn-in");
+}
+
+// #3914 (Olivia, Blackrock Depths' hand-in guide): Master Smith Burninate takes Gaining Acceptance's Dark Iron
+// Residue only from one Friendly with the Thorium Brotherhood, and the hand-in guide sent her to him on the
+// residue alone. A direct page quest whose record names a standing is handed in only once it is held.
+#[test]
+fn a_page_quest_handed_in_at_one_talk_waits_for_the_standing_it_names_3914() {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	let mut i = inputs.clone();
+	c["npcs"]["90710"] = json!({
+		"id": 90710, "name": "Pozzik", "level": 30, "levelMax": null, "faction": "AH", "rare": false, "elite": false, "boss": false,
+		"instance": null, "roles": [], "spawns": [{ "map": 1458, "x": 60, "y": 40, "f": "e" }],
+	});
+	c["items"]["90720"] = json!({ "id": 90720, "name": "Indurium Ore", "quality": 1, "kind": "item", "spell": null, "reqLevel": null, "sources": [] });
+	c["quests"]["90701"] = json!({
+		"id": 90701, "title": "Indurium Ore", "level": 25, "minLevel": 20, "faction": null, "races": null, "classes": null,
+		"start": { "npc": [90710], "object": [], "item": [] }, "end": { "npc": [90710], "object": [] },
+		"objectives": [{ "type": "item", "id": 90720, "count": 4, "text": "Indurium Ore" }],
+		"pre": [], "zone": 1458, "rewards": [], "choices": [], "preAny": [], "repFaction": 59, "repStanding": 5,
+	});
+	i["forever"]["quests"]["90701"] = json!({ "area": 209, "direct": true });
+	let script = k(r#"
+stub.world.addItem(90720, 4)
+local def = D.HandinGuide("{KEY}")
+local found = false
+for _, s in ipairs(def and def.steps or {}) do
+	for _, g in ipairs(s.goals) do
+		if g.quest == 90701 then found = true end
+	end
+end
+emit(found)"#);
+	let pack = pack_of(&c, &i);
+	let neutral = run(&pack, &format!("stub.world.setRep(59, \"Thorium Brotherhood\", 4, 0, 0, 3000)\n{script}"), Opts::default()).remove(0);
+	assert_eq!(neutral, json!(false), "Neutral: not handed in");
+	let friendly = run(&pack, &format!("stub.world.setRep(59, \"Thorium Brotherhood\", 5, 3000, 3000, 9000)\n{script}"), Opts::default()).remove(0);
+	assert_eq!(friendly, json!(true), "Friendly: handed in");
 }
 
 // #1593 (Fitz, out of Ragefire Chasm in the Cleft of Shadow, 20 yd from Neeru Fireblade): the hand-in guide led
@@ -3873,6 +4032,73 @@ emit({ got = got, other = other, rotation = HopHopQuest.Codex.Quest(90900).rotat
 	assert_eq!(out["rotation"], "pix-weekly");
 	assert_eq!(out["got"], json!([[90900, true, note], [90901, true, note]]), "{out}");
 	assert_eq!(out["other"], false, "a quest of no rotation stays required");
+}
+
+// #5228 (Besmer, Zul'Farrak's pick-up guide): Fahrad offers Fool Me Twice only once a letter has come, which arrives
+// in a capital city's mailbox after the earlier Rogue quests, and the guide sent a level 49 rogue to Ravenholdt with
+// nothing to take. A quest the Codex marks byLetter keeps its accept, required, and the goal itself says how the
+// letter comes; another quest's accept stays as it was.
+#[test]
+fn a_quest_offered_after_a_letter_says_so_on_its_accept_5228() {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	let mut i = inputs.clone();
+	c["npcs"]["6707"] = sideless_npc(6707, "Fahrad", 1421, 60, 40);
+	c["quests"]["80526"] = page_quest(80526, "Fool Me Twice", Value::Null, 6707, 6707);
+	c["quests"]["80526"]["xp"] = json!(470);
+	c["quests"]["80526"]["byLetter"] = json!(true);
+	i["forever"]["quests"]["80526"] = json!({ "area": 209, "xp": 470 });
+	let own = pack_of(&c, &i);
+	let out = run(
+		&own,
+		&k(r#"
+local accept, other
+for _, s in ipairs((D.PickupGuide("{KEY}") or { steps = {} }).steps) do
+	for _, g in ipairs(s.goals) do
+		if g.t == "accept" and g.quest == 80526 then accept = g end
+		if g.t == "accept" and g.quest == 1010 then other = g end
+	end
+end
+local function lettered(g) return type(g.note) == "string" and g.note:find("letter", 1, true) ~= nil end
+emit({ found = accept ~= nil, optional = accept and accept.optional or false, note = accept and accept.note or false,
+	flag = HopHopQuest.Codex.Quest(80526).byLetter or false, other = other == nil and "none" or lettered(other) })"#),
+		Opts::default(),
+	)
+	.remove(0);
+	assert_eq!(out["found"], true, "{out}");
+	assert_eq!(out["flag"], true, "the Codex carries the flag");
+	assert_eq!(out["optional"], false, "the quest stays to do");
+	assert_eq!(
+		out["note"], "Offered only after a letter: once you have the level and the earlier quests, visit a capital city and the letter arrives in its mailbox.",
+		"on the goal, which compact mode shows"
+	);
+	assert_eq!(out["other"], false, "a quest with no letter keeps its accept as it was");
+}
+
+// #4898: the fact about taking a quest (Rabine Saturna offers A Reliquary of Purity only after a visit inside Dire
+// Maul) reaches the addon through the pack as the quest's `howAccept`, its own field: a quest that also has `how` and
+// is `direct` (#2686) keeps all three.
+#[test]
+fn the_fact_about_taking_a_quest_comes_through_the_pack_beside_its_other_fields_4898() {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	let mut i = inputs.clone();
+	c["npcs"]["9090"] = sideless_npc(9090, "Pix Xizzix", 1421, 60, 40);
+	c["quests"]["90900"] = page_quest(90900, "A Reliquary of Purity", Value::Null, 9090, 9090);
+	c["quests"]["90900"]["howAccept"] = json!("Offered only after a visit inside the dungeon.");
+	c["quests"]["90900"]["how"] = json!("Use the relic at the altar.");
+	c["quests"]["90900"]["direct"] = json!(true);
+	i["forever"]["quests"]["90900"] = json!({ "area": 209 });
+	let own = pack_of(&c, &i);
+	let out = run(
+		&own,
+		&k(r#"
+local q = HopHopQuest.Codex.Quest(90900)
+emit({ howAccept = q.howAccept or false, how = q.how or false, direct = q.direct or false })"#),
+		Opts::default(),
+	)
+	.remove(0);
+	assert_eq!(out, json!({ "howAccept": "Offered only after a visit inside the dungeon.", "how": "Use the relic at the altar.", "direct": true }));
 }
 
 // #3138 (Meta): Zorbin Fandazzle sells only once Zapped Giants is handed in, and the bags-full stop sent a player to

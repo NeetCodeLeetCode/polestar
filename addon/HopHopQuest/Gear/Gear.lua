@@ -570,6 +570,9 @@ local CLIENT_STATS = {
 	ITEM_MOD_HEALTH_REGEN_SHORT = "hp5", ITEM_MOD_HEALTH_REGENERATION_SHORT = "hp5",
 	ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = "defense", -- 1 rating = 1 defense skill (combatratings)
 	ITEM_MOD_BLOCK_VALUE_SHORT = "blockValue",
+	-- Spell penetration is points of the target's resistance, not a rating
+	-- (#4301).
+	ITEM_MOD_SPELL_PENETRATION_SHORT = "spellPen",
 }
 -- One school's spell damage, as a random "of Holy Wrath" suffix gives it: the
 -- client lists it apart from spell damage, "+20 Holy Spell Damage" (#2373).
@@ -643,12 +646,21 @@ local function clientStats(link)
 	local t = Client.ItemStats(link)
 	if not t or next(t) == nil then return nil end
 	local out
+	local schoolPriorities
 	for k, v in pairs(t) do
 		if type(v) == "number" and readable(v) then
 			local key, rating = CLIENT_STATS[k], RATINGS[k]
 			if key then
 				out = out or {}
-				out[key] = (out[key] or 0) + v
+				local priority = SCHOOL_DAMAGE_KEY_PRIORITY[k]
+				if priority then
+					schoolPriorities = schoolPriorities or {}
+					if priority > (schoolPriorities[key] or 0) then
+						out[key], schoolPriorities[key] = v, priority
+					end
+				else
+					out[key] = (out[key] or 0) + v
+				end
 			elseif rating then
 				out = out or {}
 				for _, to in ipairs(rating[1]) do out[to] = (out[to] or 0) + v / rating[2] end
@@ -668,7 +680,7 @@ local function clientStats(link)
 	return out
 end
 
--- -> info = { id, link, inv, req, quality, class, subclass, allow, unique, stats } | nil
+-- -> info = { id, link, inv, req, quality, class, subclass, allow, unique, skill, skillRank, stats } | nil
 local function buildInfo(link)
 	local id = itemID(link)
 	if not id then return nil end
@@ -699,6 +711,7 @@ local function buildInfo(link)
 		req = minLevel or (rec and rec.req) or 0,
 		class = (rec and rec.class) or class, subclass = (rec and rec.subclass) or subclass,
 		allow = rec and rec.allow or 0, unique = rec and rec.unique or false,
+		skill = rec and rec.skill, skillRank = rec and rec.skillRank,
 		stats = stats,
 	}
 end
@@ -1078,7 +1091,9 @@ local function resolveSpec()
 		end
 	end
 	weights, weightsInfo = Gear.WeightsFor(class, specKey, player.level)
-	weights, weightTalents = withTalentStats(weights, class)
+	if not (weightsInfo and weightsInfo.includesTalents) then
+		weights, weightTalents = withTalentStats(weights, class)
+	end
 	-- The player's own changes on top (Adjust.lua), whichever band is in use.
 	adjusted = Gear.Adjust and Gear.Adjust.Count(class, specKey) or 0
 	if adjusted > 0 and weights then
@@ -1261,10 +1276,7 @@ Gear.WEAPON_SKILL = WEAPON_SKILL
 -- weapon the class can train counts, as before). Reset by invalidate().
 local weaponSkills
 
-local function knowsWeaponSkill(line)
-	-- Fists use Unarmed's rank and may have no separate skill row. Weapon
-	-- passives can be known through either of the client's spell APIs (#2309).
-	if line == 473 and (ns.Compat.IsPlayerSpell(15590) or Client.KnowsSpell(15590)) then return true end
+local function listWeaponSkills()
 	if weaponSkills == nil then
 		weaponSkills = false
 		local known, any = {}, false
@@ -1274,7 +1286,30 @@ local function knowsWeaponSkill(line)
 		-- Every character knows some weapon skill; none means no usable API.
 		if any then weaponSkills = known end
 	end
-	return not weaponSkills or weaponSkills[line] == true
+	return weaponSkills
+end
+
+local function knowsWeaponSkill(line)
+	-- Fists use Unarmed's rank and may have no separate skill row. Weapon
+	-- passives can be known through either of the client's spell APIs (#2309).
+	if line == 473 and (ns.Compat.IsPlayerSpell(15590) or Client.KnowsSpell(15590)) then return true end
+	local known = listWeaponSkills()
+	return not known or known[line] == true
+end
+
+-- The profession lines Compat.GetSkillRank reads (Compat.SKILL_LINES). An
+-- item's required skill (ItemDB's skill and skillRank, from ItemSparse's
+-- RequiredSkill and RequiredSkillRank) on another line is not checked.
+local PROFESSION_LINE = {}
+for _, line in pairs(ns.Compat and ns.Compat.SKILL_LINES or {}) do PROFESSION_LINE[line] = true end
+
+-- Whether the character has the profession at the rank (#5404). While the
+-- client lists no skill at all (no API, or not loaded yet: no weapon skill
+-- either) the item is not held back; SKILL_LINES_CHANGED asks again.
+local function knowsProfession(line, rank)
+	if not listWeaponSkills() then return true end
+	local have = ns.Compat.GetSkillRank(line)
+	return have ~= nil and have >= (rank or 0)
 end
 
 -- -> usable, reason, minLevel (the level it can first be worn)
@@ -1401,10 +1436,13 @@ end
 -- Comparison
 ---------------------------------------------------------------------------
 
-local function option(r, slot, old, new, empty)
+-- twoHand: the worn piece it is weighed against is a two-hander, whichever
+-- hand `slot` is (the tooltip names that, not the hand).
+local function option(r, slot, old, new, empty, twoHand)
 	local delta = new - old
 	if r.delta == nil or delta > r.delta then
 		r.slot, r.old, r.new, r.delta, r.empty = slot, old, new, delta, empty and true or false
+		r.twoHand = twoHand or nil
 	end
 end
 
@@ -1571,7 +1609,7 @@ local function compare(link)
 		if twoHander then refreshBags(w) end
 		if inv == 13 or inv == 21 then
 			if twoHander then
-				option(r, MAIN, eqScore[MAIN], r.score + bagBest(bagOff, link), false)
+				option(r, MAIN, eqScore[MAIN], r.score + bagBest(bagOff, link), false, true)
 			else
 				option(r, MAIN, eqScore[MAIN], r.score, not eqLink[MAIN])
 			end
@@ -1579,7 +1617,7 @@ local function compare(link)
 		if OFFHAND_INV[inv] or (inv == 13 and canDualWield()) then
 			local asOffScore = OFFHAND_INV[inv] and r.score or scoreWith(info, w, true)
 			if twoHander then
-				option(r, OFF, eqScore[MAIN], asOffScore + bagBest(bagMain, link), false)
+				option(r, OFF, eqScore[MAIN], asOffScore + bagBest(bagMain, link), false, true)
 			else
 				option(r, OFF, eqScore[OFF], asOffScore, not eqLink[OFF])
 			end

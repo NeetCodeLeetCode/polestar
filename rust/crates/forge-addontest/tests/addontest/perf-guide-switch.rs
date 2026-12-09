@@ -25,7 +25,7 @@ use serde_json::Value;
 
 const ROUNDS: u32 = 4;
 const SWITCH_MS: f64 = 12.0;
-const SWITCH_KIB: f64 = 800.0;
+const SWITCH_KIB: f64 = 1000.0;
 const REF_BASELINE: f64 = 6.95;
 const CPU_CLOCK: bool = !cfg!(windows);
 

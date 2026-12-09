@@ -72,7 +72,7 @@ test('each switch moves its action between the header and the menu, and the head
 	for (const k of ['Settings', 'QuickSettings', 'HandIn', 'ChooseGuide']) assert.ok(out.shown.includes(k), `${k} in the header: ${out.shown}`);
 	assert.ok(out.rows.includes('Lookup'), `Lookup in the menu: ${out.rows}`);
 	assert.ok(out.rows.some((t) => t.startsWith('Nearby services')), `Nearby services in the menu: ${out.rows}`);
-	for (const t of ['Settings', 'Quick settings', 'Choose guide', 'None to hand in']) assert.ok(!out.rows.includes(t), `${t} left the menu: ${out.rows}`);
+	for (const t of ['Settings', 'Quick settings', 'Choose guide']) assert.ok(!out.rows.includes(t), `${t} left the menu: ${out.rows}`);
 	assert.ok(!out.rows.some((t) => t.startsWith('Hand in')), `no hand-in row: ${out.rows}`);
 	// No gap: each shown button sits left of the one shown before it, the first left of the menu.
 	let prev = 'Menu';

@@ -205,7 +205,9 @@ end"
 	// asks for one the first time it searches its continent), the settings window (HopHopQuest_Options:
 	// UI/OptionsLoader.lua asks for it the first time the settings open), our skins and layouts (HopHopQuest_Skins:
 	// Theme/SkinApi.lua, when one of them is wanted), Freedoom Arcade (HopHopQuest_Arcade: Maps/Arcade.lua, the
-	// first Play) and the quest-log modes (HopHopQuest_FreeMode: Lookup/Free.lua or Lookup/Handins.lua, when one opens).
+	// first Play) the quest-log modes (HopHopQuest_FreeMode: Lookup/Free.lua or Lookup/Handins.lua, when one opens), the
+	// ground trail (HopHopQuest_GroundTrail: Nav/WorldTrail.lua, when it is turned on or its introduction opens) and the
+	// group finder (HopHopQuest_GroupFinder: Quests/GroupFinder.lua, at login while on or when turned on).
 	static PART_FILES: LazyLock<Result<Vec<(String, String)>, String>> = LazyLock::new(|| {
 		let names = forge_nav::pack::PARTS.iter().map(|(_, p)| *p).chain(LOAD_ON_DEMAND.iter().copied());
 		Ok(names

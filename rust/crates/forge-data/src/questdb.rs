@@ -1,6 +1,7 @@
 //! `forge data questdb` (ported from the JS questdb build, now retired): data/forever (quests, npcs, objects, items,
 //! map-frames) -> the load-on-demand addon addon/HopHopQuest_QuestDB: a compact quest database for HopHopQuest's
 //! quest markers, available-quest markers, tooltips and nameplate icons (runtime: addon/HopHopQuest/Quests).
+//! It also reads data/mechanics-public.json for the creatures an objective's target rises from (`raisedBy`).
 //! Same inputs give byte-identical files.
 //!
 //! Each kind's records are LuaChunks strings (forge-core luachunks: chunks of lines "<id>\t<payload>",
@@ -33,6 +34,11 @@
 //!               one id or a list (quests.json `doneBy`, a correction's: the game
 //!               never flags Seeking the Kor Gem completed, #2465); the engine's
 //!               questDone reads it
+//!     raisedBy  flat pairs objective, npc: the objective (its 1-based place in
+//!               `objectives`) whose target rises where that NPC dies, so the NPC
+//!               is the one to look for (Defenders of Darrowshire's spirits rise
+//!               from Corin's Crossing's ghouls and flayers, #4745); from a
+//!               mechanics step's `raises` in data/mechanics-public.json
 //!     pre / preAll  blocking prerequisites (forge-guide prereqs, breadcrumbs
 //!               dropped): one of `pre` must be done, and every one of `preAll`
 //!     objectives  flat triples kind, id, count: kind 1 kill (npc), 2 item, 3 object,
@@ -85,6 +91,8 @@ pub struct Options {
 	pub max_object_sources: usize,
 	/// vendors per item
 	pub max_vendors: usize,
+	/// the public mechanics file (None: <root>/data/mechanics-public.json; a missing file has none)
+	pub mechanics: Option<PathBuf>,
 }
 
 impl Default for Options {
@@ -311,6 +319,28 @@ fn box_contents(items: &V) -> BTreeMap<i64, Vec<f64>> {
 	out
 }
 
+/// The creatures each NPC of a quest rises from, by data/mechanics-public.json's steps: a step whose target is
+/// an NPC and whose `raises` is an NPC says the second rises where the first dies (quest id -> (raised NPC,
+/// an NPC it rises from) pairs in step order). Only the public file: what players get is ours to publish.
+fn raised_from(mechanics: &V) -> BTreeMap<i64, Vec<(f64, f64)>> {
+	let mut out: BTreeMap<i64, Vec<(f64, f64)>> = BTreeMap::new();
+	let quests = mechanics.get("quests");
+	for id in ids(&quests) {
+		let mut steps = quests.get(&id.to_string()).get("steps").items();
+		steps.sort_by(|a, b| a.get("n").num().partial_cmp(&b.get("n").num()).unwrap_or(std::cmp::Ordering::Equal));
+		for st in steps {
+			let (t, r) = (st.get("target"), st.get("raises"));
+			if t.get("type").as_str() != Some("npc") || r.get("type").as_str() != Some("npc") {
+				continue;
+			}
+			if let (Some(from), Some(raised)) = (finite(&t.get("id")), finite(&r.get("id"))) {
+				out.entry(id).or_default().push((raised, from));
+			}
+		}
+	}
+	out
+}
+
 fn field<'a>(v: &V, a: &'a str, b: &'a str) -> V {
 	let x = v.get(a);
 	if x.truthy() {
@@ -326,6 +356,8 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 	let objects = read_json(&data_dir.join("objects.json"))?;
 	let items = read_json(&data_dir.join("items.json"))?;
 	let map_frames_json = read_json(&data_dir.join("map-frames.json"))?;
+	let mechanics_file = o.mechanics.clone().unwrap_or_else(|| root.join("data").join("mechanics-public.json"));
+	let raised = if mechanics_file.exists() { raised_from(&read_json(&mechanics_file)?) } else { BTreeMap::new() };
 	let frames = map_frames_json.get("era");
 	let frames = if frames.truthy() { frames } else { V::obj() };
 	// Live points on a map Forever added (Zephras Isle, Riverglades) are clustered in yards through its

@@ -60,8 +60,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		local open = tabsOf(E)
 		local several = open and #open >= 2
 		-- The window's toggles on top, then groups, each after a separator: the
-		-- guide and its tabs; this step; the quest log; settings and tools; the
-		-- guide reset last. A row the header shows as a button is left out.
+		-- guide, its tabs and finding things; Free mode; this step; the quest
+		-- log; settings and tools; the guide reset last. A row the header shows
+		-- as a button is left out, and so is a row with nothing to do.
 		local items = {
 			windowBar(clear),
 			{ separator = true },
@@ -101,10 +102,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		local reopen = not several and GF.ReopenItem()
 		if reopen then add(reopen) end
-		-- Free mode (Lookup/Free.lua): on or off, and while on its order and the quests left out.
-		if has("free") then
-			for _, it in ipairs(ns.Free and ns.Free.MenuItems() or {}) do add(it) end
-		end
 		-- A header with no Lookup (a skin's layout hid it) has it here.
 		if not inHeader("Lookup") then
 			add({ text = L["Lookup"], icon = "search", onClick = function() UI.ShowLookup() end })
@@ -114,8 +111,16 @@ ns.UI.GuideFrame.Part(function(GF)
 		if not inHeader("Nearby") then
 			add({ text = L["Nearby services"] .. "  \226\128\186", icon = "icon-goto", onClick = function() GF.OpenNearby(button) end })
 		end
+		if UI.ShowGoTo then
+			add({ text = L["Go to\226\128\166"], icon = "search", onClick = function() UI.ShowGoTo() end })
+		end
 		if hasGuide and UI.StepList and not inHeader("AllSteps") then
 			add({ text = L["All steps"], icon = "layers", checked = UI.StepList.On() or nil, onClick = function() UI.StepList.Toggle() end })
+		end
+		group()
+		-- Free mode (Lookup/Free.lua): on or off, and while on its order and the quests left out.
+		if has("free") then
+			for _, it in ipairs(ns.Free and ns.Free.MenuItems() or {}) do add(it) end
 		end
 		group()
 		-- No step on screen (a finished guide): nothing to skip, as with the navigator's Skip.
@@ -156,8 +161,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			local unneeded = ns.RoutePlan and ns.RoutePlan.Unneeded() or nil
 			if unneeded and #unneeded > 0 then
 				add({ text = L["Clean up quest log (%d)"]:format(#unneeded), icon = "cross", onClick = function() UI.ShowQuestRoom() end })
-			else
-				add({ text = L["Quest log is clean"], icon = "cross", disabled = true })
 			end
 		end
 		-- The leftover quest items in the bags (UI/QuestItemRoom.lua), while there are any.
@@ -344,7 +347,7 @@ ns.UI.GuideFrame.Part(function(GF)
 					onClick = function() Nearby.Go(key, line) end }
 			end
 		end
-		W.ShowMenu(button, items)
+		W.ShowMenu(button, items, { short = true })
 	end
 
 	GF.OpenMenu, GF.OpenNearby = openMenu, openNearby

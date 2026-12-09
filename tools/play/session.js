@@ -282,9 +282,9 @@ C_Map.GetMapArtID = function(id) local m = ART[id]; return m and m.artID end`);
 		}
 		// HopHopQuest's own load-on-demand addons, where the addon has them, load from their TOC when HopHopQuest asks
 		// (C_AddOns.LoadAddOn), as in the client and forge-addontest's run.rs: the quest-log modes (HopHopQuest_FreeMode: Free mode, the hand-in planner),
-		// the settings window (HopHopQuest_Options, UI/OptionsLoader.lua) and our skins and layouts (HopHopQuest_Skins, when one of them
+		// the settings window (HopHopQuest_Options, UI/OptionsLoader.lua), the ground trail (HopHopQuest_GroundTrail, Nav/WorldTrail.lua) and our skins and layouts (HopHopQuest_Skins, when one of them
 		// is picked under Theme: Theme/SkinApi.lua finds them by its TOC's `X-HopHopQuest-Skin`, listed below).
-		for (const part of ['HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Skins']) {
+		for (const part of ['HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Skins', 'HopHopQuest_GroundTrail']) {
 			if (fs.existsSync(path.join(ADDONS, part, `${part}.toc`))) lines.push(`stub.packs.${part} = stub.packs.${part} or { ${tocFiles(part).map(luaString).join(', ')} }`);
 		}
 		// Freedoom Arcade (HopHopQuest_Arcade), installed as in the client, loaded on demand by the first Play

@@ -33,6 +33,7 @@ D.PickupPlan = function(key)
 	return { take = { { quest = quest, rec = quest, giver = giver, pre = pre } } }
 end
 D.PreDone = function() return ${o.done === false ? 'false' : 'true'} end
+${o.inLog ? `w.onQuest(71, { { required = 1, fulfilled = ${o.inLog === 'ready' ? 1 : 0} } })` : ''}
 D.Giver = function(pq) if pq.id == 71 then return { kind = "npc", id = 241, name = "Brother Anton", map = 1429, x = 42.2, y = 35.4 } end end
 ${o.held ? 'w.onQuest(71, {})' : ''}
 stub.login()

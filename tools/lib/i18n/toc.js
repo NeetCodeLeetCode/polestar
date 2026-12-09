@@ -6,7 +6,7 @@
 // and the names of people and projects are kept as they are).
 //
 //   tocLines(addon) -> ['## Title-deDE: ...', '## Notes-deDE: ...', ...]
-//     for every locale (LOCALE_CODES order). addon: the folder name;
+//     for every client locale (CLIENT_LOCALE_CODES order). addon: the folder name;
 //     the language folders HopHopQuest_<locale> name their own language.
 //   languageAddon(locale) -> 'HopHopQuest_<locale>': our guides' texts
 //     (Texts.lua) and the game's names (Names.lua) in that language, one
@@ -18,7 +18,7 @@
 // ones (Codex, QuestDB, ItemDB, Guides, the language folders) get them from their
 // builders. tests/i18n-toc.test.js checks every TOC under addon/.
 
-const { LOCALES, LOCALE_CODES } = require('./locales');
+const { LOCALES, CLIENT_LOCALE_CODES: LOCALE_CODES } = require('./locales');
 const { GENERATED_MARKER } = require('../pack/format');
 
 const TEXT = {
@@ -251,6 +251,20 @@ const TEXT = {
 			ruRU: 'Пример оформления для HopHopQuest (Moonlit) для авторов оформлений. Не входит в выпуск HopHopQuest.',
 			zhCN: '供皮肤作者参考的 HopHopQuest 示例皮肤（Moonlit）。不属于 HopHopQuest 的发行版。',
 			zhTW: '供皮膚作者參考的 HopHopQuest 範例皮膚（Moonlit）。不屬於 HopHopQuest 的發行版本。',
+		},
+	},
+	HopHopQuest_trTR: {
+		title: { deDE: 'HopHopQuest - Türkisch', esES: 'HopHopQuest - turco', esMX: 'HopHopQuest - turco', frFR: 'HopHopQuest - turc', koKR: 'HopHopQuest - 터키어', ptBR: 'HopHopQuest - turco', ruRU: 'HopHopQuest - турецкий', zhCN: 'HopHopQuest - 土耳其语', zhTW: 'HopHopQuest - 土耳其語' },
+		notes: {
+			deDE: 'Oberfläche und Guide-Texte für HopHopQuest. Sprache: Türkisch. Es gibt keinen türkischen Client: wird mit HopHopQuests Spracheinstellung gewählt, die Spielnamen bleiben die des Clients.',
+			esES: 'Interfaz y textos de las guías de HopHopQuest. Idioma: turco. No hay cliente en turco: se elige con el ajuste de idioma de HopHopQuest y los nombres del juego siguen los del cliente.',
+			esMX: 'Interfaz y textos de las guías de HopHopQuest. Idioma: turco. No hay cliente en turco: se elige con el ajuste de idioma de HopHopQuest y los nombres del juego siguen los del cliente.',
+			frFR: 'Interface et textes des guides de HopHopQuest. Langue : turc. Il n\'y a pas de client turc : se choisit avec le réglage de langue de HopHopQuest, les noms du jeu restent ceux du client.',
+			koKR: 'HopHopQuest 인터페이스와 가이드 텍스트. 언어: 터키어. 터키어 클라이언트가 없으므로 HopHopQuest의 언어 설정에서 선택하며, 게임 이름은 클라이언트의 이름을 따릅니다.',
+			ptBR: 'Interface e textos dos guias do HopHopQuest. Idioma: turco. Não há cliente em turco: escolhido na configuração de idioma do HopHopQuest; os nomes do jogo continuam os do cliente.',
+			ruRU: 'Интерфейс и тексты гайдов HopHopQuest. Язык: турецкий. Турецкого клиента нет: выбирается в настройке языка HopHopQuest, названия из игры остаются как в клиенте.',
+			zhCN: 'HopHopQuest 的界面和指南文本。语言：土耳其语。没有土耳其语客户端：在 HopHopQuest 的语言设置中选择，游戏名称保持客户端的名称。',
+			zhTW: 'HopHopQuest 的介面與指南文字。語言：土耳其語。沒有土耳其語用戶端：在 HopHopQuest 的語言設定中選擇，遊戲名稱保持用戶端的名稱。',
 		},
 	},
 };

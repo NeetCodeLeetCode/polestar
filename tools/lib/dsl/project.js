@@ -554,17 +554,23 @@ function textsDirRefusal(dir, packId) {
 // settings window and HopHopQuest_FreeMode Free mode and the finished-quest planner, both loaded
 // on demand; the game looks, the Skin API's checks
 // and the tab styles are inside HopHopQuest since 0.4.3), HopHopQuest_Skins (our
-// skins and layouts, loaded on demand) and HopHopQuest_Arcade
-// (Freedoom Arcade by petllama, loaded on demand) when there, plus the generated
+// skins and layouts, loaded on demand), HopHopQuest_Arcade
+// (Freedoom Arcade by petllama, loaded on demand), HopHopQuest_GroundTrail (the
+// ground trail, loaded on demand) and HopHopQuest_GroupFinder (the group finder,
+// loaded while it is on) when there, plus the generated
 // data addons when they have been built (each skipped while its folder or TOC
 // is missing; `pack` refuses a release without the Codex, which Lookup,
 // Dungeons and Rares read: forge-release's codex_refusal), the language
 // folders last (our guides' texts and the game's names, `forge guide
 // compile` and `forge data names`, committed; the client loads only its own).
 const RELEASE_ADDONS = ['HopHopQuest', 'HopHopQuest_Guides', 'HopHopQuest_Nav', 'HopHopQuest_FreeMode', 'HopHopQuest_Options'];
-// forge-release addons.rs SKINS and ARCADE.
+// forge-release addons.rs LANGUAGE (the Language setting's early copy, loaded
+// before HopHopQuest), SKINS, ARCADE, GROUND_TRAIL and GROUP_FINDER.
+const LANGUAGE = 'HopHopQuest_Language';
 const SKINS = 'HopHopQuest_Skins';
 const ARCADE = 'HopHopQuest_Arcade';
+const GROUND_TRAIL = 'HopHopQuest_GroundTrail';
+const GROUP_FINDER = 'HopHopQuest_GroupFinder';
 // The folders 0.4.3 folded into others (#3507; forge-release addons.rs FOLDED_ADDONS, Core/Data.lua's FOLDED):
 // never shipped, removed by install where it finds them.
 const FOLDED_ADDONS = [
@@ -585,7 +591,7 @@ function releaseAddons(addonsDir) {
 	// release_addons).
 	const walking = navParts(path.join(addonsDir, 'HopHopQuest_Nav'));
 	const guides = ['Alliance', 'Horde'].map((r) => partAddon(OWN_FOLDER, r));
-	const parts = [SKINS, ARCADE, ...walking, ...guides].filter((n) => fs.existsSync(path.join(addonsDir, n, `${n}.toc`)));
+	const parts = [LANGUAGE, SKINS, ARCADE, GROUND_TRAIL, GROUP_FINDER, ...walking, ...guides].filter((n) => fs.existsSync(path.join(addonsDir, n, `${n}.toc`)));
 	return { names: [...RELEASE_ADDONS, ...parts, ...RELEASE_DATA_ADDONS.filter((n) => !skipped.includes(n))], skipped };
 }
 

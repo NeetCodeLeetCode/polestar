@@ -1,6 +1,6 @@
 {
  "_about": "Every control of the settings window in a release (its setting key, its binding's action, or the English label of a control without either), with where that release showed it. tests/addontest/settings-coverage.rs fails when one is no longer reachable in the settings window. A release's list is checked once this build is that release or later. Written from each release's own window (every page, tab and section it registered): `_recorded` is the last release written, by the coverage test with SETTINGS_CONTROLS_RECORD=1 (docs/RELEASING.md). `_retired`: the controls a release took out on purpose, each with that release, why, and `to`, the control that took its place: from 0.4.5 on, a settings search for the old label finds that control first and the release's notes name the old label.",
- "_recorded": "0.4.4.2",
+ "_recorded": "0.4.5",
  "_retired": {
   "qol.trainAll": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All); a saved value is ignored and HopHopQuest never buys at a trainer", "to": null },
   "qol.trainAllButton": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All button)", "to": null },
@@ -147,7 +147,7 @@
   {
    "id": "behavior.autoAccept",
    "kind": "toggle",
-   "label": "Accept guide quests",
+   "label": "Auto-accept guide quests",
    "at": [
     "Questing > Quests > Faster questing",
     "Quality of Life > Quests > Faster questing"
@@ -164,7 +164,7 @@
   {
    "id": "behavior.autoTurnin",
    "kind": "toggle",
-   "label": "Turn in guide quests",
+   "label": "Auto turn-in guide quests",
    "at": [
     "Questing > Quests > Faster questing",
     "Quality of Life > Quests > Faster questing"
@@ -2450,11 +2450,43 @@
  ],
  "0.4.5": [
   {
-   "id": "behavior.dungeons",
-   "kind": "dropdown",
-   "label": "Dungeons in my route",
+   "id": "action:HOPHOPQUEST_GF_ANNOUNCE",
+   "kind": "binding",
+   "label": "Announce my search",
    "at": [
-    "Guide > Automation > Quests"
+    "Group Finder > Messages > Announce"
+   ]
+  },
+  {
+   "id": "action:HOPHOPQUEST_GF_GOODBYE",
+   "kind": "binding",
+   "label": "Goodbye and leave",
+   "at": [
+    "Group Finder > Messages > Goodbye"
+   ]
+  },
+  {
+   "id": "action:HOPHOPQUEST_GF_HELLO",
+   "kind": "binding",
+   "label": "Say hello to the group",
+   "at": [
+    "Group Finder > Messages > Hello"
+   ]
+  },
+  {
+   "id": "action:HOPHOPQUEST_GF_PANEL",
+   "kind": "binding",
+   "label": "Group Finder panel",
+   "at": [
+    "Group Finder > Essentials > Group Finder"
+   ]
+  },
+  {
+   "id": "action:HOPHOPQUEST_GF_SEARCH",
+   "kind": "binding",
+   "label": "Find a group",
+   "at": [
+    "Group Finder > Essentials > Group Finder"
    ]
   },
   {

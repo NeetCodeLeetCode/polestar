@@ -61,6 +61,7 @@ ns.Bindings = {
 	Focus = function() unhide(); ns.Fire("TOGGLE_FOCUS") end,
 	-- A window open out of sight comes back with HopHopQuest: shown, not toggled shut.
 	Menu = function() ns.Fire(unhide() and "SHOW_PICKER" or "TOGGLE_PICKER") end,
+	GoTo = function() ns.Fire(unhide() and "SHOW_GOTO" or "TOGGLE_GOTO") end,
 	Options = function() ns.Fire(unhide() and "SHOW_OPTIONS" or "TOGGLE_OPTIONS") end,
 	Report = function() unhide(); ns.Fire("SHOW_REPORT") end,
 	-- The arrow to the step's next or previous place: spawn spot, else goal.
@@ -183,6 +184,12 @@ ns.RegisterCommand("recalibrate", function()
 	local line = Engine.Recalibrate()
 	if line then ns.Print(line) end
 end, L["Make the arrow choose its target again from where you stand"])
+
+ns.RegisterCommand("resetall", function()
+	if not needGuide() then return end
+	Engine.ResetProgress(true)
+	ns.Print(L["Cleared every tick, skip and saved step for this guide. It starts at the first quest you can take."])
+end, L["Reset everything: clear every tick and skip for the current guide, also those before your last quest progress"])
 
 ns.RegisterCommand("guide", function(rest)
 	local id = rest and rest:match("^%s*(%S+)")
@@ -320,6 +327,7 @@ ns.RegisterCommand("where", function()
 end, L["Print your map and position as guide lines"])
 
 ns.RegisterCommand("questlog", function() ns.Fire("SHOW_QUEST_ROOM") end, L["List the quests in your log the route never hands in"])
+ns.RegisterCommand("upgrades", function() ns.Fire("SHOW_UPGRADES") end, L["List gear upgrades ahead on your route"])
 
 ns.RegisterCommand("report", function() ns.Fire("SHOW_REPORT") end, L["Report a problem with the step on screen"])
 ns.RegisterCommand("routing", function(rest)

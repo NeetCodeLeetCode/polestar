@@ -3,7 +3,7 @@
 //! writes them, the committed TOCs and the generated ones alike.
 
 use crate::root;
-use forge_guide::locales::LOCALE_CODES;
+use forge_guide::locales::{CLIENT_LOCALE_CODES, LOCALE_CODES};
 use forge_guide::toc::{language_addon, language_toc, retired_language_addons, toc_lines, toc_text};
 use std::collections::HashMap;
 
@@ -48,7 +48,7 @@ fn the_translations_keep_hophopquests_name_fill_every_locale_and_the_language_fo
 		"HopHopQuest_zhTW",
 	] {
 		let t = toc_text(addon).unwrap();
-		assert_eq!(t.len(), LOCALE_CODES.len());
+		assert_eq!(t.len(), CLIENT_LOCALE_CODES.len());
 		for (l, title, notes) in t {
 			assert!((title.contains("HopHopQuest") || (addon == "HopHopQuest" && title == "HopHopQuest")) && !notes.is_empty(), "{addon} {l}");
 			assert!(!fill.is_match(&format!("{title}{notes}")), "{addon} {l} filled");
@@ -56,7 +56,7 @@ fn the_translations_keep_hophopquests_name_fill_every_locale_and_the_language_fo
 	}
 	assert!(toc_text("HopHopQuest_deDE").unwrap().iter().any(|(l, _, n)| *l == "ruRU" && n.contains("немецкий")));
 	assert!(toc_text("HopHopQuest_deDE").unwrap().iter().any(|(l, t, _)| *l == "deDE" && t == "HopHopQuest - Deutsch"));
-	assert_eq!(toc_lines("HopHopQuest_Codex").len(), LOCALE_CODES.len() * 2);
+	assert_eq!(toc_lines("HopHopQuest_Codex").len(), CLIENT_LOCALE_CODES.len() * 2);
 	assert!(toc_text("HopHopQuest_Unknown").is_err());
 	assert!(toc_text("HopHopQuest_Names_deDE").is_err(), "the old folders have none");
 }
@@ -65,7 +65,7 @@ fn the_translations_keep_hophopquests_name_fill_every_locale_and_the_language_fo
 fn every_hophopquest_folder_sits_in_hophopquests_group_one_language_folder_per_language_none_of_the_old_ones_510() {
 	let tocs = tocs();
 	let missing: Vec<String> = LOCALE_CODES.iter().map(|l| language_addon(l)).filter(|d| !tocs.contains(d)).collect();
-	assert!(missing.is_empty(), "the nine language folders: {missing:?} missing");
+	assert!(missing.is_empty(), "the language folders: {missing:?} missing");
 	// The two faction parts (HopHopQuest_Guides_Alliance, _Horde; format 8) stay folders of their own: each loads on demand.
 	for part in ["HopHopQuest_Guides_Alliance", "HopHopQuest_Guides_Horde"] {
 		assert!(tocs.iter().any(|t| t == part), "{part}");
@@ -90,7 +90,9 @@ fn every_hophopquest_folder_sits_in_hophopquests_group_one_language_folder_per_l
 		let text = std::fs::read_to_string(dir.join(format!("{name}.toc"))).unwrap();
 		let f = fields(&text);
 		assert_eq!(text, language_toc(l, &f["Interface"], &f["Version"]), "{name}");
-		for file in ["Interface.lua", "Names.lua", "Subzones.lua", "Texts.lua"] {
+		// A language with no game client (trTR) has no names or subzones of its own.
+		let client = CLIENT_LOCALE_CODES.contains(&l);
+		for file in ["Interface.lua", "Names.lua", "Subzones.lua", "Texts.lua"].into_iter().filter(|f| client || !matches!(*f, "Names.lua" | "Subzones.lua")) {
 			assert!(dir.join(file).exists(), "{name}/{file}");
 		}
 	}

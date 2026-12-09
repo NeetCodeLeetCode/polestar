@@ -495,6 +495,8 @@ local function any(field)
 end
 
 function Nav.FollowerPins() return any("pin") end
+-- Another addon follows the target: hiding HopHopQuest leaves its way working (Nav.Idle).
+function Nav.Followed() return next(followers) ~= nil end
 function Nav.FollowerShows() return any("shows") end
 
 -- The arrow's samples (Nav.Sample) are what follow the player's floor
@@ -770,7 +772,7 @@ function Journey.RefreshTomTomFollow()
 		hooksecurefunc(T, "SetCrazyArrow", function(_, uid) follow(uid) end)
 		hooksecurefunc(T, "RemoveWaypoint", function(_, uid) unfollow(uid) end)
 		if type(T.ClearWaypoint) == "function" then
-			hooksecurefunc(T, "ClearWaypoint", function(_, uid) unfollow(uid) end)
+			hooksecurefunc(T, "ClearWaypoint", ns.Hook("hook ClearWaypoint Journey", function(_, uid) unfollow(uid) end))
 		end
 	end
 	if not ns.Get("nav.followTomTom") then unfollow(following) end

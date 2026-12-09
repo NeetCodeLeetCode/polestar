@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest - 西班牙語（西班牙）
 ## Notes-zhTW: HopHopQuest 的指南文字與遊戲名稱（任務、NPC、物件、物品、副本等）。語言：西班牙語（西班牙）。僅在該語言的用戶端中按需載入。
 ## Author: HopHopQuest
-## Version: 0.4.4.2
+## Version: 0.4.5
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1

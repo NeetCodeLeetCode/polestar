@@ -3,7 +3,8 @@
 --   * is it an upgrade at this level, against what it would replace
 --     ("HopHopQuest   +12.4% upgrade · Head"; with Forever Leveling BiS's gains,
 --     in its score points as its own tooltip shows them, and their share of
---     what the item replaces: "HopHopQuest   +6.1 (+8%) upgrade · Head")
+--     what the item replaces: "HopHopQuest   +6.1 (+8%) upgrade · Head"); none
+--     for an item a quest in the log hands over (QuestDB.LogHandsOver, #5269)
 --   * on a quest reward choice, whether it is the one to take ("Best pick"),
 --     when that pick is an upgrade; with none, the reward panel's own mark
 --     (QoL: the choice that sells for most) decides, so nothing is said here
@@ -68,6 +69,9 @@ local REASON = {
 function Gear.TooltipLine(link)
 	local r = Gear.CompareToEquipped(link)
 	if not r or r.equipped then return nil end
+	-- None for an item a quest in the log hands over (#5269).
+	local Q = ns.QuestDB
+	if Q and Q.LogHandsOver(Gear.ItemID(link)) then return nil end
 	if not r.usable then
 		if not r.reason then return nil end
 		local cr, cg, cb = color("textMuted", 0.5, 0.54, 0.63)
@@ -111,7 +115,12 @@ function Gear.TooltipLine(link)
 		right = right .. " " .. L["at level"] .. " " .. r.minLevel
 		cr, cg, cb = color("warning", 0.98, 0.75, 0.3)
 	end
+	-- A piece for one hand weighed against a worn two-hander: "Off Hand" read
+	-- as if an off hand were worn and being replaced. The game's own word for
+	-- what it is measured against, "Two-Hand", says it.
 	local slotName = r.slot and not r.empty and Gear.SlotName(r.slot)
+	local twoHand = r.twoHand and _G.INVTYPE_2HWEAPON
+	if type(twoHand) == "string" and twoHand ~= "" then slotName = twoHand end
 	if slotName then right = right .. " · " .. slotName end
 	return PREFIX, right, cr, cg, cb, true
 end

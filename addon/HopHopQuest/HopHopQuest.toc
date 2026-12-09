@@ -29,7 +29,7 @@
 ## AddonCompartmentFunc: HopHopQuest_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: HopHopQuest_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: HopHopQuest_OnAddonCompartmentLeave
-## OptionalDeps: EllesmereUI, TomTom, OpenMap, ErgoBars, ForeverLevelingBiS, Auctionator
+## OptionalDeps: HopHopQuest_Language, EllesmereUI, TomTom, OpenMap, ErgoBars, ForeverLevelingBiS, Auctionator
 ## SavedVariables: HopHopQuestDB, HopHopQuestLanguage, HopHopQuestFlightsDB
 ## SavedVariablesPerCharacter: HopHopQuestCharDB
 

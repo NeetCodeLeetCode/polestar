@@ -34,11 +34,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- it with a group, "No group? Skip it" (closed: for that quest, this
 	-- session); the step on screen when it is not the live
 	-- one (skipped: unskip it; looked at with ‹ ›: back to the live step); at a
-	-- chosen dungeon's run, until inside, "No group? Skip it", and a few steps
-	-- before it the start-looking line; then the end of a leveling
-	-- guide reached with steps still open (Start the next guide, GF.EndOffer),
-	-- then a fresh start on a guide much of whose quest XP follows on from an
-	-- earlier one (Engine.FreshStart: Open that guide in a tab), then the
+	-- chosen dungeon's run, until inside, "No group? Skip it"; then the
 	-- out-levelled offer
 	-- (while its guide is active), then the training reminder, the riding one,
 	-- then a Class guide that just opened (QoL/ClassQuests.lua), then a flight
@@ -155,27 +151,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		return c
 	end
 
-	-- The end of the active leveling guide reached while steps are still open
-	-- (Engine.GuideEnded; the guide-end window's "Back to step N", UI/GuideEnd.lua):
-	-- what to start from here, { guideId, label = "The Barrens (12–16)" } or
-	-- { guideId, choose = true } for a route choice; nil with nothing to start,
-	-- on a finished guide (its complete page offers the next one) or once
-	-- dismissed (notices.endSeen, for the session).
-	function GF.EndOffer(E, g)
-		if not (g and E and E.GuideEnded and E.GetLiveStep and E.GetLiveStep() ~= nil) then return nil end
-		if notices.endSeen == g.id or not E.GuideEnded(g.id) then return nil end
-		local G = ns.Guides
-		local nextId = E.NextGuide and E.NextGuide(g.id)
-		local nextGuide = nextId and G and G.Get and G.Get(nextId)
-		if nextGuide then
-			local lv = UI.GuideLevels(nextGuide)
-			return { guideId = g.id, label = (nextGuide.title or nextId) .. (lv and (" (" .. lv .. ")") or "") }
-		end
-		local choice = E.GetRouteChoice and E.GetRouteChoice(g.id)
-		if choice and #choice.options >= 2 then return { guideId = g.id, choose = true } end
-		return nil
-	end
-
 	-- The notice the banner shows now, if any. A copy shows none: what they
 	-- say comes from the session (a trip, a tab closed, the bags, an update),
 	-- not from its content.
@@ -216,10 +191,10 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- None of the dungeon notices while dungeons in the route are held back (ns.dungeonRoute).
 		local dq = ns.dungeonRoute and E and E.DungeonQuestion and E.DungeonQuestion()
 		if dq then return "dungeon", dq end
-		-- After "No group? Skip it": the quests kept in the log, until closed.
-		if ns.dungeonRoute and notices.dungeonKept then return "dungeonKept", notices.dungeonKept end
+		-- Its step still the one skipped: Free mode's next plan may put another quest at that number.
 		local k = notices.stepSkip
-		if k and g ~= nil and g.id == k.guideId and (not view or view.index ~= k.step) then return "stepSkip", k end
+		local kstep = k and g ~= nil and g.id == k.guideId and g.steps and g.steps[k.step]
+		if kstep and kstep.title == k.title and (not view or view.index ~= k.step) then return "stepSkip", k end
 		local s = notices.skipped
 		if s and g ~= nil and g.id == s.guideId and E.GetStepIndex() == s.to then return "skipped", s end
 		-- What placement just marked (Engine.PlacementLine), with its undo; after the undo, the way to place the guide again.
@@ -239,24 +214,16 @@ ns.UI.GuideFrame.Part(function(GF)
 		if doq and notices.groupDoSeen ~= doq then return "groupDo", { quest = doq, title = dotitle } end
 		local a = E and awayNotice(E, g)
 		if a then return "away", a end
-		-- At a chosen dungeon's run, until inside: "No group? Skip it"; a few steps before it: start looking for a group.
+		-- At a chosen dungeon's run, until inside: "No group? Skip it".
 		local dr = ns.dungeonRoute and E and E.DungeonRun and E.DungeonRun()
 		local C = ns.Compat
 		if dr and not (C and C.IsInInstance and C.IsInInstance()) then return "dungeonRun", dr end
-		local ds = ns.dungeonRoute and E and E.DungeonSoon and E.DungeonSoon()
-		if ds and notices.soonSeen ~= ds.map then return "dungeonSoon", ds end
 		-- The live step's accepts would not fit in the quest log (Core/RoutePlan.lua).
 		local lo = g ~= nil and view and E.GetLiveStep and view.index == E.GetLiveStep() and ns.RoutePlan and ns.RoutePlan.LogOverflow()
 		if lo and notices.logSeen ~= g.id .. ":" .. view.index then
 			lo.key = g.id .. ":" .. view.index
 			return "log", lo
 		end
-		local en = GF.EndOffer(E, g)
-		if en then return "ended", en end
-		-- Much of the guide's quest XP follows on from an earlier guide: once per
-		-- guide and session (notices.freshSeen), taken or dismissed.
-		local fr = g ~= nil and not notices.freshSeen[g.id] and E.FreshStart and E.FreshStart()
-		if fr then return "fresh", fr end
 		local o = notices.outlevel
 		-- Autopilot hands an outgrown guide over by itself, with a Back (UI/NextStopCard.lua NSC.HandsOver): no Jump or Stay.
 		local NSC = UI.NextStopCard
@@ -271,13 +238,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		if bags then return "bags", bags end
 		local wear = Q and Q.Wear and Q.Wear.Offer and Q.Wear.Offer()
 		if wear then return "wear", wear end
-		-- Free mode (Lookup/Free.lua) just started: one line saying so, until
-		-- closed; gone until the next start (FREE_MODE). The way back and the
-		-- order are in the window's menu and on the Free mode page.
-		local FM = ns.Free
-		if FM and g ~= nil and FM.IsGuide(g.id) and notices.freeWelcome then
-			return "free", true
-		end
 		-- A newer HopHopQuest (UI/UpdateCard.lua): last, so it waits for every other.
 		local UC = UI.UpdateCard
 		local up = UC and UC.Banner and UC.Banner()
@@ -617,28 +577,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			local h = floor(9 + banner.Text:GetStringHeight() + 9 + 0.5)
 			banner:SetHeight(h)
 			return h
-		elseif kind == "dungeonKept" then
-			-- After "No group? Skip it": the dungeon's quests stay in the log; their hand-ins pass unless done.
-			banner.Icon:SetTexture(Theme.Media("icon-dungeon"))
-			local names = {}
-			for i, t in ipairs(n.titles) do names[i] = ns.Quoted(t) or t end
-			banner.Text:SetText(string.format(L["Kept in your log: %s"], table.concat(names, ", ")) .. "\n"
-				.. L["If you run it later, the dungeon's page has a hand-in guide for them."])
-			banner.Jump:Hide()
-			banner.Close:Show()
-			local h = floor(9 + banner.Text:GetStringHeight() + 9 + 0.5)
-			banner:SetHeight(h)
-			return h
-		elseif kind == "dungeonSoon" then
-			-- A chosen dungeon's run a few steps ahead (Engine.DungeonSoon): time to find a group.
-			banner.Icon:SetTexture(Theme.Media("icon-dungeon"))
-			banner.Text:SetText(n.steps == 1 and string.format(L["%s next: start looking for a group."], n.name or "")
-				or string.format(L["%s in %d steps: start looking for a group."], n.name or "", n.steps or 0))
-			banner.Jump:Hide()
-			banner.Close:Show()
-			local h = floor(9 + banner.Text:GetStringHeight() + 9 + 0.5)
-			banner:SetHeight(h)
-			return h
 		elseif kind == "faction" then
 			-- Another faction's guide (Engine.OtherFaction): the arrow stays off in it.
 			banner.Icon:SetTexture(Theme.Media("flag"))
@@ -699,13 +637,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			local w = placeLink(banner.Jump, L["Skip it"], 0, -4)
 			placeLink(banner.Later, L["Do it with a group"], w + 10, -4)
 			banner.Close:Hide()
-		elseif kind == "groupDo" then
-			-- A group quest answered "do", at the live step: the way out when no group comes.
-			banner.Icon:SetTexture(Theme.Media("icon-kill"))
-			local line = L["In your route: the guide takes you to it. Bring a group."]
-			banner.Text:SetText(string.format(L["Group quest: %s"], ns.Quoted(n.title) or "") .. "\n" .. line)
-			placeLink(banner.Jump, L["No group? Skip it"], 0, -4)
-			banner.Close:Show()
 		elseif kind == "dungeon" then
 			-- "Ask me": the first step of a dungeon not answered yet holds the route until Run it or Skip it.
 			banner.Icon:SetTexture(Theme.Media("icon-dungeon"))
@@ -770,19 +701,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			banner.Text:SetText(GF.TripText(kind, n))
 			placeLink(banner.Jump, L["Back to the guide"], 0, -4)
 			banner.Close:Hide()
-		elseif kind == "ended" then
-			-- The end reached with steps still open: the next guide, when the player wants it.
-			banner.Icon:SetTexture(Theme.Media("check"))
-			banner.Text:SetText(L["You've reached the end of this guide."])
-			placeLink(banner.Jump, n.choose and L["Choose where to go next"] or string.format(L["Start %s"], n.label), 0, -4)
-			banner.Close:Show()
-		elseif kind == "fresh" then
-			-- The guide some of its quests follow on from, as an offer, not a warning (Fitz, #3879: no percent,
-			-- no minutes: "it freaks people out that they're behind").
-			banner.Icon:SetTexture(Theme.Media("icon-level"))
-			banner.Text:SetText(string.format(L["Some of this guide's quests follow on from %s. Start there for the full set, or carry on here; the guide fills in with nearby quests."], n.fromTitle))
-			placeLink(banner.Jump, string.format(L["Open %s"], n.fromTitle), 0, -4)
-			banner.Close:Show()
 		elseif kind == "outlevel" then
 			banner.Icon:SetTexture(Theme.Media("icon-level"))
 			-- Finished quests the route hands in before the guide the jump goes to
@@ -952,17 +870,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			local w = placeLink(banner.Jump, L["Wear it"], 0, -4)
 			placeLink(banner.Later, L["Not this one"], w + 10, -4)
 			banner.Close:Show()
-		elseif kind == "free" then
-			-- Free mode just started: what it is, once; no links (the way back
-			-- and the order are in the menu and on the Free mode page).
-			banner.Icon:SetTexture(Theme.Media("icon-freemode"))
-			banner.Text:SetText(L["You're in Free mode: your own quests, planned for you."])
-			banner.Jump:Hide()
-			banner.Later:Hide()
-			banner.Close:Show()
-			local h = floor(9 + banner.Text:GetStringHeight() + 9 + 0.5)
-			banner:SetHeight(h)
-			return h
 		elseif kind == "update" then
 			banner.Icon:SetTexture(Theme.Media("reset"))
 			banner.Text:SetText(UI.UpdateCard.BannerText(n))
@@ -1024,12 +931,6 @@ ns.UI.GuideFrame.Part(function(GF)
 				E.AnswerGroup(n.quest, "skip")
 				if GF.live then groupSkipped(n.quest, n.title) end
 			end
-		elseif kind == "groupDo" then
-			-- No group after all: skipped, with the usual undo.
-			if E and E.AnswerGroup then
-				E.AnswerGroup(n.quest, "skip")
-				if GF.live then groupSkipped(n.quest, n.title) end
-			end
 		elseif kind == "groupSkip" then
 			-- Unanswered again: the step asks once more.
 			notices.groupSkip = nil
@@ -1037,9 +938,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		elseif kind == "dungeon" then
 			if E and E.ChooseDungeon then E.ChooseDungeon(n.map, true) end
 		elseif kind == "dungeonRun" then
-			-- The quests it keeps in the log are named once, until closed.
-			local kept = E and E.SkipDungeon and E.SkipDungeon(n.map)
-			if kept and #kept > 0 then notices.dungeonKept = { map = n.map, titles = kept } end
+			if E and E.SkipDungeon then E.SkipDungeon(n.map) end
 		elseif kind == "stepSkip" then
 			notices.stepSkip = nil
 			if E and E.Unskip then E.Unskip(n.step) end
@@ -1080,7 +979,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			local advice = E and E.TrainingAdvice and E.TrainingAdvice() or {}
 			local t, nav2 = not advice.guide and (advice.trainer or n.trainer) or nil, ns.Nav
 			if t and t.map and t.x and nav2 and nav2.SetTarget then
-				nav2.StartTrip(nav2.SetTarget(t.map, t.x, t.y, t.npcName or L["Class trainer"], t.f, "trainer", t.z), nil, L["Class trainer"])
+				nav2.StartTrip(nav2.SetTarget(t.map, t.x, t.y, t.npcName or L["Class trainer"], t.f, "trainer", t.z), nil, L["Class trainer"], nil,
+					t.npcName and { name = t.npcName, id = t.npc } or nil)
 			end
 		elseif kind == "riding" then
 			notices.riding = nil
@@ -1094,7 +994,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			else
 				local t, nav2 = n.trainer, ns.Nav
 				if t and t.map and t.x and nav2 and nav2.SetTarget then
-					nav2.StartTrip(nav2.SetTarget(t.map, t.x, t.y, t.npcName or L["Riding trainer"], t.f, "trainer"), nil, L["Riding trainer"])
+					nav2.StartTrip(nav2.SetTarget(t.map, t.x, t.y, t.npcName or L["Riding trainer"], t.f, "trainer"), nil, L["Riding trainer"], nil,
+						t.npcName and { name = t.npcName, id = t.npc } or nil)
 				end
 			end
 			local R = ns.QoL and ns.QoL.Riding
@@ -1147,8 +1048,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- Dismiss the visible notice (training: until the next due level; a step on
 	-- screen that is not the live one: until another step is; a Class guide: for
 	-- good, or with `later` (the Later link) until a higher level; the bags:
-	-- until they have room again; a gear offer: that copy only; a fresh start:
-	-- that guide's, for the session).
+	-- until they have room again; a gear offer: that copy only).
 	function GF.DismissBanner(later)
 		local kind, n = bannerNotice()
 		if kind == "trip" or kind == "own" then
@@ -1158,12 +1058,6 @@ ns.UI.GuideFrame.Part(function(GF)
 			notices.away = n.guideId .. ":" .. n.index
 		elseif kind == "group" or kind == "lost" or kind == "dungeon" or kind == "dungeonRun" or kind == "faction" then
 			-- a group quest, a lost one or a dungeon is answered, never dismissed
-		elseif kind == "groupDo" then
-			-- closed for this quest, this session
-			notices.groupDoSeen = n.quest
-		elseif kind == "dungeonSoon" then
-			-- closed for this dungeon's run
-			notices.soonSeen = n.map
 		elseif kind == "log" then
 			notices.logSeen = n.key
 		elseif kind == "riding" then
@@ -1184,14 +1078,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			ns.QoL.Space.Dismiss()
 		elseif kind == "wear" then
 			ns.QoL.Wear.Dismiss()
-		elseif kind == "free" then
-			notices.freeWelcome = nil
 		elseif kind == "update" then
 			UI.UpdateCard.DismissBanner()
-		elseif kind == "fresh" then
-			notices.freshSeen[n.guideId] = true
-		elseif kind == "ended" then
-			notices.endSeen = n.guideId
 		elseif kind then
 			notices[kind] = nil
 		end
@@ -1291,12 +1179,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		ns.On("CLASS_QUEST_READY", function(notice)
 			if not F then return end
 			notices.classQuest = notice
-			if ns.IsLoggedIn() then GF.Layout() end
-		end)
-		-- FREE_MODE(on): Free mode started (its welcome line, once) or stopped.
-		ns.On("FREE_MODE", function(on)
-			if not F then return end
-			notices.freeWelcome = on and true or nil
 			if ns.IsLoggedIn() then GF.Layout() end
 		end)
 		-- ROUTE_CHANGED(legs): a flight the route takes from, through or to a flight

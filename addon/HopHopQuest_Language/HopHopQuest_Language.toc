@@ -1,0 +1,30 @@
+## Interface: 16001
+## Title: HopHopQuest Language
+## Notes: Part of HopHopQuest: keeps the language chosen in the settings where HopHopQuest reads it as it loads, so all of HopHopQuest shows in it.
+## Title-deDE: HopHopQuest-Sprache
+## Notes-deDE: Teil von HopHopQuest: hält die in den Einstellungen gewählte Sprache bereit, schon während HopHopQuest lädt, damit ganz HopHopQuest in ihr erscheint.
+## Title-esES: HopHopQuest: idioma
+## Notes-esES: Parte de HopHopQuest: guarda el idioma elegido en la configuración para que HopHopQuest lo lea ya al cargarse y se muestre entero en él.
+## Title-esMX: HopHopQuest: idioma
+## Notes-esMX: Parte de HopHopQuest: guarda el idioma elegido en la configuración para que HopHopQuest lo lea ya al cargarse y se muestre entero en él.
+## Title-frFR: HopHopQuest : langue
+## Notes-frFR: Fait partie de HopHopQuest : garde la langue choisie dans les réglages pour que HopHopQuest la lise dès son chargement et s'affiche entièrement dans cette langue.
+## Title-koKR: HopHopQuest 언어
+## Notes-koKR: HopHopQuest의 일부: 설정에서 고른 언어를 보관해 HopHopQuest가 불러오는 순간부터 읽게 하여, HopHopQuest 전체가 그 언어로 표시됩니다.
+## Title-ptBR: HopHopQuest: idioma
+## Notes-ptBR: Parte do HopHopQuest: guarda o idioma escolhido nas configurações para que o HopHopQuest o leia já ao carregar e apareça todo nele.
+## Title-ruRU: HopHopQuest: язык
+## Notes-ruRU: Часть HopHopQuest: хранит язык, выбранный в настройках, чтобы HopHopQuest читал его уже при загрузке и весь отображался на нём.
+## Title-zhCN: HopHopQuest 语言
+## Notes-zhCN: HopHopQuest 的组成部分：保存在设置中选择的语言，让 HopHopQuest 加载时就能读取，使整个 HopHopQuest 都以该语言显示。
+## Title-zhTW: HopHopQuest 語言
+## Notes-zhTW: HopHopQuest 的一部分：保存在設定中選擇的語言，讓 HopHopQuest 載入時就能讀取，使整個 HopHopQuest 都以該語言顯示。
+## Author: HopHopQuest
+## Version: 0.4.5
+## Category: HopHopQuest
+## Group: HopHopQuest
+## SavedVariables: HopHopQuestLanguageEarly
+## X-License: GPL-3.0-only
+## X-Website: https://github.com/fitzforge/polestar
+
+Language.lua

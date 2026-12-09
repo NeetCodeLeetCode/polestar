@@ -21,10 +21,12 @@ pub fn readme(version: &str, names: &[String]) -> String {
 	lines.extend(
 		[
 			"   They are all part of HopHopQuest: HopHopQuest_Codex holds what Lookup,",
-			"   Dungeons and Rares show; HopHopQuest_FreeMode Free mode and the",
+			"   Dungeons and Rares show; HopHopQuest_Language the language you chose",
+			"   (loaded first, so HopHopQuest starts in it); HopHopQuest_FreeMode Free mode and the",
 			"   finished-quest guide (loaded when one opens); HopHopQuest_Options the settings window",
 			"   (loaded when you open it); HopHopQuest_Skins HopHopQuest's skins and",
-			"   guide window layouts (loaded when you use one); HopHopQuest_Nav",
+			"   guide window layouts (loaded when you use one); HopHopQuest_GroupFinder",
+			"   the group finder (loaded while it is on); HopHopQuest_Nav",
 			"   the arrow's walking routes",
 			"   (Shortest Path Forever's pathing, by Cillian Berragan, GPL-3.0 or",
 			"   later: see its LICENSE and CREDITS.md); the language folders",
