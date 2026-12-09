@@ -166,7 +166,8 @@ fn lua_files(dir: &Path, skip: &Path, out: &mut Vec<PathBuf>) -> Result<(), Stri
 /// planner, loaded when one of them opens. HopHopQuest_Skins holds the looks and their layouts (Atlas), which show
 /// HopHopQuest's texts through Core.tr. HopHopQuest_GroundTrail holds the ground trail's painter and introduction,
 /// loaded when the trail is turned on or its introduction opens; HopHopQuest_GroupFinder is the group finder, loaded while it is on.
-pub const PARTS: &[(&str, &[&str])] = &[("HopHopQuest", &["HopHopQuest_Options", "HopHopQuest_Arcade", "HopHopQuest_FreeMode", "HopHopQuest_Skins", "HopHopQuest_GroundTrail", "HopHopQuest_GroupFinder"])];
+pub const PARTS: &[(&str, &[&str])] =
+	&[("HopHopQuest", &["HopHopQuest_Options", "HopHopQuest_Arcade", "HopHopQuest_FreeMode", "HopHopQuest_Skins", "HopHopQuest_GroundTrail", "HopHopQuest_GroupFinder"])];
 
 /// The keys of the .lua files under `dir` (its `Locales` folder skipped) into `keys`, each use under its
 /// path inside `dir`, in the order the folder loads them (TOC, XML manifests; a folder without a TOC, a

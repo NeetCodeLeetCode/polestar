@@ -34,7 +34,8 @@ pub fn stubs_dir() -> PathBuf {
 /// HopHopQuest's own load-on-demand addons besides the walking maps' parts, which [`run_addon`] loads from their
 /// TOC when the addon asks (C_AddOns.LoadAddOn): the quest-log modes (Free mode, the hand-in planner), settings window, our skins and layouts, Freedoom Arcade
 /// (the first Play), the ground trail (when it is turned on or its introduction opens), the group finder, and the session log (when its switch is on).
-pub const LOAD_ON_DEMAND: &[&str] = &["HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Arcade", "HopHopQuest_GroundTrail", "HopHopQuest_GroupFinder", "HopHopQuest_SessionLog"];
+pub const LOAD_ON_DEMAND: &[&str] =
+	&["HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Arcade", "HopHopQuest_GroundTrail", "HopHopQuest_GroupFinder", "HopHopQuest_SessionLog"];
 
 /// An addon to load, as the client loads it.
 #[derive(Clone, Debug)]

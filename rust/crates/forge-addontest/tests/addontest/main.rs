@@ -439,10 +439,10 @@ mod nav_crossings;
 mod nav_e2e;
 #[path = "nav-escort.rs"]
 mod nav_escort;
-#[path = "nav-goal-areas-minimap.rs"]
-mod nav_goal_areas_minimap;
 #[path = "nav-floor-tie.rs"]
 mod nav_floor_tie;
+#[path = "nav-goal-areas-minimap.rs"]
+mod nav_goal_areas_minimap;
 #[path = "nav-goto.rs"]
 mod nav_goto;
 #[path = "nav-handoff.rs"]

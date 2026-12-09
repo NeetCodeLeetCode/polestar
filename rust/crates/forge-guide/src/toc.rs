@@ -428,7 +428,9 @@ pub fn language_toc(locale: &str, iface: &str, version: &str) -> String {
 	lines.push(if client {
 		format!("## Notes: Guide texts and the game's names (quests, NPCs, objects, items, instances and more) in {language} for HopHopQuest. Loaded on demand on a {language} client.")
 	} else {
-		format!("## Notes: Interface and guide texts in {language} for HopHopQuest. There is no {language} game client: chosen with HopHopQuest's Language setting, the game's names stay the client's.")
+		format!(
+			"## Notes: Interface and guide texts in {language} for HopHopQuest. There is no {language} game client: chosen with HopHopQuest's Language setting, the game's names stay the client's."
+		)
 	});
 	lines.extend(toc_lines(&name));
 	lines.extend([
