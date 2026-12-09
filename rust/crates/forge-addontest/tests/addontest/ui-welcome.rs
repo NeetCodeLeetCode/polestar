@@ -228,7 +228,7 @@ fn the_first_page_greets_the_character_by_name_says_what_hophopquest_does_shows_
 	assert_eq!(out["line"], true, "a line on what HopHopQuest does");
 	let part = json!({ "shown": true, "title": true, "line": true, "media": true });
 	assert_eq!(out["cards"], json!([part, part, part]), "three parts, each a card with its miniature, title and line");
-	assert_eq!(out["ahead"], "The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is.");
+	assert_eq!(out["ahead"], "The next pages set HopHopQuest up for how you play. Each choice works at once. Skip install keeps these as they are.");
 	assert_eq!(
 		out["follow"],
 		json!([true, "The arrow follows the route step you're on; to go to a quest you already have, open it in Lookup.", true]),

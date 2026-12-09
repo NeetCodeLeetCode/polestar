@@ -4,14 +4,14 @@
 -- UI.Welcome, the frame HopHopQuestWelcome, SHOW_WELCOME, welcomeSeen). Each
 -- page opens under its own hero (the night sky: a gradient, the faint haze,
 -- the starlit band); the page below on the 32 edge; a footer with Skip
--- install (Back on the last page) on the left, "Step 2 of 6" over the step
--- dots in the middle (not buttons), and Back and Next on the right (Start
--- guide and Finish on the last page). The gold rim (W.Rim) runs along the
+-- install on the left (not on the last page), "Step 2 of 6" over the step
+-- dots in the middle (not buttons), and Back and Next on the right (Back,
+-- Start guide and Finish on the last page). The gold rim (W.Rim) runs along the
 -- window's top. Each choice writes its real setting the moment it is made
 -- and shows it where it can (the window re-skins, the previews redraw), so
 -- nothing waits for the last page and nothing needs a reload; Skip install
--- (the ✕, Escape) leaves every setting as it is. Each choice page ends on
--- "Skip install keeps these as they are."
+-- (the ✕, Escape) leaves every setting as it is. Each choice page ends on a
+-- line that says what the footer's Skip does (WEL.KeepText).
 --   1. welcome: a 208px hero with the start zone's painting engraved faintly
 --      into the night, the Little Dipper leading to the emblem in its glow
 --      and beam, the wordmark and tagline centred under it; Hello, <name>,
@@ -24,7 +24,8 @@
 --      found in Lookup, #3701); a line on what the next pages do;
 --   2. questing: quest automation (behavior.autoAccept and autoTurnin as one
 --      switch), grey quests (behavior.skipGrey) and the guide at login
---      (behavior.autoSelectGuide), each with its description inline; then
+--      (behavior.autoSelectGuide) and the game's quest tracker hidden (qol.hideQuestTracker,
+--      with QoL loaded), each with its description inline; then
 --      the stat weights the gear advice scores rewards with
 --      (gear.spec.<CLASS>: Automatic or one of the class's specs) as option
 --      cards, while Gear knows the class;
@@ -154,7 +155,6 @@ local current = "welcome" -- the page shown (its key)
 local pending -- nil | "login" (due at login) | "asked" (opened on request, or coming back), waiting for combat or the route choice
 local stepping -- hidden to make way for the route choice or a fight, not closed
 local full = true -- this showing has every page (false: a later character's, its own choices alone); fixed when it starts
-local only -- a set of page keys: this showing has those pages alone (WEL.ShowOnly, the fork's setup page for an account that had its Install)
 local unasked = false -- this showing came by itself (open's deferred): a gamepad waits to be asked
 local hookedRC
 
@@ -535,6 +535,16 @@ end
 -- on every show. P.Hero is the hero, P.Body the page under it.
 ---------------------------------------------------------------------------
 
+-- The line every choice page ends on: what the footer's Skip does now. The
+-- fork's Skip (WEL.Kit.SkipBest) also sets the best settings in the first
+-- Install of a new account, so the line follows it, never contradicts the button.
+WEL.keeps = {}
+function WEL.KeepText()
+	local sb = WEL.Kit and WEL.Kit.SkipBest
+	if sb and sb.due() and sb.note then return sb.note end
+	return L["Skip install keeps these as they are."]
+end
+
 local PAGES = {}
 local pageList -- forward: the pages shown now (the welcome page counts what follows it)
 
@@ -856,7 +866,7 @@ PAGES[#PAGES + 1] = {
 		-- A later character's settings are the account's: only its own choices follow.
 		local own = #pageList() > 2
 		if full then
-			p.Ahead:SetText(L["The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is."])
+			p.Ahead:SetText(L["The next pages set HopHopQuest up for how you play. Each choice works at once."] .. " " .. WEL.KeepText())
 		elseif own then
 			p.Ahead:SetText(L["Your settings come with you from your other characters. Next, the choice that is this character's own."])
 		else
@@ -928,10 +938,10 @@ local function layRows(rows, y, shown)
 	return y
 end
 
--- The line every choice page ends on.
 local function keepLine(p)
 	local fs = para(p, "note", "textMuted", CW, 3)
-	fs:SetText(L["Skip install keeps these as they are."])
+	fs:SetText(WEL.KeepText())
+	WEL.keeps[#WEL.keeps + 1] = fs
 	return fs
 end
 
@@ -1468,6 +1478,11 @@ PAGES[#PAGES + 1] = {
 			L["Leaves out grey quests, and quests behind you that pay less than full XP when going back for them costs more time than they give. A quest still paying full XP stays, and so does one a later quest needs. The guide window says what it left out."])
 		F.AutoGuide = toggleRow(p, L["Load a guide for me when I log in"], "behavior.autoSelectGuide",
 			L["Opens the suggested guide when no tab is open."])
+		-- The game's own tracker repeats the steps the guide window shows. Its switch is QoL's (qol.hideQuestTracker,
+		-- on by default and set by Best settings); this row is the same setting, shown where the player decides what
+		-- helps with quests.
+		F.Tracker = toggleRow(p, L["Hide the game's quest tracker"], "qol.hideQuestTracker",
+			L["The guide window already shows your steps, so the game's tracker on the right is hidden. Turn this off and the game's tracker comes back."])
 		F.Gear = optionGroup(p, { title = L["Stat weights"],
 			note = L["Gear advice scores quest rewards with them: it names the one to take and marks upgrades. Automatic follows your talents."],
 			get = function()
@@ -1484,7 +1499,9 @@ PAGES[#PAGES + 1] = {
 	layout = function(P)
 		local heroH = layoutCompactHero(P.Hero)
 		local p = P.Body
-		local y = layRows({ F.AutoQuest, F.SkipGrey, F.AutoGuide }, 0, function() return full end)
+		local y = layRows({ F.AutoQuest, F.SkipGrey, F.AutoGuide, F.Tracker }, 0, function(row)
+			return full and (row ~= F.Tracker or ns.GetDefault("qol.hideQuestTracker") ~= nil)
+		end)
 		local gear = gearClass() ~= nil
 		y = layGroup(F.Gear, (gear and y > 0) and y + 16 or y, gear) + 14
 		place(p.Keep, 0, y)
@@ -2941,7 +2958,7 @@ PAGES[#PAGES + 1] = {
 function pageList()
 	local out = {}
 	for _, pg in ipairs(PAGES) do
-		if (not only or only[pg.key]) and (not pg.shown or pg.shown()) then out[#out + 1] = pg end
+		if (not pg.shown or pg.shown()) then out[#out + 1] = pg end
 	end
 	return out
 end
@@ -3222,11 +3239,7 @@ end
 -- under the hero. The look page's looks load as it first shows.
 function render(from)
 	local list = pageList()
-	if not list[1] then -- fork: the page it was opened on alone went away (its switch turned off)
-		only = nil
-		if F then F:Hide() end
-		return
-	end
+	for _, fs in ipairs(WEL.keeps) do fs:SetText(WEL.KeepText()) end
 	local at
 	for i, pg in ipairs(list) do if pg.key == current then at = i end end
 	if not at then
@@ -3306,20 +3319,20 @@ function render(from)
 	F.Finish:SetShown(last)
 	-- Start guide while there is a guide to start that is not the one open.
 	F.Start:SetShown(last and not F.Start.psOpen)
-	-- Back sits beside Next; on the last page it takes Skip install's place,
-	-- so Finish keeps the right.
+	-- Back sits left of the main button on every page (Start guide and Finish on
+	-- the last), so no button changes place from page to page.
 	F.Back:SetShown(at > 1)
 	F.Back:ClearAllPoints()
 	if last then
-		F.Back:SetPoint("LEFT", F.Foot, "LEFT", FOOT_PAD, 0)
+		F.Back:SetPoint("RIGHT", F.Start:IsShown() and F.Start or F.Finish, "LEFT", -8, 0)
 	else
 		F.Back:SetPoint("RIGHT", F.Next, "LEFT", -8, 0)
 	end
 	-- The step and its dots stay centred unless the buttons come within
 	-- 12px; then they centre in the room between them.
-	local leftW = last and (at > 1 and F.Back:GetWidth() or 0) or F.Skip:GetWidth()
-	local rightW = last and (F.Finish:GetWidth() + (F.Start:IsShown() and (8 + F.Start:GetWidth()) or 0))
-		or (F.Next:GetWidth() + (at > 1 and (8 + F.Back:GetWidth()) or 0))
+	local leftW = last and 0 or F.Skip:GetWidth()
+	local rightW = (last and (F.Finish:GetWidth() + (F.Start:IsShown() and (8 + F.Start:GetWidth()) or 0))
+		or F.Next:GetWidth()) + (at > 1 and (8 + F.Back:GetWidth()) or 0)
 	local lo, hi = FOOT_PAD + leftW + 12, INNER - FOOT_PAD - rightW - 12
 	local dw, mid = max(F.Dots:GetWidth(), W.TextWidth(F.Step)), INNER / 2
 	if mid - dw / 2 < lo or mid + dw / 2 > hi then mid = (lo + hi) / 2 end
@@ -3360,7 +3373,6 @@ local function open(why, deferred)
 	pending = nil
 	if why == "login" then
 		ns.CharState().welcomeSeen = SEEN -- shown: a reload or logout from here does not repeat it
-		only = nil
 		full = not accountSeen()
 		current = PAGES[1].key
 	end
@@ -3377,7 +3389,6 @@ end
 -- settings window, /hophopquest install, the preview).
 function WEL.Show(page)
 	full = true
-	only = nil
 	local list = pageList()
 	current = list[1].key
 	if type(page) == "number" and list[page] then
@@ -3385,15 +3396,6 @@ function WEL.Show(page)
 	elseif type(page) == "string" then
 		for _, pg in ipairs(list) do if pg.key == page then current = page end end
 	end
-	open("asked")
-end
-
--- Open Install on the pages with these keys alone (the first is shown first), whatever the character has seen.
-function WEL.ShowOnly(...)
-	only = {}
-	for _, key in ipairs({ ... }) do only[key] = true end
-	full = false
-	current = (...)
 	open("asked")
 end
 
@@ -3432,7 +3434,7 @@ WEL.Kit = {
 	solid = solid, outline = outline, paintOutline = paintOutline, inCombat = inCombat,
 	layGroup = layGroup, toggleRow = toggleRow, layRows = layRows, keepLine = keepLine,
 	Full = function() return full end,
-	Only = function() return only ~= nil end,
+	First = function() return not accountSeen() end, -- this is the account's first Install: no close has set its flag yet
 	Render = function() if F and F:IsShown() then render() end end,
 }
 
