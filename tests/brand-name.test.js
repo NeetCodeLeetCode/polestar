@@ -1,9 +1,7 @@
 'use strict';
 // The addon's name in what a player reads is one setting: HopHopQuest.Brand.NAME (Core/Init.lua). Code, saved variables,
-// folder names, slash commands and pack authors keep "HopHopQuest", so an upgrade keeps every setting. One rule, Brand.Text:
-//   - L renders a key in the name, and stores a translation in the name when its key names the addon;
-//   - the chat prefix, the TOC title, a pack's title and notes, a guide's text and a skin's description take it too.
-// A source scan blocks a new hard-coded visible "HopHopQuest": a literal outside L["..."] and Brand.Text(...) counts against its file's
+// folder names and slash commands carry the same name in their own spelling. The chat prefix and the TOC title use it.
+// A source scan blocks a new hard-coded visible "HopHopQuest": a literal outside L["..."] counts against its file's
 // baseline in tests/brand-name.baseline.json (identifiers, authors, diagnostics and tools). Lower a count when a literal
 // goes; a count over the baseline fails. UPDATE_BRAND_BASELINE=1 rewrites the file.
 
@@ -19,51 +17,18 @@ const NAME = 'HopHopQuest';
 
 const lua = (script) => runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/OldName.lua'] }], script }).emitted;
 
-test('Brand.Text names the addon, and leaves code, paths, folders, authors and the original project\'s products alone', () => {
-	const cases = [
-		['HopHopQuest', NAME],
-		["HopHopQuest's arrow", `${NAME}'s arrow`],
-		['Hide/show HopHopQuest', `Hide/show ${NAME}`],
-		['|cff4fd1c5HopHopQuest|r: ', `|cff4fd1c5${NAME}|r: `],
-		['the HopHopQuest Plus guide', `the ${NAME} Plus guide`],
-		['HopHopQuest: NPC services', `${NAME}: NPC services`],
-		['HopHopQuest-Ringe', `${NAME}-Ringe`],
-		['HopHopQuest 记录器', `${NAME} 记录器`],
-		['Type /hophopquest hide', 'Type /hophopquest hide'],
-		['Interface/AddOns/HopHopQuest/Core', 'Interface/AddOns/HopHopQuest/Core'],
-		['Interface\\AddOns\\HopHopQuest', 'Interface\\AddOns\\HopHopQuest'],
-		['HopHopQuest_Codex is missing', 'HopHopQuest_Codex is missing'],
-		['HopHopQuestDB', 'HopHopQuestDB'],
-		['X-HopHopQuest-Needs', 'X-HopHopQuest-Needs'],
-		['HopHopQuest.Brand', `${NAME}.Brand`],
-		['Polestar Client can update it', 'Polestar Client can update it'],
-		['Polestar-Client', 'Polestar-Client'],
-		['the Polestar Discord', 'the Polestar Discord'],
-		["Polestar's Discord or GitHub", "Polestar's Discord or GitHub"],
-		['Polestar on Discord', 'Polestar on Discord'],
-		['Polestar Forge builds it', 'Polestar Forge builds it'],
-		['delete every HopHopQuest folder in AddOns', 'delete every HopHopQuest folder in AddOns'],
-		['HopHopQuest and Polestar Client', `${NAME} and Polestar Client`],
-		['no name here', 'no name here'],
-	];
-	const out = lua(`local cases = {${cases.map(([a]) => JSON.stringify(a)).join(',')}}
-local got = {}
-for i, c in ipairs(cases) do got[i] = HopHopQuest.Brand.Text(c) end
-emit({ short = HopHopQuest.Brand.Short("Open HopHopQuest settings"), got = got, nonString = { HopHopQuest.Brand.Text(5) == 5, HopHopQuest.Brand.Text(nil) == nil }, name = HopHopQuest.Brand.NAME, addon = HopHopQuest.name })`)[0];
-	assert.deepEqual(out.got, cases.map(([, b]) => b));
-	assert.deepEqual(out.nonString, [true, true]);
+test('Brand: the name, the short name for a tight spot, and the addon folder name', () => {
+	const out = lua(`emit({ short = HopHopQuest.Brand.Short("Open HopHopQuest settings"), name = HopHopQuest.Brand.NAME, addon = HopHopQuest.name })`)[0];
 	assert.equal(out.short, 'Open HHQ settings', 'a tight spot (a key binding in the client\'s list) says HHQ');
 	assert.equal(out.name, NAME);
-	assert.equal(out.addon, 'HopHopQuest', 'the addon folder name stays: saved variables and addon lookups use it');
+	assert.equal(out.addon, 'HopHopQuest', 'the addon folder name: saved variables and addon lookups use it');
 });
 
-test('L: a key and a translation read in the name; a key without the addon\'s name keeps its translation as written', () => {
+test('L: a key renders as itself, and a translation is stored and read as written', () => {
 	const out = lua(`local L = HopHopQuest.L
 L["HopHopQuest rings"] = "HopHopQuest-Ringe"
-L["Other text"] = "Text mit HopHopQuest"
-L["The Polestar Discord"] = "Der Polestar-Discord"
-emit({ L["HopHopQuest rings"], rawget(L, "HopHopQuest rings"), L["A HopHopQuest window"], L["Other text"], L["The Polestar Discord"], L["HopHopQuest_Codex"], L["Missing key"] })`)[0];
-	assert.deepEqual(out, [`${NAME}-Ringe`, `${NAME}-Ringe`, `A ${NAME} window`, 'Text mit HopHopQuest', 'Der Polestar-Discord', 'HopHopQuest_Codex', 'Missing key']);
+emit({ L["HopHopQuest rings"], rawget(L, "HopHopQuest rings"), L["A HopHopQuest window"], L["Missing key"] })`)[0];
+	assert.deepEqual(out, [`${NAME}-Ringe`, `${NAME}-Ringe`, `A ${NAME} window`, 'Missing key']);
 });
 
 test('the chat prefix, the slash commands and the main TOC title use the name', () => {
@@ -107,7 +72,7 @@ function hardCoded() {
 			if (/^\s*--/.test(line)) continue;
 			for (const lit of line.match(LITERAL) || []) {
 				if (!VISIBLE.test(lit)) continue;
-				if (line.includes(`L[${lit}`) || line.includes(`L[ ${lit}`) || line.includes('Brand.Text(')) continue;
+				if (line.includes(`L[${lit}`) || line.includes(`L[ ${lit}`)) continue;
 				counts[rel] = (counts[rel] || 0) + 1;
 			}
 		}
@@ -123,7 +88,7 @@ test('no new hard-coded visible "HopHopQuest" outside L["..."]: every file stays
 	}
 	const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 	const over = Object.keys(found).filter((f) => found[f] > (baseline[f] || 0)).map((f) => `${f}: ${found[f]} literals, baseline ${baseline[f] || 0}`);
-	assert.deepEqual(over, [], 'a player-visible text takes the name through L["..."] or HopHopQuest.Brand.Text / HopHopQuest.Brand.NAME (Core/Init.lua); an identifier, author or diagnostic line goes in the baseline');
+	assert.deepEqual(over, [], 'a player-visible text takes the name through L["..."] or HopHopQuest.Brand.NAME (Core/Init.lua); an identifier, author or diagnostic line goes in the baseline');
 });
 
 test('the name as a title is text from one component (W.Wordmark), never a texture of the old name', () => {

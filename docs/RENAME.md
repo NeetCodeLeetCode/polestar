@@ -13,7 +13,7 @@ The project name changes from Polestar to HopHopQuest in every file, folder and 
 
 1. `plan` is a dry run. It prints counts, protected hits, path moves and collisions. It writes nothing.
 2. `apply` writes the change. Content changes come first at the old paths, then the moves.
-3. `check` exits with 1 while an unprotected old name is left. The strict gate runs it.
+3. `check` exits with 1 while an unprotected old name is left. The strict gate, `tests/rename-strict.test.js`, runs it on every test run.
 
 Add `--root <dir>` to run on another tree, such as a pull request branch or an unpacked pack. Add `--json` for data output.
 
@@ -68,7 +68,8 @@ Search the diff for both after each run. `forge-guide/src/manifest.rs` `is_our_f
 
 - `rename check` must print that no unprotected old name is left.
 - `rename apply` run a second time must write 0 files and move 0 paths.
-- The search `git grep -il polestar` lists only protected names, `legacy/` and skipped files.
+- The search `git grep -il polestar` lists only protected names and skipped files.
+- When `tests/rename-strict.test.js` fails, write the new name in the line it names. For a name that must stay, add a protect pattern to the map or a keep marker.
 
 ## Keep markers
 
