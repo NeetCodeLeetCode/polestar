@@ -242,9 +242,3 @@ fn a_dragged_slider_repaints_once_a_frame_within_budget_and_lays_out_once_when_i
 	assert_eq!(out["coalesced"], 10, "three values within a frame repaint once: {report}");
 	println!("{report}");
 }
-
-// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
-// The reference's fastest timing where the budgets were set (i7-10700K, Linux, the harness's Lua 5.1).
-const REF_BASELINE: f64 = 6.95;
-
-const CPU_CLOCK: bool = !cfg!(windows);

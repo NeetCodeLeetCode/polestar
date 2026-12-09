@@ -125,9 +125,3 @@ fn a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_roun
 	assert!(num(&r[n - 1]["textures"]) <= 8.0, "round {n} made textures: {report}");
 	println!("{report}");
 }
-
-// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
-// The reference's fastest timing where the budgets were set (i7-10700K, Linux, the harness's Lua 5.1).
-const REF_BASELINE: f64 = 6.95;
-
-const CPU_CLOCK: bool = !cfg!(windows);
