@@ -45,4 +45,21 @@ fn the_old_global_name_reaches_the_addon_for_add_ons_written_against_it() {
 	let out = run("", "emit({ same = _G[\"Pole\" .. \"star\"] == HopHopQuest })");
 	assert_eq!(out[0], json!({ "same": true }));
 }
+
+#[test]
+fn an_old_first_party_folder_beside_the_new_one_is_switched_off_and_named_once_at_login() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!(
+			"{WORLD}\nstub.addons = {{ {{ name = \"HopHopQuest\" }}, {{ name = \"Polestar\" }}, {{ name = \"HopHopQuest_Nav\" }}, {{ name = \"Polestar_Nav\" }}, {{ name = \"Polestar_Skin_Theirs\" }} }}\nlocal lines = {{}}\nDEFAULT_CHAT_FRAME.AddMessage = function(_, t) if t:find(\"Old folders\", 1, true) then lines[#lines + 1] = t end end\nLINES = lines"
+		),
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![],
+		login: true,
+		script: "emit({ off = stub.disabledAddOns, lines = #LINES, text = LINES[1] })".into(),
+	});
+	assert_eq!(out[0]["off"], json!(["Polestar", "Polestar_Nav"]));
+	assert_eq!(out[0]["lines"], json!(1));
+	assert!(out[0]["text"].as_str().unwrap().contains("Polestar, Polestar_Nav"), "{}", out[0]);
+}
 // rename:keep-end

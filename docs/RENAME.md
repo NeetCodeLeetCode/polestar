@@ -123,8 +123,15 @@ What still answers to the old name, in `Core/OldName.lua`:
 1. TOC keys read through `HopHopQuest.OldName.Meta`. A skin or pack with `X-Polestar-Skin` keeps working.
 2. The global `Polestar` is the same table as `HopHopQuest`, for add-ons written against it.
 
+3. A first-party folder with the old name that is still installed beside the new one is switched off for the next load, and one chat line names it: delete the folders, then type `/reload`. A skin or pack by someone else under the old name has no new-name twin and is left alone. `OldName.Guard` does this at login.
+
 The zip holds no folder that starts with the old name. The old WTF files stay where they are and nothing reads them.
 Tests: `tests/rename-old-name.test.js` and `tests/addontest/old-name.rs`.
+
+### Update through the CurseForge app
+
+The app saves the folder names of each installed file. On an update it removes the folders of the old file and then unpacks the new file, so the old `Polestar` folders leave and the `HopHopQuest` folders arrive (reported for app 1.326 by an addon author; not tested here with this project). A player who unpacked a zip by hand keeps the old folders. `OldName.Guard` covers that case.
+The old saved settings stay in `WTF` and nothing reads them. Every player starts as on a fresh install and setup opens at the first login.
 
 ### Install note for players
 

@@ -1343,6 +1343,12 @@ function C_AddOns.EnableAddOn(name)
 		if a.reason == "DISABLED" then a.reason = nil end
 	end
 end
+function C_AddOns.DisableAddOn(name)
+	stub.disabledAddOns = stub.disabledAddOns or {}
+	table.insert(stub.disabledAddOns, name)
+	local a = addonEntry(name)
+	if a then a.enabled = false end
+end
 IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 GetAddOnMetadata = C_AddOns.GetAddOnMetadata
 -- The client's count of an addon's memory (KiB), read when UpdateAddOnMemoryUsage
