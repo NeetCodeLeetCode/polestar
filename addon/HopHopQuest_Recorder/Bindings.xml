@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="HOPHOPQUEST_RECORDER_TRAIL" category="HopHopQuest">
+		HopHopQuestRecorder_Command("trail toggle")
+	</Binding>
+	<Binding name="HOPHOPQUEST_RECORDER_WINDOW" category="HopHopQuest">
+		HopHopQuestRecorder_Command("ui")
+	</Binding>
+</Bindings>

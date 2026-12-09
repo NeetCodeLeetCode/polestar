@@ -1,0 +1,53 @@
+<Bindings>
+	<Binding name="HOPHOPQUEST_TOGGLE" category="HopHopQuest">
+		HopHopQuest.Bindings.Toggle()
+	</Binding>
+	<Binding name="HOPHOPQUEST_HIDE" category="HopHopQuest">
+		HopHopQuest.Bindings.Hide()
+	</Binding>
+	<Binding name="HOPHOPQUEST_NEXT" category="HopHopQuest">
+		HopHopQuest.Bindings.Next()
+	</Binding>
+	<Binding name="HOPHOPQUEST_PREV" category="HopHopQuest">
+		HopHopQuest.Bindings.Prev()
+	</Binding>
+	<Binding name="HOPHOPQUEST_FOCUS" category="HopHopQuest">
+		HopHopQuest.Bindings.Focus()
+	</Binding>
+	<Binding name="HOPHOPQUEST_MENU" category="HopHopQuest">
+		HopHopQuest.Bindings.Menu()
+	</Binding>
+	<Binding name="HOPHOPQUEST_OPTIONS" category="HopHopQuest">
+		HopHopQuest.Bindings.Options()
+	</Binding>
+	<Binding name="HOPHOPQUEST_REPORT" category="HopHopQuest">
+		HopHopQuest.Bindings.Report()
+	</Binding>
+	<Binding name="HOPHOPQUEST_NEXT_WAYPOINT" category="HopHopQuest">
+		HopHopQuest.Bindings.NextWaypoint()
+	</Binding>
+	<Binding name="HOPHOPQUEST_PREV_WAYPOINT" category="HopHopQuest">
+		HopHopQuest.Bindings.PrevWaypoint()
+	</Binding>
+	<Binding name="HOPHOPQUEST_REOPEN_TAB" category="HopHopQuest">
+		HopHopQuest.Bindings.ReopenTab()
+	</Binding>
+	<Binding name="HOPHOPQUEST_PAUSE" category="HopHopQuest">
+		HopHopQuest.Bindings.Pause()
+	</Binding>
+	<Binding name="HOPHOPQUEST_MARK_JUNK" category="HopHopQuest">
+		HopHopQuest.Bindings.MarkJunk()
+	</Binding>
+	<Binding name="HOPHOPQUEST_MARK_KEEP" category="HopHopQuest">
+		HopHopQuest.Bindings.MarkKeep()
+	</Binding>
+	<Binding name="CLICK HopHopQuestQuestItemButton:LeftButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestTargetButton:LeftButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestTargetButton:RightButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestRareButton:LeftButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestHearthButton:LeftButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestStepButton:LeftButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestStepButton:RightButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestTravelButton:LeftButton" category="HopHopQuest"/>
+	<Binding name="CLICK HopHopQuestBagButton:LeftButton" category="HopHopQuest"/>
+</Bindings>

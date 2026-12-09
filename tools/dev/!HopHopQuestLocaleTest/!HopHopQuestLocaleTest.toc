@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: HopHopQuest locale test (developers only)
+## Notes: Makes HopHopQuest load as on a client in another language (deDE). Remove it after the test.
+## Author: HopHopQuest
+## Version: dev
+## X-License: GPL-3.0-only
+
+HopHopQuestLocaleTest.lua

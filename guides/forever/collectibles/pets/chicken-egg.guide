@@ -1,0 +1,29 @@
+guide forever/collectibles/pets/chicken-egg
+title Chicken Egg
+category Collectibles
+folder Companion pets · Quests
+keywords CLUCK!, Farm Chicken Egg, chicken, Westfall, Farmer Saldean, Special Chicken Feed, /chicken, /cheer
+collects 11110
+faction Alliance
+levels 1-60
+zone Westfall
+
+# Chicken Egg from CLUCK!, the hidden chicken quest in Westfall.
+# Sources: quests.json (CLUCK! 3861: Alliance races, Skyborne included;
+# repeatable; its text); items.json (the egg is looted from the Farm Chicken
+# Egg object, the feed from Farmer Saldean); Forever's quest page for 3861;
+# the quest notes (data/local/mechanics: buy the feed first, a chicken that
+# is not friendly yet is attacked by a right-click, any chicken takes the
+# feed); Forever client 1.60.1.70532 (25 copper feed).
+
+step Special Chicken Feed
+  tip Buy one Special Chicken Feed (25 copper) from Farmer Saldean at his farm first: it is not a quest item, and the chicken stays friendly only for a short while.
+  buy 11109 npc 233                   -- Special Chicken Feed
+
+step CLUCK!
+  tip A chicken around Saldean's farm offers CLUCK! only after many /chicken emotes at it, which can take several minutes, and takes the feed only once a /cheer has turned it friendly (green); right-clicking one before that attacks it. The chicken then lays the egg on the ground.
+  task "/chicken at a chicken until it offers CLUCK!" optional
+  accept 3861 @56.1,30
+  task "/cheer at the chicken until it turns friendly (green)" optional
+  turnin 3861 @56.1,30
+  collect 11110 @56.1,30              -- Loot the Farm Chicken Egg the chicken lays

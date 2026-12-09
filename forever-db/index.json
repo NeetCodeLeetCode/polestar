@@ -1,0 +1,131 @@
+{
+  "dataset": "hophopquest-data-forever",
+  "clientBuild": "1.60.1.70888",
+  "schemaVersion": 1,
+  "version": "2026.11.2",
+  "producerCommit": "4e1cd841c94d41348635d7c67a7280c8ad9960c5",
+  "counts": {
+    "quest": 5967,
+    "quest_start": 5963,
+    "quest_end": 5801,
+    "quest_objective": 5960,
+    "quest_prereq": 4550,
+    "quest_reward": 6199,
+    "npc": 15310,
+    "object": 10733,
+    "spawn": 100258,
+    "item": 25924,
+    "item_source": 38105,
+    "ui_map": 59,
+    "mechanic": 3399,
+    "step": 2415,
+    "note": 0
+  },
+  "coverage": [
+    {
+      "of": 6093,
+      "what": "quests published",
+      "with": 5967
+    },
+    {
+      "of": 6093,
+      "what": "quests with giver",
+      "with": 5694
+    },
+    {
+      "of": 6093,
+      "what": "quests with turn-in",
+      "with": 5715
+    },
+    {
+      "of": 6093,
+      "what": "quests with objectives",
+      "with": 3817
+    },
+    {
+      "of": 6093,
+      "what": "quest title",
+      "with": 5953
+    },
+    {
+      "of": 6093,
+      "what": "quest level",
+      "with": 5940
+    },
+    {
+      "of": 6093,
+      "what": "quest min_level",
+      "with": 5747
+    },
+    {
+      "of": 6093,
+      "what": "quest races",
+      "with": 5965
+    },
+    {
+      "of": 6093,
+      "what": "quest classes",
+      "with": 5965
+    },
+    {
+      "of": 6093,
+      "what": "quest side",
+      "with": 5967
+    },
+    {
+      "of": 6093,
+      "what": "quest xp",
+      "with": 4862
+    },
+    {
+      "of": 6093,
+      "what": "quest zone_area",
+      "with": 4287
+    },
+    {
+      "of": 6093,
+      "what": "quest type",
+      "with": 4603
+    },
+    {
+      "of": 6093,
+      "what": "quest money_copper",
+      "with": 815
+    },
+    {
+      "of": 3370,
+      "what": "quests with prerequisites (known chain links)",
+      "with": 3325
+    },
+    {
+      "of": 15830,
+      "what": "npcs published",
+      "with": 15310
+    },
+    {
+      "of": 15830,
+      "what": "npc faction_template",
+      "with": 10758
+    },
+    {
+      "of": 15830,
+      "what": "npc level",
+      "with": 12925
+    },
+    {
+      "of": 9478,
+      "what": "npcs with spawns (of npcs with a known spawn)",
+      "with": 9441
+    },
+    {
+      "of": 7034,
+      "what": "objects with spawns (of objects with a known spawn)",
+      "with": 6963
+    },
+    {
+      "of": 10815,
+      "what": "items with drop sources (of items with a known dropper)",
+      "with": 1771
+    }
+  ]
+}

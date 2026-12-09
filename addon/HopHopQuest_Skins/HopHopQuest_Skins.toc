@@ -1,0 +1,46 @@
+## Interface: 16001
+## Title: HopHopQuest Skins
+## Notes: Part of HopHopQuest: its ten skins and the Atlas layout. Loaded when you use one of them or the settings list them.
+## Title-deDE: HopHopQuest-Skins
+## Notes-deDE: Teil von HopHopQuest: seine zehn Skins und das Atlas-Layout. Wird geladen, wenn du einen davon verwendest oder die Einstellungen sie auflisten.
+## Title-esES: HopHopQuest: aspectos
+## Notes-esES: Parte de HopHopQuest: sus diez aspectos y el diseño Atlas. Se carga al usar uno de ellos o cuando la configuración los muestra.
+## Title-esMX: HopHopQuest: aspectos
+## Notes-esMX: Parte de HopHopQuest: sus diez aspectos y el diseño Atlas. Se carga al usar uno de ellos o cuando la configuración los muestra.
+## Title-frFR: HopHopQuest : skins
+## Notes-frFR: Fait partie de HopHopQuest : ses dix skins et la disposition Atlas. Chargé quand vous en utilisez un ou quand les réglages les affichent.
+## Title-koKR: HopHopQuest 스킨
+## Notes-koKR: HopHopQuest의 일부: 스킨 열 가지와 Atlas 레이아웃. 그중 하나를 쓰거나 설정에서 목록을 보일 때 불러옵니다.
+## Title-ptBR: HopHopQuest: aparências
+## Notes-ptBR: Parte do HopHopQuest: suas dez aparências e o layout Atlas. Carregado ao usar uma delas ou quando as configurações as mostram.
+## Title-ruRU: HopHopQuest: облики
+## Notes-ruRU: Часть HopHopQuest: его десять обликов и макет Atlas. Загружается, когда выбран один из них или когда настройки показывают их список.
+## Title-zhCN: HopHopQuest 皮肤
+## Notes-zhCN: HopHopQuest 的组成部分：十款皮肤和 Atlas 布局。使用其中之一或在设置中列出它们时加载。
+## Title-zhTW: HopHopQuest 外觀主題
+## Notes-zhTW: HopHopQuest 的一部分：十款外觀主題與 Atlas 版面。使用其中之一或在設定中列出它們時載入。
+## Author: HopHopQuest
+## Version: 0.4.4.2
+## Category: HopHopQuest
+## Group: HopHopQuest
+## LoadOnDemand: 1
+## Dependencies: HopHopQuest
+## X-License: GPL-3.0-only
+## X-Website: https://github.com/fitzforge/polestar
+## X-HopHopQuest-Skin: vellum, lumen, beacon, aurora, hairline, umbra, waymark, lanterns, sheen, atlas
+## X-HopHopQuest-Layout: atlas
+## X-HopHopQuest-Layout-Preset: atlas = Atlas
+## X-HopHopQuest-Layout-Stage: beta
+
+Skins\Vellum\Vellum.lua
+Skins\Lumen\Lumen.lua
+Skins\Beacon\Beacon.lua
+Skins\Aurora\Aurora.lua
+Skins\Hairline\Hairline.lua
+Skins\Umbra\Umbra.lua
+Skins\Waymark\Waymark.lua
+Skins\Lanterns\Lanterns.lua
+Skins\Sheen\Sheen.lua
+Skins\Atlas\Atlas.lua
+Layouts\Atlas\AtlasDungeon.lua
+Layouts\Atlas\Atlas.lua

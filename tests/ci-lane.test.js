@@ -1,0 +1,335 @@
+'use strict';
+// tools/ci-lane.js and the pull request workflows it serves (docs/CI.md, "Lanes"): which changes take ci.yml's
+// docs, part or full lane and forge.yml's run, addon or skip lane, that the Tests and Format, lints, tests jobs
+// report on every pull request and run every step in a lane, that the addon test shards run every test once, that
+// the Rust suites run on every document their tests read, and that a newer push cancels a pull request's older run.
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { lane, forgeLane, guideTextLocales, areaOf, isDocPath, globRe, DOCS_TESTS, FORGE_PATHS, RUST_PATHS } = require('../tools/ci-lane');
+const { tmpdir } = require('./helpers/tmp');
+
+const ROOT = path.join(__dirname, '..');
+const WORKFLOWS = path.join(ROOT, '.github', 'workflows');
+const workflow = (name) => fs.readFileSync(path.join(WORKFLOWS, name), 'utf8');
+// A workflow's job by its id: the lines under it, four spaces in.
+const jobOf = (text, name) => {
+	const m = new RegExp(`^ {2}${name}:\\n((?: {4}.*\\n|\\s*\\n)*)`, 'm').exec(text);
+	assert.ok(m, `a ${name} job`);
+	return m[1];
+};
+
+test('documentation alone takes the docs lane; guides, Lua, data and fragments the part lane; anything else the full lane', () => {
+	const docs = lane(['README.md', 'docs/CI.md', 'docs/preview/settings-theme.svg', '.github/ISSUE_TEMPLATE/bug.yml', '.github/pull_request_template.md']);
+	assert.equal(docs.lane, 'docs', docs.reasons.join('; '));
+	assert.deepEqual(docs.tests, DOCS_TESTS);
+	for (const [files, areas] of [
+		[['addon/HopHopQuest/Core/Core.lua'], ['lua']],
+		[['tests/lua/stub.lua'], ['lua']],
+		[['guides/forever/horde/02-the-barrens.guide', 'addon/HopHopQuest_Guides_Horde/Guides.lua', 'addon/HopHopQuest_deDE/Texts.lua', 'guides/locales/deDE/forever/horde/40-50/04-tanaris.lua'], ['guides']],
+		[['experimental/guides/x.guide', 'addon/HopHopQuest/Experimental/Guides.lua', 'forge/seed/SEED.json'], ['guides']],
+		[['data/guide-fixes.json', 'forever-db/corrections/quests.json'], ['data']],
+		[['changes/some-fix.md'], ['changes']],
+		[['addon/HopHopQuest_deDE/Interface.lua', 'changes/x.md', 'docs/CI.md'], ['changes', 'lua']],
+		[['guides/forever/horde/02-the-barrens.guide', 'data/guide-fixes.json', 'tests/guides-reported.test.js'], ['data', 'guides', 'tests']],
+		[['addon/HopHopQuest/Core/Core.lua', 'tests/helpers/cli.js'], null],
+	]) {
+		const r = lane(files);
+		if (!areas) {
+			assert.equal(r.lane, 'full', `${files.join(', ')}: ${r.reasons.join('; ')}`);
+			continue;
+		}
+		assert.equal(r.lane, 'part', `${files.join(', ')}: ${r.reasons.join('; ')}`);
+		assert.deepEqual(r.areas, areas, files.join(', '));
+		for (const t of DOCS_TESTS) assert.ok(r.tests.includes(t), `${files.join(', ')}: runs ${t}`);
+	}
+	for (const files of [
+		['rust/crates/forge/src/main.rs'],
+		['tests/fixtures/dsl/x.guide'],
+		['tools/discord-bot/README.md', 'tools/lib/public-text.json'],
+		['skills/hophopquest-triage/SKILL.md'],
+		['tests/fixtures/discord/elwynn-trainer.md'],
+		['.github/workflows/ci.yml'],
+		['docs/CI.md', 'tools/ci-lane.js'],
+		['addon/HopHopQuest/Core/Core.lua', 'rust/Cargo.toml'],
+		[],
+	]) {
+		const r = lane(files);
+		assert.equal(r.lane, 'full', `${files.join(', ') || '(none)'}: ${r.reasons.join('; ')}`);
+		assert.deepEqual(r.tests, []);
+	}
+});
+
+test('the Discord bot alone takes the bot lane: its own tests and the every-file checks, the forge lane skips', () => {
+	const files = ['tools/discord-bot/index.js', 'tests/discord-chat.test.js', 'tests/helpers/discord-fakes.js', 'changes/discord-bot-x.md', '.github/workflows/discord-issue-sync.yml'];
+	const r = lane(files);
+	assert.equal(r.lane, 'bot', r.reasons.join('; '));
+	for (const t of [...DOCS_TESTS, 'tests/discord-bot.test.js', 'tests/discord-suggest.test.js']) assert.ok(r.tests.includes(t), t);
+	assert.ok(r.tests.every((t) => DOCS_TESTS.includes(t) || /^tests\/discord-[\w-]+\.test\.js$/.test(t)), r.tests.join(' '));
+	assert.equal(forgeLane(files).forge, 'skip');
+	// One path outside the bot's files, or a bot path beside a shared one, leaves the lane.
+	assert.notEqual(lane([...files, 'addon/HopHopQuest/Core/Core.lua']).lane, 'bot');
+	assert.equal(lane(['tools/discord-bot/index.js', 'tests/helpers/cli.js']).lane, 'full');
+	assert.equal(lane(['changes/some-fix.md']).lane, 'part');
+});
+
+test("the part lane runs the Node tests its changes can break: a guide's the guide suites, the addon's those loading it", () => {
+	const guide = lane(['guides/forever/horde/40-50/04-tanaris.guide']);
+	for (const t of ['tests/guides-reported.test.js', 'tests/guides-patterns.test.js']) assert.ok(guide.tests.includes(t), `a guide runs ${t}: ${guide.tests.join(' ')}`);
+	const lua = lane(['addon/HopHopQuest/Core/Core.lua']);
+	assert.ok(lua.tests.length > DOCS_TESTS.length, lua.tests.join(' '));
+	// A test the pull request deletes is not run.
+	const reads = (test) => () => ({ selected: new Map([[path.join(ROOT, test), ['reads data/x.json']]]) });
+	assert.ok(lane(['data/x.json'], { select: reads('tests/other.test.js'), exists: () => true }).tests.includes('tests/other.test.js'));
+	assert.ok(!lane(['data/x.json'], { select: reads('tests/other.test.js'), exists: () => false }).tests.includes('tests/other.test.js'));
+});
+
+test('a document the full lane reads leaves the docs lane: a Node test reads it, or ci.yml checks it', () => {
+	const cheatsheet = lane(['docs/GUIDE_CHEATSHEET.md']);
+	assert.equal(cheatsheet.lane, 'part');
+	assert.ok(cheatsheet.tests.includes('tests/docs-cheatsheet.test.js'), cheatsheet.tests.join(' '));
+	assert.equal(lane(['CHANGELOG.md']).lane, 'part', 'the changelog check reads it');
+	// Tests outside the docs lane's own reading a document send it to the part lane; the docs lane's own do not.
+	const reads = (test) => () => ({ selected: new Map([[path.join(ROOT, test), ['reads docs/X.md']]]) });
+	assert.equal(lane(['docs/X.md'], { select: reads('tests/other.test.js'), exists: () => true }).lane, 'part');
+	assert.equal(lane(['docs/X.md'], { select: reads(DOCS_TESTS[0]) }).lane, 'docs');
+	assert.equal(areaOf('docs/CI.md'), null);
+});
+
+test('the docs lane runs test files that exist', () => {
+	for (const t of DOCS_TESTS) assert.ok(fs.existsSync(path.join(ROOT, t)), t);
+});
+
+// The steps of a workflow's job: [{ name, if, id }], read by indentation (two spaces a level).
+function jobSteps(text, job) {
+	const lines = text.split('\n');
+	const start = lines.findIndex((l) => l === `  ${job}:`);
+	assert.ok(start >= 0, `a ${job} job`);
+	const steps = [];
+	let inSteps = false;
+	for (const l of lines.slice(start + 1)) {
+		if (/^ {0,2}\S/.test(l)) break;
+		if (/^ {4}steps:\s*$/.test(l)) inSteps = true;
+		else if (/^ {4}\S/.test(l)) inSteps = false;
+		else if (inSteps && /^ {6}- /.test(l)) steps.push({ name: (/(?:name|uses): (.*)$/.exec(l) || [])[1], if: null, id: null });
+		if (inSteps && steps.length) {
+			const at = /^ {6}(?:- | {2})(if|id): (.*)$/.exec(l);
+			if (at) steps[steps.length - 1][at[1]] = at[2].trim();
+		}
+	}
+	return steps;
+}
+
+test("ci.yml's Tests job: the lane step decides, and every step after it runs in a lane", () => {
+	const text = workflow('ci.yml');
+	assert.match(text, /^ {4}name: Tests$/m, 'the required check keeps its name');
+	assert.doesNotMatch(text, /^ {2}pull_request:\n {4}paths/m, 'Tests starts on every pull request');
+	const steps = jobSteps(text, 'test');
+	const at = steps.findIndex((s) => s.id === 'lane');
+	assert.ok(at > 0, `a step with id lane: ${JSON.stringify(steps)}`);
+	assert.equal(steps.slice(0, at).filter((s) => s.if).length, 0, 'the steps before the lane run in every lane');
+	const after = steps.slice(at + 1);
+	for (const want of ["steps.lane.outputs.lane == 'docs'", "steps.lane.outputs.lane == 'bot'", "steps.lane.outputs.lane == 'part'", "steps.lane.outputs.lane == 'full'"]) {
+		assert.ok(after.some((s) => s.if === want), `a step for ${want}`);
+	}
+	for (const s of after) assert.match(s.if || '', /^steps\.lane\.outputs\.lane [!=]= '(docs|bot|part|full)'/, `${s.name}: runs by the lane (if: ${s.if})`);
+	assert.match(text, /node "\$base\/tools\/ci-lane\.js" --github/, "the lane comes from the base's copy of the script");
+});
+
+// The documents a Rust test or script reads: a path joined onto the repository's root or read by name in a
+// test file, and the docs/ paths a script names. Globs as written.
+function rustReadDocs() {
+	const files = spawnSync('git', ['ls-files', '-z', '--', 'rust/*/tests/*.rs', 'rust/scripts/*.sh'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
+	const found = new Map();
+	const add = (p, where) => isDocPath(p) && found.set(p, [...(found.get(p) || []), where]);
+	for (const f of files) {
+		fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, i) => {
+			// A comment, or a test writing its own copy into a temporary root.
+			if (/^\s*(\/\/|#)/.test(l) || /\bwrite\(/.test(l)) return;
+			const where = `${f}:${i + 1}`;
+			if (f.endsWith('.sh')) for (const m of l.matchAll(/(?:^|\s)(docs\/[\w.*/-]+|[A-Z][A-Z_-]*\.md)\b/g)) add(m[1], where);
+			else for (const m of l.matchAll(/\b(?:root|repo)\w*(?:\(\))?\.join\(\s*"([^"]+)"\s*\)|\bread(?:_to_string)?\(\s*"([^"]+)"\s*\)/g)) add(m[1] || m[2], where);
+		});
+	}
+	return found;
+}
+
+test("forge.yml's suites run on every document a Rust test reads, and its pushes start on the same paths", () => {
+	const text = workflow('forge.yml');
+	const lists = [...text.matchAll(/^ {4}paths: \[(.*)\]$/gm)].map((m) => JSON.parse(`[${m[1]}]`));
+	assert.equal(lists.length, 1, 'push paths only: every pull request runs forge.yml');
+	assert.deepEqual(lists[0], FORGE_PATHS, "push starts on tools/ci-lane.js's FORGE_PATHS");
+	for (const g of RUST_PATHS) assert.ok(FORGE_PATHS.includes(g), `${g}: in FORGE_PATHS too`);
+	const read = rustReadDocs();
+	assert.ok(read.has('docs/API.md') && read.has('docs/forge/*.md'), `the reader finds the known reads: ${[...read.keys()]}`);
+	const missing = [...read].filter(([p]) => !RUST_PATHS.some((g) => globRe(g).test(p) || globRe(g).test(p.replace(/\*/g, 'x')))).map(([p, w]) => `${p} (${w.join(', ')})`);
+	assert.deepEqual(missing, [], "add these to RUST_DOCS in tools/ci-lane.js");
+});
+
+test('the guide texts check: a guide change checks every language, a language\'s texts that language, anything else none', () => {
+	assert.equal(guideTextLocales(['guides/forever/horde/40-50/04-tanaris.guide', 'guides/locales/deDE/forever/horde/40-50/04-tanaris.lua']), 'all');
+	assert.equal(guideTextLocales(['experimental/guides/x.guide']), 'all');
+	assert.deepEqual(guideTextLocales(['guides/locales/frFR/forever/a.lua', 'addon/HopHopQuest_deDE/Texts.lua', 'guides/locales/frFR/forever/b.lua']), ['deDE', 'frFR']);
+	assert.deepEqual(guideTextLocales(['addon/HopHopQuest_deDE/Interface.lua', 'docs/CI.md', 'data/guide-fixes.json']), []);
+});
+
+test("forge.yml's lane: Rust runs everything, the rest of its paths the Lua tests, anything else skips, no list runs", () => {
+	for (const files of [['rust/crates/forge/src/main.rs'], ['tests/fixtures/dsl/x.guide'], ['docs/forge/routes.md'], ['README.md'], ['.github/workflows/forge.yml'], ['docs/CI.md', 'rust/Cargo.toml'], ['addon/HopHopQuest/Core/Core.lua', 'rust/Cargo.toml'], []]) {
+		assert.equal(forgeLane(files).forge, 'run', files.join(', ') || '(none)');
+	}
+	for (const files of [['addon/HopHopQuest/Core/Core.lua'], ['guides/forever/horde/02-the-barrens.guide'], ['forever-db/corrections/quests.json'], ['data/route-fixes.json'], ['tests/lua/stub.lua'], ['addon/HopHopQuest_Guides/Guides.lua', 'changes/x.md']]) {
+		assert.equal(forgeLane(files).forge, 'addon', files.join(', '));
+	}
+	for (const files of [['docs/CI.md'], ['CONTRIBUTING.md'], ['tools/ci-lane.js', 'tests/ci-lane.test.js'], ['changes/x.md'], ['.github/workflows/ci.yml'], ['skills/hophopquest-guide-fix/SKILL.md'], ['docs/forgery.md'], ['addons/x.lua']]) {
+		const r = forgeLane(files);
+		assert.equal(r.forge, 'skip', `${files.join(', ')}: ${r.reasons.join('; ')}`);
+	}
+});
+
+test("forge.yml's Format, lints, tests: reports on every pull request, the base's lane decides, each job runs in its lane", () => {
+	const text = workflow('forge.yml');
+	assert.match(text, /^ {2}pull_request:\s*$/m, 'every pull request starts forge.yml');
+	assert.match(text, /^ {4}name: Format, lints, tests$/m, 'the required check keeps its name');
+	assert.match(text, /node "\$base\/tools\/ci-lane\.js" --forge --github/, "the lane comes from the base's copy of the script");
+	const job = (name) => jobOf(text, name);
+	const check = job('check');
+	assert.match(check, /^ {4}needs: \[lane, rust, addontest-bin, addontest\]$/m, 'the check waits for every job a lane runs');
+	assert.match(check, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m, 'the check runs whatever the other jobs did, so it always reports');
+	assert.match(check, /needs\.lane\.result/, 'the check fails when the lane job did not finish');
+	for (const name of ['rust', 'addontest']) assert.match(check, new RegExp(`needs\\.${name}\\.result`), `the check reads ${name}'s result`);
+	assert.equal(jobSteps(text, 'check').length, 1, 'the check checks out and runs nothing');
+	for (const name of ['rust', 'msrv', 'wasm']) assert.match(job(name), /^ {4}if: needs\.lane\.outputs\.forge == 'run'$/m, `${name} runs in the run lane only`);
+	assert.match(job('addontest-bin'), /^ {4}if: needs\.lane\.outputs\.forge == 'run' \|\| needs\.lane\.outputs\.forge == 'addon'$/m);
+	assert.match(job('addontest'), /^ {4}needs: \[lane, addontest-bin\]$/m);
+	assert.match(job('rust'), /--exclude forge-addontest/, 'the Rust suites leave the Lua tests to the addontest jobs');
+});
+
+// The addon's Lua tests: as few jobs as cover them (each job waits in the queue and checks out on its own), so the
+// crate's unit tests and the scenes share the first shard with its part of addontest's tests. The Test step's
+// script, run on stand-in binaries: every addontest test in exactly one shard, the unit tests and scenes once, and
+// a failing unit test still lets the shard's addontest tests run (and fails the shard).
+test("forge.yml's addon test shards: three jobs, every test in exactly one, the unit tests and scenes in the first", () => {
+	const job = jobOf(workflow('forge.yml'), 'addontest');
+	const shards = JSON.parse(/^ {8}shard: (\[.*\])$/m.exec(job)[1]);
+	assert.deepEqual(shards, [1, 2, 3], 'three addon test jobs');
+	assert.match(job, new RegExp(`^ {4}name: Addon tests \\$\\{\\{ matrix\\.shard \\}\\}/${shards.length}$`, 'm'));
+	const script = /^ {8}run: \|\n((?: {10}.*\n)+)/m.exec(job)[1].replace(/^ {10}/gm, '');
+	const tmp = tmpdir('addontest-shards-');
+	const bin = path.join(tmp, 'target', 'addontest-bin');
+	const crate = path.join(tmp, 'crates', 'forge-addontest');
+	fs.mkdirSync(bin, { recursive: true });
+	fs.mkdirSync(crate, { recursive: true });
+	const log = path.join(tmp, 'ran.txt');
+	const names = Array.from({ length: 50 }, (_, i) => `mod${i % 7}::test_${i}`);
+	fs.writeFileSync(path.join(bin, 'addontest'), `#!/usr/bin/env bash\nif [ "$1" = --list ]; then printf '%s: test\\n' ${names.join(' ')}; echo; echo '50 tests, 0 benchmarks'; exit 0; fi\nshift; for n in "$@"; do echo "addontest $n" >> "${log}"; done\n`);
+	for (const unit of ['forge_addontest', 'scenes']) fs.writeFileSync(path.join(bin, unit), `#!/usr/bin/env bash\necho ${unit} >> "${log}"\nexit "\${FAIL_UNIT:-0}"\n`);
+	const run = (shard, env = {}) => spawnSync('bash', ['-e', '-o', 'pipefail', '-c', script], { cwd: crate, env: { ...process.env, SHARD: String(shard), ...env }, encoding: 'utf8' });
+	for (const k of shards) {
+		const r = run(k);
+		assert.equal(r.status, 0, r.stdout + r.stderr);
+	}
+	const ran = fs.readFileSync(log, 'utf8').trim().split('\n');
+	assert.deepEqual(ran.filter((l) => l.startsWith('addontest ')).map((l) => l.slice(10)).sort(), [...names].sort(), 'every addontest test once');
+	assert.deepEqual(ran.filter((l) => !l.startsWith('addontest ')).sort(), ['forge_addontest', 'scenes'], 'the unit tests and the scenes once');
+	fs.rmSync(log);
+	const r = run(1, { FAIL_UNIT: '1' });
+	assert.equal(r.status, 1, 'a failing unit test fails the shard');
+	assert.ok(fs.readFileSync(log, 'utf8').includes('addontest mod'), "and the shard's addontest tests still run");
+});
+
+test("forge.yml builds no tool from source: wasm-pack is the release's prebuilt binary at a pinned version", () => {
+	const text = workflow('forge.yml');
+	assert.doesNotMatch(text, /cargo install/);
+	const wasm = jobOf(text, 'wasm');
+	assert.match(wasm, /^ {6}- uses: taiki-e\/install-action@[0-9a-f]{40} # v[\d.]+\n {8}with:\n {10}tool: wasm-pack@\d+\.\d+\.\d+$/m);
+	assert.match(wasm, /run: wasm-pack build /);
+});
+
+test('every pull request workflow cancels its run for the same pull request when a newer push comes', () => {
+	// pr-links edits issue comments: its runs queue one at a time, none cancelled (a cancelled run would skip an
+	// update).
+	const QUEUED = ['pr-links.yml'];
+	const seen = [];
+	for (const f of fs.readdirSync(WORKFLOWS).filter((n) => /\.ya?ml$/.test(n))) {
+		const text = workflow(f);
+		if (!/^ {2}pull_request(_target)?:/m.test(text) || QUEUED.includes(f)) continue;
+		seen.push(f);
+		const group = /^concurrency:\n {2}group: (.*)\n {2}cancel-in-progress: (.*)$/m.exec(text);
+		assert.ok(group, `${f}: a workflow-level concurrency group with cancel-in-progress`);
+		assert.match(group[1], /github\.ref|pull_request\.number/, `${f}: one group per pull request`);
+		assert.ok(["true", "${{ github.event_name == 'pull_request' }}"].includes(group[2]), `${f}: cancel-in-progress for pull requests (${group[2]})`);
+	}
+	assert.ok(seen.includes('ci.yml') && seen.includes('forge.yml') && seen.includes('pr-base.yml'), seen.join(', '));
+});
+
+// The checks next requires (docs/RELEASING.md, "Branch rules"), by the workflow that reports each for a merge group.
+const REQUIRED = { Tests: 'ci.yml', 'Format, lints, tests': 'forge.yml', 'Base branch': 'merge-queue.yml' };
+
+test('every check next requires reports for a merge group, from a workflow that starts on one', () => {
+	for (const [check, f] of Object.entries(REQUIRED)) {
+		const text = workflow(f);
+		assert.match(text, /^ {2}merge_group:\s*$/m, `${f} starts on merge_group`);
+		assert.ok(text.includes(`    name: ${check}\n`), `${f} has a job named ${check}`);
+	}
+	for (const f of ['ci.yml', 'forge.yml']) {
+		const text = workflow(f);
+		assert.match(text, /merge_group\) git fetch --no-tags --quiet --depth=1 origin "\$GROUP_BASE" && from=\$GROUP_BASE ;;/, `${f}: a merge group's lane is what the group changes on top of its base`);
+		assert.match(text, /GROUP_BASE: \$\{\{ github\.event\.merge_group\.base_sha \}\}/, f);
+	}
+	// pr-base.yml runs on pull_request_target, held to it by the repository's Actions event policy; the merge
+	// queue's Base branch comes from merge-queue.yml, which runs nothing else and checks out nothing.
+	assert.doesNotMatch(workflow('pr-base.yml'), /^ {2}merge_group:/m);
+	const mq = workflow('merge-queue.yml');
+	assert.match(mq, /^on:\n {2}merge_group:\n\n/m, 'merge-queue.yml starts on merge groups only');
+	assert.doesNotMatch(mq, /actions\/checkout|uses:/, 'merge-queue.yml runs no code from the repository');
+	assert.match(workflow('forge.yml'), /^ {4}if: github\.event_name == 'push'$/m, 'the release builds run on pushes only, not for merge groups');
+});
+
+// A guide edited without `forge i18n guides sync` leaves stale translations; on the public data a text can read
+// differently on both sides, so Tests cannot tell, and only the post-merge gates' release data did (#5065). Release
+// data (the self-hosted runner) now starts on a guide or texts change too and, when no data changed, runs the guide
+// texts check alone, failing on any error: its plan step, run here on a change list.
+test('Release data starts on guide and texts changes and runs only the guide texts check when no data changed', () => {
+	const text = workflow('ci-release-data.yml');
+	const paths = /^ {2}pull_request:\n(?: {4}.*\n)*? {4}paths:\n((?: {6}- .*\n)+)/m.exec(text)[1].split('\n').filter(Boolean).map((l) => JSON.parse(l.replace(/^ {6}- /, '')));
+	for (const p of ['data/**', 'forever-db/**', 'guides/**', 'experimental/**', 'addon/HopHopQuest_*/Texts.lua']) assert.ok(paths.includes(p), `${p}: ${paths}`);
+	const plan = /^ {6}- name: What to run\n(?: {8}.*\n)*? {8}run: \|\n((?: {10}.*\n)+)/m.exec(text)[1].replace(/^ {10}/gm, '');
+	const tmp = tmpdir('release-data-plan-');
+	const run = (changed, env) => {
+		const out = path.join(tmp, 'out.txt');
+		fs.writeFileSync(out, '');
+		fs.writeFileSync(path.join(tmp, 'changed.txt'), changed.join('\n') + '\n');
+		const r = spawnSync('bash', ['-e', '-c', plan], { cwd: ROOT, env: { ...process.env, RUNNER_TEMP: tmp, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: path.join(tmp, 'summary.md'), ...env }, encoding: 'utf8' });
+		assert.equal(r.status, 0, r.stdout + r.stderr);
+		return Object.fromEntries(fs.readFileSync(out, 'utf8').trim().split('\n').map((l) => l.split(/=(.*)/s).slice(0, 2)));
+	};
+	const guide = run(['guides/forever/class/rogue/poisons-alliance.guide', 'changes/x.md'], { EVENT: 'pull_request', LANE: 'part', TESTS: 'tests/guides-reported.test.js', LOCALES: 'all' });
+	assert.deepEqual(guide, { data: 'no', files: '', run: 'yes' }, 'a guide alone: the texts check, no tests');
+	assert.deepEqual(run(['guides/locales/deDE/forever/horde/02-the-barrens.lua'], { EVENT: 'pull_request', LANE: 'part', TESTS: '', LOCALES: 'deDE' }), { data: 'no', files: '', run: 'yes' });
+	const data = run(['forever-db/corrections/quests.json', 'guides/forever/horde/02-the-barrens.guide'], { EVENT: 'pull_request', LANE: 'part', TESTS: 'tests/guides-reported.test.js', LOCALES: 'all' });
+	assert.equal(data.data, 'yes');
+	assert.equal(data.run, 'yes');
+	assert.equal(run(['guides/x.guide'], { EVENT: 'push', LANE: 'full', TESTS: '', LOCALES: 'all' }).data, 'yes', 'a push runs everything');
+	assert.match(text, /- name: Guide texts\n(?: {8}.*\n)*? {8}run: tools\/ci-guide-texts\.sh "" "\$LOCALES"\n/, 'the texts check fails on any error, as the post-merge gates');
+	assert.match(text, /- name: Route integrity\n {8}id: route\n {8}if: .*steps\.plan\.outputs\.data == 'yes'/, 'the route gate runs for data changes, as before');
+});
+
+// The forge and addon test binary caches are keyed by git's ids of the rust/ tree and the client stub's
+// simulate.lua, read from the checked-out commit: instant, where hashFiles('rust/**') read every file and timed
+// out at 120 s on a busy self-hosted runner. Every workflow computes them alike, so one run's cache serves the others.
+test('the forge and addon test binary cache keys are git object ids of rust/ and the stub, alike in every workflow', () => {
+	const want = (prefix) => `run: |\n${' '.repeat(10)}rust=$(git rev-parse HEAD:rust)\n${' '.repeat(10)}stub=$(git rev-parse HEAD:tests/lua/simulate.lua)\n${' '.repeat(10)}echo "key=${prefix}-$rust-$stub" >> "$GITHUB_OUTPUT"\n`;
+	const seen = [];
+	for (const f of fs.readdirSync(WORKFLOWS).filter((n) => /\.ya?ml$/.test(n))) {
+		const text = workflow(f);
+		assert.doesNotMatch(text, /hashFiles\('rust\/\*\*'/, `${f}: no hashFiles walk over rust/`);
+		for (const m of text.matchAll(/key=(forge-quick|addontest-bin)-(\$\{\{ runner\.os \}\}|Linux)-/g)) {
+			assert.ok(text.includes(want(`${m[1]}-${m[2]}`)), `${f}: the ${m[1]} key from git's ids`);
+			seen.push(`${f} ${m[1]}`);
+		}
+	}
+	for (const f of ['ci.yml forge-quick', 'ci-data.yml forge-quick', 'next-gates.yml forge-quick', 'forge.yml addontest-bin', 'next-gates.yml addontest-bin']) assert.ok(seen.includes(f), `${f}: ${seen}`);
+});

@@ -1,0 +1,9 @@
+{
+	"id": "hophopquest-experimental",
+	"title": "HopHopQuest Experimental",
+	"author": "HopHopQuest",
+	"version": "0.4.4.2",
+	"license": "GPL-3.0-only",
+	"notes": "Part of HopHopQuest: experimental guides for Forever's new zones (alpha), listed with HopHopQuest's own guides.",
+	"source": "Written from players' recordings of the zone and Forever's quest data"
+}

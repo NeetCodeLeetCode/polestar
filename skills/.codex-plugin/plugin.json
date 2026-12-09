@@ -1,0 +1,13 @@
+{
+	"name": "hophopquest",
+	"description": "HopHopQuest's skills: contributing, triaging a bug report, fixing a guide step, and writing a guide pack. Contributing, triage and guide fixes work in a HopHopQuest clone.",
+	"homepage": "https://github.com/fitzforge/polestar",
+	"repository": "https://github.com/fitzforge/polestar",
+	"license": "GPL-3.0-only",
+	"skills": [
+		"./hophopquest-contributing",
+		"./hophopquest-guide-fix",
+		"./hophopquest-guide-pack",
+		"./hophopquest-triage"
+	]
+}
