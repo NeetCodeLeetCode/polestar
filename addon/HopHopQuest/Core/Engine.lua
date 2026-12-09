@@ -5009,6 +5009,70 @@ function Spots.campSize(goal, c, x, y)
 	return n
 end
 
+-- The camp weight of the spot pick. Every reader that ranks a goal's places for the player (the arrow's pick,
+-- Spots.repick; the step's goal choice, Own.fieldDistance; the step tour, Own.fieldPoint) ranks a spot by its yards
+-- plus the walk its camp adds over a typical camp for the kills still to do (Course/CampModel.lua). Nearest alone sent
+-- the arrow to a camp of 2 prowlers in the Barrens (615 s more for 12 kills than a typical camp) where one of 5 lay a
+-- little farther. -> the kills the goal's work still needs, 0 when no camp weighs (a point, an object, no log entry).
+function Spots.campUnits(goal)
+	local t = goal.t
+	if not (goal.quest and goal.spots and (t == "kill" or (t == "collect" and goal.fromKind ~= "object"))) then return 0 end
+	if Spots.exact(goal) then return 0 end
+	local objs = Compat().GetQuestObjectives(goal.quest)
+	local own = objs and goal.oi and objs[goal.oi]
+	if not own then return 0 end
+	return ns.Course.Score.Remaining({ own })
+end
+
+-- The yards a spot's camp adds for `units` kills over a typical camp (CampModel.extraYards of the spawns within the
+-- model's cluster of the spot's centre, Spots.campSize). The size of a spot's camp never changes: kept per spot.
+Spots.campAt = setmetatable({}, { __mode = "k" }) -- spot -> spawns of the camp at its centre
+function Spots.campYards(goal, s, units)
+	local CM = ns.Course and ns.Course.CampModel
+	if not (CM and units and units > 0 and s) then return 0 end
+	local n = Spots.campAt[s]
+	if n == nil then
+		if Spots.world[s] == nil then Spots.dist(goal, s, nil, 0, 0) end
+		local w = Spots.world[s]
+		n = w and Spots.campSize(goal, w[1], w[2], w[3]) or 0
+		Spots.campAt[s] = n
+	end
+	return units * CM.extraYards(n)
+end
+
+-- Where the guide's own work on a goal is done: the centre of its largest camp the arrow sends to (Spots.takes).
+-- The planners that price the guide's later work against work taken now (Own.hereWork on route, the route rate and
+-- the step reorder's window) price it there, not at the goal's point: Singing Blue Shards taken early at a camp of 4
+-- read as free against the goal's point (a camp of 4 too), where the guide's own camp has 8. -> c, wx, wy or nil.
+Spots.bestAt = setmetatable({}, { __mode = "k" }) -- goal -> { c, wx, wy } | false
+function Spots.guideCamp(goal)
+	local b = Spots.bestAt[goal]
+	if b == nil then
+		b = false
+		local most = -1
+		for _, s in ipairs(goal.spots or {}) do
+			if Spots.takes(goal, s) then
+				Spots.campYards(goal, s, 1)
+				local n, w = Spots.campAt[s] or 0, Spots.world[s]
+				if w and n > most then b, most = { w[1], w[2], w[3] }, n end
+			end
+		end
+		Spots.bestAt[goal] = b
+	end
+	if b then return b[1], b[2], b[3] end
+end
+
+-- The world point a planner prices the guide's own work on `goal` at, on continent c: its largest camp
+-- (Spots.guideCamp), else its own point. -> x, y or nil.
+function Own.guideWorkAt(goal, c)
+	local gc, x, y = Spots.guideCamp(goal)
+	if gc == c then return x, y end
+	if goal.map and goal.x and goal.y then
+		gc, x, y = Compat().MapToWorld(goal.map, goal.x, goal.y, goal.f)
+		if gc == c then return x, y end
+	end
+end
+
 -- The highest spot level the automatic picks take for the goal (the
 -- player's level + ABOVE) while it has a spot (not an alternative) at or
 -- below it and one above it; nil: every spot. A spot's level is its own
@@ -5106,19 +5170,20 @@ function Spots.repick(goal, c, px, py, moveOn)
 		local d = Spots.edge(goal, s, c, px, py)
 		return d ~= nil and d <= reach
 	end
-	-- Nearest fresh spot (unknown distances rank after known ones, in order
-	-- from the current spot); with none fresh, the one visited longest ago.
+	-- The fresh spot that is soonest done, its yards plus its camp's walk (Spots.campYards; unknown distances rank after
+	-- known ones, in order from the current spot); with none fresh, the one visited longest ago.
 	local at = 0
 	for i, s in ipairs(spots) do
 		if s == cur then at = i end
 	end
-	local best, bestKey, old, oldT
+	local best, bestKey, bestD, old, oldT
+	local units = Spots.campUnits(goal)
 	for i, s in ipairs(spots) do
 		if not (moveOn and s == cur) and Spots.takes(goal, s, cap, manual) then -- by hand: any place
 			if fresh(s) then
 				local d = c and Spots.edge(goal, s, c, px, py)
-				local key = d or (1e9 + (i - at - 1) % #spots)
-				if not bestKey or key < bestKey then best, bestKey = s, key end
+				local key = d and d + Spots.campYards(goal, s, units) or (1e9 + (i - at - 1) % #spots)
+				if not bestKey or key < bestKey then best, bestKey, bestD = s, key, d end
 			else
 				local t = Spots.seen[s] or (not exact and Own.workedNear(goal, s, now)) or 0
 				if not oldT or t < oldT then old, oldT = s, t end
@@ -5131,17 +5196,17 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- against it, unless it is over the cap: comparing that missing key raised
 	-- "attempt to compare nil with number" on every poll (#1753).
 	local stale = best == nil
-	if moveOn == "dry" and not Spots.hopsTo(stale, bestKey) then return false, stale end
+	if moveOn == "dry" and not Spots.hopsTo(stale, bestD) then return false, stale end
 	best = best or old
 	local new = cur
 	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
 	-- every goal whose places lie on it): the report says that, not a nearer spot.
 	local curWorn = cur ~= nil and not moveOn and not fresh(cur)
 	local capped = cap and cur and not Spots.takes(goal, cur, cap, true)
-	local nearer = not stale and curD and bestKey < curD - Spots.SWITCH
+	local nearer = not stale and curD and bestKey < curD + Spots.campYards(goal, cur, units) - Spots.SWITCH
 	-- A worn camp gives way to a fresh spot within Spots.RELEASE (Spots.hopsTo), or a farther one once that is the
 	-- nearer; with none fresh, to the one visited longest ago. Searched spots and points move on at once.
-	local worn = curWorn and (spread or stale or nearer or Spots.hopsTo(stale, bestKey))
+	local worn = curWorn and (spread or stale or nearer or Spots.hopsTo(stale, bestD))
 	if best and (moveOn or not cur or worn or not curD or nearer or capped) then new = best end
 	new = new or spots[1]
 	if new == cur then return false, stale end
@@ -9910,12 +9975,14 @@ end
 function Own.fieldDistance(goal, c, px, py, top, centre)
 	local best, low
 	local now, places = GetTime(), false
+	local units = goal.spots and Spots.campUnits(goal) or 0
 	for _, s in ipairs(goal.spots or NONE) do
 		if Spots.takes(goal, s) then
 			places = true
 			if not Spots.isLeft(goal, s, now) then
 				local d = (centre and Spots.dist or Spots.edge)(goal, s, c, px, py)
 				if d then
+					d = d + Spots.campYards(goal, s, units)
 					if not best or d < best then best = d end
 					if top and Spots.takes(goal, s, top) and (not low or d < low) then low = d end
 				end
@@ -9950,9 +10017,11 @@ function Own.fieldPoint(goal, c, px, py, top, led)
 	local best, bestD
 	local chosen = Spots.chosen[goal]
 	if not (led or Spots.pinned[goal] == chosen) then chosen = nil end
+	local units = Spots.campUnits(goal)
 	for _, spot in ipairs(goal.spots) do
 		if Spots.takes(goal, spot, top) and not Spots.isLeft(goal, spot, now) then
 			local d = Spots.edge(goal, spot, c, px, py)
+			if d then d = d + Spots.campYards(goal, spot, units) end
 			if d and (not bestD or d < bestD) then best, bestD = spot, d end
 			if spot == chosen and d then best, bestD = spot, -1 end
 		end
@@ -22066,9 +22135,8 @@ function Own.hereWork(e, now, c, gx, gy, cap)
 	local covered = Own.hereCovered(e, units)
 	local secs, extra = Own.workSecs(goal, units - covered, 0, c, gx, gy, cap)
 	if Own.hereOnRoute(e) then
-		local oc, ox, oy
-		if goal.map and goal.x and goal.y then oc, ox, oy = Compat().MapToWorld(goal.map, goal.x, goal.y, goal.f) end
-		secs = math.max(0, secs - Own.workSecs(goal, units - covered, 0, oc == c and c or nil, ox, oy))
+		local ox, oy = Own.guideWorkAt(goal, c)
+		secs = math.max(0, secs - Own.workSecs(goal, units - covered, 0, ox and c, ox, oy))
 	end
 	e.workAt, e.workSecs, e.covered, e.workExtra = now, secs, covered, extra
 	return secs
@@ -22217,7 +22285,8 @@ function Own.orderPoints(s, c, quests, loose)
 				if not ex then ex, ey = wx, wy end
 				ox, oy = wx, wy
 			end
-			work = work + Own.workSecs(goal, k, n, wx and c, wx, wy)
+			local kx, ky = Own.guideWorkAt(goal, c)
+			work = work + Own.workSecs(goal, k, n, kx and c, kx, ky)
 		end
 	end
 	-- Loose, a step with no place of its own (a note, a level wait) is passed over: false, the window goes on.
@@ -22417,7 +22486,8 @@ function Own.liveFill(Order, c)
 						local kills, ends = Score.Units(kind, goal.count)
 						w.s, w.g, w.goal, w.kind = s, g, goal, kind
 						w.ex, w.ey, w.ox, w.oy = wx, wy, wx, wy
-						w.work, w.ready, w.delta = Own.workSecs(goal, kills, ends, c, wx, wy), true, 0
+						local kx, ky = Own.guideWorkAt(goal, c)
+						w.work, w.ready, w.delta = Own.workSecs(goal, kills, ends, c, kx or wx, ky or wy), true, 0
 						w.xp = (kind == "turnin" and q) and (Own.questXp(q) or Own.AIM_NEUTRAL / 100 * xpMax) or 0
 						if q then
 							w.quests[q] = true
