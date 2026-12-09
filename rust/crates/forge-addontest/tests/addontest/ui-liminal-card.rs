@@ -36,7 +36,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		addons: vec![Addon::name("HopHopQuest")],
-		script: format!("{TEST_PACK}\n{GUIDE}\nstub.login()\nstub.advance(0.5)\n{PRELUDE}\n{script}"),
+		script: format!("{TEST_PACK}\n{GUIDE}\nHopHopQuest.CharState().welcomeSeen = 1\nstub.login()\nstub.advance(0.5)\n{PRELUDE}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)

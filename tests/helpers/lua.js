@@ -33,9 +33,9 @@ const ROOT = path.join(__dirname, '..', '..');
 const ADDONS = process.env.HOPHOPQUEST_ADDON_DIR ? path.resolve(process.env.HOPHOPQUEST_ADDON_DIR) : path.join(ROOT, 'addon');
 const STUBS = path.join(ROOT, 'tests', 'lua');
 // HopHopQuest's load-on-demand addons runAddon loads when the addon asks (C_AddOns.LoadAddOn): the quest-log
-// modes (HopHopQuest_FreeMode: Free mode, the hand-in planner), settings window (HopHopQuest_Options), our skins and layouts (HopHopQuest_Skins) and Freedoom Arcade (HopHopQuest_Arcade: the
-// first Play) and the session log (HopHopQuest_SessionLog: when its switch is on).
-const LOAD_ON_DEMAND = ['HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Skins', 'HopHopQuest_Arcade', 'HopHopQuest_SessionLog'];
+// modes (HopHopQuest_FreeMode: Free mode, the hand-in planner), settings window (HopHopQuest_Options), our skins and layouts (HopHopQuest_Skins), Freedoom Arcade (HopHopQuest_Arcade: the
+// first Play), the ground trail (HopHopQuest_GroundTrail: when it is turned on or its introduction opens) and the group finder (HopHopQuest_GroupFinder: on at login, or turned on).
+const LOAD_ON_DEMAND = ['HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Skins', 'HopHopQuest_Arcade', 'HopHopQuest_GroundTrail', 'HopHopQuest_GroupFinder', 'HopHopQuest_SessionLog'];
 
 function norm(p) {
 	return p.replace(/\\/g, '/');

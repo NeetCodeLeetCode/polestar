@@ -179,9 +179,10 @@ fn work_and_hand_in_in_one_step_keep_their_order() {
 	assert_eq!(out, vec![json!([2, "2:1:kill"]), json!([2, "2:2:turnin"])]);
 }
 
-// The fork's switch (Core/ForkFlags.lua, "Objectives before the hand-in"): off, a skipped work step no longer holds the arrow.
+// The fork's switch (Core/ForkFlags.lua, "Objectives before the hand-in"): off, a skipped work step no longer holds the
+// arrow, and the hand-in waits without it as upstream (Own.skippedOpen, #4950).
 #[test]
-fn with_objectives_before_the_hand_in_off_a_skipped_work_step_leaves_the_arrow_on_the_hand_in() {
+fn with_objectives_before_the_hand_in_off_a_skipped_work_step_holds_the_hand_in_without_the_arrow() {
 	let out = run_off(
 		None,
 		&three_steps(""),
@@ -192,5 +193,5 @@ fn with_objectives_before_the_hand_in_off_a_skipped_work_step_leaves_the_arrow_o
 	"#,
 		"objectivesFirst = false",
 	);
-	assert_eq!(out, vec![json!([3, "3:1:turnin"])]);
+	assert_eq!(out, vec![json!([3, "none"])]);
 }

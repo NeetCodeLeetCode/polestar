@@ -90,7 +90,8 @@ fn run_with(pack: &str, script: &str) -> Value {
 		before,
 		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: format!("{TEST_PACK}\n{GUIDES}\nstub.advance(0.5)\n{PRELUDE}\n{script}"),
+		// A new account opens Install at login, and cards wait while it is up: close it as the player does.
+		script: format!("HopHopQuest.UI.Welcome.Hide()\nHopHopQuest.CharState().welcomeSeen = 1\n{TEST_PACK}\n{GUIDES}\nstub.advance(0.5)\n{PRELUDE}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)

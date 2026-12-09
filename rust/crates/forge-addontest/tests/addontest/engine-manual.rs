@@ -712,3 +712,38 @@ fn a_quest_objective_ticked_by_hand_moves_the_route_on_but_its_turn_in_waits_for
 	assert_eq!(out["held"], json!([6, "none", "active", "ticked", false]), "the turn-in waits, says why, and takes neither the arrow nor the focus");
 	assert_eq!(out["ready"], json!([6, "6:1", false, true]), "the game counts it: the turn-in leads");
 }
+
+// Friiknstein's report (#4950, Stolen Silver): the step with the silver's nest skipped, the guide sent the player to
+// hand the quest in at the Crossroads with the silver never looted ("I don't even have the item"). Skipping the step
+// with a quest's work is as a tick (#1135): the route moves on, but the turn-in holds until the game counts the
+// objective, says why, and the arrow does not lead to the ender.
+// Fork: with objectives first on (the default) the turn-in keeps its line and the arrow leads back to the skipped work
+// (engine-objectives-first.rs); with it off, as upstream.
+#[test]
+fn a_skipped_step_s_quest_work_still_open_holds_its_turn_in_without_the_arrow_4950() {
+	let script = r#"
+			local r = {}
+			local function wp()
+				local x = E.GetWaypoint()
+				return x and (x.stepIndex .. ":" .. x.goalIndex) or "none"
+			end
+			r.at = E.GetLiveStep()
+			E.Skip(); flush()               -- the kobold camp, 4/10
+			E.ToggleGoal(4, 1); flush()     -- past the trainer
+			local v = E.GetStepView(6)
+			r.held = { E.GetLiveStep(), wp(), v.goals[1].status, v.goals[1].pinOpen or false, v.current == 1 }
+			stub.world.progress(7, 1, 10); flush()
+			v = E.GetStepView(6)
+			r.ready = { E.GetLiveStep(), wp(), v.goals[1].pinOpen or false, v.current == 1 }
+			emit(r)
+		"#;
+	let before = "w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })";
+	let off = Some(r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, guide = "test/route" }"#);
+	let out = run(ROUTE, before, off, script);
+	assert_eq!(out["at"], 3);
+	assert_eq!(out["held"], json!([6, "none", "active", "skipped", false]), "the turn-in waits, says why, and takes neither the arrow nor the focus");
+	assert_eq!(out["ready"], json!([6, "6:1", false, true]), "the game counts it: the turn-in leads");
+	let on = run(ROUTE, before, ROUTE_SAVED, script);
+	assert_eq!(on["held"], json!([6, "3:2", "active", "skipped", true]), "the turn-in says why, and the arrow leads to the skipped work");
+	assert_eq!(on["ready"], json!([6, "6:1", false, true]), "the game counts it: the turn-in leads");
+}

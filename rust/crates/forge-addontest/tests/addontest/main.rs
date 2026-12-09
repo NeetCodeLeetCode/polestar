@@ -441,6 +441,10 @@ mod nav_e2e;
 mod nav_escort;
 #[path = "nav-goal-areas-minimap.rs"]
 mod nav_goal_areas_minimap;
+#[path = "nav-floor-tie.rs"]
+mod nav_floor_tie;
+#[path = "nav-goto.rs"]
+mod nav_goto;
 #[path = "nav-handoff.rs"]
 mod nav_handoff;
 #[path = "nav-hearth.rs"]
@@ -455,6 +459,8 @@ mod nav_load;
 mod nav_mapcanvas;
 #[path = "nav-maps.rs"]
 mod nav_maps;
+#[path = "nav-measure-pocket.rs"]
+mod nav_measure_pocket;
 #[path = "nav-memory.rs"]
 mod nav_memory;
 #[path = "nav-pack.rs"]
@@ -481,6 +487,8 @@ mod nav_rune_stop;
 mod nav_spf;
 #[path = "nav-trail.rs"]
 mod nav_trail;
+#[path = "nav-trail-slope.rs"]
+mod nav_trail_slope;
 #[path = "nav-transit.rs"]
 mod nav_transit;
 #[path = "new-in-forever.rs"]
@@ -546,6 +554,8 @@ mod qol;
 mod qol_bagglow;
 #[path = "qol-disenchant.rs"]
 mod qol_disenchant;
+#[path = "qol-dock.rs"]
+mod qol_dock;
 #[path = "qol-items.rs"]
 mod qol_items;
 #[path = "qol-loot-track.rs"]

@@ -301,3 +301,20 @@ test('with the fold switch off the menu is the flat list', () => {
 	assert.ok(out.items.includes('Recalibrate the arrow') && out.items.includes('Reset everything'));
 	assert.ok(!out.items.includes('More'));
 });
+
+// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
+test('a keepOpen row (Free mode\'s order) runs and leaves the menu open, relabelled; another row still closes it', () => {
+	const [out] = run(`
+		local anchor = CreateFrame("Frame", nil, UIParent)
+		anchor:SetSize(100, 20)
+		anchor:SetPoint("CENTER")
+		local order = { text = "Order: balanced", tip = "Balanced", keepOpen = true }
+		order.onClick = function(it) it.text, it.tip = "Order: nearest first", "Nearest" end
+		local other = false
+		W.ShowMenu(anchor, { order, { text = "Other", onClick = function() other = true end } }, { short = true })
+		HopHopQuestMenu.rows[1]:Click()
+		local kept = { HopHopQuestMenu:IsShown(), HopHopQuestMenu.rows[1].Text:GetText() }
+		HopHopQuestMenu.rows[2]:Click()
+		emit({ kept = kept, closed = not HopHopQuestMenu:IsShown(), other = other })`);
+	assert.deepEqual(out, { kept: [true, 'Order: nearest first'], closed: true, other: true });
+});

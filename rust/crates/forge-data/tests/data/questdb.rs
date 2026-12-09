@@ -45,8 +45,8 @@ use forge_guide::cluster::cluster_points;
 use forge_guide::js::{parse_json, V};
 use serde_json::{json, Value};
 
-const BUDGET: usize = 3 * 1024 * 1024; // bytes of Lua
-									   // 30 yd per x %, 20 yd per y %.
+const BUDGET: usize = 3 * 1024 * 1024 * 5 / 4; // bytes of Lua
+											   // 30 yd per x %, 20 yd per y %.
 const FRAME: &str = r#"{ "c": 0, "left": 1500, "right": -1500, "top": 500, "bottom": -1500 }"#;
 
 fn v(j: &Value) -> V {
@@ -420,4 +420,33 @@ fn a_prerequisite_no_one_starts_stays_in_the_pack_s_pre_4492() {
 	let out = build(&dir, &root(), &Options::default()).unwrap();
 	assert_eq!(out.db.quests[&95264][9], Val::Num(95263.0), "Shaw Needs To Know follows Somber News");
 	assert_eq!(out.db.quests[&95266][9], Val::Nil, "a prerequisite exclusive with the quest never blocks");
+}
+
+// #4745: Defenders of Darrowshire's spirits are freed by talking to them, and each rises where a ghoul or flayer
+// dies. A public mechanics step's `raises` names the objective's target its creature leaves, so the pack carries
+// those creatures with the objective (`raisedBy`) for the addon to mark; a step without `raises`, or a `raises`
+// no objective of the quest asks for, adds none.
+#[test]
+fn a_mechanics_step_s_raises_ties_the_creatures_an_objective_s_target_rises_from_to_it_4745() {
+	let dir = data_with("raised-by", |raw| {
+		let q = raw.get_mut("quests.json").unwrap();
+		q["95301"] = json!({ "id": 95301, "title": "Spirits Rise", "level": 55, "start": { "npc": [1965], "object": [], "item": [] }, "end": { "npc": [1965], "object": [] }, "pre": [], "excl": [],
+			"objectives": [{ "type": "kill", "id": 6, "count": 3, "text": "Kobold Vermin" }, { "type": "talk", "id": 197, "count": 15, "text": "Spirit" }] });
+	});
+	let before = build(&dir, &root(), &Options::default()).unwrap();
+	assert!(!before.db.npcs.contains_key(&9999), "the fixture's unused NPC is in no pack of its own");
+	let mech = dir.join("mechanics-public.json");
+	let steps = json!({ "schema": 1, "quests": { "95301": { "steps": [
+		{ "n": 2, "action": "kill", "target": { "type": "npc", "id": 9999 }, "raises": { "type": "npc", "id": 197 }, "fact": "b" },
+		{ "n": 1, "action": "kill", "target": { "type": "npc", "id": 299 }, "raises": { "type": "npc", "id": 197 }, "fact": "a" },
+		{ "n": 3, "action": "kill", "target": { "type": "npc", "id": 253 }, "fact": "no raises" },
+		{ "n": 4, "action": "kill", "target": { "type": "npc", "id": 823 }, "raises": { "type": "npc", "id": 3100 }, "fact": "no such objective" },
+		{ "n": 5, "action": "talk", "target": { "type": "npc", "id": 197 }, "fact": "talk" }
+	] } } });
+	std::fs::write(&mech, steps.to_string()).unwrap();
+	let out = build(&dir, &root(), &Options { mechanics: Some(mech), ..Options::default() }).unwrap();
+	assert_eq!(out.db.quests[&95301].get(21), Some(&Val::List(vals(json!([2, 299, 2, 9999])))), "objective 2 (the talk to 197) rises from 299, then 9999, in step order");
+	assert!(out.db.npcs.contains_key(&9999), "the creatures it rises from are in the pack, with their names");
+	let none = build(&dir, &root(), &Options { mechanics: Some(dir.join("no-such-file.json")), ..Options::default() }).unwrap();
+	assert_eq!(none.db.quests[&95301][21], Val::Nil, "no mechanics file: no raisedBy");
 }

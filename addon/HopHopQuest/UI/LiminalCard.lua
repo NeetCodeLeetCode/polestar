@@ -46,7 +46,7 @@ function LC.Model(offer, place)
 	local item = ns.Nav.liminal.ITEM
 	local m = { kind = LC.KIND, icon = LC.ICON, iconColor = "accent", titleColor = "text", head = L["LIMINAL PASSAGE"] }
 	m.spells = { { item = item, count = ns.Compat.GetItemCount(item) } }
-	m.off = { label = L["Turn these off"], tip = L["Stops the Liminal Passage cards. Settings > Guide > Arrow & routes > Routes turns them back on."], run = turnOff }
+	m.off = { label = L["Turn these off"], run = turnOff }
 	if offer.kind == "use" then
 		m.title = L["Use a Scroll of Liminal Passage"]
 		m.giver = format(L["%s rests at %s. The scroll takes you there and saves about %s on this trip."], offer.member, offer.inn, duration(offer.saves))
@@ -91,10 +91,11 @@ end
 
 function LC.Check(offer)
 	local T = CT()
-	-- The cards' one rule (Core/Busy.lua Busy.CardWaits): hidden or paused, combat, a flight, busy, or another card up.
-	if not (T and T.ShowCard) or ns.Busy.CardWaits(LC.KIND) then return false end
+	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() then return false end
 	local yes, place = due(offer)
 	if not yes then return false end
+	local cur = T.current
+	if cur and cur.kind ~= LC.KIND then return false end
 	if T.ShowCard(LC.Model(offer, place)) then
 		told(offer, place)
 		return true

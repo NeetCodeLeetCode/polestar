@@ -17,6 +17,9 @@
 	<Binding name="HOPHOPQUEST_MENU" category="HopHopQuest">
 		HopHopQuest.Bindings.Menu()
 	</Binding>
+	<Binding name="HOPHOPQUEST_GOTO" category="HopHopQuest">
+		HopHopQuest.Bindings.GoTo()
+	</Binding>
 	<Binding name="HOPHOPQUEST_OPTIONS" category="HopHopQuest">
 		HopHopQuest.Bindings.Options()
 	</Binding>
@@ -40,6 +43,21 @@
 	</Binding>
 	<Binding name="HOPHOPQUEST_MARK_KEEP" category="HopHopQuest">
 		HopHopQuest.Bindings.MarkKeep()
+	</Binding>
+	<Binding name="HOPHOPQUEST_GF_SEARCH" category="HopHopQuest">
+		HopHopQuest.GroupFinder.Search()
+	</Binding>
+	<Binding name="HOPHOPQUEST_GF_PANEL" category="HopHopQuest">
+		HopHopQuest.GroupFinder.Toggle()
+	</Binding>
+	<Binding name="HOPHOPQUEST_GF_ANNOUNCE" category="HopHopQuest">
+		HopHopQuest.GroupFinder.Announce()
+	</Binding>
+	<Binding name="HOPHOPQUEST_GF_HELLO" category="HopHopQuest">
+		HopHopQuest.GroupFinder.Hello()
+	</Binding>
+	<Binding name="HOPHOPQUEST_GF_GOODBYE" category="HopHopQuest">
+		HopHopQuest.GroupFinder.Goodbye()
 	</Binding>
 	<Binding name="CLICK HopHopQuestQuestItemButton:LeftButton" category="HopHopQuest"/>
 	<Binding name="CLICK HopHopQuestTargetButton:LeftButton" category="HopHopQuest"/>

@@ -6,7 +6,7 @@
 // and the names of people and projects are kept as they are).
 //
 //   tocLines(addon) -> ['## Title-deDE: ...', '## Notes-deDE: ...', ...]
-//     for every locale (LOCALE_CODES order). addon: the folder name;
+//     for every client locale (CLIENT_LOCALE_CODES order). addon: the folder name;
 //     the language folders HopHopQuest_<locale> name their own language.
 //   languageAddon(locale) -> 'HopHopQuest_<locale>': our guides' texts
 //     (Texts.lua) and the game's names (Names.lua) in that language, one
@@ -18,7 +18,7 @@
 // ones (Codex, QuestDB, ItemDB, Guides, the language folders) get them from their
 // builders. tests/i18n-toc.test.js checks every TOC under addon/.
 
-const { LOCALES, LOCALE_CODES } = require('./locales');
+const { LOCALES, CLIENT_LOCALE_CODES: LOCALE_CODES } = require('./locales');
 const { GENERATED_MARKER } = require('../pack/format');
 
 const TEXT = {
@@ -165,6 +165,54 @@ const TEXT = {
 		},
 	},
 
+	// The ground trail (#705): its painter and introduction, loaded when the trail is turned on or its introduction opens.
+	HopHopQuest_GroundTrail: {
+		title: { deDE: 'HopHopQuest-Bodenspur', esES: 'HopHopQuest: rastro en el suelo', esMX: 'HopHopQuest: rastro en el suelo', frFR: 'HopHopQuest : traînée au sol', koKR: 'HopHopQuest 지면 길잡이', ptBR: 'HopHopQuest: rastro no chão', ruRU: 'HopHopQuest: след на земле', zhCN: 'HopHopQuest 地面轨迹', zhTW: 'HopHopQuest 地面軌跡' },
+		notes: {
+			deDE: 'Teil von HopHopQuest: die Bodenspur, Funken vor dir entlang deiner Route. Wird geladen, wenn du sie einschaltest.',
+			esES: 'Parte de HopHopQuest: el rastro en el suelo, destellos delante de ti a lo largo de tu ruta. Se carga al activarlo.',
+			esMX: 'Parte de HopHopQuest: el rastro en el suelo, destellos delante de ti a lo largo de tu ruta. Se carga al activarlo.',
+			frFR: 'Fait partie de HopHopQuest : la traînée au sol, des étincelles devant vous le long de votre itinéraire. Chargé quand vous l\'activez.',
+			koKR: 'HopHopQuest의 일부: 지면 길잡이, 경로를 따라 앞쪽 바닥에 반짝임을 그립니다. 켤 때 불러옵니다.',
+			ptBR: 'Parte do HopHopQuest: o rastro no chão, brilhos à sua frente ao longo da rota. Carregado ao ativá-lo.',
+			ruRU: 'Часть HopHopQuest: след на земле, искры впереди вдоль вашего маршрута. Загружается, когда вы его включаете.',
+			zhCN: 'HopHopQuest 的组成部分：地面轨迹，沿你的路线在前方地面上闪烁。开启时加载。',
+			zhTW: 'HopHopQuest 的一部分：地面軌跡，沿你的路線在前方地面上閃爍。開啟時載入。',
+		},
+	},
+
+	// The group finder: players on the same quests, loaded while it is on.
+	HopHopQuest_GroupFinder: {
+		title: { deDE: 'HopHopQuest-Gruppensuche', esES: 'HopHopQuest: buscador de grupo', esMX: 'HopHopQuest: buscador de grupo', frFR: 'HopHopQuest : recherche de groupe', koKR: 'HopHopQuest 파티 찾기', ptBR: 'HopHopQuest: localizador de grupo', ruRU: 'HopHopQuest: поиск группы', zhCN: 'HopHopQuest 队伍查找', zhTW: 'HopHopQuest 隊伍搜尋' },
+		notes: {
+			deDE: 'Teil von HopHopQuest: findet Spieler, die es nutzen und an deinen Quests sind, um mit ihnen eine Gruppe zu bilden. Wird geladen, solange es eingeschaltet ist.',
+			esES: 'Parte de HopHopQuest: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.',
+			esMX: 'Parte de HopHopQuest: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.',
+			frFR: 'Fait partie de HopHopQuest : trouve les joueurs qui l\'utilisent et font vos quêtes, pour grouper avec eux. Chargé tant qu\'il est activé.',
+			koKR: 'HopHopQuest의 일부: 같은 퀘스트를 하는 HopHopQuest 사용자를 찾아 함께 파티를 맺습니다. 켜져 있는 동안 불러옵니다.',
+			ptBR: 'Parte do HopHopQuest: encontra os jogadores que o usam e fazem suas missões, para formar grupo com eles. Carregado enquanto estiver ativado.',
+			ruRU: 'Часть HopHopQuest: находит игроков с HopHopQuest на ваших заданиях, чтобы собраться с ними в группу. Загружается, пока включён.',
+			zhCN: 'HopHopQuest 的组成部分：寻找正在做你的任务、同样使用它的玩家，与他们组队。开启时加载。',
+			zhTW: 'HopHopQuest 的一部分：尋找正在做你的任務、同樣使用它的玩家，與他們組隊。開啟時載入。',
+		},
+	},
+
+	// The Language setting's early copy (HopHopQuest_Language): loaded before HopHopQuest, so its files load in that language.
+	HopHopQuest_Language: {
+		title: { deDE: 'HopHopQuest-Sprache', esES: 'HopHopQuest: idioma', esMX: 'HopHopQuest: idioma', frFR: 'HopHopQuest : langue', koKR: 'HopHopQuest 언어', ptBR: 'HopHopQuest: idioma', ruRU: 'HopHopQuest: язык', zhCN: 'HopHopQuest 语言', zhTW: 'HopHopQuest 語言' },
+		notes: {
+			deDE: 'Teil von HopHopQuest: hält die in den Einstellungen gewählte Sprache bereit, schon während HopHopQuest lädt, damit ganz HopHopQuest in ihr erscheint.',
+			esES: 'Parte de HopHopQuest: guarda el idioma elegido en la configuración para que HopHopQuest lo lea ya al cargarse y se muestre entero en él.',
+			esMX: 'Parte de HopHopQuest: guarda el idioma elegido en la configuración para que HopHopQuest lo lea ya al cargarse y se muestre entero en él.',
+			frFR: 'Fait partie de HopHopQuest : garde la langue choisie dans les réglages pour que HopHopQuest la lise dès son chargement et s\'affiche entièrement dans cette langue.',
+			koKR: 'HopHopQuest의 일부: 설정에서 고른 언어를 보관해 HopHopQuest가 불러오는 순간부터 읽게 하여, HopHopQuest 전체가 그 언어로 표시됩니다.',
+			ptBR: 'Parte do HopHopQuest: guarda o idioma escolhido nas configurações para que o HopHopQuest o leia já ao carregar e apareça todo nele.',
+			ruRU: 'Часть HopHopQuest: хранит язык, выбранный в настройках, чтобы HopHopQuest читал его уже при загрузке и весь отображался на нём.',
+			zhCN: 'HopHopQuest 的组成部分：保存在设置中选择的语言，让 HopHopQuest 加载时就能读取，使整个 HopHopQuest 都以该语言显示。',
+			zhTW: 'HopHopQuest 的一部分：保存在設定中選擇的語言，讓 HopHopQuest 載入時就能讀取，使整個 HopHopQuest 都以該語言顯示。',
+		},
+	},
+
 	// HopHopQuest's eleven skins and the Atlas layout (one folder since 0.4.3, #3507): loaded with the first one used or listed.
 	HopHopQuest_Skins: {
 		title: { deDE: 'HopHopQuest-Skins', esES: 'HopHopQuest: aspectos', esMX: 'HopHopQuest: aspectos', frFR: 'HopHopQuest : skins', koKR: 'HopHopQuest 스킨', ptBR: 'HopHopQuest: aparências', ruRU: 'HopHopQuest: облики', zhCN: 'HopHopQuest 皮肤', zhTW: 'HopHopQuest 外觀主題' },
@@ -251,6 +299,20 @@ const TEXT = {
 			ruRU: 'Пример оформления для HopHopQuest (Moonlit) для авторов оформлений. Не входит в выпуск HopHopQuest.',
 			zhCN: '供皮肤作者参考的 HopHopQuest 示例皮肤（Moonlit）。不属于 HopHopQuest 的发行版。',
 			zhTW: '供皮膚作者參考的 HopHopQuest 範例皮膚（Moonlit）。不屬於 HopHopQuest 的發行版本。',
+		},
+	},
+	HopHopQuest_trTR: {
+		title: { deDE: 'HopHopQuest - Türkisch', esES: 'HopHopQuest - turco', esMX: 'HopHopQuest - turco', frFR: 'HopHopQuest - turc', koKR: 'HopHopQuest - 터키어', ptBR: 'HopHopQuest - turco', ruRU: 'HopHopQuest - турецкий', zhCN: 'HopHopQuest - 土耳其语', zhTW: 'HopHopQuest - 土耳其語' },
+		notes: {
+			deDE: 'Oberfläche und Guide-Texte für HopHopQuest. Sprache: Türkisch. Es gibt keinen türkischen Client: wird mit HopHopQuests Spracheinstellung gewählt, die Spielnamen bleiben die des Clients.',
+			esES: 'Interfaz y textos de las guías de HopHopQuest. Idioma: turco. No hay cliente en turco: se elige con el ajuste de idioma de HopHopQuest y los nombres del juego siguen los del cliente.',
+			esMX: 'Interfaz y textos de las guías de HopHopQuest. Idioma: turco. No hay cliente en turco: se elige con el ajuste de idioma de HopHopQuest y los nombres del juego siguen los del cliente.',
+			frFR: 'Interface et textes des guides de HopHopQuest. Langue : turc. Il n\'y a pas de client turc : se choisit avec le réglage de langue de HopHopQuest, les noms du jeu restent ceux du client.',
+			koKR: 'HopHopQuest 인터페이스와 가이드 텍스트. 언어: 터키어. 터키어 클라이언트가 없으므로 HopHopQuest의 언어 설정에서 선택하며, 게임 이름은 클라이언트의 이름을 따릅니다.',
+			ptBR: 'Interface e textos dos guias do HopHopQuest. Idioma: turco. Não há cliente em turco: escolhido na configuração de idioma do HopHopQuest; os nomes do jogo continuam os do cliente.',
+			ruRU: 'Интерфейс и тексты гайдов HopHopQuest. Язык: турецкий. Турецкого клиента нет: выбирается в настройке языка HopHopQuest, названия из игры остаются как в клиенте.',
+			zhCN: 'HopHopQuest 的界面和指南文本。语言：土耳其语。没有土耳其语客户端：在 HopHopQuest 的语言设置中选择，游戏名称保持客户端的名称。',
+			zhTW: 'HopHopQuest 的介面與指南文字。語言：土耳其語。沒有土耳其語用戶端：在 HopHopQuest 的語言設定中選擇，遊戲名稱保持用戶端的名稱。',
 		},
 	},
 };

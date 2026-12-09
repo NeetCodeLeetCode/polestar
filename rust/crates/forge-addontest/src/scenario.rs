@@ -458,6 +458,9 @@ pub fn played(guide: &str, setup: &str, options: &str, seconds: u32) -> Played {
 	played_in(&Scene::way(guide), setup, options, seconds)
 }
 
+/// Closes Install and marks it seen for the character, so no later login opens it again.
+const CLOSE_INSTALL: &str = "if HopHopQuest.UI and HopHopQuest.UI.Welcome then HopHopQuest.UI.Welcome.Hide() end\nHopHopQuest.CharState().welcomeSeen = 1";
+
 /// [`played`] in any scene.
 pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Played {
 	// SCENARIO_BEFORE and SCENARIO_AFTER: seconds of frames to print around a fault (default 6 and 2).
@@ -465,6 +468,8 @@ pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Pla
 	let (before, after) = (secs("SCENARIO_BEFORE", 6), secs("SCENARIO_AFTER", 2));
 	let script = [
 		scene.body.as_str(),
+		// A new account opens Install at login, and cards wait while it is up: close it as the player does.
+		CLOSE_INSTALL,
 		setup,
 		SCENARIO.as_str(),
 		"if SCN_CONFIG then SCN.config(SCN_CONFIG) end",

@@ -115,6 +115,27 @@ assert(#saved.tiles == 49 and saved.moves > 0 and saved.score == 0, "the saved b
 	});
 });
 
+test('Sky Jewels Retry level puts the current level back at its move limit', { skip }, () => {
+	runAddon({
+		...login,
+		saved: { HopHopQuest: 'HopHopQuestCharDB = { skyJewels = { version = 1, level = 27, tiles = {} } }' },
+		script: `
+${ARCADE}
+HopHopQuest.RunCommand("jewels")
+local frame = assert(HopHopQuestSkyJewels)
+local saved = HopHopQuest.CharState().skyJewels
+assert(saved.level == 27 and saved.moves == 13, "level 27 has 13 moves")
+saved.moves, saved.score = 4, 100
+frame.Restart:Click()
+local restarted = HopHopQuest.CharState().skyJewels
+assert(restarted ~= saved and restarted.level == 27 and restarted.moves == 13 and restarted.score == 0)
+assert(not frame.Result:IsShown() and frame.Moves:GetText() == "Moves left: 13")
+assert(HopHopQuest.Arcade.PutAway() and not frame:IsShown())
+HopHopQuest.RunCommand("jewels")
+assert(HopHopQuest.CharState().skyJewels == restarted and restarted.moves == 13, "the restarted game is saved")`,
+	});
+});
+
 test('Sky Jewels opened on a flight without the flight timer is put away on landing', { skip }, () => {
 	runAddon({
 		...login,

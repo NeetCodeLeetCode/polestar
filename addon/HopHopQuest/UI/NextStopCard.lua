@@ -231,7 +231,7 @@ function NSC.Leg(stop, pickUp)
 		gives = { npc = stop.npc, quests = {} }
 		for _, q in ipairs(stop.quests or {}) do gives.quests[#gives.quests + 1] = q.id end
 	end
-	if not Nav.StartTrip(target, stop.name, L["Next stop"], pickUp and "owner" or "arrive", gives) then return nil end
+	if not Nav.StartTrip(target, stop.name, L["Next stop"], pickUp and "owner" or "arrive", nil, gives) then return nil end
 	return target
 end
 

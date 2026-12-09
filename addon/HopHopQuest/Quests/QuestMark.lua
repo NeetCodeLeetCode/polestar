@@ -14,7 +14,8 @@
 -- Every shape but the immersive ones is a white mask the callers tint with SetVertexColor. A change fires QUEST_MARK_CHANGED, the one signal a
 -- drawer listens to.
 --   Q.MarkKind(npcID) -> "kill" | "loot" | nil   what the unit is needed for: a kill objective wins over an item one
---   Q.MarkTexture(kind, surface?) -> path        the texture for "kill" or "loot" (surface "map": the pins' own shapes)
+--   Q.MarkTexture(kind, surface?) -> path        the texture for "kill" or "loot" (surface "map": the pins' own shapes;
+--                                                "plate": the sword and the bag with a dark rim)
 --   Q.MarkColour() -> r, g, b                    white for the immersive look (its art keeps its own colours)
 --   Q.MarkAlpha() -> a                           the icon's opacity
 --   Q.MarkImmersive() -> bool                    the immersive look is chosen: no frame, glow or pulse, a smaller icon
@@ -31,6 +32,12 @@ local SHAPES = {
 	bag = MEDIA .. "UI\\icon-collect",
 	skull = MEDIA .. "Map\\icon-kill",
 	bang = MEDIA .. "Map\\icon-quest-available",
+}
+-- The sword and the bag with a dark rim, so they read on bright ground (upstream 0.4.5, tools/media/ui.js): the
+-- nameplate's ("plate").
+local RIMMED = {
+	sword = MEDIA .. "UI\\plate-kill",
+	bag = MEDIA .. "UI\\plate-collect",
 }
 -- The game's own cursors (Interface\\CURSOR\\Attack.blp and Pickup.blp, in the 1.60.1 client's files too).
 local CURSORS = { kill = "Interface\\CURSOR\\Attack", loot = "Interface\\CURSOR\\Pickup" }
@@ -54,7 +61,8 @@ local function immersiveHere(surface) return Q.MarkImmersive() and surface ~= "m
 
 function Q.MarkTexture(kind, surface)
 	if immersiveHere(surface) then return CURSORS[kind == "loot" and "loot" or "kill"] end
-	return SHAPES[shapeFor(kind)]
+	local shape = shapeFor(kind)
+	return surface == "plate" and RIMMED[shape] or SHAPES[shape]
 end
 function Q.MarkIsBag(kind, surface) return not immersiveHere(surface) and shapeFor(kind) == "bag" end
 

@@ -75,12 +75,35 @@ ns.UI.GuideFrame.Part(function(GF)
 		local h = GF.Space("xpRow", GF.XPROW.h) + (xp.psRest and GF.XPROW.restH or 0)
 		local room = GF.Space("xpRoom", (width or 0) - PAD * 2 - 11 - 7, width or 0)
 		-- One line more for a text wider than the room, a third for one wider than two rooms (the behind-pace line
-		-- names what the guide expects: two lines, three with the XP an hour before it).
+		-- names what the guide expects: two lines, three with the XP an hour before it). The width is read again only
+		-- when the line or the shown text changed (a text measure costs a layout).
 		if xp.psLine and room > 0 then
-			local lines = math.min(3, math.ceil(W.TextWidth(xp.Text, xp.psLine) / room))
+			local w
+			if xp.psTextSet == xp.psLine and xp.Text.GetText and xp.Text:GetText() == xp.psShownText then
+				w = xp.psWidthOf == xp.psLine and xp.psWidth or W.TextWidth(xp.Text) -- the text shown is the line: measured as it stands
+			else
+				w = W.TextWidth(xp.Text, xp.psLine)
+				xp.psTextSet = xp.psLine
+				xp.psShownText = xp.Text.GetText and xp.Text:GetText() or xp.psLine
+			end
+			xp.psWidth, xp.psWidthOf = w, xp.psLine -- the width is of this line only
+			local lines = math.min(3, math.ceil(w / room))
 			if lines > 1 then h = h + (lines - 1) * math.floor(xp.Text:GetLineHeight() + 0.5) end
 		end
 		return h
+	end
+
+	-- Tooltip summary for the XP row, computed lazily on hover so UpdateXP stays
+	-- off the hot path and OnShow never leaves the tooltip stale.
+	function GF.XPSummary(stats)
+		local Q = ns.QoL
+		if not (Q and Q.XP and Q.XP.Summary) then return nil end
+		if stats == nil then
+			local d = Derived()
+			if d.XPStats then stats = d.XPStats() end
+		end
+		local ok, summary = pcall(Q.XP.Summary, stats)
+		return ok and summary or nil
 	end
 
 	-- A profession guide's skill line (Engine.SkillBar), in the XP row's place:
@@ -151,19 +174,41 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- Its own line under the XP line; alone, in the XP line's place.
 		if not line then line, restLine = restLine, nil end
 		local had, hadRest = xp.psHas, xp.psRest ~= nil
+		local sameLine = line == xp.psLine
+		local sameRest = restLine == xp.psRest
 		xp.psHas, xp.psRest = line ~= nil, restLine
 		if line then
-			xp.Text:SetText(line)
-			xp.psLine = line
-			local ok, summary = pcall(function() return Q.XP and Q.XP.Summary and Q.XP.Summary(stats) end)
-			xp.psSummary = ok and summary or nil
+			xp.psStats = stats
+			if not sameLine or xp.psTextSet ~= line then
+				xp.Text:SetText(line)
+				xp.psTextSet = line
+				xp.psShownText = xp.Text.GetText and xp.Text:GetText() or line
+				xp.psLine = line
+			end
+		else
+			xp.psLine, xp.psStats, xp.psTextSet, xp.psShownText = nil, nil, nil, nil
 		end
-		xp.Rest:SetText(restLine or "")
-		xp.Rest:SetShown(restLine ~= nil)
+		if not sameRest then
+			xp.Rest:SetText(restLine or "")
+			xp.Rest:SetShown(restLine ~= nil)
+		end
+		local width = (GF.frame and GF.frame:GetWidth() or xp:GetWidth()) or 0
+		local curH = xp:GetHeight() or 0
+		local rowH = GF.Space("xpRow", GF.XPROW.h)
+		local room = GF.Space("xpRoom", width - PAD * 2 - 11 - 7, width)
+		local lineH = xp.Text.GetLineHeight and xp.Text:GetLineHeight() or 0
+		if had == xp.psHas and hadRest == (restLine ~= nil) and sameLine and sameRest
+			and xp.psHeight and math.abs(xp.psHeight - curH) <= 0.5
+			and xp.psMeasuredW and math.abs(width - xp.psMeasuredW) <= 0.5
+			and xp.psRowH == rowH and xp.psRoom and math.abs(room - xp.psRoom) <= 0.5
+			and xp.psLineH == lineH then
+			return
+		end
 		-- At the window's width, as the layout measures it (GF.Layout): the row's own is the window's once laid out
 		-- but 0 before, and where the two disagreed every update laid the whole window out again.
-		local h = GF.XPHeight(GF.frame and GF.frame:GetWidth() or xp:GetWidth())
-		if had ~= xp.psHas or hadRest ~= (restLine ~= nil) or h ~= xp:GetHeight() then
+		local h = GF.XPHeight(width)
+		xp.psHeight, xp.psMeasuredW, xp.psRowH, xp.psRoom, xp.psLineH = h, width, rowH, room, lineH
+		if had ~= xp.psHas or hadRest ~= (restLine ~= nil) or math.abs(h - curH) > 0.5 then
 			xp:SetHeight(h)
 			xp.Icon:SetPoint("LEFT", xp, "LEFT", PAD, restLine and GF.XPROW.iconY or -1)
 			GF.Layout()
@@ -190,14 +235,14 @@ ns.UI.GuideFrame.Part(function(GF)
 		local panel = UI.PartyPanel and UI.PartyPanel.Frame and UI.PartyPanel.Frame()
 		local text, holding, state
 		if P and P.StepLine then text, holding, state = P.StepLine(panel ~= nil and panel:IsShown()) end
-		local was = GF.party.psText
+		local was, wasHolding = GF.party.psText, GF.party.psHolding
 		GF.party.psText, GF.party.psHolding, GF.party.psState = text, holding and true or false, state
 		if text then GF.party.Text:SetText(text) end
 		local goOn = GF.party.GoOn
 		goOn:SetShown(holding and true or false)
 		GF.party.Text:SetPoint("RIGHT", holding and goOn or GF.party, holding and "LEFT" or "RIGHT", holding and -8 or -PAD, 0)
 		-- A new line may also bring a closed card back (Atlas), so it lays out too.
-		if was ~= text then GF.Layout() end
+		if was ~= text or wasHolding ~= GF.party.psHolding then GF.Layout() end
 	end
 	if GF.live then
 		for _, msg in ipairs({ "PARTY_PROGRESS", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_CHANGED", "PARTY_PANEL_TOGGLED" }) do

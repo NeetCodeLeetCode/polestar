@@ -238,7 +238,7 @@ fn skip_passes_the_step_and_its_turn_in_goes_with_it_do_keeps_the_quest_on_the_r
 }
 
 // "do" is never final: while the route is at the quest's step, Engine.GroupDoing names it, for the banner's
-// "No group? Skip it"; skipped, the route goes on without it.
+// "No group? Skip it" (fork: kept after upstream 0.4.5 dropped it); skipped, the route goes on without it.
 #[test]
 fn a_do_answer_names_the_quest_at_its_step_and_a_later_skip_passes_it() {
 	let out =
@@ -406,4 +406,49 @@ HopHopQuest.RegisterGuide({ id = "test/h", pack = "test", title = "H", faction =
 	});
 	assert_eq!(out[0], json!([{ "quest": 7, "title": "Kobold Camp Cleanup" }]));
 	assert_eq!(out[1], json!([{ "label": "Kobold Camp Cleanup", "before": "not answered", "after": "do", "off": "skip" }]));
+}
+
+// Group quest 7 with its kills in a step of their own: accept, the kills, the hand-in, then A Threat Within.
+const KILL_GUIDE: &str = r#"
+HopHopQuest.RegisterGuide({
+	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
+	steps = {
+		{ title = "Group quest", when = { { k = "group", q = 7 } }, goals = {
+			{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
+		} },
+		{ title = "The camp", when = { { k = "group", q = 7 } }, goals = {
+			{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 40, y = 60 },
+		} },
+		{ title = "Hand it in", when = { { k = "group", q = 7 } }, goals = {
+			{ t = "turnin", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
+		} },
+		{ title = "Marshal McBride", goals = {
+			{ t = "turnin", quest = 783, title = "A Threat Within", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
+		} },
+	},
+})
+"#;
+
+// Fork (objectives first, upstream 0.4.5's removed "No group? Skip it"): answered "do", the quest taken and its camp
+// step skipped by hand (no group came), the arrow leads back to the camp at the hand-in; only a Skip answer for the
+// quest (Engine.AnswerGroup) takes its work and hand-in off the route.
+#[test]
+fn a_do_answer_with_its_camp_skipped_by_hand_leads_back_to_the_camp_until_the_answer_is_skip() {
+	let script = r#"
+		local function wp()
+			local x = E.GetWaypoint()
+			return x and (x.stepIndex .. ":" .. x.goalIndex) or "none"
+		end
+		E.AnswerGroup(7, "do"); flush()
+		stub.world.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } }, "Kobold Camp Cleanup"); flush()
+		local r = { taken = at() }
+		E.Skip(); flush()
+		r.skipped = { at(), wp() }
+		E.AnswerGroup(7, "skip"); flush()
+		r.answered = { at(), wp() }
+		emit(r)"#;
+	let out = run(Opts { guide: KILL_GUIDE, ..opts(script) });
+	assert_eq!(out[0]["taken"], 2, "{out:?}");
+	assert_eq!(out[0]["skipped"], json!([3, "2:1"]), "the hand-in is live and the arrow goes back to the camp: {out:?}");
+	assert_eq!(out[0]["answered"], json!([4, "4:1"]), "skip for the quest: its hand-in leaves the route: {out:?}");
 }

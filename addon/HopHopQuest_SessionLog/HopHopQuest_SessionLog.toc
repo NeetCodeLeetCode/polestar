@@ -21,7 +21,7 @@
 ## Notes-zhTW: HopHopQuest 的一部分：把一次遊戲階段的路線報告存入它自己的儲存檔，不含角色名稱。開關開啟時載入。
 ## Author: HopHopQuest
 ## X-License: GPL-3.0-only
-## Version: 0.4.4.2
+## Version: 0.4.5
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1

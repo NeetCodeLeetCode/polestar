@@ -31,6 +31,17 @@ test('ns.Upper raises Latin-1, Latin Extended-A and Cyrillic; scripts with no ca
 	for (const k of keys) assert.equal(out[k], CASES[k][1], k);
 });
 
+test('ns.Upper gives Turkish its dotted and dotless capitals while HopHopQuest shows Turkish', () => {
+	const tr = runAddon({
+		stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true,
+		saved: { HopHopQuest: 'HopHopQuestLanguage = "trTR"' },
+		script: 'emit({ lang = HopHopQuest.Names.Language(), a = HopHopQuest.Upper("bilgi ışık · çiğ öğün"), b = HopHopQuest.Upper("|TInterface\\\\Icons\\\\inv_misc|t bilgi") })',
+	}).emitted[0];
+	assert.deepEqual(tr, { lang: 'trTR', a: 'BİLGİ IŞIK · ÇİĞ ÖĞÜN', b: '|TINTERFACE\\ICONS\\INV_MISC|T BILGI' });
+	const [en] = lua('emit(HopHopQuest.Upper("bilgi"))');
+	assert.equal(en, 'BILGI');
+});
+
 test('ns.Upper keeps ß, the multiplication sign and nil safe', () => {
 	const [out] = lua('emit({ a = HopHopQuest.Upper("straße"), b = HopHopQuest.Upper("2×3"), c = HopHopQuest.Upper(nil) })');
 	assert.deepEqual(out, { a: 'STRAßE', b: '2×3', c: '' });

@@ -7,6 +7,7 @@
 	<Script file="Gamepad.lua"/>
 	<Script file="ZoneArt.lua"/>
 	<Script file="ZoneArtOverlays.lua"/>
+	<Script file="NextCard.lua"/>
 	<Script file="NameTargets.lua"/>
 	<Script file="RowItems.lua"/>
 	<Script file="GuideFrame.lua"/>
@@ -42,6 +43,7 @@
 	<Script file="DungeonToast.lua"/>
 	<Script file="SpellVerdict.lua"/>
 	<Script file="SpellCards.lua"/>
+	<Script file="TrainerPanel.lua"/>
 	<Script file="UpdateCard.lua"/>
 	<Script file="AuctionBuys.lua"/>
 	<Script file="LiminalCard.lua"/>
@@ -69,9 +71,11 @@
 	<Script file="WhatsNew.lua"/>
 	<Script file="LayoutCard.lua"/>
 	<Script file="Copy.lua"/>
+	<Script file="GoTo.lua"/>
 	<Script file="CommandBox.lua"/>
 	<Script file="QuestRoom.lua"/>
 	<Script file="QuestItemRoom.lua"/>
+	<Script file="Upgrades.lua"/>
 	<Script file="GearScales.lua"/>
 	<Script file="GearAdjust.lua"/>
 	<Script file="Report.lua"/>
@@ -99,6 +103,7 @@
 	<Script file="Packs.lua"/>
 	<Script file="Import.lua"/>
 	<Script file="Thanks.lua"/>
+	<Script file="Marks.lua"/>
 	<Script file="OptionsLoader.lua"/>
 	<Script file="Toasts.lua"/>
 	<Script file="Trackers.lua"/>

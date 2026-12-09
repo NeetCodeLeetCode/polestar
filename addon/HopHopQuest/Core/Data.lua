@@ -112,14 +112,18 @@ end
 -- Folders the release zip puts beside HopHopQuest. The first four must be
 -- there (HopHopQuest_FreeMode, the quest-log modes, and HopHopQuest_Options load on demand but are part
 -- of every release); our skins and layouts (HopHopQuest_Skins: a player on none
--- of them never loads it), the walking routes (HopHopQuest_Nav), Freedoom Arcade
--- (HopHopQuest_Arcade: without it there is no game to offer), quest and item
+-- of them never loads it), the ground trail (HopHopQuest_GroundTrail: without it the
+-- trail can't be turned on, and says so), the walking routes (HopHopQuest_Nav), Freedoom Arcade
+-- (HopHopQuest_Arcade: without it there is no game to offer), the group finder
+-- (HopHopQuest_GroupFinder: without it the finder can't be turned on), the
+-- Language setting's early copy (HopHopQuest_Language: without it what loads
+-- with the files stays in the client's language), quest and item
 -- packs and the language folder of the client's language (Names.PackName(),
 -- none in English) are optional (the arrow falls back to straight lines, the
 -- interface, names and guide texts to English; a
 -- source install may not build the packs), but when present they must be the
 -- same version.
-local COMPANIONS = { "HopHopQuest_Guides", "HopHopQuest_Codex", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Nav", "HopHopQuest_Arcade", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB" }
+local COMPANIONS = { "HopHopQuest_Guides", "HopHopQuest_Codex", "HopHopQuest_FreeMode", "HopHopQuest_GroundTrail", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Nav", "HopHopQuest_Arcade", "HopHopQuest_GroupFinder", "HopHopQuest_Language", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB" }
 local REQUIRED = { HopHopQuest_Guides = true, HopHopQuest_Codex = true, HopHopQuest_FreeMode = true, HopHopQuest_Options = true }
 
 -- The folders 0.4.3 folded into others (#3507): the game's looks, the Skin
