@@ -43,6 +43,9 @@ test('a camp on the way comes first, a hand pick holds, one switch', () => {
 	assert.match(body('Own.fieldDistance'), /Spots\.firstOf\(goal, r\.n, r\.nd, r\.s, r\.d\)/);
 	assert.match(body('Spots.repick'), /Spots\.byHand\[goal\] == cur\)\) and 0 or Spots\.campUnits\(goal\)/);
 	assert.match(body('Spots.campUnits'), /ns\.Fork\.On\("campPick"\)/);
+	// The step reorder's walk-away check measures to the camp the arrow leads to (Own.leadEdge).
+	assert.match(body('Own.orderReach'), /Own\.leadEdge\(/);
+	assert.doesNotMatch(body('Own.orderReach'), /Own\.hereGoalEdge\(/);
 	// The routing report's notes of each camp taken over the nearest one (Course/CampLog.lua).
 	assert.match(body('Spots.repick'), /Spots\.notePick\(goal, CL, /);
 });

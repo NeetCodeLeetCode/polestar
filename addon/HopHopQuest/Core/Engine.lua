@@ -22629,14 +22629,24 @@ end
 -- goal of the step (a camp counts to its edge, 0 inside; the aim's measure, Own.hereGoalEdge), or of the one goal of a
 -- live-order unit. Where the player works one is not walking away from the step: the mob is at the camp's far side, or
 -- the step's next goal is somewhere else. With no place to measure, the yards to where the unit is entered.
+-- The yards to the edge of the place the arrow leads to for goal: the camp it holds when the camp weight picked it
+-- (Spots.campUnits), else the nearest edge of its places (Own.hereGoalEdge). Walking to a larger camp past a nearer
+-- one is no walk away from the step (the level 52 rogue's Live order turned the arrow back three times).
+function Own.leadEdge(goal, c, px, py)
+	local held = goal.spots and Spots.chosen[goal]
+	local d = held and Spots.campUnits(goal) > 0 and Spots.edge(goal, held, c, px, py)
+	if d then return d end
+	return Own.hereGoalEdge(goal, c, px, py)
+end
+
 function Own.orderReach(Order, win, i, c, px, py)
 	local w, best, n = win[i], nil, 0
 	if w.goal then
-		best, n = Own.hereGoalEdge(w.goal, c, px, py), 1
+		best, n = Own.leadEdge(w.goal, c, px, py), 1
 	else
 		for g, goal in ipairs(guide.steps[w.s].goals) do
 			if goal.map and goal.x and goal.y and Own.orderOpen(w.s, g, goal) then
-				local d = Own.hereGoalEdge(goal, c, px, py)
+				local d = Own.leadEdge(goal, c, px, py)
 				if d then
 					n = n + 1
 					if not best or d < best then best = d end
