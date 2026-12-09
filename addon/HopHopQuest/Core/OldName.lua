@@ -38,7 +38,8 @@ end
 _G[OLD] = ns
 
 -- The first-party folders still installed under the old name: an installed addon whose name is the old name or the old
--- name and a suffix, and whose twin (the new name and the same suffix) is installed too. A skin or pack written by
+-- name and a suffix, and whose twin (the new name and the same suffix) is installed too (Data.Installed, the one answer
+-- to "is that folder there", which also reads a client that names a missing addon with the reason MISSING). A skin or pack written by
 -- someone else under the old name has no twin and is left alone: Meta and the global keep it working.
 -- -> { name, ... }
 function OldName.Folders()
@@ -47,7 +48,7 @@ function OldName.Folders()
 	if not (C and C.GetNumAddOns and C.GetAddOnInfo) then return out end
 	for i = 1, C.GetNumAddOns() do
 		local name = C.GetAddOnInfo(i)
-		if type(name) == "string" and (name == OLD or name:sub(1, #OLD + 1) == OLD .. "_") and C.GetAddOnInfo(NEW .. name:sub(#OLD + 1)) then
+		if type(name) == "string" and (name == OLD or name:sub(1, #OLD + 1) == OLD .. "_") and ns.Data.Installed(NEW .. name:sub(#OLD + 1)) then
 			out[#out + 1] = name
 		end
 	end
