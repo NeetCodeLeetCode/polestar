@@ -66,7 +66,7 @@ export interface CharacterSummary {
 	chunks: number;
 }
 
-/** polestar-recording's summary::Summary. */
+/** hophopquest-recording's summary::Summary. */
 export interface Summary {
 	chunks: number;
 	records: number;

@@ -1560,6 +1560,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
+name = "hophopquest-recording"
+version = "0.1.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "html5ever"
 version = "0.39.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2880,7 +2889,7 @@ version = "0.1.10"
 dependencies = [
  "base64 0.22.1",
  "bytes",
- "polestar-recording",
+ "hophopquest-recording",
  "reqwest",
  "ring",
  "rustls",
@@ -2901,15 +2910,6 @@ dependencies = [
  "webkit2gtk",
  "webpki-root-certs",
  "zip",
-]
-
-[[package]]
-name = "polestar-recording"
-version = "0.1.1"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
 ]
 
 [[package]]
