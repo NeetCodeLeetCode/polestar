@@ -9,6 +9,7 @@ pub const RELEASE_ADDONS: [&str; 5] = ["HopHopQuest", "HopHopQuest_Guides", "Hop
 /// Our eleven skins and the Atlas layout, one folder loaded on demand with the first one used or listed (#3507:
 /// their own folders before 0.4.3; not in the settings folder, so a player on one of them never loads the
 /// settings for it); shipped when present (committed), right after the settings.
+pub const LANGUAGE: &str = "HopHopQuest_Language";
 pub const SKINS: &str = "HopHopQuest_Skins";
 /// Freedoom Arcade by petllama, three levels to play on a flight (GPL-2.0-or-later, its own folder: LICENSE,
 /// FREEDOOM-COPYING.txt, CREDITS.md), loaded on demand the first time Play is pressed; shipped when present

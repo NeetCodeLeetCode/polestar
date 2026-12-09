@@ -97,7 +97,7 @@ pub struct Options {
 
 impl Default for Options {
 	fn default() -> Self {
-		Options { cluster_radius: 70.0, max_droppers: 8, max_share_droppers: 60, max_object_sources: 6, max_vendors: 4 }
+		Options { cluster_radius: 70.0, max_droppers: 8, max_share_droppers: 60, max_object_sources: 6, max_vendors: 4, mechanics: None }
 	}
 }
 
