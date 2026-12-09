@@ -2,10 +2,10 @@
 -- one card per layout, each the real guide window drawn in that layout with its On the way block filled, and one line
 -- on the player it fits. Standard is first and the default; a layout an addon brings (Atlas) follows.
 --
--- The page comes after the mode pages (UI/WelcomeSetup.lua). It shows only in the full Install, and only while a layout
--- besides HopHopQuest's own is installed (Theme.LayoutPresets): without one there is nothing to choose. An account that had
--- its Install is not shown it alone: the choice is in Settings, Guide window, Presets, where the same layouts have their
--- cards, and in Install's page list (/hophopquest install).
+-- The page comes right before the look page, so the two choices about how the windows look sit together. It shows only
+-- in the full Install, and only while a layout besides HopHopQuest's own is installed (Theme.LayoutPresets): without
+-- one there is nothing to choose. Later the choice is in Settings, Guide window, Presets, where the same layouts have
+-- their cards, and in Install's page list (/hophopquest install).
 --
 -- There is one setting, ui.layout, written by Theme.SetLayout (it loads the layout's addon). The pictures are drawn by
 -- UI.DrawLayoutCard (HopHopQuest_Options/UI/Looks/GuideWindow.lua), the code the Presets row draws its layout cards with. The
@@ -186,18 +186,15 @@ local function visible()
 	return on() and K.Full() and #presets() > 0
 end
 
--- After the mode pages (the setup page, and its Custom page when picked).
-local function after()
+-- Right before the look page: the two pages that are about how Install's windows look sit together.
+local function before()
 	for i, pg in ipairs(K.Pages) do
-		if pg.key == "setup-rows" then return i + 1 end
+		if pg.key == "look" then return i end
 	end
-	for i, pg in ipairs(K.Pages) do
-		if pg.key == "setup" then return i + 1 end
-	end
-	return 2
+	return #K.Pages
 end
 
-table.insert(K.Pages, after(), {
+table.insert(K.Pages, before(), {
 	key = WL.KEY,
 	shown = visible,
 	build = function(P)

@@ -114,7 +114,7 @@ fn options_every_qol_setting_is_registered_on_questing_or_quality_of_life_with_l
 	assert_eq!(defaults["rewardEquip"], false, "wearing rewards is off by default");
 	assert_eq!(defaults["spareBag"], false, "equipping a spare bag is off by default");
 	assert_eq!(defaults["autoBind"], false, "binding the Hearthstone is off by default");
-	assert_eq!(defaults["hideQuestTracker"], false, "the game's quest tracker shows by default");
+	assert_eq!(defaults["hideQuestTracker"], true, "the game's quest tracker is hidden by default: the guide window shows the steps");
 	assert_eq!(defaults["sellJunk"], true);
 }
 
@@ -5570,9 +5570,7 @@ fn hide_quest_tracker_hides_the_game_s_tracker_and_keeps_it_hidden_off_hands_it_
 	let out = run_with(
 		r#"
 		local f = ObjectiveTrackerFrame
-		emit({ shown = f:IsShown(), updates = f.updates })
-		set("hideQuestTracker", true)
-		emit(f:IsShown())
+		emit({ shown = f:IsShown(), updates = f.updates })   -- hidden at login: on by default
 		f:Update()                            -- a quest update shows it again
 		emit(f:IsShown())
 		set("hideQuestTracker", false)
@@ -5585,11 +5583,10 @@ fn hide_quest_tracker_hides_the_game_s_tracker_and_keeps_it_hidden_off_hands_it_
 		TRACKER,
 		None,
 	);
-	assert_eq!(out[0], json!({ "shown": true, "updates": 0 }), "off by default: untouched");
-	assert_eq!(out[1], false);
-	assert_eq!(out[2], false, "hidden again when the game shows it");
-	assert_eq!(out[3], json!({ "shown": true, "updates": 2 }), "off: the game's Update decides");
-	assert_eq!(out[4], false);
+	assert_eq!(out[0], json!({ "shown": false, "updates": 0 }), "on by default: hidden at login, the game's Update not called");
+	assert_eq!(out[1], false, "hidden again when the game shows it");
+	assert_eq!(out[2], json!({ "shown": true, "updates": 2 }), "off: the game's Update decides");
+	assert_eq!(out[3], false);
 }
 
 #[test]
@@ -5597,6 +5594,7 @@ fn hide_quest_tracker_a_protected_tracker_waits_for_the_end_of_combat_the_gamepa
 	let out = run_with(
 		r#"
 		local f = ObjectiveTrackerFrame
+		set("hideQuestTracker", false)         -- on by default: start from the game's tracker shown
 		f.protected = true
 		q.combat(true)
 		set("hideQuestTracker", true)
