@@ -2113,7 +2113,8 @@ fn the_guide_menu_keeps_the_rows_in_use_and_puts_the_rest_on_a_more_page() {
 	);
 	let page = joined(&out["page"]);
 	assert!(page.starts_with("Back"), "the page leads with Back: {page}");
-	assert!(page.contains("Reset window size") && page.contains("Copy routing report") && page.contains("Clear routing report"), "the tools and extras are on the page: {page}");
+	// Reset window size shows only once the size changed (upstream 0.4.5).
+	assert!(page.contains("Copy routing report") && page.contains("Clear routing report"), "the tools and extras are on the page: {page}");
 	assert!(page.contains("Reset from here") && page.contains("Reset everything"), "the resets are on the page: {page}");
 	assert!(!page.contains("Choose guide"), "the first level's rows are not repeated: {page}");
 	assert_eq!(out["back"], out["closed"], "Back draws the first level again");
