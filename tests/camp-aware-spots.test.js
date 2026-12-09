@@ -4,8 +4,10 @@
 // Ashenvale (311 s more), where a camp of 5 to 7 lay a little farther. Every reader that ranks a goal's places for the
 // player asks the rule: the arrow's pick (Spots.repick), the step's goal choice (Own.fieldDistance) and the step tour
 // (Own.fieldPoint). A reader that ranks by Spots.edge alone picks other camps than the arrow and turns it back and forth.
-// A camp the walk to the pick passes comes first (Spots.firstOf), a spot picked by hand gets no camp weight
-// (Spots.byHand), and the switch fork.campPick turns the weight off in one place (Spots.campUnits).
+// The near side of the picked camp comes first when it lies in that camp and on the walk to it (Spots.entry); a nearer
+// spot of another camp does not (a fresh gnome warlock played 12 percent slower taking camps of 1 to 3 that way). A spot
+// picked by hand, or the camp an On the way line was weighed by, gets no camp weight (Spots.byHand), and the switch
+// fork.campPick turns the weight off in one place (Spots.campUnits).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -36,11 +38,11 @@ test('the camp rule reads the shared camp model', () => {
 	assert.match(body('Spots.campYards'), /Spots\.campSize\(goal, /);
 });
 
-test('a camp on the way comes first, a hand pick holds, one switch', () => {
-	assert.match(body('Spots.firstOf'), /Spots\.SWITCH/);
-	assert.match(body('Spots.repick'), /Spots\.firstOf\(goal, near, nearD, new, /);
-	assert.match(body('Own.fieldPoint'), /Spots\.firstOf\(goal, near, nearD, best, bestE\)/);
-	assert.match(body('Own.fieldDistance'), /Spots\.firstOf\(goal, r\.n, r\.nd, r\.s, r\.d\)/);
+test('the near side of one camp first, a hand pick holds, one switch, the report notes each pick', () => {
+	assert.match(body('Spots.entry'), /CM\.cluster/);
+	assert.match(body('Spots.entry'), /Spots\.SWITCH/);
+	for (const name of ['Spots.repick', 'Own.fieldDistance', 'Own.fieldPoint']) assert.match(body(name), /Spots\.entry\(goal, /, name);
+	assert.match(body('Own.hereAimAt'), /Spots\.byHand\[cur\.goal\] = /);
 	assert.match(body('Spots.repick'), /Spots\.byHand\[goal\] == cur\)\) and 0 or Spots\.campUnits\(goal\)/);
 	assert.match(body('Spots.campUnits'), /ns\.Fork\.On\("campPick"\)/);
 	// The step reorder's walk-away check measures to the camp the arrow leads to (Own.leadEdge).

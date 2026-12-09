@@ -1004,16 +1004,16 @@ fn an_area_objective_walks_a_circuit_a_visited_spot_is_skipped_for_a_while_the_n
 			at(80)   -- searching the third
 			at(50)   -- all visited: the one visited longest ago
 			stub.advance(400)
-			at(55)   -- visits forgotten: the nearest again (the camp of 3 at 20 is done sooner, and the camp of 2 at 40
-			         -- lies on the way to it: Spots.firstOf)
+			at(55)   -- visits forgotten: the camp that finishes the 12 heads soonest, the camp of 3 at 20 over the camp
+			         -- of 2 at 40 (Spots.campYards: 450 yd farther, about 1,800 yd less walk between kills)
 			local v = E.GetStepView(1).goals[1]
 			emit({ first = first, seen = seen, view = { v.spots, v.spread, v.x } })
 		"#,
 		..Default::default()
 	});
 	assert_eq!(out["first"], json!([20, true, 3, 1, 30]));
-	assert_eq!(out["seen"], json!([[20.8, 20, 1], [30, 40, 2], [40, 40, 2], [60, 80, 3], [80, 80, 3], [50, 20, 1], [55, 40, 2]]));
-	assert_eq!(out["view"], json!([3, true, 40]));
+	assert_eq!(out["seen"], json!([[20.8, 20, 1], [30, 40, 2], [40, 40, 2], [60, 80, 3], [80, 80, 3], [50, 20, 1], [55, 20, 1]]));
+	assert_eq!(out["view"], json!([3, true, 20]));
 }
 
 #[test]
