@@ -2030,8 +2030,8 @@ fn the_header_menu_picker_new_tab_compact_transparent_lock_destructive_items_ask
 	.remove(0);
 	assert_eq!(
 		out["items"],
-		json!(["Choose guide", "Open in new tab", "All steps", "None to hand in", "Quest log is clean", "Quick settings", "Settings", "Reset window size", "Copy routing report", "Clear routing report", "Reset from here", "Reset everything"]),
-		"Skip, the bug and Lookup are in the header, so not in the menu; All steps, its header button not showing here, is; the quest log rows are always there, off when they have nothing to do; #3095's Reset window size in the settings group; Copy routing report and Clear routing report beside them"
+		json!(["Choose guide", "Open in new tab", "Go to\u{2026}", "All steps", "Quick settings", "Settings", "Copy routing report", "Clear routing report", "Reset from here", "Reset everything"]),
+		"Skip, the bug and Lookup are in the header, so not in the menu; All steps, its header button not showing here, is; the quest log rows show only with something to do and Reset window size only once the size changed (upstream 0.4.5); Copy routing report and Clear routing report beside them"
 	);
 	assert_eq!(out["bar"], json!(["Compact mode", "Transparent", "Lock window", "Pause"]), "the window's toggles are the bar on top");
 	assert_eq!(out["locked"], true);
@@ -2108,7 +2108,7 @@ fn the_guide_menu_keeps_the_rows_in_use_and_puts_the_rest_on_a_more_page() {
 	.remove(0);
 	assert_eq!(
 		out["closed"],
-		json!(["Choose guide", "Open in new tab", "All steps", "Sync with my quests", "Recalibrate the arrow", "Quick settings", "Settings", "More"]),
+		json!(["Choose guide", "Open in new tab", "Go to\u{2026}", "All steps", "Sync with my quests", "Recalibrate the arrow", "Quick settings", "Settings", "More"]),
 		"the rows in use stay, Sync and Recalibrate with them; the rest is one More row, and no greyed hand-in row"
 	);
 	let page = joined(&out["page"]);

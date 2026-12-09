@@ -446,7 +446,7 @@ HopHopQuest.Dungeons.MarkTooltip = function() return "Shadowfang Keep" end
 measure()
 local function colour(fs, token) local r, g, b = fs:GetTextColor(); local tr, tg, tb = T.Color(token); return math.abs(r - tr) < 0.01 and math.abs(g - tg) < 0.01 and math.abs(b - tb) < 0.01 end
 local heads = {}
-for _, h in ipairs(F.heads) do if h:IsShown() then heads[#heads + 1] = { h.Text:GetText(), h.Count:GetText() } end end
+for _, h in ipairs(F.groupHeads) do if h:IsShown() then heads[#heads + 1] = { h.Text:GetText(), h.Count:GetText() } end end
 local first, last2, last = F.rows[1], F.rows[29], F.rows[30]
 emit({ heads = heads,
 	order = { first.psQuest, F.rows[2].psQuest, last2.psQuest, last.psQuest },
