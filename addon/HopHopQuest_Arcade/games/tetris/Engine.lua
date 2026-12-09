@@ -15,8 +15,6 @@ local saved = CreateFrame("Frame")
 saved:RegisterEvent("ADDON_LOADED")
 saved:SetScript("OnEvent", function(_, _, name)
  if name ~= ADDON then return end
- local Old = HopHopQuest and HopHopQuest.OldName
- if Old then Old.Adopt("HopHopQuest_TetrisDB", db, true) end
  if type(HopHopQuest_TetrisDB) ~= "table" then HopHopQuest_TetrisDB = {} end
  db = HopHopQuest_TetrisDB
  db.high = tonumber(db.high) or 0

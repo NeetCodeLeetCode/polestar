@@ -115,40 +115,22 @@ Set `HHQ_RELEASE_ZIP=<file>` to use a local copy of the release zip.
 ## Player data
 
 The client keeps saved variables in files named after the addon folder.
-A renamed folder starts with empty settings, so five stub folders keep the old names.
+The renamed addon therefore starts with empty settings, as a fresh install, and setup opens. Nothing moves from the old files.
+The decision is the owner's: re-running setup costs a player less than any carry-over that cannot be tested without the game.
 
-| Folder in `legacy/addons` | Old saved variables it keeps |
-| --- | --- |
-| `Polestar` | `PolestarDB`, `PolestarLanguage`, `PolestarFlightsDB`, `PolestarCharDB` |
-| `Polestar_Recorder` | `PolestarRecorderDB`, `PolestarRecorderCharDB` |
-| `Polestar_Diagnostics` | `PolestarDiagnosticsDB` |
-| `Polestar_SessionLog` | `PolestarSessionLogDB` |
-| `Polestar_Arcade` | `Polestar_ArcadeDB`, `Polestar_TetrisDB` |
+What still answers to the old name, in `Core/OldName.lua`:
 
-Each stub is load-on-demand and holds a TOC only. The `Polestar` stub also holds the old key bind names.
-`Core/OldName.lua` loads the stubs while the addon's files load, never inside `ADDON_LOADED`.
+1. TOC keys read through `HopHopQuest.OldName.Meta`. A skin or pack with `X-Polestar-Skin` keeps working.
+2. The global `Polestar` is the same table as `HopHopQuest`, for add-ons written against it.
 
-Rules, each pinned by `tests/rename-old-name.test.js` and `tests/addontest/old-name.rs`:
-
-0. When nothing moves, or a move fails, the variable stays nil. The account then starts fresh and setup opens, as for a new player. No player has to back anything up.
-1. A new saved variable adopts the old one only when it is nil, or when it is the table a file made while loading. A new table, even an empty one, always wins.
-2. The adopted copy has every string key and value converted with the rename's case map. Names that point at the maintainer's project stay.
-3. Logs (Recorder, Diagnostics, SessionLog, Arcade) keep their text as it is.
-4. The old table is not changed. A stub keeps it as a way back.
-5. Key binds move once per character with `GetBindingKey`, `SetBinding` and `SaveBindings`. A flag in the character's saved table records it.
-   The stubs `Polestar` and `Polestar_Recorder` keep a `Bindings.xml`, because the old folders had one. The client caches that file and warns when it is gone.
-6. TOC keys read through `HopHopQuest.OldName.Meta`. A skin or pack with `X-Polestar-Skin` keeps working.
-7. The global `Polestar` is the same table as `HopHopQuest`, for add-ons written against it.
-
-Not checked without the game: that the stub's saved variables are in place when `LoadAddOn` returns, that the client keeps old binding names it can no longer see, and how the client treats a dependency on a load-on-demand addon.
-The in-game matrix in the release note covers those three.
+The zip holds no folder that starts with the old name. The old WTF files stay where they are and nothing reads them.
+Tests: `tests/rename-old-name.test.js` and `tests/addontest/old-name.rs`.
 
 ### Install note for players
 
 1. Close the game.
 2. Open the `Interface\AddOns` folder. Do not touch the `WTF` folder.
 3. Delete every folder whose name starts with `Polestar`. In PowerShell: `Remove-Item -Recurse -Force .\Polestar*`
-4. Unzip the new zip into `Interface\AddOns`. It holds the `HopHopQuest` folders and the five stub folders.
+4. Unzip the new zip into `Interface\AddOns`.
 5. Start the game again. A `/reload` does not load new folders.
-6. Log in each character once. The addon moves its settings and key binds at the first login.
-7. Delete the five `Polestar` stub folders only after every character has logged in once.
+6. Run setup at the first login. Settings and key binds start fresh.

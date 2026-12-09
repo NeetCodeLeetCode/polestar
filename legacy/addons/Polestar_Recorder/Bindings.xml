@@ -1,8 +1,0 @@
-<Bindings>
-	<Binding name="POLESTAR_RECORDER_TRAIL" category="Polestar (old names)">
-		RunBinding("HOPHOPQUEST_RECORDER_TRAIL")
-	</Binding>
-	<Binding name="POLESTAR_RECORDER_WINDOW" category="Polestar (old names)">
-		RunBinding("HOPHOPQUEST_RECORDER_WINDOW")
-	</Binding>
-</Bindings>

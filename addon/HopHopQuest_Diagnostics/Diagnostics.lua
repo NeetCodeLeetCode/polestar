@@ -252,8 +252,6 @@ local function onUpdate(_, elapsed)
 end
 
 local function start()
-	local Old = HopHopQuest and HopHopQuest.OldName
-	if Old then Old.Adopt("HopHopQuestDiagnosticsDB", nil, true) end
 	HopHopQuestDiagnosticsDB = type(HopHopQuestDiagnosticsDB) == "table" and HopHopQuestDiagnosticsDB or {}
 	local db = HopHopQuestDiagnosticsDB
 	db.sessions = type(db.sessions) == "table" and db.sessions or {}

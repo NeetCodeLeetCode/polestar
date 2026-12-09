@@ -1657,15 +1657,6 @@ local function onAddonLoaded(_, name)
 	if t0 and times.start then times.files = t0 - times.start end
 	times.filesKB = collectgarbage("count") - times.startKB
 	ns.UnregisterEvent("ADDON_LOADED", onAddonLoaded)
-	-- Settings saved under the old addon name, moved once (Core/OldName.lua).
-	local Old = ns.OldName
-	if Old then
-		for _, name in ipairs({ "HopHopQuestDB", "HopHopQuestLanguage", "HopHopQuestFlightsDB", "HopHopQuestCharDB" }) do
-			-- A failed move leaves the new variable nil: the account then starts fresh, and setup opens.
-			local ok, err = pcall(Old.Adopt, name, name == "HopHopQuestDB" and madeDB or nil)
-			if not ok then ns.Log("old settings not moved (" .. name .. "): " .. tostring(err)) end
-		end
-	end
 	newAccount = type(HopHopQuestDB) ~= "table" or HopHopQuestDB == madeDB
 	DB()
 	newCharacter = type(HopHopQuestCharDB) ~= "table"

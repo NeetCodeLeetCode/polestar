@@ -292,8 +292,6 @@ local function tick()
 end
 
 function SL.Start()
-	local Old = HopHopQuest and HopHopQuest.OldName
-	if Old then Old.Adopt("HopHopQuestSessionLogDB", nil, true) end
 	if type(HopHopQuestSessionLogDB) ~= "table" or HopHopQuestSessionLogDB.format ~= SL.FORMAT then
 		HopHopQuestSessionLogDB = { format = SL.FORMAT, sessions = {} }
 	end
