@@ -51,6 +51,8 @@ emit({ lines = GameTooltip.lines })`);
 test('a row\'s XP sits in its right column: left of the dungeon button, else of Abandon; rows stay two lines', () => {
 	const out = run(`HopHopQuest.RoutePlan.Worth = function(q) return "good", "Good XP: worth keeping", q * 1000 end
 HopHopQuest.UI.ShowQuestRoom("offroute", "x")
+-- The fork groups the rows (a dungeon's quest before one worth keeping): each found by its quest.
+for _, r in ipairs(HopHopQuestQuestRoom.rows) do if r:IsShown() then if r.psQuest == 1 then plain = r elseif r.psQuest == 2 then dungeon = r end end end
 local function at(r) local p, rel = r.XP:GetPoint(1); return p .. ":" .. (rel == r.Dungeon and "dungeon" or rel == r.Abandon and "abandon" or "row") end
 emit({ plainAt = at(plain), dungeonAt = at(dungeon), xp = dungeon.XP:GetText(), shown = dungeon.XP:IsShown(),
 	h = dungeon:GetHeight(), why = dungeon.Why:GetText(),
@@ -60,7 +62,7 @@ emit({ plainAt = at(plain), dungeonAt = at(dungeon), xp = dungeon.XP:GetText(), 
 	assert.equal(out.xp, '2,000 XP');
 	assert.ok(out.shown);
 	assert.equal(out.h, 36, 'title and reason only');
-	assert.equal(out.why, 'Good XP: worth keeping');
+	assert.equal(out.why, 'Good XP, if you run the dungeon', 'the fork\'s dungeon group says the run decides');
 	assert.ok(out.clear, 'title, XP, mark and Abandon never overlap');
 });
 

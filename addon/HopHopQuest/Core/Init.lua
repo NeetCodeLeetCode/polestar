@@ -1416,8 +1416,14 @@ end
 function ns.DragWindow(handle, frame, opts)
 	opts = opts or {}
 	handle:EnableMouse(true)
+	-- A part's own clicks of other buttons stay (the XP line's right-click menu, upstream 0.4.5).
+	local ownDown, ownUp = handle:GetScript("OnMouseDown"), handle:GetScript("OnMouseUp")
 	handle:SetScript("OnMouseDown", function(self, button)
-		if button ~= "LeftButton" or dragging then return end
+		if button ~= "LeftButton" then
+			if ownDown then ownDown(self, button) end
+			return
+		end
+		if dragging then return end
 		self.psDragMoved = nil
 		if opts.locked and opts.locked() then
 			if opts.onLocked then
@@ -1429,8 +1435,11 @@ function ns.DragWindow(handle, frame, opts)
 		end
 		ns.StartDrag(self, frame, opts)
 	end)
-	handle:SetScript("OnMouseUp", function(_, button)
-		if button ~= "LeftButton" then return end
+	handle:SetScript("OnMouseUp", function(self, button)
+		if button ~= "LeftButton" then
+			if ownUp then ownUp(self, button) end
+			return
+		end
 		refusedEnd(handle)
 		if not dragging or dragging.handle ~= handle then return end
 		ns.StopDrag()

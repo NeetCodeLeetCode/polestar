@@ -46,7 +46,7 @@ function LC.Model(offer, place)
 	local item = ns.Nav.liminal.ITEM
 	local m = { kind = LC.KIND, icon = LC.ICON, iconColor = "accent", titleColor = "text", head = L["LIMINAL PASSAGE"] }
 	m.spells = { { item = item, count = ns.Compat.GetItemCount(item) } }
-	m.off = { label = L["Turn these off"], run = turnOff }
+	m.off = { label = L["Turn these off"], tip = L["Stops the Liminal Passage cards. Settings > Guide > Arrow & routes > Routes turns them back on."], run = turnOff }
 	if offer.kind == "use" then
 		m.title = L["Use a Scroll of Liminal Passage"]
 		m.giver = format(L["%s rests at %s. The scroll takes you there and saves about %s on this trip."], offer.member, offer.inn, duration(offer.saves))
