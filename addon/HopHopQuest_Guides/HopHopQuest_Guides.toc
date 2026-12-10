@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest 指南
 ## Notes-zhTW: HopHopQuest 的升級、專業、聲望與收藏指南。
 ## Author: HopHopQuest
-## Version: 0.4.5
+## Version: 0.4.5.1
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## Dependencies: HopHopQuest

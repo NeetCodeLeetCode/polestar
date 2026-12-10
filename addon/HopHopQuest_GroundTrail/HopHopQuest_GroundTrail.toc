@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest 地面軌跡
 ## Notes-zhTW: HopHopQuest 的一部分：地面軌跡，沿你的路線在前方地面上閃爍。開啟時載入。
 ## Author: HopHopQuest; the ground trail by DomGrieco (from his ForeverSparkleTrail)
-## Version: 0.4.5
+## Version: 0.4.5.1
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1
