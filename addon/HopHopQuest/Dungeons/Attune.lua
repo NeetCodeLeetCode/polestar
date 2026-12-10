@@ -438,8 +438,6 @@ function Dungeons.AttuneGuide(key, id)
 		if led then
 			for _, g in ipairs(last.goals) do steps[#steps].goals[#steps[#steps].goals + 1] = g end
 		else
-			-- The closing step: Dungeons.KeySteps leaves it out of a pick-up guide, which has its own way in.
-			last.closing = true
 			steps[#steps + 1] = last
 		end
 	end

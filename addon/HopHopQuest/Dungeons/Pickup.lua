@@ -3007,10 +3007,13 @@ function Dungeons.KeySteps(key)
 			local def = Dungeons.AttuneGuide(key, a.id)
 			if def and #def.steps > 0 then
 				for _, s in ipairs(def.steps) do
-					-- The closing step (Dungeons.AttuneGuide's `closing`) is the way into `key`, which this guide gives
-					-- itself. A quest step's own way into `key` (Lookup.QuestStep's opts.enter: the work inside it) goes
-					-- too, and the step stays whole: only the closing step's notes join the step before.
-					local closing = s.closing
+					-- The closing step is the way into `key` (a way in of no quest), which this guide gives itself. A
+					-- quest step's own way into `key` (Lookup.QuestStep's opts.enter, which names its quest) goes too,
+					-- and the step stays whole: only the closing step's notes join the step before.
+					local closing = false
+					for _, g in ipairs(s.goals) do
+						if g.t == "goto" and g.entrance and not g.quest then closing = true end
+					end
 					local goals = {}
 					for _, g in ipairs(s.goals) do
 						if not (g.t == "goto" and g.entrance and (closing or g.instance == key)) then goals[#goals + 1] = g end
