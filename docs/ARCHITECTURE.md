@@ -8529,10 +8529,9 @@ HopHopQuest.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(
   else the quest database's objectives when they number as the member's
   counts), under the loot window.
 - A member on a newer HopHopQuest, or a newer version of a guide pack you have,
-  is said once a session each in chat; the HopHopQuest line is left out when
-  the update card has said that version is out, or will this session
-  (`Update.Covers`). Every member's HopHopQuest version (the hello's, `1P|`'s)
-  goes to `Update.NotePeer` ("Update notices", under UI).
+  is said once a session each in chat (a differing version only: whether a
+  newer build is out is the update card's to say). A member's build number
+  (`2U|`'s last field) goes to `Update.NotePeer` ("Update notices", under UI).
 
 ### Party chat: quest progress said in the party — Quests/PartyChat.lua
 
@@ -12246,31 +12245,30 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   and counted. "Forget kept ranks" lists the kept ones again. Both cards wait
   for another heads-up on the card (`HEADS_UP_HIDDEN`).
 - **Update notices** (`Core/Update.lua`, `UI/UpdateCard.lua`). What is known
-  of a newer release, most trusted first: Polestar Client's
-  `HopHopQuestClientInfo` (the HopHopQuest folder's `ClientInfo.lua`, shipped as
-  `nil`; docs/RECORDING.md "Client info": `latest`, `released`, `checked`,
-  `releases`); a party member's version (Party.lua's hello, `1P|` and `2U|`;
-  only on HopHopQuest's own prefix: a friend on the old name runs another
-  product, `PartyWire.TellsUpdates`), a
-  guild member's (the guild hello below) or a stranger's (the version probe
-  below), counted when it parses as x.y.z,
-  is newer than ours and at most one minor version ahead (`9.9.9`, `999.0`,
-  `0.3.8-rc1` and `dev` never count), kept 7 days, overruled by a Client
-  check made after it was heard. `Update.Latest()` gives the newest, how
-  many releases behind (the Client's `releases` newer than ours; else from
-  the numbers: 0.3.5 to 0.3.7 is 2, a new minor version its patch + 1) and
-  its source. Our own dev build hears nothing. With nothing known and no
-  Client check of the last 7 days vouching for this build, one first run 21
-  days ago or more (`update.since`) is "old".
+  of a newer HopHopQuest **build**, by build number, never by version string:
+  every play zip carries the upstream version ("0.4.5.1"), so only a number
+  that counts up says which zip is newer. The zip build
+  (`HHQ_BUILD_NUMBER=<n> tools/fork/build-zip.sh`) stamps `## X-Build-Number:
+  <n>` in the TOC and names the zip `HopHopQuest-<n>-<hash>.zip`;
+  `ns.BuildNumber()` reads it, and a build with none ("dev") hears nothing and
+  sends nothing. Other players' builds tell it, kept 7 days: a party member's
+  (the last field `|n=<n>` of the `2U|` unit message, Party.lua, only on
+  HopHopQuest's own prefix: a friend on the old name runs another product,
+  `PartyWire.TellsUpdates`), a guild member's (the guild hello below) or a
+  stranger's (the build probe below). A build counts when it is a whole number
+  1 to 999999, newer than ours and at most 500 ahead. `Update.Latest()` gives
+  the newest, how many builds behind (the difference) and its source. A
+  companion app's `ClientInfo.lua` tells no build (it knows upstream versions);
+  only its `probe = false` kill switch is read. With nothing known, a build
+  first run 21 days ago or more (`update.since`) is "old".
   The card is the heads-up card (`UI.ClassToast.ShowCard`, the
   model's `later = { label, run }` renaming Later): "HOPHOPQUEST UPDATE",
-  "HopHopQuest 0.3.7 is out", "You're on 0.3.6." (two or more behind: "You're
-  on 0.3.5, 2 updates behind: fixes for the quests and arrow issues players
-  report are in the newer versions."), how to update (with `ClientInfo.lua`
-  present: Polestar Client can do it), **What's new** (the release's GitHub
-  page in the copy window; the game's own notes are this build's) and **Got
-  it** (`update.snooze`, 24 h). It shows at every login, 10 s in, while a
-  newer release is known, or once one becomes known later in the session
+  "HopHopQuest build 24 is out", "You're on build 23." (two or more behind:
+  "You're on build 21, 3 builds behind: fixes for the quests and arrow issues
+  players report are in the newer builds."), how to update and **Got it**
+  (`update.snooze`, 24 h). There is no "What's new" button until HopHopQuest
+  has a release page of its own. It shows at every login, 10 s in, while a
+  newer build is known, or once one becomes known later in the session
   (`UPDATE_KNOWN`); once a session; never in combat, in an instance, over
   another heads-up or in the first 120 s of a fresh install
   (`update.firstRun`): it waits for `PLAYER_REGEN_ENABLED`,
@@ -12278,22 +12276,23 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   `update.card` (Options > About, under Install; on by default) turns it off,
   except two or more behind: then it shows at most once a day
   (`update.shownAt`). The guide window's last banner (`update`, shown with
-  no guide open too): "HopHopQuest 0.3.7 is out: you're on 0.3.6." with
+  no guide open too): "HopHopQuest build 24 is out: you're on build 23." with
   **Update** (the card, at any time), closable for the session one behind,
   never two or more behind, when `update.card` is off hidden only one
   behind; the old build's "This HopHopQuest is 3 weeks old: updates come often,
   check for a newer one." with **How to update** (the card's how-to),
   closable, off with `update.card`. The report window (UI/Report.lua) opens
-  with "You're on an old HopHopQuest (0.3.6): please update first, your problem
-  may already be fixed." and its version line reads "0.3.6 Beta (outdated:
-  latest 0.3.7)" while a newer release is known. `/hophopquest update` shows
-  the card. The guild hello: in a guild, with `party.share` on, a release
-  build sends `1H|<version>` on the GUILD addon channel (Party's prefix;
-  Party.lua reads only PARTY) 20 s after login, at most every 30 min
-  (`update.helloAt`); a member on a newer release answers `1Y|<version>`
-  after 2-12 s unless an answer with that version or newer came first, at
-  most every 5 min (`update.replyAt`). Only the version goes out.
-  The version probe (no addon can tell another runs HopHopQuest without
+  with "You're on an old HopHopQuest (0.3.6, build 23): please update first,
+  your problem may already be fixed." and its version line reads "0.3.6 Beta
+  (outdated: latest build 24)" while a newer build is known.
+  `/hophopquest update` shows the card. The guild hello: in a guild, with
+  `party.share` on, a numbered build sends `1H|n=<n>` on the GUILD addon
+  channel (Party's prefix; Party.lua reads only PARTY) 20 s after login, at
+  most every 30 min (`update.helloAt`); a member on a newer build answers
+  `1Y|n=<n>` after 2-12 s unless an answer with that build or newer came
+  first, at most every 5 min (`update.replyAt`). Only the number goes out; the
+  older `1H|<version>` form is ignored.
+  The build probe (no addon can tell another runs HopHopQuest without
   asking): on `PLAYER_TARGET_CHANGED` and `UPDATE_MOUSEOVER_UNIT` (never
   nameplates, which flood in crowds), a player (`UnitIsPlayer`, not you) of
   your faction, not in your party, raid or guild, whose name and GUID are not
@@ -12302,34 +12301,32 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   (`C_ChatInfo.InChatMessagingLockdown`), is asked once:
   `C_ChatInfo.RequestCanLocalWhisperTarget(guid)` first where the client has
   it, and only on `CAN_LOCAL_WHISPER_TARGET_RESPONSE` status 0 (CanWhisper,
-  so no "not found" line shows) the addon whisper `PSV1?<version>` on the
+  so no "not found" line shows) the addon whisper `PSV2?<n>` on the
   `HopHopQuest` prefix (unique among Forever's addons), to the unit's own name
   as the game's Whisper builds it (`Compat.UnitFullName`: "Ana Smith" with
   the client's `CHARACTERNAME_SURNAME_SEPARATOR`; `RegionalUniqueNamesEnabled()`
   is not read, as other addons found it off on Forever). Its own handler
   reads WHISPER only (Party.lua reads PARTY only), and only
-  `^PSV1([%?=])(%d+)%.(%d+)%.(%d+)$` at most 24 bytes with major ≤ 99, minor
-  and patch ≤ 999; anything else is dropped silently. A `?` is answered
-  `PSV1=<version>` after 0.5-2.5 s, once per sender per 60 s and 20 times a
-  session at most (by
-  `Compat.SenderName`), to the `sender` string as it arrived, never our own
-  echo; its version is not kept. A `=` counts only from a player probed in
-  the last 60 s, once (the entry goes with the answer). A newer release
-  heard this way is kept per player (`update.heard`) and told as a peer's
-  version (`NotePeer`) only once two different players answered with newer
-  releases: the lower of the two highest. Older HopHopQuests don't answer
+  `^PSV2([%?=])(%d+)$` at most 24 bytes with a whole number 1 to 999999;
+  anything else (the old `PSV1` form too) is dropped silently. A `?` is
+  answered `PSV2=<n>` after 0.5-2.5 s, once per sender per 60 s and 20 times a
+  session at most (by `Compat.SenderName`), to the `sender` string as it
+  arrived, never our own echo; its build is not kept. A `=` counts only from a
+  player probed in the last 60 s, once (the entry goes with the answer). A
+  newer build heard this way is kept per player (`update.heard`) and told as a
+  peer's build (`NotePeer`) only once two different players answered with
+  newer builds: the lower of the two highest. Older HopHopQuests don't answer
   whispers, so silence means nothing. Limits: one probe per player per 7 days
   (`update.probed`, 300 players, the oldest dropped), one per 30 s, 10 a
-  session. Once those are spent or a newer release is known, the target and
+  session. Once those are spent or a newer build is known, the target and
   mouseover events are unregistered until the next login; while registered,
   a mouseover inside the 30 s returns at its first comparison (1,000 of them
   allocate nothing: `ui-update.rs`). Any result but Success (a throttle, the
   lockdown, an offline target, a trial account) is skipped quietly and not
   retried. Off, no probes and no answers: `party.share` off, `update.probe`
   off (on by default; Options > Questing > Quests > Group, under sharing), a
-  build that isn't a release, or Polestar Client's kill switch
-  (`HopHopQuestClientInfo.probe = false`, written when the newest release's
-  notes carry `<!-- hophopquest: probe off -->`). No SAY, YELL or CHANNEL addon
+  build with no number, or a companion app's kill switch
+  (`HopHopQuestClientInfo.probe = false`). No SAY, YELL or CHANNEL addon
   messages: Forever's Mainline client refuses the first two and a custom
   channel shows in the channel list.
   `CHAT_MSG_ADDON` is registered for the guild in a guild and for whispers

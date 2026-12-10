@@ -1017,7 +1017,7 @@ emit(#stub.messages)"#
 		said,
 		vec![
 			"Ana is on HopHopQuest 0.3.6: your guides can differ.",
-			"Ben is on HopHopQuest 999.0: your guides can differ. A newer version is out.",
+			"Ben is on HopHopQuest 999.0: your guides can differ.",
 			"Ben has a newer Test guide pack (4; yours is 3).",
 		],
 		"once per member and version; nothing for the same version or a dev build"
@@ -1044,29 +1044,35 @@ emit(#stub.messages)"#,
 	assert_eq!(out[0], 0);
 }
 
-// A member's release version tells the update notices (Core/Update.lua), from their hello or their "1P|"; once
-// the update card has shown for that version (HopHopQuestDB.update.shown), the chat line says nothing more.
+// A member's build number (the last field of the "2U|" message) tells the update notices (Core/Update.lua). A hello
+// or a "1P|" carries a version only, which says nothing of which build is newer, and the chat line no longer claims
+// a newer version is out: the update card says it, by build number.
 #[test]
-fn party_a_members_newer_release_tells_the_update_notices_and_the_chat_line_is_left_out_once_the_card_said_it() {
+fn party_a_members_newer_build_tells_the_update_notices_by_its_number_alone() {
 	let script = sent(&format!(
 		"{ON_GUIDE}{}",
 		r#"
+stub.addonMeta.HopHopQuest = { ["X-Build-Number"] = "23" }
+p.units = true
 stub.messages = {}
-HopHopQuest.version = "0.3.6"
 p.quiet.Ben = true
 p.join("Ben")
 p.receive("Ben-TestRealm", "1Y|0.3.7")
+p.receive("Ben-TestRealm", "1P|8|0.3.7|test|3|test/g")
 local fromHello = HopHopQuestDB.update and HopHopQuestDB.update.peer or false
 p.join("Ana")
-p.receive("Ana-TestRealm", "1P|8|0.3.8|test|3|test/g")
+p.receive("Ana-TestRealm", "2U|12|5|1|1|0.3.8|b=abc1234|n=25")
 local n = 0
 for _, m in ipairs(stub.messages) do if m:find("A newer version is out", 1, true) then n = n + 1 end end
-emit({ hello = fromHello, peer = HopHopQuestDB.update.peer, lines = n })"#
+emit({ hello = fromHello, peer = HopHopQuestDB.update.peer, lines = n })
+stub.advance(8)
+local sentUnit
+for _, m in ipairs(p.sent) do if m.text:sub(1, 3) == "2U|" then sentUnit = m.text end end
+emit(sentUnit or false)"#
 	));
 	let out = run_with(&script, LIVE_STUBS, FILES, true, Some(ON));
-	assert_eq!(out[0], json!({ "hello": "0.3.7", "peer": "0.3.8", "lines": 2 }), "one line per member on a newer release (#1617)");
-	let told = run_with(&script, LIVE_STUBS, FILES, true, Some("HopHopQuestDB = { schema = 1, settings = { party = { share = true, show = true } }, update = { shown = \"0.3.8\" } }"));
-	assert_eq!(told[0], json!({ "hello": "0.3.7", "peer": "0.3.8", "lines": 0 }), "the card said 0.3.8 is out");
+	assert_eq!(out[0], json!({ "hello": false, "peer": 25, "lines": 0 }), "only the unit message's number counts; no chat line claims a newer version");
+	assert!(out[1].as_str().unwrap_or("").ends_with("|n=23"), "our unit message carries our build number last: {}", out[1]);
 }
 
 // Group play: on by default, the "2U|" unit message, sharing with the reason a member cannot take a

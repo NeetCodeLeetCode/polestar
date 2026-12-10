@@ -123,26 +123,26 @@ return {
 		["party.chatEcho"] = function() return p.show("CHAT_MSG_PARTY", MINE, "Testchar") or "dropped" end,
 		["party.chatHideOthers"] = function() return p.show("CHAT_MSG_PARTY", "{rt1} HopHopQuest: x", "Ana-TestRealm") or "dropped" end,
 		-- A stranger of your faction targeted out of town, half a minute after the last one (ui-update.rs's meet), on
-		-- a release build (the test build's "0.1.0-test" is none, and only a release asks): the tagged whisper that
-		-- asks their HopHopQuest's version.
+		-- a build with a number (the test build has none, and only a numbered build asks): the tagged whisper that
+		-- asks their HopHopQuest's build number.
 		-- Each read meets another stranger after half a minute, as the asks are paced (once: no reads over a profile
 		-- switch beside the runner's three).
 		["update.probe"] = { once = true, prepare = function()
-			version, HopHopQuest.version = HopHopQuest.version, "0.3.7"
+			stub.addonMeta.HopHopQuest = { ["X-Build-Number"] = "23" }
 			HopHopQuest.Update.Listen()
 		end, cleanup = function()
-			HopHopQuest.version = version
+			stub.addonMeta.HopHopQuest = nil
 			HopHopQuest.Update.Listen()
 		end, probe = function()
 			stub.advance(31)
 			n = n + 1
 			local before = 0
-			for _, m in ipairs(p.sent) do if m.chatType == "WHISPER" and m.text:sub(1, 5) == "PSV1?" then before = before + 1 end end
+			for _, m in ipairs(p.sent) do if m.chatType == "WHISPER" and m.text:sub(1, 5) == "PSV2?" then before = before + 1 end end
 			p.stranger("target", { name = "Pr" .. string.char(96 + n % 26), surname = "Smith", faction = "Alliance", guid = "Player-1-9" .. n })
 			stub.fire("PLAYER_TARGET_CHANGED")
 			stub.advance(0.2)
 			local after = 0
-			for _, m in ipairs(p.sent) do if m.chatType == "WHISPER" and m.text:sub(1, 5) == "PSV1?" then after = after + 1 end end
+			for _, m in ipairs(p.sent) do if m.chatType == "WHISPER" and m.text:sub(1, 5) == "PSV2?" then after = after + 1 end end
 			return after - before
 		end },
 	},

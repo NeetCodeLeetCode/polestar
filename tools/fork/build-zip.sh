@@ -2,7 +2,11 @@
 # Build one play zip that installs on its own: the addon folders from git, plus the two data packs git does not
 # hold (HopHopQuest_Codex and HopHopQuest_QuestDB), taken unchanged from the official release zip of the same version.
 #
-#   tools/fork/build-zip.sh [git-ref] [output-dir]
+#   [HHQ_BUILD_NUMBER=<n>] tools/fork/build-zip.sh [git-ref] [output-dir]
+#
+# The build number <n> counts up with each play zip (HopHopQuest-<n>-<hash>.zip). It goes into the TOC as
+# "## X-Build-Number:", and the addon compares it to tell which build is newer (Core/Update.lua): a zip built without
+# it says "dev" there, hears no update notice and sends none, and keeps the name HopHopQuest-AddOns-next-<hash>.zip.
 #
 # The release zip is HopHopQuest-<version>.zip on https://github.com/fitzforge/polestar/releases, where <version> is
 # the "## Version:" line of addon/HopHopQuest/HopHopQuest.toc at the ref. The script stops with an error when
@@ -39,6 +43,12 @@ rm -rf "$WORK/tree/HopHopQuest_Skin_Example" "$WORK/tree/README.md"
 VERSION="$(version_of "$WORK/tree/HopHopQuest/HopHopQuest.toc")"
 [ -n "$VERSION" ] || die "no '## Version:' line in HopHopQuest.toc at $REF"
 sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"
+NUMBER="${HHQ_BUILD_NUMBER:-}"
+if [ -n "$NUMBER" ]; then
+	[[ "$NUMBER" =~ ^[1-9][0-9]{0,5}$ ]] || die "HHQ_BUILD_NUMBER must be a whole number from 1 to 999999, not '$NUMBER'"
+	sed -i "s/^## X-Build-Number: dev\$/## X-Build-Number: $NUMBER/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"
+	grep -q "^## X-Build-Number: $NUMBER\$" "$WORK/tree/HopHopQuest/HopHopQuest.toc" || die "the TOC has no '## X-Build-Number: dev' line to stamp"
+fi
 
 # 2. The official release zip of that version.
 URL="$REPO_URL/releases/download/v$VERSION/$RELEASE_NAME-$VERSION.zip"
@@ -77,7 +87,7 @@ done
 # 4. Zip it.
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)" # the zip step below runs in another folder, so a relative output folder must become absolute
-ZIP="$OUT/HopHopQuest-AddOns-next-$HASH.zip"
+if [ -n "$NUMBER" ]; then ZIP="$OUT/HopHopQuest-$NUMBER-$HASH.zip"; else ZIP="$OUT/HopHopQuest-AddOns-next-$HASH.zip"; fi
 rm -f "$ZIP"
 (cd "$WORK/tree" && zip -qr "$ZIP" .)
 echo "build-zip: wrote $ZIP ($(du -h "$ZIP" | cut -f1)), with ${PACKS[*]} from release v$VERSION"

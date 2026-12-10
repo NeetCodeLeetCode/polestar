@@ -1,7 +1,7 @@
 //! The update notices (addon/HopHopQuest/Core/Update.lua, UI/UpdateCard.lua) against the real Core + Theme + UI
 //! manifests and the fake Engine of tests/lua/stub_ui.lua: the card on the guide window at every login while a
-//! newer release is known (from Polestar Client's ClientInfo.lua or another player), "Got it" for a day, the
-//! stronger words and no way out two or more releases behind, never in combat, in an instance or the first two
+//! newer build is known (another player's build number: the party's unit message, the guild hello or a probe),
+//! "Got it" for a day, the stronger words and no way out two or more builds behind, never in combat, in an instance or the first two
 //! minutes of a fresh install; the guide window's line; the old-build line when nothing is known; the report
 //! window's warning. The guild hello runs over the party stub's addon channel.
 
@@ -13,7 +13,7 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 const EPOCH: i64 = 1_791_000_000;
 const DAY: i64 = 86_400;
 
-// This build is 0.3.6, from its TOC (`before`), so the version first seen at load is 0.3.6 too.
+// This build is number 23 (0.3.6), from its TOC (`before`): the next build is 24, two ahead is 25.
 const HEAD: &str = r#"uistub.install()
 local U, UC, CT, GF = HopHopQuest.Update, HopHopQuest.UI.UpdateCard, HopHopQuest.UI.ClassToast, HopHopQuest.UI.GuideFrame
 local function card()
@@ -27,10 +27,8 @@ local function banner()
 	if not (B:IsShown() and B.psKind == "update") then return false end
 	return { text = B.Text:GetText(), link = B.Jump.Label:GetText(), close = B.Close:IsShown() }
 end
--- What Polestar Client wrote (ClientInfo.lua), checked `ago` seconds before now.
-local function client(latest, releases, ago)
-	HopHopQuestClientInfo = { latest = latest, released = time() - 3 * 86400, checked = time() - (ago or 0), releases = releases }
-end"#;
+-- A player on build n was heard.
+local function known(n) U.NotePeer(n) end"#;
 
 /// An account from before (no fresh install), with `settings` and `extra` fields in HopHopQuestDB.
 fn account(settings: &str, extra: &str) -> Option<String> {
@@ -40,8 +38,8 @@ fn account(settings: &str, extra: &str) -> Option<String> {
 fn run(script: &str, saved: Option<String>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		// Every folder of ours says 0.3.6, so the install check finds no mixed versions.
-		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6" } end })"#.into(),
+		// Every folder of ours says 0.3.6, so the install check finds no mixed versions; this build is number 23.
+		before: META.into(),
 		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		script: format!("{HEAD}\n{script}"),
@@ -49,14 +47,14 @@ fn run(script: &str, saved: Option<String>) -> Vec<Value> {
 	})
 }
 
-const CLIENT_HOW: &str = "Polestar Client can update it for you: open it, press Update, then restart the game or /reload.";
-const PLAIN_HOW: &str = "Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload.";
+const META: &str = r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6", ["X-Build-Number"] = "23" } end })"#;
+const HOW: &str = "Install the newest HopHopQuest from where you got this one, then restart the game or /reload.";
 
 #[test]
-fn hophopquest_client_knows_a_newer_release_the_card_shows_10_seconds_after_login_and_the_line_stays() {
+fn a_players_newer_build_makes_the_card_show_10_seconds_after_login_and_the_line_stay() {
 	let out = run(
 		r#"
-		client("0.3.7", { "0.3.7", "0.3.6", "0.3.5" })
+		known(24)
 		stub.login()
 		stub.advance(9)
 		emit({ early = card() })
@@ -73,26 +71,26 @@ fn hophopquest_client_knows_a_newer_release_the_card_shows_10_seconds_after_logi
 	assert_eq!(out[0], json!({ "early": false }), "not before DELAY");
 	assert_eq!(
 		out[1],
-		json!({ "head": "HopHopQuest update", "title": "HopHopQuest 0.3.7 is out", "line": "You're on 0.3.6.", "how": CLIENT_HOW,
-			"act": "What's new", "later": "Got it" })
+		json!({ "head": "HopHopQuest update", "title": "HopHopQuest build 24 is out", "line": "You're on build 23.", "how": HOW,
+			"act": false, "later": "Got it" })
 	);
-	assert_eq!(out[2], json!({ "text": "HopHopQuest 0.3.7 is out: you're on 0.3.6.", "link": "Update", "close": true }));
-	assert_eq!(out[3]["shown"], "0.3.7");
+	assert_eq!(out[2], json!({ "text": "HopHopQuest build 24 is out: you're on build 23.", "link": "Update", "close": true }));
+	assert_eq!(out[3]["shown"], 24);
 	assert!((0..=2).contains(&out[3]["ago"].as_i64().unwrap()), "marked when it showed: {}", out[3]["ago"]);
 	assert_eq!(out[4], json!({ "again": false, "line": true }));
 	// The next login, the card shown before: it shows again, Got it or not.
 	let next = run(
-		r#"client("0.3.7", { "0.3.7", "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#,
-		account("", &format!("update = {{ shown = \"0.3.7\", shownAt = {} }}", EPOCH - 3600)),
+		r#"known(24); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#,
+		account("", &format!("update = {{ shown = 24, shownAt = {} }}", EPOCH - 3600)),
 	);
-	assert_eq!(next[0], json!({ "card": true }), "at every login while a newer release is known");
+	assert_eq!(next[0], json!({ "card": true }), "at every login while a newer build is known");
 }
 
 #[test]
 fn got_it_keeps_the_card_away_for_a_day_and_the_line_stays() {
 	let out = run(
 		r#"
-		client("0.3.7", { "0.3.7", "0.3.6" })
+		known(24)
 		stub.login()
 		stub.advance(11)
 		CT.frame.Later:Click()
@@ -101,80 +99,101 @@ fn got_it_keeps_the_card_away_for_a_day_and_the_line_stays() {
 	);
 	assert_eq!(out[0], json!({ "card": false, "snooze": DAY, "line": true }));
 	let snoozed = run(
-		r#"client("0.3.7", { "0.3.7", "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#,
+		r#"known(24); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#,
 		account("", &format!("update = {{ snooze = {} }}", EPOCH + 3600)),
 	);
 	assert_eq!(snoozed[0], json!({ "card": false, "line": true }), "within the day: no card");
-	let after = run(r#"client("0.3.7", { "0.3.7", "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#, account("", &format!("update = {{ snooze = {} }}", EPOCH - 60)));
+	let after = run(r#"known(24); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#, account("", &format!("update = {{ snooze = {} }}", EPOCH - 60)));
 	assert_eq!(after[0], json!({ "card": true }), "a day later it is back");
 }
 
 #[test]
-fn the_same_or_an_older_release_says_nothing_and_a_fresh_client_check_holds_back_the_old_build_line() {
+fn the_same_or_an_older_build_says_nothing_and_a_build_first_run_three_weeks_ago_gets_the_old_build_line() {
 	let script = r#"
 		stub.login()
 		stub.advance(11)
 		emit({ card = card(), line = banner(), notice = U.Notice() or false })"#;
-	let thirty_days = format!("update = {{ since = {{ version = \"0.3.6\", at = {} }} }}", EPOCH - 30 * DAY);
-	let same = run(&format!("client(\"0.3.6\", {{ \"0.3.6\", \"0.3.5\" }}){script}"), account("", &thirty_days));
-	assert_eq!(same[0], json!({ "card": false, "line": false, "notice": false }), "the Client checked: this is the newest");
-	let older = run(&format!("client(\"0.3.5\", {{ \"0.3.5\" }}){script}"), account("", ""));
-	assert_eq!(older[0], json!({ "card": false, "line": false, "notice": false }));
+	let thirty_days = format!("update = {{ since = {{ build = \"23\", at = {} }} }}", EPOCH - 30 * DAY);
+	let older = run(&format!("known(22); known(23){script}"), account("", ""));
+	assert_eq!(older[0], json!({ "card": false, "line": false, "notice": false }), "the same or an older build is no news");
 	// Nothing knows, and this build was first run 30 days ago: the line, no card.
 	let old = run(script, account("", &thirty_days));
 	assert_eq!(old[0]["card"], false);
 	assert_eq!(old[0]["line"], json!({ "text": "This HopHopQuest is 4 weeks old: updates come often, check for a newer one.", "link": "How to update", "close": true }));
-	// A stale Client check (two weeks) no longer vouches for the build.
-	let stale = run(&format!("client(\"0.3.6\", {{ \"0.3.6\" }}, 14 * 86400){script}"), account("", &thirty_days));
-	assert_eq!(stale[0]["line"]["link"], "How to update");
 	// A build first run 20 days ago: nothing yet.
-	let young = run(script, account("", &format!("update = {{ since = {{ version = \"0.3.6\", at = {} }} }}", EPOCH - 20 * DAY)));
+	let young = run(script, account("", &format!("update = {{ since = {{ build = \"23\", at = {} }} }}", EPOCH - 20 * DAY)));
 	assert_eq!(young[0], json!({ "card": false, "line": false, "notice": false }));
+	// A saved "peer" from before build numbers (a version string) counts for nothing.
+	let legacy = run(script, account("", &format!("update = {{ peer = \"0.4.5.1\", peerAt = {}, shown = \"0.4.5.1\" }}", EPOCH - DAY)));
+	assert_eq!(legacy[0], json!({ "card": false, "line": false, "notice": false }), "a version string is no build number");
 }
 
 #[test]
-fn a_peers_newer_release_shows_the_card_dev_builds_pre_releases_and_made_up_versions_do_not() {
+fn a_peers_newer_build_shows_the_card_dev_builds_version_strings_and_made_up_numbers_do_not() {
 	let out = run(
 		r#"
 		stub.login()
 		stub.advance(11)
 		emit({ before = card() })
-		emit({ dev = U.NotePeer("dev"), rc = U.NotePeer("0.3.8-rc1"), short = U.NotePeer("999.0"), far = U.NotePeer("0.5.0"),
-			huge = U.NotePeer("9.9.9"), older = U.NotePeer("0.3.5"), same = U.NotePeer("0.3.6"), junk = U.NotePeer("0.3.7; x") })
+		emit({ dev = U.NotePeer("dev"), version = U.NotePeer("0.3.8"), fraction = U.NotePeer(24.5), zero = U.NotePeer(0), far = U.NotePeer(524),
+			huge = U.NotePeer(999999), older = U.NotePeer(22), same = U.NotePeer(23), junk = U.NotePeer("24; x"), none = U.NotePeer(nil) })
 		emit({ still = card(), line = banner() })
-		local ok = U.NotePeer("0.3.7")
+		local ok = U.NotePeer(24)
 		stub.advance(2)
 		emit({ ok = ok, card = card(), line = banner(), peer = HopHopQuestDB.update.peer })"#,
 		account("", ""),
 	);
 	assert_eq!(out[0], json!({ "before": false }));
-	assert_eq!(out[1], json!({ "dev": false, "rc": false, "short": false, "far": false, "huge": false, "older": false, "same": false, "junk": false }));
+	assert_eq!(
+		out[1],
+		json!({ "dev": false, "version": false, "fraction": false, "zero": false, "far": false, "huge": false, "older": false, "same": false, "junk": false, "none": false })
+	);
 	assert_eq!(out[2], json!({ "still": false, "line": false }));
 	assert_eq!(out[3]["ok"], true);
 	assert_eq!(
 		out[3]["card"],
-		json!({ "head": "HopHopQuest update", "title": "HopHopQuest 0.3.7 is out", "line": "You're on 0.3.6.", "how": PLAIN_HOW,
-			"act": "What's new", "later": "Got it" }),
-		"heard during the session: the card then, without the Client's line"
+		json!({ "head": "HopHopQuest update", "title": "HopHopQuest build 24 is out", "line": "You're on build 23.", "how": HOW, "act": false, "later": "Got it" }),
+		"heard during the session: the card then"
 	);
-	assert_eq!(out[3]["line"]["text"], "HopHopQuest 0.3.7 is out: you're on 0.3.6.");
-	assert_eq!(out[3]["peer"], "0.3.7");
-	// Kept for PEER_DAYS: a week later it no longer counts, and a Client check after it overrules it.
-	let kept = run("stub.login(); stub.advance(11); emit({ card = card() ~= false })", account("", &format!("update = {{ peer = \"0.3.7\", peerAt = {} }}", EPOCH - 2 * DAY)));
+	assert_eq!(out[3]["line"]["text"], "HopHopQuest build 24 is out: you're on build 23.");
+	assert_eq!(out[3]["peer"], 24);
+	// Kept for PEER_DAYS: a week later it no longer counts.
+	let kept = run("stub.login(); stub.advance(11); emit({ card = card() ~= false })", account("", &format!("update = {{ peer = 24, peerAt = {} }}", EPOCH - 2 * DAY)));
 	assert_eq!(kept[0], json!({ "card": true }));
-	let expired = run("stub.login(); stub.advance(11); emit({ card = card() ~= false })", account("", &format!("update = {{ peer = \"0.3.7\", peerAt = {} }}", EPOCH - 8 * DAY)));
+	let expired = run("stub.login(); stub.advance(11); emit({ card = card() ~= false })", account("", &format!("update = {{ peer = 24, peerAt = {} }}", EPOCH - 8 * DAY)));
 	assert_eq!(expired[0], json!({ "card": false }));
-	let overruled =
-		run(r#"client("0.3.6", { "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#, account("", &format!("update = {{ peer = \"0.3.7\", peerAt = {} }}", EPOCH - DAY)));
-	assert_eq!(overruled[0], json!({ "card": false }), "the Client looked later and found 0.3.6 newest");
+}
+
+// The same upstream version on every zip: a ClientInfo.lua of a companion app that knows only Polestar's versions
+// never tells a HopHopQuest build, and a build with no number hears nothing and says nothing.
+#[test]
+fn a_companion_apps_file_tells_no_build_and_a_build_with_no_number_stays_silent() {
+	let out = run(
+		r#"
+		HopHopQuestClientInfo = { latest = "0.4.6", released = time() - 86400, checked = time(), releases = { "0.4.6", "0.4.5.1" } }
+		stub.login()
+		stub.advance(11)
+		emit({ card = card(), notice = U.Notice() or false })"#,
+		account("", ""),
+	);
+	assert_eq!(out[0], json!({ "card": false, "notice": false }));
+	let dev = emitted(&RunAddon {
+		stubs: vec!["stub_ui.lua"],
+		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.4.5.1" } end })"#.into(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: account("", "update = { peer = 24, peerAt = 1790900000 }").map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
+		script: format!("{HEAD}\nstub.login(); stub.advance(11); emit({{ mine = U.Mine() or false, heard = U.NotePeer(30), notice = U.Notice() or false, card = card() }})"),
+		..Default::default()
+	});
+	assert_eq!(dev[0], json!({ "mine": false, "heard": false, "notice": false, "card": false }), "no X-Build-Number: nothing known, nothing said");
 }
 
 #[test]
-fn two_releases_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_off_once_a_day() {
+fn two_builds_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_off_once_a_day() {
 	let off = "update = { card = false }";
 	let out = run(
 		r#"
-		client("0.3.8", { "0.3.8", "0.3.7", "0.3.6", "0.3.5" })
+		known(25)
 		stub.login()
 		stub.advance(11)
 		emit(card())
@@ -183,21 +202,21 @@ fn two_releases_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_
 		emit({ line = banner() ~= false })"#,
 		account(off, ""),
 	);
-	assert_eq!(out[0]["line"], "You're on 0.3.6, 2 updates behind: fixes for the quests and arrow issues players report are in the newer versions.");
-	assert_eq!(out[0]["title"], "HopHopQuest 0.3.8 is out");
-	assert_eq!(out[1], json!({ "text": "HopHopQuest 0.3.8 is out: you're on 0.3.6, 2 updates behind.", "link": "Update", "close": false }));
+	assert_eq!(out[0]["line"], "You're on build 23, 2 builds behind: fixes for the quests and arrow issues players report are in the newer builds.");
+	assert_eq!(out[0]["title"], "HopHopQuest build 25 is out");
+	assert_eq!(out[1], json!({ "text": "HopHopQuest build 25 is out: you're on build 23, 2 builds behind.", "link": "Update", "close": false }));
 	assert_eq!(out[2], json!({ "line": true }), "not closable two behind");
 	// Shown an hour ago with the option off: not again today; the line stays.
 	let today = run(
-		r#"client("0.3.8", { "0.3.8", "0.3.7", "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#,
+		r#"known(25); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#,
 		account(off, &format!("update = {{ shownAt = {} }}", EPOCH - 3600)),
 	);
 	assert_eq!(today[0], json!({ "card": false, "line": true }));
 	// One behind with the option off: neither.
-	let one = run(r#"client("0.3.7", { "0.3.7", "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card(), line = banner() })"#, account(off, ""));
+	let one = run(r#"known(24); stub.login(); stub.advance(11); emit({ card = card(), line = banner() })"#, account(off, ""));
 	assert_eq!(one[0], json!({ "card": false, "line": false }));
-	// Without the Client's list, the numbers say how far: 0.3.4 to 0.3.6 is 2.
-	let numbers = run(r#"HopHopQuest.version = "0.3.4"; stub.login(); U.NotePeer("0.3.6"); stub.advance(11); emit({ behind = select(2, U.Latest()), line = banner() })"#, account("", ""));
+	// The numbers say how far: build 23 to build 25 is 2.
+	let numbers = run(r#"stub.login(); U.NotePeer(25); stub.advance(11); emit({ behind = select(2, U.Latest()), line = banner() })"#, account("", ""));
 	assert_eq!(numbers[0]["behind"], 2);
 	assert_eq!(numbers[0]["line"]["close"], false);
 }
@@ -206,7 +225,7 @@ fn two_releases_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_
 fn it_waits_out_combat_an_instance_and_a_fresh_installs_first_two_minutes() {
 	let combat = run(
 		r#"
-		client("0.3.7", { "0.3.7", "0.3.6" })
+		known(24)
 		stub.inCombat = true
 		stub.login()
 		stub.advance(11)
@@ -220,7 +239,7 @@ fn it_waits_out_combat_an_instance_and_a_fresh_installs_first_two_minutes() {
 	assert_eq!(combat, vec![json!({ "during": false }), json!({ "after": true })]);
 	let instance = run(
 		r#"
-		client("0.3.7", { "0.3.7", "0.3.6" })
+		known(24)
 		uistub.instance = "party"
 		stub.login()
 		stub.advance(11)
@@ -235,7 +254,7 @@ fn it_waits_out_combat_an_instance_and_a_fresh_installs_first_two_minutes() {
 	// A fresh install (no saved HopHopQuestDB): nothing for two minutes, then the card.
 	let fresh = run(
 		r#"
-		client("0.3.7", { "0.3.7", "0.3.6" })
+		known(24)
 		stub.login()
 		stub.advance(11)
 		emit({ early = card() })
@@ -248,7 +267,7 @@ fn it_waits_out_combat_an_instance_and_a_fresh_installs_first_two_minutes() {
 
 // The login check lays the guide window out again only when the line would read otherwise: nothing known, or
 // the line already showing what is known, costs no layout (a layout redraws the whole window; ui-journey.rs's
-// position updates count them). A newer release heard later does lay it out.
+// position updates count them). A newer build heard later does lay it out.
 #[test]
 fn the_login_check_lays_the_guide_window_out_only_when_the_line_changes() {
 	let script = r#"
@@ -262,23 +281,22 @@ fn the_login_check_lays_the_guide_window_out_only_when_the_line_changes() {
 		layouts = 0
 		stub.advance(11)
 		local quiet = layouts
-		U.NotePeer("0.3.8")
+		U.NotePeer(25)
 		emit({ quiet = quiet, heard = layouts, line = banner() ~= false })"#;
 	let nothing = run(script, account("", ""));
-	assert_eq!(nothing[0], json!({ "quiet": 0, "heard": 1, "line": true }), "nothing known at login: no layout; 0.3.8 heard: one");
-	let known = run(&format!(r#"client("0.3.7", {{ "0.3.7", "0.3.6" }}){script}"#), account("", ""));
-	assert_eq!(known[0]["quiet"], 0, "the line already says 0.3.7: no layout at the login check");
+	assert_eq!(nothing[0], json!({ "quiet": 0, "heard": 1, "line": true }), "nothing known at login: no layout; build 25 heard: one");
+	let known = run(&format!(r#"known(24){script}"#), account("", ""));
+	assert_eq!(known[0]["quiet"], 0, "the line already says build 24: no layout at the login check");
 }
 
 #[test]
-fn whats_new_copies_the_release_notes_link_and_the_lines_update_brings_the_card_back() {
+fn the_card_has_no_whats_new_button_and_the_lines_update_brings_the_card_back() {
 	let out = run(
 		r#"
-		client("0.3.7", { "0.3.7", "0.3.6" })
+		known(24)
 		stub.login()
 		stub.advance(11)
-		CT.frame.Act:Click()
-		emit({ title = HopHopQuestCopy.Title:GetText(), link = HopHopQuestCopy.Box:GetText(), card = card() ~= false })
+		emit({ act = CT.frame.Act:IsShown(), copy = HopHopQuestCopy ~= nil and HopHopQuestCopy:IsShown() })
 		CT.frame.Close:Click()
 		GF.parts.banner.Jump:Click()
 		emit({ back = card() ~= false })
@@ -288,7 +306,7 @@ fn whats_new_copies_the_release_notes_link_and_the_lines_update_brings_the_card_
 		emit({ command = card() ~= false })"#,
 		account("", ""),
 	);
-	assert_eq!(out[0], json!({ "title": "HopHopQuest 0.3.7: what's new", "link": "https://github.com/fitzforge/polestar/releases/tag/v0.3.7", "card": true }));
+	assert_eq!(out[0], json!({ "act": false, "copy": false }), "no release page of our own to point at: no link out");
 	assert_eq!(out[1], json!({ "back": true }));
 	assert_eq!(out[2], json!({ "command": true }));
 }
@@ -301,27 +319,27 @@ fn the_report_window_asks_an_old_hophopquest_to_update_first_and_its_version_say
 		HopHopQuest.UI.ShowReport()
 		emit({ note = HopHopQuestReport.Outdated:IsShown(), first = HopHopQuest.UI.Report.Details().lines[1] })
 		HopHopQuestReport:Hide()
-		client("0.3.7", { "0.3.7", "0.3.6" })
+		known(24)
 		HopHopQuest.UI.ShowReport()
 		emit({ note = HopHopQuestReport.Outdated:IsShown() and HopHopQuestReport.Outdated:GetText(), first = HopHopQuest.UI.Report.Details().lines[1] })"#,
 		account("", ""),
 	);
 	assert_eq!(out[0]["note"], false);
 	assert!(out[0]["first"].as_str().unwrap().starts_with("HopHopQuest 0.3.6 Beta \u{b7} "), "{}", out[0]["first"]);
-	assert_eq!(out[1]["note"], "You're on an old HopHopQuest (0.3.6): please update first, your problem may already be fixed.");
-	assert!(out[1]["first"].as_str().unwrap().starts_with("HopHopQuest 0.3.6 Beta (outdated: latest 0.3.7) \u{b7} "), "{}", out[1]["first"]);
+	assert_eq!(out[1]["note"], "You're on an old HopHopQuest (0.3.6, build 23): please update first, your problem may already be fixed.");
+	assert!(out[1]["first"].as_str().unwrap().starts_with("HopHopQuest 0.3.6 Beta (outdated: latest build 24) \u{b7} "), "{}", out[1]["first"]);
 }
 
 // The guild hello: Core alone, the party stub's addon channel, a guild.
 fn guild(script: &str, share: bool) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
+		before: META.into(),
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		saved: vec![("HopHopQuest".to_string(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ party = {{ share = {share} }} }} }}"))],
 		login: true,
 		script: format!(
 			r#"IsInGuild = function() return true end
-HopHopQuest.version = "0.3.7"
 HopHopQuest.Update.ReplyDelay = function() return 5 end
 local p, U = stub.party, HopHopQuest.Update
 local function guildSent()
@@ -337,55 +355,57 @@ end
 }
 
 #[test]
-fn the_guild_hello_says_the_version_once_a_newer_member_answers_once_and_a_newer_answer_counts() {
+fn the_guild_hello_says_the_build_once_a_newer_member_answers_once_and_a_newer_answer_counts() {
 	let out = guild(
 		r#"
 		stub.advance(21)
 		emit(guildSent())
 		-- An older member logs in: we answer after a moment.
-		p.receive("Ana-TestRealm", "1H|0.3.6", "GUILD")
+		p.receive("Ana-TestRealm", "1H|n=22", "GUILD")
 		stub.advance(6)
 		emit(guildSent())
 		-- Another within REPLY_GAP: no answer.
-		p.receive("Ben-TestRealm", "1H|0.3.5", "GUILD")
+		p.receive("Ben-TestRealm", "1H|n=21", "GUILD")
 		stub.advance(6)
 		emit(guildSent())
 		-- Later, someone answers first with ours: ours is dropped.
 		stub.advance(300)
-		p.receive("Cy-TestRealm", "1H|0.3.6", "GUILD")
-		p.receive("Dee-TestRealm", "1Y|0.3.7", "GUILD")
+		p.receive("Cy-TestRealm", "1H|n=22", "GUILD")
+		p.receive("Dee-TestRealm", "1Y|n=23", "GUILD")
 		stub.advance(6)
 		emit(guildSent())
-		-- A newer member's answer is a peer's version; a party message on the guild channel is not ours to read.
-		p.receive("Eve-TestRealm", "1Y|0.3.8", "GUILD")
+		-- The old form, a version with no "n=", says nothing.
+		p.receive("Old-TestRealm", "1Y|0.9.0", "GUILD")
+		-- A newer member's answer is a peer's build; a party message on the guild channel is not ours to read.
+		p.receive("Eve-TestRealm", "1Y|n=24", "GUILD")
 		emit({ latest = U.Latest() or false, helloAt = HopHopQuestDB.update.helloAt ~= nil })"#,
 		true,
 	);
-	assert_eq!(out[0], json!(["HopHopQuest 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
-	assert_eq!(out[1], json!(["HopHopQuest 1Y|0.3.7"]));
+	assert_eq!(out[0], json!(["HopHopQuest 1H|n=23"]), "once, HELLO_DELAY seconds after login");
+	assert_eq!(out[1], json!(["HopHopQuest 1Y|n=23"]));
 	// An empty Lua table is emitted as {}.
 	assert_eq!(out[2], json!({}), "at most one answer per REPLY_GAP");
-	assert_eq!(out[3], json!({}), "Dee already answered with 0.3.7");
-	assert_eq!(out[4], json!({ "latest": "0.3.8", "helloAt": true }));
+	assert_eq!(out[3], json!({}), "Dee already answered with our build");
+	assert_eq!(out[4], json!({ "latest": 24, "helloAt": true }));
 	// Party sharing off: nothing goes out, what comes in still counts.
 	let off = guild(
 		r#"
 		stub.advance(21)
-		p.receive("Ana-TestRealm", "1H|0.3.6", "GUILD")
+		p.receive("Ana-TestRealm", "1H|n=22", "GUILD")
 		stub.advance(6)
-		p.receive("Eve-TestRealm", "1Y|0.3.8", "GUILD")
+		p.receive("Eve-TestRealm", "1Y|n=24", "GUILD")
 		emit({ sent = guildSent(), latest = U.Latest() or false })"#,
 		false,
 	);
-	assert_eq!(off[0], json!({ "sent": {}, "latest": "0.3.8" }));
+	assert_eq!(off[0], json!({ "sent": {}, "latest": 24 }));
 }
 
-// The version probe: Core alone, the party stub's strangers (tests/lua/stub_party.lua `p.stranger`) and its
-// addon channel, this build 0.3.6 from its TOC, the player a Forever character with a surname.
+// The build probe: Core alone, the party stub's strangers (tests/lua/stub_party.lua `p.stranger`) and its
+// addon channel, this build 23 from its TOC, the player a Forever character with a surname.
 fn probe_run(script: &str, share: bool, extra: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
-		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6" } end })"#.into(),
+		before: META.into(),
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		saved: vec![("HopHopQuest".to_string(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ party = {{ share = {share} }} }}, {extra} }}"))],
 		login: true,
@@ -435,14 +455,14 @@ fn a_player_of_your_faction_you_target_gets_one_tagged_whisper_probe_after_the_c
 		meet("nameplate3")
 		emit({ plate = whispers() })"#,
 	);
-	assert_eq!(out[0], json!({ "checks": ["Player-1-0001"], "sent": ["PSV1?0.3.6 > Ana Smith"], "probed": true }), "named as the game's Whisper names her");
+	assert_eq!(out[0], json!({ "checks": ["Player-1-0001"], "sent": ["PSV2?23 > Ana Smith"], "probed": true }), "named as the game's Whisper names her");
 	assert_eq!(out[1], json!({ "again": {}, "checks": 1 }), "once per player");
 	assert_eq!(out[2], json!({ "plate": {} }), "a nameplate is no trigger (they flood in crowds)");
 	// Probed 6 days ago (saved): not again; 8 days ago: again.
 	let recent = probe_run(r#"meet("target", { name = "Ana" }); emit(whispers())"#, true, &format!("update = {{ probed = {{ [\"Ana Smith\"] = {} }} }}", EPOCH - 6 * DAY));
 	assert_eq!(recent[0], json!({}));
 	let week = probe_run(r#"meet("target", { name = "Ana" }); emit(whispers())"#, true, &format!("update = {{ probed = {{ [\"Ana Smith\"] = {} }} }}", EPOCH - 8 * DAY));
-	assert_eq!(week[0], json!(["PSV1?0.3.6 > Ana Smith"]));
+	assert_eq!(week[0], json!(["PSV2?23 > Ana Smith"]));
 }
 
 #[test]
@@ -506,93 +526,93 @@ fn no_probe_to_the_other_faction_your_group_or_guild_a_hidden_name_in_instances_
 fn a_probe_is_answered_after_a_moment_once_a_minute_per_sender_never_an_answer_an_echo_or_another_channel() {
 	let out = probe(
 		r#"
-		hear("Bob Stone-TestRealm", "PSV1?0.3.5")
+		hear("Bob Stone-TestRealm", "PSV2?22")
 		local now = whispers()
 		stub.advance(3)
 		local later = whispers()
-		hear("Bob Stone-TestRealm", "PSV1?0.3.5")
+		hear("Bob Stone-TestRealm", "PSV2?22")
 		stub.advance(3)
 		local again = whispers()
 		stub.advance(61)
-		hear("Bob Stone-TestRealm", "PSV1?0.3.5")
+		hear("Bob Stone-TestRealm", "PSV2?22")
 		stub.advance(3)
 		local minute = whispers()
-		hear("Testchar Brightwood-TestRealm", "PSV1?0.3.5")
-		hear("Cy Hill-TestRealm", "PSV1=0.3.5")
-		hear("Dee Moor-TestRealm", "1H|0.3.5")
-		hear("Eve Dale-TestRealm", "PSV1?0.3.7")
-		p.receive("Fay Rook-TestRealm", "PSV1?0.3.5", "PARTY")
+		hear("Testchar Brightwood-TestRealm", "PSV2?22")
+		hear("Cy Hill-TestRealm", "PSV2=22")
+		hear("Dee Moor-TestRealm", "1H|n=22")
+		hear("Eve Dale-TestRealm", "PSV2?24")
+		p.receive("Fay Rook-TestRealm", "PSV2?22", "PARTY")
 		stub.advance(3)
 		emit({ now = now, later = later, again = again, minute = minute, rest = whispers(), latest = U.Latest() or false })"#,
 	);
 	assert_eq!(
 		out[0],
-		json!({ "now": {}, "later": ["PSV1=0.3.6 > Bob Stone-TestRealm"], "again": {}, "minute": ["PSV1=0.3.6 > Bob Stone-TestRealm"],
-			"rest": ["PSV1=0.3.6 > Eve Dale-TestRealm"], "latest": false }),
+		json!({ "now": {}, "later": ["PSV2=23 > Bob Stone-TestRealm"], "again": {}, "minute": ["PSV2=23 > Bob Stone-TestRealm"],
+			"rest": ["PSV2=23 > Eve Dale-TestRealm"], "latest": false }),
 		"to the sender's own string; not our echo, a reply, a party hello or a party-channel probe; a probe's own version never counts"
 	);
-	let off = probe_run(r#"hear("Bob Stone-TestRealm", "PSV1?0.3.5"); stub.advance(3); emit({ sent = #p.sent })"#, false, "");
+	let off = probe_run(r#"hear("Bob Stone-TestRealm", "PSV2?22"); stub.advance(3); emit({ sent = #p.sent })"#, false, "");
 	assert_eq!(off[0], json!({ "sent": 0 }), "party sharing off: no answer");
 }
 
 #[test]
-fn malformed_probe_messages_are_dropped_and_versions_are_capped() {
+fn malformed_probe_messages_are_dropped_and_build_numbers_are_whole_and_capped() {
 	let out = probe(
 		r#"
-		for _, t in ipairs({ "PSV1?0.3.7x", "PSV1?00000000000000000000.3.7", "PSV1?100.0.0", "PSV1?0.1000.0", "PSV1?0.3.1000", "PSV2?0.3.7",
-			"V?0.3.7", "PSV1?0.3.7-rc1", "PSV1?0.3", "PSV1?dev", "psv1?0.3.7", "PSV1!0.3.7", "PSV1?0.3.7|x" }) do
+		for _, t in ipairs({ "PSV2?24x", "PSV2?0000000", "PSV2?0", "PSV2?1000000", "PSV1?24", "PSV1?0.3.7", "V?24", "PSV2?24-rc1", "PSV2?",
+			"PSV2?dev", "psv2?24", "PSV2!24", "PSV2?24|x", "PSV2?2.4", "PSV2?-24", "PSV2?0.3.7" }) do
 			hear("Bob Stone-TestRealm", t)
 		end
 		stub.advance(3)
-		emit({ sent = whispers(), parse = { U.ParseProbe("PSV1=0.03.7") }, cap = { U.ParseProbe("PSV1?99.999.999") }, padded = { U.ParseProbe("PSV1?099.0999.0999") } })"#,
+		emit({ sent = whispers(), parse = { U.ParseProbe("PSV2=024") }, cap = { U.ParseProbe("PSV2?999999") }, small = { U.ParseProbe("PSV2?1") } })"#,
 	);
 	assert_eq!(
 		out[0],
-		json!({ "sent": {}, "parse": ["=", "0.3.7"], "cap": ["?", "99.999.999"], "padded": ["?", "99.999.999"] }),
-		"over 24 bytes, parts over 99/999, another tag or kind, a pre-release, two parts, a pipe: nothing answered"
+		json!({ "sent": {}, "parse": ["=", 24], "cap": ["?", 999999], "small": ["?", 1] }),
+		"over six digits, zero, another tag, a version, a pre-release, a fraction, a pipe: nothing answered"
 	);
 }
 
 #[test]
-fn only_answers_to_our_own_probes_count_and_a_newer_release_needs_two_players() {
+fn only_answers_to_our_own_probes_count_and_a_newer_build_needs_two_players() {
 	let out = probe(
 		r#"
 		local ana = meet("target", { name = "Ana" })
 		whispers()
-		hear("Ana Smith-TestRealm", "PSV1=0.3.7")
+		hear("Ana Smith-TestRealm", "PSV2=24")
 		local one = { latest = U.Latest() or false, heard = HopHopQuestDB.update.heard["Ana Smith"] and HopHopQuestDB.update.heard["Ana Smith"].v }
-		hear("Ana Smith-TestRealm", "PSV1=0.3.8")
-		hear("Zed Fox-TestRealm", "PSV1=0.3.8")
+		hear("Ana Smith-TestRealm", "PSV2=25")
+		hear("Zed Fox-TestRealm", "PSV2=25")
 		local spoof = { latest = U.Latest() or false, ana = HopHopQuestDB.update.heard["Ana Smith"].v, zed = HopHopQuestDB.update.heard["Zed Fox"] or false }
 		stub.advance(31)
 		meet("target", { name = "Bob" })
 		stub.advance(61)
-		hear("Bob Smith-TestRealm", "PSV1=0.3.8")
+		hear("Bob Smith-TestRealm", "PSV2=25")
 		local late = { latest = U.Latest() or false, bob = HopHopQuestDB.update.heard["Bob Smith"] or false }
 		meet("target", { name = "Cy" })
 		whispers()
-		hear("Cy Smith-TestRealm", "PSV1=0.3.8")
+		hear("Cy Smith-TestRealm", "PSV2=25")
 		local two = { latest = U.Latest() or false, peer = HopHopQuestDB.update.peer }
 		stub.advance(31)
 		meet("target")
 		emit({ one = one, spoof = spoof, late = late, two = two, probes = whispers() })"#,
 	);
 	let o = &out[0];
-	assert_eq!(o["one"], json!({ "latest": false, "heard": "0.3.7" }), "one player's answer is kept, not told");
-	assert_eq!(o["spoof"], json!({ "latest": false, "ana": "0.3.7", "zed": false }), "one answer per probe; an unasked answer is ignored");
+	assert_eq!(o["one"], json!({ "latest": false, "heard": 24 }), "one player's answer is kept, not told");
+	assert_eq!(o["spoof"], json!({ "latest": false, "ana": 24, "zed": false }), "one answer per probe; an unasked answer is ignored");
 	assert_eq!(o["late"], json!({ "latest": false, "bob": false }), "an answer after 60 s is ignored");
-	assert_eq!(o["two"], json!({ "latest": "0.3.7", "peer": "0.3.7" }), "two players: the lower of their two releases");
-	assert_eq!(o["probes"], json!({}), "a newer release known: no more probes");
+	assert_eq!(o["two"], json!({ "latest": 24, "peer": 24 }), "two players: the lower of their two builds");
+	assert_eq!(o["probes"], json!({}), "a newer build known: no more probes");
 	let single = probe(
 		r#"
 		meet("target", { name = "Ana" })
-		hear("Ana Smith-TestRealm", "PSV1=0.4.0")
+		hear("Ana Smith-TestRealm", "PSV2=27")
 		stub.advance(31)
 		meet("target", { name = "Bob" })
-		hear("Bob Smith-TestRealm", "PSV1=0.3.6")
+		hear("Bob Smith-TestRealm", "PSV2=23")
 		emit({ latest = U.Latest() or false, heard = HopHopQuestDB.update.heard and HopHopQuestDB.update.heard["Ana Smith"] and HopHopQuestDB.update.heard["Ana Smith"].v or false, bob = HopHopQuestDB.update.heard["Bob Smith"] or false })"#,
 	);
-	assert_eq!(single[0], json!({ "latest": false, "heard": "0.4.0", "bob": false }), "a single spoofed answer raises nothing; ours is no news");
+	assert_eq!(single[0], json!({ "latest": false, "heard": 27, "bob": false }), "a single spoofed answer raises nothing; ours is no news");
 }
 
 #[test]
@@ -607,7 +627,7 @@ fn a_refused_probe_or_answer_is_skipped_quietly_and_not_tried_again() {
 		stub.advance(31)
 		meet("target")
 		p.result = 11
-		hear("Bob Stone-TestRealm", "PSV1?0.3.5")
+		hear("Bob Stone-TestRealm", "PSV2?22")
 		stub.advance(3)
 		emit({ a = a, b = #whispers(), messages = #stub.messages })"#,
 	);
@@ -631,7 +651,7 @@ fn no_probe_in_cities_or_inns_and_the_clients_kill_switch_or_the_setting_stops_p
 		U.Listen()
 		stub.advance(31)
 		meet("target")
-		hear("Bob Stone-TestRealm", "PSV1?0.3.5")
+		hear("Bob Stone-TestRealm", "PSV2?22")
 		stub.advance(3)
 		out.kill = { sent = #whispers(), probing = U.Probing() }
 		HopHopQuestClientInfo = nil
@@ -640,7 +660,7 @@ fn no_probe_in_cities_or_inns_and_the_clients_kill_switch_or_the_setting_stops_p
 		HopHopQuest.Set("update.probe", false)
 		stub.advance(31)
 		meet("target")
-		hear("Cy Hill-TestRealm", "PSV1?0.3.5")
+		hear("Cy Hill-TestRealm", "PSV2?22")
 		stub.advance(3)
 		out.setting = { sent = #whispers(), probing = U.Probing() }
 		HopHopQuest.Set("update.probe", true)
@@ -658,7 +678,7 @@ fn no_probe_in_cities_or_inns_and_the_clients_kill_switch_or_the_setting_stops_p
 fn at_most_20_probes_are_answered_a_session() {
 	let out = probe(
 		r#"
-		for i = 1, 25 do hear("Pl" .. i .. " Stone-TestRealm", "PSV1?0.3.5") end
+		for i = 1, 25 do hear("Pl" .. i .. " Stone-TestRealm", "PSV2?22") end
 		stub.advance(3)
 		emit({ answers = #whispers() })"#,
 	);
@@ -672,7 +692,7 @@ fn at_most_20_probes_are_answered_a_session() {
 fn a_thousand_mouseovers_at_the_limit_cost_one_comparison_each_and_allocate_nothing() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
-		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6" } end })"#.into(),
+		before: META.into(),
 		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Core/Compat.lua", "Core/Update.lua"])],
 		// Party.lua (and its defaults) isn't loaded: sharing is on as saved.
 		saved: vec![("HopHopQuest".to_string(), "HopHopQuestDB = { schema = 1, settings = { party = { share = true } } }".to_string())],

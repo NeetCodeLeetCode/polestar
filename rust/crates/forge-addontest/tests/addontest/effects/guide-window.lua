@@ -42,16 +42,15 @@ return {
 		end,
 		-- The window moved, then Reset: back in its corner.
 		["Guide window:Reset position"] = { press = true, prepare = function() HopHopQuest.Set("ui.pos", { 100, 900 }) end, probe = pos },
-		-- Polestar Client knows the next release (one newer than this build: ui-update.rs's ClientInfo): the update
-		-- line in the guide window.
+		-- A player on the next build (one newer than this build, number 23 here) was heard: the update line in the
+		-- guide window.
 		["update.card"] = { prepare = function()
-			local a, b, c = tostring(HopHopQuest.version or ""):match("^(%d+)%.(%d+)%.(%d+)")
-			local next = a and string.format("%s.%s.%d", a, b, tonumber(c) + 1) or "99.0.0"
-			HopHopQuestClientInfo = { latest = next, released = time() - 3 * 86400, checked = time(), releases = { next } }
-			HopHopQuest.Fire("UPDATE_KNOWN")
+			stub.addonMeta.HopHopQuest = { ["X-Build-Number"] = "23" }
+			HopHopQuest.Update.NotePeer(24)
 			stub.advance(0.2)
 		end, cleanup = function()
-			HopHopQuestClientInfo = nil
+			stub.addonMeta.HopHopQuest = nil
+			HopHopQuestDB.update.peer, HopHopQuestDB.update.peerAt = nil, nil
 			HopHopQuest.Fire("UPDATE_KNOWN")
 			stub.advance(0.2)
 		end, probe = function()
