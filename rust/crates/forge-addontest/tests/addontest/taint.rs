@@ -104,7 +104,9 @@ for k, v in pairs(_G) do
 	if type(k) == "string" and k ~= "TaintProbe" then
 		local was = P.globals[k]
 		if was == nil then
-			if not (k:match("^HopHopQuest") or k:match("^HOPHOPQUEST") or k:match("^BINDING_NAME_HOPHOPQUEST") or k:match("^BINDING_HEADER_HOPHOPQUEST") or k:match("^SLASH_HOPHOPQUEST") or k:match("^BINDING_NAME_CLICK HopHopQuest")) then
+			-- Core/OldName.lua keeps the old global name as the same table, for add-ons written against it: ours.
+			local alias = HopHopQuest.OldName and k == HopHopQuest.OldName.GLOBAL and rawequal(v, HopHopQuest)
+			if not alias and not (k:match("^HopHopQuest") or k:match("^HOPHOPQUEST") or k:match("^BINDING_NAME_HOPHOPQUEST") or k:match("^BINDING_HEADER_HOPHOPQUEST") or k:match("^SLASH_HOPHOPQUEST") or k:match("^BINDING_NAME_CLICK HopHopQuest")) then
 				new[#new + 1] = k .. " (" .. type(v) .. ")"
 			end
 		elseif type(was) == "function" and not rawequal(was, v) and not P.hooked[k] then
