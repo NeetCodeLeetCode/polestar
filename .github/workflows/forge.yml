@@ -296,6 +296,70 @@ jobs:
           "$bin/addontest" --exact "${names[@]}" || rc=1
           exit "$rc"
 
+  # The addon tests that need the Codex pack or the reference data return early without them, print "skipped: ...",
+  # and pass, so in the shards above they never run. This job gives them both: the public data ci-data.yml saves on
+  # each push to next (the newest entry), and the data packs of the addon's release (tools/fork/release-packs.sh). It
+  # runs the modules that hold such a skip with their output shown, and fails when one still skips (the maintainer's
+  # post-merge gate does the same on its own runner, next-gates.yml).
+  codex:
+    name: Codex and data tests
+    needs: [lane, addontest-bin]
+    if: needs.lane.outputs.forge != 'pretested'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CODEX_SKIP: "skipped: (Codex pack not built|no Codex pack|no reference data)"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: addontest-bin
+          path: rust/target/addontest-bin
+
+      - name: Public data (cache)
+        id: data
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/forever
+          key: public-data-${{ github.sha }}
+          restore-keys: public-data-
+
+      - name: Data packs
+        env:
+          MATCHED: ${{ steps.data.outputs.cache-matched-key }}
+        run: |
+          if [ ! -f data/forever/quests.json ]; then
+            echo "::error::No public data in the Actions cache: the Public data workflow (ci-data.yml) saves it on each push to next."
+            exit 1
+          fi
+          echo "Reference data: the public data of ${MATCHED#public-data-}"
+          tools/fork/release-packs.sh addon addon
+
+      - name: Test
+        working-directory: rust/crates/forge-addontest
+        run: |
+          chmod +x ../../target/addontest-bin/*
+          grep -lE "$CODEX_SKIP" tests/addontest/*.rs | sed 's|.*/||; s|\.rs$|::|; s|-|_|g' > "$RUNNER_TEMP/codex-mods.txt"
+          test -s "$RUNNER_TEMP/codex-mods.txt"
+          rc=0
+          # shellcheck disable=SC2046 # one filter per module
+          ../../target/addontest-bin/addontest --show-output $(cat "$RUNNER_TEMP/codex-mods.txt") > "$RUNNER_TEMP/codex.log" 2>&1 || rc=1
+          grep -E '^test result|\.\.\. FAILED$' "$RUNNER_TEMP/codex.log" || true
+          awk -v re="$CODEX_SKIP" '/^---- .* stdout ----$/ { t = $2 } $0 ~ re { print t ": " $0 }' "$RUNNER_TEMP/codex.log" | sort -u > "$RUNNER_TEMP/codex-skips.txt"
+          if [ -s "$RUNNER_TEMP/codex-skips.txt" ]; then
+            echo "::error::$(wc -l < "$RUNNER_TEMP/codex-skips.txt") tests skipped instead of running:"
+            cat "$RUNNER_TEMP/codex-skips.txt"
+            rc=1
+          fi
+          [ "$rc" = 0 ] || grep -E -A30 '^failures:$' "$RUNNER_TEMP/codex.log" | head -200
+          exit "$rc"
+
   # The required check. It runs whatever the lane job did, so it always reports: it fails when the lane
   # job did not finish or a job its lane runs did not pass, and passes at once when the lane is skip.
   check:

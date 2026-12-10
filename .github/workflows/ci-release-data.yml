@@ -35,7 +35,8 @@ concurrency:
 jobs:
   release-data:
     name: Release data
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    # The maintainer's own runner only: on a fork no runner carries this label, so the job would wait forever.
+    if: github.repository == 'fitzforge/polestar' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft))
     runs-on: [self-hosted, polestar-data]
     timeout-minutes: 120
     # pull-requests: write for the route-integrity table's comment (this repository's own branches only: the job

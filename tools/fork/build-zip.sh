@@ -4,24 +4,13 @@
 #
 #   tools/fork/build-zip.sh [git-ref] [output-dir]
 #
-# The release zip is HopHopQuest-<version>.zip on https://github.com/fitzforge/polestar/releases, where <version> is
-# the "## Version:" line of addon/HopHopQuest/HopHopQuest.toc at the ref. The script stops with an error when
-#   - the release does not exist (for example the ref is newer than the last release),
-#   - a data pack is missing from the release zip, or
-#   - a data pack's own "## Version:" differs from the addon's.
-# Each data pack keeps its LICENSE-DATA.txt, so the notices that ship with the release ship with this zip too.
+# The release is the "## Version:" line of addon/HopHopQuest/HopHopQuest.toc at the ref; tools/fork/release-packs.sh
+# fetches and checks the packs and stops with an error when they do not match. Each data pack keeps its LICENSE-DATA.txt,
+# so the notices that ship with the release ship with this zip too.
 set -euo pipefail
 
 REF="${1:-HEAD}"
 OUT="${2:-/mnt/project-files/hophopquest-combined-build}"
-REPO_URL="${HOPHOPQUEST_RELEASE_REPO:-https://github.com/fitzforge/polestar}"
-# The maintainer's release zip holds its packs under the maintainer's names, so these stay on purpose (rename:keep-start)
-PACKS=(Polestar_Codex Polestar_QuestDB)
-RELEASE_NAME=Polestar
-# rename:keep-end
-# A local copy of the release zip, for a build with no network and for tests.
-RELEASE_ZIP="${HHQ_RELEASE_ZIP:-}"
-
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 die() { echo "build-zip: $*" >&2; exit 1; }
@@ -40,44 +29,13 @@ VERSION="$(version_of "$WORK/tree/HopHopQuest/HopHopQuest.toc")"
 [ -n "$VERSION" ] || die "no '## Version:' line in HopHopQuest.toc at $REF"
 sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"
 
-# 2. The official release zip of that version.
-URL="$REPO_URL/releases/download/v$VERSION/$RELEASE_NAME-$VERSION.zip"
-if [ -n "$RELEASE_ZIP" ]; then
-	echo "build-zip: addon version $VERSION at $HASH; using $RELEASE_ZIP"
-	cp "$RELEASE_ZIP" "$WORK/release.zip"
-else
-	echo "build-zip: addon version $VERSION at $HASH; fetching $URL"
-	curl -fsSL --retry 3 -o "$WORK/release.zip" "$URL" \
-		|| die "no release zip for version $VERSION ($URL). The ref is probably newer than the last official release, so no matching data packs exist."
-fi
-mkdir "$WORK/release"
-unzip -q "$WORK/release.zip" -d "$WORK/release"
+# 2. The data packs from the official release zip of that version, renamed (tools/fork/release-packs.sh).
+"$TOOLS_DIR/fork/release-packs.sh" "$WORK/tree" "$WORK/tree"
 
-# 3. Check each pack against the addon's version, then add it.
-for pack in "${PACKS[@]}"; do
-	[ -f "$WORK/release/$pack/$pack.toc" ] || die "$pack is not in the release zip for $VERSION"
-	PACK_VERSION="$(version_of "$WORK/release/$pack/$pack.toc")"
-	[ "$PACK_VERSION" = "$VERSION" ] || die "$pack is version '$PACK_VERSION' but the addon is '$VERSION'"
-	[ -f "$WORK/release/$pack/LICENSE-DATA.txt" ] || die "$pack has no LICENSE-DATA.txt in the release zip"
-	rm -rf "$WORK/tree/$pack"
-	mkdir -p "$WORK/packs"
-	cp -r "$WORK/release/$pack" "$WORK/packs/$pack"
-done
-
-# The packs use the maintainer's names. When the addon folders carry the new name, rename the packs with the same script,
-# so the folder, the TOC and every name inside agree with the addon.
-if [ -d "$WORK/tree/HopHopQuest" ]; then
-	node "$TOOLS_DIR/hophopquest.js" rename apply --root "$WORK/packs" > /dev/null || die "the rename of the data packs failed"
-	node "$TOOLS_DIR/hophopquest.js" rename check --root "$WORK/packs" > /dev/null || die "a data pack still holds the maintainer's name"
-fi
-for dir in "$WORK/packs"/*/; do
-	cp -r "$dir" "$WORK/tree/$(basename "$dir")"
-done
-
-# 4. Zip it.
+# 3. Zip it.
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)" # the zip step below runs in another folder, so a relative output folder must become absolute
 ZIP="$OUT/HopHopQuest-AddOns-next-$HASH.zip"
 rm -f "$ZIP"
 (cd "$WORK/tree" && zip -qr "$ZIP" .)
-echo "build-zip: wrote $ZIP ($(du -h "$ZIP" | cut -f1)), with ${PACKS[*]} from release v$VERSION"
+echo "build-zip: wrote $ZIP ($(du -h "$ZIP" | cut -f1)), with the data packs of release v$VERSION"

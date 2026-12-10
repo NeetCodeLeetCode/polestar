@@ -338,7 +338,7 @@ build, whose binaries the pull requests reuse on GitHub's runners, and the
 behind a batch pre-test's suites there: `next`'s
 run, which the next batch of merges waits for, never queues behind pull
 requests' runs there. These runners are the maintainers': in a fork, whose
-repository has none, a push to `next` runs those jobs on GitHub's runners. A push to a `train/` branch is a batch pre-test: the
+repository has none, a push to `next` runs those jobs on GitHub's runners. In a fork, the jobs that need the data runners (`Release data`, the post-merge gates, the weekly route health) are skipped, and `forge.yml`'s `Codex and data tests` job runs the addon tests that need the Codex pack or the reference data on GitHub's runners: it takes the public data `ci-data.yml` saves and the data packs of the addon's release (`tools/fork/release-packs.sh`), and fails when one of those tests still skips. A push to a `train/` branch is a batch pre-test: the
 next batch of merges merged onto `next` and tested before any of it
 merges. It runs `ci.yml` and `forge.yml` as a push to `next` does, but on
 GitHub's runners (the train keeps several batches in flight, and their jobs

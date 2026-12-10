@@ -21,6 +21,8 @@ concurrency:
 jobs:
   health:
     name: Whole route
+    # The maintainer's own runner only: on a fork no runner carries this label, so the job would wait forever.
+    if: github.repository == 'fitzforge/polestar'
     runs-on: [self-hosted, polestar-gates]
     timeout-minutes: 240
     outputs:
