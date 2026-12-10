@@ -274,3 +274,17 @@ test('the same report with the line not held back, or with no pick of the step, 
 	assert.deepEqual(others(text.replace(', which the step reorder owns', '')), []);
 	assert.deepEqual(others(text.replace('you picked a step: guide step 34', 'you picked a step: guide step 35')), []);
 });
+
+test('the route still on the Grom\'gol zeppelin with the player at Orgrimmar\'s gate breaks ride-ends-when-off', () => {
+	// The user's report of 2026-12-10 (build e82b9184a8): off the zeppelin before its tower, 242 yd from it.
+	const faults = lintReport(read('zeppelin-off-at-orgrimmar-gate.txt'));
+	assert.deepEqual(faults.map((f) => f.rule), ['ride-ends-when-off']);
+	assert.match(faults[0].msg, /stays on "Take the zeppelin to Orgrimmar" with the player in Orgrimmar, Orgrimmar, 242 yd from its dock/);
+});
+
+test('the same ride with the player within its arrival reach, or still out over the sea, breaks no ride-ends-when-off', () => {
+	const text = read('zeppelin-off-at-orgrimmar-gate.txt');
+	const rule = (t) => lintReport(t).filter((f) => f.rule === 'ride-ends-when-off');
+	assert.deepEqual(rule(text.replace('instruction · 242 yd', 'instruction · 90 yd')), []);
+	assert.deepEqual(rule(text.replace('Where: Orgrimmar, Orgrimmar', 'Where: Durotar, The Great Sea')), []);
+});

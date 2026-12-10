@@ -1424,7 +1424,9 @@ fn the_hearthstone_coming_off_cooldown_mid_ride_does_not_re_plan_from_the_boat()
 		stub.advance(0.2)
 		local before = route()
 		nav.place(200, 0, 1)                             -- sailing away from the pier
-		stub.advance(105)                                -- the stone comes off cooldown on the way (at 110 s)
+		-- The stone comes off cooldown on the way (at 110 s). The boat carries the player, who stands: a position that
+		-- stood still on dry ground would be off the boat (off_the_zeppelin_before_its_tower_standing_ends_the_ride).
+		for k = 1, 105 do nav.place(200 - 8 * k, 0, 1); stub.advance(1) end
 		emit({ before = before, during = route(), leg = (select(2, N.GetRoute())) })"#);
 	assert_eq!(out["before"], json!(["boat|Take the boat to Testshire Docks", "walk|Q"]));
 	assert_eq!(out["during"], out["before"], "still on the boat leg");
@@ -1864,4 +1866,95 @@ fn into_shendralas_the_walks_go_in_from_desolace_and_out_to_mulgore_by_the_drop_
 		assert!(!maps.split(',').any(|m| m == "1444"), "{k}: never through Feralas: {out}");
 	}
 	assert_eq!(out["out"]["dropped"], true, "out to Mulgore by the drop: {out}");
+}
+
+// The routing report of 2026-12-10: the Grom'gol zeppelin to Orgrimmar for "Rig Wars" at Nogg, the player off it over
+// Orgrimmar's gate (map 1454 at 52.49, 89.10), 242 yd from the tower it docks at. The ride never reached its tower, and
+// a player standing there (or walking less than 5 s) never ended it: the route stayed on "Take the zeppelin to
+// Orgrimmar" and the arrow pointed back at the tower until the boarding deadline, minutes later. On dry ground, not
+// carried and not riding by Transit, 5 s moving or standing ends the ride; standing on a moving ride is carried along
+// and counts nothing. The real travel data and the report's places.
+const OFF_THE_ZEPPELIN: &str = r#"
+local N, nav = HopHopQuest.Nav, stub.nav
+nav.faction, nav.level, nav.speed = "Horde", 39, 0
+for id, b in pairs({ [1411] = { name = "Durotar", c = 1, top = 1808.333, bottom = -1716.667, left = -1962.5, right = -7250 },
+	[1434] = { name = "Stranglethorn Vale", c = 0, top = -11168.75, bottom = -15422.916, left = 2220.833, right = -4160.417 },
+	[1454] = { name = "Orgrimmar", c = 1, top = 2273.877, bottom = 1338.461, left = -3680.601, right = -5083.206 } }) do
+	nav.maps[id], nav.era[id] = b, b
+end
+local function now()
+	local legs, ci = N.GetRoute()
+	local leg = legs and legs[ci]
+	local mode, d = N.Sample()
+	return { leg and leg.kind or "none", leg and leg.underway and true or false, mode, d and math.floor(d + 0.5) or false }
+end
+nav.place(-12441.2, 215.2, 0)                        -- on the Grom'gol tower
+N.SetTarget(1454, 75.70, 25.20, "Nogg")
+stub.advance(1.2)
+local r = { route = {} }
+for _, leg in ipairs((N.GetRoute())) do r.route[#r.route + 1] = leg.kind .. "|" .. leg.label end
+for d = 10, 1500, 10 do nav.place(-12441.2 + d, 215.2, 0); stub.advance(0.5); N.Sample() end -- out to sea, standing
+r.sea = now()
+for k = 0, 60 do                                     -- over Durotar's coast to Orgrimmar's gate, still standing
+	nav.place(1440.4, -3000 - 1416.8 * k / 60, 1)
+	if k == 0 then stub.fire("ZONE_CHANGED_NEW_AREA") end
+	stub.advance(0.5); N.Sample()
+end
+r.gate = now()
+nav.speed = WALK                                     -- off it, at the gate: a few steps, then standing
+for k = 1, STEPS do nav.place(1440.4 + k, -4416.8, 1); stub.advance(1); N.Sample() end
+nav.speed = 0
+for _ = 1, 6 do stub.advance(1); N.Sample() end
+r.after = now()
+emit(r)"#;
+
+#[test]
+fn off_the_zeppelin_before_its_tower_standing_ends_the_ride_report_2026_12_10() {
+	for (walk, steps) in [(0, 0), (8, 3)] {
+		let out = run_real(&OFF_THE_ZEPPELIN.replace("WALK", &walk.to_string()).replace("STEPS", &steps.to_string()));
+		assert_eq!(out["route"], json!(["zeppelin|Take the zeppelin to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Nogg"]), "the report's Travel line");
+		assert_eq!(out["sea"], json!(["zeppelin", true, "instruction", false]), "standing on the ride out at sea: carried along, still the ride");
+		assert_eq!(out["gate"], json!(["zeppelin", true, "instruction", 242]), "over the gate the ride aims at its tower 242 yd off, as in the report");
+		assert_eq!(out["after"][0], "walk", "off it for 5 s ({steps} steps): the ride is over: {out}");
+		assert_eq!(out["after"][2], "travel", "the arrow walks to Nogg: {out}");
+	}
+}
+
+// The same report: the guide's step went to none and back a second later (16:12:58). Every target set, even the same
+// one again, planned anew, and a plan made from the deck of a ride under way walked back to the dock just left. Aboard
+// a ride under way the route stands (Travel.KeepRide); a target set again, one set to none for a moment, and a new
+// target all keep the ride, and the way on is planned at its landing.
+#[test]
+fn a_target_set_again_or_changed_aboard_a_ride_under_way_keeps_the_ride_and_plans_on_at_its_landing() {
+	let script = r#"
+		N.RegisterTravelData({ build = "test", taxi = {}, flights = {}, inns = {},
+			transports = { { id = "zeppelin-test", kind = "zeppelin", faction = 3, ab = 60, ba = 60, waitA = 30, waitB = 30,
+				a = { "Testshire Tower", 0, -900, 0, 9000, 50, 95, "e", nil, { wx = -900, wy = 70, z = 5.9 } },
+				b = { "Farland Tower", 1, 400, 0, 9001, 50, 10, "e", nil, { wx = 400, wy = 70, z = 4.5 } } } } }, true)
+		local function now() return table.concat(route(), ", ") end
+		local r = {}
+		nav.place(0, 0, 1)
+		target(-800, 100, "Q")
+		stub.advance(0.2)
+		nav.place(400, 70, 1); stub.advance(0.2)                -- on the deck
+		nav.place(250, 70, 1); stub.advance(1.2)                -- under way
+		r.underway = now()
+		target(-800, 100, "Q"); stub.advance(1.2)              -- the same target again
+		r.same = now()
+		N.ClearTarget(); stub.advance(1)                        -- none for a moment, then back
+		target(-800, 100, "Q"); stub.advance(1.2)
+		r.blink = now()
+		nav.place(-500, 70); stub.fire("ZONE_CHANGED_NEW_AREA"); stub.advance(1.2) -- across the loading screen
+		target(-600, -300, "R"); stub.advance(1.2)             -- a new target
+		r.changed = now()
+		nav.place(-900, 70); stub.advance(1.2); N.Sample(); stub.advance(1.2) -- at the tower
+		r.landed = now()
+		emit(r)"#;
+	let out = run(script);
+	let ride = "zeppelin|Take the zeppelin to Testshire Tower, walk|Q";
+	assert_eq!(out["underway"], ride);
+	assert_eq!(out["same"], ride, "the same target again keeps the ride");
+	assert_eq!(out["blink"], ride, "no target for a moment keeps the ride");
+	assert_eq!(out["changed"], ride, "a new target on the way keeps the ride");
+	assert_eq!(out["landed"], "walk|R", "at its landing the way on to the new target");
 }

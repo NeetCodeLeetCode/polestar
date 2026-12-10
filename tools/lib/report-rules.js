@@ -21,6 +21,9 @@ const QUICK_SECS = 20;
 // Seconds after the reorder showed a step in which another mover putting the earlier step back counts as dropping it.
 const REORDER_HOLD_SECS = 900;
 
+// Yards from a ride's landing within which the travel planner sees it arrive (Travel.lua's DOCK_ARRIVE).
+const DOCK_ARRIVE = 120;
+
 // Seconds a released step may rest while it still saves more than the reorder's own take bar before a report calls it suspect.
 const LONG_REST_SECS = 120;
 
@@ -460,6 +463,23 @@ const RULES = {
 			if (took) out.push({ at: rel.time, msg: `the arrow let go of a line ${rel.at - took.at} s after it took it, because the step on screen changed` });
 		});
 		return out;
+	},
+
+	// The route stays on a boat, zeppelin, airship or tram while the player stands in the place it lands at, past its
+	// arrival reach: the ride's end was never seen, and the arrow points back at its dock (the user's report of
+	// 2026-12-10, off the Grom'gol zeppelin at Orgrimmar's gate, 242 yd from the tower). Scenario test
+	// off_the_zeppelin_before_its_tower_standing_ends_the_ride_report_2026_12_10 in travel.rs.
+	'ride-ends-when-off': (r, _card, text) => {
+		const lines = String(text || '').split('\n');
+		const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);
+		const ride = find(/^Travel: ((?:Take|Riding) the (?:boat|zeppelin|airship|tram) to (.+?)) \d+:\d\d\b/);
+		const state = find(/^Arrow state: instruction · (\d+) yd to the next point/);
+		const where = find(/^Where: (.+?) · map\b/);
+		if (!(ride && state && where)) return [];
+		const yards = Number(state[1]);
+		if (yards <= DOCK_ARRIVE || !where[1].split(', ').includes(ride[2])) return [];
+		const last = ((r.changes && r.changes.arrow) || []).slice(-1)[0];
+		return [{ at: last ? last.time : '?', msg: `the route stays on "${ride[1]}" with the player in ${where[1]}, ${yards} yd from its dock: the ride's end was not seen` }];
 	},
 
 	// An objective the arrow took was handed back as a walk away within seconds: the player had hardly left it.
