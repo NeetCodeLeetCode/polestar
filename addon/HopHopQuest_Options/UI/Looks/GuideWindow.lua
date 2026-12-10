@@ -898,7 +898,7 @@ if O and O.PresetCards and O.Ref then
 	local function sized(fs, role, k, outline)
 		local path, size, flags = Theme.FontSpec(role)
 		if outline then flags = GF().Outline() == "thick" and "THICKOUTLINE" or "OUTLINE" end
-		fs:SetFont(path, (size or 13) * (k or 1), flags or "")
+		Theme.SetFace(fs, path, (size or 13) * (k or 1), flags or "")
 	end
 	-- A preset's card: the guide window in miniature with the preset's values
 	-- (its width, style, padding, the person's name, three goals with their

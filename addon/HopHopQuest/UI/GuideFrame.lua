@@ -1205,7 +1205,7 @@ GF.Part(function(GF)
 				c:SetJustifyH("RIGHT")
 				r.psCountCol = c
 			end
-			c:SetFont(r.Text:GetFont())
+			Theme.SetFace(c, r.Text:GetFont())
 			c:SetText(cnt)
 			W.Color(c, full and "success" or "textDim")
 			c:Show()
