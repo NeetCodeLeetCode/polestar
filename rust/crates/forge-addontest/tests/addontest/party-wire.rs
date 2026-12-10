@@ -108,18 +108,26 @@ fn party_a_friend_on_the_old_name_tells_no_update_notice() {
 	let out = live(
 		r#"
 local U = HopHopQuest.Update
+HopHopQuest.version = "0.1.0"
+stub.messages = {}
 p.join("Ana")
 stub.advance(7)
 p.receive("Ana-TestRealm", "1H|0.1.5", "PARTY", OLD)
 p.receive("Ana-TestRealm", "1Y|0.1.5", "PARTY", OLD)
 stub.advance(1)
 emit({ latest = U.Latest() or false, peer = (HopHopQuestDB.update or {}).peer or false })
+local said = 0
+for _, m in ipairs(stub.messages) do
+	if tostring(m):find("newer version is out", 1, true) or tostring(m):find("is on HopHopQuest", 1, true) then said = said + 1 end
+end
+emit(said)
 p.receive("Ana-TestRealm", "1Y|0.1.5")
 stub.advance(1)
 emit({ latest = U.Latest() or false })"#,
 	);
 	assert_eq!(out[0], json!({ "latest": false, "peer": false }), "the old name's release counts for nothing");
-	assert_eq!(out[1], json!({ "latest": "0.1.5" }), "a HopHopQuest member's release still does");
+	assert_eq!(out[1], json!(0), "no chat line says a newer HopHopQuest is out for the old name's release");
+	assert_eq!(out[2], json!({ "latest": "0.1.5" }), "a HopHopQuest member's release still does");
 }
 
 // The switch off: the old prefix is neither read nor sent on.

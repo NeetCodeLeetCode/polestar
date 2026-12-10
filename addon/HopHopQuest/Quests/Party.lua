@@ -1186,6 +1186,18 @@ local function apply(m, entries, snap)
 	end
 end
 
+-- A member's version tells the update notices (Core/Update.lua) and the "newer version" chat line only when it comes
+-- from a HopHopQuest: a friend on the old name runs another product, so its release is no HopHopQuest release
+-- (Wire.TellsUpdates).
+local function tellsUpdates(prefix)
+	local W = ns.PartyWire
+	return not W or W.TellsUpdates(prefix)
+end
+
+local function notePeer(prefix, version)
+	if ns.Update and tellsUpdates(prefix) then ns.Update.NotePeer(version) end
+end
+
 -- Whether v is a release's version number ("0.3.7"), not a dev build's.
 local function release(v)
 	return type(v) == "string" and v:match("^%d+[%.%d]*$") ~= nil
@@ -1196,8 +1208,11 @@ end
 -- differ from yours; theirs newer, also that a newer version is out. From
 -- their hello, "1P|" or "2U|".
 local toldVersion = {} -- roster key -> the version said
-local function noticeVersion(key, name, version)
+local function noticeVersion(key, name, version, prefix)
 	if release(version) then peerVersion[key] = version end
+	-- A friend on the old name has its own line ("runs Polestar, not HopHopQuest", PartyWire.Takes): its version is
+	-- another product's, no HopHopQuest release to say is out.
+	if not tellsUpdates(prefix) then return end
 	if not ns.Get("party.show") or not release(version) or not release(ns.version) or toldVersion[key] == version then return end
 	local newer = Party.Newer(version, ns.version)
 	if not (newer or Party.Newer(ns.version, version)) then return end
@@ -1610,13 +1625,6 @@ function Party.RequestSync()
 	return true
 end
 
--- A member's version tells the update notices (Core/Update.lua) only when it comes from a HopHopQuest: a friend on the old
--- name runs another product, so its release is no HopHopQuest release (Wire.TellsUpdates).
-local function notePeer(prefix, version)
-	local W = ns.PartyWire
-	if ns.Update and not (W and not W.TellsUpdates(prefix)) then ns.Update.NotePeer(version) end
-end
-
 local function onAddonMessage(_, prefix, text, channel, sender)
 	local C = ns.Compat
 	if C.IsSecret(prefix) or C.IsSecret(channel) or C.IsSecret(text) then return end
@@ -1649,7 +1657,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		-- A hello (they joined, logged in or reloaded): a sharer answers with
 		-- its snapshot, asking theirs; anyone else with a bare answer.
 		heard(key, true)
-		noticeVersion(key, short, version)
+		noticeVersion(key, short, version, prefix)
 		if ns.Get("party.share") then
 			scheduleSnapshot(true)
 		else
@@ -1658,7 +1666,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		return
 	elseif mark == "Y" then
 		heard(key, false)
-		noticeVersion(key, short, version)
+		noticeVersion(key, short, version, prefix)
 		return
 	end
 	local pos = Party.DecodePos(text)
@@ -1671,7 +1679,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		-- Its "2P|" follows (a 0.3.5 member sends none): until then, the number.
 		local m = memberFor(key, short)
 		m.pos, m.at = pos, nil
-		noticeVersion(key, short, pos.addon)
+		noticeVersion(key, short, pos.addon, prefix)
 		noticePack(short, pos)
 		progressChanged()
 		return
@@ -1723,7 +1731,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		local m = members[key]
 		local old = m and m.unit
 		memberFor(key, short).unit = u
-		noticeVersion(key, short, u.version)
+		noticeVersion(key, short, u.version, prefix)
 		if W then W.NoteBuild(key, short, u.build, u.version) end
 		-- Level, class and race decide what a member can take (whyNot) and
 		-- which steps are theirs (memberWho); the XP percent shows only on
