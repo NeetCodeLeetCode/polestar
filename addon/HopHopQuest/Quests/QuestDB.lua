@@ -660,12 +660,7 @@ function Q.PlayerContext(info, ctx)
 end
 
 -- Highest quest level that is grey (trivial) at a player level (Classic).
-function Q.GreyLevel(level)
-	if level <= 5 then return 0 end
-	if level <= 39 then return level - 5 - math.floor(level / 10) end
-	if level <= 59 then return level - 1 - math.floor(level / 5) end
-	return level - 9
-end
+Q.GreyLevel = ns.GreyLevel
 
 -- Faction, race, class and holiday: what never changes for a character.
 function Q.IsEligible(r, ctx)

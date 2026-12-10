@@ -140,6 +140,16 @@ function ns.Decimal(x, places)
 	return (s:gsub("%.", function() return mark end))
 end
 
+-- The highest level that gives no experience (grey) at a player level, by the Classic formula. The one copy:
+-- quests (Q.GreyLevel, Compat.IsQuestTrivial), mobs (Levels) and rares (Rares.GreyLevel) read it, and a source
+-- test (tests/one-grey-level-rule.test.js) blocks a second one.
+function ns.GreyLevel(level)
+	if level <= 5 then return 0 end
+	if level <= 39 then return level - 5 - math.floor(level / 10) end
+	if level <= 59 then return level - 1 - math.floor(level / 5) end
+	return level - 9
+end
+
 -- The coins' symbols, gold, silver, copper, as the game draws money
 -- (GetMoneyString): the coin icons while its colorblind mode is off, the
 -- letters while it is on. The letters are the client's own
