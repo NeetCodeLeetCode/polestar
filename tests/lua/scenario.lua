@@ -12,7 +12,7 @@
 --       speed    yards a second on foot (default 7)
 --       quest    { ["step:goal"] = quest }: the quest whose work is done at that goal
 --       work     seconds the work at a goal takes (default 4); the player stands there meanwhile
---       events   { { at = seconds, kind = ..., ... } }, see EVENTS below
+--       events   { { at = seconds, kind = ..., ... } }, see EVENTS below (`party`: a member of the party)
 --       rules    names of the rules to check (default all)
 --   result = { violations = { { rule, t, msg } ... }, frames = n, trace = function(from, to) -> text }
 --   SCN.fuzz(seed, o) -> events     a random but repeatable list of events (o.count, o.seconds, o.kinds)
@@ -83,6 +83,8 @@ local function sample(S)
 		-- changed (the route looks again, and the arrow can blink for a frame: see the fuzz test's notes).
 		free = (S.wander or S.fight or S.flight or S.dead or (S.standUntil and S.now < S.standUntil) or (S.settingAt and S.now - S.settingAt < 3)) and true or false,
 		blocked = E.Blocked and E.Blocked() or false,
+		-- The live step waits for a party member (Engine.GroupWaits, the party's wait of Quests/Party.lua).
+		groupWait = E.GroupWaits and E.GroupWaits() or false,
 		step = E.GetStepIndex(),
 		live = E.GetLiveStep and E.GetLiveStep() or nil,
 		autopilot = HopHopQuest.Hands and HopHopQuest.Hands.On() or false,
@@ -581,6 +583,19 @@ function EVENTS.set(S, e)
 end
 -- { kind = "call", fn = function(S) ... end }: anything else. `acts = true` says the player did it on purpose (a pin, a
 -- quest left out, a quest taken): the route looks again and the arrow may turn, as after a setting.
+-- A party member who runs HopHopQuest (tests/lua/stub_party.lua): `name` joins the party the first time, `on` is the
+-- set of quests in their log ({ [7] = true }), `text` the addon message they send ("1|7:3/10": quest 7 at 3 of 10).
+function EVENTS.party(S, e)
+	local p = assert(stub.party, "the party event needs tests/lua/stub_party.lua")
+	S.party = S.party or {}
+	if not S.party[e.name] then
+		S.party[e.name] = true
+		p.join(e.name)
+	end
+	if e.on then p.onQuest[e.name] = e.on end
+	if e.text then p.receive(e.name .. "-TestRealm", e.text) end
+end
+
 function EVENTS.call(S, e)
 	if e.acts then S.settingAt, S.picked = S.now, nil end
 	e.fn(S)
@@ -736,6 +751,7 @@ function SCN.play(o)
 		if f.reorder and f.reorder.shown then stats.reorder = (stats.reorder or 0) + 1 end
 		if f.handRest then stats.handRest = true end
 		if f.strip then stats.strip = stats.strip + 1 end
+		if f.groupWait then stats.groupWait = (stats.groupWait or 0) + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
 		if f.card then stats.cards = stats.cards + 1 end
 		-- Route advice cards that came up, and the heads they carried (OFF COURSE, SLOW QUEST, MISSED PICKUP).

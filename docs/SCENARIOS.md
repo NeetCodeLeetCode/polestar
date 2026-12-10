@@ -30,6 +30,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
 | `click-holds` | After the player clicks the guide's goal while the arrow holds a line, the arrow does not take that line again until the live step changes. |
 | `no-card-while-busy` | No card on the guide window and no trip by itself starts while the player is in combat, dead, in an instance or on a flight. The class quest heads-up counts too. |
+| `group-wait-holds` | While the group waits on the live step for a party member (`Engine.GroupWaits`), the step on screen is the live step, the arrow holds no line and no planner moves the arrow, the step or a trip. One rule, `Engine.Busy`'s `group wait`, holds the step reorder, the arrow that takes objectives and the trips. The `party` event adds a member (`tests/lua/stub_party.lua`). |
 | `no-planner-move-in-combat` | No planner moves the arrow, the step on screen or a trip while the player is in a fight. |
 | `no-card-over-card` | A card on the guide window never replaces another card that is still up. |
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |
