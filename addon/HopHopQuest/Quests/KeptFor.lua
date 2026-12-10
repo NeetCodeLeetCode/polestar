@@ -26,6 +26,7 @@ local ADDON, ns = ...
 
 local L = ns.L
 local readable = ns.Compat.Readable
+local textOf = ns.Compat.TextOf
 local type, pairs, format = type, pairs, string.format
 
 local weak = { __mode = "k" }
@@ -62,7 +63,7 @@ end
 local function apply(obj)
 	local q = questOf[obj]
 	if not q then return end
-	local text = readable(obj:GetText())
+	local text = textOf(obj)
 	if type(text) ~= "string" or text == "" or text == ourText[obj] then return end
 	local title = keptFor(q)
 	if not title then return end
@@ -77,7 +78,7 @@ end
 
 local function restore(obj)
 	local ours = ourText[obj]
-	if ours and readable(obj:GetText()) == ours then obj:SetText(origText[obj]) end
+	if ours and textOf(obj) == ours then obj:SetText(origText[obj]) end
 	ourText[obj], origText[obj] = nil, nil
 end
 

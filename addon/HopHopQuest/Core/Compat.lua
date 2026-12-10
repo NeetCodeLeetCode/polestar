@@ -50,6 +50,18 @@ local function readable(v)
 end
 Compat.Readable = readable
 
+-- The text a region (a FontString, a button) holds, as a string: nil for a
+-- secret value (a game tooltip line while it shows another addon's map pin or
+-- a unit in a fight; indexing it raises, and so does ".." or a table key), for
+-- a region with no text, and for a text that is no string. The one reader of
+-- text HopHopQuest did not write (tests/tooltip-secret-text.test.js).
+function Compat.TextOf(region)
+	local get = type(region) == "table" and region.GetText
+	if type(get) ~= "function" then return nil end
+	local text = readable(get(region))
+	return type(text) == "string" and text or nil
+end
+
 -- Seconds since the epoch on the server clock (stable across sessions and alts).
 function Compat.Now()
 	if GetServerTime then return GetServerTime() end

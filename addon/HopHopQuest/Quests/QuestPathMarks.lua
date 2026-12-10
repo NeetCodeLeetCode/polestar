@@ -21,6 +21,7 @@ local QP = ns.QuestPath
 local L = ns.L
 
 local readable = ns.Compat.Readable
+local textOf = ns.Compat.TextOf
 local type, pairs = type, pairs
 
 local weak = { __mode = "k" }
@@ -51,7 +52,7 @@ end
 local function apply(obj)
 	local q = questOf[obj]
 	if not q then return end
-	local text = readable(obj:GetText())
+	local text = textOf(obj)
 	if type(text) ~= "string" or text == "" or text == ourText[obj] then return end
 	local st = QP.State(q)
 	if not st then return end
@@ -72,7 +73,7 @@ end
 
 local function restore(obj)
 	local ours = ourText[obj]
-	if ours and readable(obj:GetText()) == ours then obj:SetText(origText[obj]) end
+	if ours and textOf(obj) == ours then obj:SetText(origText[obj]) end
 	ourText[obj], origText[obj], drawn[obj] = nil, nil, nil
 end
 

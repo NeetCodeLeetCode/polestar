@@ -44,6 +44,7 @@ local ADDON, ns = ...
 
 local L = ns.L
 local readable = ns.Compat.Readable
+local textOf = ns.Compat.TextOf
 local type, pairs, ipairs, select, format, max, min = type, pairs, ipairs, select, string.format, math.max, math.min
 
 local QG = {}
@@ -327,7 +328,7 @@ end
 local function apply(obj)
 	local q = questOf[obj]
 	if not q then return end
-	local text = readable(obj:GetText())
+	local text = textOf(obj)
 	if type(text) ~= "string" or text == "" or text == ourText[obj] then return end
 	local mark = markFor(q, resizeOf[obj] == false) -- log and tracker titles have no resize
 	if not mark then return end
@@ -346,7 +347,7 @@ end
 
 local function restore(obj)
 	local ours = ourText[obj]
-	if ours and readable(obj:GetText()) == ours then
+	if ours and textOf(obj) == ours then
 		obj:SetText(origText[obj])
 		local resize = resizeOf[obj]
 		if resize then resize(obj) end
