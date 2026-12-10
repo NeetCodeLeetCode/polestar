@@ -11,7 +11,7 @@
 -- the build after the version (older readers stop at the version), and a member on another build, or on the old
 -- name, gets the hint and one notice a session.
 --
---   Wire.PREFIX, Wire.LEGACY           "HopHopQuest", the old prefix
+--   Wire.Main(), Wire.LEGACY           party sync's own prefix (Party.PREFIX), the old prefix
 --   Wire.Register() -> result          register the prefixes (the result of "HopHopQuest"'s registration)
 --   Wire.Reads(prefix) -> bool         a party message on this prefix is party sync's
 --   Wire.Takes(key, prefix, name) -> bool   member `key` (first name `name`) spoke on `prefix`: true when party sync reads
@@ -31,7 +31,8 @@ local ADDON, ns = ...
 local Wire = {}
 ns.PartyWire = Wire
 
-Wire.PREFIX = "HopHopQuest"
+-- Party sync's own prefix: Party.PREFIX, the one place it is written (Party.lua loads after this file).
+function Wire.Main() return ns.Party.PREFIX end
 Wire.LEGACY = "Polestar" -- rename:keep (the prefix the addon's old name still sends on)
 
 local via = {} -- roster key -> the prefix the member last spoke on
@@ -43,22 +44,22 @@ local function legacyOn() return ns.Fork == nil or ns.Fork.On("partyOldName") en
 function Wire.Register()
 	local reg = C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix
 	if not reg then return nil end
-	local result = reg(Wire.PREFIX)
+	local result = reg(Wire.Main())
 	if legacyOn() then reg(Wire.LEGACY) end
 	return result
 end
 
 function Wire.Reads(prefix)
-	return prefix == Wire.PREFIX or (prefix == Wire.LEGACY and legacyOn())
+	return prefix == Wire.Main() or (prefix == Wire.LEGACY and legacyOn())
 end
 
 function Wire.Takes(key, prefix, name)
 	if key == nil then return true end
-	if prefix == Wire.PREFIX then
-		via[key] = Wire.PREFIX
+	if prefix == Wire.Main() then
+		via[key] = prefix
 		return true
 	end
-	if via[key] == Wire.PREFIX then return false end
+	if via[key] == Wire.Main() then return false end
 	if via[key] ~= Wire.LEGACY then
 		via[key] = Wire.LEGACY
 		if told[key] ~= Wire.LEGACY and ns.Get("party.show") then
@@ -69,8 +70,9 @@ function Wire.Takes(key, prefix, name)
 	return true
 end
 
-local ONE, BOTH = { Wire.PREFIX }, { Wire.PREFIX, Wire.LEGACY }
+local ONE, BOTH
 function Wire.Prefixes(hello)
+	if not ONE then ONE, BOTH = { Wire.Main() }, { Wire.Main(), Wire.LEGACY } end
 	if not legacyOn() then return ONE end
 	if hello then return BOTH end
 	for _, p in pairs(via) do
