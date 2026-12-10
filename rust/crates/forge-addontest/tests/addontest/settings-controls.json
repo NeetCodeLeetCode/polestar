@@ -3266,6 +3266,14 @@
    ]
   },
   {
+   "id": "fork.partyOneRoute",
+   "kind": "toggle",
+   "label": "Party keeps one route",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.holdOnFlights",
    "kind": "toggle",
    "label": "Hold route suggestions during a flight",

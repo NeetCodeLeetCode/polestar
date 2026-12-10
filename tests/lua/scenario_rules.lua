@@ -458,6 +458,20 @@ SCN.rule("group-wait-holds",
 		if f.moved then return ("the %s moved while the group waits"):format(f.moved) end
 	end)
 
+-- Party keeps one route (Quests/PartyRoute.lua, fork.partyOneRoute): with a party member nearby the step reorder shows
+-- no step of its own and the arrow holds no line of a quest no member nearby has. A poll after the member comes near.
+SCN.rule("party-one-route",
+	"with a party member nearby, the reorder shows the guide's order and the arrow holds only lines the party shares",
+	function(f, h)
+		local p = prev(h)
+		if not (f.partyRoute and p and p.partyRoute) then return end
+		if f.reorder and f.reorder.shown then return ("the reorder shows step %s while the party keeps one route"):format(tostring(f.reorder.shown)) end
+		local held = f.held
+		if held and held.kind ~= "take" and held.quest and not f.partyQuests[held.quest] then
+			return ("the arrow holds quest %s, which no party member nearby has"):format(tostring(held.quest))
+		end
+	end)
+
 -- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
 -- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
 SCN.rule("no-card-over-card",

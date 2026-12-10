@@ -467,6 +467,12 @@ function NSC.Enabled()
 	return ns.Get("behavior.nextStop") == true and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
+-- Party keeps one route (Quests/PartyRoute.lua): with a party member nearby a trip or a guide switch is the party's
+-- choice, so Next stop asks, as with Autopilot off.
+function NSC.PartyAsks()
+	return ns.PartyRoute ~= nil and ns.PartyRoute.Together()
+end
+
 -- Whether Autopilot hands an outgrown guide over by itself: Next stop is on, its hands are off (Core/Hands.lua) and the
 -- character is not on Hardcore. The switch then comes with its notice and Back (NSC.Auto), so the guide window's
 -- outleveled banner, Jump or Stay, is a question already answered and stays quiet: one answer to one question.
@@ -475,6 +481,7 @@ end
 function NSC.HandsOver(leveling)
 	local FX = ns.FastestXP
 	if not (ns.Get("behavior.nextStop") == true and FX and FX.On() and ns.Hands and ns.Hands.On() and not FX.Hardcore()) then return false end
+	if NSC.PartyAsks() then return false end
 	return leveling == true or NSC.Enabled()
 end
 
@@ -624,7 +631,8 @@ local function rank(places, here, gwp, secs, ctx, levelGuide)
 	-- Autopilot with its hands off: the card's Go by itself, never for a Hardcore character (Core/Hands.lua), and never
 	-- a dungeon trip while the dungeon offer is on (UI/DungeonOffer.lua): a group run is the group's choice, so it asks.
 	local askDungeon = top.place.kind == "dungeon" and ns.Fork.On("dungeonOffer")
-	if ns.Hands.On() and not state.hardcore and not askDungeon then return NSC.Auto(top, r.stay, p.level, zone, ctx) end
+	-- With a party member nearby it asks too (NSC.PartyAsks).
+	if ns.Hands.On() and not state.hardcore and not askDungeon and not NSC.PartyAsks() then return NSC.Auto(top, r.stay, p.level, zone, ctx) end
 	-- The guide for the level is said on the guide window's banner, as an outlevelled guide is (GUIDE_OUTLEVELED), with
 	-- its Jump and its close for Stay: shown once for each level, so Stay holds until the next one.
 	if top.place.kind == "guide" then
