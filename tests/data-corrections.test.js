@@ -1098,25 +1098,27 @@ test("MgM's report: the corrections leave Nalpak and Verna Furlbrow as the only 
 // 441248, for Legends of the Tidesages) as a second giver, so a guide built from the data said to accept the quest at
 // the book. The book only gives the item (its StartQuestID is 0 in the client); the librarian (Owen Thadd, Garion
 // Wendell), or for the level 60 books Oran Snakewrithe or Jennea Cannon, offers the quest while it is in your bags.
-// Every quest those four NPCs give is checked, so a new book listed the same way fails here too.
+// The published data carries the corrections, so every quest those four NPCs give is checked there for any giver but
+// them: a new book listed the same way fails here too. The corrections keep it so when a publish merges the sources
+// again.
 test("Mateojr007's report: library books are given by the librarian or Oran Snakewrithe and Jennea Cannon, never by the book's object (#4593)", (t) => {
 	const rows = (table) => fs.readFileSync(path.join(PUBLIC_DIR, '..', 'data', `${table}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 	const givers = new Set([211022, 211033, 5497, 7825]); // Owen Thadd, Garion Wendell, Jennea Cannon, Oran Snakewrithe
 	const starts = rows('quest_start');
-	// Every quest the four NPCs give. forever-db 2026.12.1 already dropped the book objects of some of them, so a book
-	// still listed with an object needs its correction, and the release data has no object for any of them.
-	const given = [...new Set(starts.filter((r) => r.kind === 'npc' && givers.has(r.id)).map((r) => r.quest))];
-	assert.ok(given.includes(81949), 'Legends of the Tidesages is one of them');
-	const books = given.filter((q) => starts.some((r) => r.quest === q && r.kind === 'object'));
+	const theirs = new Set(starts.filter((r) => r.kind === 'npc' && givers.has(r.id)).map((r) => r.quest));
+	assert.ok(theirs.has(81949), 'Legends of the Tidesages is one of their quests');
+	assert.deepEqual(starts.filter((r) => r.kind !== 'npc' && theirs.has(r.quest)).map((r) => `${r.quest}: ${r.kind} ${r.id}`), [], 'givers in the published data');
+	const books = [...theirs].filter((q) => corrections.quests[q] && corrections.quests[q].set.start);
+	assert.ok(books.includes(81949), 'Legends of the Tidesages is corrected');
 	for (const q of books) {
 		const npc = starts.filter((r) => r.quest === q && r.kind === 'npc').map((r) => r.id);
-		assert.deepEqual(corrections.quests[q] && corrections.quests[q].set.start, { npc, object: [], item: [] }, `${q} in the corrections`);
+		assert.deepEqual(corrections.quests[q].set.start, { npc, object: [], item: [] }, `${q} in the corrections`);
 	}
 	const file = path.join(__dirname, '..', 'data', 'forever', 'quests.json');
 	if (!fs.existsSync(file)) return t.skip('no data/forever');
 	const quests = JSON.parse(fs.readFileSync(file, 'utf8'));
-	if (books.length && books.every((q) => !quests[q] || quests[q].start.object.length)) return t.skip('data/forever predates the library book corrections: rebuild it');
-	for (const q of given) if (quests[q]) assert.deepEqual(quests[q].start.object, [], `${q} in the release data`);
+	if (books.every((q) => !quests[q] || quests[q].start.object.length)) return t.skip('data/forever predates the library book corrections: rebuild it');
+	for (const q of books) assert.deepEqual(quests[q].start.object, [], `${q} in the release data`);
 });
 
 // --- Reports fixed in earlier releases that had no test of their own (regression audit after 0.4.0).

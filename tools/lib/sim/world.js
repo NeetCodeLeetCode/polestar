@@ -93,7 +93,7 @@ const { planOrder } = require('./tour');
 const { zoneLevels } = require('../maps/zonelevels');
 const SOLO = require('./solo');
 const { blockingPrereqs } = require('../data/prereqs');
-const { CLASS_BY_FILE, FACTION_RACES, SKYBORNE_BIT, RACE_BY_FILE, hasBit, raceLabel } = require('../game/races');
+const { CLASS_BY_FILE, FACTION_RACES, SKYBORNE_BIT, RACE_BY_FILE, hasBit, maskForFaction, raceLabel } = require('../game/races');
 const { boxOf, moreInner } = require('../maps/inner');
 const { buildCamps } = require('./camps');
 const { pickServices, serviceSetOf } = require('./services');
@@ -128,11 +128,6 @@ const ISLANDS = { 1438: 1, 1457: 1, 2521: 2, 2665: 2 };
 const ISLE_MAPS = [2521, 2665];
 const DANGER_CELL = 200; // yards per travel-safety grid cell
 
-// Is a race mask open to some race of the faction? Era bits 0-7, and Forever's
-// Skyborne bit on each side past 32 bits.
-function maskForFaction(races, faction) {
-	return ((races % 2 ** 32) & FACTION_RACES[faction]) !== 0 || hasBit(races, SKYBORNE_BIT[faction]);
-}
 
 // Zephras Isle exits (Forever, in-game transports; positions from the live
 // client maps, rides estimated): Horde airship to northern Mulgore; Alliance

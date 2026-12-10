@@ -29,7 +29,8 @@
 --                     end of combat.
 --
 -- One GOSSIP_SHOW handler serves the flight master helper first, then the
--- bind helper (Bind.lua), then skipGossip.
+-- bind helper (Bind.lua), then a quest question's answer (Answers.lua), then
+-- the step's gossip (Gossip.lua), then skipGossip.
 -- Duels live in Social.lua with the other requests.
 
 local ADDON, ns = ...
@@ -102,6 +103,7 @@ end
 ns.RegisterEvent("GOSSIP_SHOW", function()
 	if QoL.Flight and QoL.Flight.OnGossip() then return end
 	if QoL.Bind and QoL.Bind.OnGossip() then return end
+	if QoL.Answers and QoL.Answers.OnGossip() then return end
 	if QoL.Gossip and QoL.Gossip.OnGossip() then return end
 	Toggles.SkipGossip()
 end)

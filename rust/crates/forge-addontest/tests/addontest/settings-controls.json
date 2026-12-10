@@ -3202,6 +3202,14 @@
    ]
   },
   {
+   "id": "fork.questAnswers",
+   "kind": "toggle",
+   "label": "Answer quest questions",
+   "at": [
+    "My features > Small fixes, on by default"
+   ]
+  },
+  {
    "id": "fork.onTheWayList",
    "kind": "toggle",
    "label": "One On the way list for work along the route",
