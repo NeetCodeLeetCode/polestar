@@ -7,7 +7,8 @@
 --               sessionXP, sessionSeconds, sessionRate, rollingRate, rate, timeToLevel,
 --               sessionKills, sessionQuests, avgKillXP, avgQuestXP, killsToLevel, questsToLevel,
 --               levelSeconds, splits }
---     rates are XP per hour; seconds are play time; one reused table (read it, do not keep it).
+--     rates are XP per hour; seconds are play time; time flagged AFK counts in neither the rates
+--     nor sessionSeconds (levelSeconds keeps the real clock); one reused table (read it, do not keep it).
 --   message QOL_XP_UPDATED(stats) after every XP change
 --
 -- Where XP came from: QUEST_TURNED_IN carries the quest's XP; the rest of a
@@ -103,6 +104,27 @@ local killMsgAt                           -- kill message waiting for its gain
 local lastKill, lastKillAt                -- last kill sample (undone if it was a quest)
 
 local function now() return GetTime() end
+
+-- The pace clock: real time without the time the game flags you AFK (it does so after five idle minutes, or
+-- by /afk). A break at the desk then costs the XP per hour nothing. Level seconds (play time) keep the real clock.
+local idle, afkSince = 0, nil
+local function pace()
+	local t = now()
+	return t - idle - (afkSince and (t - afkSince) or 0)
+end
+
+local function setAfk(on)
+	local t = now()
+	if on and not afkSince then
+		afkSince = t
+	elseif not on and afkSince then
+		idle, afkSince = idle + (t - afkSince), nil
+	end
+end
+
+local function readAfk()
+	return UnitIsAFK and readable(UnitIsAFK("player")) and true or false
+end
 
 local function levelState()
 	local q = QoL.State()
@@ -224,7 +246,7 @@ local function onXP()
 	last.level, last.xp, last.xpMax = level, xp, xpMax
 	if d > 0 then
 		session.xp = session.xp + d
-		pushGain(now(), d)
+		pushGain(pace(), d)
 		classify(d)
 	end
 	fireUpdate()
@@ -275,7 +297,8 @@ end)
 
 local function start()
 	local level, xp, xpMax = readClient()
-	session.start = now()
+	setAfk(readAfk())
+	session.start = pace()
 	lastTick = now()
 	if not level then return end
 	local s = levelState()
@@ -291,6 +314,9 @@ ns.RegisterEvent("QUEST_TURNED_IN", onTurnedIn)
 ns.RegisterEvent("CHAT_MSG_COMBAT_XP_GAIN", onKillMessage)
 ns.RegisterEvent("UPDATE_EXHAUSTION", onExhaustion)
 ns.RegisterEvent("PLAYER_LOGOUT", tick)
+ns.RegisterEvent("PLAYER_FLAGS_CHANGED", function(_, unit)
+	if unit == nil or unit == "player" then setAfk(readAfk()) end
+end)
 
 ---------------------------------------------------------------------------
 -- API
@@ -301,7 +327,7 @@ local stats = {}
 function XP.GetStats()
 	local level, xp, xpMax = readClient()
 	level, xp, xpMax = level or last.level or 0, xp or last.xp or 0, xpMax or last.xpMax or 0
-	local t = now()
+	local t = pace()
 	local s = levelState()
 	local maxLevel = GetMaxPlayerLevel and GetMaxPlayerLevel() or nil
 	local maxed = xpMax <= 0 or (maxLevel ~= nil and level >= maxLevel)
@@ -328,7 +354,7 @@ function XP.GetStats()
 	stats.avgKillXP, stats.avgQuestXP = avgKill, avgQuest
 	stats.killsToLevel = (not maxed and avgKill and avgKill > 0) and ceil(remaining / avgKill) or nil
 	stats.questsToLevel = (not maxed and avgQuest and avgQuest > 0) and ceil(remaining / avgQuest) or nil
-	stats.levelSeconds = (s.levelSeconds or 0) + (lastTick and (t - lastTick) or 0)
+	stats.levelSeconds = (s.levelSeconds or 0) + (lastTick and (now() - lastTick) or 0)
 	stats.splits = s.splits
 	return stats
 end
@@ -339,7 +365,7 @@ function QoL.GetXPStats()
 end
 
 function XP.ResetSession()
-	session.start, session.xp, session.kills, session.quests, session.heard, session.heardAt = now(), 0, 0, 0, 0, nil
+	session.start, session.xp, session.kills, session.quests, session.heard, session.heardAt = pace(), 0, 0, 0, 0, nil
 	gainHead, gainN = 0, 0
 	fireUpdate()
 end
