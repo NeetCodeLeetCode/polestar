@@ -29,7 +29,16 @@ function agoSeconds(text) {
 	return m ? clockSeconds(m[1]) : null;
 }
 
-// Cuts the report out of a pasted message: from the title line to the end of the Log block. Words around it are dropped.
+// A tag line of the report (addon/HopHopQuest/UI/RoutingReport.lua, RR.Block): "[begin arrow]" or "[end arrow]".
+const TAG = /^\[(begin|end) ([a-z0-9-]+)\]$/;
+
+function tagOf(line) {
+	const m = TAG.exec(line);
+	return m ? { word: m[1], tag: m[2] } : null;
+}
+
+// Cuts the report out of a pasted message: from the title line to the end of the Log block, or in a tagged report to
+// the first line outside every block after a block. Words around it are dropped.
 function reportLines(text) {
 	const all = String(text).replace(/\r/g, '').split('\n');
 	// rename:keep-start
@@ -39,13 +48,41 @@ function reportLines(text) {
 	if (first < 0) first = 0;
 	const out = [];
 	let inLog = false;
+	let inBlock = false;
+	let tagged = false;
 	for (let i = first; i < all.length; i++) {
 		const line = all[i].replace(/\s+$/, '');
+		const tag = tagOf(line);
+		if (tag) {
+			tagged = true;
+			inBlock = tag.word === 'begin';
+			if (!inBlock) inLog = false;
+			out.push(line);
+			continue;
+		}
+		if (tagged && !inBlock) break;
 		if (inLog && !line.startsWith('>')) break;
-		if (/^Log:$/.test(line)) inLog = true;
+		if (/^Log:$/.test(line) && !tagged) inLog = true;
 		out.push(line);
 	}
 	return out;
+}
+
+// The tagged blocks of a report's lines: { tag: [lines without the tag lines] }. A report from before the tags (or a
+// block cut off by the paste) gives what it has; a tag that comes twice keeps its lines together.
+function reportBlocks(lines) {
+	const blocks = {};
+	let open = null;
+	for (const line of lines) {
+		const tag = tagOf(line);
+		if (tag) {
+			open = tag.word === 'begin' ? tag.tag : null;
+			if (open && !blocks[open]) blocks[open] = [];
+		} else if (open) {
+			blocks[open].push(line);
+		}
+	}
+	return blocks;
 }
 
 // The lines under a header line that are indented (the report indents a block by two spaces).
@@ -320,6 +357,7 @@ function parseReport(text) {
 
 	return {
 		lines,
+		blocks: reportBlocks(lines),
 		title: lines[0] || null,
 		build: version ? { version: version[1], client: version[2], locale: version[3], stamp: stamp && stamp !== 'unknown' && stamp !== 'dev' ? stamp : null } : null,
 		finishedQuests: parseFinished(lines),
@@ -378,4 +416,4 @@ function parseReport(text) {
 	};
 }
 
-module.exports = { parseReport, reportLines, clockSeconds, agoSeconds, classifyKind, classifyWho, CLASSES };
+module.exports = { parseReport, reportLines, reportBlocks, tagOf, clockSeconds, agoSeconds, classifyKind, classifyWho, CLASSES };

@@ -211,12 +211,14 @@ test('the report opens with the player block, headed by the plain verdicts', () 
 stub.login()
 local PL = HopHopQuest.PlayerLog
 local RR = HopHopQuest.UI.RoutingReport
+-- The first line of the report's first block (title, format line, then "[begin player]").
+local function head(lines) return lines[3] == "[begin player]" and lines[4] or lines[3] end
 local before = RR.Lines()
 for i = 1, 3 do PL.Note("step", { from = 8 - i, to = 7 - i, live = 8, how = "back" }, ${CLICK}) end
 PL.Note("accept", { quest = 5386, why = "no guide takes it" }, { who = "click" })
 local lines = RR.Lines()
 PL.Clear()
-emit({ before = before[2], head = lines[2], block = lines, cleared = RR.Lines()[2] })`,
+emit({ before = head(before), head = head(lines), block = lines, cleared = head(RR.Lines()) })`,
 	}).emitted;
 	assert.match(out.before, /^Player actions vs plan: none since the game loaded/);
 	assert.match(out.head, /^Player actions vs plan: 4 in the last 24 · 3 look only · 1 off the guide/);
