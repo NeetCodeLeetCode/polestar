@@ -342,18 +342,6 @@ ns.RegisterCommand("discord", function() ns.Fire("SHOW_DISCORD") end, L["The inv
 -- after a full garbage collection: a debug aid for reports. The client's
 -- figure carries the garbage an addon made that the collector has not freed
 -- yet; what is left after the collection is what the addon keeps.
-local function memoryNames()
-	local A = C_AddOns or {}
-	local count, info, loaded = A.GetNumAddOns or GetNumAddOns, A.GetAddOnInfo or GetAddOnInfo, A.IsAddOnLoaded or IsAddOnLoaded
-	local names = { ADDON }
-	if not (count and info and loaded) then return names end
-	for i = 1, count() or 0 do
-		local name = info(i)
-		if type(name) == "string" and name ~= ADDON and name:find("^HopHopQuest_") and loaded(name) then names[#names + 1] = name end
-	end
-	return names
-end
-
 local function readMemory(names, into)
 	ns.Compat.AddonMemory.Update()
 	return ns.Compat.AddonMemory.Read(names, into)
@@ -363,7 +351,7 @@ local function megabytes(kib) return ("%.2f MB"):format(kib / 1024) end
 
 ns.RegisterCommand("memory", function()
 	if not ns.Compat.AddonMemory.Available() then return end
-	local names, before, after = memoryNames(), {}, {}
+	local names, before, after = ns.Compat.AddonMemory.Own(), {}, {}
 	local b = readMemory(names, before)
 	collectgarbage("collect")
 	local a = readMemory(names, after)

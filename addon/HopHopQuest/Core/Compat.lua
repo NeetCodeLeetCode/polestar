@@ -1832,6 +1832,7 @@ end
 --                                              false when it cannot
 --   Compat.AddonMemory.Get(name) -> KiB | nil  one addon's last count; nil for a secure addon, an unknown one, a refusal
 --   Compat.AddonMemory.Read(names, into) -> total KiB   each name's count (0 when nil) into into[i]; the sum
+--   Compat.AddonMemory.Own() -> { name, ... }  this addon and its loaded parts (folders named <addon>_*), this one first
 
 local pcall, tostring, ipairs = pcall, tostring, ipairs
 local AddonMemory = {}
@@ -1856,6 +1857,19 @@ function AddonMemory.Get(name)
 	local ok, kb = pcall(GetAddOnMemoryUsage, name)
 	kb = ok and Compat.Readable(kb) or nil
 	return type(kb) == "number" and kb or nil
+end
+
+function AddonMemory.Own()
+	local A = C_AddOns or {}
+	local count, info, loaded = A.GetNumAddOns or GetNumAddOns, A.GetAddOnInfo or GetAddOnInfo, A.IsAddOnLoaded or IsAddOnLoaded
+	local names = { ADDON }
+	if not (count and info and loaded) then return names end
+	local prefix = ADDON .. "_"
+	for i = 1, count() or 0 do
+		local name = info(i)
+		if type(name) == "string" and name:sub(1, #prefix) == prefix and loaded(name) then names[#names + 1] = name end
+	end
+	return names
 end
 
 function AddonMemory.Read(names, into)

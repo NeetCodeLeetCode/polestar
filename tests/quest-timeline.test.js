@@ -71,7 +71,9 @@ test('the report lists the timeline with clock times, and nothing in it is cut',
 stub.login()
 local QT = HopHopQuest.QuestTimeline
 local RR = HopHopQuest.UI.RoutingReport
-local before = RR.Lines()[3]
+-- The first line of the quests block, the second block of the report.
+local function quests(lines) for i, l in ipairs(lines) do if l == "[begin quests]" then return lines[i + 1] end end end
+local before = quests(RR.Lines())
 QT.Note(5386, "accepted", "quest 5386 accepted by hand, or started by an item or the game · off the guide", "off", true)
 QT.Note(783, "progress", "quest 783 · kill 3/3 · Raptor slain: 3/3")
 local long = string.rep("x", 300)
