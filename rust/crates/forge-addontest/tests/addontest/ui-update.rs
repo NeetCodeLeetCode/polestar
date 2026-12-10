@@ -79,10 +79,7 @@ fn a_players_newer_build_makes_the_card_show_10_seconds_after_login_and_the_line
 	assert!((0..=2).contains(&out[3]["ago"].as_i64().unwrap()), "marked when it showed: {}", out[3]["ago"]);
 	assert_eq!(out[4], json!({ "again": false, "line": true }));
 	// The next login, the card shown before: it shows again, Got it or not.
-	let next = run(
-		r#"known(24); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#,
-		account("", &format!("update = {{ shown = 24, shownAt = {} }}", EPOCH - 3600)),
-	);
+	let next = run(r#"known(24); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#, account("", &format!("update = {{ shown = 24, shownAt = {} }}", EPOCH - 3600)));
 	assert_eq!(next[0], json!({ "card": true }), "at every login while a newer build is known");
 }
 
@@ -98,10 +95,7 @@ fn got_it_keeps_the_card_away_for_a_day_and_the_line_stays() {
 		account("", ""),
 	);
 	assert_eq!(out[0], json!({ "card": false, "snooze": DAY, "line": true }));
-	let snoozed = run(
-		r#"known(24); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#,
-		account("", &format!("update = {{ snooze = {} }}", EPOCH + 3600)),
-	);
+	let snoozed = run(r#"known(24); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#, account("", &format!("update = {{ snooze = {} }}", EPOCH + 3600)));
 	assert_eq!(snoozed[0], json!({ "card": false, "line": true }), "within the day: no card");
 	let after = run(r#"known(24); stub.login(); stub.advance(11); emit({ card = card() ~= false })"#, account("", &format!("update = {{ snooze = {} }}", EPOCH - 60)));
 	assert_eq!(after[0], json!({ "card": true }), "a day later it is back");
@@ -144,10 +138,7 @@ fn a_peers_newer_build_shows_the_card_dev_builds_version_strings_and_made_up_num
 		account("", ""),
 	);
 	assert_eq!(out[0], json!({ "before": false }));
-	assert_eq!(
-		out[1],
-		json!({ "dev": false, "version": false, "fraction": false, "zero": false, "far": false, "huge": false, "older": false, "same": false, "junk": false, "none": false })
-	);
+	assert_eq!(out[1], json!({ "dev": false, "version": false, "fraction": false, "zero": false, "far": false, "huge": false, "older": false, "same": false, "junk": false, "none": false }));
 	assert_eq!(out[2], json!({ "still": false, "line": false }));
 	assert_eq!(out[3]["ok"], true);
 	assert_eq!(
@@ -207,10 +198,7 @@ fn two_builds_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_of
 	assert_eq!(out[1], json!({ "text": "HopHopQuest build 25 is out: you're on build 23, 2 builds behind.", "link": "Update", "close": false }));
 	assert_eq!(out[2], json!({ "line": true }), "not closable two behind");
 	// Shown an hour ago with the option off: not again today; the line stays.
-	let today = run(
-		r#"known(25); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#,
-		account(off, &format!("update = {{ shownAt = {} }}", EPOCH - 3600)),
-	);
+	let today = run(r#"known(25); stub.login(); stub.advance(11); emit({ card = card(), line = banner() ~= false })"#, account(off, &format!("update = {{ shownAt = {} }}", EPOCH - 3600)));
 	assert_eq!(today[0], json!({ "card": false, "line": true }));
 	// One behind with the option off: neither.
 	let one = run(r#"known(24); stub.login(); stub.advance(11); emit({ card = card(), line = banner() })"#, account(off, ""));
