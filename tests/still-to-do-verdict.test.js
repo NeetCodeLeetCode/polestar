@@ -1,6 +1,6 @@
 'use strict';
 // A Still to do row (fork.worthIt): its verdict is short ("worth it, 2.1x" green, "not worth it" muted), one rule for both
-// layouts (UI.StillVerdict). Standard: the heading says "Still to do", so the row does not (it does when the heading is "Along
+// layouts (UI.StillVerdict). A row not worth it does not show (tests/still-to-do-quiet.test.js). Standard: the heading says "Still to do", so the row does not (it does when the heading is "Along
 // the way"); the verdict ends the row. Atlas: the verdict is a line of its own under the quest, and the row may be three
 // lines, so it is never cut.
 const { test } = require('node:test');
@@ -46,14 +46,13 @@ const run = (script, addons = ['HopHopQuest']) => runAddon({ stubs: ['stub_world
 
 test('Standard: the heading says Still to do, so a row ends in a short verdict and does not say it again', () => {
 	const out = run(`
-HopHopQuest.UI.StillHush.Toggle() -- the rows not worth the trip are folded by default (tests/still-to-do-quiet.test.js)
 draw()
 local along = GF.parts and GF.parts.along or T.GuideParts().along
 emit({ label = along.Label:GetText(), rows = rows(along) })`);
 	assert.equal(out.label, 'Still to do');
 	const texts = out.rows.map((r) => r.text);
 	assert.ok(texts.includes('“Wolves Across the Border”, back in Elwynn Forest, 410 yd · worth it, 2.1x'), texts.join(' | '));
-	assert.ok(texts.includes('“Bounty on Garrick Padfoot”, back in Westfall, 900 yd · not worth it'), texts.join(' | '));
+	assert.ok(!texts.some((t) => t.includes('Bounty on Garrick Padfoot')), 'a row not worth it does not show');
 	assert.ok(texts.includes('“The Fargodeep Mine”, back in Elwynn Forest, 150 yd'), 'no verdict, none made up');
 	for (const t of texts) assert.ok(!t.startsWith('Still to do'), t);
 });

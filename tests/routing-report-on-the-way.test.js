@@ -74,5 +74,19 @@ LINES = HopHopQuest.UI.RoutingReport.Lines()`;
 	const row = rested.find((l) => l.startsWith('  quest 605 (work)'));
 	assert.ok(row && row.includes('it rests, and comes back on a later leg'), rested.join('\n'));
 	const plain = report(`${rows.replace('LINES', 'E.RowRests = function() return false end\nLINES')}`);
-	assert.ok(plain.find((l) => l.startsWith('  quest 605 (work)')).includes('did not weigh this line in its last poll (a kind it does not take)'), plain.join('\n'));
+	assert.ok(plain.find((l) => l.startsWith('  quest 605 (work)')).includes('its last poll did not weigh this line (a kind it does not take, a line of the step on screen, or past the nearest lines it weighs)'), plain.join('\n'));
+});
+
+// The Scarlet Monastery report of 2026-12-10: Autopilot on and a dungeon pick-up guide open, so the arrow weighed no line. A
+// hand-in row read "did not weigh this line in its last poll (a kind it does not take)", and a hand-in is a kind it takes.
+test('a row says the reason of a poll that weighed no line, not a kind it does not take', () => {
+	const why = 'it takes no line by itself: the guide open is not a leveling guide, and with Autopilot on such a guide keeps its own way';
+	const lines = report(`local base = E.RoutingState
+E.RoutingState = function() local s = base() s.aim.weighed, s.aim.why = false, "${why}" return s end
+E.GetWhileHereList = function() return { { quest = 1113, step = 3, index = 1, here = "turnin", yards = 180, way = "later", wayLeg = 1, waySecs = 16 } } end
+E.RowRests = function() return false end
+LINES = HopHopQuest.UI.RoutingReport.Lines()`);
+	const row = lines.find((l) => l.startsWith('  quest 1113 (turnin)'));
+	assert.ok(row && row.endsWith(`the arrow is not on it: ${why}`), lines.join('\n'));
+	assert.ok(!lines.some((l) => /a kind it does not take\)$/.test(l)), lines.join('\n'));
 });
