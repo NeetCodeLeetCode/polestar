@@ -311,6 +311,10 @@ local function aimLines(a, from, add)
 	add("Arrow follows: " .. RR.ArrowFollows(from))
 	local last = a.on and a.last
 	if not last then return end
+	-- The lines below are the last poll that scored any: say so when the latest poll scored none (its `why` is in the head).
+	if a.weighed == false and #last.lines > 0 then
+		add(("Objectives below: from the last poll that weighed lines%s, not the latest"):format(a.scoredAgo and (", %d s ago"):format(a.scoredAgo) or ""))
+	end
 	for i, line in ipairs(last.lines) do
 		add(("Objective %d: quest %s · worth %s%% of a level · %s a minute, %s s extra%s%s"):format(i, tostring(line.quest), fixed(line.value),
 			line.score and fixed(line.score) or "no score", line.secs and fixed(line.secs) or "?", last.held == i and " · held" or "",

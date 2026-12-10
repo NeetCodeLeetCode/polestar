@@ -96,12 +96,49 @@ test('the quest the player takes by hand carries the route\'s planned answer int
 
 test('a guide the player opened is judged against the route\'s own next guide', () => {
 	const [out] = core(`
-		local _, same = PL.Verdict("guide", { to = "g/b", expected = "g/b" })
-		local c, other = PL.Verdict("guide", { to = "g/c", expected = "g/b" })
+		local _, same = PL.Verdict("guide", { from = "g/a", to = "g/b", expected = "g/b" })
+		local c, other = PL.Verdict("guide", { from = "g/a", to = "g/c", expected = "g/b" })
 		emit({ same = same, c = c, other = other })`);
 	assert.match(out.same, /guide the route goes on with/);
 	assert.equal(out.c, 'choice');
 	assert.match(out.other, /route's own next guide is g\/b/);
+});
+
+// The Scarlet Monastery report of 2026-12-10: a tab the player closed read "you opened guide nil by hand", the dungeon offer's
+// own quiet close and reopen read the same, and an open with no guide before was never an entry. Each guide change reaches the
+// log as the change log hands it on (GUIDE_CHANGED, then TAB_CLOSED for a close that is not quiet).
+test('a guide opened, switched to and closed by hand each read as what they were; a quiet reopen is one open; never "nil"', () => {
+	const [out] = core(`
+		debugstack = function() return "Interface/AddOns/HopHopQuest/UI/GuideFrameTabs.lua:67: in function <x>" end
+		local E = HopHopQuest.Engine
+		local shown
+		E.GetGuide = function() return shown and { id = shown } or nil end
+		local function change(id) shown = id HopHopQuest.Fire("GUIDE_CHANGED", id) end
+		change("lookup/pickup/sm")                       -- opened with none open
+		change(nil) change("lookup/pickup/sm")           -- HopHopQuest's quiet close and reopen (Lookup/Guide.lua): one open
+		change("g/b")                                    -- a tab click: switched
+		change(nil) HopHopQuest.Fire("TAB_CLOSED", "g/b") -- the last tab closed by hand
+		local list = PL.Entries()
+		local kinds, texts = {}, {}
+		for i, e in ipairs(list) do kinds[i], texts[i] = e.kind .. ":" .. e.class, e.text end
+		emit({ kinds = kinds, texts = texts })`);
+	assert.deepEqual(out.kinds, ['guide:choice', 'guide:choice', 'guide:choice', 'close:choice']);
+	assert.match(out.texts[0], /^you opened guide lookup\/pickup\/sm by hand, with no guide open before/);
+	assert.match(out.texts[1], /^you opened guide lookup\/pickup\/sm by hand/);
+	assert.match(out.texts[2], /^you switched from guide lookup\/pickup\/sm to guide g\/b by hand/);
+	assert.match(out.texts[3], /^you closed guide g\/b by hand\. No guide is open now/);
+	for (const t of out.texts) assert.doesNotMatch(t, /\bnil\b/);
+});
+
+test('every verdict names a missing guide or step in words, never "nil"', () => {
+	const [out] = core(`
+		local texts = {}
+		for _, k in ipairs({ { "step", { how = "goto" } }, { "skip", {} }, { "tick", { goal = 1 } }, { "guide", { from = "g/a" } }, { "close", {} } }) do
+			local _, t = PL.Verdict(k[1], k[2])
+			texts[#texts + 1] = t
+		end
+		emit({ texts = texts })`);
+	for (const t of out.texts) assert.doesNotMatch(t, /\bnil\b/, t);
 });
 
 test('the addon\'s own moves are never an entry; the player\'s are, newest last, capped', () => {

@@ -21697,10 +21697,18 @@ end
 -- another line only for one that scores AIM_MARGIN times as much, so the arrow does not flip between
 -- two lines. A line also leaves as any other does: its work is done, the player walks off, or the
 -- player dismisses it. True when the arrow took a line or went back to the guide.
+-- What the arrow says when it weighs no line in a poll (Own.autoLast.why, the routing report): constant words, no allocation.
+Own.AIM_OFF_WHY = "it takes no line: Take nearby objectives is off"
+Own.AIM_OUT_WHY = "it takes no line by itself: the guide open is not a leveling guide, and with Autopilot on such a guide keeps its own way"
+
 function Own.hereAutoAim(c, px, py)
 	local Plan = ns.StopPlanner
+	local last = Own.autoLast
+	-- Set again below once this poll scores its lines: until then, the lines in Own.autoLast are an earlier poll's.
+	last.weighed = false
 	if not (Plan and Own.aimOn()) or Own.fastOut() then
 		Own.autoGoal = nil
+		last.why, last.at = Plan and Own.aimOn() and Own.AIM_OUT_WHY or Own.AIM_OFF_WHY, GetTime()
 		-- Nothing takes a line, but the list still says which lines are on the way (Own.hereWay).
 		if Plan then Own.hereWeigh(Plan, c, px, py, nil) end
 		return false
@@ -21750,9 +21758,8 @@ function Own.hereAutoAim(c, px, py)
 		end
 	end
 	local first, score, secs, later = Own.hereBest(Plan, n, m, px, py, limit, k)
-	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
-	last.scored = now
+	last.scored, last.weighed = now, true
 	for i = 1, n do
 		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.lineId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
 		last.allow[i] = Plan.allow[i] -- the seconds a line may add on its own (a pick-up's budget), above the setting's limit
@@ -23084,7 +23091,8 @@ end
 --            guide's order and the best), saved (seconds) }, window = { { step, ready (every open goal can be done
 --            now), quests (how many) }, ... } }
 --   aim      { on, limit (seconds), trigger, release, margin, free (the thresholds), held = { quest, step } or nil,
---            why, ago, last = { n, first, score, secs, later, held, lines = { { quest, value (percent of a level),
+--            why, ago, weighed (the last poll scored its lines: false when it took none, and `why` says why),
+--            scoredAgo (seconds since a poll last scored lines, or nil), last = { n, first, score, secs, later, held, lines = { { quest, value (percent of a level),
 --            score (per minute of extra walking), secs }, ... } } }
 --   arrowFrom     "auto" (an objective the arrow took), "picked" (a row, a click or a waypoint key) or "guide"
 --   recalibrated  { count, ago } or nil
@@ -23123,6 +23131,8 @@ function Engine.RoutingState()
 	local a = { on = ns.Get("behavior.whileHereAim") and true or false, limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15,
 		trigger = Own.AIM_TRIGGER, release = Own.AIM_RELEASE, margin = Own.AIM_MARGIN, free = ns.Bar.FREE_SECS, why = last.why }
 	if Own.autoGoal then a.held = { quest = Own.autoGoal.quest, step = Own.autoStep } end
+	a.weighed = last.weighed == true
+	if last.scored then a.scoredAgo = math.floor(now - last.scored + 0.5) end
 	if last.at then
 		a.ago = math.floor(now - last.at + 0.5)
 		a.last = { n = last.n, first = last.first, score = last.score0, secs = last.secs0, later = last.later, held = last.held, lines = {} }
@@ -23151,7 +23161,7 @@ function Engine.ClearRoutingHistory()
 	Own.recalAt, Own.recalN = nil, nil
 	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = 0, nil, nil, nil, nil, nil, nil, nil
-	last.why, last.at, last.scored = nil, nil, nil
+	last.why, last.at, last.scored, last.weighed = nil, nil, nil, nil
 	for _, st in pairs(Own.orderStates) do st.last = nil end
 end
 

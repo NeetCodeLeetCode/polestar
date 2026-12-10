@@ -37,11 +37,29 @@ emit({ watching = watching[#watching], lines = LT.Lines(), copied = copied, quic
 	assert.match(out.lines[0], /^Login: HopHopQuest's files \d+ ms [+-]\d+\.\d MB · setup \d+ ms · login \d+ ms · in the world \d+ ms after the first file$/);
 	assert.match(out.lines[1], /^ {2}slowest login: \S+:\d+ [2-9]\d ms/, 'the 30 ms callback leads the login stage');
 	assert.match(text, /\n {2}loaded (.* )?HopHopQuest_FreeMode \d+ ms [+-]\d+\.\d MB/);
-	assert.match(text, /\n {2}first 10 s in the world: \d+ frames, slowest 50 ms at \d+\.\d s, 0 over 50 ms, 0 over 100 ms · Lua \d+\.\d MB -> \d+\.\d MB$/);
+	assert.match(text, /\n {2}first 10 s in the world: \d+ frames, slowest 50 ms at \d+\.\d s, 0 over 50 ms, 0 over 100 ms · Lua \d+\.\d MB -> \d+\.\d MB · loading screen frame 50 ms, not counted$/);
 	assert.match(out.watching, /\(still watching\)$/);
 	assert.ok(out.copied.endsWith(`login times\n${text}`), 'the command shows the lines to copy');
 	assert.doesNotMatch(out.quick, /Login: /, 'a quick login stays out of /hophopquest report');
 	assert.match(out.slow, /\nLogin: HopHopQuest's files [^\n]*\n {2}slowest login: /, '/hophopquest report carries a slow one');
+});
+
+// The first frame after PLAYER_ENTERING_WORLD spans the loading screen: the Scarlet Monastery report of 2026-12-10 read
+// "47 frames, slowest 7.3 s at 0.0 s", a stutter that was the load, and the 10 s watched held 2.7 s of play.
+test('login times: the loading screen frame is kept apart, and the 10 s watched are 10 s of play', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		before: 'debugprofilestop = function() return os.clock() * 1000 end',
+		addons: ['HopHopQuest'],
+		script: `
+stub.login()
+stub.advance(7.3, 7.3)
+stub.advance(11)
+emit({ lines = HopHopQuest.LoginTimes.Lines() })`,
+	}).emitted;
+	const line = out.lines.find((l) => /first 10 s in the world/.test(l));
+	assert.match(line, /: (19\d|20\d) frames, slowest 50 ms at \d+\.\d s, 0 over 50 ms, 0 over 100 ms/, line);
+	assert.match(line, / · loading screen frame 7\.3 s, not counted/);
 });
 
 // The memory figures are the whole Lua heap: a load that a garbage collection fell inside reads as a fall. The report

@@ -277,7 +277,8 @@ test('the same report with the line not held back, or with no pick of the step, 
 
 test('the route still on the Grom\'gol zeppelin with the player at Orgrimmar\'s gate breaks ride-ends-when-off', () => {
 	// The user's report of 2026-12-10 (build e82b9184a8): off the zeppelin before its tower, 242 yd from it.
-	const faults = lintReport(read('zeppelin-off-at-orgrimmar-gate.txt'));
+	// That build also wrote "the guide moved to step nil" (report-says-no-nil, the Scarlet Monastery report's fault).
+	const faults = lintReport(read('zeppelin-off-at-orgrimmar-gate.txt')).filter((f) => f.rule !== 'report-says-no-nil');
 	assert.deepEqual(faults.map((f) => f.rule), ['ride-ends-when-off']);
 	assert.match(faults[0].msg, /stays on "Take the zeppelin to Orgrimmar" with the player in Orgrimmar, Orgrimmar, 242 yd from its dock/);
 });
@@ -287,4 +288,28 @@ test('the same ride with the player within its arrival reach, or still out over 
 	const rule = (t) => lintReport(t).filter((f) => f.rule === 'ride-ends-when-off');
 	assert.deepEqual(rule(text.replace('instruction · 242 yd', 'instruction · 90 yd')), []);
 	assert.deepEqual(rule(text.replace('Where: Orgrimmar, Orgrimmar', 'Where: Durotar, The Great Sea')), []);
+});
+
+// The user's report of 2026-12-10 (build 5db3e6e767, Undercity, the Scarlet Monastery pick-up guide open, Autopilot on).
+test('the Scarlet Monastery report breaks report-says-no-nil, row-reason-fits-its-kind and login-frame-not-the-load, and nothing else', () => {
+	const faults = lintReport(read('scarlet-monastery-closed-tab.txt')).filter((f) => f.rule !== 'level-guide-first');
+	assert.deepEqual(faults.map((f) => `${f.rule} ${f.at}`), [
+		'report-says-no-nil 21:24:53',
+		'report-says-no-nil 21:46:58',
+		'report-says-no-nil 22:18:18',
+		'row-reason-fits-its-kind null',
+		'login-frame-not-the-load null',
+	]);
+	assert.match(faults[3].msg, /quest 1113 \(turnin\) says "a kind it does not take"/);
+});
+
+test('the same report as the fixed build writes it breaks none of the three', () => {
+	const fixed = read('scarlet-monastery-closed-tab.txt')
+		.replace(/you opened guide nil by hand\. The route's own next guide is none\. The route keeps the guide you opened\. · you \(a click\) via (\S+ < \S+ CloseTab < UI)/, 'you closed guide lookup/pickup/scarlet-monastery by hand. No guide is open now, so the arrow has no guide goal until you open one. · you (a click) via $1')
+		.replace(/you opened guide nil by hand\. The route's own next guide is none\. The route keeps the guide you opened\./, 'you opened guide lookup/pickup/scarlet-monastery by hand, with no guide open before. The route keeps the guide you opened.')
+		.replace('the guide moved to step nil', 'the guide moved to no step')
+		.replace('the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take)', 'the arrow is not on it: it takes no line by itself: the guide open is not a leveling guide, and with Autopilot on such a guide keeps its own way')
+		.replace('Lua 1081.0 MB -> 1305.2 MB', 'Lua 1081.0 MB -> 1305.2 MB · loading screen frame 7.3 s, not counted');
+	const rules = ['report-says-no-nil', 'row-reason-fits-its-kind', 'login-frame-not-the-load'];
+	assert.deepEqual(lintReport(fixed).filter((f) => rules.includes(f.rule)), []);
 });
