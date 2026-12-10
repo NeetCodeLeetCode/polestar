@@ -618,10 +618,10 @@ mod scenario_cards;
 mod scenario_free;
 #[path = "scenario-hardcore.rs"]
 mod scenario_hardcore;
-#[path = "scenario-routes.rs"]
-mod scenario_routes;
 #[path = "scenario-party.rs"]
 mod scenario_party;
+#[path = "scenario-routes.rs"]
+mod scenario_routes;
 #[path = "settings-coverage.rs"]
 mod settings_coverage;
 #[path = "settings-effects.rs"]
