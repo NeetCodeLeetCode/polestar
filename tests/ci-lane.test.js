@@ -534,10 +534,11 @@ test('the pretested lane: a train/ push run of forge.yml that passed on exactly 
 // requests' runs on GitHub's runners; pull requests, merge groups, batch pre-tests (train/**), main and tags stay on
 // GitHub's. The addon tests' build stays there for every event (its binaries are cached for the pull requests), and so
 // does the lane job (git and node only: on hophopquest-next it would queue behind next's suites). A self-hosted job
-// installs no toolchain and saves no Rust cache.
+// installs no toolchain and saves no Rust cache. Those runners are the maintainer's: a fork's push to next stays on
+// GitHub's runners (github.repository in runs-on).
 test("forge.yml: a push to next's heavy jobs on the hophopquest-next runners, everything else on GitHub's", () => {
 	const text = workflow('forge.yml');
-	const NEXT = "${{ github.event_name == 'push' && github.ref == 'refs/heads/next' && fromJSON('[\"self-hosted\", \"hophopquest-next\"]') || 'ubuntu-latest' }}";
+	const NEXT = "${{ github.repository == 'fitzforge/polestar' && github.event_name == 'push' && github.ref == 'refs/heads/next' && fromJSON('[\"self-hosted\", \"hophopquest-next\"]') || 'ubuntu-latest' }}";
 	for (const name of ['rust', 'addontest', 'check', 'msrv', 'wasm']) assert.match(jobOf(text, name), new RegExp(`^ {4}runs-on: ${NEXT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'), `${name} on hophopquest-next for next's pushes only`);
 	for (const name of ['lane', 'addontest-bin']) assert.match(jobOf(text, name), /^ {4}runs-on: ubuntu-latest$/m, `${name}: on GitHub's runners for every event`);
 	for (const name of ['rust', 'msrv', 'wasm']) {
