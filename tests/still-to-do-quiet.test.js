@@ -1,9 +1,10 @@
 'use strict';
 // The Still to do block, quiet (UI/StillHush.lua, switch fork.worthIt for the verdicts):
-// 1. rows not worth the trip fold into one line ("1 more, not worth it", or "2 quests, none worth it"); a row with no
-//    verdict never folds; a click lists them and a click again folds them;
-// 2. a close of the block holds across steps until a quest comes that it did not hold, or one that was not worth the trip becomes
-//    worth it; the heading then says why. The Atlas card's × closed it for the step only, so every step brought it back.
+// 1. a row not worth the trip does not show (no row, no fold line, no count); a row with no verdict always shows; a row that
+//    becomes worth the trip shows by itself;
+// 2. a close of the block holds across steps until a row shows that it did not hold: "now worth it" for a quest worth the trip,
+//    "new quest left behind" for one with no verdict; the heading then says why. The Atlas card's × closed it for the step only,
+//    so every step brought it back.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
@@ -46,37 +47,29 @@ end`;
 
 const run = (script, addons = ['HopHopQuest']) => runAddon({ stubs: ['stub_world.lua'], addons, script: `${SETUP}\n${script}` }).emitted[0];
 
-test('rows not worth the trip fold into one line, a row with no verdict stays, and a click lists and folds them', () => {
+test('a row not worth the trip does not show, a row with no verdict does, and one that becomes worth it shows by itself', () => {
 	const out = run(`
 draw()
 local a = view()
-local fold
-for _, r in ipairs({ along():GetChildren() }) do if r:IsShown() and rawget(r, "psMore") then fold = r end end
-fold:Click(); draw()
-local b = view()
-fold = nil
-for _, r in ipairs({ along():GetChildren() }) do if r:IsShown() and rawget(r, "psMore") then fold = r end end
-fold:Click(); draw()
-emit({ a, b, view() })`);
-	const [folded, open, again] = out;
-	assert.equal(folded.label, 'Still to do');
-	assert.deepEqual(folded.rows, [
-		'1 more, not worth it',
+BEHIND[2] = { quest = 101, title = "Bounty on Garrick Padfoot", zone = "Westfall", yards = 900, worth = 2.4, tripSecs = 420, step = 1, goal = 1 }
+draw()
+emit({ a, view() })`);
+	const [before, worth] = out;
+	assert.equal(before.label, 'Still to do');
+	assert.deepEqual(before.rows, [
 		'“The Fargodeep Mine”, back in Elwynn Forest, 150 yd',
 		'“Wolves Across the Border”, back in Elwynn Forest, 410 yd · worth it, 2.1x',
 	].sort());
-	assert.ok(open.rows.some((t) => t.startsWith('“Bounty on Garrick Padfoot”') && t.endsWith('not worth it')), open.rows.join(' | '));
-	assert.ok(open.rows.includes('Hide these again'));
-	assert.deepEqual(again.rows, folded.rows, 'a click again folds them');
+	assert.ok(worth.rows.some((t) => t.startsWith('“Bounty on Garrick Padfoot”') && t.endsWith('worth it, 2.4x')), worth.rows.join(' | '));
 });
 
-test('with no row worth the trip the block is one line', () => {
+test('with no row worth the trip the block does not show', () => {
 	const out = run(`
 BEHIND = { BEHIND[2], { quest = 103, title = "Cleanup", zone = "Elwynn Forest", yards = 60, worth = 0.2, tripSecs = 300, step = 1, goal = 1 } }
 draw()
 emit(view())`);
-	assert.deepEqual(out.rows, ['2 quests, none worth it']);
-	assert.equal(out.label, 'Still to do');
+	assert.equal(out.shown, false);
+	assert.equal(Object.keys(out.rows).length, 0);
 });
 
 test('a close holds across steps and comes back for a new quest or a worth, saying why (until the step changes)', () => {
@@ -96,8 +89,11 @@ steps.goneQuest = view().shown
 -- A worth that falls on a quest it held: nothing comes back.
 BEHIND = { { quest = 100, title = "Wolves Across the Border", zone = "Elwynn Forest", yards = 410, worth = 1.0, tripSecs = 180, step = 1, goal = 1 }, keep[2] }; draw()
 steps.fell = view().shown
--- A quest it did not hold comes.
-BEHIND = { keep[1], keep[2], { quest = 104, title = "Fresh Work", zone = "Elwynn Forest", yards = 60, worth = 0.3, tripSecs = 300, step = 1, goal = 1 } }; draw()
+-- A quest not worth the trip comes: it does not show, so nothing comes back.
+BEHIND = { keep[1], keep[2], { quest = 105, title = "Far Work", zone = "Elwynn Forest", yards = 60, worth = 0.3, tripSecs = 300, step = 1, goal = 1 } }; draw()
+steps.notWorth = view().shown
+-- A quest it did not hold comes, with no verdict.
+BEHIND = { keep[1], keep[2], { quest = 104, title = "Fresh Work", zone = "Elwynn Forest", yards = 60, step = 1, goal = 1 } }; draw()
 local fresh = up()
 E.Goto(1); stub.advance(0.6); draw()
 local later = up()
@@ -107,7 +103,7 @@ steps.closedAgain = view().shown
 BEHIND = { keep[1], { quest = 101, title = "Bounty on Garrick Padfoot", zone = "Westfall", yards = 900, worth = 2.4, tripSecs = 420, step = 1, goal = 1 }, BEHIND[3] }; draw()
 emit({ steps, fresh, later, up(), view().shown })`, ['HopHopQuest', ATLAS]);
 	const [steps, fresh, later, worth, worthShown] = out;
-	assert.deepEqual(steps, { closed: false, nextStep: false, goneQuest: false, fell: false, closedAgain: false });
+	assert.deepEqual(steps, { closed: false, nextStep: false, goneQuest: false, fell: false, notWorth: false, closedAgain: false });
 	assert.equal(fresh, 'STILL TO DO  ·  NEW QUEST LEFT BEHIND');
 	assert.equal(later, 'STILL TO DO', 'the reason goes when the step changes');
 	assert.equal(worthShown, true);

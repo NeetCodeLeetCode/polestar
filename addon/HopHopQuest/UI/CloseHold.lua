@@ -11,7 +11,8 @@
 --   Hold.For(id, newWhy, grace) -> hold   the card's hold, made once (Hold.New makes one of its own)
 --   Hold.New(id, newWhy, grace) -> hold   `newWhy`: the words for a new row; `grace`: seconds a row may be away (default 120)
 --   hold:Check(items, applies, step) -> hidden, why
---       items    { key = "<row>", extra = { { key = "<signal>", why = "<words>" } } | nil } for each row the card holds now
+--       items    { key = "<row>", why = "<words>" | nil, extra = { { key = "<signal>", why = "<words>" } } | nil } for each row the card
+--                holds now; `why`: the row's own words when it is new (else the hold's `newWhy`)
 --       applies  the live window shows the card; false leaves the hold as it is
 --       step     the guide step on screen, which ends the reason
 --       hidden   the card's rows stay shut now; why: the words of a return, until the step changes
@@ -75,14 +76,14 @@ function Class:Check(items, applies, step)
 	local present, newBase, newExtra = {}, false, nil
 	for _, it in ipairs(items) do
 		present[it.key] = true
-		if not s[it.key] then newBase = true end
+		if not s[it.key] then newBase = newBase or it.why or true end
 		for _, x in ipairs(it.extra or {}) do
 			if not s[x.key] then newExtra = newExtra or x.why end
 		end
 	end
 	if newBase or newExtra then
 		self:forget()
-		self.reason, self.reasonStep = newExtra or self.newWhy, step
+		self.reason, self.reasonStep = newExtra or (type(newBase) == "string" and newBase) or self.newWhy, step
 		return false, self.reason
 	end
 	-- A row that is away is forgotten after the grace. A row that is here keeps its signals: a worth that flickers around
