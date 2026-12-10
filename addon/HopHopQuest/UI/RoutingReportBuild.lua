@@ -16,13 +16,7 @@ local RR = UI.RoutingReport
 -- Characters on one line of the id list.
 local LINE_MAX = 90
 
-local function stamp()
-	local A = C_AddOns or {}
-	local get = A.GetAddOnMetadata or GetAddOnMetadata
-	local v = get and get(ADDON, "X-Build")
-	if type(v) ~= "string" or v == "" then return "unknown" end
-	return (v:gsub("[^%w%.%-_+]", ""))
-end
+local function stamp() return ns.Build() or "unknown" end
 
 -- {1,2,3,7} -> { "1-3", "7" }. Sorts a copy; a repeat or a non-number is dropped.
 local function ranges(ids)
