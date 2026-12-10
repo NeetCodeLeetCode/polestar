@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest 設定
 ## Notes-zhTW: HopHopQuest 的一部分：設定視窗、外觀頁面及其預覽。開啟設定時載入。
 ## Author: HopHopQuest
-## Version: 0.4.5
+## Version: 0.4.5.1
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1

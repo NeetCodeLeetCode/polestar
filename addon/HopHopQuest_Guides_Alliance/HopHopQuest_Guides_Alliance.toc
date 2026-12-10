@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest 指南（聯盟）
 ## Notes-zhTW: HopHopQuest 的聯盟角色指南，含各種族的步行路線。按需載入。
 ## Author: HopHopQuest
-## Version: 0.4.5
+## Version: 0.4.5.1
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1
