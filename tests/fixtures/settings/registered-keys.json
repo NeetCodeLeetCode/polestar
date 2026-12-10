@@ -106,6 +106,7 @@
 	"fork.plateLoud",
 	"fork.plateRange",
 	"fork.prereqHandoff",
+	"fork.questAnswers",
 	"fork.questItemCleanup",
 	"fork.questPath",
 	"fork.resetEverything",
