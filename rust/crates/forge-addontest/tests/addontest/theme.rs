@@ -565,8 +565,9 @@ fn ellesmereui_font_a_refresh_sets_the_text_again_a_frame_later_so_a_string_draw
 // At the first login of a session an addon's font file may not be loaded where the first string takes it, and the
 // text set in it stays blank until it is set again (#4560). This client draws a string blank when its text is set
 // before its font's file has had a frame to load. Every addon-shipped face (Aurora's Inter, Fira Sans, Open Sans,
-// a skin's own) sets the strings that took it first their text again once, a frame later, and strings that take it
-// afterwards are left alone: the cost is the first paint's.
+// a skin's own) sets the strings that took it first their text again a frame later. A string that takes it after
+// that frame is not set again at once; the later passes of Fonts.settle (1 s on and after) set every such string
+// again (tests/theme-font-late-measure.test.js).
 #[test]
 fn a_face_not_loaded_at_first_paint_draws_its_strings_once_set_again_a_frame_later_whichever_the_face() {
 	let out = emitted(&RunAddon {
@@ -636,7 +637,7 @@ fn a_face_not_loaded_at_first_paint_draws_its_strings_once_set_again_a_frame_lat
 	assert_eq!(out["blank"], json!(vec![json!(""); 5]), "set before the faces had loaded, every string stood blank");
 	assert_eq!(out["drawn"], json!(vec![json!("Innkeeper Heather"); 5]), "and each drew once its text was set again a frame later");
 	assert_eq!(out["lateSets"], 1);
-	assert_eq!(out["lateSetsAfter"], 1, "a string taking a face that has had its frame is not set again");
+	assert_eq!(out["lateSetsAfter"], 1, "a string taking a face that has had its frame is not set again at once");
 	assert_eq!(out["lateDrawn"], "Innkeeper Heather");
 	assert_eq!(out["gameSets"], 1, "the client's own fonts are not waited for");
 }

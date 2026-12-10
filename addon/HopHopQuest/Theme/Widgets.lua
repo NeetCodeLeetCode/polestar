@@ -2209,7 +2209,7 @@ local MENU_ROW, MENU_SEP, MENU_PAD = 26, 9, 4
 function W.FaceString(parent)
 	local fs = parent:CreateFontString(nil, "OVERLAY")
 	local path, size = Theme.FontSpec("label")
-	fs:SetFont(path, size, "")
+	Theme.SetFace(fs, path, size, "")
 	fs:SetShadowOffset(1, -1)
 	fs:SetShadowColor(0, 0, 0, 0.6)
 	return fs

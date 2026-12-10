@@ -1205,7 +1205,7 @@ GF.Part(function(GF)
 				c:SetJustifyH("RIGHT")
 				r.psCountCol = c
 			end
-			c:SetFont(r.Text:GetFont())
+			Theme.SetFace(c, r.Text:GetFont())
 			c:SetText(cnt)
 			W.Color(c, full and "success" or "textDim")
 			c:Show()
@@ -4872,6 +4872,8 @@ GF.Part(function(GF)
 		-- Drawn anew after a full refresh; a live repaint (a slider dragged)
 		-- recolours its parts where they stand (W.Color).
 		Theme.OnChanged(function() if ns.IsLoggedIn() then GF.Render() end end, true)
+		-- A face that loaded late (Theme's Fonts.settle): the rows measured while it drew blank are measured again.
+		Theme.OnFontsLoaded(function() if ns.IsLoggedIn() and F and F:IsShown() then GF.Layout() end end)
 	end
 
 	---------------------------------------------------------------------------
