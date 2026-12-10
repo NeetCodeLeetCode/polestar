@@ -2912,7 +2912,7 @@ end
 
 -- The plan's p.walkDanger: the danger table at the player's level
 -- (Nav/Danger.lua), without the player's and the target's zones (as the
--- engine's walks leave out their start's and goal's); nil when no zone
+-- engine's walks leave out their start's and goal's: Danger.WalkTable); nil when no zone
 -- counts, and with routing off or handed to Shortest Path Forever (the
 -- engine, once loaded, stays: its zones would still be read), so turning
 -- routing off brings back today's estimates at once.
@@ -2920,7 +2920,7 @@ local function walkDanger(pc, px, py, tc, tx, ty)
 	if not ns.Get("nav.navRouting") or Nav.HandedOff() then return nil end
 	local D = Nav.danger
 	local level = D and D.Level()
-	local danger = level and D.Table(level, D.ZoneAt(pc, px, py), D.ZoneAt(tc, tx, ty))
+	local danger = level and D.WalkTable(level, pc, px, py, tc, tx, ty)
 	if not danger then return nil end
 	return function(c, x1, y1, x2, y2, road) return D.Along(danger, c, x1, y1, x2, y2, road) end
 end

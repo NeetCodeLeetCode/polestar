@@ -11,7 +11,8 @@
 -- another way, never closed); a
 -- zone without a level range (a city, an unknown one) never counts, nor do the
 -- zones the walk starts and ends in (a quest inside Moonglade at level 15 is
--- still walked to). The router (HopHopQuest_Nav's Routing/Path.lua) takes the
+-- still walked to), unless a safer zone lies within EDGE yards of that end
+-- (Danger.OwnZone, below). The router (HopHopQuest_Nav's Routing/Path.lua) takes the
 -- table as opts.danger; no zone is ever closed. The journey planner
 -- (Nav/Travel.lua) prices its straight walks by the same table (Danger.Along).
 -- The zone danger idea and its 4-level threshold come from Ding! by Yendi
@@ -27,6 +28,14 @@
 --     and on another continent whose maps have not loaded yet (they load
 --     when the player gets there).
 --   Nav.danger.Mult(level, uiMapID) -> 1 | 3 | 20
+--   Nav.danger.OwnZone(level, map, x, y) -> uiMapID | nil
+--     the zone a walk's end at world point (x, y) on map leaves out of its
+--     table: the zone there (ZoneAt), or nil when that zone is dangerous at
+--     level and a zone priced lower lies within EDGE yards (below).
+--   Nav.danger.WalkTable(level, map, sx, sy, gmap, tx, ty) -> Table's answer
+--     the table of a walk from (sx, sy) on map to (tx, ty) on gmap: Table
+--     with each end's OwnZone. Every caller (Nav/Walk.lua's searches,
+--     Nav/Travel.lua's estimates) asks this one, never Table with ZoneAt.
 --   Nav.danger.Table(level, startZone, goalZone) -> { [uiMapID] = 3 | 20 } | nil, signature
 --     every zone with levels whose multiplier is above 1 except startZone and
 --     goalZone (nil when none); signature "uiMap=mult,..." by uiMapID ("" for
@@ -77,6 +86,17 @@ local DANGEROUS_MULT = 3
 local FAR_MULT = 20   -- the other faction's towns' strength (Costs, hostile hubs)
 local STEP = 100      -- yards between the zones a straight walk looks at
 local ROAD_GAP = 20   -- a zone's road through counts as dangerous while the zone is at most this far above (#1972)
+-- A walk's end in a dangerous zone leaves that zone out only when no zone priced lower lies within EDGE yards of the
+-- end (looked at every EDGE_STEP yards out, in EDGE_DIRS directions).
+--
+-- Why: the routers' zone field is in 33 yd chunks and does not always follow the client's map. The west strip of
+-- Mulgore's Skywatcher Plateau reads as Desolace (lowest level 31): the guide's own "Skywatcher Plateau" point
+-- (Mulgore 30.5,8.2) lies 70 yd from Mulgore's field. A level 11 there sent to Perith Stormhoof (The Longwalkers,
+-- Palemane Rock) had Desolace left out as the walk's own zone and walked 2,249 yd through it into Shen'dralas and down
+-- its drop, not 2.9 km down through Mulgore. A player that close to safer ground steps out to it, so the zone is
+-- priced as any other there. Deep in a zone (a quest inside Moonglade at 15, Moonglade's neighbours above too)
+-- nothing changes. 150 yd is about 20 s of running, more than four chunks of the field.
+local EDGE, EDGE_STEP, EDGE_DIRS = 150, 50, 12
 
 local Danger = {}
 Nav.danger = Danger
@@ -130,6 +150,26 @@ function Danger.Mult(level, uiMapID)
 	return 1
 end
 
+local EDGE_COS, EDGE_SIN = {}, {}
+for i = 1, EDGE_DIRS do
+	local a = (i - 1) * 2 * math.pi / EDGE_DIRS
+	EDGE_COS[i], EDGE_SIN[i] = math.cos(a), math.sin(a)
+end
+
+function Danger.OwnZone(level, map, x, y)
+	local zone = Danger.ZoneAt(map, x, y)
+	if not zone or type(level) ~= "number" then return zone end
+	local m = Danger.Mult(level, zone)
+	if m <= 1 then return zone end
+	for r = EDGE_STEP, EDGE, EDGE_STEP do
+		for i = 1, EDGE_DIRS do
+			local z = Danger.ZoneAt(map, x + r * EDGE_COS[i], y + r * EDGE_SIN[i])
+			if z and z ~= zone and Danger.Mult(level, z) < m then return nil end
+		end
+	end
+	return zone
+end
+
 local cache, cacheLevel = {}, nil -- [startZone:goalZone] = { table | false, signature } at cacheLevel
 -- [a Table] = { [uiMapID] = DANGEROUS_MULT }: its zones far above, at most ROAD_GAP levels, whose road through
 -- counts as dangerous (Danger.Along's `road`).
@@ -159,6 +199,11 @@ function Danger.Table(level, startZone, goalZone)
 		cache[key] = e
 	end
 	return e[1] or nil, e[2]
+end
+
+function Danger.WalkTable(level, map, sx, sy, gmap, tx, ty)
+	if type(level) ~= "number" then return nil, "" end
+	return Danger.Table(level, Danger.OwnZone(level, map, sx, sy), Danger.OwnZone(level, gmap, tx, ty))
 end
 
 -- The zones the straight walks looked at, per map and chunk: the maps' zone

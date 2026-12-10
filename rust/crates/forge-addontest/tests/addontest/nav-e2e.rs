@@ -4484,6 +4484,9 @@ fn following_the_arrow_from_ashenvale_to_a_darkshore_goal_250_yd_over_the_border
 		r#"
 		w.faction = "Alliance"
 		w.race, w.raceName = "Human", "Human"
+		-- A level for both zones (Ashenvale 19+, Darkshore 10+), so zone danger plays no part: at the stub's level 1
+		-- the start's Ashenvale counts (x20, Darkshore x3 within 150 yd: Danger.OwnZone) and the walk skips the pass.
+		w.setLevel(20)
 		local G = stub.navNs.PathGrid
 		-- The walking maps' surface at (x, y) nearest height h: its height, or nil off the maps.
 		local function ground(c, x, y, h)
@@ -5781,4 +5784,71 @@ fn to_lua(v: &Value) -> String {
 		Value::Array(a) => format!("{{ {} }}", a.iter().map(to_lua).collect::<Vec<_>>().join(", ")),
 		Value::Object(o) => format!("{{ {} }}", o.iter().map(|(k, v)| format!("[{}] = {}", lua_string(k), to_lua(v))).collect::<Vec<_>>().join(", ")),
 	}
+}
+
+// A walk's own zone where a safer one is near (Nav/Danger.lua Danger.OwnZone; an upstream report of 2026-12-09 for
+// The Longwalkers, and a level 11 on Skywatcher Plateau the same day): the walking maps read the west strip of the
+// plateau as Desolace (lowest level 31), so at the guide's own "Skywatcher Plateau" point (Mulgore 30.5,8.2, the live
+// frame) the walk's start zone was Desolace, left out of the danger table, and a level 11 Tauren sent to Perith
+// Stormhoof at Palemane Rock (33.1,65.8) walked 2,249 yd through Desolace into Shen'dralas and down its drop. Mulgore
+// lies 70 yd off, so Desolace counts (x20) and the walk goes down through Mulgore: no yard of it deeper in Desolace or
+// Shen'dralas than the border strip (300 yd from Mulgore's field).
+#[test]
+fn zone_danger_a_level_11_on_skywatcher_plateau_walks_to_palemane_rock_through_mulgore_not_desolace() {
+	skip_unless_ready!();
+	let out = run(
+		r#"
+		w.setLevel(11)
+		w.faction = "Horde"
+		w.moveTo(1412, 30.5, 8.2)
+		w.z = nil
+		N.SetTarget(1412, 33.1, 65.8, "Perith Stormhoof", "e")
+		local _, tx, ty = N.GetTargetWorld()
+		local c = C.GetPlayerWorldPosition()
+		for _ = 1, 600 do aim() stub.advance(0.05) end
+		-- Is Mulgore's field within 300 yd of (x, y)? (rings every 25 yd, 16 directions)
+		local function nearMulgore(x, y)
+			for r = 0, 300, 25 do
+				for a = 0, 15 do
+					local t = a / 16 * 2 * math.pi
+					if E.ZoneAt(c, x + r * math.cos(t), y + r * math.sin(t)) == 1412 then return true end
+				end
+			end
+			return false
+		end
+		local r = { yards = 0, desolace = 0, deep = 0, shendralas = 0, legs = 0 }
+		for _, leg in ipairs(N.GetRouteGeometry().legs) do
+			r.legs = r.legs + 1
+			local pts = leg.pts
+			for i = 2, #pts do
+				local ax, ay, bx, by = pts[i - 1][2], pts[i - 1][3], pts[i][2], pts[i][3]
+				local d = dist(ax, ay, bx, by)
+				r.yards = r.yards + d
+				local n = math.max(1, math.ceil(d / 20))
+				for k = 0, n - 1 do
+					local s = (k + 0.5) / n
+					local x, y = ax + (bx - ax) * s, ay + (by - ay) * s
+					local z = E.ZoneAt(c, x, y)
+					if z == 1443 or z == 2652 then
+						if z == 1443 then r.desolace = r.desolace + d / n else r.shendralas = r.shendralas + d / n end
+						if not nearMulgore(x, y) then r.deep = r.deep + d / n end
+					end
+				end
+			end
+		end
+		for k, v in pairs(r) do r[k] = floor(v + 0.5) end
+		local _, px, py = C.GetPlayerWorldPosition()
+		r.startZone = E.ZoneAt(c, px, py) or false
+		r.goalZone = E.ZoneAt(c, tx, ty) or false
+		r.mult = N.danger.Mult(11, 1443)
+		r.own = N.danger.OwnZone and N.danger.OwnZone(11, c, px, py) or false
+		emit(r)"#,
+		true,
+	);
+	assert_eq!(out["startZone"], 1443, "the walking maps read the plateau's west strip as Desolace");
+	assert_eq!(out["mult"], 20, "Desolace (31) is far above level 11");
+	assert_eq!(out["own"], false, "Mulgore is 70 yd off: Desolace is not the walk's own zone");
+	assert!(f(&out["yards"]) > 1000.0, "the walk is drawn: {}", out["yards"]);
+	assert_eq!(out["deep"], 0, "no yard deeper in Desolace or Shen'dralas than the border strip");
+	assert!(f(&out["shendralas"]) < 200.0, "not through Shen'dralas and down its drop: {}", out["shendralas"]);
 }
