@@ -33,6 +33,9 @@
 --       docked, leaves in 0:40", untimed "Boat: average wait 2:55" (no
 --       countdown, since nothing has timed the loop); nil for an unknown id
 --   Transit.Riding(now) -> { kind, route, dock, arriveIn } | nil   (dock: its name to show)
+--       nil once the player is off it: no sample on its track for ABOARD_GAP
+--       and not carried (a jump off the zeppelin before its tower), though the
+--       ride's record waits RIDE_GAP for more samples to time the loop
 --   Transit.Carried() -> true while something the game gives no taxi for
 --       carries the player (the skycutter from Zephras Isle to Dalaran): their
 --       position moves at least CARRY_YARDS a sample with no speed of their
@@ -68,6 +71,7 @@ local NEAR, NEAR_LIFT = 40, 10 -- yd: a position this close to a moving leg is o
 local AGREE, AGREE_LIFT = 8000, 2000 -- ms: phase offsets this close are one transport
 local CLEAR_LEAD = 1.25      -- the winning route's support over the runner-up's
 local RIDE_GAP = 30000       -- ms: no matching sample for this long ends a ride
+local ABOARD_GAP = 3000      -- ms: Transit.Riding: no matching sample for this long, and not carried, is off the ride
 local FIT_EVERY = 10         -- samples between fits during a ride
 local MAX_SAMPLES = 300      -- per route and ride
 local QUIET = 600            -- s: a repeat of your own sighting this recent is routine
@@ -682,6 +686,10 @@ function Transit.Riding(now)
 	local id = ride and ride.announced
 	local route = id and routes[id]
 	if not route then return nil end
+	-- Off it: the record waits RIDE_GAP for its timing, but every reader asks "aboard now" (the travel planner's
+	-- early disembark, the walk's floor reads, the arrival alert, the On the way lines). It said yes for 30 s
+	-- after a jump off the zeppelin over Orgrimmar's gate, and the route stayed on the ride (report 2026-12-10).
+	if Transit.Now() * 1000 - ride.last > ABOARD_GAP and not Transit.Carried() then return nil end
 	now = now or Transit.Now()
 	local anchor = anchorOf(id, now)
 	if not anchor then return nil end

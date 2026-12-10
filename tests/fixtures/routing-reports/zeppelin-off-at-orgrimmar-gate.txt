@@ -1,0 +1,89 @@
+HopHopQuest routing report
+Player actions vs plan: 4 in the last 24 · 4 your choice
+  Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
+Last player actions, oldest first (the last 4 shown):
+  15:15:47 (66:20 ago) · accept · your choice · quest 628 entered the log and HopHopQuest's auto-accept did not take it (you took it by hand, or an item or the game started it). Not due yet: the route plans it (a guide of the route takes it, works it or hands it in), so taking it now is your choice and the route keeps it. · you (a click)
+  15:56:15 (25:52 ago) · accept · your choice · quest 2945 entered the log and HopHopQuest's auto-accept did not take it (you took it by hand, or an item or the game started it). Not due yet: the route plans it (a guide of the route takes it, works it or hands it in), so taking it now is your choice and the route keeps it. · you (a click)
+  16:11:02 (11:05 ago) · guide · your choice · you opened guide lookup/handin/gnomeregan by hand. The route's own next guide is none. The route keeps the guide you opened. · you (a click) via Core/Engine.lua:14767 OpenTab < Lookup/Guide.lua:1735 < Dungeons/Handin.lua:1189 open
+  16:21:52 (15 s ago) · act · your choice · you recalibrated the guide to your quest log by hand. The route takes it as your word. · you (a click) via Core/PlayerLog.lua:159 Note < Core/PlayerLog.lua:243 < UI/GuideFrameMenu.lua:139 onClick
+Quest timeline: 6 lines · 2 accepted (3 by hand) · 2 progress · 1 ready · 1 hand-in · 0 left the log
+Quest timeline, oldest first (all kept):
+  15:15:45 (66:22 ago) · turnin · quest 577 handed in by hand · 1442 XP
+  15:15:47 (66:20 ago) · accepted · quest 628 accepted by hand, or started by an item or the game · your choice
+  15:56:15 (25:52 ago) · accepted · quest 2945 accepted by hand, or started by an item or the game · your choice
+  16:02:33 (19:34 ago) · progress · quest 2841 · item 1/1 · 1/1 Thermaplugg's Safe Combination
+  16:03:25 (18:42 ago) · progress · quest 2841 · item 1/1 · 1/1 Rig Blueprints
+  16:03:25 (18:42 ago) · ready · quest 2841 · every objective done, ready to hand in
+Arrow source: the guide's own next goal
+Arrow target: Turn in “Rig Wars” · Orgrimmar (map 1454 @75.70,25.20 live) · 681 yd straight, 122 s (2:02) by the travel planner
+Arrow state: instruction · 242 yd to the next point of its route
+Guide goal: step 1 goal 1 (turnin, quest 2841) · Turn in “Rig Wars” · Orgrimmar (map 1454 @75.70,25.20 live) · 681 yd straight, 122 s (2:02) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 1 goal 1 (turnin, quest 2841) · THE ARROW FOLLOWS THIS
+Guide window banner: none
+Arrow changes, oldest first (the last 40 kept):
+  14:29:04 (113:10 ago) · the guide's own next goal · Collect Workshop Key · Dun Morogh (map 1426 @22.00,38.70 live) · step 2 (guide step 4) goal 1 · because the guide moved to step 4 after the guide changed: from no guide to lookup/pickup/gnomeregan, the addon on its own, from Core/Engine.lua:27643 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235 · announced 2 times, last 113:10 ago
+  14:29:05 (113:03 ago) · the guide's own next goal · Collect Workshop Key · Dun Morogh (map 1426 @22.00,38.70 live) · step 1 goal 1 · because the guide moved to step 1 after the guide changed: from lookup/pickup/gnomeregan to lookup/pickup/gnomeregan, the addon on its own, from Core/Engine.lua:14797 ReloadTab < Lookup/Guide.lua:1776 < Lookup/Guide.lua:1803 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  15:14:33 (67:34 ago) · a goal picked by a row, a click or a waypoint key · Turn in “Some Assembly Required” · Stranglethorn Vale (map 1434 @28.20,77.60 live) · step 2 (guide step -2) goal 577 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235 · announced 5 times, last 66:59 ago
+  15:15:45 (66:22 ago) · the guide's own next goal · Collect Workshop Key · Dun Morogh (map 1426 @22.00,38.70 live) · step 1 goal 1 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  15:43:03 (39:04 ago) · no arrow · because the guide moved to step nil · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  16:11:02 (11:05 ago) · the guide's own next goal · Turn in “Rig Wars” · Orgrimmar (map 1454 @75.70,25.20 live) · step 1 goal 1 · because the guide moved to step 1 after the guide changed: from lookup/pickup/gnomeregan to lookup/handin/gnomeregan, you (a click), from Core/Engine.lua:14767 OpenTab < Lookup/Guide.lua:1735 < Dungeons/Handin.lua:1189 open · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  16:12:58 (9:09 ago) · no arrow · because the guide moved to step nil · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  16:12:59 (9:08 ago) · the guide's own next goal · Turn in “Rig Wars” · Orgrimmar (map 1454 @75.70,25.20 live) · step 1 goal 1 · because the guide moved to step 1 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+Who moved things: guide changes: 1 by you (a click), 2 by the addon on its own · step changes: 1 by you (a click), 5 by the addon on its own
+Guide changes, oldest first (the last 40 kept):
+  14:29:01 (113:10 ago) · from no guide to lookup/pickup/gnomeregan · the addon on its own via Core/Engine.lua:27643
+  14:29:04 (113:03 ago) · from lookup/pickup/gnomeregan to lookup/pickup/gnomeregan · the addon on its own via Core/Engine.lua:14797 ReloadTab < Lookup/Guide.lua:1776 < Lookup/Guide.lua:1803
+  16:11:02 (11:05 ago) · from lookup/pickup/gnomeregan to lookup/handin/gnomeregan · you (a click) via Core/Engine.lua:14767 OpenTab < Lookup/Guide.lua:1735 < Dungeons/Handin.lua:1189 open
+Step changes, oldest first (the last 40 kept):
+  14:29:01 (113:10 ago) · lookup/pickup/gnomeregan: no step to guide step 4 · the addon on its own via Core/Engine.lua:14366 < Core/Engine.lua:14675 < Core/Engine.lua:27644
+  14:29:04 (113:03 ago) · lookup/pickup/gnomeregan: guide step 4 to guide step 1 · the addon on its own via Core/Engine.lua:14366 < Core/Engine.lua:14675 < Core/Engine.lua:14798 ReloadTab
+  15:43:03 (39:04 ago) · lookup/pickup/gnomeregan: guide step 1 to no step · the addon on its own via Core/Engine.lua:14366 < Core/Engine.lua:14675 < Core/Engine.lua:14706
+  16:11:02 (11:05 ago) · lookup/handin/gnomeregan: no step to guide step 1 · you (a click) via Core/Engine.lua:14366 < Core/Engine.lua:14675 < Core/Engine.lua:14772 OpenTab
+  16:12:58 (9:09 ago) · lookup/handin/gnomeregan: guide step 1 to no step · the addon on its own via Core/Engine.lua:14366 < Core/Engine.lua:14675 < Core/Engine.lua:14706
+  16:12:59 (9:08 ago) · lookup/handin/gnomeregan: no step to guide step 1 · the addon on its own via Core/Engine.lua:14366 < Core/Engine.lua:14675 < Core/Engine.lua:14706
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Autopilot on · level-range guide no · places shown: 0
+Next stop latest look: 11 s ago · off
+Course: log on, claims on (one planner at a time holds the arrow)
+Course standing: lookup/handin/gnomeregan is in at level 39 (guide levels ? to ?), leads here: fits
+Course decisions: the last 4, newest first (the log keeps 32)
+  15:15:46 player aim released: went back to the guide: the line went
+      wrote: the arrow and the step went back to the guide's live step
+  15:14:43 player aim done quest 577: clicked a line
+      wrote: step -2, quest 577, goal turnin, 42.766762555087 yd away
+  15:14:33 player aim done quest 577: clicked a line
+      wrote: step -2, quest 577, goal turnin, 43.095421947614 yd away
+  16:21:52 reorder kept: this guide keeps its own order (not a leveling guide) (7599 polls in a row)
+Step reorder: on · live step 1 · on screen the live step · this guide keeps its own order (not a leveling guide)
+Arrow follows: the guide's own next goal
+Recalibrate: pressed 1 time this session · last 15 s ago
+Level pace: level 39, 11.5% into it · 352 XP/h now, 2247 for the session · 215h 21m to level at that rate · 0.0% rested
+Autopilot: on
+Route advice: off · card is quiet: Autopilot decides (Hands off with Autopilot)
+On the way: 0 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+Autopilot ignores: 553 · no guide of the route takes them (quests you took by hand)
+Build stamp: e82b9184a8
+HopHopQuest 0.4.5 Beta · client 1.60.1 (71346) · enUS
+Tauren Druid · level 39 (11%) · Horde
+Guide: Gnomeregan: hand in the quests (lookup/handin/gnomeregan) · pack Lookup
+Step 1 of 1 (guide step 1): Nogg
+[>] Turn in “Rig Wars” · quest 2841 · npc 3412 · map 1454 @75.70,25.20 live
+[ ] Turned in inside the dungeon: “Grime-Encrusted Ring”
+Arrow: Turn in “Rig Wars” · 681 yd
+Where: Orgrimmar, Orgrimmar · map 1454 @52.49,89.10 live · z 25 · height zero
+Routes: balanced
+Travel: Take the zeppelin to Orgrimmar 4:27 · Walk to Orgrimmar 0:49 · Walk to Orgrimmar 0:21 · Turn in “Rig Wars” 1:55
+Walked where the map says blocked: map 1420 @62.00,75.66 live (1 steps) · map 1420 @62.06,70.50 live (1 steps) · map 1434 @31.07,28.88 live (1 steps) · map 1434 @28.03,77.01 live (2 steps)
+While here: none · radius 180 yd · hand-ins 20 s · 0 candidates · no candidates
+Errors: none
+Quest log 20/40: 535 done, 1240 done, 2945 done, 2841 done, 676 0/2, 553 1/3, 6521 0/1, 1221 3/4, 1113 0/1, 1049 0/1, 1048 0/4, 93644 done, 638 done, 628 0/1, 584 0/2, 196 0/1, 97332 done, 95789 0/1, 95791 0/2, 1106 done
+Log: the last 5 debug lines, oldest first, each with its clock time
+> 15:14:33 Arrival: no player height from the game (zero): a point with a height is reached by map distance
+> 15:15:46 auto-accept left 628 (detail 2495): no accept here after step 1 (a guide of the route works or hands it in, but none takes it here) · quest 628: not taken · level 38 from 31, you are 39 · prerequisites: 577 handed in (one of them is enough) · the rule: open
+> 15:56:14 auto-accept left 2945 (detail nil): no guide placed · quest 2945: not taken · level 34 from 28, you are 39 · prerequisites: none · the rule: open
+> 16:11:03 Walk: the last steps here aren't mapped (the walk ends short of its goal's floor, or none was found)

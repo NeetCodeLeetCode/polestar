@@ -55,6 +55,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `route-advice-keep-is-kept` | A quest the player chose Keep it for is never advised again. |
 | `route-advice-spares-finished-fresh-and-mostly-done` | Route advice never tells the player to abandon a finished quest, a quest taken in the last 10 minutes or a quest more than half done. |
 | `route-advice-acts-only-when-told` | While a Route advice card is up, no quest leaves the log unless the player abandoned or finished it. |
+| `ride-ends-when-off` | A boat, zeppelin, airship or tram leg ends at its landing, or once the player is off it: 5 s on dry ground, moving or standing, neither carried nor on it by `Transit.Riding`. `Transit.Riding` says no 3 s after the player leaves the ride's track. A target set again or changed on the way keeps the ride, and the way on is planned at its landing (`Travel.KeepRide`). The tests are in `travel.rs` and `nav-transit.rs`. The report rule of the same name reads a pasted report. |
 
 | `no-quick-line-release` | The arrow does not let go of a line in the 3 seconds after it took it while its work is open, the live step is the same and the player did nothing. |
 | `no-refusal-storm` | A planner does not ask the Course again and again while another planner holds the arrow: three refusals of one planner by the same holder in 10 seconds break it. |

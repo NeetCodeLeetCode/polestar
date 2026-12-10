@@ -518,6 +518,44 @@ fn review_p3_14_riding_one_car_of_a_two_car_lift_the_next_stop_is_that_car_s_lan
 	assert_eq!(out[0], json!(["bottom", 3]), "car 2 descends to the bottom; car 1 reaches the top at the same moment");
 }
 
+// Every reader of Transit.Riding asks "aboard now" (the travel planner's early disembark, the walk's floor reads, the
+// arrival alert, the On the way lines). Off the car, its ride's record still waits RIDE_GAP (30 s) for samples to time
+// the loop, but Riding says no once ABOARD_GAP (3 s) passes with no sample on its track and nothing carrying the player
+// (routing report of 2026-12-10: off the zeppelin over Orgrimmar's gate, the route kept the ride).
+#[test]
+fn off_the_car_riding_says_no_within_seconds_though_the_ride_s_record_waits_for_its_timing() {
+	let out = emitted(&RunAddon {
+		addons: vec![transit()],
+		login: true,
+		script: format!(
+			"{TWO_CARS}{}",
+			r#"
+			local function nowMs() return T.Now() * 1000 end
+			local EPOCH = nowMs() - 5000
+			local off = false
+			function UnitPosition()
+				if off then return 300, 300, 0, 0 end
+				local p = (nowMs() - EPOCH) % 30000
+				local z
+				if p < 5000 then z = 0 elseif p < 15000 then z = 100 * (p - 5000) / 10000
+				elseif p < 20000 then z = 100 else z = 100 * (1 - (p - 20000) / 10000) end
+				return 20, 0, z, 0
+			end
+			stub.advance(22)
+			local r = { on = T.Riding() ~= nil }
+			off = true
+			stub.advance(1)
+			r.step = T.Riding() ~= nil
+			stub.advance(4)
+			r.off = T.Riding() ~= nil
+			emit(r)
+		"#
+		),
+		..Default::default()
+	});
+	assert_eq!(out[0], json!({ "on": true, "step": true, "off": false }), "aboard, a second off it, then off it for good");
+}
+
 const SHARE_TAIL: &str = r#"
 HopHopQuest.Set("nav.shareTransit", true)
 FIRED = {}

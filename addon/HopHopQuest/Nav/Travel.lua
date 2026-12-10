@@ -3217,6 +3217,7 @@ function Travel.Replan(now)
 		dirty = true
 		return
 	end
+	if Travel.KeepRide() then return end
 	local C = ns.Compat
 	if not now and C and C.InCombat and C.InCombat() then
 		dirty = dirty or true
@@ -4462,6 +4463,7 @@ function Travel.SkipLeg()
 		skipped.transports[leg.transport] = true
 	end
 	skipFor = Nav.GetTarget()
+	boarded = false -- the player's word: no ride for Travel.KeepRide to keep
 	Travel.Replan()
 	return true
 end
@@ -4617,9 +4619,14 @@ function board.clear(leg)
 end
 
 -- Update dock boarding and catch early disembarks (#4595): swimming past
--- BOARD or after departure, walking past LEAVE inland under own power, or
--- running on dry ground past 5 s without being carried or riding.
-function board.check(leg, d)
+-- BOARD or after departure, walking past LEAVE inland under own power, or,
+-- once under way, 5 s on dry ground without being carried or riding, moving
+-- or standing: a zeppelin left over Orgrimmar's gate, the player standing
+-- there, kept the ride and its arrow at the tower (report 2026-12-10). On a
+-- moving ride a player who stands is carried, so standing counts only where
+-- they stay put (within 2 yd), apart from Transit's own sampling. Past its
+-- deadline the ride is over too.
+function board.check(leg, d, pc, px, py)
 	local C, X = ns.Compat, ns.Transit
 	local swimming = C and C.IsSwimming and C.IsSwimming() == true or false
 	local ownSpeed = C and C.GetPlayerSpeed and C.GetPlayerSpeed()
@@ -4637,12 +4644,16 @@ function board.check(leg, d)
 	end
 	local now = GetTime()
 	if now > board.deadline then
-		dirty = true
+		board.clear(leg)
 	elseif swimming and (leg.underway or d > BOARD) then
 		board.clear(leg)
 	elseif not leg.underway and d > LEAVE and not carried and not onRide and ownSpeed ~= nil and ownSpeed > 0 then
 		board.clear(leg)
-	elseif leg.underway and not swimming and not carried and not onRide and ownSpeed ~= nil and ownSpeed > 0 then
+	elseif leg.underway and not swimming and not carried and not onRide and ownSpeed ~= nil then
+		-- Standing, yet moved: the ride carries them. The 5 s start again where they stand now.
+		if ownSpeed == 0 and pc and (board.sc ~= pc or (px - board.sx) ^ 2 + (py - board.sy) ^ 2 > 4) then
+			board.sc, board.sx, board.sy, board.ownMove = pc, px, py, nil
+		end
 		if not board.ownMove then
 			board.ownMove = now
 		elseif now - board.ownMove >= 5 then
@@ -4786,12 +4797,14 @@ function Travel.Aim(pc, px, py)
 			elseif board.arrived(leg, pc, px, py) then
 				Travel.Behind(nil, leg.transport)
 				advance()
+				-- The target changed on the way (Travel.KeepRide): its way on from here.
+				if board.owed then board.owed, dirty = nil, true end
 			elseif kind == "hearth" or kind == "teleport" then
 				return "instruction", to.c, to.wx, to.wy
 			else
 				local from = leg.from
 				local d = yards(pc, px, py, from.c, from.wx, from.wy)
-				board.check(leg, d)
+				board.check(leg, d, pc, px, py)
 				-- Off the dock it boarded at, carried (Transit.Carried: moved with no speed of one's own) or past LEAVE:
 				-- under way (#3538). The leg says where it goes, the arrow aims at the far dock, and the time left is
 				-- the ride's own from here (its wait is over).
@@ -4816,6 +4829,39 @@ end
 local function riding()
 	local leg = legs and legs[ci]
 	return boarded and leg ~= nil and (leg.kind == "boat" or leg.kind == "zeppelin" or leg.kind == "airship" or leg.kind == "tram")
+end
+
+-- Aboard a ride under way (a boat, zeppelin, airship or tram off its dock or carried off by it, before its deadline),
+-- the ride is all the player can do until it lands. A new target, or none for a moment (a guide step that blinked),
+-- keeps it; the way on to the target is planned at the landing or once they are off it (board.owed). Planned from the
+-- deck, the route led back to the tower just left (report 2026-12-10). Without a target the ride is parked, not shown,
+-- and taken up again when a target comes within board.PARK seconds. -> true when the live route stays.
+board.PARK = 30
+function Travel.KeepRide()
+	local target, leg = Nav.GetTarget(), legs and legs[ci]
+	local X = ns.Transit
+	local aboard = riding() and (leg.underway or (X and X.Carried and X.Carried())) and GetTime() <= board.deadline
+	if aboard and not target then
+		board.parked = { legs = legs, ci = ci, since = legSince, progress = progressYards, at = GetTime() }
+		legs, ci, boarded, dirty, progressYards, board.ownMove, board.owed = nil, 1, false, false, nil, nil, nil
+		Travel.version = Travel.version + 1
+		ns.Fire("ROUTE_CHANGED", nil)
+		return true
+	end
+	local p = board.parked
+	board.parked = nil
+	if not aboard and target and p and not legs and GetTime() - p.at <= board.PARK and GetTime() <= board.deadline then
+		legs, ci, boarded, progressYards, legSince = p.legs, p.ci, true, p.progress, p.since
+		aboard = true
+		Travel.version = Travel.version + 1
+		ns.Fire("ROUTE_CHANGED", legs)
+	end
+	if not (aboard and target) then
+		board.owed = nil
+		return false
+	end
+	dirty, board.owed = false, true
+	return true
 end
 
 local function samePoint(a, b)
@@ -5065,7 +5111,7 @@ function Travel:Refresh()
 		local pc, px, py
 		if C and C.GetPlayerWorldPosition then pc, px, py = C.GetPlayerWorldPosition() end
 		if pc and leg.from and not board.arrived(leg, pc, px, py) then
-			board.check(leg, yards(pc, px, py, leg.from.c, leg.from.wx, leg.from.wy))
+			board.check(leg, yards(pc, px, py, leg.from.c, leg.from.wx, leg.from.wy), pc, px, py)
 		end
 	end
 	-- A quest timer or an escort started or ended: the Hearthstone and teleports
