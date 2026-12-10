@@ -101,12 +101,7 @@ local function zeroDiff(l)
 	return 17
 end
 
-local function greyLevel(l)
-	if l <= 5 then return 0 end
-	if l <= 39 then return l - floor(l / 10) - 5 end
-	if l <= 59 then return l - floor(l / 5) - 1 end
-	return l - 9
-end
+local greyLevel = ns.GreyLevel
 
 -- Rounded as the tools round (half up; no value here is negative).
 local function mobXP(plevel, mob, elite)

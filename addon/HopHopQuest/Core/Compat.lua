@@ -936,13 +936,8 @@ function Compat.GossipHasChat()
 end
 
 -- Classic grey level (no XP from quests at or below it), used when the
--- client gives no trivial range.
-local function greyLevel(level)
-	if level <= 5 then return 0 end
-	if level <= 39 then return level - 5 - math.floor(level / 10) end
-	if level <= 59 then return level - 1 - math.floor(level / 5) end
-	return level - 9
-end
+-- client gives no trivial range: ns.GreyLevel, the one copy.
+local greyLevel = ns.GreyLevel
 
 -- Whether a quest of level qlvl is grey (trivial) for a character of the
 -- given level. Forever's nameplates use C_QuestLog.GetTrivialRange() the

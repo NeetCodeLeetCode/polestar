@@ -20,7 +20,7 @@ local Rares = ns.Rares
 local serverTime = ns.Compat.Now
 local L = ns.L
 
-local type, ipairs, floor, abs, format = type, ipairs, math.floor, math.abs, string.format
+local type, ipairs, abs, format = type, ipairs, math.abs, string.format
 
 local LAYER = { rare = "rares.rare", treasure = "rares.treasure" }
 local SETTINGS = {
@@ -33,10 +33,7 @@ local NEAR = 1.5 -- spawns of one rare closer than this (map percent) share a pi
 -- The highest level that gives no experience (grey) for a player level.
 function Rares.GreyLevel(level)
 	if not level then return 0 end
-	if level <= 5 then return 0 end
-	if level <= 39 then return level - 5 - floor(level / 10) end
-	if level <= 59 then return level - 1 - floor(level / 5) end
-	return level - 9
+	return ns.GreyLevel(level)
 end
 
 local function rgb(name)
