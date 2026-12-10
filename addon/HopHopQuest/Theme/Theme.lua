@@ -2040,67 +2040,66 @@ local function textAgain(fs)
 end
 
 -- A face shipped in an addon's folder (HopHopQuest's own, a skin's, EllesmereUI's)
--- may not be loaded yet where the first string takes it, at the first login
--- of a session: the text set in it stays blank until it is set again (#4560).
--- So the strings that take such a face before its first frame is out set
--- their text again a frame later, once per face: the face is ready after
--- that, and strings that take it later are left alone. The client's own
--- fonts are always loaded. Font strings only: an edit box's text set again
--- would run its search.
--- Behind the loading screen of a login or reload that frame is not always
--- enough: the faces load while it shows, and at a first login most of the
--- guide window's text stayed blank until a tab switch set it again (#5293).
--- So every string that takes an addon's face before the loading screen goes
--- (LOADING_SCREEN_DISABLED, the first after the addon loads) is set again
--- once it has gone: a frame later, and once more Fonts.SETTLE seconds on.
-Fonts.ready = {} -- addon font file -> true: its first frame has passed
-Fonts.waiting = {} -- addon font file -> true: strings wait for it
-Fonts.strings = setmetatable({}, { __mode = "k" }) -- fontString -> true: its text to set again
-Fonts.queued = false
-Fonts.loading = true -- the loading screen the addon loaded behind has not gone yet
-Fonts.early = setmetatable({}, { __mode = "k" }) -- fontString -> true: took an addon face behind it
-Fonts.SETTLE = 1
-function Fonts.again()
-	Fonts.queued = false
-	for path in pairs(Fonts.waiting) do
-		Fonts.ready[path] = true
-		Fonts.waiting[path] = nil
+-- may not be loaded yet where a string takes it: at the first login after
+-- the game starts, and while a skin's face is first used. Text set in it then
+-- stays blank until it is set again (#4560), and it measures as blank (one
+-- line, no width), so a goal of two lines takes a row of one.
+-- The face is not always loaded a frame on (#4560's wait), nor a second
+-- after the loading screen (#5293's): after a game restart the guide window's
+-- Journey rows, its "Then:" lines and their numbers stayed blank for minutes,
+-- until a /reload. Text set again only where it changes (the times) drew.
+-- So there is one rule, Fonts.settle: every string in an addon's face
+-- (Fonts.faced, kept by Theme.SetFace) gets its text set again at each of
+-- Fonts.SETTLE's seconds after a loading screen goes or a face is first
+-- used, whenever it took that face. After each pass the windows that lay
+-- text out (Theme.OnChanged's listeners, Fonts.tell) measure anew. A new
+-- trigger while the passes run starts them over from the first.
+-- The client's own fonts are always loaded and are left alone.
+Fonts.SETTLE = { 0, 1, 3, 10, 30 }
+Fonts.faced = setmetatable({}, { __mode = "k" }) -- fontString -> true: it draws in an addon's face
+Fonts.seen = {} -- addon font file -> true: a string took it this session
+Fonts.at = nil -- index in Fonts.SETTLE of the pass due next, nil while none is
+
+-- One pass: the font strings of `set` get their text again, then the windows
+-- are told. Font strings only, unless `boxes`: an edit box's text set again
+-- would run its search (EllesmereUI's hand-over sets the boxes too, one the
+-- player is in left alone).
+function Fonts.drawAgain(set, boxes)
+	local any = false
+	for fs in pairs(set) do
+		if boxes or (fs.GetObjectType and fs:GetObjectType() == "FontString") then
+			textAgain(fs)
+			any = true
+		end
 	end
-	local waiting = Fonts.strings
-	Fonts.strings = setmetatable({}, { __mode = "k" })
-	for fs in pairs(waiting) do
-		if fs.GetObjectType and fs:GetObjectType() == "FontString" then textAgain(fs) end
-	end
+	if any and Fonts.tell then Fonts.tell(false) end
 end
-function Fonts.later(fs, path)
-	if type(path) ~= "string" or not path:find("^Interface\\AddOns\\") then return end
-	if Fonts.loading then Fonts.early[fs] = true end
-	if Fonts.ready[path] then return end
-	if not Fonts.queued then
-		if not (C_Timer and C_Timer.After) then return end
-		Fonts.queued = true
-		ns.After(0, Fonts.again)
-	end
-	Fonts.waiting[path] = true
-	Fonts.strings[fs] = true
+
+function Fonts.step()
+	local i = Fonts.at
+	if not i then return end
+	local gap = Fonts.SETTLE[i + 1] and Fonts.SETTLE[i + 1] - Fonts.SETTLE[i]
+	Fonts.at = gap and i + 1 or nil
+	if gap then ns.After(gap, Fonts.step) end
+	Fonts.drawAgain(Fonts.faced)
 end
--- The strings that took an addon face behind the loading screen, set again.
-function Fonts.afterLoading()
-	for fs in pairs(Fonts.early) do
-		if fs.GetObjectType and fs:GetObjectType() == "FontString" then textAgain(fs) end
-	end
-end
-function Fonts.loaded()
-	if not Fonts.loading then return end
-	Fonts.loading = false
+
+function Fonts.settle()
 	if not (C_Timer and C_Timer.After) then return end
-	ns.After(0, Fonts.afterLoading)
-	ns.After(Fonts.SETTLE, function()
-		Fonts.afterLoading()
-		Fonts.early = setmetatable({}, { __mode = "k" })
-	end)
+	local running = Fonts.at ~= nil
+	Fonts.at = 1
+	if not running then ns.After(Fonts.SETTLE[1], Fonts.step) end
 end
-if ns.RegisterEvent then ns.RegisterEvent("LOADING_SCREEN_DISABLED", Fonts.loaded) end
+
+-- A string took `path` (Theme.SetFace): kept while the face is an addon's.
+function Fonts.took(fs, path)
+	local addon = type(path) == "string" and path:find("^Interface\\AddOns\\") ~= nil
+	Fonts.faced[fs] = addon or nil
+	if not addon or Fonts.seen[path] then return end
+	Fonts.seen[path] = true
+	Fonts.settle()
+end
+if ns.RegisterEvent then ns.RegisterEvent("LOADING_SCREEN_DISABLED", Fonts.settle) end
 
 -- Keep a widget's typography when the face already matches (e.g. a colour
 -- refresh or a reused map pin). A missing font may return false or raise.
@@ -2108,16 +2107,20 @@ if ns.RegisterEvent then ns.RegisterEvent("LOADING_SCREEN_DISABLED", Fonts.loade
 function Theme.SetFace(fs, path, size, flags)
 	Theme.OwnFont(fs)
 	local current, height, outline = fs:GetFont()
-	if current == path and height == size and (outline or "") == (flags or "") then return false end
+	if current == path and height == size and (outline or "") == (flags or "") then
+		Fonts.took(fs, path)
+		return false
+	end
 	local fallback = gameFont()
 	if path ~= fallback then
 		local ok, loaded = pcall(fs.SetFont, fs, path, size, flags)
 		if ok and loaded then
-			Fonts.later(fs, path)
+			Fonts.took(fs, path)
 			return true
 		end
 	end
 	fs:SetFont(fallback, size, flags)
+	Fonts.took(fs, fallback)
 	return true
 end
 
@@ -3285,6 +3288,8 @@ local function tell(live)
 	end
 end
 
+Fonts.tell = tell
+
 local livePending, liveFrame, liveRun = false, nil, nil
 local liveChanged -- the palette names the live repaint running changed
 
@@ -3393,7 +3398,7 @@ function Theme.Refresh()
 		retextQueued = true
 		ns.After(0, function()
 			retextQueued = false
-			for fs in pairs(fonted) do textAgain(fs) end
+			Fonts.drawAgain(fonted, true)
 		end)
 	end
 	tell(false)
