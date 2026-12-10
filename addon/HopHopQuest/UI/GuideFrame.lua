@@ -4872,6 +4872,8 @@ GF.Part(function(GF)
 		-- Drawn anew after a full refresh; a live repaint (a slider dragged)
 		-- recolours its parts where they stand (W.Color).
 		Theme.OnChanged(function() if ns.IsLoggedIn() then GF.Render() end end, true)
+		-- A face that loaded late (Theme's Fonts.settle): the rows measured while it drew blank are measured again.
+		Theme.OnFontsLoaded(function() if ns.IsLoggedIn() and F and F:IsShown() then GF.Layout() end end)
 	end
 
 	---------------------------------------------------------------------------

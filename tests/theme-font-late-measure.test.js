@@ -100,6 +100,44 @@ emit({ blank = blank, drawn = { drawn[early], drawn[late] } })`,
 	assert.deepEqual(out.drawn, ['Walk to the lift', 'Follow the path out'], 'once it loaded both drew');
 });
 
+// A string in a hidden window is not set again at each pass (hundreds of them made garbage for nothing). It is
+// marked, and drawn the next time its text is set, even to the same text, as a window does when it shows.
+test('a string hidden while its face loaded draws once its window sets its text on show', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['HopHopQuest'],
+		script: `
+local T = HopHopQuest.Theme
+local gone
+local drawn, sets = {}, 0
+local function loaded() return gone ~= nil and stub.now >= gone + 5 end
+local window = CreateFrame("Frame", nil, UIParent)
+window:Hide()
+local fs = window:CreateFontString()
+local setText = fs.SetText
+fs.SetText = function(self, t, ...)
+	sets = sets + 1
+	setText(self, t, ...)
+	drawn[self] = loaded() and t or ""
+end
+HopHopQuest.Set("ui.font", "inter")
+T.Font(fs, "body")
+fs:SetText("Walk to the zeppelin tower")
+stub.fire("PLAYER_LOGIN")
+stub.fire("PLAYER_ENTERING_WORLD", true, false)
+gone = stub.now
+stub.fire("LOADING_SCREEN_DISABLED")
+for _ = 1, 40 do stub.advance(1) end
+local hiddenSets, hidden = sets, drawn[fs]
+window:Show()
+fs:SetText("Walk to the zeppelin tower")
+emit({ face = (fs:GetFont()), hiddenSets = hiddenSets, hidden = hidden, shown = drawn[fs] })`,
+	}).emitted;
+	assert.match(out.face, /^Interface\\AddOns\\/, 'the string draws in an addon face');
+	assert.equal(out.hidden, '', 'hidden, it was not set again by the passes and stood blank');
+	assert.equal(out.shown, 'Walk to the zeppelin tower', 'set to the same text on show, it draws');
+});
+
 // One door: a string takes a font through Theme.SetFace (or Theme.Font, which uses it), so a string in an addon's
 // face is one the passes above set again. A bare :SetFont( in the addon's Lua fails here until it goes through
 // Theme.SetFace or is listed in KNOWN with its reason. Translation addons and bundled libraries are not scanned.

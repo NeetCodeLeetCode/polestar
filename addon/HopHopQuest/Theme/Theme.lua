@@ -2051,28 +2051,47 @@ end
 -- So there is one rule, Fonts.settle: every string in an addon's face
 -- (Fonts.faced, kept by Theme.SetFace) gets its text set again at each of
 -- Fonts.SETTLE's seconds after a loading screen goes or a face is first
--- used, whenever it took that face. After each pass the windows that lay
--- text out (Theme.OnChanged's listeners, Fonts.tell) measure anew. A new
--- trigger while the passes run starts them over from the first.
+-- used, whenever it took that face. After each pass the windows that measure
+-- their text (Theme.OnFontsLoaded) lay it out anew. A new trigger while the
+-- passes run starts them over from the first.
 -- The client's own fonts are always loaded and are left alone.
 Fonts.SETTLE = { 0, 1, 3, 10, 30 }
 Fonts.faced = setmetatable({}, { __mode = "k" }) -- fontString -> true: it draws in an addon's face
 Fonts.seen = {} -- addon font file -> true: a string took it this session
 Fonts.at = nil -- index in Fonts.SETTLE of the pass due next, nil while none is
+Fonts.listeners = {} -- fn() after each pass (Theme.OnFontsLoaded)
+Fonts.stale = setmetatable({}, { __mode = "k" }) -- fontString -> true: hidden at a pass, set again at its next SetText
 
--- One pass: the font strings of `set` get their text again, then the windows
--- are told. Font strings only, unless `boxes`: an edit box's text set again
--- would run its search (EllesmereUI's hand-over sets the boxes too, one the
--- player is in left alone).
+-- fn() after a pass that set strings in an addon's face again: a window that
+-- sizes rows by their text measures it anew (the guide window's layout).
+function Theme.OnFontsLoaded(fn)
+	if type(fn) == "function" then Fonts.listeners[#Fonts.listeners + 1] = fn end
+end
+
+-- One pass: the font strings of `set` that show get their text again, then
+-- the windows that measure text are told. One hidden is marked stale instead
+-- (Fonts.stale): its text is set again at its next SetText, mostly its window
+-- filling it on show with the same text, which alone would not draw it, or at
+-- the next pass if it shows by then. Setting hundreds of hidden strings again
+-- each pass made garbage for nothing. Font strings only, unless `boxes`: an
+-- edit box's text set again would run its search (EllesmereUI's hand-over
+-- sets every string and box again, one the player is in left alone).
 function Fonts.drawAgain(set, boxes)
 	local any = false
 	for fs in pairs(set) do
-		if boxes or (fs.GetObjectType and fs:GetObjectType() == "FontString") then
+		if boxes or (fs.GetObjectType and fs:GetObjectType() == "FontString" and fs:IsVisible()) then
+			Fonts.stale[fs] = nil
 			textAgain(fs)
 			any = true
+		elseif fs.GetObjectType and fs:GetObjectType() == "FontString" then
+			Fonts.stale[fs] = true
 		end
 	end
-	if any and Fonts.tell then Fonts.tell(false) end
+	if not any then return end
+	for i = 1, #Fonts.listeners do
+		local ok, err = pcall(Fonts.listeners[i])
+		if not ok and geterrorhandler then geterrorhandler()(err) end
+	end
 end
 
 function Fonts.step()
@@ -2281,6 +2300,10 @@ end
 -- New text in another script than the font drawn (a name in Chinese, #353):
 -- the string is painted again for it.
 local function retext(fs)
+	if Fonts.stale[fs] then
+		Fonts.stale[fs] = nil
+		textAgain(fs)
+	end
 	local role = fonted[fs]
 	if role and (Theme.ScriptFont(fs:GetText()) or false) ~= scripted[fs] then paintFont(fs, role) end
 	Dot.undo(fs)
@@ -3287,8 +3310,6 @@ local function tell(live)
 		end
 	end
 end
-
-Fonts.tell = tell
 
 local livePending, liveFrame, liveRun = false, nil, nil
 local liveChanged -- the palette names the live repaint running changed
