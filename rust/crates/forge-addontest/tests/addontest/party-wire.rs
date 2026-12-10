@@ -1,14 +1,17 @@
-//! Quests/PartyWire.lua (fork): party sync talks to members who still run Polestar (the old prefix) and tells builds
+//! Quests/PartyWire.lua (fork): party sync talks to members who still run the addon under its old name (the old prefix) and tells builds
 //! apart. Against the fake client (tests/lua/stub_world.lua, tests/lua/stub_party.lua), as party.rs.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const FILES: &[&str] = &["Core/Core.xml", "Core/ForkFlags.lua", "Quests/PartyWire.lua", "Quests/Party.lua"];
+// The prefix the addon's old name sends on (Quests/PartyWire.lua Wire.LEGACY).
+const OLD: &str = "Polestar"; // rename:keep
 const ON: &str = "HopHopQuestDB = { schema = 1, settings = { party = { share = true, show = true } } }";
 
 const HELPERS: &str = r#"
 local P, W, p, w = HopHopQuest.Party, HopHopQuest.PartyWire, stub.party, stub.world
+local OLD = W.LEGACY
 -- What went out since the last look: "prefix text", the unit messages left out unless `units`.
 local function sent(units)
 	local out = {}
@@ -39,34 +42,34 @@ fn live(script: &str) -> Vec<Value> {
 	})
 }
 
-// A friend on Polestar says hello on "Polestar": heard, answered on both prefixes, their counts show, one notice.
+// A friend on the old name says hello on the old prefix: heard, answered on both prefixes, their counts show, one notice.
 #[test]
-fn party_a_friend_on_polestar_is_heard_answered_and_shown() {
+fn party_a_friend_on_the_old_name_is_heard_answered_and_shown() {
 	let out = live(
 		r#"
 stub.messages = {}
 p.join("Ana")
 stub.advance(7)
 sent()
-p.receive("Ana-TestRealm", "1H|0.4.5", "PARTY", "Polestar")
+p.receive("Ana-TestRealm", "1H|0.4.5", "PARTY", OLD)
 stub.advance(7)
 emit(sent())
-p.receive("Ana-TestRealm", "1|33:3/8", "PARTY", "Polestar")
+p.receive("Ana-TestRealm", "1|33:3/8", "PARTY", OLD)
 stub.advance(1)
 emit(counts())
 emit(stub.messages)
-emit(C_ChatInfo.IsAddonMessagePrefixRegistered("Polestar"))"#,
+emit(C_ChatInfo.IsAddonMessagePrefixRegistered(OLD))"#,
 	);
 	let went: Vec<&str> = out[0].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
 	assert!(went.contains(&"HopHopQuest 1R|33:0/8"), "{went:?}");
-	assert!(went.contains(&"Polestar 1R|33:0/8"), "the snapshot also goes where the friend reads: {went:?}");
+	assert!(went.contains(&format!("{OLD} 1R|33:0/8").as_str()), "the snapshot also goes where the friend reads: {went:?}");
 	assert_eq!(out[1], json!(["Ana 33:3/8"]));
-	let said = out[2].as_array().unwrap().iter().filter(|m| m.as_str().unwrap().contains("runs Polestar, not HopHopQuest")).count();
+	let said = out[2].as_array().unwrap().iter().filter(|m| m.as_str().unwrap().contains(&format!("runs {OLD}, not HopHopQuest"))).count();
 	assert_eq!(said, 1, "{:?}", out[2]);
 	assert_eq!(out[3], true);
 }
 
-// Our hello goes on both prefixes, so a friend on Polestar hears it; with nobody on Polestar the rest stays on ours.
+// Our hello goes on both prefixes, so a friend on the old name hears it; with nobody there the rest stays on ours.
 #[test]
 fn party_the_hello_goes_on_both_prefixes_the_rest_on_ours_alone() {
 	let out = live(
@@ -78,42 +81,42 @@ p.receive("Ana-TestRealm", "1R|33:1/8")
 stub.advance(7)
 emit(sent())"#,
 	);
-	assert_eq!(out[0], json!(["HopHopQuest 1H|0.1.0-test", "Polestar 1H|0.1.0-test"]));
+	assert_eq!(out[0], json!(["HopHopQuest 1H|0.1.0-test", format!("{OLD} 1H|0.1.0-test")]));
 	let went: Vec<&str> = out[1].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
 	assert!(!went.is_empty() && went.iter().all(|t| t.starts_with("HopHopQuest ")), "{went:?}");
 }
 
-// A member on HopHopQuest sends on "Polestar" too while a Polestar friend is in the party: that copy is not read twice.
+// A member on HopHopQuest sends on the old prefix too while a friend on the old name is in the party: that copy is not read twice.
 #[test]
-fn party_a_hophopquest_member_s_copy_on_polestar_is_dropped() {
+fn party_a_hophopquest_member_s_copy_on_the_old_prefix_is_dropped() {
 	let out = live(
 		r#"
 p.join("Ana")
 stub.advance(7)
 p.receive("Ana-TestRealm", "1S|33:4/8")
-p.receive("Ana-TestRealm", "1S|33:4/8", "PARTY", "Polestar")
-p.receive("Ana-TestRealm", "1|33:5/8", "PARTY", "Polestar")
+p.receive("Ana-TestRealm", "1S|33:4/8", "PARTY", OLD)
+p.receive("Ana-TestRealm", "1|33:5/8", "PARTY", OLD)
 stub.advance(1)
 emit(counts())"#,
 	);
-	assert_eq!(out[0], json!(["Ana 33:4/8"]), "the copy on Polestar is not read");
+	assert_eq!(out[0], json!(["Ana 33:4/8"]), "the copy on the old prefix is not read");
 }
 
-// The switch off: Polestar's prefix is neither read nor sent on.
+// The switch off: the old prefix is neither read nor sent on.
 #[test]
 fn party_the_switch_off_keeps_to_hophopquest() {
 	let out = live(
 		r#"
-HopHopQuest.Set("fork.partyPolestar", false)
+HopHopQuest.Set("fork.partyOldName", false)
 p.join("Ana")
 stub.advance(7)
 emit(sent())
-p.receive("Ana-TestRealm", "1S|33:3/8", "PARTY", "Polestar")
+p.receive("Ana-TestRealm", "1S|33:3/8", "PARTY", OLD)
 stub.advance(1)
 emit(counts())"#,
 	);
 	assert_eq!(out[0], json!(["HopHopQuest 1H|0.1.0-test"]));
-	assert!(out[1] == json!([]) || out[1] == json!({}), "nothing read from Polestar: {}", out[1]);
+	assert!(out[1] == json!([]) || out[1] == json!({}), "nothing read from the old prefix: {}", out[1]);
 }
 
 // The build rides after the version on "2U|", marked "b=": a reader that stops at the version reads the same version.

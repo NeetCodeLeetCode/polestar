@@ -3434,9 +3434,9 @@
    ]
   },
   {
-   "id": "fork.partyPolestar",
+   "id": "fork.partyOldName",
    "kind": "toggle",
-   "label": "Party sync with friends on Polestar",
+   "label": "Party sync with friends on the old addon name",
    "at": [
     "My features > Guide window and tools"
    ]

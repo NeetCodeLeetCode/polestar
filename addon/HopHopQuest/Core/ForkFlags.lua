@@ -288,9 +288,11 @@ Fork.Add({ id = "questItemCleanup", group = "window", order = 48, label = L["Cle
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })
-Fork.Add({ id = "partyPolestar", group = "window", order = 49, label = L["Party sync with friends on Polestar"],
+-- rename:keep-start (the help names the addon's old name, which players know)
+Fork.Add({ id = "partyOldName", group = "window", order = 49, label = L["Party sync with friends on the old addon name"],
 	help = L["Party sync also talks to party members who still run Polestar, the addon's old name. You see their progress, they see yours, and the group waits for them as for anyone. Off: only party members on HopHopQuest."],
 	search = "party, group, sync, friend, polestar, old name, together, duo, progress" })
+-- rename:keep-end
 Fork.Add({ id = "bestSettings", group = "routing", order = 9, label = L["Best settings button"],
 	help = L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."],
 	search = "best settings, preset, one click, recommended, fastest, autopilot, mix, routing switches, reset routing" })

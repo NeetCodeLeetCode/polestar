@@ -716,7 +716,7 @@ local diag = { sends = 0, heard = 0, matched = 0 }
 -- Sends `msgs` in order and stops at the first the client refuses (a
 -- throttle, or a lockdown in an instance): returns how many went out.
 -- `hello`: the message is a hello, which goes on every prefix party sync reads (Quests/PartyWire.lua, fork); the rest
--- go on Polestar's too once a member spoke there. The count is of "HopHopQuest"'s sends.
+-- go on the old prefix too once a member spoke there. The count is of "HopHopQuest"'s sends.
 local function send(msgs, hello)
 	local fn = C_ChatInfo and C_ChatInfo.SendAddonMessage
 	if not fn then return 0 end
@@ -1058,7 +1058,7 @@ local peerVersion = {}
 -- (the client refuses addon messages past its throttle).
 hintWanted = function(pos)
 	for key in pairs(spoken) do
-		-- Another build of the same version, or Polestar: its copy of the guide can differ (Quests/PartyWire.lua, fork).
+		-- Another build of the same version, or the old name: its copy of the guide can differ (Quests/PartyWire.lua, fork).
 		if ns.PartyWire and ns.PartyWire.Differs(key) then return true end
 		local v = peerVersion[key]
 		if not v or v ~= ns.version then return true end
