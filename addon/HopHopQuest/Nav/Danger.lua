@@ -89,13 +89,13 @@ local ROAD_GAP = 20   -- a zone's road through counts as dangerous while the zon
 -- A walk's end in a dangerous zone leaves that zone out only when no zone priced lower lies within EDGE yards of the
 -- end (looked at every EDGE_STEP yards out, in EDGE_DIRS directions).
 --
--- Why: the routers' zone field is in 33 yd chunks and does not always follow the client's map. The west strip of
--- Mulgore's Skywatcher Plateau reads as Desolace (lowest level 31): the guide's own "Skywatcher Plateau" point
--- (Mulgore 30.5,8.2) lies 70 yd from Mulgore's field. A level 11 there sent to Perith Stormhoof (The Longwalkers,
--- Palemane Rock) had Desolace left out as the walk's own zone and walked 2,249 yd through it into Shen'dralas and down
--- its drop, not 2.9 km down through Mulgore. A player that close to safer ground steps out to it, so the zone is
--- priced as any other there. Deep in a zone (a quest inside Moonglade at 15, Moonglade's neighbours above too)
--- nothing changes. 150 yd is about 20 s of running, more than four chunks of the field.
+-- Why: a player can stand on a dangerous zone's ground a few yards over a safer border. At Desolace's ground by the
+-- north-west foot of Skywatcher Plateau (Mulgore 30.5,8.2 on Forever's frame, lowest level 31, 70 yd off Mulgore's
+-- field), Desolace was the walk's own zone, so a level 11 sent to Perith Stormhoof (The Longwalkers, Palemane Rock)
+-- walked 2,161 yd through it into Shen'dralas and down its drop. A player that close to safer ground steps out to
+-- it, so the zone is priced as any other there. Deep in a zone (a quest inside Moonglade at 15, Moonglade's
+-- neighbours above too) nothing changes. 150 yd is about 20 s of running, more than four 33 yd chunks of the
+-- walking maps' zone field.
 local EDGE, EDGE_STEP, EDGE_DIRS = 150, 50, 12
 
 local Danger = {}

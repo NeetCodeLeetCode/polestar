@@ -6869,9 +6869,9 @@ idea and its 4-level threshold come from Ding! (Yendi, `ding-travel`
 its two ends: the player and the arrow's goal, a later walk's from and to),
 so a quest inside a dangerous zone is still walked to. An end's zone is left
 out only deep in it (`Nav.danger.OwnZone`): when a zone priced lower lies
-within 150 yd of that end, the end's zone counts like any other. The walking
-maps read the west strip of Skywatcher Plateau as Desolace, and a level 11
-there was walked 2,249 yd through Desolace before this rule; the planner's measure
+within 150 yd of that end, the end's zone counts like any other. A level 11
+on Desolace's ground 70 yd off Mulgore, by Skywatcher Plateau, was walked
+2,161 yd through Desolace before this rule; the planner's measure
 (`FindMany`, one opts for all its places) leaves out the target's zone only,
 so a place inside a dangerous zone is priced through it. A table is built
 once per level and zone pair (the router keys its caches by its signature).

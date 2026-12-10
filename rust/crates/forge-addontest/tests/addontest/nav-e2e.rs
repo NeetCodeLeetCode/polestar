@@ -5786,15 +5786,15 @@ fn to_lua(v: &Value) -> String {
 	}
 }
 
-// A walk's own zone where a safer one is near (Nav/Danger.lua Danger.OwnZone; an upstream report of 2026-12-09 for
-// The Longwalkers, and a level 11 on Skywatcher Plateau the same day): the walking maps read the west strip of the
-// plateau as Desolace (lowest level 31), so at the guide's own "Skywatcher Plateau" point (Mulgore 30.5,8.2, the live
-// frame) the walk's start zone was Desolace, left out of the danger table, and a level 11 Tauren sent to Perith
-// Stormhoof at Palemane Rock (33.1,65.8) walked 2,249 yd through Desolace into Shen'dralas and down its drop. Mulgore
-// lies 70 yd off, so Desolace counts (x20) and the walk goes down through Mulgore: no yard of it deeper in Desolace or
-// Shen'dralas than the border strip (300 yd from Mulgore's field).
+// A walk's own zone where a safer one is near (Nav/Danger.lua Danger.OwnZone; a level 11 report of 2026-12-10 from
+// Skywatcher Plateau, and an upstream one for The Longwalkers): Mulgore 30.5,8.2 on Forever's frame is Desolace's
+// ground (lowest level 31) 70 yd off Mulgore's field, by the plateau's north-west foot. The walk's start zone,
+// Desolace, was left out of the danger table, and a level 11 Tauren sent from there to Perith Stormhoof at Palemane
+// Rock (33.1,65.8, Forever's frame) walked 2,161 yd through Desolace into Shen'dralas and down its drop. Mulgore lies
+// 70 yd off, so Desolace counts (x20) and the walk steps out into Mulgore and goes down through it: no yard of it
+// deeper in Desolace or Shen'dralas than the border strip (300 yd from Mulgore's field).
 #[test]
-fn zone_danger_a_level_11_on_skywatcher_plateau_walks_to_palemane_rock_through_mulgore_not_desolace() {
+fn zone_danger_a_level_11_at_desolace_s_edge_by_skywatcher_plateau_walks_to_palemane_rock_through_mulgore() {
 	skip_unless_ready!();
 	let out = run(
 		r#"
@@ -5802,7 +5802,7 @@ fn zone_danger_a_level_11_on_skywatcher_plateau_walks_to_palemane_rock_through_m
 		w.faction = "Horde"
 		w.moveTo(1412, 30.5, 8.2)
 		w.z = nil
-		N.SetTarget(1412, 33.1, 65.8, "Perith Stormhoof", "e")
+		N.SetTarget(1412, 33.1, 65.8, "Perith Stormhoof")
 		local _, tx, ty = N.GetTargetWorld()
 		local c = C.GetPlayerWorldPosition()
 		for _ = 1, 600 do aim() stub.advance(0.05) end
@@ -5845,10 +5845,10 @@ fn zone_danger_a_level_11_on_skywatcher_plateau_walks_to_palemane_rock_through_m
 		emit(r)"#,
 		true,
 	);
-	assert_eq!(out["startZone"], 1443, "the walking maps read the plateau's west strip as Desolace");
+	assert_eq!(out["startZone"], 1443, "the start is Desolace's ground");
 	assert_eq!(out["mult"], 20, "Desolace (31) is far above level 11");
 	assert_eq!(out["own"], false, "Mulgore is 70 yd off: Desolace is not the walk's own zone");
 	assert!(f(&out["yards"]) > 1000.0, "the walk is drawn: {}", out["yards"]);
 	assert_eq!(out["deep"], 0, "no yard deeper in Desolace or Shen'dralas than the border strip");
-	assert!(f(&out["shendralas"]) < 200.0, "not through Shen'dralas and down its drop: {}", out["shendralas"]);
+	assert!(f(&out["shendralas"]) < 500.0, "not through Shen'dralas and down its drop (Perith stands in its field, 50 yd off Mulgore's): {}", out["shendralas"]);
 }

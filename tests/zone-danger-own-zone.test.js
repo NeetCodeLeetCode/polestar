@@ -1,7 +1,7 @@
 // One rule says which zones a walk leaves out of its danger table: Nav.danger.WalkTable (Nav/Danger.lua), through
 // Danger.OwnZone. A walk's start or goal zone counts as its own only deep in it; with a safer zone within 150 yd it is
-// priced like any other (a level 11 on Skywatcher Plateau, whose west strip the walking maps read as Desolace, was
-// walked 2,249 yd through Desolace). A caller that builds the table from Danger.ZoneAt itself skips that rule, so no
+// priced like any other (a level 11 on Desolace's ground 70 yd off Mulgore, by Skywatcher Plateau, was walked
+// 2,161 yd through Desolace). A caller that builds the table from Danger.ZoneAt itself skips that rule, so no
 // file but Danger.lua calls Danger.Table, and the two callers ask WalkTable.
 const test = require('node:test');
 const assert = require('node:assert/strict');
