@@ -1805,7 +1805,6 @@ L["You asked a moment ago: wait %d seconds."] = "你剛才已詢問過：請等�
 L["The game didn't send it: try again in a moment."] = "遊戲未送出訊息：請稍後再試。"
 L["Asked your party to sync to your step. Each of them chooses."] = "已邀請隊伍同步至你的步驟。由每位隊員自行決定。"
 L["%s asked you to sync to their guide; that prompt can't show with the gamepad interface."] = "%s 邀請你同步至對方的指南；使用控制器介面時無法顯示該提示。"
-L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s 使用的是 HopHopQuest %s：你們的指南可能不同。已有更新的版本。"
 L["%s is on HopHopQuest %s: your guides can differ."] = "%s 使用的是 HopHopQuest %s：你們的指南可能不同。"
 L["Party sync is on: you and your party see each other's quest progress. Turn it off in Settings."] = "隊伍同步已開啟：你和隊友可以看到彼此的任務進度。可在「設定」中關閉。"
 L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so HopHopQuest can tell you when a newer one is out. Off: none sent or answered."] = "每次登入最多傳送 10 則隱藏的插件密語，對象是你在主城、戰鬥和地城之外選取或滑鼠指向的同陣營玩家，並回覆他們的詢問：只包含版本號，讓 HopHopQuest 能在有新版本時告訴你。關閉：不傳送也不回覆。"
@@ -5099,29 +5098,18 @@ L["This guide's route doesn't hand this quest in: go there yourself before the t
 L["Right-click: hide this until the timer ends."] = "右鍵：隱藏直到計時結束。"
 L["%s %s · go now, the route gets there too late"] = "%s %s · 現在就去，按路線到達會太晚"
 
--- Core/Update.lua
-L["(outdated: latest %s)"] = "（已過時：最新為 %s）"
-L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "你使用的是舊版 HopHopQuest（%s）：請先更新，你的問題可能已經修正。"
-L["HopHopQuest %s is the newest release."] = "HopHopQuest %s 是最新版本。"
-L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "目前沒有已知的新版 HopHopQuest。HopHopQuest 用戶端、CurseForge 應用程式或發布頁面可以給出確切答案。"
-L["Show the update card when a newer HopHopQuest is out"] = "有新版 HopHopQuest 時顯示更新卡片"
-
 -- UI/UpdateCard.lua
-L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "HopHopQuest 用戶端可以幫你更新：開啟它，點擊「更新」，然後重新啟動遊戲或輸入 /reload。"
-L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "使用 CurseForge 應用程式或 HopHopQuest 用戶端（或 GitHub 上的壓縮檔）更新，然後重新啟動遊戲或輸入 /reload。"
 L["HOPHOPQUEST UPDATE"] = "HopHopQuest 更新"
 L["Check for a newer HopHopQuest"] = "檢查是否有新版 HopHopQuest"
 L["This HopHopQuest is %d weeks old: updates come often."] = "這個 HopHopQuest 已經是 %d 週前的版本：更新很頻繁。"
-L["HopHopQuest %s is out"] = "HopHopQuest %s 已發布"
-L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "你使用的是 %s，落後 %d 個版本：玩家回報的任務和箭頭問題的修正都在新版本中。"
-L["You're on %s."] = "你使用的是 %s。"
-L["HopHopQuest %s: what's new"] = "HopHopQuest %s：新功能"
-L["HopHopQuest releases"] = "HopHopQuest 版本發布"
-L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "連結已為你選取：按 Ctrl+C（Mac 上按 Cmd+C）複製，然後在瀏覽器中開啟。"
 L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."] = "這個 HopHopQuest 已經是 %d 週前的版本：更新很頻繁，請檢查是否有新版本。"
-L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "HopHopQuest %s 已發布：你使用的是 %s，落後 %d 個版本。"
-L["HopHopQuest %s is out: you're on %s."] = "HopHopQuest %s 已發布：你使用的是 %s。"
 L["HopHopQuest update"] = "HopHopQuest 更新"
+-- L["Install the newest HopHopQuest from where you got this one, then restart the game or /reload."] = ""
+-- L["HopHopQuest build %s is out"] = ""
+-- L["You're on build %s, %d builds behind: fixes for the quests and arrow issues players report are in the newer builds."] = ""
+-- L["You're on build %s."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s, %d builds behind."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s."] = ""
 
 -- QoL/Rest.lua
 L["Boosted Rest: on"] = "加強休息：生效中"
@@ -7272,6 +7260,13 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Best settings button"] = ""
 -- L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."] = ""
 -- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. A quest below that does not show until the trip pays. Off: every row shows and says only where the quest is."] = ""
+-- L["Go to the camp that finishes the work soonest"] = ""
+-- L["For kill and loot goals, the arrow weighs how many mobs each camp holds against the walk there, so it skips a small camp for a larger one a little farther away. A camp you pass on the way still comes first. Off: the nearest camp."] = ""
+-- L["Answer quest questions"] = ""
+-- L["At an NPC who asks a quest's question, Test of Lore's Braug Dimspirit and Parqual Fintallas, the right answer is picked for you. English game clients only; Shift stops it. Off: you pick the answer."] = ""
+-- L["Party keeps one route"] = ""
+-- L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."] = ""
+-- L["Party sync with friends on the old addon name"] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7599,6 +7594,15 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Back to the defaults"] = ""
 -- L["Puts every switch on this page back to its default."] = ""
 -- L["The features added in this copy of HopHopQuest, each with its own switch. Off, the game acts as the original does."] = ""
+
+-- Core/Update.lua
+-- L["(outdated: latest build %s)"] = ""
+-- L["You're on an old HopHopQuest (%s, build %s): please update first, your problem may already be fixed."] = ""
+-- L["No newer HopHopQuest build is known."] = ""
+-- L["Show the update card when a newer HopHopQuest build is out"] = ""
+
+-- Quests/PartyWire.lua
+-- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "返回%s"
@@ -8142,3 +8146,19 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Some of this guide's quests follow on from %s. Start there for the full set, or carry on here; the guide fills in with nearby quests."] = "本指南的部分任務接續自 %s。從那裡開始可取得全部任務，或在這裡繼續；指南會用附近的任務補足。"
 -- L["On the way to your map point (%s)."] = "正在前往你的地圖點（%s）。"
 -- L["Order: balanced"] = "順序：均衡"
+-- L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s 使用的是 HopHopQuest %s：你們的指南可能不同。已有更新的版本。"
+-- L["(outdated: latest %s)"] = "（已過時：最新為 %s）"
+-- L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "你使用的是舊版 HopHopQuest（%s）：請先更新，你的問題可能已經修正。"
+-- L["HopHopQuest %s is the newest release."] = "HopHopQuest %s 是最新版本。"
+-- L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "目前沒有已知的新版 HopHopQuest。HopHopQuest 用戶端、CurseForge 應用程式或發布頁面可以給出確切答案。"
+-- L["Show the update card when a newer HopHopQuest is out"] = "有新版 HopHopQuest 時顯示更新卡片"
+-- L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "HopHopQuest 用戶端可以幫你更新：開啟它，點擊「更新」，然後重新啟動遊戲或輸入 /reload。"
+-- L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "使用 CurseForge 應用程式或 HopHopQuest 用戶端（或 GitHub 上的壓縮檔）更新，然後重新啟動遊戲或輸入 /reload。"
+-- L["HopHopQuest %s is out"] = "HopHopQuest %s 已發布"
+-- L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "你使用的是 %s，落後 %d 個版本：玩家回報的任務和箭頭問題的修正都在新版本中。"
+-- L["You're on %s."] = "你使用的是 %s。"
+-- L["HopHopQuest %s: what's new"] = "HopHopQuest %s：新功能"
+-- L["HopHopQuest releases"] = "HopHopQuest 版本發布"
+-- L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "連結已為你選取：按 Ctrl+C（Mac 上按 Cmd+C）複製，然後在瀏覽器中開啟。"
+-- L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "HopHopQuest %s 已發布：你使用的是 %s，落後 %d 個版本。"
+-- L["HopHopQuest %s is out: you're on %s."] = "HopHopQuest %s 已發布：你使用的是 %s。"

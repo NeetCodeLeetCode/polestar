@@ -1723,7 +1723,6 @@ L["You asked a moment ago: wait %d seconds."] = "Você pediu há pouco: espere %
 L["The game didn't send it: try again in a moment."] = "O jogo não enviou: tente de novo daqui a pouco."
 L["Asked your party to sync to your step. Each of them chooses."] = "Seu grupo foi convidado a sincronizar com a sua etapa. Cada um escolhe."
 L["%s asked you to sync to their guide; that prompt can't show with the gamepad interface."] = "%s pediu que você sincronize com o guia dele; esse aviso não pode aparecer com a interface de controle."
-L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s está no HopHopQuest %s: seus guias podem ser diferentes. Já saiu uma versão mais nova."
 L["%s is on HopHopQuest %s: your guides can differ."] = "%s está no HopHopQuest %s: seus guias podem ser diferentes."
 L["Party sync is on: you and your party see each other's quest progress. Turn it off in Settings."] = "A sincronização do grupo está ligada: você e seu grupo veem o progresso de missões um do outro. Desligue nas Configurações."
 L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so HopHopQuest can tell you when a newer one is out. Off: none sent or answered."] = "Até 10 sussurros ocultos de addon por sessão, para jogadores da sua facção que você seleciona ou sobre os quais passa o mouse fora de cidades, combate e masmorras, e uma resposta aos deles: só o número da versão, para o HopHopQuest poder avisar quando sair uma mais nova. Desligado: nada é enviado nem respondido."
@@ -5018,29 +5017,18 @@ L["This guide's route doesn't hand this quest in: go there yourself before the t
 L["Right-click: hide this until the timer ends."] = "Clique direito: ocultar até o tempo acabar."
 L["%s %s · go now, the route gets there too late"] = "%s %s · vá agora, a rota chega tarde demais"
 
--- Core/Update.lua
-L["(outdated: latest %s)"] = "(desatualizado: mais recente %s)"
-L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "Você está num HopHopQuest antigo (%s): atualize primeiro, seu problema talvez já esteja resolvido."
-L["HopHopQuest %s is the newest release."] = "HopHopQuest %s é a versão mais recente."
-L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "Não se conhece nenhum HopHopQuest mais novo. O Polestar Client, o app do CurseForge ou a página de versões dizem com certeza."
-L["Show the update card when a newer HopHopQuest is out"] = "Mostrar o cartão de atualização quando sair um HopHopQuest mais novo"
-
 -- UI/UpdateCard.lua
-L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "O Polestar Client pode atualizá-lo para você: abra-o, aperte \"Update\" e depois reinicie o jogo ou use /reload."
-L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "Atualize com o app do CurseForge ou o Polestar Client (ou o zip do GitHub) e depois reinicie o jogo ou use /reload."
 L["HOPHOPQUEST UPDATE"] = "ATUALIZAÇÃO DO HOPHOPQUEST"
 L["Check for a newer HopHopQuest"] = "Procurar um HopHopQuest mais novo"
 L["This HopHopQuest is %d weeks old: updates come often."] = "Este HopHopQuest tem %d semanas: as atualizações saem com frequência."
-L["HopHopQuest %s is out"] = "Saiu o HopHopQuest %s"
-L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "Você está na versão %s, %d atualizações atrás: as versões mais novas corrigem os problemas de missões e da seta que os jogadores relatam."
-L["You're on %s."] = "Você está na versão %s."
-L["HopHopQuest %s: what's new"] = "HopHopQuest %s: novidades"
-L["HopHopQuest releases"] = "Versões do HopHopQuest"
-L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "O link já está selecionado: copie com Ctrl+C (Cmd+C no Mac) e abra no seu navegador."
 L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."] = "Este HopHopQuest tem %d semanas: as atualizações saem com frequência, procure um mais novo."
-L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "Saiu o HopHopQuest %s: você está na versão %s, %d atualizações atrás."
-L["HopHopQuest %s is out: you're on %s."] = "Saiu o HopHopQuest %s: você está na versão %s."
 L["HopHopQuest update"] = "Atualização do HopHopQuest"
+-- L["Install the newest HopHopQuest from where you got this one, then restart the game or /reload."] = ""
+-- L["HopHopQuest build %s is out"] = ""
+-- L["You're on build %s, %d builds behind: fixes for the quests and arrow issues players report are in the newer builds."] = ""
+-- L["You're on build %s."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s, %d builds behind."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s."] = ""
 
 -- QoL/Rest.lua
 L["Boosted Rest: on"] = "Descanso Melhorado: ativo"
@@ -7191,6 +7179,13 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Best settings button"] = ""
 -- L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."] = ""
 -- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. A quest below that does not show until the trip pays. Off: every row shows and says only where the quest is."] = ""
+-- L["Go to the camp that finishes the work soonest"] = ""
+-- L["For kill and loot goals, the arrow weighs how many mobs each camp holds against the walk there, so it skips a small camp for a larger one a little farther away. A camp you pass on the way still comes first. Off: the nearest camp."] = ""
+-- L["Answer quest questions"] = ""
+-- L["At an NPC who asks a quest's question, Test of Lore's Braug Dimspirit and Parqual Fintallas, the right answer is picked for you. English game clients only; Shift stops it. Off: you pick the answer."] = ""
+-- L["Party keeps one route"] = ""
+-- L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."] = ""
+-- L["Party sync with friends on the old addon name"] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7518,6 +7513,15 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Back to the defaults"] = ""
 -- L["Puts every switch on this page back to its default."] = ""
 -- L["The features added in this copy of HopHopQuest, each with its own switch. Off, the game acts as the original does."] = ""
+
+-- Core/Update.lua
+-- L["(outdated: latest build %s)"] = ""
+-- L["You're on an old HopHopQuest (%s, build %s): please update first, your problem may already be fixed."] = ""
+-- L["No newer HopHopQuest build is known."] = ""
+-- L["Show the update card when a newer HopHopQuest build is out"] = ""
+
+-- Quests/PartyWire.lua
+-- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Voltar para %s"
@@ -8076,3 +8080,19 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Some of this guide's quests follow on from %s. Start there for the full set, or carry on here; the guide fills in with nearby quests."] = "Algumas missões deste guia continuam de %s. Comece lá para ter todas, ou continue aqui; o guia completa com missões próximas."
 -- L["On the way to your map point (%s)."] = "A caminho do seu ponto no mapa (%s)."
 -- L["Order: balanced"] = "Ordem: equilibrada"
+-- L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s está no HopHopQuest %s: seus guias podem ser diferentes. Já saiu uma versão mais nova."
+-- L["(outdated: latest %s)"] = "(desatualizado: mais recente %s)"
+-- L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "Você está num HopHopQuest antigo (%s): atualize primeiro, seu problema talvez já esteja resolvido."
+-- L["HopHopQuest %s is the newest release."] = "HopHopQuest %s é a versão mais recente."
+-- L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "Não se conhece nenhum HopHopQuest mais novo. O Polestar Client, o app do CurseForge ou a página de versões dizem com certeza."
+-- L["Show the update card when a newer HopHopQuest is out"] = "Mostrar o cartão de atualização quando sair um HopHopQuest mais novo"
+-- L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "O Polestar Client pode atualizá-lo para você: abra-o, aperte \"Update\" e depois reinicie o jogo ou use /reload."
+-- L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "Atualize com o app do CurseForge ou o Polestar Client (ou o zip do GitHub) e depois reinicie o jogo ou use /reload."
+-- L["HopHopQuest %s is out"] = "Saiu o HopHopQuest %s"
+-- L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "Você está na versão %s, %d atualizações atrás: as versões mais novas corrigem os problemas de missões e da seta que os jogadores relatam."
+-- L["You're on %s."] = "Você está na versão %s."
+-- L["HopHopQuest %s: what's new"] = "HopHopQuest %s: novidades"
+-- L["HopHopQuest releases"] = "Versões do HopHopQuest"
+-- L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "O link já está selecionado: copie com Ctrl+C (Cmd+C no Mac) e abra no seu navegador."
+-- L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "Saiu o HopHopQuest %s: você está na versão %s, %d atualizações atrás."
+-- L["HopHopQuest %s is out: you're on %s."] = "Saiu o HopHopQuest %s: você está na versão %s."
