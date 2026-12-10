@@ -1024,7 +1024,10 @@ emit({{ seer = seer, camp = camp, report = report, calls = table.concat(calls, "
 "#,
 			loads.join("\n")
 		);
-		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() }).remove(0)
+		// Fork: the Plus guide order (Core/GuideOrderData.lua) plays Mulgore's written steps 8, 9, 7 for a Tauren, so
+		// Grull comes before the shrine there. This pins the written order the report was about.
+		let saved = vec![("HopHopQuest".to_string(), "HopHopQuestDB = { schema = 1, settings = { fork = { guideOrder = false } } }".to_string())];
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], saved, script, ..Default::default() }).remove(0)
 	};
 	let fitz = run(10, 600, false);
 	let seer = fitz["seer"].as_u64().expect("a step hands 755 in");

@@ -258,7 +258,9 @@ emit({{ E.GetLiveStep(), wp() }})
 		loads.join("\n")
 	);
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() });
-	assert_eq!(out, vec![json!([9, "9:2"])], "the flanks still to get (step 9 goal 2), not Grull Hawkwind's turn-in (11:1)");
+	// Fork: the Plus guide order (Core/GuideOrderData.lua) plays Mulgore's written steps 8, 9, 7 for a Tauren, so the
+	// flanks (written step 9) are step 8.
+	assert_eq!(out, vec![json!([8, "8:2"])], "the flanks still to get (step 8 goal 2), not Grull Hawkwind's turn-in (11:1)");
 }
 
 // The window's "Along the way, until step N" (#942): each listed along step names the step its list ends at.

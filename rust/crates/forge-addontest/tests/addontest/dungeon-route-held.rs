@@ -44,6 +44,9 @@ fn solo_text(text: &str) -> String {
 	out.join("\n")
 }
 
+/// The fork's Plus guide order off (see the test below).
+const PLUS_ORDER_OFF: &str = "fork = { guideOrder = false }";
+
 /// Per guide id opened: { total, live, steps = { "<n>|<title>|<goals>|<status>", ... } } as the character sees it.
 const READ: &str = r#"
 local E, w = HopHopQuest.Engine, stub.world
@@ -121,8 +124,14 @@ fn held_back_every_leveling_guide_with_dungeon_steps_is_the_solo_route_whatever_
 	let answers: serde_json::Map<String, Value> = maps.iter().map(|m| (m.to_string(), Value::Bool(true))).collect();
 	let saved_run = vec![(
 		"HopHopQuest".to_string(),
-		format!("HopHopQuestCharDB = {}\nHopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ dungeons = \"run\" }} }} }}", lua_value(&json!({ "schema": 1, "dungeons": answers }))),
+		format!(
+			"HopHopQuestCharDB = {}\nHopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ dungeons = \"run\" }}, {PLUS_ORDER_OFF} }} }}",
+			lua_value(&json!({ "schema": 1, "dungeons": answers }))
+		),
 	)];
+	// Fork: the Plus guide order (Core/GuideOrderData.lua) moves steps of a guide only when its step count matches, so it
+	// moves the real compile's steps and never the solo compile's. Both read the written order here.
+	let order_off = vec![("HopHopQuest".to_string(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ {PLUS_ORDER_OFF} }} }}"))];
 	let (mut seen, mut diffs) = (0, Vec::new());
 	for (race, class, faction) in [("Human", "WARRIOR", "Alliance"), ("Orc", "WARRIOR", "Horde")] {
 		// This faction's guides (or both factions'), for this race when the guide names races.
@@ -141,8 +150,8 @@ fn held_back_every_leveling_guide_with_dungeon_steps_is_the_solo_route_whatever_
 			.remove(0)
 		};
 		let held = play(&real_pack, saved_run.clone(), "");
-		let skip = play(&real_pack, Vec::new(), "HopHopQuest.dungeonRoute = true");
-		let solo = play(&solo_pack, Vec::new(), "");
+		let skip = play(&real_pack, order_off.clone(), "HopHopQuest.dungeonRoute = true");
+		let solo = play(&solo_pack, order_off.clone(), "");
 		assert_eq!(held, skip, "{faction}: held back with Run them saved, every guide is what Skip them gives with dungeons on");
 		let (held, solo) = (held.as_object().cloned().unwrap_or_default(), solo.as_object().cloned().unwrap_or_default());
 		assert_eq!(held.len(), mine.len(), "{faction}: every guide with dungeon steps opens: {:?}", held.keys().collect::<Vec<_>>());
