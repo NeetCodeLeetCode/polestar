@@ -44,16 +44,8 @@ test('a quest taken but not done leaves the gather open', () => {
 	assert.equal(taken.live, 2);
 });
 
-test('the gather ends with the first use of its item: a later use for another quest does not close it', () => {
-	const [, handedIn] = playGuide(
-		['step Take', '  accept 654 "Field Sampling"', 'step Gather', '  collect 9439 "Sample"', 'step Spend', '  task "Go on"', 'step Far', '  use 9439 "Sample" quest 654.2', 'step Then', '  task "Go on"'],
-		`w.accept(654, { { type = "item", text = "Sample", need = 1 } }, "Field Sampling")
-		snap()
-		w.turnIn(654)
-		snap()`,
-	);
-	assert.notEqual(statuses(handedIn, 2)[0], 'done', 'a use two steps on is not the item\'s next use');
-});
+// Upstream 0.4.5 (#4270) ends a gather with the first use of its item anywhere after it, not only in the next step:
+// that covers this file's case, so the fork's next-step-only test went with the merge.
 
 // Own.usedQuestDone (the item a quest becomes, QuestDB.UsesOnly) reads the next step the same way. The quest
 // database is stubbed: it says quest 654 uses item 9439 without asking for it.

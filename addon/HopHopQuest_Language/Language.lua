@@ -1,0 +1,8 @@
+-- HopHopQuest_Language holds one saved variable, HopHopQuestLanguageEarly: the
+-- language chosen in HopHopQuest's Language setting (nil while it follows the
+-- game). The game hands an addon's saved variables over only after its files
+-- have run, so HopHopQuest's own copy, HopHopQuestLanguage, comes too late for what
+-- its files read while they load (the sidebar, the tabs, Travel's leg labels,
+-- key binding names). This folder loads first (HopHopQuest.toc's OptionalDeps),
+-- so its copy is there when Core/Names.lua starts; Core/Locale.lua writes it.
+-- Contract: HopHopQuest/Core/Locale.lua. Nothing else runs here.

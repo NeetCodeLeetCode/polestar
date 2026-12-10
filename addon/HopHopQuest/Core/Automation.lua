@@ -21,12 +21,14 @@
 -- opened, never with Shift held or in combat, and never a gossip window that
 -- also offers the NPC's other services.
 --
--- With Spoken Quests installed and behavior.spokenDelay on (its default), each
--- window waits SPOKEN_DELAY before automation acts on it. Spoken Quests (it loads after HopHopQuest) records a quest
--- page in its own handler of the event that opened it, and an accept made in
--- HopHopQuest's handler, which runs first, leaves it nothing to record, so it never
--- reads the page. Everything is decided when the wait ends, so Shift held then
--- skips the action, and it is dropped if the window closed or changed meanwhile.
+-- With a voiceover addon installed (Spoken Quests, or Wayfarer's Russian
+-- voiceover, WayfarerRU) and behavior.spokenDelay on (its default), each
+-- window waits SPOKEN_DELAY before automation acts on it. Both load after
+-- HopHopQuest and record a quest page in their own handler of the event that
+-- opened it, and an accept made in HopHopQuest's handler, which runs first,
+-- leaves them nothing to record, so they never read the page. Everything is
+-- decided when the wait ends, so Shift held then skips the action, and it is
+-- dropped if the window closed or changed meanwhile.
 --
 -- Quest frame functions are the Forever (Mainline-family) ones used by
 -- Blizzard_UIPanels_Game/Mainline/QuestFrame.lua: GetQuestID, AcceptQuest,
@@ -51,16 +53,30 @@ end
 -- behavior.spokenDelay's wait, in seconds.
 local SPOKEN_DELAY = 0.2
 
+-- The voiceover addons the wait is for, in the order the Options section
+-- names them: each reads the quest page in its own handler of the window's
+-- event, and loads after HopHopQuest.
+local VOICE_ADDONS = { "Spoken_Quests", "WayfarerRU" }
+
+-- The installed voiceover addon automation waits for, nil for none.
+function Automation.VoiceAddon()
+	for _, name in ipairs(VOICE_ADDONS) do
+		if ns.Compat.AddOnPresent(name) then return name end
+	end
+	return nil
+end
+
 -- The seconds to wait before an automatic quest action, nil for none. Never
--- without Spoken: the setting is on by default, and shows only with Spoken
--- installed. Rewards.lua's reward pick waits for it too.
+-- without a voiceover addon: the setting is on by default, and shows only
+-- with one installed. Rewards.lua's reward pick waits for it too.
 function Automation.Delay()
-	if not ns.Compat.AddOnPresent("Spoken_Quests") then return nil end
+	local voice = Automation.VoiceAddon()
+	if not voice then return nil end
 	if not ns.Get("behavior.spokenDelay") then
-		ns.AddonLog.Note("Spoken_Quests", "quest delay", "installed, and the wait is turned off: it can miss a quest page this addon already took")
+		ns.AddonLog.Note(voice, "quest delay", "installed, and the wait is turned off: it can miss a quest page this addon already took")
 		return nil
 	end
-	ns.AddonLog.Note("Spoken_Quests", "quest delay", ("installed: each automatic quest action waits %.1f s so it can record the page"):format(SPOKEN_DELAY))
+	ns.AddonLog.Note(voice, "quest delay", ("installed: each automatic quest action waits %.1f s so it can record the page"):format(SPOKEN_DELAY))
 	return SPOKEN_DELAY
 end
 

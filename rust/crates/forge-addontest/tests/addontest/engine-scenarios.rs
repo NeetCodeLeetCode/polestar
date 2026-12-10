@@ -322,6 +322,22 @@ fn a_short_calm_run_keeps_the_rules_and_the_mode_loses_no_xp() {
 	assert_eq!(p.d["classSteps"]["skipped"], p.f["classSteps"]["skipped"]);
 }
 
+/// The arrow leads to the camp that finishes the work soonest, not the nearest (Spots.campYards, Core/Engine.lua): two
+/// hours of Autopilot in the Barrens and in Ashenvale walk little for small camps (`campWait`, the seconds small camps
+/// add over typical ones). Ranked by yards alone, the arrow took 12 Prowler Claws at a camp of 2 spawns (615 s more)
+/// and 12 Thistlefur Avengers at a camp of 4 (311 s more): 1,293 and 647 s of camp walk in these runs.
+#[test]
+fn two_hours_of_autopilot_keep_off_small_camps() {
+	for (name, most) in [("orc-shaman-12", 1100.0), ("troll-hunter-22", 500.0)] {
+		let c = CHARS.iter().find(|c| c.0 == name).unwrap();
+		let mut s = seeded(c, 1, 7200, &[]).with(FASTEST);
+		s.stop_level = 0;
+		let m = play(&s);
+		assert_rules(name, &m);
+		assert!(num(&m, "campWait") <= most, "{name}: {:.0} s of walk for small camps, more than {most}", num(&m, "campWait"));
+	}
+}
+
 /// The kill XP of quest work comes when the work ends: a run whose time ends during the work does not count it
 /// (`xpCut`). The guide-order run of the orc warrior ends at 900 s in a block of Vile Familiar kills; the simulator
 /// counted that block's XP when the work started, so the short calm run above compared one arm's XP from after its end.
@@ -357,13 +373,13 @@ fn a_short_run_with_zone_changes_and_step_looks_keeps_the_rules() {
 /// not offer it, so the simulated player takes nothing there and the run records no break. The Night elf rogue on seed 2
 /// of the `clicks` family (zone, Next and Prev) looked at the Thundris Windweaver step of 02-darkshore at 13,788 s with
 /// The Cliffspring River (4762) still in the log, and the sim took The Blackwood Corrupted (4763) anyway. Sim clock
-/// changes moved that look (the camp model, then the camp-aware work price), so the test plays seed 1, whose looks meet
-/// three such accepts by 20,000 s.
+/// changes moved that look (the camp model, the camp-aware work price, then the camp weight of the spot pick), so the
+/// test plays seed 14, whose looks meet three such accepts by 20,000 s (1 of 20 seeds does with the camp weight on).
 /// A sim clock change can move these looks again: then pick a seed whose run has `notOffered` above 0.
 #[test]
 fn a_look_at_an_accept_that_is_not_offered_yet_takes_nothing() {
 	let c = CHARS.iter().find(|c| c.0 == "nightelf-rogue-1").unwrap();
-	let mut s = seeded(c, 1, 300_000, &family_kinds("clicks")).with(FASTEST);
+	let mut s = seeded(c, 14, 300_000, &family_kinds("clicks")).with(FASTEST);
 	s.seconds = 20_000;
 	s.stop_level = 30;
 	let f = play(&s);

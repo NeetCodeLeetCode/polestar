@@ -23,7 +23,8 @@ fn run(script: &str) -> Vec<Value> {
 		stubs: vec!["stub_world.lua"],
 		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: format!("HopHopQuest.UI.LoadOptions()\n{HELPERS}\n{script}"),
+		// A new account opens Install at login, and cards wait while it is up: close it as the player does.
+		script: format!("HopHopQuest.UI.Welcome.Hide()\nHopHopQuest.CharState().welcomeSeen = 1\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 }

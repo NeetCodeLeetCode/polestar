@@ -43,6 +43,11 @@ local function pair(own)
 end
 return {
 	probes = {
+		-- Docked: the set in a row along the live guide window's bottom, the window keeping its strip (#2242).
+		["qol.buttonDock"] = function()
+			local F = HopHopQuest.UI.GuideFrame.frame
+			return { HopHopQuest.QoL.Buttons.Docked(), (HopHopQuest.QoL.Buttons.Holder():GetPoint(1)), F.psDock or 0 }
+		end,
 		["ui.launcherSize"] = { with = LAUNCHER, probe = function() return HopHopQuestLauncher:GetWidth() end },
 		["ui.launcherAlpha"] = { with = LAUNCHER, probe = function() return HopHopQuestLauncher:GetAlpha() end },
 		["ui.launcherIcon"] = { with = LAUNCHER, probe = function() return icon(HopHopQuestLauncher) end },

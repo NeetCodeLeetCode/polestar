@@ -372,6 +372,7 @@ fn the_map_page_gathers_every_map_setting_from_its_modules_into_the_declared_tab
 			"qol.markIcon",
 			"qol.markPulse",
 			"qol.minimapObjectives",
+			"qol.nameplateShow",
 			"qol.objectiveAreaAlpha",
 			"qol.objectiveSpots",
 			"qol.questDB",

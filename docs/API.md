@@ -41,6 +41,8 @@ HopHopQuest.API.ReplaceSteps(guideId, steps) -> true | false, reason
 HopHopQuest.Compat.IsOnQuest(questID) -> boolean
 HopHopQuest.Compat.IsQuestCompleted(questID) -> boolean
 HopHopQuest.Compat.IsQuestReadyForTurnIn(questID) -> boolean
+HopHopQuest.API.IsItemNeeded(itemID) -> boolean
+HopHopQuest.API.PaintBagButton(button, bag, slot, link)
 HopHopQuest.On(message, handler) -> handle
 HopHopQuest.Off(handle)
 ```
@@ -127,6 +129,43 @@ on it carry over to the steps it kept, as for any guide that changed.
 objectives done, ready to hand in. Each returns `true` or `false`, never
 `nil` (`false` on a client without the call), and reads the game itself: no
 data addon has to be loaded.
+
+### Items a quest still needs
+
+`HopHopQuest.API.IsItemNeeded(itemID)`: a quest in the quest log, or one ahead in
+the guide the player is running, still asks for this item. A bag, vendor or
+auction addon asks it before the player sells, deletes or lists the item: it
+is what HopHopQuest's own bag marks and item guards go by. Returns `true` or
+`false`, never `nil`. `false` means "not known to be needed", not "safe to
+part with": it is also the answer for an item no quest names, for anything
+that is not a number, and while HopHopQuest's quest database (the
+load-on-demand `HopHopQuest_QuestDB`) is not loaded. The answer changes as
+quests are taken and handed in and as the guide moves on, so ask again when
+you repaint (`BAG_UPDATE_DELAYED`, `QUEST_LOG_UPDATE`). Fires nothing.
+
+### HopHopQuest's marks in your bag window
+
+`HopHopQuest.API.PaintBagButton(button, bag, slot, link)` paints HopHopQuest's
+marks for the item in a bag slot on an item button of yours: the quest mark
+and the leftover's border, the upgrade arrow, the step's glow and its keep
+lock, whichever the player has switched on, where HopHopQuest puts them on the
+game's own bags (the top right, top left and bottom left corners and round
+the slot; the bottom right is the stack count's). Call it each time your
+window fills or empties that button. `button` is your frame: the marks are
+textures made on it, and nothing is written into its table. `bag` and `slot`
+are the bag slot it shows, `link` its item link when you have it at hand;
+without one HopHopQuest reads the slot. An empty slot (no link, nothing in the
+slot) takes the marks off.
+
+HopHopQuest keeps the button (weakly) with what it painted, and paints it again
+by itself while it is on screen when one of its marks changes (a quest taken
+or handed in, the guide moving on), so you call only when what the button
+shows changes. Anything that is not a frame is ignored. Returns nothing,
+fires nothing.
+
+A bag addon with an extension point of its own needs none of this: HopHopQuest
+registers itself with Baganator's and BagSmith's corner widgets and with
+EllesmereUI Bags' overlay icons, and hooks the game's own bag frames.
 
 ### Messages
 

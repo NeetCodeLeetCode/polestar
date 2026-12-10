@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const ALLOWED_GLOBAL: &str = r"^(HopHopQuest|HopHopQuestDB|HopHopQuestCharDB|HopHopQuestLanguage|HopHopQuestFlightsDB|HopHopQuestRecorderDB|HopHopQuestRecorderCharDB|HopHopQuestDiagnosticsDB|SLASH_HOPHOPQUESTDIAG\d+|HopHopQuestRecorderAck|HopHopQuestClientInfo|HopHopQuestRecorder_Command|HopHopQuest_NavEngine|HopHopQuestPathData|HopHopQuestNavChokepoints|SLASH_HOPHOPQUEST\d+|SLASH_HOPHOPQUESTREC\d+|SLASH_HOPHOPQUESTWAY\d+|SLASH_HOPHOPQUEST_RL\d+|BINDING_NAME_HOPHOPQUEST_\w+)$";
+const ALLOWED_GLOBAL: &str = r"^(HopHopQuest|HopHopQuestDB|HopHopQuestCharDB|HopHopQuestLanguage|HopHopQuestLanguageEarly|HopHopQuestFlightsDB|HopHopQuestRecorderDB|HopHopQuestRecorderCharDB|HopHopQuestDiagnosticsDB|SLASH_HOPHOPQUESTDIAG\d+|HopHopQuestRecorderAck|HopHopQuestClientInfo|HopHopQuestRecorder_Command|HopHopQuest_NavEngine|HopHopQuestPathData|HopHopQuestNavChokepoints|SLASH_HOPHOPQUEST\d+|SLASH_HOPHOPQUESTREC\d+|SLASH_HOPHOPQUESTWAY\d+|SLASH_HOPHOPQUEST_RL\d+|BINDING_NAME_HOPHOPQUEST_\w+)$";
 
 // Globals one file may write: the TomTom stand-in owns `TomTom` while TomTom is not installed; the walking
 // router's cost table is `HopHopQuest_NavCosts` (tools and the eval harness read it); the addon compartment

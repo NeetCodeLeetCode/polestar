@@ -57,7 +57,8 @@ const BUDGETS: &[(&str, f64, f64)] = &[
 	// 23 KiB until Grid size went from Guide to Look > Guide window (the pages ordered by the player's journey): the
 	// session's one dropdown is now Trackers' flight time format, 33.4 KiB a pick (as it was before), and a fifth.
 	("dropdown pick", 10.1, 40.0),
-	("slider step", 4.6, 2.0),
+	// 2.0 KiB measured after the 0.4.5 merge (the pages it adds): 2.5.
+	("slider step", 4.6, 2.5),
 	// 44 KiB on next. The fork's "My features" page (20 more rows the release walks) took it to 44.5 KiB: 46.
 	("slider release", 10.8, 46.0),
 	("colour open", FLOOR_MS, 2.2),

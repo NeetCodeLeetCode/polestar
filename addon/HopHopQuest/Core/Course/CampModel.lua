@@ -36,11 +36,15 @@ end
 
 -- Seconds for `k` kills at a camp of `n` spawns, of which `recent` died to the player in the last respawn time.
 -- `each` is one kill with the walk of a typical camp; `perYard` the seconds of one yard on foot. The mobs killed
--- in the last respawn time are not back, so the camp counts that many spawns fewer. A camp of unknown size (n of 0)
--- costs `each` a kill.
+-- in the last respawn time are not back, so the camp counts that many spawns fewer, but only for the kills of the
+-- first `respawn` seconds: then they are back. A camp of unknown size (n of 0) costs `each` a kill.
 function CampModel.seconds(k, n, recent, each, perYard)
 	if not n or n <= 0 then return k * each end
-	return k * (each + CampModel.extraYards(math.max(1, n - (recent or 0))) * perYard)
+	local full = each + CampModel.extraYards(n) * perYard
+	if not recent or recent <= 0 then return k * full end
+	local low = each + CampModel.extraYards(math.max(1, n - recent)) * perYard
+	local early = math.min(k, CampModel.respawn / low)
+	return early * low + (k - early) * full
 end
 
 if ns and ns.Course then ns.Course.CampModel = CampModel end

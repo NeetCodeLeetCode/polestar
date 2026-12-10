@@ -113,7 +113,9 @@ end
 function windows()
 	HopHopQuest.UI.Welcome.Show("route")
 	HopHopQuest.Fire("ROUTE_CHOICE", "elwynn")
-	HopHopQuest.Fire("GUIDE_END", uistub.elwynn, { guideId = uistub.elwynn, undone = 0, next = "forever/alliance/02-westfall" })
+	-- The end window opens for the guide in the tab the player is in.
+	uistub.setGuide(uistub.elwynn, 1)
+	HopHopQuest.Fire("GUIDE_END", uistub.elwynn, { guideId = uistub.elwynn, next = "forever/alliance/02-westfall" })
 	HopHopQuest.UI.ShowPicker()
 	stub.advance(1)
 	return {

@@ -45,16 +45,18 @@ function run(script) {
 }
 
 test('the list holds the bags\' leftover quest items by the red border\'s rule, and never an item that begins a quest', () => {
+	// Quests 33 and 34 in the log: their items are needed (a quest item no quest took is a leftover since #4272).
 	const out = run(`
+		state.log[33], state.log[34] = true, true
 		emit(names())
-		state.done[33] = true
+		state.log[33], state.done[33] = nil, true
 		emit(names())
-		state.done[34] = true
+		state.log[34], state.done[34] = nil, true
 		state.done[35] = true
 		emit(names())
 		state.log[33] = true
 		emit(names())`);
-	assert.equal(Object.keys(out[0]).length, 0, 'no quest handed in: nothing is a leftover');
+	assert.equal(Object.keys(out[0]).length, 0, 'both quests in the log: nothing is a leftover');
 	assert.deepEqual(out[1], ['Murloc Eye:3']);
 	assert.deepEqual(out[2], ['Bent Spear:1', 'Murloc Eye:3'], 'the item that begins a quest (Old Letter) is never listed');
 	assert.deepEqual(out[3], ['Bent Spear:1'], 'a quest in the log asks for the item again: it leaves the list');

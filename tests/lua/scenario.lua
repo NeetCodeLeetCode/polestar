@@ -346,10 +346,13 @@ local function sample(S)
 		-- walk through the edge of that camp adds, by line. Several camps can lie at the row's yards: the line is measured by
 		-- the one that adds most, so only a line whose every such camp lies on the way is named. A row whose yards match no
 		-- camp (a mob seen, a camp left) is not measured.
+		-- A line whose work alone costs more than the seconds limit (Own.hereWork: a later step's work at a camp smaller
+		-- than the guide's own) is off the route by its work, not its walk: not measured.
 		f.onTheWay = {}
 		local from = wp and wp.x and wp.y and E.AlongGoal and E.GetWhileHereList(true)
+		local limit = tonumber(HopHopQuest.Get("behavior.whileHereAimSeconds")) or 15
 		for _, v in ipairs(from or {}) do
-			local goal = v.here == "work" and v.yards and E.AlongGoal(v.step, v.index)
+			local goal = v.here == "work" and v.yards and not ((v.wayWork or 0) > limit) and E.AlongGoal(v.step, v.index)
 			local worst
 			for _, sp in ipairs(goal and goal.spots or {}) do
 				local d = SCN.yards(w.x, w.y, sp.x, sp.y)

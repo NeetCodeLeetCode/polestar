@@ -284,7 +284,8 @@ test('More opens a page: Back first, groups apart, the extras before the resets,
 	assert.equal(p[1], '-');
 	for (let i = 1; i < p.length; i++) assert.ok(!(p[i] === '-' && p[i - 1] === '-'), `doubled separator: ${p}`);
 	assert.notEqual(p[p.length - 1], '-');
-	for (const t of ['Quest log is clean', 'Reset window size', 'Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
+	// The quest log rows show only with something to do and Reset window size only once the size changed (upstream 0.4.5).
+	for (const t of ['Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
 		assert.ok(p.includes(t), `${t} is on the page: ${p}`);
 	}
 	const at = (t) => p.indexOf(t);
@@ -300,4 +301,21 @@ test('with the fold switch off the menu is the flat list', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nemit(menu())`);
 	assert.ok(out.items.includes('Recalibrate the arrow') && out.items.includes('Reset everything'));
 	assert.ok(!out.items.includes('More'));
+});
+
+// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
+test('a keepOpen row (Free mode\'s order) runs and leaves the menu open, relabelled; another row still closes it', () => {
+	const [out] = run(`
+		local anchor = CreateFrame("Frame", nil, UIParent)
+		anchor:SetSize(100, 20)
+		anchor:SetPoint("CENTER")
+		local order = { text = "Order: balanced", tip = "Balanced", keepOpen = true }
+		order.onClick = function(it) it.text, it.tip = "Order: nearest first", "Nearest" end
+		local other = false
+		W.ShowMenu(anchor, { order, { text = "Other", onClick = function() other = true end } }, { short = true })
+		HopHopQuestMenu.rows[1]:Click()
+		local kept = { HopHopQuestMenu:IsShown(), HopHopQuestMenu.rows[1].Text:GetText() }
+		HopHopQuestMenu.rows[2]:Click()
+		emit({ kept = kept, closed = not HopHopQuestMenu:IsShown(), other = other })`);
+	assert.deepEqual(out, { kept: [true, 'Order: nearest first'], closed: true, other: true });
 });

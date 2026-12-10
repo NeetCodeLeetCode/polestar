@@ -33,6 +33,7 @@ D.PickupPlan = function(key)
 	return { take = { { quest = quest, rec = quest, giver = giver, pre = pre } } }
 end
 D.PreDone = function() return ${o.done === false ? 'false' : 'true'} end
+${o.inLog ? `w.onQuest(71, { { required = 1, fulfilled = ${o.inLog === 'ready' ? 1 : 0} } })` : ''}
 D.Giver = function(pq) if pq.id == 71 then return { kind = "npc", id = 241, name = "Brother Anton", map = 1429, x = 42.2, y = 35.4 } end end
 ${o.held ? 'w.onQuest(71, {})' : ''}
 stub.login()
@@ -159,4 +160,13 @@ emit(r)`,
 		assert.equal(a.plans, 1, 'one dungeon a call: ' + JSON.stringify(out.after));
 		assert.deepEqual(a.quests, [70, 71, 72], 'the last list stands while the next builds');
 	}
+});
+
+// Ported from upstream 0.4.5 (the merge took ours where these conflicted).
+// #5403 (imp): The Final Tablets was offered as "saves a trip back" while its prerequisite, The Lost Tablets of
+// Mosh'aru, was still in the log unfinished. A prerequisite under way is the chain's next work, not a pick-up.
+// The fork keeps its offer rule (prerequisites handed in): a ready prerequisite in the log still holds the line.
+test('a quest whose prerequisite is still in the log is no pick-up line, ready or not (#5403, the fork\'s offer rule)', () => {
+	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: true }).here.length, 0, 'prerequisite under way');
+	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: 'ready' }).here.length, 0, 'ready, not handed in');
 });

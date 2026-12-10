@@ -10,7 +10,7 @@ const { runAddon } = require('./helpers/lua');
 const QUEST = 2841;
 const GIVER = 3412;
 
-// o.gives: the trip says what it came for; o.npc: the NPC whose window is open; o.pre: the quest's prerequisite is in the log;
+// o.gives: the trip says what it came for (Nav.StartTrip's sixth argument, after upstream's npc); o.npc: the NPC whose window is open; o.pre: the quest's prerequisite is in the log;
 // o.end: the trip ended before the window; o.arrive: a "Show me" trip (it ends on arrival) arrived; o.late: seconds waited after;
 // o.skipped: the player skipped the quest by hand; o.full: the quest log is full; o.ask: the quest the window offers; o.leg: the trip is a Next stop leg.
 const script = (o) => `
@@ -33,8 +33,8 @@ local N, NSC = HopHopQuest.Nav, HopHopQuest.UI.NextStopCard
 local t = N.SetTarget(1454, 51, 50, "Nogg", "e")
 ${o.leg
 	? `NSC.Leg({ npc = ${GIVER}, name = "Nogg", map = 1454, x = 51, y = 50, f = "e", quests = { { id = ${QUEST} } } }, true)`
-	: `N.StartTrip(t, "Nogg", "Next stop", "owner"${o.gives ? `, { npc = ${GIVER}, quests = { ${QUEST} } }` : ''})`}
-${o.arrive ? `N.StartTrip(t, "Nogg", "Quest giver", nil, { quests = { ${QUEST} } })
+	: `N.StartTrip(t, "Nogg", "Next stop", "owner"${o.gives ? `, nil, { npc = ${GIVER}, quests = { ${QUEST} } }` : ''})`}
+${o.arrive ? `N.StartTrip(t, "Nogg", "Quest giver", nil, nil, { quests = { ${QUEST} } })
 HopHopQuest.Fire("NAV_ARRIVED", t)
 stub.advance(0.1)` : ''}
 ${o.late ? `stub.advance(${o.late})` : ''}

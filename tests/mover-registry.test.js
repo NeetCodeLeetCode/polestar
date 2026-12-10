@@ -15,6 +15,8 @@ const engineFns = new Set([...ENGINE.matchAll(/^function Engine\.(\w+)\(/gm)].ma
 
 // Engine functions whose name looks like a mover and that are not one, each with its reason.
 const EXEMPT = {
+	// A read: the list of skipped steps (upstream 0.4.5), not a move.
+	SkippedSteps: 'reads the skipped steps; moves nothing',
 	SkipBehind: 'a planner helper the guide calls on its own',
 	StartingGuide: 'a query',
 	StartGuide: 'opens a guide: the guide log reads it as a guide change',

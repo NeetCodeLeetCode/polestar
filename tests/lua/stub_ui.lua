@@ -322,6 +322,7 @@ end
 -- tab. `guide`/`current` always mirror the active tab.
 local tabs, activeTab = {}, nil
 uistub.started = {} -- guide id -> true: GetGuideState reports "started"
+uistub.passed = {} -- guide id -> quests not done: GetGuideState reports "passed" (finished, or not open)
 
 local function saveTab()
 	if activeTab and tabs[activeTab] then tabs[activeTab].step = current end
@@ -434,9 +435,11 @@ function Engine.GetGuideState(id)
 		if t.id == id then
 			saveTab()
 			local done, total = tabProgress(t)
+			if t.step == nil and uistub.passed[id] then return "passed", done, total, uistub.passed[id] end
 			return t.step == nil and "done" or "started", done, total
 		end
 	end
+	if uistub.passed[id] then return "passed", nil, nil, uistub.passed[id] end
 	return uistub.started[id] and "started" or "new", nil, nil
 end
 
@@ -636,9 +639,8 @@ function Engine.ResetProgress(everything) record("ResetProgress", everything) en
 -- Dungeons in the route: the character's answer for one dungeon
 -- (CharState().dungeons[map]: true run, false skip), else the answer for
 -- every dungeon (the behavior.dungeons setting: "ask" | "run"; else skip).
--- uistub.dungeonQuestion / dungeonRun / dungeonSoon: what the live step asks
--- or is ({ map, name, quests, runIn, steps }; Engine.DungeonQuestion,
--- DungeonRun, DungeonSoon); uistub.dungeonKept: SkipDungeon's titles.
+-- uistub.dungeonQuestion / dungeonRun: what the live step asks or is
+-- ({ map, name, quests, runIn }; Engine.DungeonQuestion, DungeonRun).
 function Engine.DungeonAnswer(map)
 	local s = HopHopQuest.CharState()
 	if s.dungeons[map] ~= nil then return s.dungeons[map] end
@@ -651,7 +653,7 @@ function Engine.ChooseDungeon(map, answer)
 	record("ChooseDungeon", map, answer)
 	HopHopQuest.CharState().dungeons[map] = answer
 end
-uistub.dungeonQuestion, uistub.dungeonRun, uistub.dungeonSoon, uistub.dungeonKept = nil, nil, nil, {}
+uistub.dungeonQuestion, uistub.dungeonRun = nil, nil
 function Engine.DungeonQuestion()
 	local d = uistub.dungeonQuestion
 	if not d or HopHopQuest.CharState().dungeons[d.map] ~= nil then return nil end
@@ -662,11 +664,9 @@ function Engine.DungeonRun()
 	if not d or HopHopQuest.CharState().dungeons[d.map] == false then return nil end
 	return d
 end
-function Engine.DungeonSoon() return uistub.dungeonSoon end
 function Engine.SkipDungeon(map)
 	record("SkipDungeon", map)
 	HopHopQuest.CharState().dungeons[map] = false
-	return uistub.dungeonKept
 end
 -- uistub.guideDungeons: the maps the character's guides have `when dungeon`
 -- steps for ({ [map] = true }, Engine.GuideDungeons).
@@ -684,13 +684,13 @@ function Engine.GroupQuestion()
 	if not g or HopHopQuest.CharState().groupQuests[g.quest] ~= nil then return nil end
 	return g.quest, g.title
 end
+function Engine.GroupAnswer(q) return HopHopQuest.CharState().groupQuests[q] end
 -- Engine.GroupDoing: the stub's group question while it is answered "do".
 function Engine.GroupDoing()
 	local g = uistub.groupQuestion
 	if g and HopHopQuest.CharState().groupQuests[g.quest] == "do" then return g.quest, g.title end
 	return nil
 end
-function Engine.GroupAnswer(q) return HopHopQuest.CharState().groupQuests[q] end
 function Engine.AnswerGroup(q, answer)
 	record("AnswerGroup", q, answer)
 	HopHopQuest.CharState().groupQuests[q] = answer
@@ -741,13 +741,15 @@ function Guides.Levels(g, faction) return uistub.realGuides.Levels(g, faction or
 -- Experimental guides and guides in Forever's new zones (the Forever mark): the real registry's rules.
 function Guides.IsExperimental(g) return uistub.realGuides.IsExperimental(g) end
 function Guides.InForeverZone(g) return uistub.realGuides.InForeverZone(g) end
--- The scenes' guides carry their steps: a look reads nothing in (Guides.Peek).
+-- The scenes' guides carry their steps: a look reads nothing in (Guides.Peek, Guides.ReadSteps).
 function Guides.Peek(id)
 	local g = Guides.Get(id)
 	return g and g.steps, false
 end
 function Guides.Unpeek() end
 function Guides.StepsDeferred() return false end
+function Guides.ReadSteps(g) return g.steps, false end
+function Guides.Pace(budget) return uistub.realGuides.Pace(budget) end
 
 local Nav = {}
 function Nav.SetTarget(map, x, y, label, f, stop, z)

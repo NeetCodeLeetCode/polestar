@@ -39,6 +39,7 @@
 	<Script file="Course/Stats.lua"/>
 	<Script file="GuideLog.lua"/>
 	<Script file="Course/CampModel.lua"/>
+	<Script file="Course/CampLog.lua"/>
 	<Script file="Course/Score.lua"/>
 	<Script file="Course/Solve.lua"/>
 	<Script file="Course/Standing.lua"/>
@@ -66,6 +67,7 @@
 	<Script file="SlowQuestList.lua"/>
 	<Script file="QuestFlights.lua"/>
 	<Script file="FastestXP.lua"/>
+	<Script file="RouteLevels.lua"/>
 	<Script file="ProfessionTrainers.lua"/>
 	<Script file="Closes.lua"/>
 	<Script file="Unlocks.lua"/>

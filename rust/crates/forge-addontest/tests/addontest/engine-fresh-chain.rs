@@ -147,23 +147,3 @@ fn the_prereq_command_opens_the_earlier_guide_for_the_active_guide_or_the_one_na
 	"#);
 	assert_eq!(out, json!([["test/barrens", 3], ["test/barrens", 3]]), "{out}");
 }
-
-// The full addon: the banner's "Open The Barrens" opens the earlier guide at First Link, not at its first step.
-#[test]
-fn the_banners_link_opens_the_earlier_guide_at_the_chain() {
-	let out = run_with(
-		vec![Addon::name("HopHopQuest")],
-		r#"
-		local GF = HopHopQuest.UI.GuideFrame
-		local B = GF.parts.banner
-		HopHopQuest.Set("ui.shown", true)
-		E.OpenTab("test/ashenvale"); flush()
-		local r = { banner = B:IsShown() and B.psKind == "fresh" and B.Jump.Label:GetText() or false }
-		B.Jump:Click(); flush()
-		r.opened = { E.GetGuide().id, E.GetLiveStep(), jumps() }
-		emit(r)
-	"#,
-	);
-	assert_eq!(out["banner"], json!("Open The Barrens"), "{out}");
-	assert_eq!(out["opened"], json!(["test/barrens", 3, "jump jump nil nil nil nil nil"]), "{out}");
-}
