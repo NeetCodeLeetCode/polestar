@@ -36,6 +36,7 @@ return {
 		["fork.guideOrder"] = { probe = on("guideOrder") },
 		["fork.campOrder"] = { probe = function() return HopHopQuest.CampOrder.On() end },
 		["fork.travelShown"] = { probe = on("travelShown") },
+		["fork.questAnswers"] = { probe = on("questAnswers") },
 		["fork.passedWork"] = { probe = on("passedWork") },
 		["fork.sharedWork"] = { probe = on("sharedWork") },
 		["fork.worthIt"] = { probe = on("worthIt") },

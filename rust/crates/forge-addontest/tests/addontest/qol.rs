@@ -6407,6 +6407,56 @@ fn step_gossip_picks_the_option_the_live_step_names_opens_goods_or_training_for_
 	assert_eq!(out[0], json!({ "named": 4021, "otherNpc": 0, "shift": 0, "quests": 0, "goods": 91, "train": 92, "notLive": 0, "off": 0 }));
 }
 
+// Test of Lore (#3028): Braug Dimspirit's question is answered with Neltharion and Parqual Fintallas' with Ner'zhul,
+// by the option's text, while the quest is in the log and not ready to hand in, with no guide step at all. Nothing
+// is picked for another NPC, a quest not in the log or ready to hand in, two options naming the answer, a client
+// that is not English, Shift, a second show of the same window, or the switch off (QoL/Answers.lua).
+#[test]
+fn quest_answers_pick_the_test_of_lore_answer_by_its_text_and_only_when_sure() {
+	let out = run(r#"
+		local function opt(id, i, name) return { gossipOptionID = id, name = name, icon = 132053, orderIndex = i } end
+		local BRAUG = { options = {
+			opt(9001, 0, "My answer is Ysera."), opt(9002, 1, "My answer is Neltharion."),
+			opt(9003, 2, "My answer is Nozdormu."), opt(9004, 3, "My answer is Alexstrasza."),
+		} }
+		local PARQUAL = { options = { opt(9101, 0, "Gul'dan"), opt(9102, 1, "Kel'Thuzad"), opt(9103, 2, "Ner'zhul") } }
+		local function visit(npc, opts, keepOpen)
+			q.calls = {}
+			if not keepOpen then stub.fire("GOSSIP_CLOSED") end
+			q.openGossip(npc, opts)
+			return calls("SelectOption")[1] or calls("SelectOptionByIndex")[1] or 0
+		end
+		local out = {}
+		out.notInLog = visit(4489, BRAUG)
+		q.log[6627], q.log[6628] = true, true
+		out.braug = visit(4489, BRAUG)
+		out.sameWindow = visit(4489, BRAUG, true)
+		out.parqual = visit(4488, PARQUAL)
+		out.otherNpc = visit(4490, BRAUG)
+		out.twice = visit(4489, { options = { opt(9002, 0, "Neltharion"), opt(9005, 1, "Not Neltharion") } })
+		stub.keys.shift = true
+		out.shift = visit(4489, BRAUG)
+		stub.keys.shift = false
+		local getLocale = GetLocale
+		GetLocale = function() return "deDE" end
+		out.german = visit(4489, BRAUG)
+		GetLocale = getLocale
+		C_QuestLog.ReadyForTurnIn = function(id) return id == 6627 end
+		out.ready = visit(4489, BRAUG)
+		C_QuestLog.ReadyForTurnIn = nil
+		HopHopQuest.Fork = { On = function(id) return id ~= "questAnswers" end }
+		out.off = visit(4489, BRAUG)
+		HopHopQuest.Fork = nil
+		out.back = visit(4489, BRAUG)
+		emit(out)
+	"#);
+	assert_eq!(
+		out[0],
+		json!({ "notInLog": 0, "braug": 9002, "sameWindow": 0, "parqual": 9103, "otherNpc": 0, "twice": 0, "shift": 0,
+			"german": 0, "ready": 0, "off": 0, "back": 9002 })
+	);
+}
+
 // ---------------------------------------------------------------------------
 // Boosted Rest status (QoL/Rest.lua)
 // ---------------------------------------------------------------------------

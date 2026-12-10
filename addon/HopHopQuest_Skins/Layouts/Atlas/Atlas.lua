@@ -284,7 +284,7 @@ local function capsLabel(fs)
 	Theme.Font(fs, "small")
 	local path, size, flags = fs:GetFont()
 	local bold = semibold()
-	if (bold or path) and size then fs:SetFont(bold or path, size, flags) end
+	if (bold or path) and size then Theme.SetFace(fs, bold or path, size, flags) end
 	fs:SetTextColor(Theme.Color("textMuted"))
 end
 
@@ -293,7 +293,7 @@ end
 -- the label's left edge, in the accent.
 local hereFont
 local function rowFont(fs)
-	if hereFont and hereFont[1] then fs:SetFont(hereFont[1], hereFont[2], hereFont[3]) else Theme.Font(fs, "goal") end
+	if hereFont and hereFont[1] then Theme.SetFace(fs, hereFont[1], hereFont[2], hereFont[3]) else Theme.Font(fs, "goal") end
 end
 
 local function pixel(f) return Theme.Pixel and Theme.Pixel(f) or 1 end
@@ -512,7 +512,7 @@ local function header(parts)
 	-- wide at that size, so the arrows hold still as the number changes.
 	local path, size, flags = probe("goal")
 	local k = Core.scale("stepNumberSize")
-	nav.Steps.Count:SetFont(path, math.floor(size * Core.scale("barTextSize") * k + 0.5), flags)
+	Theme.SetFace(nav.Steps.Count, path, math.floor(size * Core.scale("barTextSize") * k + 0.5), flags)
 	local cw = math.max(math.floor(40 * k + 0.5), math.ceil(nav.Steps.Count:GetUnboundedStringWidth()) + 1)
 	nav.Steps.Count:SetWidth(cw)
 	nav.Steps:SetWidth(24 + cw + 24)
@@ -1270,7 +1270,7 @@ local function hereRows(here, height)
 					own.count:SetWordWrap(false)
 				end
 				local c = own.count
-				c:SetFont(r.Dist:GetFont())
+				Theme.SetFace(c, r.Dist:GetFont())
 				c:SetTextColor(Theme.Color("textMuted"))
 				local dist = r.Dist:GetText()
 				c:SetText(count .. ((dist and dist ~= "") and "  \194\183  " or ""))
@@ -1546,7 +1546,7 @@ local function alongRowsBack(along)
 			elseif own._text and type(r.Text.psCounted) == "string" then r.Text:SetText(r.Text.psCounted) end
 			own._orig = nil
 			if own._color then r.Text:SetTextColor(Theme.Color("textDim")) end
-			if own._font and own._font[1] then r.Text:SetFont(own._font[1], own._font[2], own._font[3]) end
+			if own._font and own._font[1] then Theme.SetFace(r.Text, own._font[1], own._font[2], own._font[3]) end
 			if own._icon then r.Icon:SetVertexColor(Theme.Color("textMuted")) end
 			if own._lines then r.Text:SetMaxLines(2) end
 			own._text, own._color, own._font, own._icon, own._lines = nil, nil, nil, nil, nil
@@ -2492,7 +2492,7 @@ local function headerBack(person)
 	local was = own and own._header
 	if not was then return end
 	own._header = nil
-	person.Name:SetFont(was.font[1], was.font[2], was.font[3])
+	Theme.SetFace(person.Name, was.font[1], was.font[2], was.font[3])
 	person.Name:SetWordWrap(was.wrap)
 	person.Name:ClearAllPoints()
 	person.Name:SetPoint(unpack(was.name))
@@ -2521,7 +2521,7 @@ local function stepHeader(person, width)
 	end
 	local _, goalSize, flags = probe("goal")
 	local path = semibold() or own._header.font[1]
-	person.Name:SetFont(path, math.floor((goalSize + TITLE_UP) * Core.scale("titleSize") + 0.5), flags)
+	Theme.SetFace(person.Name, path, math.floor((goalSize + TITLE_UP) * Core.scale("titleSize") + 0.5), flags)
 	Theme.Font(person.Where, "goal")
 	person.Where:SetTextColor(Theme.Color("textMuted"))
 	person.Name:SetWordWrap(false)
@@ -2613,7 +2613,7 @@ local function rowBack(row)
 		local set = own._set
 		local path, size = row.Text:GetFont()
 		if set and path == set[1] and size and math.abs(size - set[2]) < 0.05 then
-			row.Text:SetFont(own._font[1], own._font[2], own._font[3])
+			Theme.SetFace(row.Text, own._font[1], own._font[2], own._font[3])
 		end
 		own._font, own._set = nil, nil
 	end
@@ -2690,7 +2690,7 @@ local function goalRow(row, goal, info)
 		-- The step's title row (HopHopQuest's info.title: a profession guide's task): the step title's size.
 		if info.title then size = math.floor((size + TITLE_UP) * Core.scale("titleSize") + 0.5) end
 		own._set = { semibold() or path, size }
-		row.Text:SetFont(own._set[1], size, flags)
+		Theme.SetFace(row.Text, own._set[1], size, flags)
 	end
 	if live and goal.progress then
 		text = text:gsub("|c%x%x%x%x%x%x%x%x(%d+/%d+)|r", "|c" .. Theme.Hex("accent") .. "%1|r")
@@ -2751,7 +2751,7 @@ local function countColumn(row, goal, info)
 		own.count:SetJustifyH("RIGHT")
 	end
 	local path, size, flags = row.Text:GetFont()
-	own.count:SetFont(path, size, flags)
+	Theme.SetFace(own.count, path, size, flags)
 	own.count:SetText(count)
 	-- textDim while open, success once met (the accent is the one pick's alone, never a count's).
 	local cur, max = count:match("^(%d+)/(%d+)$")
@@ -2774,8 +2774,8 @@ on("guideMeter", function(f, info)
 	local path = semibold() or (f.Name:GetFont())
 	if not (path and goalSize) then return end
 	local size = math.floor((goalSize + TITLE_UP + 1) * Core.scale("titleSize") + 0.5)
-	f.Name:SetFont(path, size, flags)
-	f.Value:SetFont(path, size, flags)
+	Theme.SetFace(f.Name, path, size, flags)
+	Theme.SetFace(f.Value, path, size, flags)
 end)
 
 on("guideRow", function(row, goal, info)

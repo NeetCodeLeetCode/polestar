@@ -337,7 +337,8 @@ build, whose binaries the pull requests reuse on GitHub's runners, and the
 `Forge lane` job, a minute of git and node that would otherwise queue
 behind a batch pre-test's suites there: `next`'s
 run, which the next batch of merges waits for, never queues behind pull
-requests' runs there. A push to a `train/` branch is a batch pre-test: the
+requests' runs there. These runners are the maintainers': in a fork, whose
+repository has none, a push to `next` runs those jobs on GitHub's runners. A push to a `train/` branch is a batch pre-test: the
 next batch of merges merged onto `next` and tested before any of it
 merges. It runs `ci.yml` and `forge.yml` as a push to `next` does, but on
 GitHub's runners (the train keeps several batches in flight, and their jobs

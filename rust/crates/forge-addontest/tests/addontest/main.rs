@@ -656,6 +656,7 @@ mod skins_login;
 mod skins_sweep;
 mod stranded;
 mod syntax;
+mod taint;
 mod talents;
 mod tetris;
 mod theme;

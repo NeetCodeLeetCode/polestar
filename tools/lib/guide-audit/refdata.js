@@ -8,6 +8,7 @@ const path = require('node:path');
 const { ROOT } = require('../paths');
 const { loadPublicCorrections } = require('../data/corrections');
 const { toWorld } = require('./geo');
+const { maskForFaction } = require('../game/races');
 const PLACES = path.join(ROOT, 'data', 'places.json');
 const FIXES = path.join(ROOT, 'data', 'guide-fixes.json');
 
@@ -116,7 +117,17 @@ function loadRef(dir = DIR, { corrections = true } = {}) {
 		// Quests a quest unlocks: the reverse of the prerequisite table.
 		followers: group(rows('quest_prereq', dir), 'pre'),
 	};
-	return corrections ? applyCorrections(ref, loadPublicCorrections()) : ref;
+	return bothSides(corrections ? applyCorrections(ref, loadPublicCorrections()) : ref);
+}
+
+// A race mask open to races of both factions makes the quest open to both sides, as the data build and the
+// QuestDB pack read it. forever-db 2026.12.1 publishes side 1 beside such a mask for the Skyborne Hunter quests
+// (94013, 94050, 94978, 94979: High Order and Windshaper bits), so its one-sided side gives way to the mask.
+function bothSides(ref) {
+	for (const q of ref.quests.values()) {
+		if (q.side && q.races && maskForFaction(q.races, 'Alliance') && maskForFaction(q.races, 'Horde')) q.side = 0;
+	}
+	return ref;
 }
 
 module.exports = { loadRef, applyCorrections, DIR };

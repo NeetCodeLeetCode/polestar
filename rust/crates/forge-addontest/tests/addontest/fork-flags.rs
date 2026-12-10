@@ -314,6 +314,7 @@ fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_sect
 			"liminalScroll",
 			"objectivesFirst",
 			"passedWork",
+			"questAnswers",
 			"routePicks",
 			"spellVerdict",
 			"travelShown"

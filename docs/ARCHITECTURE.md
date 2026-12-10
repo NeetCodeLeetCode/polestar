@@ -9557,6 +9557,18 @@ option with that `gossipOptionID`; else a `buy` or `vendor` goal picks the optio
 pick per gossip window (until `GOSSIP_CLOSED`). The talk goal then counts from the pick (`Own.talkAct`).
 `Gossip.Wanted(options, npc)` is the pure choice.
 
+### Quest questions answered — QoL/Answers
+
+`fork.questAnswers` (on; My features → Small fixes), on `GOSSIP_SHOW` after the bind helper and before the
+step's gossip, not with Shift held nor while the NPC has quest business. `Answers.QUESTIONS` maps a quest to
+its NPC and answer: Test of Lore 6627 (Braug Dimspirit, Neltharion) and 6628 (Parqual Fintallas, Ner'zhul).
+At that NPC, while the quest is in the log and not ready to hand in, the one option whose letters contain the
+answer's letters is picked (`QoL.SelectGossip`); none when two options name it. It reads the text because the
+server sends these options' ids and no checked list of them exists, so it runs on English clients only
+(`GetLocale` enUS or enGB). No guide step is needed. One pick per window and quest (until `GOSSIP_CLOSED`).
+`Answers.Wanted(options, npc)` is the pure choice; `tests/quest-answers.test.js` holds each answer to the
+quest's talk objective NPC and its mechanics record.
+
 ### Binding at the guide's inn — QoL, asks the Engine
 
 `QoL/Bind.lua`, behind `qol.autoBind` (Quality of Life → Travel →

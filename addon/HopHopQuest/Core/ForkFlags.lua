@@ -195,6 +195,9 @@ Fork.Add({ id = "holdOnFlights", group = "fixes", order = 28, label = L["Hold ro
 Fork.Add({ id = "holdWhenBusy", group = "fixes", order = 29, label = L["Hold route suggestions while you cannot act"],
 	help = L["While you are dead, in a dungeon, on a timed quest, escorting, or casting a Hearthstone, the Next stop card, Route advice and the first-login card wait. Off: they can show then."],
 	search = "dead, ghost, instance, dungeon, timed quest, escort, hearthstone, suggestion, card, next stop, route advice, hold, busy" })
+Fork.Add({ id = "questAnswers", group = "fixes", order = 33, label = L["Answer quest questions"],
+	help = L["At an NPC who asks a quest's question, Test of Lore's Braug Dimspirit and Parqual Fintallas, the right answer is picked for you. English game clients only; Shift stops it. Off: you pick the answer."],
+	search = "answer, question, test of lore, braug dimspirit, parqual fintallas, neltharion, ner'zhul, gossip, quiz" })
 Fork.Add({ id = "deathskipCap", group = "fixes", order = 30, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
