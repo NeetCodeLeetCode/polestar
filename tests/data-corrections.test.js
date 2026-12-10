@@ -1103,9 +1103,11 @@ test("Mateojr007's report: library books are given by the librarian or Oran Snak
 	const rows = (table) => fs.readFileSync(path.join(PUBLIC_DIR, '..', 'data', `${table}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 	const givers = new Set([211022, 211033, 5497, 7825]); // Owen Thadd, Garion Wendell, Jennea Cannon, Oran Snakewrithe
 	const starts = rows('quest_start');
-	const books = [...new Set(starts.filter((r) => r.kind === 'npc' && givers.has(r.id)).map((r) => r.quest))]
-		.filter((q) => starts.some((r) => r.quest === q && r.kind === 'object'));
-	assert.ok(books.includes(81949), 'Legends of the Tidesages is one of them');
+	// Every quest the four NPCs give. forever-db 2026.12.1 already dropped the book objects of some of them, so a book
+	// still listed with an object needs its correction, and the release data has no object for any of them.
+	const given = [...new Set(starts.filter((r) => r.kind === 'npc' && givers.has(r.id)).map((r) => r.quest))];
+	assert.ok(given.includes(81949), 'Legends of the Tidesages is one of them');
+	const books = given.filter((q) => starts.some((r) => r.quest === q && r.kind === 'object'));
 	for (const q of books) {
 		const npc = starts.filter((r) => r.quest === q && r.kind === 'npc').map((r) => r.id);
 		assert.deepEqual(corrections.quests[q] && corrections.quests[q].set.start, { npc, object: [], item: [] }, `${q} in the corrections`);
@@ -1113,8 +1115,8 @@ test("Mateojr007's report: library books are given by the librarian or Oran Snak
 	const file = path.join(__dirname, '..', 'data', 'forever', 'quests.json');
 	if (!fs.existsSync(file)) return t.skip('no data/forever');
 	const quests = JSON.parse(fs.readFileSync(file, 'utf8'));
-	if (books.every((q) => !quests[q] || quests[q].start.object.length)) return t.skip('data/forever predates the library book corrections: rebuild it');
-	for (const q of books) assert.deepEqual(quests[q].start.object, [], `${q} in the release data`);
+	if (books.length && books.every((q) => !quests[q] || quests[q].start.object.length)) return t.skip('data/forever predates the library book corrections: rebuild it');
+	for (const q of given) if (quests[q]) assert.deepEqual(quests[q].start.object, [], `${q} in the release data`);
 });
 
 // --- Reports fixed in earlier releases that had no test of their own (regression audit after 0.4.0).
