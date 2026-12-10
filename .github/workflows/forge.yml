@@ -362,7 +362,21 @@ jobs:
             rc=1
           fi
           [ "$rc" = 0 ] || grep -E -A30 '^failures:$' "$RUNNER_TEMP/codex.log" | head -200
+          cp "$RUNNER_TEMP/codex.log" "$RUNNER_TEMP/codex-skips.txt" "$GITHUB_WORKSPACE/"
           exit "$rc"
+
+      # On a failure: the whole test output, and the public data it ran on, so the failure reruns locally
+      # (unzip into data/forever, then run the module with HOPHOPQUEST_TIMING_BUDGETS=warn).
+      - name: Output and data (on failure)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: codex-and-data-tests
+          retention-days: 3
+          path: |
+            codex.log
+            codex-skips.txt
+            data/forever
 
   # The required check. It runs whatever the lane job did, so it always reports: it fails when the lane
   # job did not finish or a job its lane runs did not pass, and passes at once when the lane is skip.
