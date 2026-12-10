@@ -1214,7 +1214,7 @@ end
 local toldVersion = {} -- roster key -> the version said
 local function noticeVersion(key, name, version, prefix)
 	if release(version) then peerVersion[key] = version end
-	-- A friend on the old name has its own line ("runs Polestar, not HopHopQuest", PartyWire.Takes): its version is
+	-- A friend on the old name has its own line (the "runs ... not HopHopQuest" notice, PartyWire.Takes): its version is
 	-- another product's.
 	if not tellsUpdates(prefix) then return end
 	if not ns.Get("party.show") or not release(version) or not release(ns.version) or toldVersion[key] == version then return end

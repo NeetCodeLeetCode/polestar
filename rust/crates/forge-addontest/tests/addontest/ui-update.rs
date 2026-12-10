@@ -155,7 +155,7 @@ fn a_peers_newer_build_shows_the_card_dev_builds_version_strings_and_made_up_num
 	assert_eq!(expired[0], json!({ "card": false }));
 }
 
-// The same upstream version on every zip: a ClientInfo.lua of a companion app that knows only Polestar's versions
+// The same upstream version on every zip: a ClientInfo.lua of a companion app that knows only upstream's versions
 // never tells a HopHopQuest build, and a build with no number hears nothing and says nothing.
 #[test]
 fn a_companion_apps_file_tells_no_build_and_a_build_with_no_number_stays_silent() {

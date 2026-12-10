@@ -8,7 +8,7 @@
 -- cannot say which zip is newer; the build number can. The zip build stamps it
 -- in the TOC (X-Build-Number, tools/fork/build-zip.sh); ns.BuildNumber() reads
 -- it; a build without one (the repository's, "dev") hears nothing and says
--- nothing. A version a friend on the old Polestar name runs is no HopHopQuest
+-- nothing. A version a friend on the old addon name runs is no HopHopQuest
 -- build (Quests/PartyWire.lua TellsUpdates).
 --
 -- Where a newer build comes from: other players' HopHopQuest, kept PEER_DAYS days.
