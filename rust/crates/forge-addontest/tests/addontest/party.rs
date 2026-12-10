@@ -1799,7 +1799,8 @@ p.receive("Ana Smith-TestRealm", "1H|0.3.3")
 stub.advance(1)
 HopHopQuest.RunCommand("party debug")
 emit(stub.messages)
-emit(HopHopQuest.UI.PartyPanel.Frame():IsShown())"#
+emit(HopHopQuest.UI.PartyPanel.Frame():IsShown())
+emit(HopHopQuest.UI.RoutingReport.Scrub("Ana Smith waved; Smith and Brightwood left; Testchar Brightwood stayed"))"#
 	));
 	let said = out[0].as_array().unwrap();
 	assert_eq!(said.len(), 2, "{said:?}");
@@ -1807,10 +1808,16 @@ emit(HopHopQuest.UI.PartyPanel.Frame():IsShown())"#
 	assert!(is_match(text(&said[1]), r"No one else in your party has been heard running HopHopQuest yet"), "{said:?}");
 	let debug = out[1].as_array().unwrap().iter().map(|v| text(v).to_string()).collect::<Vec<_>>().join("\n");
 	assert!(is_match(&debug, r"prefix HopHopQuest registered"), "{debug}");
-	assert!(is_match(&debug, r"sent \d+, last 1H\| result 0; received 1, from party members 1, last sender Ana Smith-TestRealm"), "{debug}");
-	assert!(is_match(&debug, r"you Testchar Brightwood"), "{debug}");
-	assert!(is_match(&debug, r"party1 Ana Smith: in roster true, spoke HopHopQuest true"), "{debug}");
+	assert!(is_match(&debug, r"sent \d+, last 1H\| result 0; received 1, from party members 1, last sender <party member>-<realm>"), "{debug}");
+	assert!(is_match(&debug, r"you <character>,"), "{debug}");
+	assert!(is_match(&debug, r"party1 <party member>: in roster true, spoke HopHopQuest true"), "{debug}");
+	// Names out, as in the routing report (fork): the first name, the surname, the whole name and the realm.
+	for name in ["Ana", "Smith", "Testchar", "Brightwood", "TestRealm"] {
+		assert!(!debug.contains(name), "{name} in the debug lines: {debug}");
+	}
 	assert_eq!(out[2], true, "heard: the panel opened by itself");
+	// The routing report's scrub knows Forever's surnames too (fork): before, "Smith" and "Brightwood" stayed.
+	assert_eq!(out[3], "<party member> waved; <party member> and <character> left; <character> stayed");
 }
 
 #[test]
