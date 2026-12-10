@@ -42,8 +42,10 @@ local function xpLines(add)
 	add(("Session: %s long%s%d XP%s%d quest%s%s%d kill%s%s%s a level so far"):format(F.clock(stats.sessionSeconds or 0), SEP, stats.sessionXP or 0,
 		SEP, stats.sessionQuests or 0, stats.sessionQuests == 1 and "" or "s", SEP, stats.sessionKills or 0, stats.sessionKills == 1 and "" or "s",
 		SEP, F.clock(stats.levelSeconds or 0)))
-	add(("Averages: a kill pays %s XP%sa quest pays %s XP"):format(stats.avgKillXP and floor(stats.avgKillXP + 0.5) or "?", SEP,
-		stats.avgQuestXP and floor(stats.avgQuestXP + 0.5) or "?"))
+	-- An average with nothing counted this session says so, rather than "?" (the report of 2026-12-10: 0 quests handed in).
+	local function average(xp, none) return xp and (floor(xp + 0.5) .. " XP") or none end
+	add(("Averages: a kill pays %s%sa quest pays %s"):format(average(stats.avgKillXP, "? (no kill yet this session)"), SEP,
+		average(stats.avgQuestXP, "? (no quest handed in yet this session)")))
 	-- 0 XP can be a session with no XP or counters that heard nothing: the events the counters saw tell which.
 	add(("XP counters: %d XP event%s heard this session%s"):format(stats.xpEvents or 0, stats.xpEvents == 1 and "" or "s",
 		stats.xpEventAt and (", the last " .. F.ago(stats.xpEventAt)) or ", none yet (nothing gave XP, or the counters do not run)"))

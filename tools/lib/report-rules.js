@@ -162,6 +162,40 @@ const guideQuestsOf = (faction) => {
 };
 
 const RULES = {
+	// A report names every guide and step in words: a change to or from none reads "no guide" or "no step" (GuideLog.GuideName,
+	// GuideLog.StepName). The Scarlet Monastery report of 2026-12-10 read "you opened guide nil by hand" for a tab the player
+	// closed, and "because the guide moved to step nil" for a step that went to none.
+	'report-says-no-nil': (r, _card, text) => {
+		const out = [];
+		for (const l of String(text || '').split('\n')) {
+			if (!/\b(guide|step) nil\b/.test(l)) continue;
+			const t = /^\s*(\d\d:\d\d:\d\d)/.exec(l);
+			out.push({ at: t ? t[1] : null, msg: `a line names a guide or a step as "nil": ${l.trim().slice(0, 120)}` });
+		}
+		return out;
+	},
+
+	// An On the way row of a kind the arrow takes by itself (work, turnin, take: Own.AIM_KINDS) that the route weighed (now,
+	// later, off) cannot be left out as "a kind it does not take": the arrow's poll weighed no line, and the row must say that
+	// poll's reason. The Scarlet Monastery report of 2026-12-10 (a hand-in, Autopilot with a dungeon pick-up guide open) and the
+	// Gnomeregan report of 2026-12-05 (a work row, a hand-in guide open).
+	'row-reason-fits-its-kind': (r, _card, text) => {
+		const out = [];
+		for (const l of String(text || '').split('\n')) {
+			const m = /^\s+quest (\d+) \((work|turnin|take)\) · .*· (on the way now|on a later leg|off the route)\b.*a kind it does not take/.exec(l);
+			if (m) out.push({ at: null, msg: `the On the way row of quest ${m[1]} (${m[2]}) says "a kind it does not take", and the arrow takes ${m[2]} lines` });
+		}
+		return out;
+	},
+
+	// The first frame after the load spans the loading screen: a slowest frame of a second or more at 0.0 s with no "loading
+	// screen frame" note is the load counted as a stutter (the Scarlet Monastery report of 2026-12-10: "slowest 7.3 s at 0.0 s").
+	'login-frame-not-the-load': (r, _card, text) => {
+		const m = /first \d+ s in the world: \d+ frames, slowest ([\d.]+) s at 0\.0 s\b(.*)$/m.exec(String(text || ''));
+		if (!m || /loading screen frame/.test(m[2])) return [];
+		return [{ at: null, msg: `the first frame in the world (${m[1]} s, the loading screen) is counted as the slowest frame of play` }];
+	},
+
 	// With Autopilot on, the arrow takes no line for the work of a quest that no guide of the route plans: a quest the
 	// player took by hand is the player's own (the report of 2026-12-05: Desolace, Collect Bloodbelly Fish for quest 5386,
 	// on no guide). The offline reading is the strict one: a quest named by no guide of the faction at all, whatever the route

@@ -797,9 +797,16 @@ do
 		w.profiler = profilerFigures()
 	end
 
+	-- The first frame after PLAYER_ENTERING_WORLD spans the loading screen (its elapsed is the wait since the frame before
+	-- the load), so it is no frame the player saw stutter: it is kept apart as `loading` and the watch starts after it (the
+	-- Scarlet Monastery report of 2026-12-10 read "slowest 7.3 s at 0.0 s", and the 10 s watched were 2.7 s of play).
 	local function onUpdate(_, elapsed)
 		local w = times.world
 		local d = (elapsed or 0) * 1000
+		if w.loading == nil then
+			w.loading = d
+			return
+		end
 		w.frames = w.frames + 1
 		if d > w.worst then w.worst, w.worstAt = d, w.seconds end
 		if d > 50 then w.over50 = w.over50 + 1 end
@@ -842,6 +849,7 @@ do
 			local line = fmt("  first %d s in the world: %d frames, slowest %s at %.1f s, %d over 50 ms, %d over 100 ms · Lua %s",
 				WINDOW, w.frames, ms(w.worst), w.worstAt, w.over50, w.over100, mb(w.kb))
 			if w.afterKB then line = line .. " -> " .. mb(w.afterKB) end
+			if w.loading then line = line .. fmt(" · loading screen frame %s, not counted", ms(w.loading)) end
 			if w.profiler then line = line .. fmt(" · profiler: HopHopQuest peak %s, %d frame%s over 50 ms", ms(w.profiler.peak), w.profiler.over50, w.profiler.over50 == 1 and "" or "s") end
 			if w.hidden then
 				line = line .. fmt(" (watched %.1f s: HopHopQuest was hidden)", w.seconds)

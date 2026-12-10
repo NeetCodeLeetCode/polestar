@@ -11,7 +11,8 @@
 --   act       any other hand change of the plan            verb (GuideLog.MOVERS lists them)
 --   accept    took a quest by hand                         quest, wanted, listed { guide, step }, why
 --   abandon   a quest left the log with no hand-in         quest, listed
---   guide     opened a guide                               to, expected (the guide the route goes on with)
+--   guide     opened a guide, or switched to one           from, to, expected (the guide the route goes on with)
+--   close     closed a guide's tab                         guide (the one closed), now (the guide on screen after it)
 --
 --   class     what the verdict says about the guide's plan
 --   plan      the action matches the plan
@@ -58,11 +59,14 @@ local function plural(n, one, many) return n == 1 and one or many end
 
 local VERBS = { back = "pressed Back", next = "pressed Next", goto = "picked a step" }
 
+-- Every name of a guide or a step reads the change log's one rule (GuideLog.GuideName, GuideLog.StepName): never "nil".
+local function guideName(id) return ns.GuideLog.GuideName(id) end
+local function stepName(step) return ns.GuideLog.StepName(step) end
+
 local function stepVerdict(f)
 	local to, live = f.to, f.live
 	local verb = VERBS[f.how] or "moved the view"
-	local from = f.from and ("guide step %d"):format(f.from) or "no step"
-	local head = ("you %s: %s to guide step %s"):format(verb, from, tostring(to))
+	local head = ("you %s: %s to %s"):format(verb, stepName(f.from), stepName(to))
 	if not (to and live) then return "view", head .. ". Looking changes nothing the guide plans." end
 	if to == live then return "plan", head .. ", the live step. The guide's plan is unchanged." end
 	local gap = to < live and live - to or to - live
@@ -104,20 +108,33 @@ local function abandonVerdict(f)
 	return "off", head .. ". No open guide lists it."
 end
 
+-- A guide put on screen by hand: opened with none open, or switched to from another. The route's own next guide is the one the
+-- guide before it hands off to, so with none open before there is nothing to set it against.
 local function guideVerdict(f)
-	local head = ("you opened guide %s by hand"):format(tostring(f.to))
+	if f.from == nil then
+		return "choice", ("you opened guide %s by hand, with no guide open before. The route keeps the guide you opened."):format(guideName(f.to))
+	end
+	local head = ("you switched from guide %s to guide %s by hand"):format(guideName(f.from), guideName(f.to))
 	if f.expected and f.expected == f.to then return "plan", head .. ". It is the guide the route goes on with." end
-	return "choice", ("%s. The route's own next guide is %s. The route keeps the guide you opened."):format(head, f.expected and tostring(f.expected) or "none")
+	return "choice", ("%s. The route's own next guide is %s. The route keeps the guide you opened."):format(head, f.expected and guideName(f.expected) or "none")
+end
+
+-- A guide's tab closed by hand. With no guide left on screen the arrow has no guide goal until one is opened.
+local function closeVerdict(f)
+	local head = ("you closed guide %s by hand"):format(guideName(f.guide))
+	if f.now == nil then return "choice", head .. ". No guide is open now, so the arrow has no guide goal until you open one." end
+	return "choice", ("%s. The guide on screen is now %s."):format(head, guideName(f.now))
 end
 
 local VERDICTS = {
 	step = stepVerdict,
-	skip = function(f) return "choice", ("you skipped guide step %s by hand. The route leaves it out until you unskip it."):format(tostring(f.step)) end,
-	tick = function(f) return "choice", ("you ticked or cleared goal %s of guide step %s by hand. The route takes your word over the quest log."):format(tostring(f.goal), tostring(f.step)) end,
+	skip = function(f) return "choice", ("you skipped %s by hand. The route leaves it out until you unskip it."):format(stepName(f.step)) end,
+	tick = function(f) return "choice", ("you ticked or cleared goal %s of %s by hand. The route takes your word over the quest log."):format(tostring(f.goal), stepName(f.step)) end,
 	act = function(f) return "choice", ("you %s by hand. The route takes it as your word."):format(f.verb or "changed the plan") end,
 	accept = acceptVerdict,
 	abandon = abandonVerdict,
 	guide = guideVerdict,
+	close = closeVerdict,
 }
 
 -- -> class, text. A kind it does not know is a look with no claim about the plan.
@@ -315,10 +332,20 @@ ns.RegisterEvent("QUEST_REMOVED", function(...)
 	PL.Note("abandon", { quest = q, listed = listedFor(q), planned = plannedFor(q) }, { who = "click" })
 end)
 
--- A guide the player opened: the route's own next guide is what the guide before it hands off to.
+-- A guide the player put on screen: the route's own next guide is what the guide before it hands off to. A change to no guide
+-- is no guide opened: a tab the player closed is told by TAB_CLOSED below, and HopHopQuest's own quiet close (a generated or
+-- pick-up guide reopened rebuilt, Lookup/Guide.lua) is no action of the player's.
 ns.On("ROUTING_LOGGED", function(kind, e)
-	if kind ~= "guide" or type(e) ~= "table" or e.who == "auto" or not e.from then return end
+	if kind ~= "guide" or type(e) ~= "table" or e.who == "auto" or e.to == nil then return end
 	local E = ns.Engine
-	local ok, expected = pcall(function() return E and E.NextGuide and E.NextGuide(e.from) or nil end)
-	PL.Note("guide", { to = e.to, expected = ok and expected or nil }, { who = e.who, via = e.via })
+	local ok, expected = true, nil
+	if e.from ~= nil then ok, expected = pcall(function() return E and E.NextGuide and E.NextGuide(e.from) or nil end) end
+	PL.Note("guide", { from = e.from, to = e.to, expected = ok and expected or nil }, { who = e.who, via = e.via })
+end)
+
+-- A tab the player closed (Engine.CloseTab, not quiet): who closed it is read from the stack, as for every action.
+ns.On("TAB_CLOSED", function(id)
+	local E = ns.Engine
+	local g = E and E.GetGuide and E.GetGuide()
+	PL.Note("close", { guide = id, now = g and g.id or nil })
 end)
