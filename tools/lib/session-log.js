@@ -16,7 +16,7 @@
 // The reader never runs the file: parseSavedVariables reads the Lua table syntax the game writes (tables, strings,
 // numbers, booleans, nil, comments) and nothing else.
 
-const { classifyWho } = require('./routing-report');
+const { classifyWho, tagOf } = require('./routing-report');
 
 // ---------------------------------------------------------------- the Lua table syntax
 
@@ -241,12 +241,15 @@ function sessionReport(session) {
 	if (!last) return '';
 	const lines = last.text.replace(/\r/g, '').split('\n');
 	const end = Math.max(last.at || 0, ...session.events.map((e) => e.wall));
+	// A tagged report (2026-12-10 on) is read to its last block: a block added here gets tags of its own.
+	const tagged = lines.some((l) => tagOf(l));
 	const dropped = session.dropped.events ? `, the oldest ${session.dropped.events} timeline lines dropped` : '';
 	for (const b of BLOCKS) {
 		const events = session.events.filter((e) => e.kind === b.kind);
 		const range = blockRange(lines, b.header);
 		const block = events.length ? [`${b.header}, oldest first (the whole session${dropped}):`, ...changeLines(events, end)] : [b.none];
 		if (range) lines.splice(range.start, range.end - range.start, ...block);
+		else if (tagged) lines.push(`[begin ${b.kind}-changes]`, ...block, `[end ${b.kind}-changes]`);
 		else lines.push(...block);
 	}
 	const moved = lines.findIndex((l) => l.startsWith('Who moved things: '));

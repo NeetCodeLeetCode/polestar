@@ -7,15 +7,52 @@ Every new routing feature must show its state in the report. Follow the steps be
 ## Add a report line
 
 1. Create a new file `addon/HopHopQuest/UI/RoutingReport<Name>.lua`. Add it to `UI/UI.xml` after `RoutingReport.lua`.
-2. Register a section with `UI.RoutingReport.AddSection(name, fn, place)`.
+2. Register a section with `UI.RoutingReport.AddSection(name, fn, place, opts)`.
    - `fn(add)` calls `add(line)` for each line.
-   - `place` is `"before"` for the arrow and the guide, or `"after"` for everything else. Lines with `"after"` print above the routing settings.
+   - `place` is `"top"` for what the player did, `"before"` for the arrow and the guide, `"debug"` for the output of a debug command, or `"after"` for everything else. Lines with `"after"` print above the routing settings. Lines with `"debug"` print below the details.
+   - `opts.hand = true` keeps the section out of session log snapshots. Use it only for a read that costs too much to repeat.
+   - The section becomes one tagged block. Its tag is `RoutingReport.Tag(name)`.
 3. Read state from a getter. The report never computes a choice again. Log the choice where it is made, and print the log.
 4. Write only ids, numbers, map positions and place names. Never write a quest title, a character name, a realm, a guild or chat text. `RoutingReport.Scrub` is a second guard, not the first.
 5. Use `UI.ReportFormat` for numbers: `fixed`, `percent`, `yards`, `clock`, `ago`, `point`, `away`. Use `UI.RoutingReport.StepName(step)` for steps.
 6. If a line says why something lost, name the rule and the numbers, for example "scores 2.1 a minute, under the 3.0 it takes at".
 
-A section that raises an error is named in the report, and the other sections still print.
+A section that raises an error is named inside its block, and the other sections still print.
+
+## Tagged blocks
+
+Every part of the report is one block between two tag lines. A reader cuts the report into parts without knowing its wording.
+
+```
+HopHopQuest routing report
+Format: tagged blocks, each from [begin <tag>] to [end <tag>]
+[begin arrow]
+Arrow target: ...
+[end arrow]
+```
+
+- A tag is lower case words joined by "-", for example `next-stop` and `live-order`.
+- Blocks never nest. A block with no lines is left out.
+- `RoutingReport.Scrub` never changes a tag line.
+- The `log` block (the last debug lines) is always last.
+- `tools/lib/routing-report.js` reads the blocks into `r.blocks`, a map from tag to lines.
+
+Build a new part with `UI.RoutingReport.Block(tag, add, fn)`. Do not write tag lines by hand.
+
+## Debug outputs in the report
+
+The report carries the output of these debug commands. The commands still work alone.
+
+| Block | Command | Source |
+| --- | --- | --- |
+| `party` | `/hophopquest party debug` | `Party.Debug` |
+| `perf` | `/hophopquest perf report` | `Perf.ReportText` |
+| `login` | `/hophopquest perf login` | `LoginTimes.Lines` |
+| `memory` | `/hophopquest memory`, without the garbage collection | `Compat.AddonMemory` (only in the report the player opens) |
+| `addons` | none (the addon log) | `Core/AddonLog.lua` |
+| `log` | `/hophopquest debug` lines | the rolling debug log |
+
+To add a debug command, add a section with place `"debug"` in `UI/RoutingReportDebug.lua`. Read the command's own lines, so that the command and the block always agree.
 
 ## Add a clearer
 
