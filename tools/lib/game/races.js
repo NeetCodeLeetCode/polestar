@@ -55,6 +55,12 @@ function hasBit(mask, bit) {
 	return bit > 0 && Math.floor(mask / bit) % 2 === 1;
 }
 
+// Is a race mask open to some race of the faction? Era bits 0-7, and Forever's
+// Skyborne bit on each side past 32 bits.
+function maskForFaction(races, faction) {
+	return ((races % 2 ** 32) & FACTION_RACES[faction]) !== 0 || hasBit(races, SKYBORNE_BIT[faction]);
+}
+
 // Names as guides and reports write them: race files except Scourge (written
 // Undead), classes in title case.
 function raceLabel(file) {
@@ -69,5 +75,5 @@ module.exports = {
 	CLASSES, CLASS_FILES, CLASS_BY_FILE, ALL_CLASSES,
 	RACES, RACE_BY_FILE, RACE_FILES, SIDES,
 	SKYBORNE_BIT, FACTION_RACES, ALL_RACES,
-	hasBit, raceLabel, classLabel,
+	hasBit, maskForFaction, raceLabel, classLabel,
 };

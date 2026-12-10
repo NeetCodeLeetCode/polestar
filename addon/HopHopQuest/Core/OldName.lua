@@ -36,6 +36,8 @@ end
 
 -- rename:keep
 _G[OLD] = ns
+-- The alias's name, for checks that tell it from a stray global (the taint probe).
+OldName.GLOBAL = OLD
 
 -- The first-party folders still installed under the old name: an installed addon whose name is the old name or the old
 -- name and a suffix, and whose twin (the new name and the same suffix) is installed too (Data.Installed, the one answer

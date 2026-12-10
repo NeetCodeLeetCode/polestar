@@ -572,7 +572,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		-- The title's own face (a layout may set it).
 		local path, size, flags = nav.Title:GetFont()
-		if path then b.Label:SetFont(path, size, flags) end
+		if path then Theme.SetFace(b.Label, path, size, flags) end
 		b.Label:SetText(b.psTitle or "")
 		b.Label:SetWidth(0)
 		local natural = floor(b.Label:GetStringWidth() + 1)
