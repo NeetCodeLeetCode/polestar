@@ -1,0 +1,80 @@
+//! Scenarios of play in a party (tests/lua/stub_party.lua): a member who runs HopHopQuest still needs an objective that
+//! is done for the player, so the group waits on the live step (Quests/Party.lua, party.waitForGroup) and its arrow
+//! leads to what the member needs. Autopilot's planners (the step reorder, the arrow that takes objectives, the trips)
+//! read only the player's own state: they showed a later step and took a line on the way, and the player left the member
+//! the group waited for. One rule, Engine.Busy's "group wait" (Own.groupWaits), holds them all; the scenario rule
+//! `group-wait-holds` checks it on every frame.
+
+use forge_addontest::scenario::{played, AUTOPILOT_ON};
+
+// The kobolds 140 yd south of the player (the live step), their hand-in far west, four far stops, then the wolves 35 yd
+// from the player: work the arrow takes by itself, and a later step the reorder can show.
+fn party_guide() -> String {
+	let far = [(20.0, 20.0), (80.0, 20.0), (80.0, 80.0), (10.0, 90.0)]
+		.iter()
+		.map(|(x, y)| format!(r#"{{ title = "Far", goals = {{ {{ t = "goto", map = 1429, x = {x}, y = {y}, r = 10 }} }} }},"#))
+		.collect::<String>();
+	format!(
+		r#"
+HopHopQuest.RegisterGuide({{
+	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
+	steps = {{
+		{{ title = "Kobolds", goals = {{ {{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 52,
+			spots = {{ {{ x = 47.6, y = 52, r = 15 }} }} }} }} }},
+		{{ title = "Hand-in", goals = {{ {{ t = "turnin", quest = 7, title = "Kobold Camp Cleanup", target = "Marshal", npc = 197, map = 1429, x = 20, y = 80 }} }} }},
+		{far}
+		{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 48.6, y = 46,
+			spots = {{ {{ x = 48.6, y = 46, r = 15 }} }} }} }} }},
+	}},
+}})
+QUEST = {{ ["1:1"] = 7, ["7:1"] = 33 }}
+"#
+	)
+}
+
+// Ana joins with the kobolds at 3 of 10, the player's kobolds are done a second later, and Ana finishes hers at 150 s.
+const ANA: &str = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", on = { [7] = true }, text = "1|7:3/10" },
+	{ at = 1, kind = "finish", quest = 7 },
+	{ at = 150, kind = "party", name = "Ana", text = "1|7:10/10" },
+}"#;
+
+#[test]
+fn with_autopilot_on_the_group_s_wait_holds_the_step_and_the_arrow() {
+	let p = played(&party_guide(), AUTOPILOT_ON, ANA, 220);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	// Not an empty play: the kobolds were done for the player, the group waited, and once Ana was done the route went on.
+	assert!(p.stats["groupWait"].as_u64().unwrap_or(0) > 20, "the group never waited: {}", p.stats);
+	assert!(p.stats["closed"].as_array().unwrap().iter().any(|q| q == 7), "{}", p.stats);
+}
+
+// The same evening with the arrow that takes objectives alone (Autopilot's levers off but that one).
+#[test]
+fn with_the_arrow_taking_objectives_the_group_s_wait_holds_the_arrow() {
+	let p = played(&party_guide(), r#"HopHopQuest.Set("behavior.whileHereAimSeconds", 60); stub.advance(0.6)"#, ANA, 220);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["groupWait"].as_u64().unwrap_or(0) > 20, "the group never waited: {}", p.stats);
+}
+
+// Solo the same evening breaks nothing and never waits.
+#[test]
+fn solo_nothing_waits() {
+	let p = played(&party_guide(), AUTOPILOT_ON, "events = {}", 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["groupWait"].as_u64().unwrap_or(0), 0, "{}", p.stats);
+}
+
+// "Go on without them" (Party.GoOn) at 60 s ends the wait: Autopilot plans again at once, and the wolves come first.
+#[test]
+fn go_on_without_them_gives_the_route_back_to_autopilot() {
+	let events = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", on = { [7] = true }, text = "1|7:3/10" },
+	{ at = 1, kind = "finish", quest = 7 },
+	{ at = 60, kind = "call", fn = function() HopHopQuest.Party.GoOn() end },
+}"#;
+	let p = played(&party_guide(), AUTOPILOT_ON, events, 160);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	let waited = p.stats["groupWait"].as_u64().unwrap_or(0);
+	assert!((100..=125).contains(&waited), "the wait ends at 60 s: {waited} frames, {}", p.stats);
+	assert_eq!(p.stats["places"], "7:1 1:1 7:1 2:1", "{}", p.stats);
+}

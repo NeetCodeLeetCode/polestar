@@ -61,6 +61,12 @@ reading of a fight (`Own.fighting`, which reads `Compat.InCombat`) serves every 
 The scenario rule `no-planner-move-in-combat` holds them to it. `Course.Move` refuses a planner's trip for either reason. A trip by itself, a trip that goes
 on after the guide's goal, and each next pick-up all wait the same way.
 
+`Engine.Busy()` also returns "group wait" while the live step waits for a party member (`Engine.GroupWaits`). A goal done
+for the player that a member still needs holds the live step (Quests/Party.lua, `party.waitForGroup`). A ready hand-in the
+group holds counts too. The step reorder then hands its shown step back to the live step. The arrow lets go of a line it
+took. No trip starts. The guide's own arrow then leads to what the member still needs. The scenario rule
+`group-wait-holds` checks this.
+
 ## Cards on the guide window
 
 `Busy.CardWaits(kind)` in `Core/Busy.lua` is the one rule for when a card may show. A card waits while HopHopQuest is

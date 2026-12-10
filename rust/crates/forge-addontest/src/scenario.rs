@@ -478,7 +478,8 @@ pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Pla
 	]
 	.join("\n");
 	let out = emitted(&RunAddon {
-		stubs: vec!["stub_world.lua"],
+		// The party stub: solo until a `party` event joins a member (tests/lua/scenario.lua EVENTS.party).
+		stubs: vec!["stub_world.lua", "stub_party.lua"],
 		before: scene.before.clone(),
 		addons: vec![Addon::name("HopHopQuest")],
 		saved: if scene.saved.is_empty() { vec![] } else { vec![("HopHopQuest".into(), scene.saved.clone())] },

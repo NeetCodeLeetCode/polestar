@@ -47,7 +47,8 @@
 --   Course.Back(why)                 the player said "back to the guide" (a Back press, Nav.BackToGuide): no planner
 --                                    starts a trip until the player's level or zone changes (time alone never ends it)
 --   Course.BackHolds() -> holds, back   whether that Back still holds, and { level, zone, at, why }
---   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, "combat" or "paused"
+--   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, "combat", "group wait" (the
+--                                    live step waits for a party member) or "paused"
 --   Course.TripWaits(who) -> why | nil   why a planner's trip waits now: "back", or Course.Busy's reason
 --   Course.Holder() -> { who, what, since } | nil   the claim now
 --   Course.Blocker(who, what) -> claim | nil   the claim that refuses that move now (Course.Move's rule); a line ("aim")

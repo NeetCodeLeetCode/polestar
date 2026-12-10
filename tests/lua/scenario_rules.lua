@@ -26,6 +26,7 @@ SCN.rule("no-release-at-target",
 		local p = prev(h)
 		if not (p and p.held and p.arrow and not f.held) then return end
 		if p.step ~= f.step then return end -- the guide moved on
+		if f.groupWait then return end -- the group waits on the live step: the arrow goes to what a member needs (group-wait-holds)
 		local q = p.held.quest
 		local ended = q and (S.closed[q] or S.skipped[q] or (S.pressed and S.pressed[q]))
 		if ended and ended >= p.t - 1 then return end -- done, or the player pressed Skip
@@ -147,10 +148,10 @@ SCN.rule("no-quick-line-release",
 		local q = p.held.quest
 		local ended = q and (S.closed[q] or S.skipped[q] or (S.pressed and S.pressed[q]))
 		if ended and ended >= from.t - 1 then return end
-		-- A walk of the player's own, a fight, a flight or a block in between is the player's doing.
+		-- A walk of the player's own, a fight, a flight or a block in between is the player's doing; the group's wait is the party's.
 		for i = #h, 1, -1 do
 			if h[i].t < from.t then break end
-			if h[i].free or h[i].combat or h[i].blocked then return end
+			if h[i].free or h[i].combat or h[i].blocked or h[i].groupWait then return end
 		end
 		return ("the arrow let go of %s %d s after it took it, with its work open and the live step the same"):format(p.held.key, math.floor(f.t - from.t))
 	end)
@@ -441,6 +442,20 @@ SCN.rule("no-planner-move-in-combat",
 		if f.moved and f.combat and p and p.combat then
 			return ("the %s moved while the player was in combat"):format(f.moved)
 		end
+	end)
+
+-- The party's wait (Quests/Party.lua, party.waitForGroup): a goal done for the player that a member still needs holds the
+-- live step, and the arrow leads to what the member needs. Autopilot's planners read only the player's own state: the step
+-- reorder showed a later step and the arrow took a line on the way, so the player left the member the group waited for.
+-- One rule, Engine.Busy's "group wait" (Own.groupWaits), holds them all. A poll after the wait starts:
+SCN.rule("group-wait-holds",
+	"while the group waits on the live step, the step on screen is the live step, the arrow holds no line and no planner moves",
+	function(f, h)
+		local p = prev(h)
+		if not (f.groupWait and p and p.groupWait) then return end
+		if f.step ~= f.live then return ("the step on screen is %s while the group waits on step %s"):format(tostring(f.step), tostring(f.live)) end
+		if f.held then return ("the arrow holds quest %s while the group waits"):format(tostring(f.held.quest)) end
+		if f.moved then return ("the %s moved while the group waits"):format(f.moved) end
 	end)
 
 -- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with

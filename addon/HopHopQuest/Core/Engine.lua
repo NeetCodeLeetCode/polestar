@@ -10471,6 +10471,24 @@ function Own.partyHold(s)
 	return false
 end
 
+-- Whether the live step waits for the group (fork): a goal done for the player that a member still needs
+-- (Own.partyHold), or a hand-in ready for the player that the group holds (Party.HoldsQuest). Engine.Busy gives it
+-- as "group wait", so every planner of the fork (the step reorder, the arrow that takes nearby objectives, the trips)
+-- gives the screen and the arrow back to the party's step. Before, they read only the player's own state, so the
+-- arrow left the members it waited for. Solo, or with the wait off, it is false at once.
+function Own.groupWaits()
+	local P = ns.Party
+	if not (guide and computed and P and P.HoldsQuest) then return false end
+	if Own.partyHold(computed) then return true end
+	local C = Compat()
+	for g, goal in ipairs(guide.steps[computed].goals) do
+		if goal.t == "turnin" and goal.quest and goalApplies(goal) and not goalDone(computed, g, goal) and P.HoldsQuest(goal.quest)
+			and C.IsQuestReadyForTurnIn(goal.quest) then return true end
+	end
+	return false
+end
+Own.GROUP_WAIT = "group wait"
+
 -- The arrow while the group waits: once every goal of step s is done for the
 -- player but turn-ins the group holds (Party.HoldsQuest), the nearest of the
 -- objectives a member still needs (Own.nearestField), its label naming them
@@ -20240,15 +20258,19 @@ function Own.fighting()
 end
 
 -- The one answer to "can the player act on the route now", for every planner (the routing review of 2026-12-02,
--- finding 9): Engine.Blocked's reasons ("dead", "instance", "flight", "timed quest", "hearthing", "escort"), else "combat";
--- nil when the player can act. The arrow's takes, the step reorder, the list and the trips (Course.Busy, which adds the
+-- finding 9): Engine.Blocked's reasons ("dead", "instance", "flight", "timed quest", "hearthing", "escort"), else "combat",
+-- else "group wait" (Own.groupWaits: the live step waits for a party member); nil when the player can act. The arrow's takes, the step reorder, the list and the trips (Course.Busy, which adds the
 -- pause) read it. The cards' own rule (Busy.CardWaits) adds what only a card needs: hidden, another card up, the switches.
 function Engine.Busy()
 	local why = Own.hereBlocked()
 	if why then return why end
 	if Own.fighting() then return "combat" end
+	if Own.groupWaits() then return Own.GROUP_WAIT end
 	return nil
 end
+
+-- Whether the live step waits for a party member now (Own.groupWaits): the scenario kit's frames and the routing report.
+function Engine.GroupWaits() return Own.groupWaits() end
 
 -- Yards from the player to candidate e: a goal's nearest spawn spot (its
 -- centre, at the player's level; e.spot: that spot; every place the target
@@ -21713,6 +21735,14 @@ function Own.hereAutoAim(c, px, py)
 		if aim ~= nil or Own.autoKind ~= "work" then Own.hereAutoRest(mine) end
 		mine, Own.autoGoal = nil, nil
 	end
+	-- The planners' one rule (Engine.Busy): here it is the group's wait (the poll does not run for the other reasons). A line
+	-- held goes back to the guide, whose arrow leads to what the party still needs (Own.partyAim); none is taken meanwhile.
+	local busy = Engine.Busy()
+	if busy then
+		Own.hereWeigh(Plan, c, px, py, nil)
+		if mine then return Own.hereAutoRelease(false, "went back to the guide: " .. busy) end
+		return Own.autoNote("no line taken: " .. busy)
+	end
 	if aim and not mine then
 		Own.hereWeigh(Plan, c, px, py, nil)
 		return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)")
@@ -22799,6 +22829,8 @@ function Own.orderPoll(c, px, py)
 	local blocked = placing and "the guide is being placed" or Engine.Busy()
 	if blocked then
 		st.why = blocked
+		-- The group waits on the live step: the step on screen goes back to it, so the player stays on the party's step.
+		if blocked == Own.GROUP_WAIT and st.pin then return Own.orderRelease(false) or moved end
 		return moved
 	end
 	-- The arrow leads to a line on the way, or to a goal the player picked, while the step stays on screen: going there
