@@ -3442,6 +3442,14 @@
    ]
   },
   {
+   "id": "fork.partyOldName",
+   "kind": "toggle",
+   "label": "Party sync with friends on the old addon name",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.bankWarn",
    "kind": "toggle",
    "label": "Warn about quest items left in the bank",

@@ -232,6 +232,7 @@ end
 -- version (HopHopQuest's) } -> the "2U|" message; nil without a level.
 local UNIT_VERSION = "2"
 local VERSION_MAX = 32 -- characters of a HopHopQuest version a message carries
+local BUILD_MARK = "b=" -- before the build on "2U|" (fork)
 function Party.EncodeUnit(u)
 	local level = type(u) == "table" and tonumber(u.level)
 	if not level or level < 1 then return nil end
@@ -242,20 +243,25 @@ function Party.EncodeUnit(u)
 	local text = UNIT_VERSION .. "U|" .. n(level, MAX_COUNT) .. "|" .. (n(u.xp, 100) ~= "" and n(u.xp, 100) or "0") .. "|"
 		.. n(u.class, MAX_COUNT) .. "|" .. n(u.race, MAX_COUNT)
 	local version = u.version ~= nil and tostring(u.version):gsub("|", ""):sub(1, VERSION_MAX) or ""
-	return version ~= "" and (text .. "|" .. version) or text
+	if version == "" then return text end
+	-- The build after the version, marked "b=" (fork, Quests/PartyWire.lua): readers up to the version ignore it, and
+	-- a later field of the maintainer's is never read as a build.
+	local build = u.build ~= nil and tostring(u.build):gsub("|", ""):sub(1, VERSION_MAX) or ""
+	return text .. "|" .. version .. (build ~= "" and ("|" .. BUILD_MARK .. build) or "")
 end
 
 -- The "2U|" message -> u (class, race and version nil when not given; 0.3.6
 -- and older send no version), or nil. What follows the version field (a
--- later version's) is ignored.
+-- later version's) is ignored, save the fork's build ("b=").
 function Party.DecodeUnit(text)
 	if type(text) ~= "string" then return nil end
 	local level, xp, class, race, rest = text:match("^" .. UNIT_VERSION .. "U|(%d+)|(%d+)|(%d*)|(%d*)(.*)$")
 	if not level or (rest ~= "" and rest:sub(1, 1) ~= "|") then return nil end
 	level, xp = count(level), tonumber(xp)
 	if not level or level < 1 or xp > 100 then return nil end
-	local version = rest:match("^|([^|]*)")
-	return { level = level, xp = xp, class = count(class), race = count(race), version = version ~= "" and version or nil }
+	local version, build = rest:match("^|([^|]*)"), rest:match("^|[^|]*|" .. BUILD_MARK .. "([^|]*)")
+	return { level = level, xp = xp, class = count(class), race = count(race), version = version ~= "" and version or nil,
+		build = build ~= "" and build or nil }
 end
 
 -- ids: quest ids, the most wanted first -> the "2D|" message ("2D|" alone
@@ -709,15 +715,19 @@ local diag = { sends = 0, heard = 0, matched = 0 }
 
 -- Sends `msgs` in order and stops at the first the client refuses (a
 -- throttle, or a lockdown in an instance): returns how many went out.
-local function send(msgs)
+-- `hello`: the message is a hello, which goes on every prefix party sync reads (Quests/PartyWire.lua, fork); the rest
+-- go on the old prefix too once a member spoke there. The count is of "HopHopQuest"'s sends.
+local function send(msgs, hello)
 	local fn = C_ChatInfo and C_ChatInfo.SendAddonMessage
 	if not fn then return 0 end
 	local results = Enum and Enum.SendAddonMessageResult
 	local ok = results and results.Success or 0
+	local prefixes = ns.PartyWire and ns.PartyWire.Prefixes(hello) or { Party.PREFIX }
 	for i, m in ipairs(msgs) do
 		local r = fn(Party.PREFIX, m, "PARTY")
 		diag.sends, diag.lastSend, diag.lastResult = diag.sends + 1, m:sub(1, 3), r
 		if r == false or (type(r) == "number" and r ~= ok) then return i - 1 end
+		for j = 2, #prefixes do fn(prefixes[j], m, "PARTY") end
 	end
 	return #msgs
 end
@@ -863,7 +873,7 @@ function Party.MyUnit()
 	if UnitClass then class = select(3, UnitClass("player")) end
 	if UnitRace then race = select(3, UnitRace("player")) end
 	return { level = level, xp = (xp and top and top > 0) and math.floor(xp * 100 / top) or 0, class = class, race = race,
-		version = ns.version }
+		version = ns.version, build = ns.PartyWire and ns.PartyWire.Build() or nil }
 end
 
 local unitSent -- the "2U|" text the party last got from us
@@ -953,7 +963,7 @@ local scheduleHello
 local function hello()
 	helloPending = false
 	if not grouped() or not (ns.Get("party.share") or ns.Get("party.show")) then return end
-	helloOwed = send({ Party.EncodeHello(false) }) == 0
+	helloOwed = send({ Party.EncodeHello(false) }, true) == 0
 	if not helloOwed then
 		helloTries = 0
 	elseif helloTries < HELLO_TRIES and C_Timer then
@@ -1048,6 +1058,8 @@ local peerVersion = {}
 -- (the client refuses addon messages past its throttle).
 hintWanted = function(pos)
 	for key in pairs(spoken) do
+		-- Another build of the same version, or the old name: its copy of the guide can differ (Quests/PartyWire.lua, fork).
+		if ns.PartyWire and ns.PartyWire.Differs(key) then return true end
 		local v = peerVersion[key]
 		if not v or v ~= ns.version then return true end
 		local m = members[key]
@@ -1069,6 +1081,7 @@ local function forgetAll()
 		if StaticPopup_Hide then StaticPopup_Hide(SYNC_POPUP) end
 		if ourModal() then ns.Widgets.HideModal() end
 	end
+	if ns.PartyWire then ns.PartyWire.Reset() end
 	if wantLive then wantLive() end
 	if had then progressChanged() end
 end
@@ -1130,7 +1143,10 @@ local function readRoster()
 		if not offline[key] then gone[key] = nil end
 	end
 	for key in pairs(spoken) do
-		if not (now[key] or offline[key]) then spoken[key] = nil end
+		if not (now[key] or offline[key]) then
+			spoken[key] = nil
+			if ns.PartyWire then ns.PartyWire.Forget(key) end
+		end
 	end
 	if gained or changed then progressChanged() end
 	if fresh then scheduleHello() end
@@ -1597,7 +1613,8 @@ end
 local function onAddonMessage(_, prefix, text, channel, sender)
 	local C = ns.Compat
 	if C.IsSecret(prefix) or C.IsSecret(channel) or C.IsSecret(text) then return end
-	if prefix ~= Party.PREFIX or channel ~= "PARTY" or type(sender) ~= "string" then return end
+	local W = ns.PartyWire
+	if not (W and W.Reads(prefix) or prefix == Party.PREFIX) or channel ~= "PARTY" or type(sender) ~= "string" then return end
 	local key = C.SenderName(sender)
 	if not key then return end
 	diag.heard, diag.lastSender = diag.heard + 1, sender
@@ -1617,6 +1634,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		if not short then return end
 	end
 	diag.matched = diag.matched + 1
+	if W and not W.Takes(key, prefix, short) then return end
 	local mark, version = Party.DecodeHello(text)
 	-- Every member's HopHopQuest version tells the update notices (Core/Update.lua).
 	if mark and ns.Update then ns.Update.NotePeer(version) end
@@ -1628,7 +1646,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		if ns.Get("party.share") then
 			scheduleSnapshot(true)
 		else
-			send({ Party.EncodeHello(true) })
+			send({ Party.EncodeHello(true) }, true)
 		end
 		return
 	elseif mark == "Y" then
@@ -1699,6 +1717,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		local old = m and m.unit
 		memberFor(key, short).unit = u
 		noticeVersion(key, short, u.version)
+		if W then W.NoteBuild(key, short, u.build, u.version) end
 		-- Level, class and race decide what a member can take (whyNot) and
 		-- which steps are theirs (memberWho); the XP percent shows only on
 		-- the party panel; the same unit again changes nothing.
@@ -2223,7 +2242,7 @@ function Party.Apply()
 	if waitChanged then progressChanged() end
 	if not prefixed and C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
 		prefixed = true
-		diag.prefixResult = C_ChatInfo.RegisterAddonMessagePrefix(Party.PREFIX)
+		diag.prefixResult = ns.PartyWire and ns.PartyWire.Register() or C_ChatInfo.RegisterAddonMessagePrefix(Party.PREFIX)
 	end
 	if turnedOn and grouped() then
 		lastSent = {}

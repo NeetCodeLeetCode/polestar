@@ -524,6 +524,8 @@ mod party_group;
 mod party_pair;
 #[path = "party-sync.rs"]
 mod party_sync;
+#[path = "party-wire.rs"]
+mod party_wire;
 mod pause;
 #[path = "perf-autopilot.rs"]
 mod perf_autopilot;

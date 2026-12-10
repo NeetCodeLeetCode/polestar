@@ -18,6 +18,7 @@
 	<Script file="QuestPath.lua"/>
 	<Script file="QuestPathMarks.lua"/>
 	<Script file="Timed.lua"/>
+	<Script file="PartyWire.lua"/>
 	<Script file="Party.lua"/>
 	<Script file="PartyRoute.lua"/>
 	<Script file="PartyChat.lua"/>
