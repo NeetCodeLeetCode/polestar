@@ -1,0 +1,231 @@
+HopHopQuest routing report
+Player actions vs plan: 2 in the last 24 · 2 your choice
+  Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
+Last player actions, oldest first (the last 2 shown):
+  21:24:53 (55:42 ago) · guide · your choice · you opened guide nil by hand. The route's own next guide is none. The route keeps the guide you opened. · you (a click) via Core/Engine.lua:14756 < Core/Engine.lua:14859 CloseTab < Lookup/Guide.lua:1729
+  21:46:58 (33:38 ago) · guide · your choice · you opened guide nil by hand. The route's own next guide is none. The route keeps the guide you opened. · you (a click) via Core/Engine.lua:14756 < Core/Engine.lua:14859 CloseTab < UI/GuideFrameTabs.lua:67
+Quest timeline: 26 lines · 0 accepted (0 by hand) · 23 progress · 3 ready · 0 hand-ins · 0 left the log
+Quest timeline, oldest first (all kept):
+  21:29:11 (51:24 ago) · progress · quest 1113 · item 1/20 · 1/20 Heart of Zeal
+  21:29:48 (50:48 ago) · progress · quest 1113 · item 2/20 · 2/20 Heart of Zeal
+  21:30:43 (49:53 ago) · progress · quest 1113 · item 3/20 · 3/20 Heart of Zeal
+  21:31:56 (48:39 ago) · progress · quest 1113 · item 4/20 · 4/20 Heart of Zeal
+  21:32:00 (48:36 ago) · progress · quest 1113 · item 5/20 · 5/20 Heart of Zeal
+  21:32:51 (47:44 ago) · progress · quest 1113 · item 6/20 · 6/20 Heart of Zeal
+  21:33:25 (47:10 ago) · progress · quest 1113 · item 7/20 · 7/20 Heart of Zeal
+  21:34:28 (46:07 ago) · progress · quest 1113 · item 8/20 · 8/20 Heart of Zeal
+  21:35:29 (45:06 ago) · progress · quest 1113 · item 9/20 · 9/20 Heart of Zeal
+  21:35:55 (44:40 ago) · progress · quest 1113 · item 10/20 · 10/20 Heart of Zeal
+  21:36:50 (43:45 ago) · progress · quest 1113 · item 11/20 · 11/20 Heart of Zeal
+  21:37:03 (43:32 ago) · progress · quest 1113 · item 12/20 · 12/20 Heart of Zeal
+  21:41:59 (38:37 ago) · progress · quest 1113 · item 13/20 · 13/20 Heart of Zeal
+  21:42:24 (38:11 ago) · progress · quest 1113 · item 14/20 · 14/20 Heart of Zeal
+  21:43:10 (37:25 ago) · progress · quest 1113 · item 15/20 · 15/20 Heart of Zeal
+  21:43:25 (37:10 ago) · progress · quest 1113 · item 16/20 · 16/20 Heart of Zeal
+  21:43:31 (37:04 ago) · progress · quest 1113 · item 17/20 · 17/20 Heart of Zeal
+  21:43:48 (36:48 ago) · progress · quest 1113 · item 18/20 · 18/20 Heart of Zeal
+  21:44:44 (35:51 ago) · progress · quest 1113 · item 19/20 · 19/20 Heart of Zeal
+  21:45:36 (35:00 ago) · progress · quest 1113 · item 20/20 · 20/20 Heart of Zeal
+  21:45:36 (35:00 ago) · ready · quest 1113 · every objective done, ready to hand in
+  22:04:30 (16:05 ago) · progress · quest 1048 · kill 1/1 · 1/1 Houndmaster Loksey slain
+  22:09:48 (10:48 ago) · progress · quest 1160 · item 1/1 · 1/1 Beginnings of the Undead Threat
+  22:09:48 (10:48 ago) · ready · quest 1160 · every objective done, ready to hand in
+  22:15:23 (5:13 ago) · progress · quest 1049 · item 1/1 · 1/1 Compendium of the Fallen
+  22:15:23 (5:13 ago) · ready · quest 1049 · every objective done, ready to hand in
+Other addons: 21 lines · 6 addons met · 2 problems
+  Looked for: EllesmereUIQoL not installed, or turned off, FreedoomArcade not installed, or turned off, HopHopQuest_Arcade installed and enabled, Leatrix_Plus installed and enabled, ShortestPathForever installed and enabled, Spoken_Quests installed and enabled, TomTom not installed, or turned off
+  Latest state of each:
+    FlareUI · blocked call · PROBLEM · the game blocked ChatFrame1:Show() (not ours) (seen 2 times)
+    ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetSize() (not ours)
+    Baganator · corner widgets · this addon's corner widgets are registered with its API (seen 5 times)
+    Leatrix_Plus · quest automation · its quest automation is off
+    ShortestPathForever · hand-off · the hand-off is off: this addon guides (seen 7 times)
+    Spoken_Quests · quest delay · installed: each automatic quest action waits 0.2 s so it can record the page
+  Lines, oldest first (all kept):
+    20:49:18 (91:17 ago) · Baganator · corner widgets · this addon's corner widgets are registered with its API
+    20:49:18 (91:17 ago) · EllesmereUIQoL · installed · not installed, or turned off
+    20:49:18 (91:17 ago) · ShortestPathForever · installed · installed and enabled
+    20:49:18 (91:17 ago) · ShortestPathForever · hand-off · the hand-off is off: this addon guides
+    20:49:24 (91:16 ago) · TomTom · installed · not installed, or turned off
+    20:49:32 (91:04 ago) · Leatrix_Plus · installed · installed and enabled
+    20:49:32 (91:04 ago) · Leatrix_Plus · quest automation · its quest automation is off
+    21:01:31 (79:05 ago) · ShortestPathForever · hand-off · a journey of its own runs: this addon steps aside until it ends
+    21:02:58 (77:37 ago) · Spoken_Quests · installed · installed and enabled
+    21:02:58 (77:37 ago) · Spoken_Quests · quest delay · installed: each automatic quest action waits 0.2 s so it can record the page
+    21:05:32 (75:04 ago) · ShortestPathForever · hand-off · the hand-off is off: this addon guides
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetScale() (not ours)
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetSize() (not ours)
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetScale() (not ours)
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetSize() (not ours)
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetScale() (not ours)
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · the game blocked ForeverFishingVisibilityRoot:SetSize() (not ours)
+    21:41:47 (38:49 ago) · ForeverFishing · blocked call · PROBLEM · changes more than 6 times in 60 s; the lines are held back and the report shows the latest state
+    21:41:47 (38:49 ago) · FlareUI · blocked call · PROBLEM · the game blocked ChatFrame1:Show() (not ours)
+    22:20:33 (3 s ago) · FreedoomArcade · installed · not installed, or turned off
+    22:20:33 (3 s ago) · HopHopQuest_Arcade · installed · installed and enabled
+Arrow source: a goal picked by a row, a click or a waypoint key
+Arrow target: Turn in “Test of Lore” · Undercity (map 1458 @57.60,65.30 live) · 91 yd straight, 12 s (0:12) by the travel planner · step 3 (guide step -2) goal 1160 (turnin, quest 1160)
+Arrow state: travel · 125 yd to the next point of its route
+Guide goal: step 2 goal 1 (goto) · Back into Scarlet Monastery · Tirisfal Glades (map 1420 @85.30,32.10 live) · 1731 yd straight, 247 s (4:07) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 235 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: set · THE ARROW FOLLOWS THIS
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 2 goal 1 (goto)
+Guide window banner: none
+Arrow changes, oldest first (the last 40 kept):
+  20:49:27 (91:16 ago) · the guide's own next goal · Collect The Scarlet Key · Tirisfal Glades (map 1420 @85.30,32.10 live) · step 1 goal 1 · because the guide moved to step 1 after the guide changed: from no guide to lookup/pickup/scarlet-monastery, the addon on its own, from Core/Engine.lua:27702 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235 · announced 4 times, last 75:04 ago
+  21:24:53 (55:42 ago) · no arrow · because the guide moved to step 1 after the guide changed: from no guide to lookup/pickup/scarlet-monastery, you (a click), from Core/Engine.lua:14796 OpenTab < Lookup/Guide.lua:1730 < UI/DungeonOffer.lua:159 open · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  21:24:53 (55:42 ago) · the guide's own next goal · Collect The Scarlet Key · Tirisfal Glades (map 1420 @85.30,32.10 live) · step 1 goal 1 · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  21:46:58 (33:38 ago) · no arrow · because the guide changed: from lookup/pickup/scarlet-monastery to no guide, you (a click), from Core/Engine.lua:14756 < Core/Engine.lua:14859 CloseTab < UI/GuideFrameTabs.lua:67 · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  21:47:20 (33:16 ago) · the guide's own next goal · Collect The Scarlet Key · Tirisfal Glades (map 1420 @85.30,32.10 live) · step 1 goal 1 · because the guide moved to step 1 after the guide changed: from no guide to lookup/pickup/scarlet-monastery, you (a click), from Core/Engine.lua:14796 OpenTab < Lookup/Guide.lua:1735 < UI/DungeonOffer.lua:159 open · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  22:18:18 (2:18 ago) · no arrow · because the guide moved to step nil · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  22:19:07 (89 s ago) · the guide's own next goal · Back into Scarlet Monastery · Tirisfal Glades (map 1420 @85.30,32.10 live) · step 2 goal 1 · because the guide moved to step 2 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  22:20:17 (18 s ago) · a goal picked by a row, a click or a waypoint key · Turn in “Test of Lore” · Undercity (map 1458 @57.60,65.30 live) · step 3 (guide step -2) goal 1160 · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  22:20:24 (12 s ago) · a goal picked by a row, a click or a waypoint key · Turn in “Hearts of Zeal” · Undercity (map 1458 @48.70,69.30 live) · step 3 (guide step -2) goal 1113 · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+  22:20:24 (11 s ago) · a goal picked by a row, a click or a waypoint key · Turn in “Test of Lore” · Undercity (map 1458 @57.60,65.30 live) · step 3 (guide step -2) goal 1160 · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget < Nav/ArrowLog.lua:198 < Nav/Nav.lua:235
+Who moved things: guide changes: 4 by you (a click), 1 by the addon on its own · step changes: 2 by you (a click), 3 by the addon on its own
+Guide changes, oldest first (the last 40 kept):
+  20:49:24 (91:16 ago) · from no guide to lookup/pickup/scarlet-monastery · the addon on its own via Core/Engine.lua:27702
+  21:24:53 (55:42 ago) · from lookup/pickup/scarlet-monastery to no guide · you (a click) via Core/Engine.lua:14756 < Core/Engine.lua:14859 CloseTab < Lookup/Guide.lua:1729
+  21:24:53 (55:42 ago) · from no guide to lookup/pickup/scarlet-monastery · you (a click) via Core/Engine.lua:14796 OpenTab < Lookup/Guide.lua:1730 < UI/DungeonOffer.lua:159 open
+  21:46:58 (33:38 ago) · from lookup/pickup/scarlet-monastery to no guide · you (a click) via Core/Engine.lua:14756 < Core/Engine.lua:14859 CloseTab < UI/GuideFrameTabs.lua:67
+  21:47:20 (33:16 ago) · from no guide to lookup/pickup/scarlet-monastery · you (a click) via Core/Engine.lua:14796 OpenTab < Lookup/Guide.lua:1735 < UI/DungeonOffer.lua:159 open
+Step changes, oldest first (the last 40 kept):
+  20:49:24 (91:16 ago) · lookup/pickup/scarlet-monastery: no step to guide step 1 · the addon on its own via Core/Engine.lua:14395 < Core/Engine.lua:14704 < Core/Engine.lua:27703
+  21:47:20 (33:16 ago) · lookup/pickup/scarlet-monastery: guide step 1 to guide step 1 · you (a click) via Core/Engine.lua:14395 < Core/Engine.lua:14704 < Core/Engine.lua:14801 OpenTab · 2 times, last 33:16 ago
+  22:18:18 (2:18 ago) · lookup/pickup/scarlet-monastery: guide step 1 to no step · the addon on its own via Core/Engine.lua:14395 < Core/Engine.lua:14704 < Core/Engine.lua:14735
+  22:19:07 (89 s ago) · lookup/pickup/scarlet-monastery: no step to guide step 2 · the addon on its own via Core/Engine.lua:14395 < Core/Engine.lua:14704 < Core/Engine.lua:14735
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Autopilot on · level-range guide no · places shown: 0
+Next stop latest look: 16 s ago · off
+Course: log on, claims on (one planner at a time holds the arrow)
+Course head: player (aim), 11 s ago, clicked a line, step -2, quest 1160, goal turnin, 133.46064286077 yd away
+Course standing: lookup/pickup/scarlet-monastery is in at level 39 (guide levels ? to ?), leads here: fits
+Course decisions: the last 4, newest first (the log keeps 32)
+  22:20:24 player aim done quest 1160: clicked a line
+      wrote: step -2, quest 1160, goal turnin, 133.46064286077 yd away
+  22:20:24 player aim done quest 1113: clicked a line
+      wrote: step -2, quest 1113, goal turnin, 210.0250759204 yd away
+  22:20:17 player aim done quest 1160: clicked a line
+      wrote: step -2, quest 1160, goal turnin, 185.42525501161 yd away
+  22:20:35 reorder kept: this guide keeps its own order (not a leveling guide) (7380 polls in a row)
+Step reorder: on · live step 2 · on screen the live step · this guide keeps its own order (not a leveling guide)
+Reorder needs: a saving of 20 s to show a step, 30 s more to switch, under 5 s to go back
+Take nearby objectives: on · up to 15 s of extra walking
+On the way list: 1 now, 1 later, 0 off the route
+Arrow follows: a goal picked by a row, a click or a waypoint key
+Level pace: level 39, 35.1% into it · 17764 XP/h now, 5153 for the session · 3h 07m to level at that rate · 0.0% rested
+Session: 91:16 long · 7838 XP · 0 quests · 72 kills · 549:45 a level so far
+Averages: a kill pays 87 XP · a quest pays ? XP
+XP counters: 74 XP events heard this session, the last 3:08 ago
+Autopilot: on
+Deathskips: setting off · in force no · no route planner plans a death
+Route advice: off · card is quiet: Autopilot decides (Hands off with Autopilot)
+HopHopQuest Plus guide: on, applied to 11 guide(s) when the guides were read in
+Guide order, applied at load: forever/50-60/mount-hyjal, 1 run(s) moved
+Guide order, applied at load: forever/horde/02-the-barrens, 1 run(s) moved
+Guide order, applied at load: forever/horde/03-silverpine-forest, 1 run(s) moved
+Guide order, applied at load: forever/horde/06-hillsbrad-foothills, 2 run(s) moved
+Guide order, applied at load: forever/horde/07-ashenvale, 2 run(s) moved
+Guide order, applied at load: forever/horde/30-40/03-stranglethorn-vale, 2 run(s) moved
+Camp picks: on, applied to 16 guide(s) when the guides were read in
+Camp weight: on, 0 camp(s) taken over the nearest one
+On the way: 2 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+Route cues: none showing · arrow on picked, color line pink · strip held 2 s · toast over 10 s and 2% of a level
+Colours: On the way cues on · arrow on picked, class line · On the way work is pink, the main route teal
+  dotted line, route line (18 s ago): walk pink · the arrow is on an On the way line the player picked
+  guide window, On the way block (5 s ago): bar, rule and header pink · On the way work is always pink
+  guide window, row stripe (5 s ago): quest 1160 pink · the arrow is on this On the way row
+On the way rows: 2 · Take nearby objectives on · up to 15 s of extra walking
+  quest 1160 (turnin) · 90 yd · on the way now, +0 s · the row says "Now" · the player picked it
+  quest 1113 (turnin) · 180 yd · on a later leg (1), +16 s · the row says "Later" · the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take)
+Advice: on · nothing in the log yet
+Shared work: the arrow's goal is Back into Scarlet Monastery
+  quest 535 objective 1 · Southshore Stout, 1 left · shares no creature with the goal · no line: its places are on another map (1416)
+  quest 553 objective 2 · Flame of Veraz, 1 left · shares no creature with the goal · no line: Autopilot ignores it (no guide of the route takes it) unless the goal's own kills do all its work
+  quest 553 objective 1 · Flame of Azel, 1 left · shares no creature with the goal · no line: Autopilot ignores it (no guide of the route takes it) unless the goal's own kills do all its work
+  quest 676 objective 1 · Boulderfist Ogre, 8 left · shares no creature with the goal · no line: its places are on another map (1417)
+  quest 676 objective 2 · Boulderfist Enforcer, 10 left · shares no creature with the goal · no line: its places are on another map (1417)
+  quest 584 objective 1 · Gan'zulah's Head, 1 left · shares no creature with the goal · no line: its places are on another map (1434)
+  quest 584 objective 2 · Nezzliok's Head, 1 left · shares no creature with the goal · no line: its places are on another map (1434)
+  quest 628 objective 1 · Elder Crocolisk Skin, 1 left · shares no creature with the goal · no line: its places are on another map (1434)
+  quest 196 objective 1 · Jungle Stalker, 10 left · shares no creature with the goal · no line: its places are on another map (1434)
+  quest 1048 objective 1 · High Inquisitor Whitemane, 1 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 1048 objective 2 · Scarlet Commander Mograine, 1 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 1048 objective 3 · Herod, 1 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+Autopilot ignores: 553 · no guide of the route takes them (quests you took by hand)
+Land speed: on · run speed now 9.8 yd/s · kept on land 9.8 yd/s (90 readings, 65 faster than a plain run) · the latest 9.8 yd/s held 9 readings in a row, so it counts at once · the planner counts 9.8 yd/s on measured walks and 9.8 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)
+Planner cost (ms; a slow run is over 4 ms):
+  While-here poll: 7380 runs, 0.31 ms each, longest 12.74 ms (52:24 ago), 82 slow
+  While-here rebuild: 14 runs, 0.86 ms each, longest 3.63 ms (51:24 ago), 0 slow
+  reorder poll: 7380 runs, 0.03 ms each, longest 0.18 ms (40:06 ago), 0 slow
+Build stamp: 5db3e6e767
+Finished quests: 435 · ids and ranges
+  2, 23-25, 27-28, 30-31, 185-192, 194-195, 201, 213, 216, 235, 356, 421-425, 429-430, 435,
+  437-441, 447, 449-451, 477-479, 481-482, 493, 495-496, 498-499, 501-503, 506, 516,
+  527-529, 533, 544-546, 549, 552, 556-557, 568-569, 575, 577, 581-583, 596, 605, 629,
+  742-753, 755, 757, 761, 763-769, 771-773, 775-776, 780-781, 819, 824, 832-833, 843-846,
+  848-853, 855, 858, 860-861, 863, 865, 867, 869-872, 875-883, 885-887, 890-896, 898-903,
+  905-906, 908-909, 914, 959, 962, 1013-1014, 1058, 1087-1088, 1098, 1102, 1104-1105, 1109,
+  1111, 1130-1131, 1144, 1149-1152, 1154, 1159, 1175-1178, 1180-1181, 1201-1203, 1206, 1218,
+  1238-1239, 1251, 1268-1270, 1273, 1321-1323, 1358-1359, 1365-1366, 1480, 1483, 1486-1487,
+  1489-1492, 1656, 1918, 2841-2843, 3094, 3221, 3261, 3281, 3366, 3369, 3376, 3921-3923,
+  4542, 4767, 4770, 4821, 4841, 4865, 4881, 4904, 4921, 4966, 5041, 5052, 5062, 5064, 5147,
+  5151, 5361, 5381, 5561, 5581, 5722-5730, 5741, 5761-5763, 5881, 5922, 5930, 5932, 6002,
+  6126, 6132, 6134, 6142-6143, 6161, 6301, 6361-6364, 6382-6383, 6441, 6462, 6482, 6503,
+  6522, 6541, 6544, 6561, 6563-6565, 6621, 6627, 6641, 6921-6922, 6981, 7926, 76156, 79007,
+  79192, 79974-79976, 79980, 81570, 91920-91921, 92401, 92421-92422, 92434, 92458, 92706,
+  93224-93225, 93680, 95189, 95204, 95216, 95663-95664, 95682, 95697, 95805, 95883-95885,
+  95981, 95998, 96031, 96047, 96050, 96056, 96101, 96130, 96259, 96261, 96294, 96604-96608,
+  96626-96630, 96634, 96638, 96646, 96652, 96655-96656, 96658-96659, 96661, 96984,
+  96986-96988, 97003, 97250, 97253, 97265, 97287-97292, 97328-97329, 97331, 97485, 97538,
+  97903-97904, 97906, 97908, 97919-97920, 97922, 97924, 97931-97932, 97934, 97936,
+  97942-97943, 97946, 97949, 97955-97956, 97958, 97960, 97965, 97967, 97969, 97971,
+  98069-98070, 98093-98094, 98251-98252, 98289, 98340-98342, 98362, 98393-98394,
+  98396-98397, 98404-98405, 98424, 98427, 98430, 98731, 98738-98739, 98823, 99079-99082,
+  99101, 99108, 99156, 99411, 99582
+Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.whileHereTurnins=on
+  behavior.whileHereTurninSeconds=20 behavior.whileHereAim=on behavior.whileHereAimSeconds=15
+  behavior.whileHereDungeons=off behavior.whileHereFlights=on behavior.whileHereGather=off
+  behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
+  behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
+  behavior.routeChoice=recommended nav.routeStyle=balanced nav.navRouting=on nav.travel=on
+HopHopQuest 0.4.5 Beta · client 1.60.1 (71346) · enUS
+Tauren Druid · level 39 (35%) · Horde
+Guide: Scarlet Monastery: pick up the quests (lookup/pickup/scarlet-monastery) · pack Lookup
+Step 2 of 2 (guide step 2): Scarlet Monastery
+[>] Back into Scarlet Monastery · map 1420 @85.30,32.10 live
+[ ] After the run: Hand in the quests
+Arrow: Turn in “Test of Lore” · 91 yd
+Where: Undercity, Canals · map 1458 @65.92,58.49 live · z -62 · height zero
+Routes: balanced
+Travel: Turn in “Test of Lore” 0:30
+Walked where the map says blocked: map 1420 @63.07,73.72 live (2 steps) · map 1420 @62.04,70.29 live (1 steps) · map 1420 @82.98,36.25 live (1 steps) · map 1420 @82.34,32.68 live (2 steps) · map 1420 @81.44,30.55 live (5 steps)
+Flight paths: 6 known here · flight map opened here · Booty Bay, Stranglethorn, Grom'gol, Stranglethorn, Hammerfall, Arathi, Tarren Mill, Hillsbrad, The Sepulcher, Silverpine Forest, Undercity, Tirisfal
+While here: Hand in “Test of Lore” to Parqual Fintallas · quest 1160 · flight path · 90 yd; Hand in “Hearts of Zeal” to Master Apothecary Faranell · quest 1113 · flight path · 180 yd · radius 180 yd · hand-ins 20 s · 2 candidates
+Plates: enemies on, 60 yd (asked), no plates, 0 icons, marker auto quest FGP
+Errors: none
+Quest log 19/40: 1113 done, 1160 done, 1049 done, 1048 1/4, 535 0/1, 1240 done, 2945 done, 676 0/2, 553 1/3, 6521 0/1, 93644 done, 638 done, 628 0/1, 584 0/2, 196 0/1, 97332 done, 95789 0/1, 95791 0/2, 1106 done
+Login: HopHopQuest's files 249 ms -32.0 MB (a collection ran) · setup 154 ms · login 372 ms · in the world 7.9 s after the first file
+  slowest login: ? 188 ms, ? 91 ms, ? 34 ms, ? 8 ms; setup: ? 123 ms, ? 18 ms, ? 11 ms, ? 1 ms
+  loaded HopHopQuest_Nav 17 ms +6.7 MB, HopHopQuest_Codex 19 ms +8.5 MB, HopHopQuest_QuestDB 3 ms +1.5 MB, HopHopQuest_Nav_EK 64 ms +27.3 MB, HopHopQuest_Guides_Horde 137 ms +25.2 MB, HopHopQuest_GroundTrail 6 ms +0.9 MB, HopHopQuest_ItemDB 98 ms -163.7 MB (a collection ran) at 9m04s
+  first 10 s in the world: 47 frames, slowest 7.3 s at 0.0 s, 12 over 50 ms, 5 over 100 ms · Lua 1081.0 MB -> 1305.2 MB · profiler: HopHopQuest peak 501 ms, 4 frames over 50 ms
+Settings: profile Default (account) · 27 changed
+behavior.fastestXp=on behavior.guideEnd=ask->continue behavior.rareDrops=optional->hide
+behavior.routeChoice=ask->recommended behavior.skipSlow=on behavior.stepReorder=on
+behavior.whileHereAim=on nav.worldTrail=on nav.worldTrailIndoors=on nav.worldTrailLength=30->200
+party.panel=off qol.pingTarget=on gear.spec.DRUID=auto->feral gear.spec.MAGE=auto->arcane
+gear.spec.WARRIOR=auto->protection qol.questDropChance=on qol.targetSimple=on
+looks: skin=aurora · 5 positions moved · 4 other looks
+Log: the last 9 debug lines, oldest first, each with its clock time
+> 20:49:18 unknown event LEARNED_SPELL_IN_TAB
+> 20:49:18 unknown event TRADE_SKILL_UPDATE
+> 20:49:18 unknown event PHASE_SHIFT_CHANGED
+> 20:49:18 ground: client build 71346 is newer than the enemy-town data (70532, 70959); the arrow still eases by it
+> 20:49:18 unknown event LEARNED_SPELL_IN_TAB
+> 20:49:18 unknown event LEARNED_SPELL_IN_TAB
+> 20:49:18 unknown event LEARNED_SPELL_IN_TAB
+> 21:09:13 Walk: the last steps here aren't mapped (the walk ends short of its goal's floor, or none was found)
+> 22:20:17 Arrival: no player height from the game (zero): a point with a height is reached by map distance

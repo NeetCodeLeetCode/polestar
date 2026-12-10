@@ -132,11 +132,25 @@ fn the_arrow_says_which_objective_it_took_and_how_it_scored_the_lines() {
 		at(47.6, 62); at(47.6, 62)
 		local s = E.RoutingState()
 		local a = s.aim
-		emit({ a.on, s.arrowFrom, a.held and a.held.quest, a.limit, a.trigger, a.why })
+		emit({ a.on, s.arrowFrom, a.held and a.held.quest, a.limit, a.trigger, a.why, a.weighed })
 		emit({ a.last.n, a.last.lines[1].quest, a.last.lines[1].value > 0, a.last.lines[1].score ~= nil, a.last.lines[1].secs ~= nil })"#,
 	);
-	assert_eq!(out[0], json!([true, "auto", 7, 15, 3, "holding the line it took"]));
+	assert_eq!(out[0], json!([true, "auto", 7, 15, 3, "holding the line it took", true]));
 	assert_eq!(out[1], json!([1, 7, true, true, true]));
+}
+
+// The Scarlet Monastery report of 2026-12-10: Autopilot on and a dungeon pick-up guide open, so the arrow takes no line by
+// itself (Own.fastOut), and the report's On the way rows read "a kind it does not take" for a hand-in, a kind it takes.
+// The poll that takes nothing says why, and that its lines are not this poll's.
+#[test]
+fn a_guide_that_keeps_its_own_way_says_the_arrow_takes_no_line_and_weighed_none() {
+	let g = guide(3).replace(r#"title = "State", minLevel"#, r#"title = "State", category = "Dungeons", minLevel"#);
+	let out = run(
+		&g,
+		r#"HopHopQuest.Set("behavior.whileHereAim", true); HopHopQuest.Set("behavior.fastestXp", true); flush()"#,
+		r#"at(47.6, 62); at(47.6, 62); local a = E.RoutingState().aim; emit({ a.weighed, a.held == nil, a.why })"#,
+	);
+	assert_eq!(out[0], json!([false, true, "it takes no line by itself: the guide open is not a leveling guide, and with Autopilot on such a guide keeps its own way"]));
 }
 
 #[test]

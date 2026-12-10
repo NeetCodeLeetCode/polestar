@@ -38,9 +38,8 @@ end
 
 -- The log keeps the guide's own step index (what the arrow log calls "guide step"), not the number on screen, which
 -- skips the steps hidden from this character: both read "step N" before and named two different steps.
-local function stepText(guide, step)
-	return step and ("guide step " .. tostring(step)) or "no step"
-end
+local function stepText(step) return ns.GuideLog.StepName(step) end
+local function guideText(id) return ns.GuideLog.GuideName(id) end
 
 -- What follows the name of the change: who made it, why, and how often it came again.
 local function tail(parts, e)
@@ -53,11 +52,11 @@ end
 -- One guide change or step change without its time. The change blocks and the session log (HopHopQuest_SessionLog)
 -- write an entry with these.
 function RR.GuideChangeText(e)
-	return tail({ ("from %s to %s"):format(e.from or "no guide", e.to or "no guide") }, e)
+	return tail({ ("from %s to %s"):format(guideText(e.from), guideText(e.to)) }, e)
 end
 
 function RR.StepChangeText(e)
-	return tail({ ("%s: %s to %s"):format(e.guide or "no guide", stepText(e.guide, e.from), stepText(e.guide, e.to)) }, e)
+	return tail({ ("%s: %s to %s"):format(guideText(e.guide), stepText(e.from), stepText(e.to)) }, e)
 end
 
 RR.AddSection("changes", function(add)

@@ -104,6 +104,9 @@ local function arrowWords(v, a)
 	end
 	if not a then return "the arrow is not on it" end
 	if not a.on then return "the arrow is not on it: Take nearby objectives is off" end
+	-- A poll that scored no line (the player picked another, a trip holds the arrow, a guide that keeps its own way) says why
+	-- itself: the lines it kept are an earlier poll's, so they say nothing of this row now.
+	if a.weighed == false and a.why then return "the arrow is not on it: " .. a.why end
 	local last = a.last
 	for i, line in ipairs(last and last.lines or {}) do
 		if v.quest and line.quest == v.quest then
@@ -114,7 +117,7 @@ local function arrowWords(v, a)
 	-- A line the Course rests (you walked past it, or let it go) is not weighed until its rest ends.
 	local E = ns.Engine
 	if E and E.RowRests and E.RowRests(v) then return "the arrow is not on it: it rests, and comes back on a later leg that passes near it" end
-	return "the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take)"
+	return "the arrow is not on it: its last poll did not weigh this line (a kind it does not take, a line of the step on screen, or past the nearest lines it weighs)"
 end
 
 local function rowsSection(add)

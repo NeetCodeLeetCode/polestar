@@ -21,6 +21,8 @@
 --   GuideLog.StepEntries() -> { entry, ... }   step changes, same shape: { at, wall, guide, from, to (the guide's step index), who, via, why, n }
 --   GuideLog.Recent() -> entry | nil     the guide change of the last REASON_SECS seconds
 --   GuideLog.Describe(entry) -> text     "from <from> to <to>, <who>, <why or via>"
+--   GuideLog.GuideName(id) -> text       the guide's id, or "no guide": every log line names a guide with it
+--   GuideLog.StepName(step) -> text      "guide step N" (the guide's own index), or "no step": every log line names a step with it
 --   GuideLog.Clear()                     forget both logs (Clear routing report; the tests)
 -- Each new entry (not a repeat that folds into the last) fires ROUTING_LOGGED("guide" | "step", entry): the session log
 -- (HopHopQuest_SessionLog) keeps them all.
@@ -194,8 +196,12 @@ function GL.Recent()
 	return nil
 end
 
+-- One way to name a guide or a step in every log line: a change to or from none says so, never "nil".
+function GL.GuideName(id) return id ~= nil and tostring(id) or "no guide" end
+function GL.StepName(step) return step ~= nil and ("guide step " .. tostring(step)) or "no step" end
+
 function GL.Describe(e)
-	return ("from %s to %s, %s%s"):format(e.from or "no guide", e.to or "no guide", GL.WhoText(e.who), e.why and (", " .. e.why) or (e.via and (", from " .. e.via) or ""))
+	return ("from %s to %s, %s%s"):format(GL.GuideName(e.from), GL.GuideName(e.to), GL.WhoText(e.who), e.why and (", " .. e.why) or (e.via and (", from " .. e.via) or ""))
 end
 
 function GL.Clear()
