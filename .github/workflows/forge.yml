@@ -361,7 +361,8 @@ jobs:
             cat "$RUNNER_TEMP/codex-skips.txt"
             rc=1
           fi
-          [ "$rc" = 0 ] || grep -E -A30 '^failures:$' "$RUNNER_TEMP/codex.log" | head -200
+          # Each failure's message in full, without the backtraces (the artifact below keeps the whole log).
+          [ "$rc" = 0 ] || sed -n '/^failures:$/,$p' "$RUNNER_TEMP/codex.log" | grep -vE '^ +([0-9]+: |at /)|^stack backtrace:|^note: Some details' | head -2000
           cp "$RUNNER_TEMP/codex.log" "$RUNNER_TEMP/codex-skips.txt" "$GITHUB_WORKSPACE/"
           exit "$rc"
 
