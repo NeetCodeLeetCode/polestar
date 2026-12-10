@@ -62,8 +62,10 @@ const LOGIN_BASE: f64 = 11003.0;
 // The report wording fixes of 2026-12-10 (the player log's close entry, GuideLog.GuideName and StepName, the aim poll's
 // reasons, the loading screen frame) add a few KiB (19,003 on CI alone). Party sync with the old prefix and builds
 // (Quests/PartyWire.lua, its switch and strings) adds about 10 KiB (18,980 to 18,990 at one local path, 19,006 on CI
-// alone). Together the budget moves to 19,080, a margin of the same size as before.
-const LOGIN: f64 = 19080.0;
+// alone). Together the budget moved to 19,080, a margin of the same size as before.
+// Party keeps one route (Quests/PartyRoute.lua, its hooks, switch and strings) adds about 8 KiB (18,980 to 18,988 at
+// one local path, 19,004 on CI alone). The budget moves to 19,090.
+const LOGIN: f64 = 19090.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger

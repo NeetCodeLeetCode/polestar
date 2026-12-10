@@ -10488,6 +10488,7 @@ function Own.groupWaits()
 	return false
 end
 Own.GROUP_WAIT = "group wait"
+Own.PARTY_ROUTE = "the party keeps one route: a party member is nearby" -- Quests/PartyRoute.lua, the planners' reason
 
 -- The arrow while the group waits: once every goal of step s is done for the
 -- player but turn-ins the group holds (Party.HoldsQuest), the nearest of the
@@ -21349,6 +21350,16 @@ end
 -- Set by Own.hereAutoAim around the lines it fills (Own.hereFill) when the setting is off and only Autopilot on Hardcore
 -- takes: the objectives (work) are the player's own then, so they are not in the path the arrow weighs to take.
 Own.aimSafe = false
+-- Set by Own.hereAutoAim around the lines it fills, with a party member nearby (Quests/PartyRoute.lua): the members
+-- nearby. Only the party's lines are weighed then (Own.partyShares); the On the way list still shows every line.
+Own.aimParty = nil
+-- Whether the arrow may take a line of `goal` (kind `kind`) with the members Own.aimParty names: a pick-up (any member can
+-- take it too), a goal of no quest, or a quest a member nearby has. True with nobody near.
+function Own.partyShares(goal, kind)
+	local near = Own.aimParty
+	if not near or kind == "take" or not goal.quest then return true end
+	return ns.PartyRoute.Shares(goal.quest, near)
+end
 Own.autoTookExtra = nil -- the camp walk a unit of the held line when it was taken (Own.hereWork): it never rises above it while it holds (Own.hereFill)
 Own.autoTookSecs, Own.autoTookLimit = nil, nil -- the seconds of the path that took the held line, and the seconds limit then (Own.hereAutoTake): while the limit stays, the line's allowance never falls under them; the player lowering the limit still hands the line back
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
@@ -21498,7 +21509,7 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
 		if Own.AIM_KINDS[e.kind] and not (Own.aimSafe and e.kind == "work") and e.s ~= current and e.s ~= shown
-			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e) and not Own.hereDungeonHeld(e)
+			and Own.partyShares(e.goal, e.kind) and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e) and not Own.hereDungeonHeld(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c, px, py)
 			if gx then
@@ -21763,13 +21774,21 @@ function Own.hereAutoAim(c, px, py)
 		return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow")
 	end
 	if mine and Own.autoC ~= c then return Own.hereAutoRelease(false, "went back to the guide: the continent changed") end
+	-- Party keeps one route (Quests/PartyRoute.lua): only lines the party shares are weighed (Own.hereFill), and a held
+	-- line of the player's own goes back to the guide when a member comes near.
+	local R = ns.PartyRoute
+	Own.aimParty = R and R.Near() or nil
+	if mine and not Own.partyShares(mine, Own.autoKind) then
+		Own.aimParty = nil
+		return Own.hereAutoRelease(false, "went back to the guide: " .. Own.PARTY_ROUTE)
+	end
 	-- The guide moved to another step (a quest taken, a goal done) while the arrow holds a line: the line stays, its
 	-- scores are measured through the guide's new stops. Only a line done, gone, walked away from or skipped goes.
 	if mine and Own.autoStep ~= current then Own.autoRestop(Plan, c) end
 	local now = GetTime()
 	Own.aimSafe = not ns.Get("behavior.whileHereAim")
 	local n, m, held, limit, k = Own.hereFill(Plan, c, px, py, mine, now)
-	Own.aimSafe = false
+	Own.aimSafe, Own.aimParty = false, nil
 	if mine and held then
 		local line = Own.autoE[held]
 		local d = line.d
@@ -22839,6 +22858,12 @@ function Own.orderPoll(c, px, py)
 		-- The group waits on the live step: the step on screen goes back to it, so the player stays on the party's step.
 		if blocked == Own.GROUP_WAIT and st.pin then return Own.orderRelease(false) or moved end
 		return moved
+	end
+	-- Party keeps one route (Quests/PartyRoute.lua): with a member nearby the guide's own order is the party's, so a step
+	-- the reorder shows goes back to the live step and none is shown meanwhile.
+	if ns.PartyRoute and ns.PartyRoute.Together() then
+		st.why = Own.PARTY_ROUTE
+		return (st.pin ~= nil and Own.orderRelease(false)) or moved
 	end
 	-- The arrow leads to a line on the way, or to a goal the player picked, while the step stays on screen: going there
 	-- is no walk away from the step. The step waits, and the walk to it is measured again from where that ends (Thunder

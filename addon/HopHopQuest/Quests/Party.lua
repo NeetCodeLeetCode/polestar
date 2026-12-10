@@ -1814,6 +1814,18 @@ local function holders()
 	return out
 end
 
+-- The members in your zone (or where the client does not say) whose progress we have, as Party.Members gives them,
+-- sorted by name. Empty solo. Quests/PartyRoute.lua (fork) asks.
+function Party.Near()
+	local out = {}
+	if not grouped() then return out end
+	for key, m in pairs(members) do
+		if not farAway(units[key]) then out[#out + 1] = m end
+	end
+	table.sort(out, function(a, b) return a.name < b.name end)
+	return out
+end
+
 local function unfinished(counts)
 	for _, c in ipairs(counts) do
 		if c[1] < c[2] then return true end

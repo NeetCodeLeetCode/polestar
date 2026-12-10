@@ -288,6 +288,9 @@ Fork.Add({ id = "questItemCleanup", group = "window", order = 48, label = L["Cle
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })
+Fork.Add({ id = "partyOneRoute", group = "routing", order = 24, label = L["Party keeps one route"],
+	help = L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."],
+	search = "party, group, friend, together, one route, same step, sync, shared, autopilot, next stop, reorder" })
 -- rename:keep-start (the help names the addon's old name, which players know)
 Fork.Add({ id = "partyOldName", group = "window", order = 49, label = L["Party sync with friends on the old addon name"],
 	help = L["Party sync also talks to party members who still run Polestar, the addon's old name. You see their progress, they see yours, and the group waits for them as for anyone. Off: only party members on HopHopQuest."],

@@ -67,6 +67,11 @@ group holds counts too. The step reorder then hands its shown step back to the l
 took. No trip starts. The guide's own arrow then leads to what the member still needs. The scenario rule
 `group-wait-holds` checks this.
 
+With a party member nearby and `fork.partyOneRoute` on, the party keeps one route (`Quests/PartyRoute.lua`). This is not
+a busy reason, so cards still show. The step reorder shows the guide's own order. The arrow takes only lines of quests a
+member nearby has, and pick-ups. Next stop asks before a trip or a guide switch (`NSC.PartyAsks`). The scenario rule
+`party-one-route` checks this.
+
 ## Cards on the guide window
 
 `Busy.CardWaits(kind)` in `Core/Busy.lua` is the one rule for when a card may show. A card waits while HopHopQuest is
