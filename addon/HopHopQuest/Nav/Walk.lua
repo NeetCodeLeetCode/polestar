@@ -303,8 +303,8 @@ end
 -- The router's options (Routing/Path.lua): water walking (a ghost), the
 -- player's faction (Compat.GetPlayerFaction: nil when neutral or unread),
 -- the route style (nav.routeStyle, as saved: the router reads an unknown one
--- as Balanced) and the danger table (Nav.danger.Table at Nav.danger.Level,
--- without the zones (Nav.danger.ZoneAt) of the walk's start (sx, sy) and
+-- as Balanced) and the danger table (Nav.danger.WalkTable at Nav.danger.Level,
+-- without the zones (Nav.danger.OwnZone) of the walk's start (sx, sy) and
 -- goal (tx, ty) on map; nil for either leaves no zone out there), so each
 -- step is priced for them: roads cheaper, slopes and indoors dearer, the
 -- other faction's towns twenty times over, a zone far above the player three
@@ -320,7 +320,7 @@ local function opts(water, map, sx, sy, tx, ty, hx, hy)
 	local profile = C and C.GetPlayerFaction and C.GetPlayerFaction() or nil
 	local D = Nav.danger
 	local level = D and D.Level()
-	local danger = level and D.Table(level, D.ZoneAt(map, sx, sy), D.ZoneAt(map, tx, ty)) or nil
+	local danger = level and D.WalkTable(level, map, sx, sy, map, tx, ty) or nil
 	local P = engine()
 	local home
 	if profile and P and P.HubAt then

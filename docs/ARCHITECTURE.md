@@ -6859,6 +6859,7 @@ walks into the target again and the arrow and the later walks are searched
 again, all in the new style. No line drawn in the old style stays.
 
 **Zone danger.** Every search Walk.lua makes also goes with `opts.danger`,
+`Nav.danger.WalkTable(level, map, sx, sy, gmap, tx, ty)`, which is
 `Nav.danger.Table(level, startZone, goalZone)` (`Nav/Danger.lua`): every zone
 with a level range (`Maps.EachZoneLevels`) whose lowest level is at least the
 player's + 4 (x3) or more than + 10 (x20, the other faction's towns' strength), `Nav.danger.Mult`; a zone without a
@@ -6866,7 +6867,11 @@ range (a city, an unknown one) never counts, and nil when none does. The
 idea and its 4-level threshold come from Ding! (Yendi, `ding-travel`
 2bccf01). The zones a walk starts and ends in are left out (`Path.ZoneAt` at
 its two ends: the player and the arrow's goal, a later walk's from and to),
-so a quest inside a dangerous zone is still walked to; the planner's measure
+so a quest inside a dangerous zone is still walked to. An end's zone is left
+out only deep in it (`Nav.danger.OwnZone`): when a zone priced lower lies
+within 150 yd of that end, the end's zone counts like any other. A level 11
+on Desolace's ground 70 yd off Mulgore, by Skywatcher Plateau, was walked
+2,161 yd through Desolace before this rule; the planner's measure
 (`FindMany`, one opts for all its places) leaves out the target's zone only,
 so a place inside a dangerous zone is priced through it. A table is built
 once per level and zone pair (the router keys its caches by its signature).

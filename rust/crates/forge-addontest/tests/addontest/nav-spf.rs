@@ -4383,7 +4383,7 @@ fn changing_the_route_style_mid_walk_drops_the_old_lines_re_plans_at_once_and_me
 // ranges (Maps.GetZoneLevels, faked) at the player's level make the danger
 // table every search carries: a zone whose lowest level is at least the
 // player's + 4 costs x3, more than + 10 x20 (Ruling 35); the walk's own start and goal
-// zones never count.
+// zones never count, unless a safer zone lies within 150 yd of that end (Danger.OwnZone).
 const DANGER: &str = r#"
 local D = N.danger
 nav.level = 20
@@ -4504,6 +4504,45 @@ fn zone_danger_at_level_20_every_search_carries_the_zones_far_above_x20_and_dang
 		json!([["1416=3,1422=20", "1416=3,1422=20"], ["1416=3", "1416=3"], ["1422=20", "1422=20"], [false, ""], 1,]),
 		"the start's and the goal's zones never count; a zone without levels is absent"
 	);
+}
+
+/// A walk's end in a dangerous zone leaves that zone out only deep in it (Danger.OwnZone, Skywatcher Plateau's west
+/// strip read as Desolace): with a zone priced lower within 150 yd of the end, the end's zone counts like any other;
+/// further in, or with only zones as dangerous around, it is the walk's own as before. Both callers ask WalkTable.
+#[test]
+fn zone_danger_an_end_within_150_yd_of_a_safer_zone_does_not_leave_its_own_dangerous_zone_out() {
+	let out = run_many(
+		&[
+			DANGER,
+			r#"
+		-- 1422 (51+) for y >= 500, 1421 (10-19) below.
+		HopHopQuest_NavEngine.ZoneAt = function(map, x, y) if y >= 500 then return 1422 end return 1421 end
+		local r = {}
+		r.edge = D.OwnZone(20, 1, 0, 600) or false
+		r.deep = D.OwnZone(20, 1, 0, 700) or false
+		r.safe = D.OwnZone(20, 1, 0, 300) or false
+		r.noLevel = D.OwnZone(nil, 1, 0, 600) or false
+		r.walk = sig(D.WalkTable(20, 1, 0, 600, 1, 0, 300))
+		r.walkDeep = sig(D.WalkTable(20, 1, 0, 700, 1, 0, 300))
+		r.goalEdge = sig(D.WalkTable(20, 1, 0, 300, 1, 0, 560))
+		r.none = sig(D.WalkTable(nil, 1, 0, 600, 1, 0, 300))
+		-- Only zones as dangerous around: the end's own.
+		HopHopQuest_NavEngine.ZoneAt = function(map, x, y) if y >= 500 then return 1422 end return 1416 end
+		zoneLevels[1416] = { 51, 57 }
+		r.alike = D.OwnZone(20, 1, 0, 600) or false
+		emit(r)"#,
+		]
+		.concat(),
+	);
+	assert_eq!(out["edge"], false, "100 yd from Silverpine's field: Western Plaguelands counts");
+	assert_eq!(out["deep"], 1422, "200 yd in: the walk's own zone");
+	assert_eq!(out["safe"], 1421, "a zone that is not dangerous is its own");
+	assert_eq!(out["noLevel"], 1422, "no level: the zone as before");
+	assert_eq!(out["walk"], json!(["1416=3,1422=20", "1416=3,1422=20"]), "a start on the edge: Western Plaguelands in the table");
+	assert_eq!(out["walkDeep"], json!(["1416=3", "1416=3"]), "a start deep in: left out");
+	assert_eq!(out["goalEdge"], json!(["1416=3,1422=20", "1416=3,1422=20"]), "a goal on the edge alike");
+	assert_eq!(out["none"], json!([false, ""]), "no level: no table");
+	assert_eq!(out["alike"], 1422, "only zones as dangerous within 150 yd: its own");
 }
 
 #[test]
