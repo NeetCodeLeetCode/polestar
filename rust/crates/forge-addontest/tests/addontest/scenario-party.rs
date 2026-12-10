@@ -4,6 +4,9 @@
 //! read only the player's own state: they showed a later step and took a line on the way, and the player left the member
 //! the group waited for. One rule, Engine.Busy's "group wait" (Own.groupWaits), holds them all; the scenario rule
 //! `group-wait-holds` checks it on every frame.
+//!
+//! Party keeps one route (Quests/PartyRoute.lua, fork.partyOneRoute): with a member nearby the reorder shows the guide's
+//! order and the arrow takes only lines of quests a member nearby has. The scenario rule `party-one-route` checks it.
 
 use forge_addontest::scenario::{played, AUTOPILOT_ON};
 
@@ -64,7 +67,8 @@ fn solo_nothing_waits() {
 	assert_eq!(p.stats["groupWait"].as_u64().unwrap_or(0), 0, "{}", p.stats);
 }
 
-// "Go on without them" (Party.GoOn) at 60 s ends the wait: Autopilot plans again at once, and the wolves come first.
+// "Go on without them" (Party.GoOn) at 60 s ends the wait: Autopilot plans again at once, and the wolves come first
+// (with the party's one route off: Ana has no wolves quest, so with it on the arrow leaves them).
 #[test]
 fn go_on_without_them_gives_the_route_back_to_autopilot() {
 	let events = r#"events = {
@@ -72,9 +76,50 @@ fn go_on_without_them_gives_the_route_back_to_autopilot() {
 	{ at = 1, kind = "finish", quest = 7 },
 	{ at = 60, kind = "call", fn = function() HopHopQuest.Party.GoOn() end },
 }"#;
-	let p = played(&party_guide(), AUTOPILOT_ON, events, 160);
+	let setup = format!(r#"{AUTOPILOT_ON}; HopHopQuest.Set("fork.partyOneRoute", false); stub.advance(0.6)"#);
+	let p = played(&party_guide(), &setup, events, 160);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 	let waited = p.stats["groupWait"].as_u64().unwrap_or(0);
 	assert!((100..=125).contains(&waited), "the wait ends at 60 s: {waited} frames, {}", p.stats);
 	assert_eq!(p.stats["places"], "7:1 1:1 7:1 2:1", "{}", p.stats);
+}
+
+// Ana is nearby on the kobolds and has no wolves quest; the group does not wait (its switch off), so only the party's
+// one route keeps the player off the wolves 35 yd away.
+const ANA_NEAR: &str = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", on = { [7] = true }, text = "1|7:3/10" },
+}"#;
+const NO_WAIT: &str = r#"HopHopQuest.Set("party.waitForGroup", false)"#;
+
+#[test]
+fn with_a_member_nearby_autopilot_keeps_to_the_party_s_work() {
+	let setup = format!("{AUTOPILOT_ON}; {NO_WAIT}; stub.advance(0.6)");
+	let p = played(&party_guide(), &setup, ANA_NEAR, 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["partyRoute"].as_u64().unwrap_or(0) > 100, "Ana was never nearby: {}", p.stats);
+	assert_eq!(p.stats["held"].as_u64().unwrap_or(0), 0, "the arrow took a line Ana has no quest for: {}", p.stats);
+	assert_eq!(p.stats["reorder"].as_u64().unwrap_or(0), 0, "the reorder showed a step of its own: {}", p.stats);
+}
+
+// The same evening with the switch off: the arrow takes the wolves (the scenario above is not empty).
+#[test]
+fn with_the_party_s_one_route_off_the_arrow_takes_the_wolves() {
+	let setup = format!(r#"{AUTOPILOT_ON}; {NO_WAIT}; HopHopQuest.Set("fork.partyOneRoute", false); stub.advance(0.6)"#);
+	let p = played(&party_guide(), &setup, ANA_NEAR, 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["partyRoute"].as_u64().unwrap_or(0), 0, "{}", p.stats);
+	assert!(p.stats["held"].as_u64().unwrap_or(0) > 0, "the arrow never took the wolves: {}", p.stats);
+}
+
+// Ana has the wolves quest too: the wolves are the party's work, and the arrow takes them.
+#[test]
+fn with_a_member_nearby_on_the_same_quest_the_arrow_takes_it() {
+	let setup = format!("{AUTOPILOT_ON}; {NO_WAIT}; stub.advance(0.6)");
+	let events = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", on = { [7] = true, [33] = true }, text = "1|7:3/10;33:1/8" },
+}"#;
+	let p = played(&party_guide(), &setup, events, 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["partyRoute"].as_u64().unwrap_or(0) > 100, "{}", p.stats);
+	assert!(p.stats["held"].as_u64().unwrap_or(0) > 0, "the arrow never took the wolves Ana needs too: {}", p.stats);
 }

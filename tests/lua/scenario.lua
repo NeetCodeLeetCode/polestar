@@ -85,11 +85,20 @@ local function sample(S)
 		blocked = E.Blocked and E.Blocked() or false,
 		-- The live step waits for a party member (Engine.GroupWaits, the party's wait of Quests/Party.lua).
 		groupWait = E.GroupWaits and E.GroupWaits() or false,
+		-- The party keeps one route (Quests/PartyRoute.lua): a party member is nearby; partyQuests, the quests they have.
+		partyRoute = false,
 		step = E.GetStepIndex(),
 		live = E.GetLiveStep and E.GetLiveStep() or nil,
 		autopilot = HopHopQuest.Hands and HopHopQuest.Hands.On() or false,
 		strip = D and D.Line() ~= nil or false,
 	}
+	local near = HopHopQuest.PartyRoute and HopHopQuest.PartyRoute.Near()
+	if near then
+		f.partyRoute, f.partyQuests = true, {}
+		for _, m in ipairs(near) do
+			for q in pairs(m.quests or {}) do f.partyQuests[q] = true end
+		end
+	end
 	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
 	-- "reroute"), the On the way toast, the trip the arrow leads, and who started the newest trip (the Course's log:
 	-- "trip" is a trip by itself, "player" one the player chose).
@@ -374,7 +383,7 @@ local function sample(S)
 	local CL = HopHopQuest.Course and HopHopQuest.Course.Last and HopHopQuest.Course.Last("aim")
 	f.aimWhy = CL and CL.why or false
 	if held then
-		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, goal = held.goal, r = held.goal and held.goal.r }
+		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, goal = held.goal, r = held.goal and held.goal.r, kind = held.kind }
 		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)
 		-- Where the On the way list puts the held line (Engine Own.hereWay): "now", "later", "off" or nil.
 		f.held.way = E.HeldWay and E.HeldWay() or nil
@@ -752,6 +761,7 @@ function SCN.play(o)
 		if f.handRest then stats.handRest = true end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.groupWait then stats.groupWait = (stats.groupWait or 0) + 1 end
+		if f.partyRoute then stats.partyRoute = (stats.partyRoute or 0) + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
 		if f.card then stats.cards = stats.cards + 1 end
 		-- Route advice cards that came up, and the heads they carried (OFF COURSE, SLOW QUEST, MISSED PICKUP).

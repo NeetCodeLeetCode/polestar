@@ -285,6 +285,9 @@ Fork.Add({ id = "questItemCleanup", group = "window", order = 48, label = L["Cle
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })
+Fork.Add({ id = "partyOneRoute", group = "routing", order = 24, label = L["Party keeps one route"],
+	help = L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."],
+	search = "party, group, friend, together, one route, same step, sync, shared, autopilot, next stop, reorder" })
 Fork.Add({ id = "bestSettings", group = "routing", order = 9, label = L["Best settings button"],
 	help = L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."],
 	search = "best settings, preset, one click, recommended, fastest, autopilot, mix, routing switches, reset routing" })

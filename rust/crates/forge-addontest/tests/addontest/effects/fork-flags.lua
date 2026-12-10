@@ -49,6 +49,7 @@ return {
 		["fork.campPick"] = { probe = on("campPick") },
 		["fork.landSpeed"] = { probe = on("landSpeed") },
 		["fork.liveOrder"] = { probe = on("liveOrder") },
+		["fork.partyOneRoute"] = { probe = on("partyOneRoute") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
 			stub.advance(1.1)
 			return E.GetStepIndex()
