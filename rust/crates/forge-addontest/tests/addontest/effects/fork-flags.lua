@@ -87,6 +87,7 @@ return {
 		["fork.addonLog"] = { probe = on("addonLog") },
 		["fork.dungeonOffer"] = { probe = on("dungeonOffer") },
 		["fork.bankWarn"] = { probe = on("bankWarn") },
+		["fork.partyOldName"] = { probe = function() return HopHopQuest.PartyWire.Reads(HopHopQuest.PartyWire.LEGACY) end },
 		["fork.questItemCleanup"] = { probe = on("questItemCleanup") },
 		["fork.killMark"] = { probe = on("killMark") },
 		["fork.killPing"] = { probe = on("killPing") },

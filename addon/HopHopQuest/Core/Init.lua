@@ -17,6 +17,14 @@ ns.LoginStamps = { start = debugprofilestop and debugprofilestop() or nil, start
 
 ns.name = ADDON
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
+-- The build stamp (fork): the TOC field X-Build, the short commit hash a play zip carries ("dev" in the repository),
+-- letters, digits and . - _ + only; nil when the TOC has none. Zips of one version can hold other guide steps, so the
+-- routing report and party sync (Quests/PartyWire.lua) tell builds apart by it.
+function ns.Build()
+	local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+	local b = get and get(ADDON, "X-Build")
+	return type(b) == "string" and b ~= "" and (b:gsub("[^%w%.%-_+]", "")) or nil
+end
 -- The release stage, the one place it is set: shown as a chip beside the
 -- version (the shell sidebar, About). nil once HopHopQuest is released.
 ns.stage = "Beta"
