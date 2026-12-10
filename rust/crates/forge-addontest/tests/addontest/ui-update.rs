@@ -338,7 +338,6 @@ local function guildSent()
 end
 {script}"#
 		),
-		..Default::default()
 	})
 }
 
