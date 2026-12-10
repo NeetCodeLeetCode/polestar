@@ -100,7 +100,7 @@ local function anchorButton(menu, text)
 	if not (pool and pool.EnumerateActive) then return nil end
 	local byText, indexes = {}, {}
 	for b in pool:EnumerateActive() do
-		local t = ns.Compat.TextOf(b)
+		local t = ns.TextOf(b)
 		if t ~= nil then byText[t] = b end
 		if type(b.layoutIndex) == "number" then indexes[#indexes + 1] = b.layoutIndex end
 	end

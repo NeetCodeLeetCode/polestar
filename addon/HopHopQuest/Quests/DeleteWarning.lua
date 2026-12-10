@@ -58,7 +58,7 @@ local function warn(which)
 	if not (id and Q.IsItemNeeded(id)) then return end
 	local dialog = StaticPopup_FindVisible and StaticPopup_FindVisible(which)
 	local text = dialog and (dialog.text or dialog.Text)
-	local shown = text and text.SetText and ns.Compat.TextOf(text)
+	local shown = text and text.SetText and ns.TextOf(text)
 	if not shown then return end
 	local titles = titlesFor(id)
 	if #titles == 0 then return end

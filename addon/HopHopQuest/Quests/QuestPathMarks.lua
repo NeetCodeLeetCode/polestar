@@ -21,7 +21,7 @@ local QP = ns.QuestPath
 local L = ns.L
 
 local readable = ns.Compat.Readable
-local textOf = ns.Compat.TextOf
+local textOf = ns.TextOf
 local type, pairs = type, pairs
 
 local weak = { __mode = "k" }

@@ -456,7 +456,7 @@ end
 -- for its text only when it is a shown FontString (the StutterAlert report of 2026-12-04: 3.5 MB of garbage for five
 -- plates, a hitch of 377 ms on NAME_PLATE_UNIT_ADDED).
 local function textOf(r)
-	local t = ns.Compat.TextOf(r) -- nil for a secret text, which raises on the match: not a count
+	local t = ns.TextOf(r) -- nil for a secret text, which raises on the match: not a count
 	return t ~= nil and t:match("^%s*%d+/%d+") ~= nil
 end
 
@@ -946,7 +946,7 @@ end
 function Q.NameplateCount(unit)
 	local f = icons[unit]
 	if not (f and f:IsShown() and f.count:IsShown()) then return nil end
-	return ns.Compat.TextOf(f.count)
+	return ns.TextOf(f.count)
 end
 
 local function refreshAll()

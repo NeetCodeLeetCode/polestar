@@ -26,7 +26,7 @@ local ADDON, ns = ...
 
 local L = ns.L
 local readable = ns.Compat.Readable
-local textOf = ns.Compat.TextOf
+local textOf = ns.TextOf
 local type, pairs, format = type, pairs, string.format
 
 local weak = { __mode = "k" }

@@ -44,7 +44,7 @@ local ADDON, ns = ...
 
 local L = ns.L
 local readable = ns.Compat.Readable
-local textOf = ns.Compat.TextOf
+local textOf = ns.TextOf
 local type, pairs, ipairs, select, format, max, min = type, pairs, ipairs, select, string.format, math.max, math.min
 
 local QG = {}

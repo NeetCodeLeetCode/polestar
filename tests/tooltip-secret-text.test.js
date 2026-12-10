@@ -1,7 +1,7 @@
 'use strict';
 // A game tooltip's line text is a secret value while the tooltip shows a map pin of another addon or a unit in a
 // fight: indexing it ("text:find") raises "attempt to index local 'text' (a secret string value, while execution
-// tainted by 'HopHopQuest')". One reader, Compat.TextOf, gives text a region holds as a string, or nil for a secret
+// tainted by 'HopHopQuest')". One reader, ns.TextOf, gives text a region holds as a string, or nil for a secret
 // one. Every reader of text HopHopQuest did not write goes through it.
 
 const { test } = require('node:test');
@@ -37,6 +37,16 @@ emit({ ok = ok, err = err, second = b:GetText() })`;
 	assert.equal(r.second, 'Dungeon - Levels 15-20');
 });
 
+test('Theme.TipDots and the font hooks need nothing of Compat (tests stand in a smaller Compat)', () => {
+	const script = `HopHopQuest.Compat = {}
+local fs = UIParent:CreateFontString("PsTipTextLeft1", "OVERLAY")
+HopHopQuest.Theme.Font(fs, "body")
+fs:SetText("Dungeon \\194\\183 Levels 15-20")
+local tip = { GetName = function() return "PsTip" end, NumLines = function() return 1 end }
+emit({ pcall(HopHopQuest.Theme.TipDots, tip) })`;
+	assert.equal(lua(script)[0][0], true);
+});
+
 test('Theme.TipDots passes a secret line count over', () => {
 	const script = `${SECRET}
 local tip = { GetName = function() return "PsTip" end, NumLines = function() return secret end }
@@ -44,9 +54,9 @@ emit({ pcall(HopHopQuest.Theme.TipDots, tip) })`;
 	assert.equal(lua(script)[0][0], true);
 });
 
-test('Compat.TextOf: a string as given, nil for a secret value, a region without text, or a non-string', () => {
+test('ns.TextOf: a string as given, nil for a secret value, a region without text, or a non-string', () => {
 	const script = `${SECRET}
-local T = HopHopQuest.Compat.TextOf
+local T = HopHopQuest.TextOf
 emit({ T({ GetText = function() return "a" end }), T({ GetText = function() return secret end }) == nil,
 	T({}) == nil, T(nil) == nil, T({ GetText = function() return 5 end }) == nil })`;
 	assert.deepEqual(lua(script)[0], ['a', true, true, true, true]);
@@ -61,7 +71,7 @@ function luaFiles(dir, out = []) {
 	return out;
 }
 
-// Code that reads text the game or another addon drew. Each line that asks for it names Compat.TextOf.
+// Code that reads text the game or another addon drew. Each line that asks for it names ns.TextOf.
 const FOREIGN = [
 	['HopHopQuest', 'Theme', 'Theme.lua'],
 	['HopHopQuest', 'Quests', 'QuestPathMarks.lua'],
@@ -81,7 +91,7 @@ test('no raw GetText call in the code that reads the game\'s or another addon\'s
 			if (/GetText\s*\(/.test(text) && !/TextOf/.test(text)) raw.push(`${path.relative(ROOT, file)}:${i + 1}: ${text.trim()}`);
 		});
 	}
-	assert.deepEqual(raw, [], `raw text reads, use Compat.TextOf:\n${raw.join('\n')}`);
+	assert.deepEqual(raw, [], `raw text reads, use ns.TextOf:\n${raw.join('\n')}`);
 });
 
 test('a tooltip line name (TextLeft, TextRight) is built only by Theme.TipDots', () => {
@@ -96,7 +106,7 @@ test('a tooltip line name (TextLeft, TextRight) is built only by Theme.TipDots',
 	assert.deepEqual(hits, [], `tooltip lines read outside Theme.TipDots:\n${hits.join('\n')}`);
 });
 
-test('any tooltip text read in the addon asks Compat.TextOf', () => {
+test('any tooltip text read in the addon asks ns.TextOf', () => {
 	const hits = [];
 	for (const file of luaFiles(ADDON)) {
 		fs.readFileSync(file, 'utf8').split('\n').forEach((text, i) => {

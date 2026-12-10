@@ -1988,14 +1988,13 @@ end
 function Theme.TipDots(tip)
 	local name = tip and tip.NumLines and tip.GetName and tip:GetName()
 	if not name then return end
-	local C = ns.Compat
-	local n = C and C.Readable(tip:NumLines()) -- a secret count reads as none
-	if type(n) ~= "number" then return end
+	local n = tip:NumLines()
+	if type(n) ~= "number" or ns.IsSecret(n) then return end -- a secret count reads as none
 	for i = 1, n do
 		for _, side in ipairs(Dot.SIDES) do
 			local fs = _G[name .. side .. i]
-			-- Compat.TextOf: a line of another addon's pin or of a unit in a fight is a secret value
-			local text = fs and C.TextOf(fs)
+			-- ns.TextOf: a line of another addon's pin or of a unit in a fight is a secret value
+			local text = fs and ns.TextOf(fs)
 			if text and text:find(Dot.CHAR, 1, true) and fs.GetFont then
 				local shown = Theme.DotText(text, (fs:GetFont()))
 				if shown ~= text then fs:SetText(shown) end
@@ -2034,7 +2033,7 @@ end
 -- selection (#1753: the report box selected for Ctrl+C).
 local function textAgain(fs)
 	if fs.HasFocus and fs:HasFocus() then return end
-	local text = ns.Compat.TextOf(fs)
+	local text = ns.TextOf(fs)
 	if text and text ~= "" then
 		fs:SetText(text .. " ")
 		fs:SetText(text)
@@ -2267,7 +2266,7 @@ local retextQueued = false
 function Dot.undo(fs)
 	local dots, glyphs = Dot.less[fs], Dot.glyphLess[fs]
 	if not (dots or glyphs) then return end
-	local text = ns.Compat.TextOf(fs)
+	local text = ns.TextOf(fs)
 	if not text then return end
 	local shown = text
 	if dots and shown:find(Dot.CHAR, 1, true) then shown = shown:gsub(Dot.CHAR, "-") end
@@ -2279,7 +2278,7 @@ local function paintFont(fs, role)
 	local scope = Fonts.scopeOf(fs)
 	local path, size, flags
 	if scope then path, size, flags = Theme.FontSpec(role, Theme.TextScale(scope)) else path, size, flags = fontSpec(role) end
-	local text = ns.Compat.TextOf(fs)
+	local text = ns.TextOf(fs)
 	local script = Theme.ScriptFont(text)
 	scripted[fs] = script or false
 	if script then path = script end
@@ -2307,7 +2306,7 @@ local function retext(fs)
 		textAgain(fs)
 	end
 	local role = fonted[fs]
-	if role and (Theme.ScriptFont(ns.Compat.TextOf(fs)) or false) ~= scripted[fs] then paintFont(fs, role) end
+	if role and (Theme.ScriptFont(ns.TextOf(fs)) or false) ~= scripted[fs] then paintFont(fs, role) end
 	Dot.undo(fs)
 end
 
