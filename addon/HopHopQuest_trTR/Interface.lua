@@ -2951,7 +2951,6 @@ L["You asked a moment ago: wait %d seconds."] = "Az önce sordun: %d saniye bekl
 L["The game didn't send it: try again in a moment."] = "Oyun bunu göndermedi: birazdan yeniden dene."
 L["Asked your party to sync to your step. Each of them chooses."] = "Grubundan senin adımına eşitlenmeleri istendi. Her biri kendisi karar verir."
 L["%s asked you to sync to their guide; that prompt can't show with the gamepad interface."] = "%s, kendi rehberiyle eşitlenmeni istedi; bu soru gamepad arayüzünde gösterilemiyor."
-L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s, HopHopQuest %s kullanıyor: rehberleriniz farklı olabilir. Daha yeni bir sürüm çıktı."
 L["%s is on HopHopQuest %s: your guides can differ."] = "%s, HopHopQuest %s kullanıyor: rehberleriniz farklı olabilir."
 L["Party sync is on: you and your party see each other's quest progress. Turn it off in Settings."] = "Grup eşitlemesi açık: sen ve grubun birbirinizin görev ilerlemesini görürsünüz. Ayarlardan kapatabilirsin."
 L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so HopHopQuest can tell you when a newer one is out. Off: none sent or answered."] = "Oturum başına en fazla 10 gizli eklenti fısıltısı: şehirler, savaş ve zindanlar dışında hedef aldığın ya da fareyle üzerine geldiğin kendi tarafından oyunculara gider, onlarınkine de yanıt verilir. Yalnızca sürüm numarası gönderilir; böylece HopHopQuest daha yeni bir sürüm çıktığında sana haber verebilir. Kapalıyken: hiçbir şey gönderilmez ya da yanıtlanmaz."
@@ -4171,29 +4170,18 @@ L["This guide's route doesn't hand this quest in: go there yourself before the t
 L["Right-click: hide this until the timer ends."] = "Sağ tık: süre bitene kadar bunu gizle."
 L["%s %s · go now, the route gets there too late"] = "%s %s · şimdi git, rota oraya çok geç varıyor"
 
--- Core/Update.lua
-L["(outdated: latest %s)"] = "(eski sürüm: en yenisi %s)"
-L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "Eski bir HopHopQuest kullanıyorsun (%s): önce güncelle, sorunun çoktan düzeltilmiş olabilir."
-L["HopHopQuest %s is the newest release."] = "HopHopQuest %s en yeni sürüm."
-L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "Daha yeni bir HopHopQuest bilinmiyor. Kesin bilgiyi Polestar Client, CurseForge uygulaması ya da sürümler sayfası verir."
-L["Show the update card when a newer HopHopQuest is out"] = "Daha yeni bir HopHopQuest çıktığında güncelleme kartını göster"
-
 -- UI/UpdateCard.lua
-L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "Polestar Client senin için güncelleyebilir: aç, Update'e bas, ardından oyunu yeniden başlat ya da /reload yaz."
-L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "CurseForge uygulamasıyla ya da Polestar Client ile (veya GitHub'daki zip ile) güncelle, ardından oyunu yeniden başlat ya da /reload yaz."
 L["HOPHOPQUEST UPDATE"] = "HOPHOPQUEST GÜNCELLEMESİ"
 L["Check for a newer HopHopQuest"] = "Daha yeni bir HopHopQuest var mı bak"
 L["This HopHopQuest is %d weeks old: updates come often."] = "Bu HopHopQuest %d haftalık: güncellemeler sık gelir."
-L["HopHopQuest %s is out"] = "HopHopQuest %s çıktı"
-L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "%s sürümündesin, %d güncelleme gerideysin: oyuncuların bildirdiği görev ve ok sorunlarının düzeltmeleri yeni sürümlerde."
-L["You're on %s."] = "%s sürümündesin."
-L["HopHopQuest %s: what's new"] = "HopHopQuest %s: yenilikler"
-L["HopHopQuest releases"] = "HopHopQuest sürümleri"
-L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "Bağlantı seçili: Ctrl+C ile (Mac'te Cmd+C) kopyala ve tarayıcında aç."
 L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."] = "Bu HopHopQuest %d haftalık: güncellemeler sık gelir, daha yenisi var mı bak."
-L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "HopHopQuest %s çıktı: %s sürümündesin, %d güncelleme gerideysin."
-L["HopHopQuest %s is out: you're on %s."] = "HopHopQuest %s çıktı: %s sürümündesin."
 L["HopHopQuest update"] = "HopHopQuest güncellemesi"
+-- L["Install the newest HopHopQuest from where you got this one, then restart the game or /reload."] = ""
+-- L["HopHopQuest build %s is out"] = ""
+-- L["You're on build %s, %d builds behind: fixes for the quests and arrow issues players report are in the newer builds."] = ""
+-- L["You're on build %s."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s, %d builds behind."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s."] = ""
 
 -- QoL/Rest.lua
 L["Boosted Rest: on"] = "Boosted Rest: açık"
@@ -6374,6 +6362,13 @@ L["Every sound HopHopQuest plays, each with its own switch."] = "HopHopQuest'ın
 -- L["Best settings button"] = ""
 -- L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."] = ""
 -- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. A quest below that does not show until the trip pays. Off: every row shows and says only where the quest is."] = ""
+-- L["Go to the camp that finishes the work soonest"] = ""
+-- L["For kill and loot goals, the arrow weighs how many mobs each camp holds against the walk there, so it skips a small camp for a larger one a little farther away. A camp you pass on the way still comes first. Off: the nearest camp."] = ""
+-- L["Answer quest questions"] = ""
+-- L["At an NPC who asks a quest's question, Test of Lore's Braug Dimspirit and Parqual Fintallas, the right answer is picked for you. English game clients only; Shift stops it. Off: you pick the answer."] = ""
+-- L["Party keeps one route"] = ""
+-- L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."] = ""
+-- L["Party sync with friends on the old addon name"] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -6702,6 +6697,15 @@ L["Every sound HopHopQuest plays, each with its own switch."] = "HopHopQuest'ın
 -- L["Puts every switch on this page back to its default."] = ""
 -- L["The features added in this copy of HopHopQuest, each with its own switch. Off, the game acts as the original does."] = ""
 
+-- Core/Update.lua
+-- L["(outdated: latest build %s)"] = ""
+-- L["You're on an old HopHopQuest (%s, build %s): please update first, your problem may already be fixed."] = ""
+-- L["No newer HopHopQuest build is known."] = ""
+-- L["Show the update card when a newer HopHopQuest build is out"] = ""
+
+-- Quests/PartyWire.lua
+-- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["The guides window only. Click to pick a size; right-click to reset."] = "Yalnızca rehberler penceresi. Boyut seçmek için tıkla; sıfırlamak için sağ tıkla."
 -- L["Accept guide quests"] = "Rehber görevlerini kabul et"
@@ -6783,3 +6787,19 @@ L["Every sound HopHopQuest plays, each with its own switch."] = "HopHopQuest'ın
 -- L["When the guide window is hidden, hide the quest item, Hearthstone, target, rare and bag buttons too. Off, they stay on screen and keep following the guide's steps. Hiding HopHopQuest hides them either way."] = "Rehber penceresi gizlendiğinde görev eşyası, Hearthstone, hedef, nadir yaratık ve çanta düğmelerini de gizle. Kapalıysa ekranda kalır ve rehberin adımlarını izlemeye devam eder. HopHopQuest'ı gizlemek onları her durumda gizler."
 -- L["On the way to your map point (%s)."] = "Harita noktana giderken (%s)."
 -- L["Order: balanced"] = "Sıra: dengeli"
+-- L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s, HopHopQuest %s kullanıyor: rehberleriniz farklı olabilir. Daha yeni bir sürüm çıktı."
+-- L["(outdated: latest %s)"] = "(eski sürüm: en yenisi %s)"
+-- L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "Eski bir HopHopQuest kullanıyorsun (%s): önce güncelle, sorunun çoktan düzeltilmiş olabilir."
+-- L["HopHopQuest %s is the newest release."] = "HopHopQuest %s en yeni sürüm."
+-- L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "Daha yeni bir HopHopQuest bilinmiyor. Kesin bilgiyi Polestar Client, CurseForge uygulaması ya da sürümler sayfası verir."
+-- L["Show the update card when a newer HopHopQuest is out"] = "Daha yeni bir HopHopQuest çıktığında güncelleme kartını göster"
+-- L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "Polestar Client senin için güncelleyebilir: aç, Update'e bas, ardından oyunu yeniden başlat ya da /reload yaz."
+-- L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "CurseForge uygulamasıyla ya da Polestar Client ile (veya GitHub'daki zip ile) güncelle, ardından oyunu yeniden başlat ya da /reload yaz."
+-- L["HopHopQuest %s is out"] = "HopHopQuest %s çıktı"
+-- L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "%s sürümündesin, %d güncelleme gerideysin: oyuncuların bildirdiği görev ve ok sorunlarının düzeltmeleri yeni sürümlerde."
+-- L["You're on %s."] = "%s sürümündesin."
+-- L["HopHopQuest %s: what's new"] = "HopHopQuest %s: yenilikler"
+-- L["HopHopQuest releases"] = "HopHopQuest sürümleri"
+-- L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "Bağlantı seçili: Ctrl+C ile (Mac'te Cmd+C) kopyala ve tarayıcında aç."
+-- L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "HopHopQuest %s çıktı: %s sürümündesin, %d güncelleme gerideysin."
+-- L["HopHopQuest %s is out: you're on %s."] = "HopHopQuest %s çıktı: %s sürümündesin."

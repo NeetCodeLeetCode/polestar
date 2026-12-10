@@ -20,12 +20,12 @@ const put = (root, rel, text) => {
 };
 const g = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8' }).trim();
 
-function build() {
+function build(number) {
 	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rename-zip-'));
 		const repo = path.join(tmp, 'repo');
 	fs.mkdirSync(repo);
 	g(repo, 'init', '-q', '-b', 'next');
-	put(repo, 'addon/HopHopQuest/HopHopQuest.toc', '## Version: 1.2.3\n## X-Build: dev\nCore.lua\n');
+	put(repo, 'addon/HopHopQuest/HopHopQuest.toc', '## Version: 1.2.3\n## X-Build: dev\n## X-Build-Number: dev\nCore.lua\n');
 	put(repo, 'addon/HopHopQuest/Core.lua', 'x = 1\n');
 	g(repo, 'add', '-A');
 	g(repo, 'commit', '-q', '-m', 'one');
@@ -38,7 +38,7 @@ function build() {
 	const zip = path.join(tmp, 'release.zip');
 	execFileSync('zip', ['-qr', zip, '.'], { cwd: release });
 	const out = path.join(tmp, 'out');
-	execFileSync('bash', [SCRIPT, 'HEAD', out], { cwd: repo, env: { ...process.env, HHQ_RELEASE_ZIP: zip }, encoding: 'utf8' });
+	execFileSync('bash', [SCRIPT, 'HEAD', out], { cwd: repo, env: { ...process.env, HHQ_RELEASE_ZIP: zip, HHQ_BUILD_NUMBER: number || '' }, encoding: 'utf8' });
 	const [file] = fs.readdirSync(out);
 	const unpacked = path.join(tmp, 'unpacked');
 	execFileSync('unzip', ['-q', path.join(out, file), '-d', unpacked]);
@@ -52,4 +52,14 @@ test('build-zip: once the addon carries the new name, the packs are renamed with
 	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest_QuestDB/Data.lua'), 'utf8'), 'HopHopQuest.QuestDB = {}\n');
 	assert.ok(fs.existsSync(path.join(unpacked, 'HopHopQuest_Codex/LICENSE-DATA.txt')));
 	assert.match(fs.readFileSync(path.join(unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /X-Build: [0-9a-f]{7,}/);
+});
+
+test('build-zip: a build number goes into the TOC and the zip name, and none leaves "dev"', { skip }, () => {
+	const numbered = build('24');
+	assert.match(numbered.file, /^HopHopQuest-24-[0-9a-f]{7,}\.zip$/);
+	assert.match(fs.readFileSync(path.join(numbered.unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /^## X-Build-Number: 24$/m);
+	const plain = build();
+	assert.match(plain.file, /^HopHopQuest-AddOns-next-[0-9a-f]{7,}\.zip$/);
+	assert.match(fs.readFileSync(path.join(plain.unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /^## X-Build-Number: dev$/m);
+	assert.throws(() => build('2x4'));
 });

@@ -1,22 +1,22 @@
 'use strict';
 // The update card and the guide window's update line (UI/UpdateCard.lua,
 // Core/Update.lua; #1656), and the report window's warning: a Tauren Hunter
-// on the shipped Barrens guide runs HopHopQuest 0.3.6. One release behind,
-// Polestar Client says so (HopHopQuestClientInfo, which the Client writes); two
-// behind with no Client, a party member's 0.3.8 says so. Each at the window's
-// default and narrowest widths. Needs a checkout with UI/UpdateCard.lua
-// (--checkout <update-card worktree>).
+// on the shipped Barrens guide runs HopHopQuest build 23. One build behind, a
+// player on build 24 says so; two behind, a player on build 25. Each at the
+// window's default and narrowest widths. Needs a checkout with
+// UI/UpdateCard.lua (--checkout <update-card worktree>).
 
 const NARROW = `HopHopQuest.Set("ui.width", HopHopQuest.UI.MIN_WIDTH)
 stub.advance(0.5)`;
 
-// One behind: Polestar Client found 0.3.7.
-const CLIENT = `HopHopQuest.version = "0.3.6"
-HopHopQuestClientInfo = { latest = "0.3.7", checked = time(), releases = { "0.3.7", "0.3.6" } }`;
-// Two behind, no Client: a party member runs 0.3.8.
-const PEER = `HopHopQuest.version = "0.3.6"
-HopHopQuestClientInfo = nil
-HopHopQuest.Update.NotePeer("0.3.8")`;
+// One behind: a player runs build 24.
+const ONE = `HopHopQuest.version = "0.3.6"
+stub.addonMeta.HopHopQuest = { ["X-Build-Number"] = "23" }
+HopHopQuest.Update.NotePeer(24)`;
+// Two behind: a player runs build 25.
+const TWO = `HopHopQuest.version = "0.3.6"
+stub.addonMeta.HopHopQuest = { ["X-Build-Number"] = "23" }
+HopHopQuest.Update.NotePeer(25)`;
 const SHOW = `HopHopQuest.UI.UpdateCard.Show(true)
 stub.advance(0.5)
 HopHopQuest.UI.GuideFrame.Layout()
@@ -31,26 +31,26 @@ module.exports = {
 	window: [1440, 690],
 	capture: ['HopHopQuestGuideFrame', 'HopHopQuestClassToast'],
 	shots: {
-		'client-behind': {
-			title: 'One behind, Polestar Client installed: the card, and "HopHopQuest 0.3.7 is out: you\'re on 0.3.6." with Update',
-			lua: `${CLIENT}\n${SHOW}`,
+		'one-behind': {
+			title: 'One build behind: the card, and "HopHopQuest build 24 is out: you\'re on build 23." with Update',
+			lua: `${ONE}\n${SHOW}`,
 		},
-		'client-behind-narrow': {
+		'one-behind-narrow': {
 			title: 'The same at the window\'s narrowest width',
-			lua: `${CLIENT}\n${NARROW}\n${SHOW}`,
+			lua: `${ONE}\n${NARROW}\n${SHOW}`,
 		},
-		'peer-two-behind': {
-			title: 'Two behind, no Client (a party member on 0.3.8): the stronger line, no close button',
-			lua: `${PEER}\n${SHOW}`,
+		'two-behind': {
+			title: 'Two builds behind (a player on build 25): the stronger line, no close button',
+			lua: `${TWO}\n${SHOW}`,
 		},
-		'peer-two-behind-narrow': {
+		'two-behind-narrow': {
 			title: 'The same at the window\'s narrowest width',
-			lua: `${PEER}\n${NARROW}\n${SHOW}`,
+			lua: `${TWO}\n${NARROW}\n${SHOW}`,
 		},
 		report: {
 			title: 'The report window, one behind: the warning line at its top',
 			capture: ['HopHopQuestReport'],
-			lua: `${CLIENT}\n${SHOW}\nHopHopQuest.UI.ShowReport()\nstub.advance(0.5)`,
+			lua: `${ONE}\n${SHOW}\nHopHopQuest.UI.ShowReport()\nstub.advance(0.5)`,
 		},
 	},
 };

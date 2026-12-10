@@ -44,6 +44,15 @@ function ns.Build()
 	local b = get and get(ADDON, "X-Build")
 	return type(b) == "string" and b ~= "" and (b:gsub("[^%w%.%-_+]", "")) or nil
 end
+-- The build number (fork): the TOC field X-Build-Number, the whole number a play zip carries ("dev" in the repository,
+-- so nil there). Zips of one version differ, and only this number says which is newer (Core/Update.lua compares it).
+function ns.BuildNumber()
+	local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+	local n = get and get(ADDON, "X-Build-Number")
+	if type(n) ~= "string" or #n > 6 or not n:match("^%d+$") then return nil end
+	n = tonumber(n)
+	return n >= 1 and n or nil
+end
 -- The release stage, the one place it is set: shown as a chip beside the
 -- version (the shell sidebar, About). nil once HopHopQuest is released.
 ns.stage = "Beta"

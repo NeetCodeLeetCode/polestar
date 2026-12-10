@@ -1,46 +1,44 @@
 -- Update notices (docs/ARCHITECTURE.md, "Update notices"): what HopHopQuest
--- knows of a newer release, and when to say so. Many reports come from
--- players a release or two behind, so it says so at every login until they
--- update; the card and the guide window's line are UI/UpdateCard.lua.
+-- knows of a newer build, and when to say so. Reports often come from players
+-- a build or two behind, so it says so at every login until they update; the
+-- card and the guide window's line are UI/UpdateCard.lua.
 --
--- Where the newest release comes from, most trusted first:
---   1. Polestar Client: it writes HopHopQuestClientInfo into the HopHopQuest
---      folder's ClientInfo.lua (docs/RECORDING.md, "Client info") from the
---      release list it checks for its own addon updates: { latest, released,
---      checked, releases = { newest first } }. The release zip ships the file
---      empty. A check newer than a peer's sighting overrules that peer.
---   2. Other players: a release version a party member's HopHopQuest sends
---      (Quests/Party.lua: the hello, "1P|"), a guild member's (the guild
---      hello below) or a stranger's (the version probe below: one hidden
---      addon whisper to a player of your faction you target, mouse over or
---      see). It counts when it parses as x.y.z, is newer than ours and at
---      most one minor version ahead (a garbled or made-up "9.9.9" is
---      dropped); it is kept PEER_DAYS days.
---   3. Nothing knows: a build first run more than OLD_DAYS days ago says it
---      may be old (no card).
--- Dev builds ("dev") and pre-releases ("0.3.7-rc1") from peers never count;
--- our own dev build hears nothing at all.
+-- What is compared is the build number, never a version string. Every play zip
+-- carries the same upstream version ("0.4.5.1") for many builds, so the version
+-- cannot say which zip is newer; the build number can. The zip build stamps it
+-- in the TOC (X-Build-Number, tools/fork/build-zip.sh); ns.BuildNumber() reads
+-- it; a build without one (the repository's, "dev") hears nothing and says
+-- nothing. A version a friend on the old addon name runs is no HopHopQuest
+-- build (Quests/PartyWire.lua TellsUpdates).
 --
--- How far behind: the Client's list counts the releases newer than ours;
--- without it, the version numbers say (0.3.5 -> 0.3.7: 2; a new minor
--- version: its patch number + 1).
+-- Where a newer build comes from: other players' HopHopQuest, kept PEER_DAYS days.
+--   - a party member's "2U|" unit message (Quests/Party.lua, field "n="),
+--   - a guild member's (the guild hello below), or
+--   - a stranger's (the build probe below: one hidden addon whisper to a
+--     player of your faction you target, mouse over or see).
+-- A build counts when it is a whole number newer than ours and at most
+-- MAX_AHEAD builds ahead (a garbled or made-up "999999" is dropped).
+-- Nothing knows: a build first run more than OLD_DAYS days ago says it may be
+-- old (no card).
 --
--- The guild hello: once a login (at most every HELLO_GAP), "1H|<version>"
--- on the guild's hidden addon channel, Party's message on Party's prefix
--- (Party reads only the party channel, so older HopHopQuests ignore it). A
--- guild member on a newer release answers "1Y|<version>" after a random
--- moment, unless someone else answered with that version or newer first,
--- and at most once per REPLY_GAP. Only the version goes out, and only while
--- party sharing (party.share) is on: a player who turned that off sends
--- nothing here either, probes included. Addon messages are listened to in a
--- guild or while sharing; solo with sharing off, not at all.
+-- How far behind: the difference of the build numbers.
 --
---   HopHopQuest.Update.Parse(v), .Compare(a, b), .Release(v)
---   HopHopQuest.Update.Latest()      -> version, behind, source ("client" | "peer") | nil
+-- The guild hello: once a login (at most every HELLO_GAP), "1H|n=<build>" on the
+-- guild's hidden addon channel, Party's message on Party's prefix (Party reads
+-- only the party channel; older zips read no "n=" and ignore it). A guild member
+-- on a newer build answers "1Y|n=<build>" after a random moment, unless someone
+-- else answered with that build or newer first, and at most once per REPLY_GAP.
+-- Only the build number goes out, and only while party sharing (party.share) is
+-- on: a player who turned that off sends nothing here either, probes included.
+-- Addon messages are listened to in a guild or while sharing; solo with sharing
+-- off, not at all.
+--
+--   HopHopQuest.Update.Mine()        -> our build number | nil
+--   HopHopQuest.Update.Number(v)     -> v as a build number (a number or digits) | nil
+--   HopHopQuest.Update.Latest()      -> build, behind, source ("peer") | nil
 --   HopHopQuest.Update.Notice()      -> { kind = "behind", latest, behind, mine } | { kind = "old", weeks } | nil
---   HopHopQuest.Update.NotePeer(v)   a peer's version (true when it counts)
---   HopHopQuest.Update.Probe(unit), .ProbeTarget(unit), .Listen(), .Probing()  the version probe
---   HopHopQuest.Update.Covers(v)     the card says it, so a peer's chat line need not
+--   HopHopQuest.Update.NotePeer(n)   a peer's build number (true when it counts)
+--   HopHopQuest.Update.Probe(unit), .ProbeTarget(unit), .Listen(), .Probing()  the build probe
 --   HopHopQuest.Update.ReportNote(), .Outdated()  for the report window
 
 local ADDON, ns = ...
@@ -50,8 +48,9 @@ local U = {}
 ns.Update = U
 
 local DAY = 86400
-U.PEER_DAYS = 7 -- a peer's version is kept this long
+U.PEER_DAYS = 7 -- a peer's build is kept this long
 U.OLD_DAYS = 21 -- with nothing known, a build first run this long ago says it may be old
+U.MAX_AHEAD = 500 -- a peer's build further ahead than this is made up
 U.CLIENT_FRESH = 7 * DAY -- the Client's check this recent says we are current
 U.HELLO_GAP = 1800 -- seconds between two guild hellos (a /reload sends none)
 U.HELLO_DELAY = 20 -- seconds after login
@@ -61,67 +60,30 @@ U.PREFIX = "HopHopQuest" -- Party.PREFIX
 ns.RegisterDefaults("update", { card = true, probe = true })
 
 ---------------------------------------------------------------------------
--- Versions
+-- Builds
 ---------------------------------------------------------------------------
 
--- "0.3.7" -> { 0, 3, 7 }; "0.3.7-rc1" -> { 0, 3, 7, pre = "rc1" }; nil for
--- anything else ("dev", "999.0", a nil).
-function U.Parse(v)
-	if type(v) ~= "string" or #v > 32 then return nil end
-	local nums, pre = v:match("^(%d+%.%d+%.%d+[%.%d]*)%-?([%w%.]*)$")
-	if not nums or nums:find("%.%.") or nums:sub(-1) == "." then return nil end
-	local out = {}
-	for n in nums:gmatch("%d+") do out[#out + 1] = tonumber(n) end
-	if pre ~= "" then out.pre = pre end
-	return out
-end
-
--- A release's version: x.y.z, no pre-release part.
-function U.Release(v)
-	local p = U.Parse(v)
-	return p ~= nil and p.pre == nil
-end
-
--- -1, 0 or 1 as a is older than, the same as or newer than b; nil when
--- either does not parse. A pre-release comes before its release.
-function U.Compare(a, b)
-	local pa, pb = U.Parse(a), U.Parse(b)
-	if not (pa and pb) then return nil end
-	for i = 1, max(#pa, #pb) do
-		local x, y = pa[i] or 0, pb[i] or 0
-		if x ~= y then return x > y and 1 or -1 end
+-- A build number: a whole number 1 to 999999, from a number or its digits ("24"); nil for anything else
+-- ("dev", "0.4.5", "24.5", a nil, 0).
+function U.Number(v)
+	if type(v) == "string" then
+		if #v > 6 or not v:match("^%d+$") then return nil end
+		v = tonumber(v)
 	end
-	if pa.pre == pb.pre then return 0 end
-	if not pa.pre then return 1 end
-	if not pb.pre then return -1 end
-	return pa.pre > pb.pre and 1 or -1
+	if type(v) ~= "number" or v ~= floor(v) or v < 1 or v > 999999 then return nil end
+	return v
 end
 
-local function newer(a, b)
-	local c = U.Compare(a, b)
-	return c ~= nil and c > 0
+-- Our own build number (the TOC's X-Build-Number), nil in a build that has none.
+function U.Mine()
+	return U.Number(ns.BuildNumber and ns.BuildNumber())
 end
+local mine = U.Mine
 
--- How many releases a is ahead of b (a newer), from the numbers alone.
-function U.Estimate(a, b)
-	local pa, pb = U.Parse(a), U.Parse(b)
-	if not (pa and pb) then return 1 end
-	if pa[1] == pb[1] and pa[2] == pb[2] then return max(1, (pa[3] or 0) - (pb[3] or 0)) end
-	return max(1, (pa[3] or 0) + 1)
-end
-
--- Our own version, when it is one (a dev build's "dev" is not).
-local function mine()
-	local v = tostring(ns.version or "")
-	return U.Parse(v) and v or nil
-end
-
--- A peer's version we believe: a release, newer than ours, at most one minor
--- version ahead (or the next major's x.0).
-local function plausible(v)
-	local p, m = U.Parse(v), U.Parse(mine())
-	if not (p and m) then return false end
-	return (p[1] == m[1] and p[2] <= m[2] + 1) or (p[1] == m[1] + 1 and p[2] == 0)
+-- A peer's build we believe: newer than ours, at most MAX_AHEAD ahead.
+local function plausible(n)
+	local m = mine()
+	return m ~= nil and n ~= nil and n > m and n - m <= U.MAX_AHEAD
 end
 
 ---------------------------------------------------------------------------
@@ -130,7 +92,7 @@ end
 
 local function now() return time and time() or 0 end
 
--- Per account: HopHopQuestDB.update = { firstRun, since = { version, at },
+-- Per account: HopHopQuestDB.update = { firstRun, since = { build, at },
 -- peer, peerAt, snooze, shown, shownAt, helloAt, replyAt }.
 function U.State()
 	local db = ns.DB()
@@ -143,104 +105,67 @@ function U.State()
 end
 local state = U.State
 
--- When this version was first run on this account (a lower bound on its age).
+-- When this build was first run on this account (a lower bound on its age).
 local function since()
 	local s = state()
-	local v = tostring(ns.version or "")
-	if type(s.since) ~= "table" or s.since.version ~= v then s.since = { version = v, at = now() } end
+	local b = tostring(mine() or "dev")
+	if type(s.since) ~= "table" or s.since.build ~= b then s.since = { build = b, at = now() } end
 	return s.since
 end
 
--- HopHopQuestClientInfo (ClientInfo.lua, written by Polestar Client), checked:
--- { latest, released, checked, releases } with release versions only; nil
--- without the Client.
+-- HopHopQuestClientInfo (ClientInfo.lua, written by a companion app), checked: nil without one. Only its
+-- probe switch and its presence count here: it knows upstream versions, which are no HopHopQuest builds.
 function U.ClientInfo()
 	local c = HopHopQuestClientInfo
 	if type(c) ~= "table" then return nil end
-	local list = {}
-	if type(c.releases) == "table" then
-		for _, v in ipairs(c.releases) do
-			if U.Release(v) then list[#list + 1] = v end
-		end
-	end
-	return {
-		latest = U.Release(c.latest) and c.latest or nil,
-		released = tonumber(c.released),
-		checked = tonumber(c.checked),
-		releases = list,
-	}
+	return { checked = tonumber(c.checked), probe = c.probe }
 end
 
--- The newest release known that is newer than ours, how many releases we
--- are behind it, and where it came from. nil when none is known.
+-- The newest build known that is newer than ours, how many builds we are
+-- behind it, and where it came from. nil when none is known.
 function U.Latest()
 	local m = mine()
 	if not m then return nil end
-	local best, behind, from
-	local c = U.ClientInfo()
-	if c and c.latest and newer(c.latest, m) then
-		best, from, behind = c.latest, "client", 0
-		for _, v in ipairs(c.releases) do
-			if newer(v, m) then behind = behind + 1 end
-		end
-		if behind == 0 then behind = U.Estimate(c.latest, m) end
-	end
 	local s = state()
-	local p, at = s.peer, tonumber(s.peerAt) or 0
-	if p and newer(p, m) and plausible(p) and now() - at < U.PEER_DAYS * DAY then
-		-- The Client looked after that player was heard: its answer stands.
-		local overruled = c and c.latest and c.checked and c.checked > at and newer(p, c.latest)
-		if not overruled and (not best or newer(p, best)) then
-			behind = best and (behind + U.Estimate(p, best)) or U.Estimate(p, m)
-			best, from = p, "peer"
-		end
-	end
-	if not best then return nil end
-	return best, max(1, behind), from
+	local p, at = U.Number(s.peer), tonumber(s.peerAt) or 0
+	if p and plausible(p) and now() - at < U.PEER_DAYS * DAY then return p, p - m, "peer" end
+	return nil
 end
 
--- The Client checked lately and found nothing newer than ours.
-function U.Confirmed()
-	local c, m = U.ClientInfo(), mine()
-	return c ~= nil and m ~= nil and c.latest ~= nil and c.checked ~= nil and now() - c.checked < U.CLIENT_FRESH
-		and not newer(c.latest, m)
-end
-
--- Whether Polestar Client is installed (it wrote ClientInfo.lua).
+-- Whether a companion app is installed (it wrote ClientInfo.lua).
 function U.HasClient()
 	return U.ClientInfo() ~= nil
 end
 
--- What there is to say: a newer release ({ kind = "behind", latest, behind,
--- mine, from }), or with nothing known and nothing confirmed, a build first
--- run OLD_DAYS or more ago ({ kind = "old", weeks }); nil otherwise.
+-- What there is to say: a newer build ({ kind = "behind", latest, behind,
+-- mine, from }), or with nothing known, a build first run OLD_DAYS or more
+-- ago ({ kind = "old", weeks }); nil otherwise.
 function U.Notice()
 	local m = mine()
 	if not m then return nil end
 	local latest, behind, from = U.Latest()
 	if latest then return { kind = "behind", latest = latest, behind = behind, mine = m, from = from } end
-	if U.Confirmed() then return nil end
 	local days = (now() - since().at) / DAY
 	if days >= U.OLD_DAYS then return { kind = "old", weeks = floor(days / 7) } end
 	return nil
 end
 
--- A peer's HopHopQuest version. -> true when it counts (UPDATE_KNOWN fires
--- when it is newer than what was known).
-function U.NotePeer(v)
-	local m = mine()
-	if not (m and U.Release(v) and newer(v, m) and plausible(v)) then return false end
+-- A peer's HopHopQuest build number. -> true when it counts (UPDATE_KNOWN
+-- fires when it is newer than what was known).
+function U.NotePeer(n)
+	n = U.Number(n)
+	if not (n and plausible(n)) then return false end
 	local before = U.Latest()
 	local s = state()
 	local t = now()
-	local fresh = s.peer and t - (tonumber(s.peerAt) or 0) < U.PEER_DAYS * DAY
-	if not fresh or newer(v, s.peer) then
-		s.peer, s.peerAt = v, t
-	elseif U.Compare(v, s.peer) == 0 then
+	local fresh = U.Number(s.peer) and t - (tonumber(s.peerAt) or 0) < U.PEER_DAYS * DAY
+	if not fresh or n > s.peer then
+		s.peer, s.peerAt = n, t
+	elseif n == s.peer then
 		s.peerAt = t
 	end
 	local after = U.Latest()
-	if after and (not before or newer(after, before)) and ns.Fire then ns.Fire("UPDATE_KNOWN", after) end
+	if after and (not before or after > before) and ns.Fire then ns.Fire("UPDATE_KNOWN", after) end
 	return true
 end
 
@@ -248,21 +173,10 @@ end
 -- What the card has said
 ---------------------------------------------------------------------------
 
--- The card has shown for version v (or a newer one) on this account.
-function U.Told(v)
-	local s = state()
-	return s.shown ~= nil and U.Compare(s.shown, v) ~= nil and U.Compare(s.shown, v) >= 0
-end
-
--- Whether the card says (or has said) that version v is out, so a party
--- member's chat line need not: told already, or due to show this session.
--- Without the card (no guide window) it is false.
-function U.Covers(v)
-	if not newer(v, mine()) then return false end
-	if U.Told(v) then return true end
-	local UC = ns.UI and ns.UI.UpdateCard
-	local latest = U.Latest()
-	return UC ~= nil and UC.Wanted ~= nil and latest ~= nil and not newer(v, latest) and UC.Wanted() or false
+-- The card has shown for build n (or a newer one) on this account.
+function U.Told(n)
+	local shown = U.Number(state().shown)
+	return shown ~= nil and U.Number(n) ~= nil and shown >= n
 end
 
 -- "Got it": the card waits SNOOZE seconds.
@@ -275,10 +189,10 @@ function U.Snoozed()
 	return (tonumber(state().snooze) or 0) > now()
 end
 
--- The card went on screen for version v.
-function U.MarkShown(v)
+-- The card went on screen for build n.
+function U.MarkShown(n)
 	local s = state()
-	s.shown, s.shownAt = v, now()
+	s.shown, s.shownAt = U.Number(n), now()
 end
 
 -- Seconds since the card last showed (huge when never).
@@ -297,32 +211,25 @@ end
 -- The report window (UI/Report.lua)
 ---------------------------------------------------------------------------
 
--- " (outdated: latest 0.3.7)" after the version, or "".
+-- " (outdated: latest build 24)" after the version, or "".
 function U.Outdated()
 	local latest = U.Latest()
-	return latest and (" " .. ns.L["(outdated: latest %s)"]:format(latest)) or ""
+	return latest and (" " .. ns.L["(outdated: latest build %s)"]:format(latest)) or ""
 end
 
--- The line at the top of the report window when a newer release is known.
+-- The line at the top of the report window when a newer build is known.
 function U.ReportNote()
 	if not U.Latest() then return nil end
-	return ns.L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."]:format(mine())
-end
-
--- The release notes' page for version v (nil: the newest release's).
-function U.ReleaseURL(v)
-	local base = "https://github.com/fitzforge/polestar/releases"
-	return v and (base .. "/tag/v" .. v) or (base .. "/latest")
+	return ns.L["You're on an old HopHopQuest (%s, build %s): please update first, your problem may already be fixed."]:format(tostring(ns.version), mine())
 end
 
 ---------------------------------------------------------------------------
--- The guild hello and the version probe
+-- The guild hello and the build probe
 ---------------------------------------------------------------------------
 
--- Both send only while party sharing is on, from a release build.
+-- Both send only while party sharing is on, from a build that has a number.
 local function sendingOn()
-	local v = mine()
-	return v ~= nil and U.Release(v) and ns.Get("party.share") and C_ChatInfo ~= nil and C_ChatInfo.SendAddonMessage ~= nil and true or false
+	return mine() ~= nil and ns.Get("party.share") and C_ChatInfo ~= nil and C_ChatInfo.SendAddonMessage ~= nil and true or false
 end
 
 local function guildOn()
@@ -357,15 +264,18 @@ local function sendGuild(text)
 	return sendTo(text, "GUILD")
 end
 
--- One hello a login, a release's version only.
+-- The guild messages: "1H|n=<build>" (hello) and "1Y|n=<build>" (answer).
+local function guildText(mark, n) return "1" .. mark .. "|n=" .. n end
+
+-- One hello a login, our build number only.
 function U.Hello()
 	U.Listen()
-	local v = mine()
-	if not (v and U.Release(v) and guildOn()) then return false end
+	local n = mine()
+	if not (n and guildOn()) then return false end
 	local s = state()
 	if now() - (tonumber(s.helloAt) or 0) < U.HELLO_GAP then return false end
 	s.helloAt = now()
-	sendGuild("1H|" .. v)
+	sendGuild(guildText("H", n))
 	return true
 end
 
@@ -374,8 +284,8 @@ local pending
 function U.ReplyDelay() return 2 + math.random() * 10 end
 
 local function answer(theirs)
-	local v = mine()
-	if pending or not (v and U.Release(v) and newer(v, theirs) and guildOn()) then return end
+	local n = mine()
+	if pending or not (n and theirs and n > theirs and guildOn()) then return end
 	local s = state()
 	if now() - (tonumber(s.replyAt) or 0) < U.REPLY_GAP then return end
 	local me = {}
@@ -385,40 +295,39 @@ local function answer(theirs)
 		pending = nil
 		if not guildOn() then return end
 		state().replyAt = now()
-		sendGuild("1Y|" .. v)
+		sendGuild(guildText("Y", n))
 	end)
 end
 
--- The version probe: HopHopQuest can't tell that a player it sees runs
+-- The build probe: HopHopQuest can't tell that a player it sees runs
 -- HopHopQuest without asking, so it asks a few: a player of your faction you
 -- target or mouse over (never from nameplates, which flood in crowds), not
 -- in your group or guild (those hear the party sync and the guild hello),
 -- while you are out of combat, outside instances, outside cities, inns and
 -- other rest areas (IsResting) and outside the game's messaging lockdown,
--- gets one hidden addon whisper, "PSV1?<version>", to the unit's own name
+-- gets one hidden addon whisper, "PSV2?<build>", to the unit's own name
 -- as the game's Whisper writes it (Compat.UnitFullName: "Ana Smith" with the
 -- client's surname separator). The client's whisper check
 -- (RequestCanLocalWhisperTarget) answers first where it exists: only a
 -- player it says can be whispered gets it, so no "not found" line shows.
--- Their HopHopQuest answers "PSV1=<version>" over a whisper, after a moment,
+-- Their HopHopQuest answers "PSV2=<build>" over a whisper, after a moment,
 -- once per sender per ANSWER_GAP and ANSWER_SESSION a session, never to its
 -- own echo; a "=" is never answered. An answer counts only over a whisper
 -- from a player probed in the last ASK_WAIT seconds (by Compat.SenderName),
 -- once: one answer per probe. Older HopHopQuests don't answer whispers, so
 -- silence means nothing.
--- Messages are read only as ^PSV1([?=])x.y.z$, at most PROBE_BYTES bytes,
--- major <= 99, minor and patch <= 999; anything else is dropped. A newer
--- release heard only this way needs two different players' answers before
--- it counts (Update.NoteWhisper; at most HEARD_KEEP players kept): the
--- second-highest of their versions is the one passed on (NotePeer).
+-- Messages are read only as ^PSV2([?=])<build>$, at most PROBE_BYTES bytes,
+-- the build a whole number (Update.Number); anything else is dropped. A
+-- newer build heard only this way needs two different players' answers
+-- before it counts (Update.NoteWhisper; at most HEARD_KEEP players kept):
+-- the second-highest of their builds is the one passed on (NotePeer).
 -- Limits: one probe per player per PROBE_AGAIN (HopHopQuestDB.update.probed,
 -- at most PROBE_KEEP players), one per PROBE_GAP seconds, PROBE_SESSION a
--- session. Once the session's probes are spent or a newer release is known,
+-- session. Once the session's probes are spent or a newer build is known,
 -- the unit events are unregistered (until the next login); while they are
 -- registered, a mouseover inside PROBE_GAP returns at the first comparison.
 -- Off, no probes and no answers: party sharing off, update.probe off, or
--- the kill switch HopHopQuestClientInfo.probe = false (Polestar Client writes
--- it when the newest release's notes carry "<!-- hophopquest: probe off -->").
+-- the kill switch HopHopQuestClientInfo.probe = false (a companion app writes it).
 U.PROBE_GAP = 30
 U.PROBE_SESSION = 10
 U.PROBE_AGAIN = 7 * DAY
@@ -429,24 +338,23 @@ U.ANSWER_GAP = 60 -- seconds between two answers to one sender
 U.ANSWER_SESSION = 20 -- answers a session at most
 U.HEARD_KEEP = 50
 U.CHECK_WAIT = 30 -- seconds a whisper check's answer is waited for
-local TAG = "PSV1"
+local TAG = "PSV2"
 local probe = { sent = 0, at = -math.huge, waiting = {}, asked = {}, answered = {}, answers = 0 }
 
--- Probes and their answers may go out: sharing on, from a release build,
--- update.probe on, and no kill switch from Polestar Client.
+-- Probes and their answers may go out: sharing on, from a build that has a
+-- number, update.probe on, and no kill switch from a companion app.
 local function probeOn()
 	local c = HopHopQuestClientInfo
 	return sendingOn() and ns.Get("update.probe") and not (type(c) == "table" and c.probe == false) and true or false
 end
 
--- "PSV1?0.3.7" -> "?", "0.3.7"; nil for anything else.
+-- "PSV2?24" -> "?", 24; nil for anything else.
 function U.ParseProbe(text)
 	if type(text) ~= "string" or #text > U.PROBE_BYTES then return nil end
-	local kind, a, b, c = text:match("^PSV1([%?=])(%d+)%.(%d+)%.(%d+)$")
-	if not kind then return nil end
-	a, b, c = tonumber(a), tonumber(b), tonumber(c)
-	if a > 99 or b > 999 or c > 999 then return nil end
-	return kind, a .. "." .. b .. "." .. c
+	local kind, digits = text:match("^PSV2([%?=])(%d+)$")
+	local n = kind and U.Number(digits)
+	if not n then return nil end
+	return kind, n
 end
 
 -- Drops entries of `list` (key -> time, or { at = time }) older than `ttl`,
@@ -515,23 +423,24 @@ local function remember(name)
 	prune(list, now(), U.PROBE_AGAIN, U.PROBE_KEEP)
 end
 
--- A newer release a player answered a probe with: kept per player
+-- A newer build a player answered a probe with: kept per player
 -- (HopHopQuestDB.update.heard, HEARD_KEEP at most, PEER_DAYS long); once two
--- players have answered with newer releases, the lower of the two highest is
--- told as a peer's version. -> true when it counts
+-- players have answered with newer builds, the lower of the two highest is
+-- told as a peer's build. -> true when it counts
 function U.NoteWhisper(name, v)
 	local m = mine()
-	if not (m and type(name) == "string" and U.Release(v) and newer(v, m) and plausible(v)) then return false end
+	v = U.Number(v)
+	if not (m and type(name) == "string" and plausible(v)) then return false end
 	local s = state()
 	if type(s.heard) ~= "table" then s.heard = {} end
 	s.heard[name] = { v = v, at = now() }
 	prune(s.heard, now(), U.PEER_DAYS * DAY, U.HEARD_KEEP)
 	local list = {}
 	for _, e in pairs(s.heard) do
-		if type(e) == "table" and U.Release(e.v) and newer(e.v, m) and plausible(e.v) then list[#list + 1] = e.v end
+		if type(e) == "table" and plausible(U.Number(e.v)) then list[#list + 1] = e.v end
 	end
 	if #list < 2 then return false end
-	table.sort(list, function(a, b) return newer(a, b) end)
+	table.sort(list, function(a, b) return a > b end)
 	return U.NotePeer(list[2])
 end
 
@@ -612,12 +521,14 @@ local function onGuild(_, prefixIn, text, channel, sender)
 	if C.IsSecret(prefixIn) or C.IsSecret(channel) or C.IsSecret(text) or C.IsSecret(sender) then return end
 	if prefixIn ~= U.PREFIX or channel ~= "GUILD" or type(text) ~= "string" or type(sender) ~= "string" then return end
 	if C.SenderIsMe(sender) then return end
-	local mark, v = text:match("^1([HY])|([^|]*)$")
-	if not mark then return end
+	local mark, digits = text:match("^1([HY])|n=(%d+)$")
+	local v = mark and U.Number(digits)
+	local m = mine()
+	if not (v and m) then return end
 	U.NotePeer(v)
 	if mark == "H" then
 		answer(v)
-	elseif pending and U.Compare(v, mine()) ~= nil and U.Compare(v, mine()) >= 0 then
+	elseif pending and v >= m then
 		-- Someone answered with ours or newer: ours would say nothing more.
 		pending = nil
 	end
@@ -631,7 +542,7 @@ local function probeMouseover() U.Probe("mouseover") end
 -- session's probes run out: the guild channel in a guild; whispers while
 -- probing is on (probes and their answers); our prefix with either; the
 -- target and mouseover while probing is on, a probe is left and no newer
--- release is known. Solo with sharing off, nothing.
+-- build is known. Solo with sharing off, nothing.
 local inGuild, whispers, probing = false, false, false
 function U.Listen()
 	local guild = IsInGuild and IsInGuild() and true or false
@@ -688,10 +599,5 @@ ns.RegisterEvent("CAN_LOCAL_WHISPER_TARGET_RESPONSE", onWhisperCheck)
 ns.RegisterCommand("update", function()
 	local UC = ns.UI and ns.UI.UpdateCard
 	if UC and UC.Show(true) then return end
-	local L = ns.L
-	if U.Confirmed() then
-		ns.Print(L["HopHopQuest %s is the newest release."]:format(tostring(ns.version)))
-	else
-		ns.Print(L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."])
-	end
-end, ns.L["Show the update card when a newer HopHopQuest is out"])
+	ns.Print(ns.L["No newer HopHopQuest build is known."])
+end, ns.L["Show the update card when a newer HopHopQuest build is out"])

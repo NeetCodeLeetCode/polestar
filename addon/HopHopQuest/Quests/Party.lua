@@ -233,6 +233,7 @@ end
 local UNIT_VERSION = "2"
 local VERSION_MAX = 32 -- characters of a HopHopQuest version a message carries
 local BUILD_MARK = "b=" -- before the build on "2U|" (fork)
+local NUMBER_MARK = "n=" -- before the build number on "2U|" (fork, last field; Core/Update.lua compares it)
 function Party.EncodeUnit(u)
 	local level = type(u) == "table" and tonumber(u.level)
 	if not level or level < 1 then return nil end
@@ -247,7 +248,8 @@ function Party.EncodeUnit(u)
 	-- The build after the version, marked "b=" (fork, Quests/PartyWire.lua): readers up to the version ignore it, and
 	-- a later field of the maintainer's is never read as a build.
 	local build = u.build ~= nil and tostring(u.build):gsub("|", ""):sub(1, VERSION_MAX) or ""
-	return text .. "|" .. version .. (build ~= "" and ("|" .. BUILD_MARK .. build) or "")
+	local num = ns.Update and ns.Update.Number(u.num)
+	return text .. "|" .. version .. (build ~= "" and ("|" .. BUILD_MARK .. build) or "") .. (num and ("|" .. NUMBER_MARK .. num) or "")
 end
 
 -- The "2U|" message -> u (class, race and version nil when not given; 0.3.6
@@ -260,8 +262,9 @@ function Party.DecodeUnit(text)
 	level, xp = count(level), tonumber(xp)
 	if not level or level < 1 or xp > 100 then return nil end
 	local version, build = rest:match("^|([^|]*)"), rest:match("^|[^|]*|" .. BUILD_MARK .. "([^|]*)")
+	local num = rest:match("|" .. NUMBER_MARK .. "(%d+)$")
 	return { level = level, xp = xp, class = count(class), race = count(race), version = version ~= "" and version or nil,
-		build = build ~= "" and build or nil }
+		build = build ~= "" and build or nil, num = num and ns.Update and ns.Update.Number(num) or nil }
 end
 
 -- ids: quest ids, the most wanted first -> the "2D|" message ("2D|" alone
@@ -873,7 +876,8 @@ function Party.MyUnit()
 	if UnitClass then class = select(3, UnitClass("player")) end
 	if UnitRace then race = select(3, UnitRace("player")) end
 	return { level = level, xp = (xp and top and top > 0) and math.floor(xp * 100 / top) or 0, class = class, race = race,
-		version = ns.version, build = ns.PartyWire and ns.PartyWire.Build() or nil }
+		version = ns.version, build = ns.PartyWire and ns.PartyWire.Build() or nil,
+		num = ns.Update and ns.Update.Mine() or nil }
 end
 
 local unitSent -- the "2U|" text the party last got from us
@@ -1186,6 +1190,18 @@ local function apply(m, entries, snap)
 	end
 end
 
+-- A member's build number (the "2U|" message) tells the update notices (Core/Update.lua) only when it comes from a
+-- HopHopQuest: a friend on the old name runs another product, so its release is no HopHopQuest release
+-- (Wire.TellsUpdates).
+local function tellsUpdates(prefix)
+	local W = ns.PartyWire
+	return not W or W.TellsUpdates(prefix)
+end
+
+local function notePeer(prefix, num)
+	if ns.Update and num and tellsUpdates(prefix) then ns.Update.NotePeer(num) end
+end
+
 -- Whether v is a release's version number ("0.3.7"), not a dev build's.
 local function release(v)
 	return type(v) == "string" and v:match("^%d+[%.%d]*$") ~= nil
@@ -1193,24 +1209,18 @@ end
 
 -- Once a session per member and version, with showing on: a member on
 -- another HopHopQuest release than yours (both known), whose guides can
--- differ from yours; theirs newer, also that a newer version is out. From
--- their hello, "1P|" or "2U|".
+-- differ from yours. From their hello, "1P|" or "2U|". Whether a newer build
+-- is out is the update card's to say (Core/Update.lua, by build number).
 local toldVersion = {} -- roster key -> the version said
-local function noticeVersion(key, name, version)
+local function noticeVersion(key, name, version, prefix)
 	if release(version) then peerVersion[key] = version end
+	-- A friend on the old name has its own line (the "runs ... not HopHopQuest" notice, PartyWire.Takes): its version is
+	-- another product's.
+	if not tellsUpdates(prefix) then return end
 	if not ns.Get("party.show") or not release(version) or not release(ns.version) or toldVersion[key] == version then return end
-	local newer = Party.Newer(version, ns.version)
-	if not (newer or Party.Newer(ns.version, version)) then return end
+	if not (Party.Newer(version, ns.version) or Party.Newer(ns.version, version)) then return end
 	toldVersion[key] = version
-	local L = ns.L
-	-- The update card (UI/UpdateCard.lua) already says a newer version is out
-	-- when it has shown, or will this session, for that one (Update.Covers).
-	local U = ns.Update
-	if newer and not (U and U.Covers(version)) then
-		ns.Print(L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."]:format(name, version))
-	else
-		ns.Print(L["%s is on HopHopQuest %s: your guides can differ."]:format(name, version))
-	end
+	ns.Print(ns.L["%s is on HopHopQuest %s: your guides can differ."]:format(name, version))
 end
 
 -- Once a session each: a member has a newer version of a guide pack you
@@ -1636,13 +1646,11 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 	diag.matched = diag.matched + 1
 	if W and not W.Takes(key, prefix, short) then return end
 	local mark, version = Party.DecodeHello(text)
-	-- Every member's HopHopQuest version tells the update notices (Core/Update.lua).
-	if mark and ns.Update then ns.Update.NotePeer(version) end
 	if mark == "H" then
 		-- A hello (they joined, logged in or reloaded): a sharer answers with
 		-- its snapshot, asking theirs; anyone else with a bare answer.
 		heard(key, true)
-		noticeVersion(key, short, version)
+		noticeVersion(key, short, version, prefix)
 		if ns.Get("party.share") then
 			scheduleSnapshot(true)
 		else
@@ -1651,11 +1659,10 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		return
 	elseif mark == "Y" then
 		heard(key, false)
-		noticeVersion(key, short, version)
+		noticeVersion(key, short, version, prefix)
 		return
 	end
 	local pos = Party.DecodePos(text)
-	if pos and ns.Update then ns.Update.NotePeer(pos.addon) end
 	if pos then
 		heard(key, false)
 		-- Its "2K|" and "2P|" follow: a hint from before is not theirs.
@@ -1664,7 +1671,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		-- Its "2P|" follows (a 0.3.5 member sends none): until then, the number.
 		local m = memberFor(key, short)
 		m.pos, m.at = pos, nil
-		noticeVersion(key, short, pos.addon)
+		noticeVersion(key, short, pos.addon, prefix)
 		noticePack(short, pos)
 		progressChanged()
 		return
@@ -1711,12 +1718,12 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 	local u = Party.DecodeUnit(text)
 	if u then
 		heard(key, false)
-		if ns.Update then ns.Update.NotePeer(u.version) end
+		notePeer(prefix, u.num)
 		if not ns.Get("party.show") then return end
 		local m = members[key]
 		local old = m and m.unit
 		memberFor(key, short).unit = u
-		noticeVersion(key, short, u.version)
+		noticeVersion(key, short, u.version, prefix)
 		if W then W.NoteBuild(key, short, u.build, u.version) end
 		-- Level, class and race decide what a member can take (whyNot) and
 		-- which steps are theirs (memberWho); the XP percent shows only on

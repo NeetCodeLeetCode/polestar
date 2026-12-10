@@ -1788,7 +1788,6 @@ L["You asked a moment ago: wait %d seconds."] = "Вы уже просили то
 L["The game didn't send it: try again in a moment."] = "Игра не отправила запрос: попробуйте ещё раз чуть позже."
 L["Asked your party to sync to your step. Each of them chooses."] = "Группе предложено перейти на ваш шаг. Каждый решает сам."
 L["%s asked you to sync to their guide; that prompt can't show with the gamepad interface."] = "%s предложил синхронизироваться с его гайдом; этот запрос нельзя показать в интерфейсе геймпада."
-L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "У %s HopHopQuest %s: ваши гайды могут различаться. Вышла новая версия."
 L["%s is on HopHopQuest %s: your guides can differ."] = "У %s HopHopQuest %s: ваши гайды могут различаться."
 L["Party sync is on: you and your party see each other's quest progress. Turn it off in Settings."] = "Синхронизация группы включена: вы и ваша группа видите прогресс заданий друг друга. Выключить ее можно в настройках."
 L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so HopHopQuest can tell you when a newer one is out. Off: none sent or answered."] = "До 10 скрытых шепотов аддона за сессию игрокам вашей фракции, которых вы выбираете целью или на которых наводите курсор вне городов, боя и подземелий, и ответ на их шепот: только номер версии, чтобы HopHopQuest мог сообщить о выходе новой. Выкл.: ничего не отправляется и не отвечается."
@@ -5083,29 +5082,18 @@ L["This guide's route doesn't hand this quest in: go there yourself before the t
 L["Right-click: hide this until the timer ends."] = "Правый клик: скрыть до конца таймера."
 L["%s %s · go now, the route gets there too late"] = "%s %s · идите сейчас, маршрут доберется туда слишком поздно"
 
--- Core/Update.lua
-L["(outdated: latest %s)"] = "(устарел: последняя %s)"
-L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "У вас старый HopHopQuest (%s): сначала обновитесь, возможно, ваша проблема уже исправлена."
-L["HopHopQuest %s is the newest release."] = "HopHopQuest %s — последняя версия."
-L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "Более новый HopHopQuest неизвестен. Точно скажут Polestar Client, приложение CurseForge или страница релизов."
-L["Show the update card when a newer HopHopQuest is out"] = "Показать карточку обновления, если вышел новый HopHopQuest"
-
 -- UI/UpdateCard.lua
-L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "Polestar Client может обновить его за вас: откройте его, нажмите Update, затем перезапустите игру или введите /reload."
-L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "Обновите его через приложение CurseForge или Polestar Client (или zip с GitHub), затем перезапустите игру или введите /reload."
 L["HOPHOPQUEST UPDATE"] = "ОБНОВЛЕНИЕ HOPHOPQUEST"
 L["Check for a newer HopHopQuest"] = "Проверьте, нет ли нового HopHopQuest"
 L["This HopHopQuest is %d weeks old: updates come often."] = "Этой версии HopHopQuest %d нед.: обновления выходят часто."
-L["HopHopQuest %s is out"] = "Вышел HopHopQuest %s"
-L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "У вас %s, пропущено обновлений: %d. Исправления проблем с заданиями и стрелкой, о которых сообщают игроки, есть в новых версиях."
-L["You're on %s."] = "У вас %s."
-L["HopHopQuest %s: what's new"] = "HopHopQuest %s: что нового"
-L["HopHopQuest releases"] = "Релизы HopHopQuest"
-L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "Ссылка уже выделена: скопируйте ее с помощью Ctrl+C (Cmd+C на Mac) и откройте в браузере."
 L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."] = "Этой версии HopHopQuest %d нед.: обновления выходят часто, проверьте, нет ли новой."
-L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "Вышел HopHopQuest %s: у вас %s, пропущено обновлений: %d."
-L["HopHopQuest %s is out: you're on %s."] = "Вышел HopHopQuest %s: у вас %s."
 L["HopHopQuest update"] = "Обновление HopHopQuest"
+-- L["Install the newest HopHopQuest from where you got this one, then restart the game or /reload."] = ""
+-- L["HopHopQuest build %s is out"] = ""
+-- L["You're on build %s, %d builds behind: fixes for the quests and arrow issues players report are in the newer builds."] = ""
+-- L["You're on build %s."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s, %d builds behind."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s."] = ""
 
 -- QoL/Rest.lua
 L["Boosted Rest: on"] = "Улучшенный отдых: активен"
@@ -7256,6 +7244,13 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Best settings button"] = ""
 -- L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."] = ""
 -- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. A quest below that does not show until the trip pays. Off: every row shows and says only where the quest is."] = ""
+-- L["Go to the camp that finishes the work soonest"] = ""
+-- L["For kill and loot goals, the arrow weighs how many mobs each camp holds against the walk there, so it skips a small camp for a larger one a little farther away. A camp you pass on the way still comes first. Off: the nearest camp."] = ""
+-- L["Answer quest questions"] = ""
+-- L["At an NPC who asks a quest's question, Test of Lore's Braug Dimspirit and Parqual Fintallas, the right answer is picked for you. English game clients only; Shift stops it. Off: you pick the answer."] = ""
+-- L["Party keeps one route"] = ""
+-- L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."] = ""
+-- L["Party sync with friends on the old addon name"] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7583,6 +7578,15 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Back to the defaults"] = ""
 -- L["Puts every switch on this page back to its default."] = ""
 -- L["The features added in this copy of HopHopQuest, each with its own switch. Off, the game acts as the original does."] = ""
+
+-- Core/Update.lua
+-- L["(outdated: latest build %s)"] = ""
+-- L["You're on an old HopHopQuest (%s, build %s): please update first, your problem may already be fixed."] = ""
+-- L["No newer HopHopQuest build is known."] = ""
+-- L["Show the update card when a newer HopHopQuest build is out"] = ""
+
+-- Quests/PartyWire.lua
+-- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Назад к %s"
@@ -8134,3 +8138,19 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Some of this guide's quests follow on from %s. Start there for the full set, or carry on here; the guide fills in with nearby quests."] = "Некоторые задания этого гайда продолжают %s. Начните там, чтобы получить все, или продолжайте здесь; гайд дополнится заданиями поблизости."
 -- L["On the way to your map point (%s)."] = "По пути к вашей точке на карте (%s)."
 -- L["Order: balanced"] = "Порядок: баланс"
+-- L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "У %s HopHopQuest %s: ваши гайды могут различаться. Вышла новая версия."
+-- L["(outdated: latest %s)"] = "(устарел: последняя %s)"
+-- L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "У вас старый HopHopQuest (%s): сначала обновитесь, возможно, ваша проблема уже исправлена."
+-- L["HopHopQuest %s is the newest release."] = "HopHopQuest %s — последняя версия."
+-- L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "Более новый HopHopQuest неизвестен. Точно скажут Polestar Client, приложение CurseForge или страница релизов."
+-- L["Show the update card when a newer HopHopQuest is out"] = "Показать карточку обновления, если вышел новый HopHopQuest"
+-- L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "Polestar Client может обновить его за вас: откройте его, нажмите Update, затем перезапустите игру или введите /reload."
+-- L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "Обновите его через приложение CurseForge или Polestar Client (или zip с GitHub), затем перезапустите игру или введите /reload."
+-- L["HopHopQuest %s is out"] = "Вышел HopHopQuest %s"
+-- L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "У вас %s, пропущено обновлений: %d. Исправления проблем с заданиями и стрелкой, о которых сообщают игроки, есть в новых версиях."
+-- L["You're on %s."] = "У вас %s."
+-- L["HopHopQuest %s: what's new"] = "HopHopQuest %s: что нового"
+-- L["HopHopQuest releases"] = "Релизы HopHopQuest"
+-- L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "Ссылка уже выделена: скопируйте ее с помощью Ctrl+C (Cmd+C на Mac) и откройте в браузере."
+-- L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "Вышел HopHopQuest %s: у вас %s, пропущено обновлений: %d."
+-- L["HopHopQuest %s is out: you're on %s."] = "Вышел HopHopQuest %s: у вас %s."

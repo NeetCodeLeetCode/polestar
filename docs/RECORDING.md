@@ -119,6 +119,9 @@ once its explorer toggle has been used.
 
 ### Client info (written by Polestar Client)
 
+HopHopQuest reads only the `probe` switch from this file. Its update notices compare HopHopQuest build numbers
+that other HopHopQuest players send (docs/ARCHITECTURE.md "Update notices"), never the release list below.
+
 `Interface/AddOns/HopHopQuest/ClientInfo.lua`, loaded first by HopHopQuest's TOC
 (the main addon's folder, not the Recorder's: the update card is
 HopHopQuest's). After each check for addon updates, after it installs or

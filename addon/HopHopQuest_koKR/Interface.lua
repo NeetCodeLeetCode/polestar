@@ -1805,7 +1805,6 @@ L["You asked a moment ago: wait %d seconds."] = "방금 요청했습니다: %d�
 L["The game didn't send it: try again in a moment."] = "게임이 보내지 않았습니다: 잠시 후 다시 시도하십시오."
 L["Asked your party to sync to your step. Each of them chooses."] = "파티에 내 단계로 동기화하자고 요청했습니다. 각 파티원이 선택합니다."
 L["%s asked you to sync to their guide; that prompt can't show with the gamepad interface."] = "%s 님이 자신의 가이드에 동기화하자고 요청했습니다. 게임패드 인터페이스에서는 이 확인 창을 표시할 수 없습니다."
-L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s 님은 HopHopQuest %s 버전을 사용합니다. 가이드가 다를 수 있습니다. 더 새로운 버전이 나와 있습니다."
 L["%s is on HopHopQuest %s: your guides can differ."] = "%s 님은 HopHopQuest %s 버전을 사용합니다. 가이드가 다를 수 있습니다."
 L["Party sync is on: you and your party see each other's quest progress. Turn it off in Settings."] = "파티 동기화가 켜져 있습니다. 나와 파티원이 서로의 퀘스트 진행 상황을 봅니다. 설정에서 끌 수 있습니다."
 L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so HopHopQuest can tell you when a newer one is out. Off: none sent or answered."] = "도시, 전투, 던전 밖에서 대상으로 지정하거나 마우스를 올린 같은 진영 플레이어에게 접속당 최대 10번 숨겨진 애드온 귓속말을 보내고, 그들의 귓속말에 답합니다. 버전 번호만 주고받으므로 HopHopQuest가 새 버전이 나왔을 때 알려 줄 수 있습니다. 끄면 보내지도 답하지도 않습니다."
@@ -5099,29 +5098,18 @@ L["This guide's route doesn't hand this quest in: go there yourself before the t
 L["Right-click: hide this until the timer ends."] = "오른쪽 클릭: 타이머가 끝날 때까지 숨기기."
 L["%s %s · go now, the route gets there too late"] = "%s %s · 지금 가십시오, 경로로는 너무 늦게 도착합니다"
 
--- Core/Update.lua
-L["(outdated: latest %s)"] = "(구버전: 최신 %s)"
-L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "오래된 HopHopQuest(%s)를 사용 중입니다. 먼저 업데이트하십시오. 문제가 이미 해결되었을 수 있습니다."
-L["HopHopQuest %s is the newest release."] = "HopHopQuest %s 버전이 최신입니다."
-L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "알려진 새 HopHopQuest가 없습니다. 확실히 알려면 HopHopQuest 클라이언트, CurseForge 앱 또는 릴리스 페이지를 확인하십시오."
-L["Show the update card when a newer HopHopQuest is out"] = "새 HopHopQuest가 나왔을 때 업데이트 카드 표시"
-
 -- UI/UpdateCard.lua
-L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "HopHopQuest 클라이언트가 업데이트해 줄 수 있습니다. 클라이언트를 열고 업데이트를 누른 다음 게임을 다시 시작하거나 /reload 하십시오."
-L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "CurseForge 앱이나 HopHopQuest 클라이언트(또는 GitHub의 압축 파일)로 업데이트한 다음 게임을 다시 시작하거나 /reload 하십시오."
 L["HOPHOPQUEST UPDATE"] = "HopHopQuest 업데이트"
 L["Check for a newer HopHopQuest"] = "새 HopHopQuest 확인하기"
 L["This HopHopQuest is %d weeks old: updates come often."] = "이 HopHopQuest는 %d주 전 버전입니다. 업데이트가 자주 나옵니다."
-L["HopHopQuest %s is out"] = "HopHopQuest %s 출시"
-L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "현재 %s 버전으로, 업데이트가 %d개 밀려 있습니다. 플레이어들이 보고한 퀘스트와 화살표 문제의 수정 사항은 새 버전에 있습니다."
-L["You're on %s."] = "현재 %s 버전입니다."
-L["HopHopQuest %s: what's new"] = "HopHopQuest %s: 새로운 기능"
-L["HopHopQuest releases"] = "HopHopQuest 릴리스"
-L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "링크가 선택되어 있습니다. Ctrl+C(Mac에서는 Cmd+C)로 복사하여 브라우저에서 여십시오."
 L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."] = "이 HopHopQuest는 %d주 전 버전입니다. 업데이트가 자주 나오니 새 버전을 확인하십시오."
-L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "HopHopQuest %s 출시: 현재 %s 버전으로 업데이트가 %d개 밀려 있습니다."
-L["HopHopQuest %s is out: you're on %s."] = "HopHopQuest %s 출시: 현재 %s 버전입니다."
 L["HopHopQuest update"] = "HopHopQuest 업데이트"
+-- L["Install the newest HopHopQuest from where you got this one, then restart the game or /reload."] = ""
+-- L["HopHopQuest build %s is out"] = ""
+-- L["You're on build %s, %d builds behind: fixes for the quests and arrow issues players report are in the newer builds."] = ""
+-- L["You're on build %s."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s, %d builds behind."] = ""
+-- L["HopHopQuest build %s is out: you're on build %s."] = ""
 
 -- QoL/Rest.lua
 L["Boosted Rest: on"] = "휴식 강화: 켜짐"
@@ -7272,6 +7260,13 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Best settings button"] = ""
 -- L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."] = ""
 -- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. A quest below that does not show until the trip pays. Off: every row shows and says only where the quest is."] = ""
+-- L["Go to the camp that finishes the work soonest"] = ""
+-- L["For kill and loot goals, the arrow weighs how many mobs each camp holds against the walk there, so it skips a small camp for a larger one a little farther away. A camp you pass on the way still comes first. Off: the nearest camp."] = ""
+-- L["Answer quest questions"] = ""
+-- L["At an NPC who asks a quest's question, Test of Lore's Braug Dimspirit and Parqual Fintallas, the right answer is picked for you. English game clients only; Shift stops it. Off: you pick the answer."] = ""
+-- L["Party keeps one route"] = ""
+-- L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."] = ""
+-- L["Party sync with friends on the old addon name"] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7599,6 +7594,15 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Back to the defaults"] = ""
 -- L["Puts every switch on this page back to its default."] = ""
 -- L["The features added in this copy of HopHopQuest, each with its own switch. Off, the game acts as the original does."] = ""
+
+-- Core/Update.lua
+-- L["(outdated: latest build %s)"] = ""
+-- L["You're on an old HopHopQuest (%s, build %s): please update first, your problem may already be fixed."] = ""
+-- L["No newer HopHopQuest build is known."] = ""
+-- L["Show the update card when a newer HopHopQuest build is out"] = ""
+
+-- Quests/PartyWire.lua
+-- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "%s(으)로 돌아가기"
@@ -8142,3 +8146,19 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Some of this guide's quests follow on from %s. Start there for the full set, or carry on here; the guide fills in with nearby quests."] = "이 가이드의 일부 퀘스트는 %s에서 이어집니다. 전부 하려면 거기서 시작하거나, 여기서 계속하십시오. 가이드가 근처 퀘스트로 채웁니다."
 -- L["On the way to your map point (%s)."] = "지도 지점으로 가는 길 (%s)."
 -- L["Order: balanced"] = "순서: 균형"
+-- L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."] = "%s 님은 HopHopQuest %s 버전을 사용합니다. 가이드가 다를 수 있습니다. 더 새로운 버전이 나와 있습니다."
+-- L["(outdated: latest %s)"] = "(구버전: 최신 %s)"
+-- L["You're on an old HopHopQuest (%s): please update first, your problem may already be fixed."] = "오래된 HopHopQuest(%s)를 사용 중입니다. 먼저 업데이트하십시오. 문제가 이미 해결되었을 수 있습니다."
+-- L["HopHopQuest %s is the newest release."] = "HopHopQuest %s 버전이 최신입니다."
+-- L["No newer HopHopQuest is known. Polestar Client, the CurseForge app or the releases page say for sure."] = "알려진 새 HopHopQuest가 없습니다. 확실히 알려면 HopHopQuest 클라이언트, CurseForge 앱 또는 릴리스 페이지를 확인하십시오."
+-- L["Show the update card when a newer HopHopQuest is out"] = "새 HopHopQuest가 나왔을 때 업데이트 카드 표시"
+-- L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] = "HopHopQuest 클라이언트가 업데이트해 줄 수 있습니다. 클라이언트를 열고 업데이트를 누른 다음 게임을 다시 시작하거나 /reload 하십시오."
+-- L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."] = "CurseForge 앱이나 HopHopQuest 클라이언트(또는 GitHub의 압축 파일)로 업데이트한 다음 게임을 다시 시작하거나 /reload 하십시오."
+-- L["HopHopQuest %s is out"] = "HopHopQuest %s 출시"
+-- L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."] = "현재 %s 버전으로, 업데이트가 %d개 밀려 있습니다. 플레이어들이 보고한 퀘스트와 화살표 문제의 수정 사항은 새 버전에 있습니다."
+-- L["You're on %s."] = "현재 %s 버전입니다."
+-- L["HopHopQuest %s: what's new"] = "HopHopQuest %s: 새로운 기능"
+-- L["HopHopQuest releases"] = "HopHopQuest 릴리스"
+-- L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."] = "링크가 선택되어 있습니다. Ctrl+C(Mac에서는 Cmd+C)로 복사하여 브라우저에서 여십시오."
+-- L["HopHopQuest %s is out: you're on %s, %d updates behind."] = "HopHopQuest %s 출시: 현재 %s 버전으로 업데이트가 %d개 밀려 있습니다."
+-- L["HopHopQuest %s is out: you're on %s."] = "HopHopQuest %s 출시: 현재 %s 버전입니다."

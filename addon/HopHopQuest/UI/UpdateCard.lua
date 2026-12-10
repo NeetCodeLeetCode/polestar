@@ -1,34 +1,33 @@
 -- The update card and the guide window's update line (Core/Update.lua says
--- what is known).
+-- what is known: a newer HopHopQuest build number).
 --
 -- The card: the heads-up card (UI/ClassToast.lua) with
--- "HOPHOPQUEST UPDATE", "HopHopQuest 0.3.7 is out", "You're on 0.3.6." (two or more
--- releases behind: "You're on 0.3.5, 2 updates behind: fixes for the quests
--- and arrow issues players report are in the newer versions."), how to
--- update (with Polestar Client installed: that it can do it), "What's new"
--- (the release's notes page in the copy window: the game opens no links, and
--- the notes in the game are this build's) and "Got it" (24 hours of quiet).
+-- "HOPHOPQUEST UPDATE", "HopHopQuest build 24 is out", "You're on build 23."
+-- (two or more builds behind: "You're on build 21, 3 builds behind: fixes for
+-- the quests and arrow issues players report are in the newer builds."), how
+-- to update and "Got it" (24 hours of quiet). There is no "What's new" button
+-- while HopHopQuest has no release page of its own to point at.
 -- The close button hides it until the next login.
 --
--- When it shows: at every login, DELAY seconds in, while a newer release is
+-- When it shows: at every login, DELAY seconds in, while a newer build is
 -- known; or the first time one becomes known during a session (a party or
--- guild member's version). Once a session. Never in combat, in an instance,
+-- guild member's build). Once a session. Never in combat, in an instance,
 -- over another heads-up, or in the first FRESH seconds of a fresh install: it
 -- waits for each to end. Not while "Got it" holds. Option update.card turns
--- it off, except two or more releases behind: then it still shows, at most
+-- it off, except two or more builds behind: then it still shows, at most
 -- once a day.
 --
--- The line (GuideFrame's banner, below every other notice): "HopHopQuest 0.3.7
--- is out: you're on 0.3.6." with "Update" (the card, at any time), while a
--- newer release is known; one release behind its close button hides it for
--- the session, two or more it has none and update.card does not hide it.
+-- The line (GuideFrame's banner, below every other notice): "HopHopQuest build
+-- 24 is out: you're on build 23." with "Update" (the card, at any time), while a
+-- newer build is known; one build behind its close button hides it for the
+-- session, two or more it has none and update.card does not hide it.
 -- With nothing known, a build first run three weeks ago or more: "This
 -- HopHopQuest is 3 weeks old: updates come often, check for a newer one." with
 -- "How to update" (the card's how-to), closable for the session. Option
 -- update.card off hides both of those.
 --
 --   UI.UpdateCard.Show(force), .Model(notice), .Banner(), .BannerText(n),
---   .DismissBanner(), .Wanted(), .WhatsNew(version)
+--   .DismissBanner(), .Wanted()
 --   /hophopquest update   the card now
 
 local ADDON, ns = ...
@@ -55,10 +54,9 @@ local loginDone = false -- DELAY seconds after login have passed
 -- What it says
 ---------------------------------------------------------------------------
 
--- How to update: Polestar Client, when it is installed, does it.
+-- How to update: from where this build came.
 local function howTo()
-	if U().HasClient() then return L["Polestar Client can update it for you: open it, press Update, then restart the game or /reload."] end
-	return L["Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload."]
+	return L["Install the newest HopHopQuest from where you got this one, then restart the game or /reload."]
 end
 
 -- The card for notice n (Update.Notice).
@@ -69,28 +67,16 @@ function UC.Model(n)
 		m.title = L["Check for a newer HopHopQuest"]
 		m.giver = format(L["This HopHopQuest is %d weeks old: updates come often."], n.weeks)
 	else
-		m.title = format(L["HopHopQuest %s is out"], n.latest)
+		m.title = format(L["HopHopQuest build %s is out"], n.latest)
 		if n.behind >= 2 then
-			m.giver = format(L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."], n.mine, n.behind)
+			m.giver = format(L["You're on build %s, %d builds behind: fixes for the quests and arrow issues players report are in the newer builds."], n.mine, n.behind)
 		else
-			m.giver = format(L["You're on %s."], n.mine)
+			m.giver = format(L["You're on build %s."], n.mine)
 		end
 	end
 	m.route = howTo()
-	local latest = n.latest
-	m.act = { label = L["What's new"], run = function() return UC.WhatsNew(latest) end }
 	m.later = { label = L["Got it"], run = function() U().Snooze() end }
 	return m
-end
-
--- "What's new": the release's notes page (the newest release's for an old
--- build), to copy into a browser.
-function UC.WhatsNew(version)
-	if not UI.ShowCopy then return false end
-	UI.ShowCopy(version and format(L["HopHopQuest %s: what's new"], version) or L["HopHopQuest releases"], U().ReleaseURL(version), {
-		hint = L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."],
-	})
-	return true
 end
 
 ---------------------------------------------------------------------------
@@ -211,8 +197,8 @@ end
 
 function UC.BannerText(n)
 	if n.kind == "old" then return format(L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."], n.weeks) end
-	if n.behind >= 2 then return format(L["HopHopQuest %s is out: you're on %s, %d updates behind."], n.latest, n.mine, n.behind) end
-	return format(L["HopHopQuest %s is out: you're on %s."], n.latest, n.mine)
+	if n.behind >= 2 then return format(L["HopHopQuest build %s is out: you're on build %s, %d builds behind."], n.latest, n.mine, n.behind) end
+	return format(L["HopHopQuest build %s is out: you're on build %s."], n.latest, n.mine)
 end
 
 function UC.DismissBanner()
@@ -240,7 +226,7 @@ ns.OnLogin(function()
 	end)
 end)
 
--- A newer release heard of during the session (a party or guild member);
+-- A newer build heard of during the session (a party or guild member);
 -- before the login's DELAY is up, the login's check tells it.
 ns.On("UPDATE_KNOWN", function()
 	relayout()

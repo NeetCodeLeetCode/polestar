@@ -129,7 +129,8 @@ assert(HopHopQuest.UI.ClassToast.current, "no old ranks card")`,
 		script: `${TABS}
 assert(HopHopQuest.UI.UpdateCard, "no update card")
 HopHopQuest.version = "0.3.8"
-HopHopQuestClientInfo = { latest = "0.3.9", checked = time(), releases = { "0.3.9", "0.3.8" } }
+stub.addonMeta.HopHopQuest = { ["X-Build-Number"] = "23" }
+HopHopQuest.Update.NotePeer(24)
 HopHopQuest.UI.UpdateCard.Show(true)`,
 	},
 	{ key: 'guide', title: 'the guide window: three tabs and their closes, the step', family: 'guide', ...scene('guide.svg', 0) },

@@ -14,6 +14,8 @@
 --   Wire.Main(), Wire.LEGACY           party sync's own prefix (Party.PREFIX), the old prefix
 --   Wire.Register() -> result          register the prefixes (the result of "HopHopQuest"'s registration)
 --   Wire.Reads(prefix) -> bool         a party message on this prefix is party sync's
+--   Wire.TellsUpdates(prefix) -> bool  a version heard on this prefix may tell the update notices: only HopHopQuest's own
+--                                      prefix does (the old name's releases are another product's)
 --   Wire.Takes(key, prefix, name) -> bool   member `key` (first name `name`) spoke on `prefix`: true when party sync reads
 --                                      it. A member heard on "HopHopQuest" sends on the old prefix too while a
 --                                      member on the old name is in the party: that copy is dropped, so nothing is
@@ -51,6 +53,10 @@ end
 
 function Wire.Reads(prefix)
 	return prefix == Wire.Main() or (prefix == Wire.LEGACY and legacyOn())
+end
+
+function Wire.TellsUpdates(prefix)
+	return prefix == Wire.Main()
 end
 
 function Wire.Takes(key, prefix, name)
