@@ -424,11 +424,25 @@ function Dungeons.AttuneGuide(key, id)
 	if a.note then last.goals[#last.goals + 1] = { t = "note", text = L[a.note] } end
 	-- A raid Forever has not opened yet (#3695): the chain can be done, the door stays shut.
 	if a.open == false then last.goals[#last.goals + 1] = { t = "note", text = L["Not open on Forever yet: the attunement is ready for when it opens."] } end
+	-- The last quest step already leads into `key` (its work ends inside: the Shadowforge Key's shrine, Lookup.QuestStep's
+	-- way in): a second way in after it is reached at once and passed unseen, so its notes join that step instead.
+	local led = false
+	for _, g in ipairs(steps[#steps].goals) do
+		if g.t == "goto" and g.entrance and g.instance == key then led = true end
+	end
 	local e = d and d.entrance
-	if located(e) then
+	if located(e) and not led then
 		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, entrance = true }
 	end
-	if #last.goals > 0 then steps[#steps + 1] = last end
+	if #last.goals > 0 then
+		if led then
+			for _, g in ipairs(last.goals) do steps[#steps].goals[#steps[#steps].goals + 1] = g end
+		else
+			-- The closing step: Dungeons.KeySteps leaves it out of a pick-up guide, which has its own way in.
+			last.closing = true
+			steps[#steps + 1] = last
+		end
+	end
 	return { title = format(L["%s: %s"], d and d.name or key, a.name), steps = steps, dungeon = key }
 end
 
