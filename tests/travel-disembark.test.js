@@ -194,6 +194,11 @@ test('controls: standing on the departing ship stays underway and harbor swimmin
 		stub.advance(5)
 		nav.place(-1200, 0, 0)
 		local s2 = state()
+		emit({ s1 = s1, s2 = s2 })
+	`);
+	// A fresh trip: aboard a ride under way, a target set again keeps the ride (Travel.KeepRide), so the harbor
+	// control starts from its own plan at the dock.
+	Object.assign(out, runNav(`
 		-- Swimming right by the dock (d = 25 <= BOARD) must neither mark underway nor churn to walk.
 		nav.place(-895, 0, 0)
 		N.SetTarget(9001, 50, 50, "Farland quest")
@@ -202,8 +207,8 @@ test('controls: standing on the departing ship stays underway and harbor swimmin
 		local s3 = state()
 		stub.advance(1)
 		local s4 = state()
-		emit({ s1 = s1, s2 = s2, s3 = s3, s4 = s4 })
-	`);
+		emit({ s3 = s3, s4 = s4 })
+	`));
 	assert.equal(out.s1.underway, true);
 	assert.equal(out.s2.underway, true);
 	assert.equal(out.s2.caption, 'Riding the boat to Farland Pier');
