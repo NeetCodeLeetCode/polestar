@@ -16,6 +16,25 @@ HopHopQuest = ns
 ns.LoginStamps = { start = debugprofilestop and debugprofilestop() or nil, startKB = collectgarbage("count"), loads = {} }
 
 ns.name = ADDON
+
+-- Forever has retail-style combat restrictions: a unit API, or the text of a game tooltip line that shows a map pin
+-- of another addon, can be a secret value, and indexing, comparing or joining one raises. These two are the one
+-- check for it, here in Init because tests that stand in their own Compat still load every reader of game text.
+-- Compat.IsSecret is ns.IsSecret.
+function ns.IsSecret(v)
+	return v ~= nil and issecretvalue ~= nil and issecretvalue(v) and true or false
+end
+
+-- The text a region (a FontString, a button) holds, as a string: nil for a secret value, for a region with no text
+-- and for a text that is no string. The one reader of text HopHopQuest did not write
+-- (tests/tooltip-secret-text.test.js).
+function ns.TextOf(region)
+	local get = type(region) == "table" and region.GetText
+	if type(get) ~= "function" then return nil end
+	local text = get(region)
+	if ns.IsSecret(text) then return nil end
+	return type(text) == "string" and text or nil
+end
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
 -- The build stamp (fork): the TOC field X-Build, the short commit hash a play zip carries ("dev" in the repository),
 -- letters, digits and . - _ + only; nil when the TOC has none. Zips of one version can hold other guide steps, so the

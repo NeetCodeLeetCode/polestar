@@ -39,9 +39,7 @@ end
 -- values, and comparing, indexing or parsing one throws. Every module checks
 -- with these two: IsSecret(v) is true for a secret value, and Readable(v)
 -- passes a value through, a secret one reading as unknown (nil).
-local function isSecret(v)
-	return v ~= nil and issecretvalue ~= nil and issecretvalue(v) and true or false
-end
+local isSecret = ns.IsSecret
 Compat.IsSecret = isSecret
 
 local function readable(v)

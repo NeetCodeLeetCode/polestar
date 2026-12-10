@@ -58,11 +58,12 @@ local function warn(which)
 	if not (id and Q.IsItemNeeded(id)) then return end
 	local dialog = StaticPopup_FindVisible and StaticPopup_FindVisible(which)
 	local text = dialog and (dialog.text or dialog.Text)
-	if not (text and text.GetText and text.SetText) then return end
+	local shown = text and text.SetText and ns.TextOf(text)
+	if not shown then return end
 	local titles = titlesFor(id)
 	if #titles == 0 then return end
 	local height, textHeight = dialog:GetHeight(), text:GetStringHeight()
-	text:SetText((text:GetText() or "") .. "\n\n|cffffd100" .. L["Needed for:"] .. " " .. table.concat(titles, ", ") .. "|r")
+	text:SetText(shown .. "\n\n|cffffd100" .. L["Needed for:"] .. " " .. table.concat(titles, ", ") .. "|r")
 	if type(dialog.Resize) == "function" then pcall(dialog.Resize, dialog) end
 	if StaticPopup_Resize and dialog:GetHeight() == height then pcall(StaticPopup_Resize, dialog, which) end
 	-- The client's own resize may not run for text set after the dialog was
