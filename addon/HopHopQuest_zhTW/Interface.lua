@@ -2879,8 +2879,6 @@ L["You skipped its objectives, and they are still open: finish them first, or sk
 -- L["Click to take it back into the route, × to dismiss it"] = ""
 -- L["Leaves it out of the route and off this list."] = ""
 -- L["About %d min there and back with its work. It pays %.1f times the XP a minute of your route. %.1f times or more is worth the trip, and the word holds until it falls a little below that."] = ""
--- L["The route ahead pays more than these. Click to list or fold them."] = ""
--- L["Not worth it"] = ""
 -- L["1 quest you skipped earlier"] = ""
 -- L["%d quests you skipped earlier"] = ""
 -- L["Skipped earlier"] = ""
@@ -7198,7 +7196,6 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["Kills for the guide's goal count for other quests too"] = ""
 -- L["A quest item that the creatures you are killing for the guide's goal also drop costs no extra work while that goal is open, so the arrow takes the line at once. Off: the line costs its whole work."] = ""
 -- L["Say if a quest left behind is worth the trip back"] = ""
--- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. Off: the rows say only where the quest is."] = ""
 -- L["Say on screen why the arrow leaves the guide"] = ""
 -- L["When the arrow leaves the guide's next stop for work on the way, a line at the top of the guide window says where the arrow leads now, and the arrow turns pink at any distance. With an arrow color of your own, the arrow keeps it and the ring and the map line turn pink. A bigger detour also gets a toast with the work, why, the XP and the extra walking, and Skip. Off: the arrow takes it without a word."] = ""
 -- L["One On the way list for work along the route"] = ""
@@ -7274,6 +7271,7 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."] = ""
 -- L["Best settings button"] = ""
 -- L["The Best settings row at the top of this section turns Autopilot on and sets the routing switches to the mix Autopilot uses. Click it again after a change by hand to put the mix back. Off: the row is not there."] = ""
+-- L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. A quest below that does not show until the trip pays. Off: every row shows and says only where the quest is."] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7383,10 +7381,6 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 -- UI/StillHush.lua
 -- L["new quest left behind"] = ""
 -- L["now worth it"] = ""
--- L["Hide these again"] = ""
--- L["1 quest, not worth it"] = ""
--- L["%d quests, none worth it"] = ""
--- L["%d more, not worth it"] = ""
 
 -- UI/GuideFrameLayout.lua
 -- L["Click to keep it open"] = ""
