@@ -288,7 +288,10 @@ end
 -- party sync": Party.RequestSync.
 function PP.Toggle(arg)
 	if type(arg) == "string" and arg:lower() == "debug" then
-		for _, line in ipairs(ns.Party.Debug()) do ns.Print(line) end
+		-- Names out, as the routing report's (fork: RoutingReport.Scrub), so the lines can be pasted anywhere.
+		local RR = UI.RoutingReport
+		local names = RR and RR.Names and RR.Names()
+		for _, line in ipairs(ns.Party.Debug()) do ns.Print(names and RR.Scrub(line, names) or line) end
 		return
 	end
 	if type(arg) == "string" and arg:lower() == "sync" then return ns.Party.RequestSync() end

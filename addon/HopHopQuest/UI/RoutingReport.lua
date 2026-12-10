@@ -109,12 +109,6 @@ function RR.Names()
 		seen[name:lower()] = true
 		list[#list + 1] = { name, label }
 	end
-	if UnitName then
-		add(UnitName("player"), "<character>")
-		add(UnitName("pet"), "<pet>")
-		for i = 1, 4 do add(UnitName("party" .. i), "<party member>") end
-		for i = 1, 40 do add(UnitName("raid" .. i), "<party member>") end
-	end
 	local C = ns.Compat
 	local realm = (C and C.RealmName and C.RealmName()) or (GetRealmName and GetRealmName())
 	if type(realm) == "string" then
@@ -122,6 +116,20 @@ function RR.Names()
 		add((realm:gsub("[%s%-']", "")), "<realm>")
 	end
 	if GetNormalizedRealmName then add(GetNormalizedRealmName(), "<realm>") end
+	-- A unit's whole name and its parts: Forever's characters carry a surname, UnitName's second return ("Ana",
+	-- "Smith"; Compat.UnitFullName: "Ana Smith"); elsewhere that return is the realm, already counted above.
+	local function unit(u, label)
+		local name, second = UnitName(u)
+		if C and C.UnitFullName then add((C.UnitFullName(u)), label) end
+		add(name, label)
+		add(second, label)
+	end
+	if UnitName then
+		unit("player", "<character>")
+		unit("pet", "<pet>")
+		for i = 1, 4 do unit("party" .. i, "<party member>") end
+		for i = 1, 40 do unit("raid" .. i, "<party member>") end
+	end
 	if GetGuildInfo then add((GetGuildInfo("player")), "<guild>") end
 	-- The account's other characters (the Characters page): "Name-Realm" keys, names and realms.
 	local db = ns.DB and ns.DB()
