@@ -326,7 +326,11 @@ jobs:
         id: data
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: data/forever
+          # The same paths as ci-data.yml saves: a cache entry's version includes its path list, so a shorter list misses.
+          path: |
+            data/forever
+            data/sources/wago
+            .ci/baseline.jsonl
           key: public-data-${{ github.sha }}
           restore-keys: public-data-
 
