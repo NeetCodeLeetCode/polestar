@@ -102,6 +102,26 @@ emit(counts())"#,
 	assert_eq!(out[0], json!(["Ana 33:4/8"]), "the copy on the old prefix is not read");
 }
 
+// A newer release a friend on the old name runs is no HopHopQuest release: only a HopHopQuest member's version tells the update notices.
+#[test]
+fn party_a_friend_on_the_old_name_tells_no_update_notice() {
+	let out = live(
+		r#"
+local U = HopHopQuest.Update
+p.join("Ana")
+stub.advance(7)
+p.receive("Ana-TestRealm", "1H|0.1.5", "PARTY", OLD)
+p.receive("Ana-TestRealm", "1Y|0.1.5", "PARTY", OLD)
+stub.advance(1)
+emit({ latest = U.Latest() or false, peer = (HopHopQuestDB.update or {}).peer or false })
+p.receive("Ana-TestRealm", "1Y|0.1.5")
+stub.advance(1)
+emit({ latest = U.Latest() or false })"#,
+	);
+	assert_eq!(out[0], json!({ "latest": false, "peer": false }), "the old name's release counts for nothing");
+	assert_eq!(out[1], json!({ "latest": "0.1.5" }), "a HopHopQuest member's release still does");
+}
+
 // The switch off: the old prefix is neither read nor sent on.
 #[test]
 fn party_the_switch_off_keeps_to_hophopquest() {

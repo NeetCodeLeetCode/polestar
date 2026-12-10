@@ -12249,7 +12249,9 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   of a newer release, most trusted first: Polestar Client's
   `HopHopQuestClientInfo` (the HopHopQuest folder's `ClientInfo.lua`, shipped as
   `nil`; docs/RECORDING.md "Client info": `latest`, `released`, `checked`,
-  `releases`); a party member's version (Party.lua's hello, `1P|` and `2U|`), a
+  `releases`); a party member's version (Party.lua's hello, `1P|` and `2U|`;
+  only on HopHopQuest's own prefix: a friend on the old name runs another
+  product, `PartyWire.TellsUpdates`), a
   guild member's (the guild hello below) or a stranger's (the version probe
   below), counted when it parses as x.y.z,
   is newer than ours and at most one minor version ahead (`9.9.9`, `999.0`,

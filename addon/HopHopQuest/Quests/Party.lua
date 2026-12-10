@@ -1610,6 +1610,13 @@ function Party.RequestSync()
 	return true
 end
 
+-- A member's version tells the update notices (Core/Update.lua) only when it comes from a HopHopQuest: a friend on the old
+-- name runs another product, so its release is no HopHopQuest release (Wire.TellsUpdates).
+local function notePeer(prefix, version)
+	local W = ns.PartyWire
+	if ns.Update and not (W and not W.TellsUpdates(prefix)) then ns.Update.NotePeer(version) end
+end
+
 local function onAddonMessage(_, prefix, text, channel, sender)
 	local C = ns.Compat
 	if C.IsSecret(prefix) or C.IsSecret(channel) or C.IsSecret(text) then return end
@@ -1636,8 +1643,8 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 	diag.matched = diag.matched + 1
 	if W and not W.Takes(key, prefix, short) then return end
 	local mark, version = Party.DecodeHello(text)
-	-- Every member's HopHopQuest version tells the update notices (Core/Update.lua).
-	if mark and ns.Update then ns.Update.NotePeer(version) end
+	-- Every HopHopQuest member's version tells the update notices (Core/Update.lua).
+	if mark then notePeer(prefix, version) end
 	if mark == "H" then
 		-- A hello (they joined, logged in or reloaded): a sharer answers with
 		-- its snapshot, asking theirs; anyone else with a bare answer.
@@ -1655,7 +1662,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 		return
 	end
 	local pos = Party.DecodePos(text)
-	if pos and ns.Update then ns.Update.NotePeer(pos.addon) end
+	if pos then notePeer(prefix, pos.addon) end
 	if pos then
 		heard(key, false)
 		-- Its "2K|" and "2P|" follow: a hint from before is not theirs.
@@ -1711,7 +1718,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 	local u = Party.DecodeUnit(text)
 	if u then
 		heard(key, false)
-		if ns.Update then ns.Update.NotePeer(u.version) end
+		notePeer(prefix, u.version)
 		if not ns.Get("party.show") then return end
 		local m = members[key]
 		local old = m and m.unit
