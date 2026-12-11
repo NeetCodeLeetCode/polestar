@@ -20,7 +20,7 @@
 ## Title-zhTW: HopHopQuest 語言
 ## Notes-zhTW: HopHopQuest 的一部分：保存在設定中選擇的語言，讓 HopHopQuest 載入時就能讀取，使整個 HopHopQuest 都以該語言顯示。
 ## Author: HopHopQuest
-## Version: 0.4.5.1
+## Version: 0.4.5.2
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## SavedVariables: HopHopQuestLanguageEarly
