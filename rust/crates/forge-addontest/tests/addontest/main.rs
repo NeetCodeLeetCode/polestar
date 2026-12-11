@@ -736,6 +736,8 @@ mod ui_on_the_way_fx;
 mod ui_options;
 #[path = "ui-packs.rs"]
 mod ui_packs;
+#[path = "ui-party-way-rows.rs"]
+mod ui_party_way_rows;
 #[path = "ui-picker.rs"]
 mod ui_picker;
 #[path = "ui-picker-folders.rs"]
@@ -776,8 +778,6 @@ mod ui_thanks;
 mod ui_transparent;
 #[path = "ui-update.rs"]
 mod ui_update;
-#[path = "ui-party-way-rows.rs"]
-mod ui_party_way_rows;
 #[path = "ui-way-colours.rs"]
 mod ui_way_colours;
 #[path = "ui-welcome.rs"]
