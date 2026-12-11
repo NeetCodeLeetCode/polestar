@@ -776,6 +776,8 @@ mod ui_thanks;
 mod ui_transparent;
 #[path = "ui-update.rs"]
 mod ui_update;
+#[path = "ui-party-way-rows.rs"]
+mod ui_party_way_rows;
 #[path = "ui-way-colours.rs"]
 mod ui_way_colours;
 #[path = "ui-welcome.rs"]
