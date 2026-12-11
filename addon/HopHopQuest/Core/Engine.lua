@@ -14808,50 +14808,48 @@ local function evaluate(now)
 	Own.announce()
 end
 
--- scheduled: the GetTime() the coming evaluation is due at, false while none
--- is. One still not run FLUSH_LATE seconds after it was due is lost (#5999:
+-- Flush.due: the GetTime() the coming evaluation is due at, false while none
+-- is. One still not run Flush.LATE seconds after it was due is lost (#5999:
 -- a timer armed after login never ran, and every quest accept, hand-in and
 -- log update after it waited for it until a reload): the next request, or
 -- the watch below, arms another. Each arm is its generation's function, so a
--- lost one that runs after all does nothing.
-local FLUSH_LATE = 1
-local scheduled = false
-local flushGen = 0
-local flushWatch
+-- lost one that runs after all does nothing. One table: the main chunk is at
+-- its limit of locals (tests/addontest/syntax.rs).
+local Flush = { LATE = 1, due = false, gen = 0 }
 local function flush()
-	scheduled = false
-	flushWatch:Hide()
+	Flush.due = false
+	Flush.watch:Hide()
 	evaluate()
 end
 
-local function armFlush(wait)
-	flushGen = flushGen + 1
-	local mine = flushGen
-	scheduled = GetTime() + wait
-	flushWatch:Show()
+function Flush.arm(wait)
+	Flush.gen = Flush.gen + 1
+	local mine = Flush.gen
+	Flush.due = GetTime() + wait
+	Flush.watch:Show()
 	ns.After(wait, function()
-		if mine == flushGen then flush() end
+		if mine == Flush.gen then flush() end
 	end)
 end
 
 -- The watch: while an evaluation is due, a look each frame for a lost one
 -- when no event asks again. Hidden at rest.
-flushWatch = CreateFrame("Frame")
-flushWatch:Hide()
-flushWatch:SetScript("OnUpdate", ns.Safe(function(self)
-	if not scheduled then
+Flush.watch = CreateFrame("Frame")
+Flush.watch:Hide()
+Flush.watch:SetScript("OnUpdate", ns.Safe(function(self)
+	if not Flush.due then
 		self:Hide()
-	elseif GetTime() - scheduled >= FLUSH_LATE then
-		armFlush(0)
+	elseif GetTime() - Flush.due >= Flush.LATE then
+		Flush.arm(0)
 	end
 end))
 
 requestUpdate = function()
 	ns.NewMoment() -- a shared step view (Engine.GetStepView) is read again
 	if #tabs == 0 or not ns.IsLoggedIn() then return end
-	if scheduled and GetTime() - scheduled < FLUSH_LATE then return end
+	if Flush.due and GetTime() - Flush.due < Flush.LATE then return end
 	local wait = lastEval + MIN_INTERVAL - GetTime()
-	armFlush(wait > 0 and wait or 0)
+	Flush.arm(wait > 0 and wait or 0)
 end
 Engine.RequestUpdate = requestUpdate
 
@@ -19557,6 +19555,7 @@ function Own.workedAhead(q, live)
 end
 
 -- The first goal of a step from the live step on that works quest q (line `line` of it, when given) for the character, or nil.
+-- Without a line a `complete` of the quest counts too (#5983): the step already works it. A line asks for a kill, collect or use.
 function Own.workGoalAhead(q, live, line)
 	-- The guide's index of the quests it works anywhere (Own.hereGoalsOn): most held quests are none of them.
 	local idx = Own.hereIndex[guide]
@@ -19566,7 +19565,7 @@ function Own.workGoalAhead(q, live, line)
 		local step = steps[s]
 		if stepApplies(step) and not isSkipped(s) then
 			for _, goal in ipairs(step.goals) do
-				if goal.quest == q and (Own.HERE_VERBS[goal.t] or goal.t == "complete") and goalApplies(goal) and (not line or goal.oi == nil or goal.oi == line) then return goal end
+				if goal.quest == q and (Own.HERE_VERBS[goal.t] or (not line and goal.t == "complete")) and goalApplies(goal) and (not line or goal.oi == nil or goal.oi == line) then return goal end
 			end
 		end
 	end
@@ -24822,7 +24821,7 @@ function Own.progressSlice()
 		Own.progJob = nil
 		return
 	end
-	if scheduled then return end
+	if Flush.due then return end
 	if job.gen ~= generation or job.guide ~= guide or job.computed ~= computed or job.tab ~= loaded then
 		job.gen, job.guide, job.computed, job.tab = generation, guide, computed, loaded
 		job.s, job.done, job.total, job.hidden = 1, 0, 0, Own.numbersOf(guide).hidden
@@ -27421,7 +27420,7 @@ function Engine.WantsQuest(verb, questID, span, guidesOnly)
 	if not player then refreshPlayer() end
 	-- The live step after what just happened: a hand-in that finished the step
 	-- whose next one takes the follow-up the game offers at once.
-	if scheduled then flush() end
+	if Flush.due then flush() end
 	local found = false
 	for i = 1, #tabs do
 		use(tabs[i])
@@ -27466,7 +27465,7 @@ end
 function Engine.LaterAcceptGuide(questID)
 	if not questID or questID == 0 or guide == nil then return nil end
 	if not player then refreshPlayer() end
-	if scheduled then flush() end
+	if Flush.due then flush() end
 	local loaded = false
 	for i = 1, #tabs do
 		use(tabs[i])
