@@ -9648,7 +9648,7 @@ function Own.workWaypoint(ignoreAim)
 		end
 	end
 	if current == computed then
-		local wp = Own.lostAim() or Own.partyAim(current) or Own.timedAim()
+		local wp = Own.lostAim() or Own.partyAim(current) or Own.partyLineAim() or Own.timedAim()
 		if wp then return wp end
 	end
 	local fly = Own.flyAim(current) or Own.flyFromAim(current) or Own.crossAim(current)
@@ -10479,7 +10479,7 @@ end
 function Own.groupWaits()
 	local P = ns.Party
 	if not (guide and computed and P and P.HoldsQuest) then return false end
-	if Own.partyHold(computed) then return true end
+	if Own.partyHold(computed) or Own.partyLineWaits() ~= nil then return true end
 	local C = Compat()
 	for g, goal in ipairs(guide.steps[computed].goals) do
 		if goal.t == "turnin" and goal.quest and goalApplies(goal) and not goalDone(computed, g, goal) and P.HoldsQuest(goal.quest)
@@ -10488,6 +10488,65 @@ function Own.groupWaits()
 	return false
 end
 Own.GROUP_WAIT = "group wait"
+
+-- The group's wait for On the way work (fork, Quests/PartyRoute.lua). Party sync talks about the live step's goals only:
+-- its counts under the goals, its wait (Own.partyHold), the arrow for what a member still needs (Own.partyAim), the
+-- party line's "Waiting on" and "Go on without them". A line the arrow takes is a goal of another step, so none of it
+-- reached the work done on the way: the player finished the wolves a friend shared and went on, and the friend was
+-- left with them. The arrow notes the line it holds while a member is nearby (Own.partyLineNote); done for the player
+-- and still needed by a member (Party.Waiting), it holds the group as a live goal does, until the member is done,
+-- leaves or the player goes on without them. goal -> its step; weak, so a guide that closes drops its lines.
+Own.partyLines = setmetatable({}, { __mode = "k" })
+function Own.partyLineNote(e)
+	if type(e.s) == "number" and guide and guide.steps[e.s] and ns.PartyRoute and ns.PartyRoute.Together() then Own.partyLines[e.goal] = e.s end
+end
+
+-- The noted lines the group waits for now, by step then goal: { { s, g, goal }, ... }, or nil with none. A line is waited
+-- for while it is done for the player and a member nearby still needs it; one no member needs any more is dropped.
+function Own.partyLineWaits()
+	local P = ns.Party
+	if not (guide and P and P.Waiting and next(Own.partyLines)) then return nil end
+	local out
+	for goal, s in pairs(Own.partyLines) do
+		local step, g = guide.steps[s], nil
+		for i, x in ipairs(step and step.goals or NONE) do
+			if x == goal then g = i break end
+		end
+		if not g then
+			Own.partyLines[goal] = nil
+		elseif goalApplies(goal) and not Own.goalSkipped(s, g) and goalDone(s, g, goal) then
+			if P.Waiting(goal) then
+				out = out or {}
+				out[#out + 1] = { s = s, g = g, goal = goal }
+			else
+				Own.partyLines[goal] = nil
+			end
+		end
+	end
+	if out then table.sort(out, function(a, b) return a.s < b.s or (a.s == b.s and a.g < b.g) end) end
+	return out
+end
+
+-- The arrow while the group waits for a noted line: the nearest first of them, its label naming who ("For Ana: Kill
+-- Young Wolf"), as the live step's wait does (Own.partyAim). Nil with none.
+function Own.partyLineAim()
+	local wait = Own.partyLineWaits()
+	local top = wait and wait[1]
+	if not top then return nil end
+	local wp = waypointOf(top.g, top.goal, nil, top.s, true)
+	if not wp then return nil end
+	local who = {}
+	for i, w in ipairs(ns.Party.Waiting(top.goal) or NONE) do who[i] = w.name end
+	wp.label = L["For %s: %s"]:format(table.concat(who, ", "), wp.label)
+	return wp
+end
+
+-- The goals the group waits for among the noted lines (Party.StepWait names who, Party.GoOn lets them go): { goal, ... }.
+function Engine.PartyLineGoals()
+	local out = {}
+	for i, w in ipairs(Own.partyLineWaits() or NONE) do out[i] = w.goal end
+	return out
+end
 Own.PARTY_ROUTE = "the party keeps one route: a party member is nearby" -- Quests/PartyRoute.lua, the planners' reason
 
 -- The arrow while the group waits: once every goal of step s is done for the
@@ -21350,13 +21409,10 @@ end
 -- Set by Own.hereAutoAim around the lines it fills (Own.hereFill) when the setting is off and only Autopilot on Hardcore
 -- takes: the objectives (work) are the player's own then, so they are not in the path the arrow weighs to take.
 Own.aimSafe = false
--- Set by Own.hereAutoAim around the lines it fills, with a party member nearby (Quests/PartyRoute.lua): the members
--- nearby. Only the party's lines are weighed then (Own.partyShares); the On the way list still shows every line.
-Own.aimParty = nil
--- Whether the arrow may take a line of `goal` (kind `kind`) with the members Own.aimParty names: a pick-up (any member can
--- take it too), a goal of no quest, or a quest a member nearby has. True with nobody near.
-function Own.partyShares(goal, kind)
-	local near = Own.aimParty
+-- Whether a line of `goal` (kind `kind`) is the party's work with the members `near` (PartyRoute.Near, nil: nobody): a
+-- pick-up (any member can take it too), a goal of no quest, or a quest a member nearby has. True with nobody near. One
+-- rule for every reader of the lines (Own.hereFill: the arrow's lines and the On the way list's rows alike).
+function Own.partyShares(goal, kind, near)
 	if not near or kind == "take" or not goal.quest then return true end
 	return ns.PartyRoute.Shares(goal.quest, near)
 end
@@ -21493,6 +21549,7 @@ function Engine.IsLeveling() return guide ~= nil and Own.leveling(guide) end
 -- Plan.MAX), m guide stops, the held line's index or nil, the seconds limit, and k lines in all.
 function Own.hereFill(Plan, c, px, py, mine, now)
 	local m, n, held = 0, 0, nil
+	local near = ns.PartyRoute and ns.PartyRoute.Near() -- the party keeps one route: only its work is weighed (Own.partyShares)
 	local shown = Own.orderOf().pin
 	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
 	if mine then
@@ -21509,7 +21566,7 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
 		if Own.AIM_KINDS[e.kind] and not (Own.aimSafe and e.kind == "work") and e.s ~= current and e.s ~= shown
-			and Own.partyShares(e.goal, e.kind) and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e) and not Own.hereDungeonHeld(e)
+			and Own.partyShares(e.goal, e.kind, near) and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e) and not Own.hereDungeonHeld(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c, px, py)
 			if gx then
@@ -21774,12 +21831,10 @@ function Own.hereAutoAim(c, px, py)
 		return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow")
 	end
 	if mine and Own.autoC ~= c then return Own.hereAutoRelease(false, "went back to the guide: the continent changed") end
-	-- Party keeps one route (Quests/PartyRoute.lua): only lines the party shares are weighed (Own.hereFill), and a held
-	-- line of the player's own goes back to the guide when a member comes near.
-	local R = ns.PartyRoute
-	Own.aimParty = R and R.Near() or nil
-	if mine and not Own.partyShares(mine, Own.autoKind) then
-		Own.aimParty = nil
+	-- Party keeps one route (Quests/PartyRoute.lua): only lines the party shares are weighed (Own.hereFill, in every poll
+	-- that weighs: the list's rows read the same), and a held line of the player's own goes back to the guide when a
+	-- member comes near.
+	if mine and not Own.partyShares(mine, Own.autoKind, ns.PartyRoute and ns.PartyRoute.Near()) then
 		return Own.hereAutoRelease(false, "went back to the guide: " .. Own.PARTY_ROUTE)
 	end
 	-- The guide moved to another step (a quest taken, a goal done) while the arrow holds a line: the line stays, its
@@ -21788,7 +21843,9 @@ function Own.hereAutoAim(c, px, py)
 	local now = GetTime()
 	Own.aimSafe = not ns.Get("behavior.whileHereAim")
 	local n, m, held, limit, k = Own.hereFill(Plan, c, px, py, mine, now)
-	Own.aimSafe, Own.aimParty = false, nil
+	Own.aimSafe = false
+	-- The line held while a member is nearby is the party's work, whenever the member came (Own.partyLineNote).
+	if held then Own.partyLineNote(Own.autoE[held]) end
 	if mine and held then
 		local line = Own.autoE[held]
 		local d = line.d
@@ -21873,6 +21930,7 @@ function Own.hereAutoTake(e, c, m, secs, limit)
 	if not Own.move("aim", "aim", e.goal, "took a line", function() return Own.hereAimAt(e) end, function() return Own.autoGoal ~= nil end, Own.autoDetail(e)) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
+	Own.partyLineNote(e)
 	Own.autoTookSecs, Own.autoTookLimit, Own.autoTookExtra = secs, limit, e.workExtra
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	Own.autoHead = head

@@ -94,9 +94,15 @@ local function sample(S)
 	}
 	local near = HopHopQuest.PartyRoute and HopHopQuest.PartyRoute.Near()
 	if near then
-		f.partyRoute, f.partyQuests = true, {}
+		f.partyRoute, f.partyQuests, f.partyNeed = true, {}, {}
 		for _, m in ipairs(near) do
-			for q in pairs(m.quests or {}) do f.partyQuests[q] = true end
+			for q, counts in pairs(m.quests or {}) do
+				f.partyQuests[q] = true
+				-- A member nearby is not done with the quest's objectives.
+				for _, c in ipairs(counts) do
+					if c[1] < c[2] then f.partyNeed[q] = true end
+				end
+			end
 		end
 	end
 	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
@@ -345,7 +351,9 @@ local function sample(S)
 		f.rows = {}
 		for i, v in ipairs(E.GetWhileHereList()) do
 			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true,
-				verdict = HopHopQuest.WayVerdict and HopHopQuest.WayVerdict.Of(v) or "none" }
+				verdict = HopHopQuest.WayVerdict and HopHopQuest.WayVerdict.Of(v) or "none", quest = v.quest,
+				-- What the party says under the row (UI.HereParty), as the window draws it.
+				party = HopHopQuest.UI.HereParty and HopHopQuest.UI.HereParty(v) or nil }
 		end
 		-- Every line's place on the way, hidden rows too (Autopilot leaves a line off the route out of the rows), by line.
 		f.ways = {}
@@ -385,6 +393,11 @@ local function sample(S)
 	if held then
 		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, goal = held.goal, r = held.goal and held.goal.r, kind = held.kind }
 		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)
+		-- Lines the arrow took with a party member nearby (rule party-line-holds).
+		if f.partyRoute and f.held.quest then
+			S.partyTook = S.partyTook or {}
+			S.partyTook[f.held.quest] = true
+		end
 		-- Where the On the way list puts the held line (Engine Own.hereWay): "now", "later", "off" or nil.
 		f.held.way = E.HeldWay and E.HeldWay() or nil
 	end
@@ -762,6 +775,9 @@ function SCN.play(o)
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.groupWait then stats.groupWait = (stats.groupWait or 0) + 1 end
 		if f.partyRoute then stats.partyRoute = (stats.partyRoute or 0) + 1 end
+		for _, r in ipairs(f.rows or {}) do
+			if r.party then stats.partyRows = (stats.partyRows or 0) + 1 end
+		end
 		if f.combat then stats.combat = stats.combat + 1 end
 		if f.card then stats.cards = stats.cards + 1 end
 		-- Route advice cards that came up, and the heads they carried (OFF COURSE, SLOW QUEST, MISSED PICKUP).

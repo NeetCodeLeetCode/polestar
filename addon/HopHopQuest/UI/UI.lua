@@ -579,6 +579,14 @@ function UI.HereStep(v, tip)
 	return sub
 end
 
+-- What the party says of a "While you're here" row's quest (Quests/Party.lua Party.Line: "Ana 3/10", "Ana done"): the
+-- members' counts under the row, as under the goals of the step. Nil for another kind of row, without a party, or with the
+-- party's switches off. Who lacks the quest is left to the arrow (Own.partyShares): the row is not shown to be shared.
+function UI.HereParty(v)
+	if not (v and v.quest and v.oi) or not ns.Party then return nil end
+	return ns.Party.Line(v, true)
+end
+
 -- The goal's main line. The Engine's `text` is the truth (it carries author
 -- overrides and counts such as "Kill 5 Young Wolf"); the subject is coloured
 -- by its kind wherever it appears in that text (a quest's in `questHex`, an

@@ -209,10 +209,12 @@ ns.UI.GuideFrame.Part(function(GF)
 			keys[nOff + i] = v.step .. ":" .. v.index
 			r.Icon:SetTexture(Theme.VerbIcon(v.here == "turnin" and "turnin" or v.t))
 			UI.SetCounted(r.Text, v.here ~= "work" and UI.HereText(v) or UI.GoalLine(v, nil, true))
-			r.Sub:SetText(UI.HereStep(v))
+			-- The party's counts on the row's quest come after it (UI.HereParty), as under the step's goals.
+			local together = UI.HereParty(v)
+			r.Sub:SetText(together and (UI.HereStep(v) .. "  \194\183  " .. together) or UI.HereStep(v))
 			-- The On the way list's line says what to do with the row (UI.WayLine): it is the list's point, so the compact
 			-- window keeps it, as it keeps a timer row's line.
-			r.Sub:SetShown(not tight or (UI.WayLine ~= nil and UI.WayLine(v) ~= nil))
+			r.Sub:SetShown(not tight or together ~= nil or (UI.WayLine ~= nil and UI.WayLine(v) ~= nil))
 			-- A gathering spot's line while the minimap tracks its profession's nodes (Engine's `tracking`): a chip,
 			-- made on the first such line (psChip).
 			if v.tracking and not tight then

@@ -32,6 +32,8 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-card-while-busy` | No card on the guide window and no trip by itself starts while the player is in combat, dead, in an instance or on a flight. The class quest heads-up counts too. |
 | `group-wait-holds` | While the group waits on the live step for a party member (`Engine.GroupWaits`), the step on screen is the live step, the arrow holds no line and no planner moves the arrow, the step or a trip. One rule, `Engine.Busy`'s `group wait`, holds the step reorder, the arrow that takes objectives and the trips. The `party` event adds a member (`tests/lua/stub_party.lua`). |
 | `party-one-route` | With a party member nearby and `fork.partyOneRoute` on (`PartyRoute.Together`), the step reorder shows no step of its own and the arrow holds no line of a quest that no member nearby has (pick-ups excepted). |
+| `party-line-holds` | A line the arrow took with a party member nearby, done for the player, holds the group (`Own.partyLineWaits`) while that member still needs its quest, until they are done, the quest is handed in or the player goes on without them (`S.goneOn`). |
+| `party-rows-say-the-party` | A row of the On the way list whose quest a party member nearby has carries the party's counts under it (`UI.HereParty`). |
 | `no-planner-move-in-combat` | No planner moves the arrow, the step on screen or a trip while the player is in a fight. |
 | `no-card-over-card` | A card on the guide window never replaces another card that is still up. |
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |

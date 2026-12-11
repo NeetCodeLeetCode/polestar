@@ -123,3 +123,42 @@ fn with_a_member_nearby_on_the_same_quest_the_arrow_takes_it() {
 	assert!(p.stats["partyRoute"].as_u64().unwrap_or(0) > 100, "{}", p.stats);
 	assert!(p.stats["held"].as_u64().unwrap_or(0) > 0, "the arrow never took the wolves Ana needs too: {}", p.stats);
 }
+
+// Party sync's wait covers the work the arrow takes on the way (Own.partyLineWaits, rule `party-line-holds`). Ana is done
+// with the kobolds and needs the wolves, a line of a later step the arrow takes as the player passes (35 yd off the way). The
+// player finishes the wolves in about ten seconds. Before, the group waited only for the live step's goals, so the route
+// went on and Ana was left with them. Now the group waits, the arrow leads back to what Ana needs, and the wait ends when
+// she is done (150 s) or the player goes on without her.
+const ANA_WOLVES: &str = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", on = { [7] = true, [33] = true }, text = "1|7:10/10;33:1/8" },
+	{ at = 150, kind = "party", name = "Ana", text = "1|33:8/8" },
+}"#;
+
+#[test]
+fn the_group_waits_for_the_work_the_arrow_took_on_the_way() {
+	let p = played(&party_guide(), AUTOPILOT_ON, ANA_WOLVES, 200);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["held"].as_u64().unwrap_or(0) > 0, "the arrow never took the wolves: {}", p.stats);
+	let waited = p.stats["groupWait"].as_u64().unwrap_or(0);
+	assert!(waited > 100, "the group never waited for the wolves Ana still needs: {waited} frames, {}", p.stats);
+}
+
+#[test]
+fn going_on_without_them_lets_the_line_go() {
+	let events = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", on = { [7] = true, [33] = true }, text = "1|7:10/10;33:1/8" },
+	{ at = 60, kind = "call", fn = function(S) S.goneOn = true; HopHopQuest.Party.GoOn() end },
+}"#;
+	let p = played(&party_guide(), AUTOPILOT_ON, events, 200);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	let waited = p.stats["groupWait"].as_u64().unwrap_or(0);
+	assert!((60..=110).contains(&waited), "the wait ends at 60 s: {waited} frames, {}", p.stats);
+}
+
+// The rows of the On the way list say what the party says of their quest, as the goals of the step do.
+#[test]
+fn the_on_the_way_rows_say_what_the_party_says() {
+	let p = played(&party_guide(), AUTOPILOT_ON, ANA_WOLVES, 30);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["partyRows"].as_u64().unwrap_or(0) > 0, "no row ever carried the party's counts: {}", p.stats);
+}

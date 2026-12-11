@@ -1893,6 +1893,10 @@ function Party.GoOn()
 	for _, goal in ipairs(view and view.goals or {}) do
 		if goal.quest then released[goal.quest] = true end
 	end
+	-- The On the way lines the group waits for (Core/Engine.lua Engine.PartyLineGoals) let go with them.
+	for _, goal in ipairs(E and E.PartyLineGoals and E.PartyLineGoals() or {}) do
+		if goal.quest then released[goal.quest] = true end
+	end
 	progressChanged()
 end
 
@@ -1923,6 +1927,12 @@ function Party.StepWait()
 				for _, n in ipairs(who) do add(n) end
 				if any and #who == 0 then ready = true end
 			end
+		end
+	end
+	-- The On the way lines the arrow took that a member still needs (Engine.PartyLineGoals): the same wait.
+	for _, goal in ipairs(E.PartyLineGoals and E.PartyLineGoals() or {}) do
+		if goal.quest and not released[goal.quest] then
+			for _, w in ipairs(Party.Waiting(goal) or {}) do add(w.name) end
 		end
 	end
 	table.sort(names)

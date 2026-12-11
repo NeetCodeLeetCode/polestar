@@ -472,6 +472,32 @@ SCN.rule("party-one-route",
 		end
 	end)
 
+-- Party sync's wait covers the work the arrow took on the way (Own.partyLineWaits): a line the arrow took with a member
+-- nearby, done for the player while that member is not done with its quest, holds the group (the way a live step's goal
+-- does) until the member is done, the quest is handed in or the player goes on without them (S.goneOn).
+SCN.rule("party-line-holds",
+	"a line the arrow took with a party member nearby, done for the player, holds the group while that member still needs it",
+	function(f, h, S)
+		if S.goneOn or f.groupWait or not (f.partyRoute and f.partyNeed) or not HopHopQuest.Get("party.waitForGroup") then return end
+		for q in pairs(S.partyTook or {}) do
+			if S.closed[q] and f.log and f.log[q] and f.partyNeed[q] then
+				return ("quest %s, a line the arrow took, is done for the player while a party member nearby still needs it, and the group does not wait"):format(q)
+			end
+		end
+	end)
+
+-- The On the way list's rows say what the party says of their quest, as the step's goals do (UI.HereParty).
+SCN.rule("party-rows-say-the-party",
+	"a row of the On the way list whose quest a party member nearby has carries the party's counts under it",
+	function(f)
+		if not (f.partyRoute and f.rows) then return end
+		for i, r in ipairs(f.rows) do
+			if r.quest and f.partyQuests[r.quest] and not r.party then
+				return ("row %d (quest %s) is a quest of a party member nearby and says nothing of them"):format(i, tostring(r.quest))
+			end
+		end
+	end)
+
 -- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
 -- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
 SCN.rule("no-card-over-card",
