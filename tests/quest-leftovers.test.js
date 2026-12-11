@@ -99,3 +99,45 @@ test('with the switch off a press deletes nothing', () => {
 		emit({ Q.PressLeftover(e), Q.PressLeftover(e), #(q.deleted or {}) })`);
 	assert.deepEqual(out[0], ['changed', 'changed', 0]);
 });
+
+test('the bag-space button offers grey junk first, then a leftover no quest in the log asks for, never a quest starter', () => {
+	const out = runAddon({
+		before: SETUP,
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua', 'QoL/QoL.lua', 'QoL/Space.lua'] }],
+		script: STUBS + `
+		s.done[10] = true
+		s.level[20], s.avail[20] = 12, "grey"
+		-- Bag 0: slot 1 item 2 (grey quest), slot 2 item 1 (handed in), slot 3 a grey-quality junk item worth 5.
+		local bag = { { itemID = 2, stackCount = 1, hasNoValue = true }, { itemID = 1, stackCount = 1, hasNoValue = true }, { itemID = 77, stackCount = 1, quality = 0 } }
+		local starter = {}
+		local C = HopHopQuest.QoL.Client
+		C.QUALITY_POOR, C.QUALITY_COMMON = 0, 1
+		C.NumBags = function() return 0 end
+		C.NumSlots = function() return #bag end
+		C.SlotInfo = function(_, slot) return bag[slot] end
+		C.SellPrice = function() return 5 end
+		C.SlotSellPrice = function() return 5 end
+		C.SlotQuest = function(_, slot) return bag[slot].itemID ~= 77 end
+		C.SlotStartsQuest = function(_, slot) return starter[slot] end
+		HopHopQuest.QoL.Marks = { Protected = function() return false end, Junk = function() return false end }
+		local Space = HopHopQuest.QoL.Space
+		-- A leftover has no sell price, so it would always be the cheapest: the grey item goes first.
+		local j = Space.Cheapest()
+		emit({ j.slot, j.id })
+		-- The grey item gone: the leftover is offered.
+		bag[3] = {}
+		j = Space.Cheapest()
+		emit({ j.slot, j.id })
+		-- Abandoning-only: a grey quest still in the log keeps its item out of the delete.
+		s.log[20], s.objectives[2] = true, {}
+		bag[2] = { itemID = 1, stackCount = 1, hasNoValue = true }
+		starter[2] = 99
+		j = Space.Cheapest()
+		emit(j and { j.slot, j.id } or false)
+		-- An item handed over by a quest in the log (Q.LogHandsOver) is never a leftover or offered for deletion (#5902).
+		starter[2] = nil
+		Q.LogHandsOver = function(id) return id == 1 end
+		emit({ leftover = Q.LeftoverQuests(1) ~= nil, deletable = Q.IsDeletableLeftover(1), space = Space.Cheapest() ~= nil })
+	` }).emitted;
+	assert.deepEqual(out, [[3, 77], [1, 2], false, { leftover: false, deletable: false, space: false }]);
+});

@@ -416,7 +416,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		t:SetAlpha(0)
 		mirror(t)
 		for x, o in pairs(cuts) do
-			if x ~= t and o.on then o.on = false; o.l:Hide(); o.r:Hide(); x:SetAlpha(1) end
+			if x ~= t and o.on then o.on = false; o.l:Hide(); o.r:Hide(); x:SetAlpha(o.alpha or 1) end
 		end
 	end
 

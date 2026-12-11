@@ -67,6 +67,7 @@
 	<Script file="SlowQuestList.lua"/>
 	<Script file="QuestFlights.lua"/>
 	<Script file="FastestXP.lua"/>
+	<Script file="EscortQuests.lua"/>
 	<Script file="RouteLevels.lua"/>
 	<Script file="ProfessionTrainers.lua"/>
 	<Script file="Closes.lua"/>
