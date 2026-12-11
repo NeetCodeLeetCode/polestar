@@ -214,7 +214,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			r.Sub:SetText(together and (UI.HereStep(v) .. "  \194\183  " .. together) or UI.HereStep(v))
 			-- The On the way list's line says what to do with the row (UI.WayLine): it is the list's point, so the compact
 			-- window keeps it, as it keeps a timer row's line.
-			r.Sub:SetShown(not tight or together ~= nil or (UI.WayLine ~= nil and UI.WayLine(v) ~= nil))
+			r.Sub:SetShown(not tight or UI.HereLine(v))
 			-- A gathering spot's line while the minimap tracks its profession's nodes (Engine's `tracking`): a chip,
 			-- made on the first such line (psChip).
 			if v.tracking and not tight then
