@@ -125,7 +125,7 @@ function Core.wayLine(row)
 	local v = rawget(row, "psView")
 	if type(v) ~= "table" then return false end
 	local u = ui() -- (the line the Standard layout draws: UI.WayLine, then the planner's own words)
-	if u and u.WayLine and u.WayLine(v) then return true end
+	if u and u.HereLine and u.HereLine(v) then return true end
 	return type(v.waySub) == "string" and v.waySub ~= ""
 end
 -- The window laid out again (a card of Atlas's own changed its content).

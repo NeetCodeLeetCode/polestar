@@ -587,6 +587,12 @@ function UI.HereParty(v)
 	return ns.Party.Line(v, true)
 end
 
+-- Whether an On the way row keeps its second line in a layout that drops the step's "Step 4" (Atlas, the compact
+-- window): the list's own words (UI.WayLine) or the party's counts (UI.HereParty). One rule for both layouts.
+function UI.HereLine(v)
+	return (UI.WayLine ~= nil and UI.WayLine(v) ~= nil) or UI.HereParty(v) ~= nil
+end
+
 -- The goal's main line. The Engine's `text` is the truth (it carries author
 -- overrides and counts such as "Kill 5 Young Wolf"); the subject is coloured
 -- by its kind wherever it appears in that text (a quest's in `questHex`, an

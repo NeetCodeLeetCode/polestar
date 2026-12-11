@@ -7,3 +7,4 @@ section: players
   first, the group waits for them, as it does for the step's own goals. The
   arrow leads back to what they still need, and the party line offers "Go on
   without them".
+- The party counts on On the way rows now show in the Atlas layout as well as in the Standard window.
