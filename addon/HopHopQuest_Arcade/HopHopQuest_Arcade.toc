@@ -1,0 +1,57 @@
+## Interface: 16001
+## Title: HopHopQuest Arcade
+## Notes: Part of HopHopQuest: games to play on a flight. Loaded when you press Play.
+## Title-deDE: HopHopQuest Arcade
+## Notes-deDE: Teil von HopHopQuest: Spiele zum Spielen während eines Flugs. Wird geladen, wenn du auf Spielen klickst.
+## Title-esES: HopHopQuest: arcade
+## Notes-esES: Parte de HopHopQuest: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.
+## Title-esMX: HopHopQuest: arcade
+## Notes-esMX: Parte de HopHopQuest: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.
+## Title-frFR: HopHopQuest : arcade
+## Notes-frFR: Fait partie de HopHopQuest : des jeux à jouer pendant un vol. Chargé quand vous cliquez sur Jouer.
+## Title-koKR: HopHopQuest 아케이드
+## Notes-koKR: HopHopQuest의 일부: 비행 중에 즐기는 게임. 플레이를 누르면 불러옵니다.
+## Title-ptBR: HopHopQuest: arcade
+## Notes-ptBR: Parte do HopHopQuest: jogos para jogar durante um voo. Carregado quando você clica em Jogar.
+## Title-ruRU: HopHopQuest: аркада
+## Notes-ruRU: Часть HopHopQuest: игры, чтобы поиграть в полёте. Загружается, когда вы нажимаете «Играть».
+## Title-zhCN: HopHopQuest 街机
+## Notes-zhCN: HopHopQuest 的组成部分：飞行途中可玩的游戏。点击“开始游戏”时加载。
+## Title-zhTW: HopHopQuest 街機
+## Notes-zhTW: HopHopQuest 的一部分：飛行途中可玩的遊戲。點擊「開始遊戲」時載入。
+## Author: HopHopQuest; Freedoom Arcade by petllama; Sky Jewels by RikyZ90; Tetris by beemerwt
+## Version: 0.4.5.1
+## Category: HopHopQuest
+## Group: HopHopQuest
+## LoadOnDemand: 1
+## Dependencies: HopHopQuest
+## SavedVariables: HopHopQuest_ArcadeDB, HopHopQuest_TetrisDB
+## X-License: GPL-2.0-or-later (Freedoom Arcade, with petllama's permission); BSD-3-Clause (Freedoom's data, FREEDOOM-COPYING.txt); GPL-3.0-only (Sky Jewels, games/skyjewels/CREDITS.md; Tetris, games/tetris/LICENSE)
+## X-Website: https://github.com/petllama/FreedoomArcade
+
+src\core.lua
+data\info.lua
+data\assets.lua
+data\maps.lua
+maps\E1M1.lua
+maps\E1M2.lua
+maps\E1M3.lua
+src\level.lua
+src\draw.lua
+src\render.lua
+src\p_mobj.lua
+src\p_enemy.lua
+src\p_player.lua
+src\p_spec.lua
+src\game.lua
+src\automap.lua
+src\savegame.lua
+src\sound.lua
+src\main.lua
+src\minimap.lua
+src\api.lua
+games\skyjewels\SkyJewelsLevels.lua
+games\skyjewels\SkyJewelsBoard.lua
+games\skyjewels\SkyJewels.lua
+games\tetris\Engine.lua
+games\tetris\Window.lua

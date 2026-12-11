@@ -1,0 +1,9 @@
+{
+	"id": "guides",
+	"title": "HopHopQuest Guides",
+	"author": "HopHopQuest",
+	"version": "0.2.6",
+	"license": "GPL-3.0-only",
+	"notes": "Leveling, profession, reputation and collectible guides for HopHopQuest.",
+	"folder": "HopHopQuest_Guides"
+}

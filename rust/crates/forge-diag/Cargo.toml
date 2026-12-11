@@ -1,0 +1,17 @@
+[package]
+name = "forge-diag"
+description = "The report of a HopHopQuest Diagnostics session: the worst hitches, what was running in each, and how much was HopHopQuest, other addons or the game."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+hophopquest-recording = { path = "../hophopquest-recording" }
+
+[lints]
+workspace = true

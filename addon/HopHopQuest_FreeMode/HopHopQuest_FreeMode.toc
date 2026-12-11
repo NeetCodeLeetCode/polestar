@@ -1,0 +1,37 @@
+## Interface: 16001
+## Title: HopHopQuest Free Mode
+## Notes: Part of HopHopQuest: Free mode, your own quests as a guide, and the guide that hands in your finished quests. Loaded when one of them opens.
+## Title-deDE: HopHopQuest-Freimodus
+## Notes-deDE: Teil von HopHopQuest: der Freimodus, deine eigenen Quests als Guide, und der Guide zum Abgeben erledigter Quests. Wird geladen, wenn einer davon geöffnet wird.
+## Title-esES: HopHopQuest: modo libre
+## Notes-esES: Parte de HopHopQuest: el modo libre, tus propias misiones como guía, y la guía para entregar tus misiones completadas. Se carga al abrir uno de ellos.
+## Title-esMX: HopHopQuest: modo libre
+## Notes-esMX: Parte de HopHopQuest: el modo libre, tus propias misiones como guía, y la guía para entregar tus misiones terminadas. Se carga al abrir uno de ellos.
+## Title-frFR: HopHopQuest : mode libre
+## Notes-frFR: Fait partie de HopHopQuest : le mode libre, vos propres quêtes comme guide, et le guide pour rendre vos quêtes terminées. Chargé à l'ouverture de l'un d'eux.
+## Title-koKR: HopHopQuest 자유 모드
+## Notes-koKR: HopHopQuest의 일부: 자유 모드(내가 받은 퀘스트를 가이드로)와 완료한 퀘스트 제출 가이드. 둘 중 하나를 열 때 불러옵니다.
+## Title-ptBR: HopHopQuest: modo livre
+## Notes-ptBR: Parte do HopHopQuest: o modo livre, suas próprias missões como guia, e o guia para entregar suas missões concluídas. Carregado ao abrir um deles.
+## Title-ruRU: HopHopQuest: свободный режим
+## Notes-ruRU: Часть HopHopQuest: свободный режим, ваши собственные задания как гайд, и гайд для сдачи выполненных заданий. Загружается при открытии одного из них.
+## Title-zhCN: HopHopQuest 自由模式
+## Notes-zhCN: HopHopQuest 的组成部分：自由模式（把你自己的任务当作指南）和交还已完成任务的指南。打开其中之一时加载。
+## Title-zhTW: HopHopQuest 自由模式
+## Notes-zhTW: HopHopQuest 的一部分：自由模式（把你自己的任務當作指南）和繳交已完成任務的指南。開啟其中之一時載入。
+## Author: HopHopQuest
+## Version: 0.4.5.1
+## Category: HopHopQuest
+## Group: HopHopQuest
+## LoadOnDemand: 1
+## Dependencies: HopHopQuest
+## X-License: GPL-3.0-only
+## X-Website: https://github.com/fitzforge/polestar
+
+Route.lua
+Handins.lua
+Order.lua
+Free.lua
+Hero.lua
+About.lua
+Page.lua

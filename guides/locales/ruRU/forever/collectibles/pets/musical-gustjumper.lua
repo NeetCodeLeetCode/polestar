@@ -1,0 +1,31 @@
+-- Russian (ruRU): the guide forever/collectibles/pets/musical-gustjumper (forever/collectibles/pets/musical-gustjumper.guide).
+-- Written by `forge i18n guides sync ruRU`, which keeps every translation (docs/TRANSLATING.md, "Guide texts").
+-- Translate the right-hand sides; "" shows the English. Keep each {kind:id} as it is: the game shows its
+-- name there in Russian (the English is listed above the line). A name the English has in the plural, as words,
+-- may be written with the singular's token from its "plural, as words" line: "Bandidos ({npc:251918})", "{npc:251918} ×8".
+-- A token marked "no name in this language" would show in English: write that name in Russian words instead.
+-- The comments are rewritten by sync.
+return {
+	-- Step 1: Skyboat from Dalaran
+	-- {area:279} Dalaran
+	["Skyboat from {area:279}"] = "Небесный корабль: {area:279}",
+	-- {zone:2521} Zephras Isle · {area:279} Dalaran · {zone:1456} Thunder Bluff
+	["{zone:2521} is the Skyborne starting island; by beta reports anyone may visit. A skyboat leaves the north side of {area:279} about every five minutes (another flies from north of {zone:1456}; either faction may take either)."] = "{zone:2521} – стартовый остров небеснорожденных; по сообщениям с беты, посетить его может любой. Небесный корабль отправляется с северной стороны места {area:279} примерно каждые пять минут (другой летает с севера от города {zone:1456}; любая фракция может сесть на любой).",
+	-- {zone:2521} Zephras Isle
+	["Skyboat to {zone:2521}"] = "Небесный корабль. Цель: {zone:2521}",
+
+	-- Step 2: Skyboat from Thunder Bluff
+	-- {zone:1456} Thunder Bluff
+	["Skyboat from {zone:1456}"] = "Небесный корабль: {zone:1456}",
+	-- {zone:2521} Zephras Isle · {area:17045} Skywatcher Plateau · {zone:1456} Thunder Bluff · {area:279} Dalaran
+	["{zone:2521} is the Skyborne starting island; by beta reports anyone may visit. A skyboat leaves the cliffs south of {area:17045}, north of {zone:1456}, about every five minutes (another flies from {area:279}; either faction may take either)."] = "{zone:2521} – стартовый остров небеснорожденных; по сообщениям с беты, посетить его может любой. Небесный корабль отправляется с утесов к югу от места {area:17045}, к северу от города {zone:1456}, примерно каждые пять минут (другой летает отсюда: {area:279}; любая фракция может сесть на любой).",
+
+	-- Step 3: Sing to the frogs
+	["Sing to the frogs"] = "Спойте лягушкам",
+	-- {area:16635} Thendal Village · {item:268109} Musical Gustjumper
+	["From {area:16635} follow the road south, then cut across the field to the top of the waterfall: five frogs sit together on a rock there, by a log. Mobs patrol nearby, so a level 1 character should watch its back. A /sing at a frog by the rock makes them sing back, then the group disappears and one frog hops onto the log beside you: the {item:268109}, which teaches the pet. The item is not bound until used, so a friend on the island can sing again and trade you one."] = "",
+	["/sing at a frog by the rock"] = "",
+
+	-- No longer in the guide (its English changed or it went away): reuse or delete.
+	-- ["Target one of the frogs here and type /sing; a {item:268109} appears. Interact with it to get the pet."] = "Выберите целью одну из лягушек здесь и введите /sing; появится {item:268109}. Взаимодействуйте с ней, чтобы получить питомца.",
+}

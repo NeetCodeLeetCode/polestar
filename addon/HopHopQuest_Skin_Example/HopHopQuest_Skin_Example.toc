@@ -1,0 +1,30 @@
+## Interface: 16001
+## Title: HopHopQuest Skin Example
+## Notes: An example skin for HopHopQuest (Moonlit), for skin authors. Not part of HopHopQuest's release.
+## Title-deDE: HopHopQuest: Design-Beispiel
+## Notes-deDE: Ein Beispiel-Design für HopHopQuest (Moonlit) für Design-Autoren. Nicht Teil von HopHopQuests Veröffentlichung.
+## Title-esES: HopHopQuest: tema de ejemplo
+## Notes-esES: Un tema de ejemplo para HopHopQuest (Moonlit), para autores de temas. No forma parte de la versión de HopHopQuest.
+## Title-esMX: HopHopQuest: tema de ejemplo
+## Notes-esMX: Un tema de ejemplo para HopHopQuest (Moonlit), para autores de temas. No forma parte de la versión de HopHopQuest.
+## Title-frFR: HopHopQuest : habillage d'exemple
+## Notes-frFR: Un habillage d'exemple pour HopHopQuest (Moonlit), pour les auteurs d'habillages. Ne fait pas partie de la version publiée de HopHopQuest.
+## Title-koKR: HopHopQuest 스킨 예제
+## Notes-koKR: 스킨 제작자를 위한 HopHopQuest 예제 스킨(Moonlit). HopHopQuest 배포판에는 포함되지 않습니다.
+## Title-ptBR: HopHopQuest: tema de exemplo
+## Notes-ptBR: Um tema de exemplo para o HopHopQuest (Moonlit), para autores de temas. Não faz parte da versão do HopHopQuest.
+## Title-ruRU: HopHopQuest: пример оформления
+## Notes-ruRU: Пример оформления для HopHopQuest (Moonlit) для авторов оформлений. Не входит в выпуск HopHopQuest.
+## Title-zhCN: HopHopQuest 皮肤示例
+## Notes-zhCN: 供皮肤作者参考的 HopHopQuest 示例皮肤（Moonlit）。不属于 HopHopQuest 的发行版。
+## Title-zhTW: HopHopQuest 皮膚範例
+## Notes-zhTW: 供皮膚作者參考的 HopHopQuest 範例皮膚（Moonlit）。不屬於 HopHopQuest 的發行版本。
+## Author: HopHopQuest
+## X-License: CC0-1.0
+## X-Website: https://github.com/fitzforge/polestar
+## Version: 0.4.5.1
+## Category: HopHopQuest
+## Group: HopHopQuest
+## Dependencies: HopHopQuest
+
+Moonlit.lua

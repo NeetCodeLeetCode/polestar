@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: HopHopQuest Ground Trail
+## Notes: Part of HopHopQuest: the ground trail, sparkles ahead of you along your route. Loaded when you turn it on.
+## Title-deDE: HopHopQuest-Bodenspur
+## Notes-deDE: Teil von HopHopQuest: die Bodenspur, Funken vor dir entlang deiner Route. Wird geladen, wenn du sie einschaltest.
+## Title-esES: HopHopQuest: rastro en el suelo
+## Notes-esES: Parte de HopHopQuest: el rastro en el suelo, destellos delante de ti a lo largo de tu ruta. Se carga al activarlo.
+## Title-esMX: HopHopQuest: rastro en el suelo
+## Notes-esMX: Parte de HopHopQuest: el rastro en el suelo, destellos delante de ti a lo largo de tu ruta. Se carga al activarlo.
+## Title-frFR: HopHopQuest : traînée au sol
+## Notes-frFR: Fait partie de HopHopQuest : la traînée au sol, des étincelles devant vous le long de votre itinéraire. Chargé quand vous l'activez.
+## Title-koKR: HopHopQuest 지면 길잡이
+## Notes-koKR: HopHopQuest의 일부: 지면 길잡이, 경로를 따라 앞쪽 바닥에 반짝임을 그립니다. 켤 때 불러옵니다.
+## Title-ptBR: HopHopQuest: rastro no chão
+## Notes-ptBR: Parte do HopHopQuest: o rastro no chão, brilhos à sua frente ao longo da rota. Carregado ao ativá-lo.
+## Title-ruRU: HopHopQuest: след на земле
+## Notes-ruRU: Часть HopHopQuest: след на земле, искры впереди вдоль вашего маршрута. Загружается, когда вы его включаете.
+## Title-zhCN: HopHopQuest 地面轨迹
+## Notes-zhCN: HopHopQuest 的组成部分：地面轨迹，沿你的路线在前方地面上闪烁。开启时加载。
+## Title-zhTW: HopHopQuest 地面軌跡
+## Notes-zhTW: HopHopQuest 的一部分：地面軌跡，沿你的路線在前方地面上閃爍。開啟時載入。
+## Author: HopHopQuest; the ground trail by DomGrieco (from his ForeverSparkleTrail)
+## Version: 0.4.5.1
+## Category: HopHopQuest
+## Group: HopHopQuest
+## LoadOnDemand: 1
+## Dependencies: HopHopQuest
+## X-License: GPL-3.0-only
+## X-Website: https://github.com/fitzforge/polestar
+
+Looks.lua
+Math.lua
+Terrain.lua
+Render.lua
+Intro.lua

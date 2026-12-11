@@ -1,0 +1,36 @@
+{
+  "name": "hophopquest",
+  "version": "0.4.5.1",
+  "private": true,
+  "description": "Leveling guides for World of Warcraft: Forever: the addon, its data pipeline and the authoring toolchain",
+  "bin": {
+    "hophopquest": "tools/hophopquest.js"
+  },
+  "keywords": [
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-classic",
+    "leveling-guide",
+    "lua",
+    "route-simulator"
+  ],
+  "homepage": "https://github.com/fitzforge/polestar#readme",
+  "bugs": {
+    "url": "https://github.com/fitzforge/polestar/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fitzforge/polestar.git"
+  },
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=900000 \"tests/**/*.test.js\"",
+    "test:changed": "node tools/testsel.js --run",
+    "test:reported": "node tools/reported-gate.js",
+    "i18n:check": "cargo run --manifest-path rust/Cargo.toml --locked -q -p forge -- i18n check",
+    "i18n:status": "cargo run --manifest-path rust/Cargo.toml --locked -q -p forge -- i18n status"
+  }
+}
