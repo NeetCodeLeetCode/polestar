@@ -1823,9 +1823,11 @@ end
 
 -- The members in your zone (or where the client does not say) whose progress we have, as Party.Members gives them,
 -- sorted by name. Empty solo. Quests/PartyRoute.lua (fork) asks.
+local NO_ONE = {}
 function Party.Near()
+	-- Solo: one shared empty list, so the planners that ask every poll allocate nothing.
+	if not grouped() or next(members) == nil then return NO_ONE end
 	local out = {}
-	if not grouped() then return out end
 	for key, m in pairs(members) do
 		if not farAway(units[key]) then out[#out + 1] = m end
 	end

@@ -20,7 +20,7 @@ function PartyRoute.Near()
 	local P = ns.Party
 	if not (on() and P and P.Near) then return nil end
 	local near = P.Near()
-	return #near > 0 and near or nil
+	return near[1] and near or nil
 end
 
 -- Whether the party keeps one route now: a member is nearby.
