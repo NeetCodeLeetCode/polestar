@@ -416,6 +416,10 @@ fn probe_one() {
 	if std::env::var("SCENARIO_LOG").is_ok() {
 		s.opts.push_str("arrowLog = true,");
 	}
+	// SCENARIO_OPTS="probePlace = 600,": more options of ARROW.run (tests/lua/arrow_player.lua).
+	if let Ok(opts) = std::env::var("SCENARIO_OPTS") {
+		s.opts.push_str(&opts);
+	}
 	let mut m = play(&s);
 	if let Ok(path) = std::env::var("SCENARIO_OUT") {
 		std::fs::write(path, m.to_string()).unwrap();

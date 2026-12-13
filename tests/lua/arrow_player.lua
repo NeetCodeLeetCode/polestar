@@ -971,6 +971,25 @@ function ARROW.run(o)
 			EVENTS[ev.kind](ev)
 		end
 		if looked then before, last, looked = nil, nil, false end
+		-- Probe (o.probePlace = seconds): the loaded guide placed again from the quest log, as the player's Sync does, to see
+		-- whether the live step and the arrow are where a fresh placement puts them. Each difference is one line of m.probes.
+		if o.probePlace and now >= (m.nextProbe or o.probePlace) then
+			m.nextProbe = now + o.probePlace
+			local function where()
+				local wp = E.GetWaypoint()
+				return E.GetLiveStep(), wp and (wp.stepIndex .. ":" .. wp.goalIndex .. ":" .. tostring(wp.quest)) or "none"
+			end
+			local s0, a0 = where()
+			E.SyncPlacement()
+			tick(0.6, "event.other")
+			local s1, a1 = where()
+			m.probeCount = (m.probeCount or 0) + 1
+			if s0 ~= s1 or a0 ~= a1 then
+				m.probeDiff = (m.probeDiff or 0) + 1
+				m.probes = m.probes or {}
+				if #m.probes < 40 then m.probes[#m.probes + 1] = { t = math.floor(now), level = w.level, live = { s0, s1 }, arrow = { a0, a1 } } end
+			end
+		end
 		local g = E.GetGuide()
 		if not g then m.left = "no guide"; break end
 		-- oneGuide: play the opening guide to its end and stop where the next guide loads (a guide against its own change).
