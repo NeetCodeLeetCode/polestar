@@ -154,6 +154,48 @@ fn pack_zips_hophopquest_guides_nav_and_codex_and_the_recorder_separately_reprod
 }
 
 #[test]
+fn pack_leaves_hophopquest_arcade_out_of_the_release_even_when_present() {
+	let mut addons = RELEASE.to_vec();
+	addons.push("HopHopQuest_Arcade");
+	let root = checkout("with-arcade", &addons);
+	// HopHopQuest_Arcade lives in its own repository with its own version numbers: pack neither ships it nor
+	// checks its TOC version.
+	let arcade_toc = root.join("addon/HopHopQuest_Arcade/HopHopQuest_Arcade.toc");
+	std::fs::write(&arcade_toc, "## Interface: 16001\n## Title: HopHopQuest Arcade\n## Version: 0.5.0\n\nMain.lua\n").unwrap();
+	let dists = [root.join("dist1"), root.join("dist2")];
+	let want_files = [format!("HopHopQuest-{VERSION}.zip"), format!("HopHopQuest_Recorder-{VERSION}.zip"), "SHA256SUMS".into()];
+	for d in &dists {
+		let r = pack_ours(&root, d);
+		assert_eq!(r.status, 0, "{}", r.out());
+		assert_eq!(list(d), want_files);
+		assert!(!r.stderr.contains("HopHopQuest_Arcade.toc"), "{}", r.stderr);
+	}
+	for f in &want_files {
+		assert_eq!(std::fs::read(dists[0].join(f)).unwrap(), std::fs::read(dists[1].join(f)).unwrap(), "{f} differs between runs");
+	}
+	// Main release zip never contains HopHopQuest_Arcade, and no HopHopQuest_Arcade zip is written.
+	assert!(!dists[0].join(format!("HopHopQuest_Arcade-{VERSION}.zip")).exists());
+	let main_zip = dists[0].join(format!("HopHopQuest-{VERSION}.zip"));
+	assert!(!names(&main_zip).iter().any(|n| n.starts_with("HopHopQuest_Arcade/")));
+	let main_files = read_zip(&std::fs::read(&main_zip).unwrap(), u64::MAX).unwrap();
+	let readme = String::from_utf8(main_files.iter().find(|e| e.name == "HopHopQuest/README.txt").unwrap().data.clone()).unwrap();
+	assert!(!readme.contains("     HopHopQuest_Arcade\r\n"));
+	assert!(readme.contains("\r\nHopHopQuest Arcade is a separate optional addon (Polestar Client or CurseForge).\r\n"));
+	assert!(!readme.contains("HopHopQuest_Arcade (a separate zip)"));
+	// SHA256SUMS covers only HopHopQuest and HopHopQuest_Recorder.
+	let sums = std::fs::read_to_string(dists[0].join("SHA256SUMS")).unwrap();
+	assert!(!sums.contains("HopHopQuest_Arcade"));
+	let want_sums: String = [format!("HopHopQuest-{VERSION}.zip"), format!("HopHopQuest_Recorder-{VERSION}.zip")]
+		.iter()
+		.map(|f| format!("{}  {f}\n", forge_release::pack::sha256_hex(&std::fs::read(dists[0].join(f)).unwrap())))
+		.collect();
+	assert_eq!(sums, want_sums);
+	if Command::new("sha256sum").arg("--version").output().is_ok() {
+		assert!(Command::new("sha256sum").arg("-c").arg("SHA256SUMS").current_dir(&dists[0]).output().unwrap().status.success());
+	}
+}
+
+#[test]
 fn the_hophopquest_folder_carries_the_gpl_and_install_steps_naming_every_folder_shipped() {
 	let mut addons = RELEASE.to_vec();
 	addons.extend(["HopHopQuest_QuestDB", "HopHopQuest_ItemDB"]);
@@ -217,7 +259,7 @@ fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built(
 	);
 	// The language folders last; the folders they replaced are named, never shipped, and so are the ones 0.4.3
 	// folded into others (#3507).
-	fake_addons(&root.join("addon"), &["HopHopQuest_frFR", "HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE", "HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum"]);
+	fake_addons(&root.join("addon"), &["HopHopQuest_frFR", "HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE", "HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum", "HopHopQuest_GroupFinder"]);
 	let r = pack_ours(&root, &dist);
 	assert_eq!(r.status, 0, "{}", r.out());
 	assert_eq!(
@@ -227,8 +269,8 @@ fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built(
 	for old in ["HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE"] {
 		assert!(r.stdout.contains(&format!("note: {old} is left from before 0.3.0")), "{}", r.out());
 	}
-	for old in ["HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum"] {
-		assert!(r.stdout.contains(&format!("note: {old} is left from before 0.4.3")), "{}", r.out());
+	for old in ["HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum", "HopHopQuest_GroupFinder"] {
+		assert!(r.stdout.contains(&format!("note: {old} was folded into another folder")), "{}", r.out());
 	}
 }
 
@@ -577,8 +619,9 @@ fn pack_refuses_guides_whose_legs_are_stale_naming_each_and_writes_no_zip() {
 	assert!(!dist.exists(), "no zip: {:?}", std::fs::read_dir(&dist).map(|d| d.count()).ok());
 }
 
-// Since 0.4.3 (#3507) our pack's legs ship in the faction part, one file per race (the fixture guides are
-// Alliance's: Human's in HopHopQuest_Guides_Alliance), and no race part does.
+// Since 0.4.3 (#3507) our pack's legs ship in the faction part: shared legs in Legs.lua and race-only legs
+// in Legs_<race>.lua (the fixture guides are Alliance's: 02-elwynn shared in Legs.lua, 01-northshire Human
+// in Legs_Human.lua), and no race part does.
 #[test]
 fn pack_ships_current_legs_in_the_faction_part() {
 	let root = checkout("fresh-legs", &RELEASE);
@@ -588,8 +631,9 @@ fn pack_ships_current_legs_in_the_faction_part() {
 	let r = forge(&root, &["--root", &root.to_string_lossy(), "--guides", &guides.to_string_lossy(), "--data", &d, "--dist", &dist.to_string_lossy()]);
 	assert_eq!(r.status, 0, "{}", r.out());
 	let names = names(&dist.join(format!("HopHopQuest-{VERSION}.zip")));
+	assert!(names.iter().any(|n| n == "HopHopQuest_Guides_Alliance/Legs.lua"), "{names:?}");
 	assert!(names.iter().any(|n| n == "HopHopQuest_Guides_Alliance/Legs_Human.lua"), "{names:?}");
-	assert!(!names.iter().any(|n| n.ends_with("/Legs.lua") || n.starts_with("HopHopQuest_Guides_Human/")), "{names:?}");
+	assert!(!names.iter().any(|n| n == "HopHopQuest_Guides_Alliance/Legs_Dwarf.lua" || n.starts_with("HopHopQuest_Guides_Human/")), "{names:?}");
 }
 
 #[test]

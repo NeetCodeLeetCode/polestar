@@ -18,6 +18,9 @@ fn the_release_addons_load_together_log_in_and_find_their_guides_and_data() {
 	let product = forge_release::addons::release_addons(&dir).unwrap();
 	let recorder = dir.join("HopHopQuest_Recorder/HopHopQuest_Recorder.toc").exists();
 	let mut names = product.names.clone();
+	if dir.join("HopHopQuest_Arcade/HopHopQuest_Arcade.toc").exists() {
+		names.push("HopHopQuest_Arcade".into());
+	}
 	if recorder {
 		names.push("HopHopQuest_Recorder".into());
 	}

@@ -127,15 +127,15 @@ and [CHANGELOG.md](CHANGELOG.md) list every change.
      under *Assets* (not "Source code").
 2. **Unzip it into the game's AddOns folder**, so the 25 HopHopQuest folders (`HopHopQuest`, `HopHopQuest_Language`, `HopHopQuest_Options`,
    `HopHopQuest_FreeMode`, `HopHopQuest_GroundTrail`, `HopHopQuest_Skins`, `HopHopQuest_Guides` with `HopHopQuest_Guides_Alliance` and `HopHopQuest_Guides_Horde`, `HopHopQuest_Codex`,
-   `HopHopQuest_Nav` with its two walking maps, the item and quest data packs, `HopHopQuest_Arcade`, and one
+   `HopHopQuest_Nav` with its two walking maps, the item and quest data packs, and one
    `HopHopQuest_<language>` folder per client language such as `HopHopQuest_deDE`) sit directly inside it:
    `World of Warcraft/_classic_beta_/Interface/AddOns/` on the beta client,
    `_forever_/Interface/AddOns/` on the `_forever_` client. The same zip
    works for both; if you have both clients installed, unzip into each one.
    In the game's AddOns list they all sit under one "HopHopQuest" heading,
-   which its arrow folds away. Updating by hand from 0.4.2.2 or older: HopHopQuest
+   which its arrow folds away. Updating by hand from an older version: HopHopQuest
    names the old folders it no longer uses at login (`HopHopQuest_Looks`, `HopHopQuest_SkinAPI`, `HopHopQuest_TabStyles`,
-   `HopHopQuest_Experimental`, `HopHopQuest_Layout_Atlas`, the `HopHopQuest_Skin_*` skins and the race parts such as
+   `HopHopQuest_Experimental`, `HopHopQuest_Layout_Atlas`, `HopHopQuest_GroupFinder`, the `HopHopQuest_Skin_*` skins and the race parts such as
    `HopHopQuest_Guides_Orc`); delete them while the game is closed.
 3. **Restart the game completely** (a `/reload` does not load new addons) and
    log in. The guide window opens with a guide for your race, level and zone:
@@ -169,12 +169,16 @@ Good to know:
 - **Memory:** the arrow's walking routes (`HopHopQuest_Nav`) load after login,
   never in combat, and each continent's walking maps load when you get there.
   **Walk real paths** (Options, Arrow & routes) off never loads them.
-- **Optional:** `HopHopQuest_Recorder` (`HopHopQuest_Recorder-<version>.zip` in the
-  same release, or from the Polestar Client) records your play for the
-  recording program that improves the routes. With the Polestar Client it
-  records while sharing is on, which it is by default (one click in the
-  Client stops it, and `/psrec off` always wins); on its own it stays off
-  until you type `/psrec on`.
+- **Optional:** [HopHopQuest Arcade](https://github.com/Polestar-Guides/polestar-arcade)
+  (`HopHopQuest_Arcade`) is a separate optional addon that adds the flight arcade
+  games (Freedoom Arcade, Sky Jewels and Tetris), loaded on demand only when
+  you press Play — install it from the Polestar Client's Add-ons page,
+  CurseForge, or its own GitHub releases. `HopHopQuest_Recorder`
+  (`HopHopQuest_Recorder-<version>.zip` in the same release, or from the HopHopQuest
+  Client) records your play for the recording program that improves the routes.
+  With the Polestar Client it records while sharing is on, which it is by
+  default (one click in the Client stops it, and `/psrec off` always wins); on
+  its own it stays off until you type `/psrec on`.
 - **Community guides** are routes other players publish for HopHopQuest, on
   [polestar.guide](https://polestar.guide/community): see
   [Community guides](#community-guides).
@@ -382,8 +386,9 @@ HopHopQuest's own windows, rendered from the addon on a game scene (game art
 
 Lookup, Dungeons and Rares read the Codex, a data pack that ships in the
 release as `HopHopQuest_Codex` ([Lookup, Dungeons and
-Rares](#lookup-dungeons-and-rares)). Renders of every window and state, drawn
-without the game, are in [docs/preview](docs/preview).
+Rares](#lookup-dungeons-and-rares)). To render every window and state locally
+without the game, run `node tools/hophopquest.js preview` (writes SVGs into
+`docs/preview/`).
 
 ## polestar.guide
 
@@ -473,7 +478,7 @@ can cover one zone or the whole climb, under a license of your choice
 ([Data and licensing](#data-and-licensing)).
 
 ```sh
-git clone https://github.com/fitzforge/polestar.git
+git clone --recurse-submodules https://github.com/fitzforge/polestar.git
 cd hophopquest
 npm link               # puts `hophopquest` on your PATH
 cd rust && cargo build --release -p forge && cd ..   # or a prebuilt forge from the Releases page
@@ -770,6 +775,12 @@ its source is in [apps/client](apps/client).
 - **Go anywhere.** Shift-click the world map or the minimap and the arrow
   takes you there, routed like any goal; Alt-click works over map icons.
   Click the spot again to let it go.
+- **Follow the game's waypoint.** Turn this on under Guide > Arrow & routes >
+  Getting around to route to the pin you place with Ctrl-click on the world
+  map. Move the pin to change course or remove it to return to the guide.
+  This also works when an addon sets the game's waypoint. In OpenMap, choose
+  **Use the game's own map pin** for a single temporary pin. With map clicks
+  enabled, Ctrl-click on the minimap also plans a temporary trip.
 - **Nearby services.** `/hophopquest near repair` (trainer, a profession,
   class, weapon, reagents, vendor, food, general, arrows, bullets, ranged,
   innkeeper, bank, mailbox, auction, flight, stable, battlemaster) points
@@ -1741,6 +1752,7 @@ these recordings.
 | [`addon/HopHopQuest_ItemDB`](addon/HopHopQuest_ItemDB) | Item stats for gear advice: `Items.lua` from `forge data itemdb`, `Forever.lua` from `forge data gear` |
 | [`addon/HopHopQuest_Nav`](addon/HopHopQuest_Nav) | The arrow's walking routes: HopHopQuest's walking router, started from Shortest Path Forever's by Cillian Berragan (GPL-3.0-or-later), on HopHopQuest's walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle, grown from his format (`nav pack`; [CREDITS.md](addon/HopHopQuest_Nav/CREDITS.md)) |
 | [`addon/HopHopQuest_Recorder`](addon/HopHopQuest_Recorder) | The optional session recorder |
+| `addon/HopHopQuest_Arcade` | Git submodule of [Polestar-Guides/polestar-arcade](https://github.com/Polestar-Guides/polestar-arcade), the separate optional flight arcade addon (checked out here for tests; run `git submodule update --init` if empty) |
 | [`guides/forever`](guides/forever) | The guide sources: leveling (with the Riverglades, Shen'dralas and Mount Hyjal), class, professions, reputation, exploration, Legacy, collectibles |
 | [`experimental`](experimental) | HopHopQuest Experimental's guide sources (none at the moment: Mount Hyjal joined both routes in 0.4.2), compiled into `addon/HopHopQuest/Experimental` |
 | [`tools`](tools) | The command line (`hophopquest.js`), the guide compiler, the simulator, data importers, texture and preview renderers, the playground ([tools/README.md](tools/README.md)) |

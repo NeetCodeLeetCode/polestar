@@ -50,8 +50,9 @@ return {
 		["action:HOPHOPQUEST_HIDE"] = bound("HOPHOPQUEST_HIDE"),
 		["action:HOPHOPQUEST_REOPEN_TAB"] = bound("HOPHOPQUEST_REOPEN_TAB"),
 		-- Run a command (UI/CommandBox.lua): the button opens the command box.
-		["Gamepad:Run a command"] = { press = true, probe = function() local f = UI.CommandBox.Frame() return f ~= nil and f:IsShown() end },
+		["Keybinds & Gamepad:Run a command"] = { press = true, probe = function() local f = UI.CommandBox.Frame() return f ~= nil and f:IsShown() end },
 		["action:HOPHOPQUEST_MENU"] = bound("HOPHOPQUEST_MENU"),
+		["action:HOPHOPQUEST_FREE_QUESTS"] = bound("HOPHOPQUEST_FREE_QUESTS"),
 		["action:HOPHOPQUEST_OPTIONS"] = bound("HOPHOPQUEST_OPTIONS"),
 		["action:HOPHOPQUEST_REPORT"] = bound("HOPHOPQUEST_REPORT"),
 		-- Pause's key binding, on Guide > Window beside its switch (#1937).

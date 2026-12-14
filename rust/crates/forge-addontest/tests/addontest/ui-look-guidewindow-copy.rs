@@ -12,8 +12,36 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
-// The skins in the download (HopHopQuest_Skins/Skins since 0.4.3, #3507), each a look of its own.
-const SKINS: &[&str] = &["vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen"];
+// The skins in the download (HopHopQuest_Skins/Skins): the 18 curated skins plus the legacy skins.
+const SKINS: &[&str] = &[
+	"celestial",
+	"obsidian",
+	"folio",
+	"tactical",
+	"halo_craft",
+	"rose_pine",
+	"nord",
+	"ember",
+	"mocha",
+	"forest",
+	"class_warrior",
+	"class_paladin",
+	"class_hunter",
+	"class_rogue",
+	"class_priest",
+	"class_shaman",
+	"class_mage",
+	"class_warlock",
+	"vellum",
+	"lumen",
+	"beacon",
+	"aurora",
+	"hairline",
+	"umbra",
+	"waymark",
+	"lanterns",
+	"sheen",
+];
 // The six built in: HopHopQuest's own, Halo, Hearth, and the game's looks.
 const BUILT_IN: [&str; 6] = ["hophopquest", "halo", "hearth", "forever", "blizzard", "classic"];
 
@@ -31,6 +59,7 @@ end"#;
 
 const HELPERS: &str = r#"
 local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Theme._testShowHidden = true
 HopHopQuest.Set("ui.shown", true)
 HopHopQuest.UI.LoadOptions()
 -- The Guide window page's preview, as the settings window builds it.

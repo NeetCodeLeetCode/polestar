@@ -28,8 +28,9 @@ A pack lives in its own folder (usually its own git repository). The tools
 come from a clone of HopHopQuest:
 
 ```sh
-git clone <HopHopQuest's repository URL> hophopquest
+git clone --recurse-submodules <HopHopQuest's repository URL> hophopquest
 cd hophopquest
+# in an existing clone without submodules: git submodule update --init
 npm link                 # puts `hophopquest` on your PATH
 hophopquest doctor          # checks everything below and prints the fix for each
 cd ..                    # back out: your pack gets its own folder beside the clone, not inside it
@@ -107,7 +108,7 @@ hophopquest dev --play               # lint and build on every save, with the pl
      same job builds the zip, and a second job, run only once that passes,
      attaches it to a GitHub release: the only job allowed to write) and
      `.devcontainer/` (Codespaces). Both clone HopHopQuest and build its
-     reference data with `forge data build --no-web-xp --no-web-zones` (forge built from the clone): that
+     reference data with `forge data build --no-web-xp --no-web-zones --questie <dir>` (forge built from the clone): that
      skips the quest lookups on community web sites (Forever XP databases)
      and the web quest list cache (a fresh clone has none), but the build still
      clones pfQuest and downloads the client tables from wago.tools. So they
@@ -117,6 +118,10 @@ hophopquest dev --play               # lint and build on every save, with the pl
      becomes its https form, and any user name, password, query (`?…`) or
      fragment (`#…`) is dropped. With no origin, or one that is neither
      http(s) nor SSH (a local path, say), it leaves both out and says why.
+     `--questie` reads QuestieDB's Forever store, which holds Forever's own
+     quests, NPCs and items; without it lint stops at each one as not in the
+     data. Both download its release zip, pinned by version and SHA-256 and
+     checked before it is unpacked, so a newer release goes in both files.
 2. **`hophopquest dev`** watches `pack.json` and the `.guide` files. On every
    save it lints (printing the problems) and, without errors, builds the pack
    into the game's AddOns folder (`--dest <dir>` picks another; `--no-game`

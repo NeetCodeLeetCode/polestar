@@ -166,22 +166,6 @@ const TEXT = {
 		},
 	},
 
-	// The group finder: players on the same quests, loaded while it is on.
-	HopHopQuest_GroupFinder: {
-		title: { deDE: 'HopHopQuest-Gruppensuche', esES: 'HopHopQuest: buscador de grupo', esMX: 'HopHopQuest: buscador de grupo', frFR: 'HopHopQuest : recherche de groupe', koKR: 'HopHopQuest 파티 찾기', ptBR: 'HopHopQuest: localizador de grupo', ruRU: 'HopHopQuest: поиск группы', zhCN: 'HopHopQuest 队伍查找', zhTW: 'HopHopQuest 隊伍搜尋' },
-		notes: {
-			deDE: 'Teil von HopHopQuest: findet Spieler, die es nutzen und an deinen Quests sind, um mit ihnen eine Gruppe zu bilden. Wird geladen, solange es eingeschaltet ist.',
-			esES: 'Parte de HopHopQuest: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.',
-			esMX: 'Parte de HopHopQuest: encuentra a los jugadores que lo usan y hacen tus misiones, para agruparte con ellos. Se carga mientras está activado.',
-			frFR: 'Fait partie de HopHopQuest : trouve les joueurs qui l\'utilisent et font vos quêtes, pour grouper avec eux. Chargé tant qu\'il est activé.',
-			koKR: 'HopHopQuest의 일부: 같은 퀘스트를 하는 HopHopQuest 사용자를 찾아 함께 파티를 맺습니다. 켜져 있는 동안 불러옵니다.',
-			ptBR: 'Parte do HopHopQuest: encontra os jogadores que o usam e fazem suas missões, para formar grupo com eles. Carregado enquanto estiver ativado.',
-			ruRU: 'Часть HopHopQuest: находит игроков с HopHopQuest на ваших заданиях, чтобы собраться с ними в группу. Загружается, пока включён.',
-			zhCN: 'HopHopQuest 的组成部分：寻找正在做你的任务、同样使用它的玩家，与他们组队。开启时加载。',
-			zhTW: 'HopHopQuest 的一部分：尋找正在做你的任務、同樣使用它的玩家，與他們組隊。開啟時載入。',
-		},
-	},
-
 	// The Language setting's early copy (HopHopQuest_Language): loaded before HopHopQuest, so its files load in that language.
 	HopHopQuest_Language: {
 		title: { deDE: 'HopHopQuest-Sprache', esES: 'HopHopQuest: idioma', esMX: 'HopHopQuest: idioma', frFR: 'HopHopQuest : langue', koKR: 'HopHopQuest 언어', ptBR: 'HopHopQuest: idioma', ruRU: 'HopHopQuest: язык', zhCN: 'HopHopQuest 语言', zhTW: 'HopHopQuest 語言' },
@@ -241,21 +225,8 @@ const TEXT = {
 			zhTW: '在遊戲時記錄任務、路線與世界資料，用於撰寫 HopHopQuest 指南。/psrec',
 		},
 	},
-	// The games to play on a flight (Maps/Arcade.lua): loaded the first time Play is pressed.
-	HopHopQuest_Arcade: {
-		title: { deDE: 'HopHopQuest Arcade', esES: 'HopHopQuest: arcade', esMX: 'HopHopQuest: arcade', frFR: 'HopHopQuest : arcade', koKR: 'HopHopQuest 아케이드', ptBR: 'HopHopQuest: arcade', ruRU: 'HopHopQuest: аркада', zhCN: 'HopHopQuest 街机', zhTW: 'HopHopQuest 街機' },
-		notes: {
-			deDE: 'Teil von HopHopQuest: Spiele zum Spielen während eines Flugs. Wird geladen, wenn du auf Spielen klickst.',
-			esES: 'Parte de HopHopQuest: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.',
-			esMX: 'Parte de HopHopQuest: juegos para jugar durante un vuelo. Se carga cuando pulsas Jugar.',
-			frFR: 'Fait partie de HopHopQuest : des jeux à jouer pendant un vol. Chargé quand vous cliquez sur Jouer.',
-			koKR: 'HopHopQuest의 일부: 비행 중에 즐기는 게임. 플레이를 누르면 불러옵니다.',
-			ptBR: 'Parte do HopHopQuest: jogos para jogar durante um voo. Carregado quando você clica em Jogar.',
-			ruRU: 'Часть HopHopQuest: игры, чтобы поиграть в полёте. Загружается, когда вы нажимаете «Играть».',
-			zhCN: 'HopHopQuest 的组成部分：飞行途中可玩的游戏。点击“开始游戏”时加载。',
-			zhTW: 'HopHopQuest 的一部分：飛行途中可玩的遊戲。點擊「開始遊戲」時載入。',
-		},
-	},
+	// HopHopQuest_Arcade lives in its own repository (Polestar-Guides/polestar-arcade, checked out here as a
+	// submodule for tests) and owns its own TOC metadata and version.
 	// HopHopQuest Diagnostics (a maintainer's addon): in the repository only, never in a release.
 	HopHopQuest_Diagnostics: {
 		title: { deDE: 'HopHopQuest: Diagnose', esES: 'HopHopQuest: diagnóstico', esMX: 'HopHopQuest: diagnóstico', frFR: 'HopHopQuest : diagnostic', koKR: 'HopHopQuest 진단', ptBR: 'HopHopQuest: diagnóstico', ruRU: 'HopHopQuest: диагностика', zhCN: 'HopHopQuest 诊断', zhTW: 'HopHopQuest 診斷' },

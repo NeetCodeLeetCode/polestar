@@ -17,6 +17,9 @@
 	<Binding name="HOPHOPQUEST_MENU" category="HopHopQuest">
 		HopHopQuest.Bindings.Menu()
 	</Binding>
+	<Binding name="HOPHOPQUEST_FREE_QUESTS" category="HopHopQuest">
+		HopHopQuest.Bindings.FreeQuests()
+	</Binding>
 	<Binding name="HOPHOPQUEST_GOTO" category="HopHopQuest">
 		HopHopQuest.Bindings.GoTo()
 	</Binding>

@@ -1067,3 +1067,122 @@ emit({ hintOff = hintOff, off = off, hint = hint, hintMinimap = hintMinimap, hin
 	assert_eq!(o["shifted"], false, "Shift-click is Journey's");
 	assert_eq!(o["minimap"], false, "mouse on the world map only");
 }
+
+#[test]
+fn keybinding_opens_free_mode_your_quests_switches_to_it_toggles_shut_unhides_and_stays_quiet_in_lite_mode() {
+	let out = run(r#"
+take(7001, 7002)
+local P = UI.Picker
+local function state()
+	local win = HopHopQuestPicker
+	return {
+		shown = win ~= nil and win:IsShown() or false,
+		section = P.Section(),
+		page = F.Page and F.Page.Current() or false,
+		hidden = HopHopQuest.Hidden(),
+	}
+end
+
+local hasFn = HopHopQuest.Bindings and type(HopHopQuest.Bindings.FreeQuests) == "function" or false
+local label = BINDING_NAME_HOPHOPQUEST_FREE_QUESTS or false
+assert(hasFn, "HopHopQuest.Bindings.FreeQuests missing")
+
+-- Closed -> opens Free Mode on Your quests.
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.3)
+local opened = state()
+
+-- Already on Free Mode > Your quests -> toggles the hub shut.
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.1)
+local closed = state()
+
+-- Open on Guides -> switches to Free Mode > Your quests instead of closing.
+UI.ShowPicker()
+P.ShowSection("Guides")
+stub.advance(0.2)
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.2)
+local fromGuides = state()
+
+-- Open on Free Mode > Main page -> switches to Your quests instead of closing.
+F.Page.Open("main")
+stub.advance(0.1)
+local onMain = state()
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.2)
+local fromMain = state()
+
+-- Open on Free Mode > Your quests while HopHopQuest is hidden -> unhides and stays open (not toggled shut).
+HopHopQuest.SetHidden(true)
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.2)
+local afterUnhide = state()
+
+-- Pressing again while visible on Your quests closes it.
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.1)
+local toggledAgain = state()
+
+-- Lite Mode: keybinding and direct helpers do nothing cleanly (never open or unhide, no chat message).
+local msgBefore = #(stub.messages or {})
+HopHopQuest.SetHidden(true)
+HopHopQuest.SetLiteMode(true)
+HopHopQuest.Bindings.FreeQuests()
+stub.advance(0.2)
+local liteKey = state()
+UI.ShowFreeMode("quests")
+UI.ToggleFreeMode("quests")
+stub.advance(0.2)
+local liteHelpers = state()
+local msgAfter = #(stub.messages or {})
+HopHopQuest.SetLiteMode(false)
+HopHopQuest.SetHidden(false)
+
+-- Settings > Keybinds & Gamepad lists the binding under Windows, and Gamepad.ACTIONS maps it for chords.
+HopHopQuest.Fire("SHOW_OPTIONS")
+stub.advance(0.3)
+local optRow
+for _, c in ipairs(HopHopQuest.UI.Options.AllControls()) do
+	if c.kind == "binding" and c.action == "HOPHOPQUEST_FREE_QUESTS" then
+		optRow = { label = c.label, tab = c.tab, section = c.section }
+	end
+end
+local actionRow
+for _, a in ipairs(HopHopQuest.Gamepad.ACTIONS) do
+	if a.action == "HOPHOPQUEST_FREE_QUESTS" then
+		actionRow = { section = a.section, label = a.label, run = a.run }
+	end
+end
+
+emit({
+	label = label,
+	opened = opened,
+	closed = closed,
+	fromGuides = fromGuides,
+	onMain = onMain,
+	fromMain = fromMain,
+	afterUnhide = afterUnhide,
+	toggledAgain = toggledAgain,
+	liteKey = liteKey,
+	liteHelpers = liteHelpers,
+	liteMessages = msgAfter - msgBefore,
+	optRow = optRow or false,
+	actionRow = actionRow or false,
+})
+"#);
+	let o = &out[0];
+	assert_eq!(text(&o["label"]), "Free mode: Your quests");
+	assert_eq!(o["opened"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }));
+	assert_eq!(o["closed"]["shown"], false, "pressing again on Your quests hides the hub");
+	assert_eq!(o["fromGuides"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }), "from Guides: switches to Free mode > Your quests");
+	assert_eq!(text(&o["onMain"]["page"]), "main");
+	assert_eq!(o["fromMain"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }), "from Main page: switches to Your quests");
+	assert_eq!(o["afterUnhide"], json!({ "shown": true, "section": "FreeMode", "page": "quests", "hidden": false }), "unhides HopHopQuest and stays open on Your quests");
+	assert_eq!(o["toggledAgain"]["shown"], false, "toggles shut once visible again");
+	assert_eq!(o["liteKey"], json!({ "shown": false, "section": "Guides", "page": "quests", "hidden": true }), "Lite Mode: keybinding is a clean no-op");
+	assert_eq!(o["liteHelpers"], json!({ "shown": false, "section": "Guides", "page": "quests", "hidden": true }), "Lite Mode: UI helpers are clean no-ops");
+	assert_eq!(o["liteMessages"], 0, "Lite Mode: no chat spam");
+	assert_eq!(o["optRow"], json!({ "label": "Free mode: Your quests", "tab": "Key bindings", "section": "Windows" }));
+	assert_eq!(o["actionRow"], json!({ "section": "windows", "label": "Free mode: Your quests", "run": "FreeQuests" }));
+}

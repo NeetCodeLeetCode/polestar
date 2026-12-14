@@ -1,10 +1,9 @@
 //! `forge release pack`: the release archives. In the checkout: dist/HopHopQuest-<version>.zip (HopHopQuest with
 //! HopHopQuest's own experimental pack built from experimental/ inside it, HopHopQuest_Guides, HopHopQuest_Nav,
-//! HopHopQuest_FreeMode, HopHopQuest_Options, HopHopQuest_Skins, HopHopQuest_Arcade, the Codex and the built data addons)
-//! and dist/HopHopQuest_Recorder-<version>.zip, each with
-//! the GPL in its first folder (and the players' README.txt in HopHopQuest/), plus dist/SHA256SUMS for both. Given
-//! another pack (a folder argument, --pack, or the nearest pack.json): <pack>/dist/<folder>-<version>.zip holding
-//! its built addon folder.
+//! HopHopQuest_FreeMode, HopHopQuest_Options, HopHopQuest_Skins, HopHopQuest_GroundTrail, HopHopQuest_GroupFinder, the Codex and
+//! the built data addons) and dist/HopHopQuest_Recorder-<version>.zip (with the GPL), plus dist/SHA256SUMS for
+//! every zip written. Given another pack (a folder argument, --pack, or the nearest pack.json):
+//! <pack>/dist/<folder>-<version>.zip holding its built addon folder.
 
 use super::release::{checkout, opt, positional};
 use forge_guide::data::Data;
@@ -25,13 +24,12 @@ In the checkout: compiles our guides into addon/HopHopQuest_Guides and HopHopQue
 (experimental/, with our guides as context) into addon/HopHopQuest/Experimental (inside HopHopQuest), then writes
 dist/HopHopQuest-<version>.zip (HopHopQuest, HopHopQuest_Guides with its faction parts (their races' guides and legs
 inside), HopHopQuest_Nav, HopHopQuest_FreeMode (Free mode and the finished-quest planner), HopHopQuest_Options (the settings window),
-HopHopQuest_Skins (our skins and layouts), HopHopQuest_Arcade
-(Freedoom Arcade by petllama, when there), the walking maps' continent parts, HopHopQuest_QuestDB and
-HopHopQuest_ItemDB when built, HopHopQuest_Codex, and the language folders HopHopQuest_<locale>: our guides' texts
-and the game's names),
-dist/HopHopQuest_Recorder-<version>.zip and dist/SHA256SUMS (the format `sha256sum -c` reads), the version
-taken from package.json. HopHopQuest/ in the zip also carries LICENSE and README.txt (install steps),
-HopHopQuest_Recorder/ the LICENSE. The Codex must be built first (forge data codex) from release-safe inputs:
+HopHopQuest_Skins (our skins and layouts), HopHopQuest_GroundTrail, HopHopQuest_GroupFinder, the walking maps' continent parts,
+HopHopQuest_QuestDB and HopHopQuest_ItemDB when built, HopHopQuest_Codex, and the language folders HopHopQuest_<locale>: our guides'
+texts and the game's names), dist/HopHopQuest_Recorder-<version>.zip and dist/SHA256SUMS (the format `sha256sum -c`
+reads), the version taken from package.json. HopHopQuest/ in the zip also carries LICENSE and README.txt (install
+steps), and HopHopQuest_Recorder/ the LICENSE.
+The Codex must be built first (forge data codex) from release-safe inputs:
 pack stops on a missing Codex or a local-extras one. The baked legs must be current: pack stops on a
 guide that changed since its legs were baked (guides/legs.json), or a leveling guide legs.json has no
 legs for, naming each, unless --bake bakes them. The reference data's professions.json must be this
@@ -201,7 +199,7 @@ fn pack_release(args: &[String], root: &Path, data_dir: &Path) -> Result<(), sup
 		println!("note: {n} is left from before 0.3.0 (the language folders replaced it); leaving it out of the zip: delete it");
 	}
 	for n in folded_addons(&addons) {
-		println!("note: {n} is left from before 0.4.3 (folded into another folder, #3507); leaving it out of the zip: delete it");
+		println!("note: {n} was folded into another folder; leaving it out of the zip: delete it");
 	}
 	let license_file = root.join("LICENSE");
 	let license = std::fs::read(&license_file).map_err(io(&license_file))?;
@@ -291,7 +289,7 @@ fn pack_release(args: &[String], root: &Path, data_dir: &Path) -> Result<(), sup
 	}
 
 	let gpl = Entry::file("LICENSE", license);
-	let archives = [
+	let archives: Vec<(String, &[String], Vec<(&str, Vec<Entry>)>)> = vec![
 		(format!("HopHopQuest-{version}.zip"), &product.names, vec![("HopHopQuest", vec![gpl.clone(), Entry::file("README.txt", readme(&version, &product.names))])]),
 		(format!("HopHopQuest_Recorder-{version}.zip"), &recorder, vec![(RECORDER, vec![gpl])]),
 	];

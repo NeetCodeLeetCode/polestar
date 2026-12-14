@@ -18,6 +18,7 @@ login; `hophopquest install` deletes them).
 | `HopHopQuest_Layout_Atlas` | `HopHopQuest_Skins/Layouts/Atlas/` |
 | `HopHopQuest_Skin_Vellum`, `HopHopQuest_Skin_Lumen`, `HopHopQuest_Skin_Beacon`, `HopHopQuest_Skin_Aurora`, `HopHopQuest_Skin_Hairline`, `HopHopQuest_Skin_Umbra`, `HopHopQuest_Skin_Waymark`, `HopHopQuest_Skin_Lanterns`, `HopHopQuest_Skin_Sheen`, `HopHopQuest_Skin_Atlas` | `HopHopQuest_Skins/Skins/<Name>/` |
 | `HopHopQuest_Guides_Human`, `HopHopQuest_Guides_Orc`, `HopHopQuest_Guides_Dwarf`, `HopHopQuest_Guides_NightElf`, `HopHopQuest_Guides_Scourge`, `HopHopQuest_Guides_Tauren`, `HopHopQuest_Guides_Gnome`, `HopHopQuest_Guides_Troll`, `HopHopQuest_Guides_Skyborne` | `HopHopQuest_Guides_Alliance/` and `HopHopQuest_Guides_Horde/` (`Guides_<Race>.lua`, `Legs_<Race>.lua`) |
+| `HopHopQuest_GroupFinder` (folded later, since Group Finder is on by default) | `HopHopQuest/GroupFinder/` |
 
 ## Never deleted
 

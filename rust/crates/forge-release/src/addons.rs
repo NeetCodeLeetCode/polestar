@@ -14,29 +14,23 @@ pub const LANGUAGE: &str = "HopHopQuest_Language";
 /// their own folders before 0.4.3; not in the settings folder, so a player on one of them never loads the
 /// settings for it); shipped when present (committed), right after the settings.
 pub const SKINS: &str = "HopHopQuest_Skins";
-/// Freedoom Arcade by petllama, three levels to play on a flight (GPL-2.0-or-later, its own folder: LICENSE,
-/// FREEDOOM-COPYING.txt, CREDITS.md), loaded on demand the first time Play is pressed; shipped when present
-/// (committed), right after the settings and the skins.
+/// HopHopQuest Arcade (Freedoom Arcade by petllama, Sky Jewels by RikyZ90 and Tetris by beemerwt): lives in
+/// its own repository (Polestar-Guides/polestar-arcade, checked out here as a submodule for tests) with its
+/// own releases and version numbers; never shipped by HopHopQuest's release.
 pub const ARCADE: &str = "HopHopQuest_Arcade";
 /// The ground trail (#705): its painter and introduction, loaded on demand when the trail is turned on or its
-/// introduction opens; shipped when present (committed), right after Freedoom Arcade.
+/// introduction opens; shipped when present (committed), right after our skins.
 pub const GROUND_TRAIL: &str = "HopHopQuest_GroundTrail";
-/// The group finder (players on the same quests), loaded at login while it is on or when turned on; shipped when
-/// present (committed), right after Freedoom Arcade.
-pub const GROUP_FINDER: &str = "HopHopQuest_GroupFinder";
-/// Parts of a shipped folder that stay in the repository and out of the release zip (archive paths; a name
-/// ending in `/` is a folder and everything in it): Freedoom Arcade's own build, test and publish scripts, its
-/// CurseForge page images, and the standalone addon's TOC under src/ (the client never reads a TOC there).
-/// Its licences, credits, README and changelog ship.
-pub const NOT_SHIPPED: &[&str] = &["HopHopQuest_Arcade/tools/", "HopHopQuest_Arcade/curseforge/", "HopHopQuest_Arcade/src/FreedoomArcade.toc"];
+
 /// The Codex folder (Lookup, Dungeons and Rares read it): a release refuses to go without it.
 pub const CODEX: &str = "HopHopQuest_Codex";
 /// The optional recorder, in a zip of its own.
 pub const RECORDER: &str = "HopHopQuest_Recorder";
-/// The folders 0.4.3 folded into others (#3507), which no release ships any more: the game looks, the Skin
-/// API's checks, the tab styles and the experimental guides went into HopHopQuest; our skins and the Atlas
-/// layout into HopHopQuest_Skins; the race parts into their faction parts (HopHopQuest_Guides_Alliance,
-/// _Horde). Core/Data.lua's FOLDED has the same; the Polestar Client deletes them on update.
+/// The folders folded into others (#3507 in 0.4.3, and HopHopQuest_GroupFinder), which no release ships any more:
+/// the game looks, the Skin API's checks, the tab styles, the experimental guides and the group finder went into
+/// HopHopQuest; our skins and the Atlas layout into HopHopQuest_Skins; the race parts into their faction parts
+/// (HopHopQuest_Guides_Alliance, _Horde). Core/Data.lua's FOLDED has the same; the Polestar Client deletes them on
+/// update.
 pub const FOLDED_ADDONS: &[&str] = &[
 	"HopHopQuest_Looks",
 	"HopHopQuest_SkinAPI",
@@ -62,6 +56,7 @@ pub const FOLDED_ADDONS: &[&str] = &[
 	"HopHopQuest_Guides_Gnome",
 	"HopHopQuest_Guides_Troll",
 	"HopHopQuest_Guides_Skyborne",
+	"HopHopQuest_GroupFinder",
 ];
 
 /// The generated data addons, shipped when built: the quest and item databases, the Codex, then the
@@ -87,15 +82,17 @@ fn has_toc(addons: &Path, name: &str) -> bool {
 /// Leffe's, loaded on demand by HopHopQuest_Nav's router).
 pub const NAV_PARTS: [&str; 2] = ["HopHopQuest_Nav_EK", "HopHopQuest_Nav_Kalimdor"];
 
-/// The release's folders: the five always shipped, our skins, Freedoom Arcade's and the ground trail's folders and the group finder when there, the walking
-/// maps' part addons when written, our guides' faction parts once built (with their races' guides and legs
-/// inside), then the data addons that are built (our guides' texts are in the language folders).
+/// The release's folders: the five always shipped, the early language folder, our skins and the ground trail when
+/// there, the walking maps' part addons when written, our guides' faction parts once built (with their races'
+/// guides and legs inside), then the data addons that are built (our guides' texts are in the language folders).
+/// `HopHopQuest_Recorder` ships in an optional zip of its own; `HopHopQuest_Arcade` lives in its own repository and
+/// releases separately.
 pub fn release_addons(addons: &Path) -> Result<Release, String> {
 	let guides = forge_guide::project::OWN_FOLDER;
 	let factions = forge_guide::project::FACTION_PARTS.iter().map(|f| forge_guide::project::part_addon(guides, f));
 	let (data, skipped): (Vec<String>, Vec<String>) = data_addons().into_iter().partition(|n| has_toc(addons, n));
 	let mut names: Vec<String> = RELEASE_ADDONS.iter().map(|s| s.to_string()).collect();
-	names.extend([LANGUAGE, SKINS, ARCADE, GROUND_TRAIL, GROUP_FINDER].iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
+	names.extend([LANGUAGE, SKINS, GROUND_TRAIL].iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
 	names.extend(NAV_PARTS.iter().map(|s| s.to_string()).filter(|n| has_toc(addons, n)));
 	names.extend(factions.filter(|n| has_toc(addons, n)));
 	names.extend(data);
@@ -235,6 +232,7 @@ mod tests {
 			"HopHopQuest_Names_frFR",
 			"HopHopQuest_Looks",
 			"HopHopQuest_Skin_Sheen",
+			"HopHopQuest_GroupFinder",
 		] {
 			addon(&root, n);
 		}
@@ -260,14 +258,14 @@ mod tests {
 		assert!(!r.skipped.contains(&"HopHopQuest_Codex".to_string()));
 		// The folders the language folders replaced never ship; the release names them.
 		assert_eq!(retired_addons(&root), ["HopHopQuest_Guides_deDE", "HopHopQuest_Names_frFR"]);
-		// Nor do the ones 0.4.3 folded into others (#3507): a race part, the looks, a skin.
-		assert_eq!(folded_addons(&root), ["HopHopQuest_Looks", "HopHopQuest_Skin_Sheen", "HopHopQuest_Guides_Orc"]);
+		// Nor do the folded ones (#3507 and HopHopQuest_GroupFinder): a race part, the looks, a skin, the group finder.
+		assert_eq!(folded_addons(&root), ["HopHopQuest_Looks", "HopHopQuest_Skin_Sheen", "HopHopQuest_Guides_Orc", "HopHopQuest_GroupFinder"]);
 	}
 
-	// Our skins', Freedoom Arcade's and the ground trail's folders ship when they are there (all committed), after
-	// the settings and before the walking maps' parts.
+	// Our skins and the ground trail ship when they are there (both committed), after the settings and before the
+	// walking maps' parts. HopHopQuest_Arcade lives in its own repository and never ships inside the main release zip.
 	#[test]
-	fn the_skins_arcade_and_ground_trail_folders_ship_after_the_settings_when_they_are_there() {
+	fn the_skins_and_ground_trail_folders_ship_after_the_settings_and_arcade_stays_separate() {
 		let root = tmp("arcade");
 		for n in ["HopHopQuest", "HopHopQuest_Nav_EK"] {
 			addon(&root, n);
@@ -279,9 +277,9 @@ mod tests {
 		addon(&root, GROUND_TRAIL);
 		let names = release_addons(&root).unwrap().names;
 		let at = |n: &str| names.iter().position(|x| x == n).unwrap();
+		assert!(!names.contains(&ARCADE.to_string()), "HopHopQuest_Arcade is a separate addon and never ships in the main release zip");
 		assert_eq!(at(SKINS), at("HopHopQuest_Options") + 1);
-		assert_eq!(at(ARCADE), at(SKINS) + 1);
-		assert_eq!(at(GROUND_TRAIL), at(ARCADE) + 1);
+		assert_eq!(at(GROUND_TRAIL), at(SKINS) + 1);
 		assert!(at(GROUND_TRAIL) < at("HopHopQuest_Nav_EK"));
 	}
 

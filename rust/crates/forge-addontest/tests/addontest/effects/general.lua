@@ -12,13 +12,16 @@ local function played(fn)
 	return #stub.sounds - n
 end
 local function menuClick()
-	return played(function()
+	if HopHopQuestPicker then HopHopQuestPicker:Hide() end
+	local n = played(function()
 		GameMenuFrame:Show()
 		stub.advance(0.1)
 		HopHopQuestGameMenuButton:Click()
 		stub.advance(0.1)
 		GameMenuFrame:Hide()
 	end)
+	if HopHopQuestPicker then HopHopQuestPicker:Hide() end
+	return n
 end
 -- The end window opens only for the guide in the tab the player is in (UI/GuideEnd.lua's inFront).
 local function guideEnd()
