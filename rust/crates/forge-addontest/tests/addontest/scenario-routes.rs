@@ -367,7 +367,7 @@ mod rules {
 	#[test]
 	fn near_work_the_list_calls_off_the_route_breaks_work_on_the_way_is_not_off() {
 		let frame = |way: &str, extra: u32| {
-			format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, ways = {{ [\"1175:18:work\"] = \"{way}\" }}, onTheWay = {{ [\"1175:18:work\"] = {extra} }} }}) }}")
+			format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, ways = {{ [\"1175:18:1:work\"] = \"{way}\" }}, onTheWay = {{ [\"1175:18:1:work\"] = {extra} }} }}) }}")
 		};
 		let out = check(&frame("off", 3), "{}");
 		assert_eq!(out.len(), 1, "{out:?}");

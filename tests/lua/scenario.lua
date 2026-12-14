@@ -45,6 +45,13 @@ function SCN.yards(ax, ay, bx, by)
 	return (dx * dx + dy * dy) ^ 0.5
 end
 
+-- The key of an On the way line in f.ways and f.onTheWay: quest, step, objective and kind. Two objectives of one quest
+-- in one step are two lines: keyed without the objective, one line's yards met the other line's place on the way (the
+-- Elwynn Harvester Gyrostabilizer beside the player and its other camp 225 yd off the route).
+function SCN.lineKey(v)
+	return tostring(v.quest or "?") .. ":" .. tostring(v.step) .. ":" .. tostring(v.index or "-") .. ":" .. tostring(v.here)
+end
+
 -- A small repeatable random generator (no math.random: the seed must give the same list everywhere).
 local function rng(seed)
 	local s = seed % 2147483647
@@ -358,7 +365,7 @@ local function sample(S)
 		-- Every line's place on the way, hidden rows too (Autopilot leaves a line off the route out of the rows), by line.
 		f.ways = {}
 		for _, v in ipairs(E.GetWhileHereList(true)) do
-			f.ways[tostring(v.quest or "?") .. ":" .. tostring(v.step) .. ":" .. tostring(v.here)] = v.way or "none"
+			f.ways[SCN.lineKey(v)] = v.way or "none"
 		end
 		-- Each objective line whose camp, the one its row measures to (the row's yards reach its centre), lies all but on the
 		-- straight way to where the arrow leads, measured here with plain geometry and not by the planner: the yards the
@@ -384,7 +391,7 @@ local function sample(S)
 					if not worst or extra > worst then worst = extra end
 				end
 			end
-			if worst then f.onTheWay[tostring(v.quest or "?") .. ":" .. tostring(v.step) .. ":" .. tostring(v.here)] = worst end
+			if worst then f.onTheWay[SCN.lineKey(v)] = worst end
 		end
 	end
 	-- Why the arrow that takes nearby objectives last took or let go of a line (the Course's log).

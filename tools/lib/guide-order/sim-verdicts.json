@@ -1,9 +1,37 @@
 {
 	"about": "Scenario simulator verdicts (engine_guide_order_sim probe, 2026-11-28). A guide is kept when the overlay is never slower with the guide order or Fastest XP and faster in one. The tool writes only kept guides. Rerun the probe and update this list when the data changes. The simulator player takes the pick-up lines of a later guide that the arrow leads to, so every arm plays to the end of the guide.",
 	"keep": {
+		"forever/alliance/30-40/03-ashenvale": {
+			"guide": -38,
+			"fastest": -38
+		},
+		"forever/alliance/30-40/04-stranglethorn-vale": {
+			"guide": -36,
+			"fastest": -39
+		},
+		"forever/alliance/40-50/02-badlands": {
+			"guide": -193,
+			"fastest": -62
+		},
+		"forever/alliance/nightelf/01-teldrassil": {
+			"guide": -61,
+			"fastest": -144
+		},
+		"forever/horde/07-ashenvale": {
+			"guide": -71,
+			"fastest": -10
+		},
+		"forever/horde/50-60/02-felwood": {
+			"guide": -435,
+			"fastest": -903
+		},
 		"forever/horde/orc/01-durotar": {
 			"guide": -57,
 			"fastest": -111
+		},
+		"forever/horde/tauren/01-mulgore": {
+			"guide": -159,
+			"fastest": -170
 		},
 		"forever/horde/troll/01-durotar": {
 			"guide": -74,

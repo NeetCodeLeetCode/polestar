@@ -164,6 +164,27 @@
 					"seconds": 69
 				}
 			]
+		},
+		"forever/horde/tauren/01-mulgore": {
+			"replace": false,
+			"sim": {
+				"mean": -92,
+				"worst": -92
+			},
+			"runs": [
+				{
+					"from": 7,
+					"order": [
+						8,
+						9,
+						7
+					],
+					"races": [
+						"Tauren"
+					],
+					"seconds": 131
+				}
+			]
 		}
 	}
 }

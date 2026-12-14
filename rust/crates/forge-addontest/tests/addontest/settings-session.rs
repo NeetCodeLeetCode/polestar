@@ -46,14 +46,19 @@ const FLOOR_MS: f64 = 0.3;
 // 10.8 / 1.5 a move and 0.14 / 1.1 closed after Cancel, Reset page with three settings off 24.6 / 588 and its
 // Undo 25.4 / 553, a profile switch 29.0 / 556, an Install page 3.5 / 72.6.
 const BUDGETS: &[(&str, f64, f64)] = &[
-	("open", 28.0, 112.0),
+	// 17.7 ms after the 0.5.0.1 merge (25.4 before: upstream's settings rework builds less on open): 23.0.
+	("open", 23.0, 112.0),
 	("close", FLOOR_MS, 2.0),
 	("select", 16.3, 59.0),
 	("scroll", FLOOR_MS, 2.0),
-	("search type", 38.5, 156.0),
-	("search clear", 16.8, 102.0),
+	// 36.7 ms on next before the 0.5.0.1 merge; 47.8 after it. Upstream's settings rework (search match spans, grouped
+	// search, Options.lua renderSearch and layoutSections) costs it, with no change in the fork's code. Its search
+	// clear went from 14.0 to 7.7 ms, and opening the window and a first page got faster too: 50.0 and 10.0.
+	("search type", 50.0, 156.0),
+	("search clear", 10.0, 102.0),
 	("toggle", 9.7, 37.0),
-	("dropdown open", 0.6, 3.2),
+	// 0.37 ms on next before the 0.5.0.1 merge; 0.78 after it (upstream's reworked dropdown menu): 1.0.
+	("dropdown open", 1.0, 3.2),
 	// 23 KiB until Grid size went from Guide to Look > Guide window (the pages ordered by the player's journey): the
 	// session's one dropdown is now Trackers' flight time format, 33.4 KiB a pick (as it was before), and a fifth.
 	("dropdown pick", 10.1, 40.0),
@@ -69,7 +74,9 @@ const BUDGETS: &[(&str, f64, f64)] = &[
 	("reset page", 96.5, 706.0),
 	("undo", 93.5, 664.0),
 	("profile switch", 92.1, 667.0),
-	("install page", 15.2, 87.0),
+	// 86.3 KiB on next before the 0.5.0.1 merge; 88.0 after it (upstream's Install pages): 90. Most other actions
+	// allocate less after it (open 97 to 28 KiB, a profile switch 607 to 475).
+	("install page", 15.2, 90.0),
 	("install close", FLOOR_MS, 2.0),
 	("path open", 2.4, 16.0),
 	("path close", FLOOR_MS, 2.0),
