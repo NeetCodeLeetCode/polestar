@@ -249,6 +249,7 @@ local CURATED = {
 		"hophopquest", "halo", "hearth",
 		"vellum", "lumen", "beacon", "aurora", "hairline",
 		"umbra", "waymark", "lanterns", "sheen", "atlas",
+		"tokyonight", -- the fork's Tokyo Night, with the other looks of before the curated lineup
 	},
 	upgrade = {
 		forever_craft = "forever",
@@ -2294,20 +2295,26 @@ function Fonts.drawAgain(set, boxes)
 	end
 end
 
-function Fonts.step()
+-- Each start is a generation of its own: a pass a later start replaced does nothing when its timer runs.
+Fonts.gen = 0
+function Fonts.step(gen)
+	if gen ~= Fonts.gen then return end
 	local i = Fonts.at
 	if not i then return end
 	local gap = Fonts.SETTLE[i + 1] and Fonts.SETTLE[i + 1] - Fonts.SETTLE[i]
 	Fonts.at = gap and i + 1 or nil
-	if gap then ns.After(gap, Fonts.step) end
+	if gap then ns.After(gap, function() Fonts.step(gen) end) end
 	Fonts.drawAgain(Fonts.faced)
 end
 
+-- A new trigger while the passes run starts them over from the first, at once: a face first used 3 s in
+-- draws a frame later, not at the pass the old start had due 7 s on.
 function Fonts.settle()
 	if not (C_Timer and C_Timer.After) then return end
-	local running = Fonts.at ~= nil
+	Fonts.gen = Fonts.gen + 1
+	local gen = Fonts.gen
 	Fonts.at = 1
-	if not running then ns.After(Fonts.SETTLE[1], Fonts.step) end
+	ns.After(Fonts.SETTLE[1], function() Fonts.step(gen) end)
 end
 
 -- A string took `path` (Theme.SetFace): kept while the face is an addon's.

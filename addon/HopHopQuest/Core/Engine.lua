@@ -10050,7 +10050,8 @@ function Own.pointFields(s, fields)
 		local goal = step.goals[g]
 		local count = tonumber(goal.count) or 1
 		local manySpots = goal.spots and #goal.spots > 3
-		local d, dl = Own.fieldDistance(goal, c, px, py, top)
+		-- The named rule (#5933) weighs how far each place is, not the walk inside its camp.
+		local d, dl = Own.fieldDistance(goal, c, px, py, top, nil, true)
 		if goal.t ~= "level" and count <= 1 and not goal.spread and not manySpots then
 			if d then
 				named = named or {}
@@ -10146,8 +10147,9 @@ end
 -- whose mobs are at most `top` levels (its `lvl`, else the goal's; one with
 -- neither counts; nil without one, or with top nil). Places left after a
 -- dwell (Spots.isLeft) do not count: a goal with every place left measures
--- nil, so another field goal of the step takes over.
-function Own.fieldDistance(goal, c, px, py, top, centre)
+-- nil, so another field goal of the step takes over. The yards hold the walk in the camp (Spots.campYards) and its
+-- way in (Spots.entry), unless `bare`: the plain yards to the nearest area, for a rule about how far a place is.
+function Own.fieldDistance(goal, c, px, py, top, centre, bare)
 	local now, places = GetTime(), false
 	local units = goal.spots and Spots.campUnits(goal) or 0
 	-- Per kind (every spot; spots at the player's level): the soonest done and the nearest, then Spots.entry.
@@ -10159,6 +10161,7 @@ function Own.fieldDistance(goal, c, px, py, top, centre)
 	end
 	local function value(r)
 		if not r.s then return nil end
+		if bare then return r.nd end
 		local s = Spots.entry(goal, r.n, r.nd, r.s, r.d)
 		if s == r.s then return r.k end
 		return r.nd + Spots.campYards(goal, s, units)
@@ -14946,6 +14949,9 @@ Own.logSnapTickedN = 0
 Own.bagSnap = {}
 Own.bagSnapGuide = nil
 Own.hereQuests = {}
+-- Quests the level rule held back at the last build (Own.hereReach: none of their mobs dead yet): their first kill
+-- builds the candidates again, so the started work gets its line.
+Own.hereLevelHeld = {}
 Own.hereQdbLoaded = nil
 Own.hereCodexLoaded = nil
 Own.hereDungeonsList = nil
@@ -15270,7 +15276,7 @@ local function evaluate(now, fromFlush)
 		Own.hereDirty = true
 	elseif not Own.hereDirty and logTicked then
 		for i = 1, Own.logSnapTickedN do
-			if Own.hereQuests[Own.logSnapTicked[i]] then
+			if Own.hereQuests[Own.logSnapTicked[i]] or Own.hereLevelHeld[Own.logSnapTicked[i]] then
 				Own.hereDirty = true
 				break
 			end
@@ -19873,7 +19879,9 @@ end
 -- disagreement is kept for the routing report (Engine.OfferDisagreements). -> why | nil
 Own.offerWhy = {} -- who .. ":" .. quest -> { quest, stamp, why, who }
 function Own.offerCheck(q, who)
-	local stamp = Own.logStamp .. ":" .. tostring(player and player.level) -- the rule reads the log and the level
+	-- The rule reads the log, the level and the Codex: one loaded later (its pack loads on demand) asks again.
+	local X = ns.Codex
+	local stamp = Own.logStamp .. ":" .. tostring(player and player.level) .. ":" .. tostring(X and X.IsLoaded and X.IsLoaded() or false)
 	local key = who .. ":" .. q
 	local e = Own.offerWhy[key]
 	if not (e and e.stamp == stamp) then
@@ -19962,7 +19970,10 @@ function Own.hereFits(s, g, goal, live, shown, nearTo)
 	if t == "interact" and not Own.hereCarries(q) then return nil end
 	if Own.hereAfterOwn(s, g, q) then return nil end
 	local started = (cur or 0) > 0
-	if not Own.hereLevelOk(goal, Own.hereReach(started)) then return nil end
+	if not Own.hereLevelOk(goal, Own.hereReach(started)) then
+		if not started then Own.hereLevelHeld[q] = true end
+		return nil
+	end
 	local wait = Own.waitForHuntPartner(s, goal, live, nearTo)
 	if wait == true then return nil end
 	local left = (max or goal.count or 1) - (cur or 0)
@@ -20509,6 +20520,7 @@ end
 function Own.hereBuild()
 	Own.hereDirty = false
 	Own.hereOwed = false
+	for k in pairs(Own.hereLevelHeld) do Own.hereLevelHeld[k] = nil end
 	local Q, X = ns.QuestDB, ns.Codex
 	Own.hereQdbLoaded = (Q and Q.IsLoaded and Q.IsLoaded()) and true or false
 	Own.hereCodexLoaded = (X and X.IsLoaded and X.IsLoaded()) and true or false

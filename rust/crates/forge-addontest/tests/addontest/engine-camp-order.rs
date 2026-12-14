@@ -42,17 +42,17 @@ end
 #[test]
 fn a_picked_goal_keeps_only_its_primary_camps_and_no_other_goal_changes() {
 	let check = r#"
-local ears, lashtail = find("collect", 189), find("kill", 195)
+local raptors, ears = find("kill", 194), find("collect", 189)
 local mine = false
 for _, a in ipairs(HopHopQuest.CampOrder.Applied()) do if a.id == id then mine = true end end
-emit({ ears = camps(ears).own, otherAlt = camps(lashtail).alt, otherOwn = #camps(lashtail).own, applied = #HopHopQuest.CampOrder.Applied(), mine = mine })"#;
+emit({ raptors = camps(raptors).own, otherAlt = camps(ears).alt, otherOwn = #camps(ears).own, applied = #HopHopQuest.CampOrder.Applied(), mine = mine })"#;
 	let on = run("", check);
-	assert_eq!(on["ears"], json!(["24.6,12.7", "24.9,10.4"]), "{on}");
+	assert_eq!(on["raptors"], json!(["24.2,15.8", "26.6,16.8"]), "{on}");
 	assert_eq!(on["mine"], true, "{on}");
 	let off = run("campOrder = false", check);
-	assert!(off["ears"].as_array().unwrap().len() > 2, "{off}");
+	assert!(off["raptors"].as_array().unwrap().len() > 2, "{off}");
 	assert_eq!(off["applied"], 0, "{off}");
-	// Lashtail Raptors are not picked: their camps are the same either way.
+	// Bloodscalp Ears are not picked since 0.5 rebuilt their camps: they are the same either way.
 	assert_eq!((&on["otherAlt"], &on["otherOwn"]), (&off["otherAlt"], &off["otherOwn"]), "{on} {off}");
 	let plus_off = run("guideOrder = false", check);
 	assert_eq!(plus_off["applied"], 0, "{plus_off}");
@@ -84,10 +84,10 @@ fn a_guard_that_no_longer_matches_keeps_every_camp() {
 HopHopQuest.Set("fork.campOrder", true)
 HopHopQuest.CampOrderData[id] = HopHopQuest.CampOrderData[id]:gsub("([kc]%d+,%d+,)%d+", "%11")
 local n = HopHopQuest.CampOrder.Apply(def, steps)
-emit({ n = n, ears = #camps(find("collect", 189)).own })"#,
+emit({ n = n, raptors = #camps(find("kill", 194)).own })"#,
 	);
 	assert_eq!(out["n"], 0, "{out}");
-	assert!(out["ears"].as_i64().unwrap() > 2, "{out}");
+	assert!(out["raptors"].as_i64().unwrap() > 2, "{out}");
 }
 
 #[test]
@@ -95,14 +95,14 @@ fn a_primary_camp_left_empty_is_noted_for_the_report_and_others_are_not() {
 	let out = run(
 		"",
 		r#"
-local ears = find("collect", 189)
+local raptors = find("kill", 194)
 local own, other
-for _, s in ipairs(ears.spots) do if s.alt then other = other or s else own = own or s end end
-local a = HopHopQuest.CampOrder.NoteDry(ears, own, 150)
-local b = HopHopQuest.CampOrder.NoteDry(ears, other, 150)
-local c = HopHopQuest.CampOrder.NoteDry(find("collect", 605), own, 150)
+for _, s in ipairs(raptors.spots) do if s.alt then other = other or s else own = own or s end end
+local a = HopHopQuest.CampOrder.NoteDry(raptors, own, 150)
+local b = HopHopQuest.CampOrder.NoteDry(raptors, other, 150)
+local c = HopHopQuest.CampOrder.NoteDry(find("collect", 189), own, 150)
 local d = HopHopQuest.CampOrder.Dry()[1]
 emit({ a = a, b = b, c = c, key = d.key, seconds = d.seconds })"#,
 	);
-	assert_eq!(out, json!({ "a": true, "b": false, "c": false, "key": "collect:189:1", "seconds": 150 }));
+	assert_eq!(out, json!({ "a": true, "b": false, "c": false, "key": "kill:194:1", "seconds": 150 }));
 }

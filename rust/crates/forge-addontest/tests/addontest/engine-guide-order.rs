@@ -5,7 +5,8 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
-const GUIDE: &str = "forever/horde/40-50/04-tanaris";
+// A guide the Plus guide still moves steps in (0.5 rebuilt Tanaris, whose runs went).
+const GUIDE: &str = "forever/horde/orc/01-durotar";
 
 // Reads the guide for a character of `race`. `fork` is the body of the saved fork table. `check` is Lua that emits
 // one table. The guide is read in with the switch as `fork` has it; `written` is a copy of the guide's steps as

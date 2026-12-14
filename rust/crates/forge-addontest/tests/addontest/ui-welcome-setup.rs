@@ -490,7 +490,7 @@ fn a_new_account_starts_on_aurora_and_an_account_hophopquest_knew_keeps_its_look
 	let new = run_with(AURORA_INSTALLED, None, "");
 	assert_eq!(new, json!({ "skin": "aurora", "done": true }));
 	let known = seen_account(AURORA_INSTALLED, "");
-	assert_eq!(known, json!({ "skin": "hophopquest", "done": true }), "the house style stays");
+	assert_eq!(known, json!({ "skin": "celestial", "done": true }), "nothing is written: the default look (Celestial since 0.5) stays");
 	let picked = run_with(AURORA_INSTALLED, Some("HopHopQuestDB = { schema = 1, settings = { ui = { skin = \"halo\" } }, welcomeSeen = 1 }\nHopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"), "");
 	assert_eq!(picked, json!({ "skin": "halo", "done": true }), "a pick is never replaced");
 	let missing = run_with(
@@ -500,5 +500,5 @@ fn a_new_account_starts_on_aurora_and_an_account_hophopquest_knew_keeps_its_look
 		None,
 		"",
 	);
-	assert_eq!(missing, json!({ "skin": "hophopquest", "done": true }), "no Aurora installed, nothing written");
+	assert_eq!(missing, json!({ "skin": "celestial", "done": true }), "no Aurora installed, nothing written: the default look stays");
 }

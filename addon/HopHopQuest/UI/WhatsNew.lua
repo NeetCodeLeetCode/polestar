@@ -996,7 +996,9 @@ local function layoutFooter(K, interactive, hasSection)
 	W.SetButtonText(F.GuideList, L["Open the guide list"])
 	local last = not interactive or activeTab >= #TABS
 	F.GotIt.psPrimary = last
-	if Theme.Repaint then Theme.Repaint(F.GotIt) end
+	-- The label's colour goes with the ground: W.RepaintButton repaints both (Theme.Repaint alone left the accent's
+	-- text colour on a plain ground).
+	if W.RepaintButton then W.RepaintButton(F.GotIt) elseif Theme.Repaint then Theme.Repaint(F.GotIt) end
 	if not interactive then
 		F.Next:Hide()
 		F.Back:Hide()

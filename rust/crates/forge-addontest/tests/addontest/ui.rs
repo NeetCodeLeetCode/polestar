@@ -2044,7 +2044,7 @@ fn the_header_menu_picker_new_tab_compact_transparent_lock_destructive_items_ask
 	.remove(0);
 	assert_eq!(
 		out["items"],
-		json!(["All steps", "Choose guide", "Go to\u{2026}", "Open in new tab", "Quick settings", "Settings", "Reset guide progress", "Reset everything"]),
+		json!(["All steps", "Choose guide", "Go to\u{2026}", "Open in new tab", "Clear routing report", "Copy routing report", "Quick settings", "Settings", "Reset from here", "Reset everything"]),
 		"each group A to Z; Skip, the bug and Lookup are in the header, so not in the menu; Go to\u{2026} and All steps, its header button not showing here, are; nothing to hand in, nothing to clean and the default size leave out their rows"
 	);
 	assert_eq!(out["bar"], json!(["Compact mode", "Super compact", "Transparent", "Lock window", "Pause"]), "the window's toggles are the bar on top");
@@ -2122,7 +2122,7 @@ fn the_guide_menu_keeps_the_rows_in_use_and_puts_the_rest_on_a_more_page() {
 	.remove(0);
 	assert_eq!(
 		out["closed"],
-		json!(["Choose guide", "Open in new tab", "Go to\u{2026}", "All steps", "Sync with my quests", "Recalibrate the arrow", "Quick settings", "Settings", "More"]),
+		json!(["All steps", "Choose guide", "Go to\u{2026}", "Open in new tab", "Recalibrate the arrow", "Sync with my quests", "Quick settings", "Settings", "More"]),
 		"the rows in use stay, Sync and Recalibrate with them; the rest is one More row, and no greyed hand-in row"
 	);
 	let page = joined(&out["page"]);

@@ -3493,7 +3493,7 @@ WEL.Kit = {
 	layGroup = layGroup, toggleRow = toggleRow, layRows = layRows, keepLine = keepLine,
 	Full = function() return full end,
 	First = function() return not accountSeen() end, -- this is the account's first Install: no close has set its flag yet
-	Render = function() if F and F:IsShown() then render() end end,
+	Render = function() if F and F:IsShown() then WEL._render() end end,
 }
 
 -- The page shown: its key, its place and the number of pages, its title.

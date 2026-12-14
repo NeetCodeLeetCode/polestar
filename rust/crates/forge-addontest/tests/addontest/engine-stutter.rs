@@ -298,10 +298,10 @@ fn the_while_here_build_reads_the_quest_log_once() {
 		),
 	);
 	// Base: 7 reads of the log over the update. An unchanged QUEST_LOG_UPDATE skips hereBuild (2 reads);
-	// a real hereBuild (triggered here by ZONE_CHANGED_NEW_AREA) still reads the log once per pass (3 reads), and the
-	// quest timeline (Core/QuestTimeline.lua, fork) reads it once more after the burst settles, for its diff of the
-	// objectives.
-	assert_eq!(out, json!({ "noopReads": 2, "reads": 4, "step": 1, "lines": 3 }));
+	// a real hereBuild (triggered here by ZONE_CHANGED_NEW_AREA) still reads the log once per pass (3 reads). The
+	// quest timeline (Core/QuestTimeline.lua, fork) reads it once more after each burst settles, for its diff of the
+	// objectives: 3 and 4.
+	assert_eq!(out, json!({ "noopReads": 3, "reads": 4, "step": 1, "lines": 3 }));
 }
 
 // Background tabs and While-here candidate scans wait during combat (Compat.InCombat),

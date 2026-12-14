@@ -272,10 +272,16 @@ table.insert(K.Pages, 3, {
 
 -- The maintainer's mode page (Full Mode or Lite Mode, UI/Welcome.lua "mode") stays out while this page shows: Install asks
 -- one mode question. Lite Mode stays in Settings and /hophopquest lite.
+local function setupListed()
+	for _, pg in ipairs(K.Pages) do
+		if pg.key == WS.KEY then return true end
+	end
+	return false
+end
 for _, pg in ipairs(K.Pages) do
 	if pg.key == "mode" then
 		local theirs = pg.shown
-		pg.shown = function() return not visible() and (theirs == nil or theirs()) end
+		pg.shown = function() return not (visible() and setupListed()) and (theirs == nil or theirs()) end
 	end
 end
 

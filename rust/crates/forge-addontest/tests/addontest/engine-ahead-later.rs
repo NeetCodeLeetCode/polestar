@@ -136,6 +136,8 @@ fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_sta
 			if id == 9 or id == 7 then return { id = id, title = "Shut", minLevel = 1, pre = { 77 } } end
 			return CQ and CQ(id) or nil
 		end
+		-- The Codex pack loads (on demand, after login): the candidates and the offer rule read it again.
+		HopHopQuest.Codex.IsLoaded = function() return true end
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
 		local said = {}

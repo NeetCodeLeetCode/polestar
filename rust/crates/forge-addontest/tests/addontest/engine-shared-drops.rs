@@ -235,7 +235,9 @@ fn the_report_keeps_the_quest_the_level_rule_holds_back_and_says_why_then_shows_
 	assert!(before.contains("no line: its mobs are level 8") && before.contains("none of them is dead yet"), "the row says why: {before}");
 	assert!(!out[0][1].as_str().unwrap().contains("-4:962001"), "no line before a kill: {:?}", out[0]);
 	let after = out[1][0].as_str().unwrap();
-	assert!(after.contains("shown"), "after a kill the line is shown: {after}");
+	// Since 0.5 one line stands for a quest a later step of the guide works: that step's line, not a second one.
+	assert!(after.contains("shown") || after.contains("that step's line stands for it"), "after a kill the line is shown: {after}");
+	assert!(!out[0][1].as_str().unwrap().contains("2:1"), "no line of the later step before a kill: {:?}", out[0]);
 	assert!(out[1][1].as_str().unwrap().contains("2:1"), "the later step's line is a row: {:?}", out[1]);
 }
 

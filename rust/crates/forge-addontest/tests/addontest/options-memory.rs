@@ -68,15 +68,19 @@ const LOGIN_BASE: f64 = 11003.0;
 // The maintainer's 0.4.5.2 release (Gear/SpecData.lua grew by 40 KB for the Dungeon, Questing and Healing weight modes,
 // plus the escort id list and the 0.4.4 Forever look) adds about 233 KiB (19,021 to 19,254 at one local path). The
 // budget moves to 19,340, a margin of the same size as before.
-const LOGIN: f64 = 19340.0;
+// The maintainer's 0.5.0.1 release (the gear score and stat weights gone, Lite Mode, Super compact, 18 curated looks,
+// rebuilt guides) takes the login to 18,813 at one local path. The budget moves down to 18,900, a margin of the same size.
+const LOGIN: f64 = 18900.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger
 // figure plus 3 %.
-const LOADED: f64 = 2815.0;
-const OPENED: f64 = 4646.0;
-// The 0.4.5 merge (Group Finder and Sounds pages, their budget 7,762) took the peak to 6,096 at one local path: 6,150.
-const PEAK: f64 = 6150.0;
+// The 0.5.0.1 merge (Lite Mode's Mode cards, the curated look picker, the Compact and Super compact sections; their
+// budgets 3,587, 5,807 and 7,762) took the figures to 3,035 loaded, 5,266 opened and 6,627 peak at one local path.
+// Each budget is that figure plus 3 %.
+const LOADED: f64 = 3126.0;
+const OPENED: f64 = 5424.0;
+const PEAK: f64 = 6826.0;
 
 fn n(v: &Value) -> f64 {
 	v.as_f64().unwrap_or_else(|| panic!("not a number: {v}"))

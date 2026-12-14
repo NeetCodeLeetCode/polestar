@@ -120,7 +120,7 @@ fn with_atlas_installed_the_page_comes_right_before_the_look_page_with_standard_
 	assert_eq!(out["owns"], true);
 	assert_eq!(out["page"], "layout");
 	assert_eq!(out["title"], "Pick a window layout");
-	assert_eq!(out["names"], json!(["Standard (default)", "Atlas (Beta)"]));
+	assert_eq!(out["names"], json!(["Standard (default)", "Atlas"]));
 	assert_eq!(out["picked"], "Standard (default)");
 	assert_eq!(out["choice"], false);
 	assert_eq!(
@@ -139,22 +139,22 @@ fn a_click_writes_the_layout_through_theme_set_layout_and_right_click_puts_stand
 		stub.advance(3)
 		Wel.Show("layout")
 		local r = {}
-		card("Atlas (Beta)"):Click()
+		card("Atlas"):Click()
 		r.atlas = { HopHopQuest.Get("ui.layout") or false, T.LayoutId() or false, picked() }
 		card("Standard (default)"):Click()
 		r.standard = { HopHopQuest.Get("ui.layout") or false, T.LayoutId() or false, picked() }
-		card("Atlas (Beta)"):Click()
-		card("Atlas (Beta)"):Click("RightButton")
+		card("Atlas"):Click()
+		card("Atlas"):Click("RightButton")
 		r.right = { HopHopQuest.Get("ui.layout") or false, picked() }
 		-- A change made elsewhere (Settings, What's new) moves the mark.
 		T.SetLayout("atlas")
 		r.elsewhere = picked()
 		emit(r)"#,
 	);
-	assert_eq!(out["atlas"], json!(["atlas", "atlas", "Atlas (Beta)"]));
+	assert_eq!(out["atlas"], json!(["atlas", "atlas", "Atlas"]));
 	assert_eq!(out["standard"], json!([false, false, "Standard (default)"]));
 	assert_eq!(out["right"], json!([false, "Standard (default)"]), "right-click: the default");
-	assert_eq!(out["elsewhere"], "Atlas (Beta)");
+	assert_eq!(out["elsewhere"], "Atlas");
 }
 
 // Each picture is the real window drawn in that layout with the sample's On the way rows: under Standard the block is
@@ -183,7 +183,7 @@ fn each_card_draws_the_window_in_its_layout_with_the_on_the_way_block_filled() {
 		emit(r)"#,
 	);
 	assert_eq!(out["drawn"]["Standard (default)"], json!([true, true, 2, false, true]), "Standard: the block is a panel of the window: {out}");
-	assert_eq!(out["drawn"]["Atlas (Beta)"], json!([true, true, 2, true, true]), "Atlas: the block is a card over the window's top: {out}");
+	assert_eq!(out["drawn"]["Atlas"], json!([true, true, 2, true, true]), "Atlas: the block is a card over the window's top: {out}");
 	assert_eq!(out["inUse"], false, "drawing the pictures changes no setting");
 }
 
