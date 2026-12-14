@@ -22,6 +22,11 @@
       "note": "the maintainer repository: issue, release and raw file links"
     },
     {
+      "id": "upstream-org-repo",
+      "pattern": "Polestar-Guides\\\\?/polestar",
+      "note": "the maintainer repositories under their new owner: the addon and the separate arcade addon"
+    },
+    {
       "id": "repo-issue-ref",
       "pattern": "polestar(?=#\\d)",
       "note": "a repository issue reference such as the upstream slug and #6, written without the owner"
