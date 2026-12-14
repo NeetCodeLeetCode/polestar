@@ -22,7 +22,7 @@
 ## Author: HopHopQuest
 ## X-License: GPL-3.0-only
 ## X-Website: https://github.com/fitzforge/polestar
-## Version: 0.4.5.2
+## Version: 0.5.0.1
 ## X-Build: dev
 ## X-Build-Number: dev
 ## Category: HopHopQuest
@@ -48,6 +48,7 @@ UI\UI.xml
 Rares\Rares.xml
 Talents\Talents.xml
 Alts\Alts.xml
+GroupFinder\GroupFinder.xml
 Experimental\Pack.lua
 Experimental\MapFrames.lua
 Experimental\Guides.lua

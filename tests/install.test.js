@@ -95,10 +95,10 @@ test('--dest copies only the HopHopQuest folders, replacing old copies and leavi
 test('install removes the folders 0.4.3 folded into others and leaves another skin addon alone', async () => {
 	const src = compiledAddons();
 	const dest = liveAddOns();
-	fakeAddons(dest, ['HopHopQuest_Looks', 'HopHopQuest_Skin_Vellum', 'HopHopQuest_Guides_Orc', 'HopHopQuest_Experimental', 'HopHopQuest_Skin_Example', 'HopHopQuest_Skin_Joes']);
+	fakeAddons(dest, ['HopHopQuest_Looks', 'HopHopQuest_Skin_Vellum', 'HopHopQuest_Guides_Orc', 'HopHopQuest_Experimental', 'HopHopQuest_GroupFinder', 'HopHopQuest_Skin_Example', 'HopHopQuest_Skin_Joes']);
 	const dry = await quiet(() => install.run(['--dest', dest, '--addons', src, '--dry-run'], {}));
 	assert.equal(dry.result, 0, dry.out);
-	assert.match(dry.out, /would remove HopHopQuest_Looks \(inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins since 0\.4\.3\)/);
+	assert.match(dry.out, /would remove HopHopQuest_Looks \(now inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins\)/);
 	assert.ok(fs.existsSync(path.join(dest, 'HopHopQuest_Looks')), 'a dry run removes nothing');
 	const { result, out } = await quiet(() => install.run(['--dest', dest, '--addons', src], {}));
 	assert.equal(result, 0, out);
@@ -117,6 +117,29 @@ test('--link symlinks the folders, and a later copy replaces the links without t
 	assert.ok(fs.lstatSync(path.join(dest, 'HopHopQuest')).isDirectory());
 	assert.ok(fs.existsSync(path.join(src, 'HopHopQuest', 'HopHopQuest.toc')), 'source survives replacing its link');
 	assert.ok(fs.lstatSync(path.join(dest, 'HopHopQuest_Recorder')).isSymbolicLink(), 'not reinstalled without --recorder');
+});
+
+test('--arcade installs HopHopQuest_Arcade only on request, and tells how to init the submodule when missing', async () => {
+	const src = compiledAddons();
+	const dest = liveAddOns();
+	// Missing / uninitialized submodule: clear error with git submodule update --init.
+	const missing = await quiet(() => install.run(['--dest', dest, '--addons', src, '--arcade'], {}));
+	assert.equal(missing.result, 1, missing.out);
+	assert.match(missing.out, /HopHopQuest_Arcade\.toc/);
+	assert.match(missing.out, /git submodule update --init/);
+	// Present in addon/: skipped by default, installed with --arcade.
+	fakeAddons(src, ['HopHopQuest_Arcade']);
+	fs.writeFileSync(path.join(src, 'HopHopQuest_Arcade', '.git'), 'gitdir: ../../.git/modules/addon/HopHopQuest_Arcade\n');
+	const without = await quiet(() => install.run(['--dest', dest, '--addons', src], {}));
+	assert.equal(without.result, 0, without.out);
+	assert.equal(fs.existsSync(path.join(dest, 'HopHopQuest_Arcade')), false, 'arcade only on request');
+	const dry = await quiet(() => install.run(['--dest', dest, '--addons', src, '--dry-run', '--arcade'], {}));
+	assert.equal(dry.result, 0, dry.out);
+	assert.match(dry.out, /would add HopHopQuest_Arcade/);
+	const withArcade = await quiet(() => install.run(['--dest', dest, '--addons', src, '--arcade'], {}));
+	assert.equal(withArcade.result, 0, withArcade.out);
+	assert.ok(fs.existsSync(path.join(dest, 'HopHopQuest_Arcade', 'HopHopQuest_Arcade.toc')));
+	assert.equal(fs.existsSync(path.join(dest, 'HopHopQuest_Arcade', '.git')), false, 'submodule .git file is not copied');
 });
 
 test('$WOW_FOREVER_ADDONS is used when --dest is absent; --dest wins over it', async () => {

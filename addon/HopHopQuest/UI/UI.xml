@@ -15,6 +15,7 @@
 	<Script file="GuideFrameTabStyles.lua"/>
 	<Script file="GuideFrameBanner.lua"/>
 	<Script file="GuideFrameHere.lua"/>
+	<Script file="GuideFramePill.lua"/>
 	<Script file="GuideFrameRegions.lua"/>
 	<Script file="GuideFrameKindCraft.lua"/>
 	<Script file="GuideFrameLayout.lua"/>
@@ -61,6 +62,7 @@
 	<Script file="FreeMode.lua"/>
 	<Script file="RouteChoice.lua"/>
 	<Script file="GuideEnd.lua"/>
+	<Script file="Mode.lua"/>
 	<Script file="Welcome.lua"/>
 	<Script file="WelcomeSetup.lua"/>
 	<Script file="NewAccountSkin.lua"/>
@@ -76,8 +78,6 @@
 	<Script file="QuestRoom.lua"/>
 	<Script file="QuestItemRoom.lua"/>
 	<Script file="Upgrades.lua"/>
-	<Script file="GearScales.lua"/>
-	<Script file="GearAdjust.lua"/>
 	<Script file="Report.lua"/>
 	<Script file="RoutingReportFormat.lua"/>
 	<Script file="RoutingReport.lua"/>

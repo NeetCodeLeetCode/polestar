@@ -15,7 +15,11 @@ has every release command):
 |---|---|
 | `HopHopQuest-<version>.zip` | `HopHopQuest` (with `LICENSE` and a player `README.txt`), `HopHopQuest_Guides`, always `HopHopQuest_Nav` (HopHopQuest's walking router, started from Shortest Path Forever by Cillian Berragan, and HopHopQuest's walking maps with `PACK.json`, its own GPL-3.0-or-later `LICENSE` and `CREDITS.md`; `forge nav check` must pass), `HopHopQuest_QuestDB` / `HopHopQuest_ItemDB` when built, and always `HopHopQuest_Codex` (with its `LICENSE-DATA.txt`) |
 | `HopHopQuest_Recorder-<version>.zip` | `HopHopQuest_Recorder` (optional, with `LICENSE`) |
-| `SHA256SUMS` | checksums of both zips, in the format `sha256sum -c` reads |
+| `SHA256SUMS` | checksums of all written zips, in the format `sha256sum -c` reads |
+
+`HopHopQuest_Arcade` is a separate optional addon in its own repository
+(`Polestar-Guides/polestar-arcade`) with its own releases; HopHopQuest's release
+does not build or ship it.
 
 Addon folders sit at the top level of each zip, so a player (or an addon
 manager) extracts straight into `Interface/AddOns/`. The zips are
@@ -30,7 +34,9 @@ pack folder (`<pack>/dist/<folder>-<version>.zip`, version from its
 
 The version lives in `package.json`, in `guides/pack.json` (the manifest of
 our guides' pack: `forge guide compile` writes its version into `HopHopQuest_Guides.toc`)
-and in the `## Version` line of every addon TOC. One command sets them all:
+and in the `## Version` line of every HopHopQuest addon TOC (`HopHopQuest_Arcade` is
+a submodule of its own repository with its own versions, so it is skipped). One
+command sets them all:
 
 ```sh
 forge release version            # print it; exit 1 if guides/pack.json or a TOC disagrees
@@ -72,16 +78,24 @@ to.
 ## After merging contributor PRs
 
 Contributors edit source files and run only the tests for what they changed.
-They do not compile `Guides.lua`, regenerate the UI previews, sync locale
-files or rebuild the textures. After merging a PR that touches any of those
-sources, run:
+For guide changes, contributors with reference data (`data/forever`) run
+`forge i18n guides sync` and `forge guide compile` and commit the output in
+the same pull request; if a contributor lacks reference data, they say so in
+the PR and a maintainer pushes the compile before merging (or runs `regen`
+after merge). Contributors do not commit UI previews (only `picker-packs.svg`
+and `options-packs.svg` are tracked; the rest of `docs/preview/*.svg` is
+gitignored), interface locale files (`addon/HopHopQuest_<locale>/Interface.lua`) or rebuilt
+textures (`addon/HopHopQuest/Media/*.tga`) unless changing their generator. After
+merging a PR that touches any of those sources — or a guide PR that lacked
+reference data — run:
 
 ```sh
 node tools/hophopquest.js regen
 ```
 
 This runs `compile + i18n sync + preview + media` in order. Pass
-`--no-<step>` to skip one you know is unaffected. `compile` needs the
+`--no-<step>` to skip one you know is unaffected (for example `--no-compile`
+when the merged PR already compiled its guides). `compile` needs the
 reference data (`data/forever`); the other three do not.
 
 Run `regen` once per merge or batch, then push the regenerated files on
@@ -408,7 +422,7 @@ version throughout.
 
    Then the reported-problems gate: every player-reported problem that was
    fixed stays fixed. It runs the tests `tests/reported-gate.json` names for
-   each confirmed report, the whole of `tests/guides-reported.test.js`, the
+   each confirmed report, the whole of `tests/guides-reported-*.test.js`, the
    judge's player-report seeds on the shipped guides and the danger gate
    (`tools/danger-gate.js`) on the candidate's calibrated level model, and
    names the reports whose tests fail:

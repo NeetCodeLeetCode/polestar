@@ -1,5 +1,5 @@
 //! A locale's state (stale keys, broken formats, a key set twice, a file Lua cannot load) and the
-//! shipped interface files (tests/i18n.test.js).
+//! shipped interface files.
 
 use crate::{hophopquest, mini_addon, root, shipped, write};
 use forge_guide::i18n_files::update_locale_text;

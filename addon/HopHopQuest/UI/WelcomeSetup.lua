@@ -270,6 +270,15 @@ table.insert(K.Pages, 3, {
 	title = function(P) return P.Hero.Title and P.Hero.Title:GetText() or "" end,
 })
 
+-- The maintainer's mode page (Full Mode or Lite Mode, UI/Welcome.lua "mode") stays out while this page shows: Install asks
+-- one mode question. Lite Mode stays in Settings and /hophopquest lite.
+for _, pg in ipairs(K.Pages) do
+	if pg.key == "mode" then
+		local theirs = pg.shown
+		pg.shown = function() return not visible() and (theirs == nil or theirs()) end
+	end
+end
+
 -- A setting changed anywhere (Autopilot writes many): the rows read it again.
 ns.On("SETTING_CHANGED", function()
 	for _, row in ipairs(rows or {}) do

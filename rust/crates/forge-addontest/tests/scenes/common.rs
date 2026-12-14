@@ -77,6 +77,9 @@ pub fn install(dir: &Path) -> Install {
 	if previous().as_deref() == Some(dir) {
 		all.retain(|n| dir.join(n).join(format!("{n}.toc")).exists());
 	}
+	if dir.join("HopHopQuest_Arcade/HopHopQuest_Arcade.toc").exists() {
+		all.push("HopHopQuest_Arcade".into());
+	}
 	if dir.join("HopHopQuest_Recorder/HopHopQuest_Recorder.toc").exists() {
 		all.push("HopHopQuest_Recorder".into());
 	}

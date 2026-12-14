@@ -33,9 +33,8 @@ pub fn stubs_dir() -> PathBuf {
 
 /// HopHopQuest's own load-on-demand addons besides the walking maps' parts, which [`run_addon`] loads from their
 /// TOC when the addon asks (C_AddOns.LoadAddOn): the quest-log modes (Free mode, the hand-in planner), settings window, our skins and layouts, Freedoom Arcade
-/// (the first Play), the ground trail (when it is turned on or its introduction opens), the group finder, and the session log (when its switch is on).
-pub const LOAD_ON_DEMAND: &[&str] =
-	&["HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Arcade", "HopHopQuest_GroundTrail", "HopHopQuest_GroupFinder", "HopHopQuest_SessionLog"];
+/// (the first Play), the ground trail (when it is turned on or its introduction opens), and the session log (when its switch is on).
+pub const LOAD_ON_DEMAND: &[&str] = &["HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Arcade", "HopHopQuest_GroundTrail", "HopHopQuest_SessionLog"];
 
 /// An addon to load, as the client loads it.
 #[derive(Clone, Debug)]
@@ -206,9 +205,8 @@ end"
 	// asks for one the first time it searches its continent), the settings window (HopHopQuest_Options:
 	// UI/OptionsLoader.lua asks for it the first time the settings open), our skins and layouts (HopHopQuest_Skins:
 	// Theme/SkinApi.lua, when one of them is wanted), Freedoom Arcade (HopHopQuest_Arcade: Maps/Arcade.lua, the
-	// first Play) the quest-log modes (HopHopQuest_FreeMode: Lookup/Free.lua or Lookup/Handins.lua, when one opens), the
-	// ground trail (HopHopQuest_GroundTrail: Nav/WorldTrail.lua, when it is turned on or its introduction opens) and the
-	// group finder (HopHopQuest_GroupFinder: Quests/GroupFinder.lua, at login while on or when turned on).
+	// first Play), the quest-log modes (HopHopQuest_FreeMode: Lookup/Free.lua or Lookup/Handins.lua, when one opens) and the
+	// ground trail (HopHopQuest_GroundTrail: Nav/WorldTrail.lua, when it is turned on or its introduction opens).
 	static PART_FILES: LazyLock<Result<Vec<(String, String)>, String>> = LazyLock::new(|| {
 		let names = forge_nav::pack::PARTS.iter().map(|(_, p)| *p).chain(LOAD_ON_DEMAND.iter().copied());
 		Ok(names

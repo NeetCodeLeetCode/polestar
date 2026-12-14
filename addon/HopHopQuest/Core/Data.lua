@@ -16,8 +16,8 @@
 --     (HopHopQuest_Guides, HopHopQuest_Codex, HopHopQuest_FreeMode, HopHopQuest_Options, the player's faction part) that are
 --     not installed, and "name version" for every HopHopQuest_* folder in the
 --     AddOns list, loaded or not, whose TOC version differs from HopHopQuest's
---     (HopHopQuest_Recorder, released on its own, left out; a folder or a
---     HopHopQuest without a version is unknown, never a mismatch).
+--     (HopHopQuest_Recorder and HopHopQuest_Arcade, released on their own, left out;
+--     a folder or a HopHopQuest without a version is unknown, never a mismatch).
 --     retired: the locale codes whose old folders, HopHopQuest_Guides_<locale>
 --     or HopHopQuest_Names_<locale> (before 0.3.0; the language folder
 --     HopHopQuest_<locale> replaced both), are still installed. HopHopQuest never
@@ -26,10 +26,11 @@
 --     (HopHopQuest_Nav_R<map>_<row>_<col>) are still installed; their maps are
 --     inside HopHopQuest_Nav_EK and HopHopQuest_Nav_Kalimdor since 0.4.2.1, and
 --     nothing loads them.
---     folded: the names of the folders 0.4.3 folded into others (#3507:
---     HopHopQuest_Looks, HopHopQuest_SkinAPI, HopHopQuest_TabStyles,
---     HopHopQuest_Experimental, our HopHopQuest_Skin_* and HopHopQuest_Layout_Atlas,
---     the HopHopQuest_Guides_<race> parts) still installed; nothing loads them.
+--     folded: the names of the folders folded into others (#3507 in 0.4.3 and
+--     HopHopQuest_GroupFinder: HopHopQuest_Looks, HopHopQuest_SkinAPI, HopHopQuest_TabStyles,
+--     HopHopQuest_Experimental, HopHopQuest_GroupFinder, our HopHopQuest_Skin_* and
+--     HopHopQuest_Layout_Atlas, the HopHopQuest_Guides_<race> parts) still installed;
+--     nothing loads them.
 --     At login a non-empty result prints one line saying to reinstall: a
 --     player who copied only some folders, or an old zip over a new one,
 --     finds out; the old folders get a line of their own saying to delete
@@ -113,30 +114,29 @@ end
 -- there (HopHopQuest_FreeMode, the quest-log modes, and HopHopQuest_Options load on demand but are part
 -- of every release); our skins and layouts (HopHopQuest_Skins: a player on none
 -- of them never loads it), the ground trail (HopHopQuest_GroundTrail: without it the
--- trail can't be turned on, and says so), the walking routes (HopHopQuest_Nav), Freedoom Arcade
--- (HopHopQuest_Arcade: without it there is no game to offer), the group finder
--- (HopHopQuest_GroupFinder: without it the finder can't be turned on), the
--- Language setting's early copy (HopHopQuest_Language: without it what loads
--- with the files stays in the client's language), quest and item
+-- trail can't be turned on, and says so), the walking routes (HopHopQuest_Nav),
+-- the Language setting's early copy (HopHopQuest_Language: without it what
+-- loads with the files stays in the client's language), quest and item
 -- packs and the language folder of the client's language (Names.PackName(),
 -- none in English) are optional (the arrow falls back to straight lines, the
 -- interface, names and guide texts to English; a
 -- source install may not build the packs), but when present they must be the
 -- same version.
-local COMPANIONS = { "HopHopQuest_Guides", "HopHopQuest_Codex", "HopHopQuest_FreeMode", "HopHopQuest_GroundTrail", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Nav", "HopHopQuest_Arcade", "HopHopQuest_GroupFinder", "HopHopQuest_Language", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB" }
+local COMPANIONS = { "HopHopQuest_Guides", "HopHopQuest_Codex", "HopHopQuest_FreeMode", "HopHopQuest_GroundTrail", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Nav", "HopHopQuest_Language", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB" }
 local REQUIRED = { HopHopQuest_Guides = true, HopHopQuest_Codex = true, HopHopQuest_FreeMode = true, HopHopQuest_Options = true }
 
--- The folders 0.4.3 folded into others (#3507): the game's looks, the Skin
--- API's checks, the tab styles and the experimental guides into HopHopQuest;
--- the race parts into their faction's HopHopQuest_Guides_Alliance and _Horde;
--- our skins and the Atlas layout into HopHopQuest_Skins. HopHopQuest never
--- loads them; one still installed gets a line saying to delete it.
+-- The folders folded into others (#3507 in 0.4.3, and HopHopQuest_GroupFinder):
+-- the game's looks, the Skin API's checks, the tab styles, the experimental
+-- guides and the group finder into HopHopQuest; the race parts into their
+-- faction's HopHopQuest_Guides_Alliance and _Horde; our skins and the Atlas
+-- layout into HopHopQuest_Skins. HopHopQuest never loads them; one still installed
+-- gets a line saying to delete it.
 local FOLDED = {}
-for _, name in ipairs({ "HopHopQuest_Looks", "HopHopQuest_SkinAPI", "HopHopQuest_TabStyles", "HopHopQuest_Experimental", "HopHopQuest_Layout_Atlas" }) do FOLDED[name] = true end
+for _, name in ipairs({ "HopHopQuest_Looks", "HopHopQuest_SkinAPI", "HopHopQuest_TabStyles", "HopHopQuest_Experimental", "HopHopQuest_Layout_Atlas", "HopHopQuest_GroupFinder" }) do FOLDED[name] = true end
 for _, skin in ipairs({ "Vellum", "Lumen", "Beacon", "Aurora", "Hairline", "Umbra", "Waymark", "Lanterns", "Sheen", "Atlas" }) do FOLDED["HopHopQuest_Skin_" .. skin] = true end
 for _, race in ipairs({ "Human", "Orc", "Dwarf", "NightElf", "Scourge", "Tauren", "Gnome", "Troll", "Skyborne" }) do FOLDED["HopHopQuest_Guides_" .. race] = true end
 
--- Is `name` one of the folders 0.4.3 folded into others?
+-- Is `name` one of the folders folded into others?
 function Data.Folded(name)
 	return FOLDED[name] == true
 end
@@ -195,11 +195,12 @@ local function retiredLocales()
 	return out
 end
 
--- Not ours to compare: the Recorder ships in a zip of its own and is updated
--- on its own, and so does a skin or layout addon (HopHopQuest_Skin_*,
--- HopHopQuest_Layout_*, docs/SKINS-API.md: the repository's example and any
--- skin or layout named after it).
-local SEPARATE = { HopHopQuest_Recorder = true }
+-- Not ours to compare: the Recorder and HopHopQuest Arcade ship and update on
+-- their own (Arcade lives in its own repository with its own version numbers),
+-- and so does a skin or layout addon (HopHopQuest_Skin_*, HopHopQuest_Layout_*,
+-- docs/SKINS-API.md: the repository's example and any skin or layout named
+-- after it).
+local SEPARATE = { HopHopQuest_Recorder = true, HopHopQuest_Arcade = true }
 
 -- Every other HopHopQuest_* folder in the AddOns list, loaded or not: the other
 -- faction's part, the other languages, the walking maps' continents.
@@ -281,7 +282,7 @@ ns.OnLogin(function()
 		ns.Print(string.format(ns.L["HopHopQuest no longer uses its %d walking map folders named HopHopQuest_Nav_R (HopHopQuest_Nav_R0_6_6 and the like): HopHopQuest_Nav_EK and HopHopQuest_Nav_Kalimdor hold those maps now. Close the game and delete the HopHopQuest_Nav_R folders from Interface/AddOns."], regions))
 	end
 	if #folded > 0 then
-		ns.Print(string.format(ns.L["HopHopQuest no longer uses these folders (%s): since 0.4.3 they are inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins. Close the game and delete them from Interface/AddOns."],
+		ns.Print(string.format(ns.L["HopHopQuest no longer uses these folders (%s): they are now inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins. Close the game and delete them from Interface/AddOns."],
 			table.concat(folded, ", ")))
 	end
 	if #missing == 0 and #stale == 0 then return end

@@ -6,6 +6,34 @@ const B = require('../tools/lib/nav/bake');
 const { runAddon } = require('./helpers/lua');
 const encoded = B.encodeLeg({ pts: [[0, 0, 10], [0, -200, 30]], cls: [0], floor: [0], tail: 0,
  strip: Array.from({ length: 100 }, (_, i) => 10 + i * 0.25) });
+const files = ['Core/Init.lua', 'Nav/Nav.xml', '../HopHopQuest_GroundTrail/Looks.lua',
+ 'Maps/RouteSparkle.lua', '../HopHopQuest_GroundTrail/Math.lua', '../HopHopQuest_GroundTrail/Terrain.lua', '../HopHopQuest_GroundTrail/Render.lua'];
+
+test("the arrow and ground trail follow the player's waypoint without writing a pin", () => {
+ const [out] = runAddon({
+  // Load the trail stub last for its native pin and its guards against waypoint writes.
+  stubs: ['stub_nav.lua', 'stub_world_trail.lua'],
+  addons: [{ name: 'HopHopQuest', files }],
+  login: true,
+  script: `
+local N,nav,W,R=HopHopQuest.Nav,stub.nav,stub.worldTrail,HopHopQuest.WorldTrail.Render
+nav.place(W.px,W.py)
+HopHopQuest.Set("nav.followBlizzard",true)
+HopHopQuest.Set("nav.blizzardWaypoint",true)
+HopHopQuest.Set("nav.worldTrail",true)
+stub.advance(2.1)
+W.pin={uiMapID=9000,position=CreateVector2D(.5,.4)}
+stub.fire("USER_WAYPOINT_UPDATED")
+stub.advance(.2)
+local pts=N.GetRouteGeometry().legs[1].pts
+emit({goal=pts[#pts],arrow=N.arrow.frame:IsShown(),distance=N.GetDistance(),
+ painted=R.GroundFrame().used>0,source=R.Probe().heightSource,owned=N.bridges.OwnsPin(),
+ writes=W.writes,errors=#HopHopQuest.Errors()})
+`,
+ }).emitted;
+ assert.deepEqual(out, { goal: [0, 200, 0], arrow: true, distance: 190,
+  painted: true, source: 'camera-estimate', owned: false, writes: 0, errors: 0 });
+});
 
 test('native accepted baked route paints and a real dynamic replacement drops its old height strip', () => {
  const [out] = runAddon({
@@ -19,8 +47,7 @@ HopHopQuest_NavEngine={
  Cancel=function(j) j.cancelled=true end,
  Busy=function() return false end, Available=function() return true end,
 }`,
-  addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml', '../HopHopQuest_GroundTrail/Looks.lua',
-   'Maps/RouteSparkle.lua', '../HopHopQuest_GroundTrail/Math.lua', '../HopHopQuest_GroundTrail/Terrain.lua', '../HopHopQuest_GroundTrail/Render.lua'] }],
+  addons: [{ name: 'HopHopQuest', files }],
   login: true,
   script: `
 local N,nav,W=HopHopQuest.Nav,stub.nav,stub.worldTrail

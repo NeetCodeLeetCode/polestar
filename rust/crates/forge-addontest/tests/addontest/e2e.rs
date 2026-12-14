@@ -321,6 +321,8 @@ fn the_map_page_gathers_every_map_setting_from_its_modules_into_the_declared_tab
 			HopHopQuest.UI.LoadOptions()
 			local O = HopHopQuest.UI.Options
 			HopHopQuest.UI.ShowOptions("map")
+			-- NPC services folds while its header switch is off in grouped mode; turn it on to scan all rows.
+			HopHopQuest.Set("maps.servicePins", true)
 			local tabs = {}
 			for _, p in ipairs(O.Pages()) do if p.key == "map" then tabs = p.tabs end end
 			local out = { tabs = tabs, sections = {}, keys = {} }

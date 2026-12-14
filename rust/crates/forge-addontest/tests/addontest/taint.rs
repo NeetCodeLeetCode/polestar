@@ -94,7 +94,7 @@ stub.advance(5)
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
 stub.advance(1)
-for _, name in ipairs({ "HopHopQuest_FreeMode", "HopHopQuest_GroundTrail", "HopHopQuest_GroupFinder", "HopHopQuest_Options", "HopHopQuest_Skins" }) do
+for _, name in ipairs({ "HopHopQuest_FreeMode", "HopHopQuest_GroundTrail", "HopHopQuest_Options", "HopHopQuest_Skins" }) do
 	HopHopQuest.Data.Pack(name)
 end
 HopHopQuest.UI.ShowOptions()
@@ -118,7 +118,7 @@ table.sort(new)
 table.sort(replaced)
 emit({ new = new, replaced = replaced, calls = P.calls, scripts = P.scripts, writes = P.writes, loaded = {
 	freeMode = C_AddOns.IsAddOnLoaded("HopHopQuest_FreeMode"), options = C_AddOns.IsAddOnLoaded("HopHopQuest_Options"),
-	groundTrail = C_AddOns.IsAddOnLoaded("HopHopQuest_GroundTrail"), groupFinder = C_AddOns.IsAddOnLoaded("HopHopQuest_GroupFinder") } })
+	groundTrail = C_AddOns.IsAddOnLoaded("HopHopQuest_GroundTrail"), groupFinder = HopHopQuest.GroupFinder and HopHopQuest.GroupFinder.loaded == true } })
 "#;
 
 fn probe() -> Value {

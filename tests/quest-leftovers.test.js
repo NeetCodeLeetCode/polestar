@@ -112,3 +112,44 @@ test('an item a quest in the log hands over is never a leftover or deletable', (
 	assert.ok(!out[1].includes('Murloc Eye:3'), 'a quest in the log hands it over: no leftover');
 	assert.equal(out[2], false);
 });
+
+test('the bag-space button never deletes items needed by quests, delivery items, or guide items (#6014)', () => {
+	const out = runAddon({
+		before: SETUP,
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua', 'QoL/QoL.lua', 'QoL/Space.lua'] }],
+		script: STUBS + `
+		local Q = HopHopQuest.QuestDB
+		local hand = false
+		Q.LogHandsOver = function(id) return id == 88 and hand end
+		HopHopQuest.Engine = { ItemGuides = function(id) return id == 99 and { "g" } or nil end }
+		local bag = {
+			-- Grey item still needed ahead by a quest (unflagged by SlotQuest).
+			{ itemID = 81, stackCount = 1, quality = 0 },
+			-- Handover/delivery item for a quest in the log, flagged as SlotQuest.
+			{ itemID = 88, stackCount = 1, hasNoValue = true },
+			-- Grey item used by a guide ahead.
+			{ itemID = 99, stackCount = 1, quality = 0 },
+		}
+		local C = HopHopQuest.QoL.Client
+		C.QUALITY_POOR, C.QUALITY_COMMON = 0, 1
+		C.NumBags = function() return 0 end
+		C.NumSlots = function() return #bag end
+		C.SlotInfo = function(_, slot) return bag[slot] end
+		C.SellPrice = function() return 5 end
+		C.SlotSellPrice = function() return 5 end
+		C.SlotQuest = function(_, slot) return bag[slot].itemID == 88 end
+		C.SlotStartsQuest = function() return nil end
+		HopHopQuest.QoL.Marks = { Protected = function() return false end, Junk = function() return false end }
+		local Space = HopHopQuest.QoL.Space
+		s.ahead[81] = true
+		hand = true
+		emit(Space.Cheapest() or false)
+		-- Once no longer needed, the grey item becomes deletable again.
+		s.ahead[81] = nil
+		hand = false
+		bag[2], bag[3] = {}, {}
+		local j = Space.Cheapest()
+		emit(j and { j.slot, j.id } or false)
+	` }).emitted;
+	assert.deepEqual(out, [false, [1, 81]]);
+});

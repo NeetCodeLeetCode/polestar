@@ -1,8 +1,8 @@
 //! A mixed install (Core/Data.lua, Data.CheckInstall): HopHopQuest folders from different versions, the usual
 //! cause when something works for one player and not another until they reinstall. At login every HopHopQuest_*
 //! folder in the AddOns list, loaded or not, is compared with HopHopQuest's own version and one chat line names
-//! the odd ones; the report (UI/Report.lua) carries the same fact. HopHopQuest_Recorder ships in a zip of its own
-//! and community addons are never named HopHopQuest_*, so neither counts; a folder without a version is unknown,
+//! the odd ones; the report (UI/Report.lua) carries the same fact. HopHopQuest_Recorder and HopHopQuest_Arcade
+//! ship separately and community addons are never named HopHopQuest_*, so none counts; a folder without a version is unknown,
 //! not a mismatch; the folders 0.4.3 folded into others have a line of their own (codex.rs). The stub's default
 //! TOC version is "0.1.0-test" for every addon, HopHopQuest included.
 
@@ -40,7 +40,6 @@ const RELEASE: &[&str] = &[
 	"HopHopQuest_FreeMode",
 	"HopHopQuest_Options",
 	"HopHopQuest_Skins",
-	"HopHopQuest_Arcade",
 	"HopHopQuest_deDE",
 	"HopHopQuest_zhCN",
 ];
@@ -81,23 +80,22 @@ fn said(out: &Value) -> Vec<String> {
 #[test]
 fn a_mixed_install_names_every_folder_from_another_version_once_loaded_or_not_with_how_to_reinstall() {
 	// Folders HopHopQuest loads only for another faction, another language or on demand, left from an older zip.
-	let out = login(&with(&["HopHopQuest_Guides_Horde=0.3.4", "HopHopQuest_Nav_EK=0.3.4", "HopHopQuest_zhCN=0.3.3", "HopHopQuest_Arcade=0.3.4"]));
+	let out = login(&with(&["HopHopQuest_Guides_Horde=0.3.4", "HopHopQuest_Nav_EK=0.3.4", "HopHopQuest_zhCN=0.3.3"]));
 	let stale: Vec<&str> = out["stale"].as_str().unwrap().split(',').collect();
-	for s in ["HopHopQuest_Guides_Horde 0.3.4", "HopHopQuest_Nav_EK 0.3.4", "HopHopQuest_zhCN 0.3.3", "HopHopQuest_Arcade 0.3.4"] {
+	for s in ["HopHopQuest_Guides_Horde 0.3.4", "HopHopQuest_Nav_EK 0.3.4", "HopHopQuest_zhCN 0.3.3"] {
 		assert!(stale.contains(&s), "{s} in {stale:?}");
 	}
-	assert_eq!(stale.len(), 4, "{stale:?}");
+	assert_eq!(stale.len(), 3, "{stale:?}");
 	let said = said(&out);
 	assert_eq!(said.len(), 1, "one line: {said:?}");
 	assert!(is_match(&said[0], r"HopHopQuest\|r: Your install is mixed or incomplete \(HopHopQuest 0\.1\.0-test, "), "{}", said[0]);
 	assert!(is_match(&said[0], r"HopHopQuest_Guides_Horde 0\.3\.4") && is_match(&said[0], r"HopHopQuest_Nav_EK 0\.3\.4") && is_match(&said[0], r"HopHopQuest_zhCN 0\.3\.3"), "{}", said[0]);
-	assert!(is_match(&said[0], r"HopHopQuest_Arcade 0\.3\.4"), "{}", said[0]);
 	assert!(is_match(&said[0], r#"delete every HopHopQuest folder in Interface/AddOns.*Polestar Client.*CurseForge app.*not "Source code""#), "{}", said[0]);
 }
 
 #[test]
 fn an_install_of_one_version_says_nothing_whatever_version_the_recorder_or_a_community_addon_has() {
-	let out = login(&with(&["HopHopQuest_Recorder=0.3.1", "HopHopQuestPack_JoesRoutes=1.2.0", "HopHopQuestPack_JoesRoutes_Horde=1.2.0"]));
+	let out = login(&with(&["HopHopQuest_Recorder=0.3.1", "HopHopQuest_Arcade=0.5.0", "HopHopQuestPack_JoesRoutes=1.2.0", "HopHopQuestPack_JoesRoutes_Horde=1.2.0"]));
 	assert_eq!(out["stale"], "");
 	assert_eq!(out["missing"], "");
 	assert!(said(&out).is_empty(), "{:?}", said(&out));

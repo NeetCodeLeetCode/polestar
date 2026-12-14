@@ -105,6 +105,7 @@ fn bagsmith_verdicts_follow_settings_items_and_refresh_events() {
 		r#"
 local G, Q, QoL = HopHopQuest.Gear, HopHopQuest.QuestDB, HopHopQuest.QoL
 assert(widgets.hophopquest_upgrade and widgets.hophopquest_quest_needed and widgets.hophopquest_step_glow and widgets.hophopquest_keep_lock)
+G.UsesFLB = function() return true end
 G.IsUpgrade = function(link) return link == "item:9002" end
 G.FillsEmptySlot = function() return false end
 Q.IsRunning = function() return true end

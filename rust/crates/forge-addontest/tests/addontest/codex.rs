@@ -462,9 +462,9 @@ fn a_missing_codex_and_a_guides_folder_from_an_old_zip_are_named_once_in_chat_wi
 fn the_folders_0_4_3_folded_left_from_an_older_install_get_one_line_to_delete_them_and_no_mixed_install() {
 	let out = emitted(&RunAddon {
 		before: r#"stub.addons = { { name = "HopHopQuest" }, { name = "HopHopQuest_Guides" }, { name = "HopHopQuest_Codex" }, { name = "HopHopQuest_FreeMode" }, { name = "HopHopQuest_Options" },
-	{ name = "HopHopQuest_Looks" }, { name = "HopHopQuest_Skin_Vellum" }, { name = "HopHopQuest_Guides_Orc" }, { name = "HopHopQuest_Experimental" }, { name = "HopHopQuest_Skin_Example" },
+	{ name = "HopHopQuest_Looks" }, { name = "HopHopQuest_Skin_Vellum" }, { name = "HopHopQuest_Guides_Orc" }, { name = "HopHopQuest_Experimental" }, { name = "HopHopQuest_GroupFinder" }, { name = "HopHopQuest_Skin_Example" },
 	{ name = "HopHopQuest_Skin_Joes" } }
-for _, n in ipairs({ "HopHopQuest_Looks", "HopHopQuest_Skin_Vellum", "HopHopQuest_Guides_Orc", "HopHopQuest_Experimental", "HopHopQuest_Skin_Example", "HopHopQuest_Skin_Joes" }) do stub.addonMeta[n] = { Version = "0.4.2.2" } end"#
+for _, n in ipairs({ "HopHopQuest_Looks", "HopHopQuest_Skin_Vellum", "HopHopQuest_Guides_Orc", "HopHopQuest_Experimental", "HopHopQuest_GroupFinder", "HopHopQuest_Skin_Example", "HopHopQuest_Skin_Joes" }) do stub.addonMeta[n] = { Version = "0.4.2.2" } end"#
 			.into(),
 		addons: vec![files()],
 		login: true,
@@ -472,17 +472,21 @@ for _, n in ipairs({ "HopHopQuest_Looks", "HopHopQuest_Skin_Vellum", "HopHopQues
 local missing, stale, _, _, folded = HopHopQuest.Data.CheckInstall()
 local said = {}
 for _, m in ipairs(stub.messages) do if m:find("HopHopQuest no longer uses these folders", 1, true) or m:find("mixed", 1, true) then said[#said + 1] = m end end
-emit({ missing = table.concat(missing, ","), stale = table.concat(stale, ","), folded = folded, said = said, vellum = HopHopQuest.Data.Folded("HopHopQuest_Skin_Vellum"), example = HopHopQuest.Data.Folded("HopHopQuest_Skin_Example"), joes = HopHopQuest.Data.Folded("HopHopQuest_Skin_Joes") })"#
+emit({ missing = table.concat(missing, ","), stale = table.concat(stale, ","), folded = folded, said = said, vellum = HopHopQuest.Data.Folded("HopHopQuest_Skin_Vellum"), groupFinder = HopHopQuest.Data.Folded("HopHopQuest_GroupFinder"), example = HopHopQuest.Data.Folded("HopHopQuest_Skin_Example"), joes = HopHopQuest.Data.Folded("HopHopQuest_Skin_Joes") })"#
 			.into(),
 		..Default::default()
 	})
 	.remove(0);
 	assert_eq!(out["missing"], "");
 	assert_eq!(out["stale"], "");
-	assert_eq!(out["folded"], json!(["HopHopQuest_Experimental", "HopHopQuest_Guides_Orc", "HopHopQuest_Looks", "HopHopQuest_Skin_Vellum"]));
+	assert_eq!(out["folded"], json!(["HopHopQuest_Experimental", "HopHopQuest_GroupFinder", "HopHopQuest_Guides_Orc", "HopHopQuest_Looks", "HopHopQuest_Skin_Vellum"]));
 	assert_eq!(out["said"].as_array().unwrap().len(), 1);
-	assert!(out["said"][0].as_str().unwrap().contains("(HopHopQuest_Experimental, HopHopQuest_Guides_Orc, HopHopQuest_Looks, HopHopQuest_Skin_Vellum): since 0.4.3 they are inside HopHopQuest"));
-	assert_eq!((out["vellum"].as_bool(), out["example"].as_bool(), out["joes"].as_bool()), (Some(true), Some(false), Some(false)), "the example and another author's skin are not ours to delete");
+	assert!(out["said"][0].as_str().unwrap().contains("(HopHopQuest_Experimental, HopHopQuest_GroupFinder, HopHopQuest_Guides_Orc, HopHopQuest_Looks, HopHopQuest_Skin_Vellum): they are now inside HopHopQuest"));
+	assert_eq!(
+		(out["vellum"].as_bool(), out["groupFinder"].as_bool(), out["example"].as_bool(), out["joes"].as_bool()),
+		(Some(true), Some(true), Some(false), Some(false)),
+		"the example and another author's skin are not ours to delete"
+	);
 }
 
 // Our guides' part for the player's faction (format 8) ships in every release: without it the player has no

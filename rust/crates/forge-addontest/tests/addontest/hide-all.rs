@@ -40,7 +40,7 @@ function CreateFrame(kind, name, parent, template, ...)
 		local info = debug.getinfo(level, "Slf")
 		if not info then break end
 		if stub.addonSources[info.source] and not (HopHopQuest and info.func == HopHopQuest.CreateFrameUnder) then
-			made[f] = info.source:match("addon/(.*)$") .. ":" .. info.currentline
+			made[f] = info.source:match("[/\\]addon/(.*)$") .. ":" .. info.currentline
 			break
 		end
 	end
@@ -91,7 +91,7 @@ function C_Timer.NewTicker(seconds, fn, n)
 	for level = 2, 8 do
 		local info = debug.getinfo(level, "Sl")
 		if info and stub.addonSources[info.source] and not info.source:find("Core/Init.lua", 1, true) then
-			site = info.source:match("addon/(.*)$"):match("^[^:]+")
+			site = info.source:match("[/\\]addon/(.*)$"):match("^[^:]+")
 			break
 		end
 	end
@@ -587,9 +587,15 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 	),
 	("HopHopQuest/Maps/MinimapButton.lua", "Minimap", 1, "PaintHidden", "the minimap button: a way back, dimmed"),
 	("HopHopQuest/Maps/Coords.lua", "Minimap", 1, "Hidden", "the minimap coordinates: off while hidden"),
-	("HopHopQuest/Nav/Pins.lua", "Minimap", 3, "Hidden", "the minimap's pins, trail and areas: nothing drawn while hidden"),
-	("HopHopQuest/Maps/RouteLines.lua", "Minimap", 1, "Hidden", "the minimap's route line: off while hidden"),
-	("HopHopQuest/Nav/Nodes.lua", "Minimap", 1, "Hidden", "the gathering spawn rings on the minimap: none while hidden"),
+	("HopHopQuest/Nav/Pins.lua", "Minimap", 1, "Hidden", "the minimap's face (the shown part, clipping on a square map): draws nothing itself, what it holds goes while hidden"),
+	("HopHopQuest/Nav/Pins.lua", "Pins.MinimapFace", 1, "Hidden", "the minimap's pins, on the face: nothing drawn while hidden"),
+	(
+		"HopHopQuest/Nav/Pins.lua",
+		"open",
+		1,
+		"Hidden",
+		"the minimap's covers (Pins.MinimapCover), on the face or, open, on the Minimap: the trail, areas, route line and gathering spawn rings, off while hidden",
+	),
 	("HopHopQuest/Maps/MobMarkers.lua", "parent", 1, "GuideShown", "the spawn markers on the minimap and the legend's swatches (on the world map, under its view's frame): drawn only with ns.GuideShown"),
 	("HopHopQuest/Maps/MobMarkers.lua", "map", 1, "GuideShown", "the spawn markers' legend on the world map: shown only with ns.GuideShown"),
 	("HopHopQuest/Maps/MobMarkers.lua", "legend", 1, "GuideShown", "the legend's rows: with the legend"),
@@ -604,6 +610,7 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 	("HopHopQuest/QoL/Rewards.lua", "button", 1, "Hidden", "the quest reward marks: off while hidden"),
 	("HopHopQuest/QoL/Rewards.lua", "frame", 1, "Hidden", "the reward panel's weights line beside its heading: off while hidden"),
 	("HopHopQuest/UI/QuestLinks.lua", "header", 1, "HOPHOPQUEST_HIDDEN", "the quest details button: off while hidden"),
+	("HopHopQuest/Quests/QuestGuides.lua", "QuestInfoFrame", 1, "HOPHOPQUEST_HIDDEN", "the quest detail title hover target: off while hidden"),
 	("HopHopQuest/Talents/Overlay.lua", "button", 1, "Hidden", "the talent marks: off while hidden"),
 	("HopHopQuest/Talents/Overlay.lua", "m", 2, "Hidden", "their ring and badge, under the mark"),
 ];

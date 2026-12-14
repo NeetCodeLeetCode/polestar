@@ -79,6 +79,7 @@ local function clientItem(button)
 end
 
 local function paintSlot(button, view, id, link, owner)
+	if ns.LiteMode and ns.LiteMode() then id, link = nil, nil end
 	for _, entry in ipairs(painters) do
 		if owner == nil or entry.owner == owner then ns.SafeCall(entry.fn, button, view, id, link) end
 	end
@@ -162,6 +163,7 @@ end
 
 local function registerSpec(API, name, spec)
 	local ok = ns.AddonLog.Call(name, "corner widgets", API.RegisterCornerWidget, spec.label, spec.id, function(_, details)
+		if ns.LiteMode and ns.LiteMode() then return false end
 		return spec.show(details)
 	end, spec.make, { corner = spec.corner, priority = 1 }, nil, name == "BagSmith" and { listRows = true } or nil)
 	if ok then
@@ -230,5 +232,6 @@ hook()
 ns.OnLogin(hook)
 registerWith("Baganator")
 registerWith("BagSmith")
+ns.On("MODE_CHANGED", function() Slots.Redraw() end)
 ns.RegisterEvent("ADDON_LOADED", onAddonLoaded)
 if not registerEllesmere() then ns.RegisterEvent("ADDON_LOADED", onEllesmereLoaded) end

@@ -29,7 +29,7 @@ fn run_opts(script: &str, install: &str, before: &str, between: &str) -> Value {
 		stubs: vec!["stub_ui.lua"],
 		before: before.into(),
 		addons: vec![Addon::files("HopHopQuest", &FILES)],
-		script: format!("{between}\nuistub.install({install})\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options\n{HELPERS}\n{script}"),
+		script: format!("{between}\nuistub.install({install})\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -180,7 +180,7 @@ fn pages_by_order_in_the_tree_s_groups_a_page_with_nothing_to_set_left_out_recor
 	// The pages in the player's journey: Quests before Map; About opens its group.
 	assert_eq!(tree[0].1, ["Guide", "Quests", "Map", "Quality of Life"]);
 	assert!(!tree[1].1.is_empty() && !tree[1].1.iter().any(|p| ["Guide", "Map", "Integrations", "About"].contains(&p.as_str())), "Look: {:?}", tree[1].1);
-	assert!(in_order(&tree[2].1, &["Integrations", "Community guides", "Gamepad"]), "Setup: {:?}", tree[2].1);
+	assert!(in_order(&tree[2].1, &["Integrations", "Community guides", "Keybinds & Gamepad"]), "Setup: {:?}", tree[2].1);
 	assert_eq!(tree[3].1, ["About", "Guiding Stars", "Recorder"]);
 	assert_eq!(out["title"], "Guide");
 	// Profession guides are a section of Automation.
@@ -339,7 +339,7 @@ fn old_page_keys_open_the_page_and_tab_that_hold_their_settings_now() {
 	let mods = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons: vec![Addon::files("HopHopQuest", &MODS)],
-		script: "uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options".to_string()
+		script: "uistub.install()\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options".to_string()
 			+ r#"
 		local out = {}
 		for _, k in ipairs({ "quests", "gear", "lookup", "dungeons", "rares", "qualityoflife" }) do
@@ -362,7 +362,7 @@ fn old_page_keys_open_the_page_and_tab_that_hold_their_settings_now() {
 			"lookup": "Discovery > Lookup",
 			"dungeons": "Discovery > Lookup",
 			"rares": "Discovery > Rares",
-			"qualityoflife": "Quality of Life > Quests",
+			"qualityoflife": "Quality of Life > Vendors",
 		})
 	);
 }
@@ -389,7 +389,7 @@ fn page_keys_stay_english_on_a_translated_client_hophopquest_options_quests_gear
 			],
 		),
 		addons: vec![Addon::files("HopHopQuest", &MODS)],
-		script: "uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal O = HopHopQuest.UI.Options".to_string()
+		script: "uistub.install()\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\nlocal O = HopHopQuest.UI.Options".to_string()
 			+ r#"
 		local function at(cmd)
 			SlashCmdList.HOPHOPQUEST(cmd)
@@ -421,7 +421,7 @@ fn page_keys_stay_english_on_a_translated_client_hophopquest_options_quests_gear
 			"options quests": "questing: Questen > Aufträge",
 			"options gear": "questing: Questen > Belohnungen & Ausrüstung",
 			"options lookup": "discovery: Entdecken > Nachschlagen",
-			"options qualityoflife": "qualityoflife: Komfort > Aufträge",
+			"options qualityoflife": "qualityoflife: Komfort > Vendors",
 			"options about": "about: Über > ",
 			"options targeting": "questing: Questen > Knöpfe",
 			"packs": "guidepacks: Community-Guides > ",
@@ -589,7 +589,7 @@ fn search_finds_settings_by_label_and_help_across_pages_registered_ones_included
 	// Show arrow, every word of its label asked for, first; then the arrow's other rows by page (Keep the arrow when
 	// hidden on Look > Guide window).
 	assert!(in_order(&titles[..2], &["Guide  \u{b7}  Arrow & routes", "Guide window  \u{b7}  Window"]), "the best groups first: {titles:?}");
-	assert!(titles.contains(&"Map  \u{b7}  Guide & quests".to_string()) && titles.contains(&"Gamepad  \u{b7}  Key bindings".to_string()), "{titles:?}");
+	assert!(titles.contains(&"Map  \u{b7}  Guide & quests".to_string()) && titles.contains(&"Keybinds & Gamepad  \u{b7}  Key bindings".to_string()), "{titles:?}");
 	assert!(!titles.iter().any(|t| t.starts_with("Appearance")), "{titles:?}");
 	assert_eq!(out["arrow"]["title"], "Search");
 	assert_eq!(out["arrow"]["sub"], format!("{} settings match", out["arrow"]["count"]).as_str());
@@ -1089,7 +1089,7 @@ fn discovery_dungeons_an_answer_per_dungeon_the_guides_have_steps_for_per_charac
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Dungeons/Dungeons.xml", "UI/UI.xml"])],
-		script: format!("uistub.install()\nHopHopQuest.dungeonRoute = true\nuistub.guideDungeons = {{ [389] = true, [36] = true }}\nstub.login()\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O, E = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Engine")
+		script: format!("uistub.install()\nHopHopQuest.dungeonRoute = true\nuistub.guideDungeons = {{ [389] = true, [36] = true }}\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O, E = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Engine")
 			+ r#"
 		HopHopQuest.Names.Instance = function(id) if id == 389 then return "Огненная пропасть" end end
 		HopHopQuest.CharState().dungeons[90] = true
@@ -1157,7 +1157,7 @@ fn discovery_dungeons_with_no_guide_steps_for_any_dungeon_has_no_leveling_guides
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Dungeons/Dungeons.xml", "UI/UI.xml"])],
-		script: format!("uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options")
+		script: format!("uistub.install()\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options")
 			+ r#"
 		UI.ShowOptions("dungeons")
 		local c = O.Controls("discovery", "Dungeons")
@@ -1229,9 +1229,8 @@ fn held_back_no_dungeons_in_my_route_row_and_no_discovery_rows_whatever_is_saved
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Dungeons/Dungeons.xml", "UI/UI.xml"])],
-		script: format!(
-			"uistub.install()\nuistub.guideDungeons = {{ [389] = true, [36] = true }}\nstub.login()\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options"
-		) + r#"
+		script: format!("uistub.install()\nuistub.guideDungeons = {{ [389] = true, [36] = true }}\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options")
+			+ r#"
 		HopHopQuest.Set("behavior.dungeons", "run")
 		HopHopQuest.CharState().dungeons[36] = true
 		UI.ShowOptions("guide")
@@ -1261,26 +1260,21 @@ fn held_back_no_dungeons_in_my_route_row_and_no_discovery_rows_whatever_is_saved
 	assert_eq!(out, json!({ "on": false, "automation": false, "dm": false, "rfc": false, "inRoute": 0, "asForAll": 0, "route": "run", "saved": { "36": true } }));
 }
 
-// The quest automation toggles show on Questing > Quests and on Quality of Life > Quests:
-// one setting, so a click on either page is what the other shows (Fitz, 2026-11-05).
+// The quest automation toggles live once on Questing > Quests (QoL > Quests duplicate tab retired).
 #[test]
 fn the_quest_automation_toggles_are_on_questing_and_quality_of_life_and_stay_in_step() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons: vec![Addon::files("HopHopQuest", &MODS)],
-		script: "uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options".to_string()
+		script: "uistub.install()\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nHopHopQuest.UI.LoadOptions()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options".to_string()
 			+ r#"
 		HopHopQuest.Set("behavior.autoAccept", true)
-		UI.ShowOptions("qualityoflife")
-		O.Select("qualityoflife", "Quests")
-		local qol = O.Controls("qualityoflife", "Quests")
-		local r = { qolHas = qol["behavior.autoAccept"] ~= nil and qol["behavior.autoTurnin"] ~= nil }
-		qol["behavior.autoAccept"]:Click()
-		r.after = HopHopQuest.Get("behavior.autoAccept")
 		UI.ShowOptions("questing")
 		O.Select("questing", "Quests")
 		local q = O.Controls("questing", "Quests")
-		r.questingHas = q["behavior.autoAccept"] ~= nil and q["behavior.autoTurnin"] ~= nil
+		local r = { questingHas = q["behavior.autoAccept"] ~= nil and q["behavior.autoTurnin"] ~= nil }
+		q["behavior.autoAccept"]:Click()
+		r.after = HopHopQuest.Get("behavior.autoAccept")
 		r.questingShows = q["behavior.autoAccept"].checked
 		UI.ShowOptions("guide")
 		O.Select("guide", "Automation")
@@ -1289,10 +1283,9 @@ fn the_quest_automation_toggles_are_on_questing_and_quality_of_life_and_stay_in_
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["qolHas"], true, "Quality of Life > Quests has both toggles");
 	assert_eq!(out["questingHas"], true, "Questing > Quests has both toggles");
-	assert_eq!(out["after"], false, "the click on Quality of Life turned it off");
-	assert_eq!(out["questingShows"], false, "Questing shows the same setting");
+	assert_eq!(out["after"], false, "the click on Questing turned it off");
+	assert_eq!(out["questingShows"], false, "Questing shows the updated state");
 	assert_eq!(out["guideHas"], false, "no longer under Guide > Automation");
 }
 
@@ -1304,7 +1297,9 @@ fn run_mods(before: &str, script: &str) -> Value {
 		addons: vec![Addon::files("HopHopQuest", &ALL)],
 		// The settings window's addon loads before the stub's fake Nav stands in, so its Look pages see the real
 		// modules, as in the game.
-		script: format!("HopHopQuest.UI.LoadOptions()\nuistub.install()\nstub.login()\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options\n{SEARCH_HELPERS}\n{script}"),
+		script: format!(
+			"HopHopQuest.UI.LoadOptions()\nuistub.install()\nstub.login()\nHopHopQuestDB.optionsLayout = \"classic\"\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options\n{SEARCH_HELPERS}\n{script}"
+		),
 		..Default::default()
 	})
 	.remove(0)
@@ -1344,8 +1339,6 @@ fn quality_of_life_shows_the_conveniences_from_their_home_pages_as_the_same_sett
 			return out
 		end
 		local r = { missing = {
-			quests = missing("qualityoflife", "Quests", { "behavior.autoAccept", "qol.skipGossip", "qol.rewardAutoPick", "qol.rewardEquip", "qol.itemButton",
-				"qol.stepInteract" }),
 			game = missing("qualityoflife", "Game", { "qol.instantQuestText", "qol.fastLoot", "qol.hideErrors", "qol.hideQuestTracker" }),
 			travel = missing("qualityoflife", "Travel", { "qol.hearthButton", "nav.castPrompt", "nav.nearbyButton", "nav.nearbyMenu" }),
 			leveling = missing("qualityoflife", "Leveling", { "behavior.trainReminder" }),
@@ -1359,12 +1352,12 @@ fn quality_of_life_shows_the_conveniences_from_their_home_pages_as_the_same_sett
 		r.fastLoot = HopHopQuest.Get("qol.fastLoot")
 		O.Select("questing", "Quests")
 		r.questingShows = O.Controls("questing", "Quests")["qol.fastLoot"].checked
-		local before = HopHopQuest.Get("qol.itemButton")
-		O.Select("qualityoflife", "Quests")
-		O.Controls("qualityoflife", "Quests")["qol.itemButton"]:Click()
-		r.itemFlipped = HopHopQuest.Get("qol.itemButton") ~= before
+		local before = HopHopQuest.Get("qol.hearthButton")
+		O.Select("qualityoflife", "Travel")
+		O.Controls("qualityoflife", "Travel")["qol.hearthButton"]:Click()
+		r.itemFlipped = HopHopQuest.Get("qol.hearthButton") ~= before
 		O.Select("questing", "Buttons")
-		r.buttonsShows = O.Controls("questing", "Buttons")["qol.itemButton"].checked == HopHopQuest.Get("qol.itemButton")
+		r.buttonsShows = O.Controls("questing", "Buttons")["qol.hearthButton"].checked == HopHopQuest.Get("qol.hearthButton")
 		emit(r)"#,
 	);
 	for (tab, v) in out["missing"].as_object().unwrap() {
@@ -1854,7 +1847,7 @@ fn typing_in_the_search_box_opens_a_dropdown_under_it_with_the_best_settings_in_
 	assert_eq!(
 		out["first"],
 		json!({ "kind": "setting", "key": "maps.minimapButtonIcon", "label": "Minimap icon", "lit": false,
-			"text": format!("|c{hex}Minimap|r |c{hex}icon|r"), "where": "Buttons  \u{b7}  Launcher & minimap" }),
+			"text": format!("|c{hex}Minimap|r |c{hex}icon|r"), "where": "Buttons  \u{b7}  Launcher & minimap  \u{b7}  Floating & minimap" }),
 		"the label with the words it matches lit, over its page and tab"
 	);
 	assert_eq!(out["last"]["kind"], "all");
@@ -2091,7 +2084,7 @@ fn typing_a_page_tab_or_section_name_offers_it_over_the_settings_and_picking_it_
 			["page", format!("Go to page: {}", lit("Arrow")), "Look"],
 			["section", format!("Section: {}", lit("Arrow")), "Guide  \u{b7}  Arrow & routes"],
 			["section", format!("Section: {}", lit("Arrow")), "Arrow  \u{b7}  Look"],
-			["setting", format!("Show {}", lit("arrow")), "Guide  \u{b7}  Arrow & routes"]
+			["setting", format!("Show {}", lit("arrow")), "Guide  \u{b7}  Arrow & routes  \u{b7}  Arrow"]
 		]),
 		"the page first (its sidebar group under it), then its sections, then the settings, Show arrow (named whole) the first"
 	);
@@ -2100,7 +2093,7 @@ fn typing_a_page_tab_or_section_name_offers_it_over_the_settings_and_picking_it_
 	let s = &out["section"];
 	assert_eq!(json!([&s["page"], &s["tab"], &s["lit"]]), json!(["trackers", "Travel", true]), "its tab opens, the card's header lit");
 	assert_eq!(s["scroll"], s["want"], "the card scrolled to 40px under the top, as far as it goes");
-	assert_eq!(out["keys"], json!(["tab", format!("Tab: {} {}", lit("Key"), lit("bindings")), "Gamepad"]));
+	assert_eq!(out["keys"], json!(["tab", format!("Tab: {} {}", lit("Key"), lit("bindings")), "Keybinds & Gamepad"]));
 	assert_eq!(out["tab"], json!(["gamepad", "Key bindings"]));
 }
 
@@ -2175,7 +2168,7 @@ fn the_dropdown_on_a_german_client_lists_the_german_labels_with_the_typed_word_l
 		assert_eq!(
 			out[q],
 			json!({ "kind": "setting", "key": "qol.fastLoot", "label": "Schnelleres Automatisch-Plündern", "lit": false,
-				"text": format!("Schnelleres Automatisch-|c{hex}Plündern|r"), "where": "Komfort  \u{b7}  Spiel" }),
+				"text": format!("Schnelleres Automatisch-|c{hex}Plündern|r"), "where": "Komfort  \u{b7}  Spiel  \u{b7}  Spieloptionen" }),
 			"{q}"
 		);
 	}
@@ -2877,7 +2870,7 @@ fn a_row_s_help_is_its_tooltip_after_a_moment_with_the_reset_hint_and_a_search_r
 	assert_eq!(out["plain"], json!({ "title": "Size", "lines": ["How big the discs are."] }));
 	assert_eq!(out["left"], false, "the cursor left before the moment: no tooltip");
 	assert_eq!(out["changed"], json!(["How big the discs are.", "Right-click to reset."]));
-	assert_eq!(out["found"], json!(["How big the discs are.", "Right-click to reset.", "Fake pins  \u{b7}  Medallions  \u{b7}  Medallions"]));
+	assert_eq!(out["found"], json!(["How big the discs are.", "Right-click to reset.", "Fake pins  \u{b7}  Medallions"]));
 }
 
 // Fixed columns: right of the control zone (as wide as the widest control) a half has, left to right, a swatch, a
@@ -3013,6 +3006,7 @@ fn every_page_keeps_the_layout_rules_at_defaults() {
 		script: r#"HopHopQuest.UI.LoadOptions()
 		uistub.install()
 		stub.login()
+		HopHopQuestDB.optionsLayout = "classic"
 		local UI, O = HopHopQuest.UI, HopHopQuest.UI.Options
 		UI.ShowOptions("guide")
 		-- Sections kept to one row (or a switch-only card) on purpose: one home per setting and the pages ordered by
@@ -3026,7 +3020,15 @@ fn every_page_keeps_the_layout_rules_at_defaults() {
 			-- way went to the get steps.
 			["Profession guides"] = true,
 			-- Setup > General > Language (#3643): the one setting players look for under that name.
-			["Language"] = true }
+			["Language"] = true,
+			-- Guide window > Compact > Compact: the mode's switch and its party line, on the tab of their own that
+			-- Super compact's section joins.
+			["Compact"] = true,
+			-- Theme > Colour > Accent: the accent and Class colour, above the scheme's cards (the skins went to Skin).
+			["Accent"] = true }
+		-- Tabs whose rows all wait on a section switch that is off at defaults: Guide window > Compact, where each mode's
+		-- section switch (Compact, Super compact) turns the mode on and lights its rows.
+		local ALL_OFF = { ["Guide window > Compact"] = true }
 		local bad, seen = {}, 0
 		for _, p in ipairs(O.Pages()) do
 			do
@@ -3072,7 +3074,7 @@ fn every_page_keeps_the_layout_rules_at_defaults() {
 						for _ in pairs(s and per[s] or {}) do lines = lines + 1 end
 						if s and lines < 2 and not cardsOnly[s] and p.key ~= "integrations" and not ONE_ROW[s.name] then bad[#bad + 1] = where .. ": section \"" .. tostring(s.name) .. "\" has " .. lines .. " row" end
 					end
-					if rows > 0 and on == 0 then bad[#bad + 1] = where .. ": every row is off at defaults" end
+					if rows > 0 and on == 0 and not ALL_OFF[where] then bad[#bad + 1] = where .. ": every row is off at defaults" end
 				end
 			end
 		end

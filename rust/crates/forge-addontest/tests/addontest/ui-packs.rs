@@ -116,7 +116,7 @@ fn one_row_per_pack_ours_first_credits_count_website_source_and_each_status() {
 		emit({ rows = rows, title = HopHopQuestOptions.Title:GetText() })"#);
 	let rows = out["rows"].as_array().unwrap();
 	let by = |a: &str| rows.iter().find(|r| r["addon"] == a).cloned().unwrap_or(Value::Null);
-	assert_eq!(out["title"], "Community guides");
+	assert_eq!(out["title"], "Add-ons \u{203a} Community guides");
 	let addons: Vec<&str> = rows.iter().map(|r| r["addon"].as_str().unwrap()).collect();
 	assert_eq!(addons, vec!["HopHopQuest_Guides", "Crash", "Dung", "EmptyAddon", "Future", "JoeAddon", "Old", "Probs", "Off"]);
 	assert_eq!(
@@ -376,7 +376,7 @@ fn suggest_guides_from_lists_hophopquest_and_packs_with_leveling_guides_toggling
 #[test]
 fn the_navigation_dot_shows_while_a_pack_has_problems_and_goes_with_them() {
 	let out = run(r#"
-		UI.ShowOptions("guide")
+		UI.ShowOptions("guidepacks")
 		local with = navDot()
 		emit({ with = with })"#);
 	assert_eq!(out["with"], true);
@@ -388,7 +388,7 @@ fn the_navigation_dot_shows_while_a_pack_has_problems_and_goes_with_them() {
 			assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "HopHopQuest", version = "1", license = "GPL-3.0" }))
 			assert(HopHopQuest.RegisterGuide({ id = "forever/a", pack = "guides", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
 			stub.login()
-			HopHopQuest.UI.ShowOptions("guide")
+			HopHopQuest.UI.ShowOptions("guidepacks")
 			local dot
 			for _, b in ipairs(HopHopQuestOptions.navButtons) do if b:IsShown() and b.psKey == "guidepacks" then dot = rawget(b, "Dot") ~= nil and b.Dot:IsShown() end end
 			emit({ dot = dot, problems = HopHopQuest.Guides.ProblemCount() })"#
@@ -403,7 +403,7 @@ fn hophopquest_packs_opens_the_page() {
 	let out = run(r#"
 		SlashCmdList.HOPHOPQUEST("packs")
 		emit({ shown = HopHopQuestOptions:IsShown(), title = HopHopQuestOptions.Title:GetText() })"#);
-	assert_eq!(out, json!({ "shown": true, "title": "Community guides" }));
+	assert_eq!(out, json!({ "shown": true, "title": "Add-ons \u{203a} Community guides" }));
 }
 
 #[test]

@@ -206,8 +206,10 @@ test('on request it opens at once, again and again: /hophopquest trail intro, th
 		result.hint = HopHopQuestTrailIntro.Hint:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
 		result.note = HopHopQuestTrailIntro.Body.LookNote:GetText()
 		HopHopQuestTrailIntro.Settings:Click()
-		local tab
-		for name, view in pairs(O.page.views) do if view == O.view then tab = name end end
+		local tab = O.view and rawget(O.view, "psTab") and O.view.psTab.name
+		if not tab and O.page.views then
+			for name, view in pairs(O.page.views) do if view == O.view then tab = name end end
+		end
 		result.settings = { closed = not shown(), options = HopHopQuestOptions:IsShown(), page = O.page.key, tab = tab }
 		result.said = #stub.messages - said
 		emit(result)`);

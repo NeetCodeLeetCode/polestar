@@ -73,7 +73,7 @@
 			},
 			"areas": 1894,
 			"occupiedFloor": {
-				"sourceManifestSha256": "c9571e5a6cd6ccb58f43c4f1de7ffc40286e4266b747d46b71218cda1d85b9cd",
+				"sourceManifestSha256": "116f86b35fe0c7e9f574819ec8e21adcbd4c2d6f337cfe2a6b9bf05b127e70f6",
 				"cluster": 471,
 				"cell": 15594,
 				"layer": 1,
@@ -221,14 +221,14 @@
 					"edges": 8833
 				},
 				"joins": {
-					"ways": 235,
+					"ways": 239,
 					"refused": 11,
 					"falls": 16,
 					"floors": 53,
-					"arcs": 380,
+					"arcs": 386,
 					"entrances": 6,
-					"edges": 26435,
-					"components": 32
+					"edges": 26520,
+					"components": 34
 				},
 				"cuts": {
 					"cuts": 29,
@@ -237,7 +237,7 @@
 					"dearer": 24,
 					"gone": 115
 				},
-				"places": 683,
+				"places": 691,
 				"unplaced": 6,
 				"unreachedFloors": 82189,
 				"unreachedBases": 61574,
@@ -248,13 +248,13 @@
 			"blocks": "zlib",
 			"clusters": 988,
 			"nodes": 116987,
-			"edges": 780023,
-			"components": 3384,
+			"edges": 780108,
+			"components": 3382,
 			"clampedCosts": 0,
 			"maxDegree": 63,
-			"rawBytes": 51269447,
-			"packedBytes": 25809654,
-			"files": 51,
+			"rawBytes": 51270657,
+			"packedBytes": 25810086,
+			"files": 52,
 			"hubs": 94,
 			"roads": {
 				"strong": 177816,
@@ -391,17 +391,18 @@
 		"HopHopQuest_Nav_Kalimdor/Nav1_37.lua": "b265fd3851420c9abe5e4d13c7bc8eb62978b1329088d9fffe54ca9edf57fd05",
 		"HopHopQuest_Nav_Kalimdor/Nav1_38.lua": "505eddf1384dde66dc51ecd1b547fd424e318662b9e0e5aa2bc02f8e85df2311",
 		"HopHopQuest_Nav_Kalimdor/Nav1_39.lua": "4fe4f72445af9cb6c0b638a70e6061bbc4af412dad4b4d5bbd87771d21085023",
-		"HopHopQuest_Nav_Kalimdor/Nav1_40.lua": "64479c69002dd821de875990c4cc15a913191e1cf4d7ca1812f08a0ab2de9b7a",
-		"HopHopQuest_Nav_Kalimdor/Nav1_41.lua": "117b5d7bc3333279f82d80da018f1fc6a35435a254d7b0d0346dd51f16794787",
-		"HopHopQuest_Nav_Kalimdor/Nav1_42.lua": "869395fe560833eb11d83e3ae5948c98fe4deb1707a7378c6c0ba9a2cbb162f7",
-		"HopHopQuest_Nav_Kalimdor/Nav1_43.lua": "afbbf270ba223056edb2500e5a2b4520d52f7da2b2f2f68d4b70f2c709b0ff45",
-		"HopHopQuest_Nav_Kalimdor/Nav1_44.lua": "009feb09a84c0ff54d016c7a5ea7b5083115bc8eedb1af99a56887bf53c92a9c",
-		"HopHopQuest_Nav_Kalimdor/Nav1_45.lua": "fd7063a6514d0de3184cc8b960d1712e2af671102c6e64fc3e2996dbac01f569",
-		"HopHopQuest_Nav_Kalimdor/Nav1_46.lua": "9c2283a49c0f1138b96cfbe433a30f8362ad1151935725f5d9301eb7d534dae8",
-		"HopHopQuest_Nav_Kalimdor/Nav1_47.lua": "5abd200a7ce70b2c3280573539f743cf134132734eae1ba7b0410afd7e9b0b71",
-		"HopHopQuest_Nav_Kalimdor/Nav1_48.lua": "7550e4a0d795e1a3972bc43a1e950870f6498045eea75b43ba576b1c899c0bac",
-		"HopHopQuest_Nav_Kalimdor/Nav1_49.lua": "5ea8137a033f499c3227162a12a02fca090e923f00e2b5d6286dcb3adf7844a8",
-		"HopHopQuest_Nav_Kalimdor/Nav1_50.lua": "3f5100d91235313da6d41c967fe07569a6e3505f0cbf0b186fda6d300aafc7ff",
+		"HopHopQuest_Nav_Kalimdor/Nav1_40.lua": "892f57571abc932abb2db24bac860dde77040d1328ee010d030be537acca97c5",
+		"HopHopQuest_Nav_Kalimdor/Nav1_41.lua": "59bc0a2de6229617bb5aa0afece93ea9a0648913c340b261bd86ec34c8dc1d20",
+		"HopHopQuest_Nav_Kalimdor/Nav1_42.lua": "71a13d446baabed257fdef5c80fef6cd4ec9803146191ea8b2f2929f835a43dd",
+		"HopHopQuest_Nav_Kalimdor/Nav1_43.lua": "b85c3095b0ebf65465f85c4173d5631c39776c731090efa8100b9da5da81819a",
+		"HopHopQuest_Nav_Kalimdor/Nav1_44.lua": "4f43c8ba06bcb0a0135cd33fdd82513f547abb811a97b0765f8c13fa34ed8c61",
+		"HopHopQuest_Nav_Kalimdor/Nav1_45.lua": "50210d053be7b7d153f74f06c31fe08195193136478f4d6f1cb48ef691621129",
+		"HopHopQuest_Nav_Kalimdor/Nav1_46.lua": "5a3232dbc51979c344b0db70a54b1edb96d4046434970c94e21ca92bef3c477d",
+		"HopHopQuest_Nav_Kalimdor/Nav1_47.lua": "33d9204cdb44dc82456a1c648a449b6e4a2bb88bfe922bd7ab83fa0b726de6cd",
+		"HopHopQuest_Nav_Kalimdor/Nav1_48.lua": "071e582359b70055118b3759fd0d734736caa7cf13d0af2aec6d07ddc060cc95",
+		"HopHopQuest_Nav_Kalimdor/Nav1_49.lua": "80c1b90529d8e0b3ea822accb94da2eb2b6592afa48afe9af13f74fa57c2ccfc",
+		"HopHopQuest_Nav_Kalimdor/Nav1_50.lua": "ccbee3b6ae667325224e101c0270402d22cb369132419582d6f401ad50fee88e",
+		"HopHopQuest_Nav_Kalimdor/Nav1_51.lua": "33e544d5b01b15f121ff49d5d87566cd1ee1cc1ce10a5ad8f99c105f7c109478",
 		"Nav/Nav2991.lua": "5442e4aac4c8fb36efc29c393d7fdd95e8a3d105fb146fe4b07cf2ae57b74a14",
 		"Nav/Nav2991_1.lua": "20a23a0aa11819c39a468977087a8a7e81d8b6b9d0a820b19792e5e093570599",
 		"Nav/Nav2991_2.lua": "651eb56a18abed5333885777efd05bdef96fe2c4a4b5f6ba0e2c6926ea3f7a1e",
@@ -538,11 +539,11 @@
 		"HopHopQuest_Nav/HopHopQuest_Nav.toc": "d0668bcd625183b11d4788ed494491f255f8982992b3a2a686d6323820ac06d3",
 		"Nav/Nav.xml": "26b87faa1f1b6660d0f3145168d55ab517ac020f5e6068256755a9bd2c1e1973",
 		"HopHopQuest_Nav_EK/HopHopQuest_Nav_EK.toc": "c096f156e51eb52ff6706e91eea68eeebdb6cf0305e6aeb6845524e1c32140f9",
-		"HopHopQuest_Nav_Kalimdor/HopHopQuest_Nav_Kalimdor.toc": "ccfcde9d42d01cdb91554e17b2d208e8df8d034743a13c44277b7617b0799b26"
+		"HopHopQuest_Nav_Kalimdor/HopHopQuest_Nav_Kalimdor.toc": "f0d7f03c1cc540d4fc4f31e5880234ef49cd708f68c1c9b90c54711917ea6abe"
 	},
 	"import": {
 		"command": "node tools/lib/nav/import-regions.js",
-		"manifestSha256": "ceba934af5a3ad2cec4c7366cd9a7e8a1b65a9ecd244d62dbd465976d7a431f9",
+		"manifestSha256": "7d1e742e94a9e3b39494c5b895fbab2e1130d25268ef4222c000641a747a1a56",
 		"terminalSha256": {
 			"0": "38288a037e6fb2397f1cd26f36cd9f8bfa74a743508c3408e12db62ff40cff7a",
 			"1": "823b7365bf07629fc79c187decf2921f18e6dd518255b9ad1266d5814e842a75",
@@ -565,9 +566,9 @@
 			"data/forever/spawnz.json": "266d149082242e4fd987107099ebfcf8ebbece8b4078349ca9af9f82dc214036",
 			"data/sources/wago/1.60.1.70888/AreaTable.csv": "6e34c93426bf9ba46dfc8f7dd1b140bb556c1bf2a6ace8a1a3556f434c8c6989",
 			"data/crossings.json": "0920b17a2217dcccf1f39314ef3847f6de2e68d3762bbc47f063435704a0eec6",
-			"joins.json": "e45ac1485f8167922f517175e9cf87d6fa579e49cc66bdfe216f7ced9472090e"
+			"joins.json": "9a4ebf7223f2d92f7c70e476d0b3fca8c2a7c3ce90264a3f2bf96c17e546a7b9"
 		},
-		"packManifestSha256": "36185973c604e6db3b65da319decb2deda4201c66513835163824339ac92a32f",
+		"packManifestSha256": "8f4760b080a57410a598bd1e6b72255ec774d0f0b7e14e8c3dedc78c0a4b6904",
 		"graft": {
 			"baseManifestSha256": "bcbe88bbe5a93e8d483150433273ca606721c35d84570d8c8525825f2bec3088",
 			"plainManifestSha256": "03b28056dafa3619f6241105d73b2a42a18ff454cd3fa54720b04242572db1db",
@@ -577,7 +578,7 @@
 				"HopHopQuest_Nav_Kalimdor/TerminalGround.lua"
 			]
 		},
-		"derivedManifestSha256": "c9571e5a6cd6ccb58f43c4f1de7ffc40286e4266b747d46b71218cda1d85b9cd",
-		"rebuiltManifestSha256": "ceba934af5a3ad2cec4c7366cd9a7e8a1b65a9ecd244d62dbd465976d7a431f9"
+		"derivedManifestSha256": "116f86b35fe0c7e9f574819ec8e21adcbd4c2d6f337cfe2a6b9bf05b127e70f6",
+		"rebuiltManifestSha256": "7d1e742e94a9e3b39494c5b895fbab2e1130d25268ef4222c000641a747a1a56"
 	}
 }

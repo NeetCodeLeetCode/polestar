@@ -929,6 +929,7 @@ const SOUNDS: &[&str] = &[
 	"nav.alertSound",
 	"ui.classCardSound",
 	"ui.guideEndSound",
+	"qol.questCompleteSound",
 	"qol.questTimerSound",
 	"qol.breathWarningSound",
 	"free.sound",
@@ -936,7 +937,8 @@ const SOUNDS: &[&str] = &[
 ];
 
 // Each sound's own check (__SOUNDS' ids among the group's), the moment it plays, read as the client's PlaySound and
-// PlaySoundFile calls it makes: with HopHopQuest sounds on, then off. -> emit({ [id] = { on, off } })
+// PlaySoundFile calls it makes, with its own switch on (a sound off by default too): with HopHopQuest sounds on, then
+// off. -> emit({ [id] = { on, off } })
 const SOUND_RUNNER: &str = r#"
 local G = __GROUP
 local played = 0
@@ -954,6 +956,8 @@ for _, id in ipairs(__SOUNDS) do
 		if type(e) == "function" then e = { probe = e } end
 		local was = {}
 		for k, v in pairs(e.with or {}) do was[k] = HopHopQuest.Get(k); HopHopQuest.Set(k, v) end
+		local own = HopHopQuest.GetStored(id)
+		HopHopQuest.Set(id, true)
 		if e.prepare then e.prepare() end
 		wait()
 		local function plays()
@@ -969,6 +973,7 @@ for _, id in ipairs(__SOUNDS) do
 		HopHopQuest.Set("ui.sounds", nil)
 		if e.cleanup then e.cleanup() end
 		for k, v in pairs(was) do HopHopQuest.Set(k, v) end
+		HopHopQuest.Set(id, own)
 		if G.cleanup then G.cleanup() end
 		wait()
 	end

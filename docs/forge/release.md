@@ -29,7 +29,8 @@ forge changelog --help
 
 The version lives in `package.json`, in `guides/pack.json` (the compiler writes it into
 `HopHopQuest_Guides.toc`), in `experimental/pack.json` (into `HopHopQuest/Experimental/Pack.lua`) and in the
-`## Version` line of every addon TOC.
+`## Version` line of every HopHopQuest addon TOC (`HopHopQuest_Arcade` is a submodule of its own repository
+with its own versions, so `forge release version` skips it).
 
 ```sh
 forge release version            # print it; exit 1 if a pack.json or a TOC disagrees
@@ -47,9 +48,9 @@ and HopHopQuest's experimental pack (`experimental/`, with our guides as context
 
 | File | Contents |
 |---|---|
-| `HopHopQuest-<version>.zip` | `HopHopQuest` (with `LICENSE` and the players' `README.txt`; inside it, `Experimental/`, HopHopQuest's experimental pack, which `HopHopQuest.toc` lists: off in game only when a player switches it off; left out without `experimental/pack.json`), `HopHopQuest_Guides` and its faction parts, `HopHopQuest_Nav` and its continent parts, `HopHopQuest_Options`, `HopHopQuest_Skins` (our skins and the Atlas layout), `HopHopQuest_Arcade` (Freedoom Arcade by petllama, when there; without its `tools/` scripts, its `curseforge/` images and the standalone addon's `src/FreedoomArcade.toc`: `NOT_SHIPPED` in forge-release's `addons.rs`), `HopHopQuest_QuestDB` and `HopHopQuest_ItemDB` when built, `HopHopQuest_Codex`, the language folders `HopHopQuest_<locale>` (guide texts and names). The old `HopHopQuest_Guides_<locale>` and `HopHopQuest_Names_<locale>`, and the folders 0.4.3 folded into others (`FOLDED_ADDONS` in forge-release's `addons.rs`: `HopHopQuest_Looks`, `HopHopQuest_SkinAPI`, `HopHopQuest_TabStyles`, `HopHopQuest_Experimental`, `HopHopQuest_Layout_Atlas`, our `HopHopQuest_Skin_*`, the race parts `HopHopQuest_Guides_<Race>`), are never shipped: `pack` names any left in `addon/` so they get deleted |
+| `HopHopQuest-<version>.zip` | `HopHopQuest` (with `LICENSE` and the players' `README.txt`; inside it, `Experimental/`, HopHopQuest's experimental pack, which `HopHopQuest.toc` lists: off in game only when a player switches it off; left out without `experimental/pack.json`), `HopHopQuest_Guides` and its faction parts, `HopHopQuest_Nav` and its continent parts, `HopHopQuest_FreeMode`, `HopHopQuest_Options`, `HopHopQuest_Skins` (our skins and the Atlas layout), `HopHopQuest_GroundTrail`, `HopHopQuest_QuestDB` and `HopHopQuest_ItemDB` when built, `HopHopQuest_Codex`, the language folders `HopHopQuest_<locale>` (guide texts and names). The old `HopHopQuest_Guides_<locale>` and `HopHopQuest_Names_<locale>`, and the folders folded into others (`FOLDED_ADDONS` in forge-release's `addons.rs`: `HopHopQuest_Looks`, `HopHopQuest_SkinAPI`, `HopHopQuest_TabStyles`, `HopHopQuest_Experimental`, `HopHopQuest_Layout_Atlas`, our `HopHopQuest_Skin_*`, the race parts `HopHopQuest_Guides_<Race>`, and `HopHopQuest_GroupFinder`), are never shipped: `pack` names any left in `addon/` so they get deleted. `HopHopQuest_Arcade` is a separate optional addon in its own repository and is never shipped here |
 | `HopHopQuest_Recorder-<version>.zip` | `HopHopQuest_Recorder` with `LICENSE` |
-| `SHA256SUMS` | both zips' checksums, as `sha256sum -c` reads them |
+| `SHA256SUMS` | checksums of every written zip, as `sha256sum -c` reads them |
 
 It stops before writing anything when the Codex is not built (`forge data codex`), was built with local
 extras, names a local-only source, or names ForeverLevelingBiS (a Codex built before it left, 2026-11);

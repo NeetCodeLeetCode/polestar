@@ -25,7 +25,8 @@ const usage = `usage: node tools/hophopquest.js install [<dir>] [options]
 Installs addon/HopHopQuest, addon/HopHopQuest_Guides and addon/HopHopQuest_Nav, plus
 the data addons HopHopQuest_QuestDB, HopHopQuest_ItemDB, HopHopQuest_Codex and the
 language folders HopHopQuest_<locale> when they have been built (and with
---recorder, addon/HopHopQuest_Recorder) into World of Warcraft: Forever's AddOns
+--recorder, addon/HopHopQuest_Recorder; with --arcade, addon/HopHopQuest_Arcade)
+into World of Warcraft: Forever's AddOns
 folder, and removes the folders the language folders replaced there
 (HopHopQuest_Guides_<locale>, HopHopQuest_Names_<locale>) and the ones 0.4.3 folded
 into others (HopHopQuest_Looks, the skins, the race parts...).
@@ -51,6 +52,7 @@ Destination, first match wins:
 options:
   --link        symlink the folders instead of copying (edit, then /reload)
   --recorder    also install HopHopQuest_Recorder
+  --arcade      also install HopHopQuest_Arcade (from the submodule)
   --client <folder-or-flavor>  install into one detected client (e.g. _forever_, wowf, beta)
   --dry-run     print what would happen, change nothing
   --addons <dir>  source folder holding the addons (default addon/)
@@ -224,8 +226,9 @@ function installFolders(folders, opts, ctx, prepare = null, drop = null) {
 
 // Another pack: lint and build it into <pack>/dist/<folder>/, then install that folder.
 function installPack(other, opts, ctx) {
-	if (opts.recorder || opts.addons) {
-		console.error(`${opts.recorder ? '--recorder' : '--addons'} installs HopHopQuest itself; run it outside the pack, without a pack folder\n\n${usage}`);
+	if (opts.recorder || opts.arcade || opts.addons) {
+		const flag = opts.recorder ? '--recorder' : opts.arcade ? '--arcade' : '--addons';
+		console.error(`${flag} installs HopHopQuest itself; run it outside the pack, without a pack folder\n\n${usage}`);
 		return 2;
 	}
 	const built = buildPack(other, { dataDir: resolvePath(opts.data, 'data/forever', ROOT), cache: opts.noData ? noDataCache() : null, noDataFlag: true });
@@ -268,7 +271,7 @@ function installPack(other, opts, ctx) {
 // native install in tests, so a test never reaches a real game folder.
 async function run(argv, env = process.env, native = {}) {
 	const ctx = { env, native };
-	const { opts, positional, error } = parseArgs(argv, { flags: ['--link', '--recorder', '--dry-run', '--no-data'], options: ['--dest', '--addons', '--client', ...PACK_OPTIONS] });
+	const { opts, positional, error } = parseArgs(argv, { flags: ['--link', '--recorder', '--arcade', '--dry-run', '--no-data'], options: ['--dest', '--addons', '--client', ...PACK_OPTIONS] });
 	if (opts.help) {
 		console.log(usage);
 		return 0;
@@ -293,10 +296,15 @@ async function run(argv, env = process.env, native = {}) {
 	const local = LOCAL_DATA_ADDONS.filter((n) => fs.existsSync(path.join(source, n, `${n}.toc`)));
 	const skipped = [...release.skipped, ...LOCAL_DATA_ADDONS.filter((n) => !local.includes(n))];
 	for (const n of skipped) console.log(`note: ${n} not built (no ${n}/${n}.toc); skipping it`);
-	const names = [...release.names, ...local, ...(opts.recorder ? ['HopHopQuest_Recorder'] : [])];
+	const names = [...release.names, ...local, ...(opts.recorder ? ['HopHopQuest_Recorder'] : []), ...(opts.arcade ? ['HopHopQuest_Arcade'] : [])];
 	for (const name of names) {
-		if (!fs.existsSync(path.join(source, name, `${name}.toc`))) {
-			console.error(`missing ${path.join(source, name, `${name}.toc`)}`);
+		const toc = path.join(source, name, `${name}.toc`);
+		if (!fs.existsSync(toc)) {
+			if (name === 'HopHopQuest_Arcade') {
+				console.error(`missing ${toc} (HopHopQuest_Arcade is a git submodule; run \`git submodule update --init\` first)`);
+			} else {
+				console.error(`missing ${toc}`);
+			}
 			return 1;
 		}
 	}
@@ -304,7 +312,7 @@ async function run(argv, env = process.env, native = {}) {
 		console.warn('warning: HopHopQuest_Guides has no compiled guides; run `forge guide compile` first');
 	}
 	const retired = LOCALE_CODES.flatMap(retiredLanguageAddons);
-	const why = (name) => (FOLDED_ADDONS.includes(name) ? 'inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins since 0.4.3' : 'HopHopQuest_<locale> replaced it');
+	const why = (name) => (FOLDED_ADDONS.includes(name) ? 'now inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins' : 'HopHopQuest_<locale> replaced it');
 	return installFolders(names.map((name) => ({ src: path.join(source, name), name })), opts, ctx, null, { drop: [...retired, ...FOLDED_ADDONS], owned: () => true, why });
 }
 
