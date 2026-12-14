@@ -3985,7 +3985,6 @@ L["A Mage on a long trip, resting in an inn or a city, is told when a Scroll of 
 L["Wait for Wayfarer"] = "等待 Wayfarer"
 L["Waits 200 ms before each automatic quest accept, turn-in and reward pick, so Wayfarer has time to notice the window and read it."] = "每次自動接受任務、繳交任務和選擇獎勵前等待 200 毫秒，讓 Wayfarer 有時間偵測並讀取視窗。"
 L["Turkish"] = "土耳其文"
-L["The language HopHopQuest shows."] = "HopHopQuest 顯示的語言。"
 -- L["The arrow leads to a suggested objective by itself, as if you had clicked it, when the walk is worth it. It weighs the quest's XP against the extra walking, and picks the best order when several are near. It also stops at a suggested hand-in or pick-up that is little out of your way. The guide stays as it is, and the arrow goes back to it when the objective is done, you walk off or you dismiss the suggestion."] = ""
 -- L["The seconds of extra walking an objective may cost, to it and back on your way, for the arrow to take it by itself."] = ""
 -- L["When the next few steps of the guide can be done in an order that walks less, the window shows the one to do first. The guide, its steps and your progress stay as they are, and a step that needs another one, a flight, a dungeon or a timed quest keeps its place."] = ""
@@ -5716,9 +5715,10 @@ L["Skin default"] = "外觀預設"
 -- L["Arctic slate"] = ""
 -- L["Class looks"] = ""
 -- L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = ""
--- L["Skins from other addons. A click puts one on; right-click goes back to HopHopQuest's own look."] = ""
 -- L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = ""
 L["Muted text"] = "柔和文字"
+-- L["Old looks"] = ""
+-- L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = ""
 
 -- UI/Looks/GuideWindow.lua
 L["Marshal Dughan"] = "治安官杜漢"
@@ -5856,7 +5856,6 @@ L["Drop chance %s"] = "掉落機率 %s"
 L["drops %s"] = "掉落機率 %s"
 L["Cards"] = "卡片"
 L["Where the cards round the window stand (Optional, While you're here, Along the way, notices): above the window or below it."] = "視窗周圍卡片（選做、既然來了、順路、通知）的位置：在視窗上方或下方。"
--- L["Now"] = ""
 -- L["If passing"] = ""
 L["Super compact window"] = "超精簡視窗"
 L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = "僅顯示目前事項：將當前目標置於獨立列中，旁附純文字的「順道完成」與提示；不顯示分頁、步驟列或進度條。點擊列上的 HopHopQuest 星標開啟視窗選單；拖曳該列即可移動。"
@@ -6371,11 +6370,8 @@ L["Tetris is saved and paused for the fight: type %s to continue."] = "Tetris �
 L["Tetris is saved and paused."] = "Tetris 已儲存並暫停。"
 L["Landed. Tetris is saved and paused: type %s to continue."] = "已著陸。Tetris 已儲存並暫停：輸入 %s 繼續。"
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "%s 需要鍵盤和滑鼠。開啟遊戲的控制器介面時，只能玩 Tetris。"
--- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 
 -- QoL/QuestXP.lua
@@ -7738,6 +7734,7 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- UI/Mode.lua
 L["Full Mode"] = "完整模式"
 L["Routes, pathing and every helper HopHopQuest brings."] = "路線、尋路以及 HopHopQuest 提供的所有輔助功能。"
@@ -8538,3 +8535,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for HopHopQuest."
 -- L["More concept looks are in Settings, Theme."] = "更多概念外觀在 設定 > 主題 中。"
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "指南視窗如何排列步驟。更多選項在 設定 > 指南視窗 > 預設組合 中。"
 -- L["From players' recordings: most start around %s and finish around %s."] = "根據玩家的記錄：大多數人約在 %s 級開始，約 %s 級完成。"
+-- L["The language HopHopQuest shows."] = "HopHopQuest 顯示的語言。"

@@ -2034,7 +2034,6 @@ L["A key that targets what the target button finds and pings it for your group, 
 L["A key that does what the step key does and pings the mob or NPC it targets for your group."] = "Una tecla que hace lo mismo que la tecla del paso y marca con ping para tu grupo el monstruo o PNJ que selecciona."
 L["Hide the buttons with the guide"] = "Ocultar los botones con la guía"
 -- L["When the guide window is hidden, hide the quest item, target, Hearthstone, rare and bag buttons too. Turn it off to keep them while the window is closed, or while the guide waits out a dungeon."] = ""
-L["When the guide window is hidden, hide the quest item, Hearthstone, target, rare and bag buttons too. Off, they stay on screen and keep following the guide's steps. Hiding HopHopQuest hides them either way."] = "Cuando la ventana de la guía está oculta, oculta también los botones de objeto de misión, piedra de hogar, objetivo, raros y bolsas. Si está desactivado, siguen en pantalla y siguen los pasos de la guía. Ocultar HopHopQuest los oculta de todos modos."
 L["Disenchanting on item tooltips"] = "Desencantar en descripciones de objetos"
 -- L["For characters with Enchanting, shows on uncommon and rare gear tooltips what disenchanting it gives."] = ""
 -- L["Puts on what a turn-in gives when ForeverLevelingBiS calls it an upgrade (with Gear advice on), once it reaches your bags and you are out of combat. Hold Shift at the turn-in to skip."] = ""
@@ -5599,9 +5598,10 @@ L["Skin default"] = "Predeterminado del estilo"
 -- L["Arctic slate"] = ""
 -- L["Class looks"] = ""
 -- L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = ""
--- L["Skins from other addons. A click puts one on; right-click goes back to HopHopQuest's own look."] = ""
 -- L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = ""
 L["Muted text"] = "Texto atenuado"
+-- L["Old looks"] = ""
+-- L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = ""
 
 -- UI/Looks/GuideWindow.lua
 L["Marshal Dughan"] = "Alguacil Dughan"
@@ -5739,7 +5739,6 @@ L["A Choose guide button in the step bar. Off, the guide menu has it."] = "Un bo
 L["Fold finished goals"] = "Plegar objetivos terminados"
 L["Count dungeon quests"] = "Contar misiones de calabozo"
 L["Dungeon quests, and the quests that lead to them, count among the quests that aren't part of your route. Off, they are left out of that line and its list: kept for a later run."] = "Las misiones de calabozo, y las misiones que llevan a ellas, cuentan entre las misiones que no forman parte de tu ruta. Si está desactivado, quedan fuera de esa línea y de su lista: se guardan para una pasada posterior."
--- L["Now"] = ""
 -- L["If passing"] = ""
 L["Super compact window"] = "Ventana ultracompacta"
 L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = "Solo lo que toca ahora: el objetivo actual en una barra propia, con «Mientras estás aquí» y avisos en texto simple al lado; sin pestañas, barra de pasos ni barra de progreso. La estrella de HopHopQuest abre el menú de la ventana; arrastra la barra para moverla."
@@ -6254,11 +6253,8 @@ L["Tetris is saved and paused for the fight: type %s to continue."] = "Tetris se
 L["Tetris is saved and paused."] = "Tetris se guardó y se pausó."
 L["Landed. Tetris is saved and paused: type %s to continue."] = "Aterrizaste. Tetris se guardó y se pausó: escribe %s para continuar."
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "%s necesita teclado y mouse. Con la interfaz de control del juego activada, Tetris es el juego que se puede jugar."
--- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 
 -- QoL/QuestXP.lua
@@ -7621,6 +7617,7 @@ L["Let others find me"] = "Dejar que otros me encuentren"
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- UI/Mode.lua
 L["Full Mode"] = "Modo completo"
 L["Routes, pathing and every helper HopHopQuest brings."] = "Rutas, guiado y todas las ayudas que trae HopHopQuest."
@@ -8468,3 +8465,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for HopHopQuest."
 -- L["More concept looks are in Settings, Theme."] = "Hay más aspectos de prueba en Configuración, Apariencia."
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "Cómo acomoda el paso la ventana de la guía. Más en Configuración, Ventana de la guía, Preajustes."
 -- L["From players' recordings: most start around %s and finish around %s."] = "Según las grabaciones de los jugadores: la mayoría empieza alrededor del nivel %s y termina alrededor del %s."
+-- L["When the guide window is hidden, hide the quest item, Hearthstone, target, rare and bag buttons too. Off, they stay on screen and keep following the guide's steps. Hiding HopHopQuest hides them either way."] = "Cuando la ventana de la guía está oculta, oculta también los botones de objeto de misión, piedra de hogar, objetivo, raros y bolsas. Si está desactivado, siguen en pantalla y siguen los pasos de la guía. Ocultar HopHopQuest los oculta de todos modos."

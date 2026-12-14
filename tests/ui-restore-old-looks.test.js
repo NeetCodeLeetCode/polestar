@@ -33,6 +33,8 @@ const LEGACY_13 = [
 	'vellum', 'lumen', 'beacon', 'aurora', 'hairline',
 	'umbra', 'waymark', 'lanterns', 'sheen', 'atlas',
 ];
+// The fork's Tokyo Night lives with the old looks (Theme.lua CURATED.legacy).
+const LEGACY = [...LEGACY_13, 'tokyonight'];
 
 function skinsMetaLua() {
 	const toc = fs.readFileSync(SKINS_TOC, 'utf8');
@@ -156,12 +158,12 @@ test('all 13 legacy looks register, switch cleanly, and live under More looks > 
 	`, { extraAddons: ['HopHopQuest_Skin_Example'] });
 
 	assert.deepEqual(out.curatedIds, CURATED_21);
-	assert.deepEqual(out.legacyIds, LEGACY_13);
-	for (const id of LEGACY_13) {
+	assert.deepEqual(out.legacyIds, LEGACY);
+	for (const id of LEGACY) {
 		assert.deepEqual(out.switchOk[id], { inUse: true, failed: false }, `${id} switches cleanly without error`);
 	}
 	assert.deepEqual(out.mainIds, [...CURATED_21].sort(), 'Skin row shows ONLY the 21 curated looks');
-	assert.deepEqual(out.moreIds, [...LEGACY_13, 'moonlit'].sort(), 'More looks shows all 13 legacy looks plus third-party skins');
+	assert.deepEqual(out.moreIds, [...LEGACY, 'moonlit'].sort(), 'More looks shows all 13 legacy looks plus third-party skins');
 	assert.deepEqual(out.mainHeads, ['HopHopQuest looks', 'Class looks', 'Game looks']);
 	assert.deepEqual(out.moreHeads, ['Old looks', 'More looks']);
 	assert.deepEqual(out.afterHearth, { skin: 'hearth', checked: true });

@@ -92,13 +92,18 @@ test("text fits: What's new in every language, each note's line on two lines at 
 		for (const locale of ['enUS', ...Object.keys(LOCALES)]) {
 			const before = `${P.metricsLua(fonts, codepoints)}\n${localeLua(locale)}`;
 			for (const [font, prefix] of PASSES) {
-				const dump = P.dumpPanel({ ...panel, script: prefix + panel.script }, before);
+				// A release with a tour (interactive) shows its notes on the last tab, What's new.
+				const dump = P.dumpPanel({ ...panel, script: `${prefix}${panel.script}; HopHopQuest.UI.WhatsNew.SetTab("highlights")` }, before);
 				for (const f of audit(dump, panel.roots, fonts)) found.push(`${locale} (${font}): ${describe(f)}`);
 				const { rects, scaleOf } = resolve(dump.objects, fonts);
-				const scroll = dump.objects.find((o) => o.kind === 'ScrollFrame' && o.shown && dump.objects.some((c) => c.parent === o.id && c.kind === 'Frame' && dump.objects.some((t) => t.parent === c.id && t.kind === 'FontString' && t.wrap)));
-				const body = dump.objects.find((o) => o.parent === scroll.id && o.kind === 'Frame' && dump.objects.some((t) => t.parent === o.id && t.kind === 'FontString' && t.wrap));
+				const byId = new Map(dump.objects.map((o) => [o.id, o]));
+				const root = dump.objects.find((o) => o.name === panel.roots[0]);
+				const within = (o, id) => { for (let a = byId.get(o.parent); a; a = byId.get(a.parent)) if (a.id === id) return true; return false; };
+				const seen = (o) => { for (let a = o; a; a = byId.get(a.parent)) if (!a.shown) return false; return true; };
+				// The notes: the wrapped lines in view in the window's scroll (the other tabs' sections stay, hidden).
+				const scroll = dump.objects.find((o) => o.kind === 'ScrollFrame' && o.shown && within(o, root.id));
 				for (const o of dump.objects) {
-					if (o.kind !== 'FontString' || o.parent !== body.id || !o.wrap || !o.shown || !o.plain) continue;
+					if (o.kind !== 'FontString' || !within(o, scroll.id) || !o.wrap || !seen(o) || !o.plain) continue;
 					notes++;
 					const lines = wrap(fonts, o.font, o.plain, rects.get(o.id).w / scaleOf(o)).length;
 					if (lines > 2) found.push(`${locale} (${font}): "${o.plain.slice(0, 60)}..." takes ${lines} lines`);

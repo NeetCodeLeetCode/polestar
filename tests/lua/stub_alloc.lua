@@ -98,8 +98,22 @@ C_Timer.After = own(function(s, fn) return after(s, addon(fn)) end)
 C_Timer.NewTimer = own(function(s, fn) return newTimer(s, addon(fn)) end)
 C_Timer.NewTicker = own(function(s, fn, n) return newTicker(s, addon(fn), n) end)
 
+-- Room in Lua's string table before a measure. The table doubles when it is full, and its new
+-- bucket array (256 KiB at 32,768 strings) lands on whichever measure crosses that size. That is
+-- the VM's cost, not the addon's or the stub's: which test pays it depends only on how many strings
+-- the loaded code made before. Fresh strings grow the table first; a full collect then frees them
+-- and halves the table at most once, so at least HEADROOM free slots stay for fn.
+local HEADROOM = 40000
+local function roomForStrings()
+	local hold = {}
+	for i = 1, HEADROOM do hold[i] = "stub_alloc headroom " .. i end
+	hold = nil
+	gc("collect")
+end
+
 -- -> KiB allocated while fn ran, the addon's share of it (the collector stopped meanwhile).
 function A.measure(fn, ...)
+	roomForStrings()
 	gc("stop")
 	local c0, s0 = gc("count"), A.stub
 	local ok, err = pcall(fn, ...)

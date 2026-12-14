@@ -4633,6 +4633,14 @@ local function shellTab(f, i)
 	return t
 end
 
+-- How far a shell's scroll area ends above the bottom of its body: 4, or clear of the size grip when no footer runs
+-- under the body (the grip then sits in the body's corner and covered the scroll bar's down button: the skin audit,
+-- the Theme page with Atlas picked). Every anchor of a shell's scroll area reads it (layoutBody, the grouped settings).
+function W.ShellScrollLow(f)
+	local grip = not f.Footer:IsShown() and rawget(f, "Grip")
+	return grip and grip:GetHeight() + 4 or 4
+end
+
 -- Where the body runs: from under the tab row (or the header without one) to
 -- the footer bar, or through its place to the bottom when there is none (a
 -- hidden footer still marks the column's width). A pinned preview
@@ -4644,17 +4652,18 @@ local function layoutBody(f)
 	f.Content:SetPoint("BOTTOMRIGHT", f.Footer, foot and "TOPRIGHT" or "BOTTOMRIGHT", 0, 0)
 	local ph = f.psPreviewH or 0
 	local slot = rawget(f, "PreviewSlot")
+	local low = W.ShellScrollLow(f)
 	if slot then
 		slot:ClearAllPoints()
 		slot:SetPoint("TOPLEFT", f.Content, "TOPLEFT", 0, 0)
 		slot:SetPoint("TOPRIGHT", f.Content, "TOPRIGHT", 0, 0)
 		slot:SetHeight(max(1, ph))
 		slot:SetShown(ph > 0)
-		f.Scroll:ClearAllPoints()
-		f.Scroll:SetPoint("TOPLEFT", f.Content, "TOPLEFT", 0, -(4 + ph))
-		f.Scroll:SetPoint("BOTTOMRIGHT", f.Content, "BOTTOMRIGHT", -4, 4)
 	end
-	f.psViewH = f:GetHeight() - SHELL.header - (tabs and SHELL.tabs or 0) - (foot and SHELL.footer or 0) - ph
+	f.Scroll:ClearAllPoints()
+	f.Scroll:SetPoint("TOPLEFT", f.Content, "TOPLEFT", 0, -(4 + ph))
+	f.Scroll:SetPoint("BOTTOMRIGHT", f.Content, "BOTTOMRIGHT", -4, low)
+	f.psViewH = f:GetHeight() - SHELL.header - (tabs and SHELL.tabs or 0) - (foot and SHELL.footer or 0) - ph - (low - 4)
 end
 
 -- The pinned preview's slot, between the tab band and the scrolling body

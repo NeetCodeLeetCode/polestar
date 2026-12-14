@@ -1936,7 +1936,6 @@ L["Toast for a new suggestion"] = "Yeni öneri için bildirim"
 L["While the guide window is hidden, a new suggestion shows as a small card near the top of the screen. Off, the window's While you're here panel still lists it."] = "Rehber penceresi gizliyken yeni bir öneri ekranın üst kısmında küçük bir kart olarak görünür. Kapalıyken öneri yine pencerenin Buradayken panelinde listelenir."
 L["Wait for Wayfarer"] = "Wayfarer'ı bekle"
 L["Waits 200 ms before each automatic quest accept, turn-in and reward pick, so Wayfarer has time to notice the window and read it."] = "Her otomatik görev kabulü, teslimi ve ödül seçiminden önce 200 ms bekler, böylece Wayfarer pencereyi fark edip okuyabilir."
-L["The language HopHopQuest shows."] = "HopHopQuest'ın gösterdiği dil."
 -- L["The arrow leads to a suggested objective by itself, as if you had clicked it, when the walk is worth it. It weighs the quest's XP against the extra walking, and picks the best order when several are near. It also stops at a suggested hand-in or pick-up that is little out of your way. The guide stays as it is, and the arrow goes back to it when the objective is done, you walk off or you dismiss the suggestion."] = ""
 -- L["The seconds of extra walking an objective may cost, to it and back on your way, for the arrow to take it by itself."] = ""
 -- L["When the next few steps of the guide can be done in an order that walks less, the window shows the one to do first. The guide, its steps and your progress stay as they are, and a step that needs another one, a flight, a dungeon or a timed quest keeps its place."] = ""
@@ -4790,9 +4789,10 @@ L["The size of HopHopQuest's text, apart from the window scale. The guide window
 -- L["Arctic slate"] = ""
 -- L["Class looks"] = ""
 -- L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = ""
--- L["Skins from other addons. A click puts one on; right-click goes back to HopHopQuest's own look."] = ""
 -- L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = ""
 -- L["Muted text"] = ""
+-- L["Old looks"] = ""
+-- L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = ""
 
 -- UI/Looks/GuideWindow.lua
 L["Marshal Dughan"] = "Marshal Dughan"
@@ -4929,7 +4929,6 @@ L["Drop chance on goals"] = "Hedeflerde düşme şansı"
 L["A goal to collect a quest item says how often the item drops, on the line under it: \"Found all over this area: 39 spots · drops 20%\"."] = "Görev eşyası toplama hedefi, eşyanın ne sıklıkla düştüğünü altındaki satırda gösterir: \"Bu bölgenin her yerinde bulunur: 39 nokta · %%20 düşer\"."
 L["Finished goals fold into one \"N done\" line, as in compact mode, instead of staying in place."] = "Tamamlanan hedefler yerinde kalmak yerine, kompakt moddaki gibi tek bir \"N tamamlandı\" satırında toplanır."
 L["In pixels and as a share of the screen: click the number to type the pixels, or drag the grip at the window's corner. Changing it under Automatic switches to Fixed. The whole window stays within it: a longer step scrolls."] = "Piksel olarak ve ekranın oranı olarak: pikseli yazmak için sayıya tıkla ya da pencerenin köşesindeki tutamağı sürükle. Otomatik seçiliyken değiştirmek Sabit'e geçirir. Pencerenin tamamı bu sınırda kalır: daha uzun bir adım kaydırılır."
--- L["Now"] = ""
 -- L["If passing"] = ""
 -- L["Super compact window"] = ""
 -- L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = ""
@@ -5443,11 +5442,8 @@ L["Tetris is saved and paused for the fight: type %s to continue."] = "Tetris sa
 L["Tetris is saved and paused."] = "Tetris kaydedildi ve duraklatıldı."
 L["Landed. Tetris is saved and paused: type %s to continue."] = "İndin. Tetris kaydedildi ve duraklatıldı: devam etmek için %s yaz."
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "%s klavye ve fare ister. Oyunun gamepad arayüzü açıkken oynanabilen oyun Tetris."
--- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 
 -- QoL/QuestXP.lua
@@ -6857,6 +6853,7 @@ L["Dungeons, Attunements and guide map pins"] = "Zindanlar, Attunement'lar ve re
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- Gear/Weights.lua
 -- L["Feral (Bear)"] = ""
 
@@ -7181,3 +7178,4 @@ L["Dungeons, Attunements and guide map pins"] = "Zindanlar, Attunement'lar ve re
 -- L["More concept looks are in Settings, Theme."] = "Daha fazla konsept tema Ayarlar, Tasarım altında."
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "Rehber penceresinin adımı nasıl yerleştirdiği. Daha fazlası Ayarlar, Rehber penceresi, Hazır ayarlar altında."
 -- L["From players' recordings: most start around %s and finish around %s."] = "Oyuncuların kayıtlarına göre: çoğu %s civarında başlayıp %s civarında bitiriyor."
+-- L["The language HopHopQuest shows."] = "HopHopQuest'ın gösterdiği dil."

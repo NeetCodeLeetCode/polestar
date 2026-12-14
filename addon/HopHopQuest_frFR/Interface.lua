@@ -3991,7 +3991,6 @@ L["Also an item another open guide tab asks for on its current step (a Cooking g
 -- L["Wait for Wayfarer"] = ""
 -- L["Waits 200 ms before each automatic quest accept, turn-in and reward pick, so Wayfarer has time to notice the window and read it."] = ""
 -- L["Turkish"] = ""
-L["The language HopHopQuest shows."] = "La langue qu'affiche HopHopQuest."
 -- L["The arrow leads to a suggested objective by itself, as if you had clicked it, when the walk is worth it. It weighs the quest's XP against the extra walking, and picks the best order when several are near. It also stops at a suggested hand-in or pick-up that is little out of your way. The guide stays as it is, and the arrow goes back to it when the objective is done, you walk off or you dismiss the suggestion."] = ""
 -- L["The seconds of extra walking an objective may cost, to it and back on your way, for the arrow to take it by itself."] = ""
 -- L["When the next few steps of the guide can be done in an order that walks less, the window shows the one to do first. The guide, its steps and your progress stay as they are, and a step that needs another one, a flight, a dungeon or a timed quest keeps its place."] = ""
@@ -5722,9 +5721,10 @@ L["Skin default"] = "Défaut du thème"
 -- L["Arctic slate"] = ""
 -- L["Class looks"] = ""
 -- L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = ""
--- L["Skins from other addons. A click puts one on; right-click goes back to HopHopQuest's own look."] = ""
 -- L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = ""
 L["Muted text"] = "Texte discret"
+-- L["Old looks"] = ""
+-- L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = ""
 
 -- UI/Looks/GuideWindow.lua
 L["Marshal Dughan"] = "Maréchal Dughan"
@@ -5862,7 +5862,6 @@ L["Drop chance %s"] = "Chance de butin %s"
 L["drops %s"] = "chance de butin %s"
 -- L["Cards"] = ""
 -- L["Where the cards round the window stand (Optional, While you're here, Along the way, notices): above the window or below it."] = ""
--- L["Now"] = ""
 -- L["If passing"] = ""
 L["Super compact window"] = "Fenêtre ultracompacte"
 L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = "Uniquement l'action en cours : l'objectif devant vous sur sa propre barre, avec « Tant que vous êtes là » et les avis en texte simple à côté ; sans onglets, barre d'étape ni barre de progression. L'étoile de HopHopQuest ouvre le menu de la fenêtre ; faites glisser la barre pour la déplacer."
@@ -6377,11 +6376,8 @@ L["Tetris is saved and paused for the fight: type %s to continue."] = "Tetris es
 L["Tetris is saved and paused."] = "Tetris est sauvegardé et en pause."
 L["Landed. Tetris is saved and paused: type %s to continue."] = "Atterri. Tetris est sauvegardé et en pause : tapez %s pour continuer."
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "%s demande le clavier et la souris. Avec l'interface manette du jeu, Tetris est le jeu jouable."
--- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 
 -- QoL/QuestXP.lua
@@ -7744,6 +7740,7 @@ L["Let others find me"] = "Laisser les autres me trouver"
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- UI/Mode.lua
 L["Full Mode"] = "Mode complet"
 L["Routes, pathing and every helper HopHopQuest brings."] = "Itinéraires, guidage et toutes les aides qu'apporte HopHopQuest."
@@ -8573,3 +8570,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for HopHopQuest."
 -- L["More concept looks are in Settings, Theme."] = "D'autres habillages expérimentaux sont dans Réglages, Thème."
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "Comment la fenêtre du guide dispose l'étape. Plus dans Réglages, Fenêtre du guide, Préréglages."
 -- L["From players' recordings: most start around %s and finish around %s."] = "D'après les enregistrements des joueurs : la plupart commencent vers le niveau %s et finissent vers le niveau %s."
+-- L["The language HopHopQuest shows."] = "La langue qu'affiche HopHopQuest."

@@ -46,11 +46,12 @@ test('the bug in the navigator reports the step on screen: the player\'s words, 
 		local text = F.Box:GetText()
 		local selected = F.Box:IsShown() and stub.focus == F.Box
 		local boxH = F.Box:GetHeight()
+		local viewH = F.BoxWell:GetHeight()
 		local grown = F:GetHeight() - closedH
 		local openH = F:GetHeight()
 		F.Invite:Click()
 		emit({ noGuide = noGuide, shown = shown, opened = opened, text = text, hidden = hidden, selected = selected, grown = grown, openH = openH, note = note,
-			invite = { shown = HopHopQuestCopy:IsShown(), text = HopHopQuestCopy.Box:GetText(), focus = stub.focus == HopHopQuestCopy.Box }, boxH = boxH })`);
+			invite = { shown = HopHopQuestCopy:IsShown(), text = HopHopQuestCopy.Box:GetText(), focus = stub.focus == HopHopQuestCopy.Box }, boxH = boxH, viewH = viewH })`);
 	assert.equal(out.noGuide, false, 'no guide, no step to report: the bug is not there');
 	assert.equal(out.shown, true);
 	assert.deepEqual(out.opened, { shown: true, typing: true, context: 'Step 3 of 8  \u00b7  Kobold Camp  \u00b7  Elwynn Forest' });
@@ -80,7 +81,10 @@ test('the bug in the navigator reports the step on screen: the player\'s words, 
 	assert.equal(lines[lines.indexOf('Errors: none') + 1], 'Settings: all defaults', 'nothing changed: one line says so');
 	assert.equal(out.hidden, true, 'the report is not shown until it is asked for');
 	assert.equal(out.selected, true, 'Copy report shows the report in focus, selected for Ctrl+C');
-	assert.ok(out.grown + out.note >= out.boxH, `the window grows to hold it, the note under the buttons giving way (${out.grown}px and the note's ${out.note}px for a ${out.boxH}px box)`);
+	// The box's well: the whole box, or less once the window reaches 720 and the box scrolls.
+	assert.ok(out.viewH >= Math.min(out.boxH, 96), `the box shows at least its smallest view (${out.viewH}px of ${out.boxH}px)`);
+	assert.ok(out.viewH === out.boxH || out.openH === 720, `the box scrolls only with the window at its tallest (${out.viewH}px of ${out.boxH}px, window ${out.openH})`);
+	assert.ok(out.grown + out.note >= out.viewH, `the window grows to hold the box's view, the note under the buttons giving way (${out.grown}px and the note's ${out.note}px for a ${out.viewH}px view)`);
 	assert.ok(out.openH <= 720, `with the report shown, the window fits a 720-unit screen (${out.openH})`);
 	assert.deepEqual(out.invite, { shown: true, text: INVITE, focus: true }, 'Get the invite opens the invite on its own, selected');
 	assert.ok(out.boxH >= lines.length * 11, `the box holds every line (${out.boxH}px for ${lines.length})`);

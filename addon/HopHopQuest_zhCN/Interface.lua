@@ -5574,9 +5574,10 @@ L["Skin default"] = "皮肤默认"
 -- L["Arctic slate"] = ""
 -- L["Class looks"] = ""
 -- L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = ""
--- L["Skins from other addons. A click puts one on; right-click goes back to HopHopQuest's own look."] = ""
 -- L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = ""
 L["Muted text"] = "柔和文本"
+-- L["Old looks"] = ""
+-- L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = ""
 
 -- UI/Looks/GuideWindow.lua
 L["The game's looks keep their own bar."] = "游戏原生风格使用自带的进度条。"
@@ -5714,7 +5715,6 @@ L["Drop chance %s"] = "掉落几率 %s"
 L["drops %s"] = "掉落几率 %s"
 L["Cards"] = "卡片"
 L["Where the cards round the window stand (Optional, While you're here, Along the way, notices): above the window or below it."] = "窗口周围卡片（可选、顺路可做、沿途、通知）的位置：窗口上方或下方。"
--- L["Now"] = ""
 -- L["If passing"] = ""
 L["Super compact window"] = "超紧凑窗口"
 L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = "仅显示当前事项：将当前目标置于独立栏中，旁附纯文本的“附近事项”与提示；不显示标签页、步骤栏或进度条。点击栏上的 HopHopQuest 星标打开窗口菜单；拖动该栏即可移动。"
@@ -6228,11 +6228,8 @@ L["Tetris is saved and paused for the fight: type %s to continue."] = "Tetris �
 L["Tetris is saved and paused."] = "Tetris 已保存并暂停。"
 L["Landed. Tetris is saved and paused: type %s to continue."] = "已着陆。Tetris 已保存并暂停：输入 %s 继续。"
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "%s 需要键盘和鼠标。开启游戏的手柄界面时，只能玩 Tetris。"
--- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 
 -- QoL/QuestXP.lua
@@ -7594,6 +7591,7 @@ L["Upgrades on your route (%d)"] = "路线上的装备提升（%d）"
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- UI/Mode.lua
 L["Full Mode"] = "完整模式"
 L["Routes, pathing and every helper HopHopQuest brings."] = "路线、寻路以及 HopHopQuest 提供的所有辅助功能。"

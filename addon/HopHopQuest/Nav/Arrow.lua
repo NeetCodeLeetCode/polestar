@@ -1842,6 +1842,8 @@ local function stillState()
 			if r then ux, uy, uz, uc = r(ux), r(uy), r(uz), r(uc) end
 			if type(ux) == "number" and type(uy) == "number" and uc ~= nil then
 				x, y, z, c = ux, uy, uz, uc
+				-- The sample after this check reads the same position (Compat.LendPlayerUnitPosition).
+				if C and C.LendPlayerUnitPosition then C.LendPlayerUnitPosition(ux, uy, uz, uc) end
 			end
 		end
 	end
@@ -1879,8 +1881,11 @@ frame:SetScript("OnUpdate", ns.Safe(function(_, elapsed)
 			local step = accum
 			accum = 0
 			if still.hasRead then sampledF = still.f end
-			if not sample(step, true) then return end
+			local ok = sample(step, true)
+			if ns.Compat and ns.Compat.LendPlayerUnitPosition then ns.Compat.LendPlayerUnitPosition(nil) end
+			if not ok then return end
 		end
+		if ns.Compat and ns.Compat.LendPlayerUnitPosition then ns.Compat.LendPlayerUnitPosition(nil) end
 	end
 	if (mode == "travel" or mode == "routing") and hasAngle then
 		local f

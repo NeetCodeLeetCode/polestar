@@ -228,6 +228,9 @@ local FIXED_STEP, FIXED_COUNT = 5, 40
 local heightMode
 local hInstance, hX, hY, hZ, hSame = nil, nil, nil, nil, 0
 
+-- GetUnitSpeed's first value as Compat.GetRunSpeed read it this frame (GetTime() the same): the arrow reads the run
+-- speed at each sample, and the height check below (onFoot) reuses that reading rather than ask again.
+local speedT, speedNow
 -- Whether the player moves by their own speed and is not swimming. Unknown counts as on foot.
 local function onFoot()
 	if IsSwimming then
@@ -235,7 +238,8 @@ local function onFoot()
 		if not ok or isSecret(swimming) or swimming then return false end
 	end
 	if GetUnitSpeed then
-		local ok, speed = pcall(GetUnitSpeed, "player")
+		local ok, speed
+		if speedT and GetTime and GetTime() == speedT then ok, speed = true, speedNow else ok, speed = pcall(GetUnitSpeed, "player") end
 		if not ok or isSecret(speed) or (type(speed) == "number" and speed <= 0) then return false end
 	end
 	return true
@@ -258,13 +262,27 @@ local function usableHeight(x, y, z, instance)
 	return z
 end
 
+-- A UnitPosition reading lent for the rest of this frame's work (Compat.LendPlayerUnitPosition): the arrow reads the
+-- position to tell whether the player stands still, then samples, and the sample's own readings (Walk's floor height)
+-- reuse it, one read a sample (the 0.5.0.1 merge read it twice: the arrow's stillness check and the fork's walked
+-- floor height). It holds only while GetTime() stays the same, so a lend left by an error ends at the next frame.
+local lentT, lentX, lentY, lentZ, lentI
+function Compat.LendPlayerUnitPosition(x, y, z, instance)
+	if x == nil or not GetTime then lentT = nil return end
+	lentT, lentX, lentY, lentZ, lentI = GetTime(), x, y, z, instance
+end
+local function unitPosition()
+	if lentT and GetTime() == lentT then return true, lentX, lentY, lentZ, lentI end
+	return pcall(UnitPosition, "player")
+end
+
 -- The player's world position from UnitPosition: wx (north), wy (west), z
 -- (nil when there is no height to use: see heightMode above) and the instance
 -- map id, or nil while the client keeps it secret or hides it. The one place
 -- its height is read (Compat.PlayerSpot reads the rest).
 function Compat.GetPlayerUnitPosition()
 	if not UnitPosition then return nil end
-	local ok, x, y, z, instance = pcall(UnitPosition, "player")
+	local ok, x, y, z, instance = unitPosition()
 	if not ok then return nil end
 	x, y, z, instance = readable(x), readable(y), readable(z), readable(instance)
 	if type(x) ~= "number" or type(y) ~= "number" or instance == nil then return nil end
@@ -277,7 +295,7 @@ end
 -- it secret or hides it (an instance).
 function Compat.PlayerSpot()
 	if not UnitPosition then return nil end
-	local ok, x, y, _, instance = pcall(UnitPosition, "player")
+	local ok, x, y, _, instance = unitPosition()
 	if not ok then return nil end
 	x, y, instance = readable(x), readable(y), readable(instance)
 	if type(x) ~= "number" or type(y) ~= "number" or instance == nil then return nil end
@@ -295,8 +313,9 @@ end
 -- on a secret speed was blocked and logged as HopHopQuest's taint (#2533).
 function Compat.GetRunSpeed()
 	if not GetUnitSpeed then return nil end
-	local ok, _, run = pcall(GetUnitSpeed, "player")
+	local ok, now, run = pcall(GetUnitSpeed, "player")
 	if not ok then return nil end
+	if GetTime then speedT, speedNow = GetTime(), now end
 	run = readable(run)
 	return type(run) == "number" and run or nil
 end

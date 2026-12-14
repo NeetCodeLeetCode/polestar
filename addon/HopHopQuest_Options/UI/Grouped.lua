@@ -1322,7 +1322,7 @@ local function scrollRoom()
 	sf:ClearAllPoints()
 	local ph = w.psPreviewH or 0
 	sf:SetPoint("TOPLEFT", w.Content, "TOPLEFT", 0, -(4 + ph))
-	sf:SetPoint("BOTTOMRIGHT", w.Content, "BOTTOMRIGHT", -4, 4)
+	sf:SetPoint("BOTTOMRIGHT", w.Content, "BOTTOMRIGHT", -4, W.ShellScrollLow(w))
 end
 
 ---------------------------------------------------------------------------

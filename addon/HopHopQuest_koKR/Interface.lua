@@ -3985,7 +3985,6 @@ L["A Mage on a long trip, resting in an inn or a city, is told when a Scroll of 
 L["Wait for Wayfarer"] = "Wayfarer 기다리기"
 L["Waits 200 ms before each automatic quest accept, turn-in and reward pick, so Wayfarer has time to notice the window and read it."] = "자동 퀘스트 수락, 제출, 보상 선택 전마다 200ms를 기다려 Wayfarer가 창을 감지하고 읽을 시간을 줍니다."
 L["Turkish"] = "터키어"
-L["The language HopHopQuest shows."] = "HopHopQuest가 표시하는 언어입니다."
 -- L["The arrow leads to a suggested objective by itself, as if you had clicked it, when the walk is worth it. It weighs the quest's XP against the extra walking, and picks the best order when several are near. It also stops at a suggested hand-in or pick-up that is little out of your way. The guide stays as it is, and the arrow goes back to it when the objective is done, you walk off or you dismiss the suggestion."] = ""
 -- L["The seconds of extra walking an objective may cost, to it and back on your way, for the arrow to take it by itself."] = ""
 -- L["When the next few steps of the guide can be done in an order that walks less, the window shows the one to do first. The guide, its steps and your progress stay as they are, and a step that needs another one, a flight, a dungeon or a timed quest keeps its place."] = ""
@@ -5716,9 +5715,10 @@ L["Skin default"] = "스킨 기본값"
 -- L["Arctic slate"] = ""
 -- L["Class looks"] = ""
 -- L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = ""
--- L["Skins from other addons. A click puts one on; right-click goes back to HopHopQuest's own look."] = ""
 -- L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = ""
 L["Muted text"] = "흐린 텍스트"
+-- L["Old looks"] = ""
+-- L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = ""
 
 -- UI/Looks/GuideWindow.lua
 L["Marshal Dughan"] = "치안대장 더그한"
@@ -5856,7 +5856,6 @@ L["Drop chance %s"] = "드롭 확률 %s"
 L["drops %s"] = "드롭 확률 %s"
 L["Cards"] = "카드"
 L["Where the cards round the window stand (Optional, While you're here, Along the way, notices): above the window or below it."] = "창 주위 카드(선택, 여기 있는 김에, 가는 길에, 알림)의 위치: 창 위 또는 창 아래."
--- L["Now"] = ""
 -- L["If passing"] = ""
 L["Super compact window"] = "초간략 창"
 L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = "지금 할 일만 표시합니다: 현재 목표를 전용 바에 보여주고, 그 옆에 '이곳에 온 김에'와 안내를 일반 텍스트로 표시합니다. 탭, 단계 바, 진행률 바는 숨겨집니다. 바의 HopHopQuest 별을 눌러 창 메뉴를 열고, 바를 끌어 이동할 수 있습니다."
@@ -6371,11 +6370,8 @@ L["Tetris is saved and paused for the fight: type %s to continue."] = "전투 �
 L["Tetris is saved and paused."] = "Tetris를 저장하고 일시 정지했습니다."
 L["Landed. Tetris is saved and paused: type %s to continue."] = "착륙했습니다. Tetris를 저장하고 일시 정지했습니다: 계속하려면 %s 입력."
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "%s은(는) 키보드와 마우스가 필요합니다. 게임의 게임패드 인터페이스에서는 Tetris만 플레이할 수 있습니다."
--- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
--- L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 
 -- QoL/QuestXP.lua
@@ -7738,6 +7734,7 @@ L["/hophopquest finder: the panel. Also: search, stop, announce, on, off, test, 
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
+
 -- UI/Mode.lua
 L["Full Mode"] = "전체 모드"
 L["Routes, pathing and every helper HopHopQuest brings."] = "경로, 길 안내 및 HopHopQuest의 모든 편의 기능."
@@ -8538,3 +8535,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for HopHopQuest."
 -- L["More concept looks are in Settings, Theme."] = "더 많은 콘셉트 모양은 설정, 테마에 있습니다."
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "가이드 창이 단계를 배치하는 방식입니다. 자세한 것은 설정, 가이드 창, 프리셋에 있습니다."
 -- L["From players' recordings: most start around %s and finish around %s."] = "플레이어 기록: 대부분 레벨 %s 즈음 시작해 레벨 %s 즈음 마칩니다."
+-- L["The language HopHopQuest shows."] = "HopHopQuest가 표시하는 언어입니다."
