@@ -319,9 +319,14 @@ ns.UI.GuideFrame.Part(function(GF)
 		if not part.psDragZone then
 			part.psDragZone = always and "always" or "extra"
 			part.psDragHadMouse = part.IsMouseEnabled and part:IsMouseEnabled() or false
+			-- The window itself in Super compact moves it with the switch off too: no bar is left to drag.
+			local own = part == GF.frame
 			ns.DragWindow(part, GF.frame, {
-				locked = function() return ns.Get("ui.locked") or (not always and not moveOnPress()) end,
+				locked = function()
+					return ns.Get("ui.locked") or (not always and not moveOnPress() and not (own and GF.Minimal and GF.Minimal()))
+				end,
 				onLocked = lockedHint,
+				onStart = function() GF.DragStart() end,
 				onStop = function() GF.DragStop() end,
 			})
 			if not always then zones[#zones + 1] = part end

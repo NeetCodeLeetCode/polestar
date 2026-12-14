@@ -218,11 +218,11 @@ if not page then return end
 
 local row
 
--- The row's own rule: a full Install, the Dungeons module on, and the route's own dungeon row held back.
+-- The row's own rule: a full Install out of Lite Mode, the Dungeons module on, and the route's own dungeon row held back.
 function DO.RowShown()
 	local Dg = D()
 	-- K.Full() first: the page list is read at every setting change, and only a full Install reads on.
-	return K.Full() and not ns.dungeonRoute and DO.On() and ns.GetDefault("dungeons.headsUp") ~= nil
+	return K.Full() and not (ns.LiteMode and ns.LiteMode()) and not ns.dungeonRoute and DO.On() and ns.GetDefault("dungeons.headsUp") ~= nil
 		and Dg ~= nil and Dg.IsEnabled ~= nil and Dg.IsEnabled() == true
 end
 

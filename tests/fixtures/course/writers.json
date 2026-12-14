@@ -8,6 +8,7 @@
 	"HopHopQuest/Core/Engine.lua::Engine.GetAlong::pin": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.Goto::pin": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.Goto::view": 1,
+	"HopHopQuest/Core/Engine.lua::Engine.LookAt::view": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.Next::view": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.PinQuest::aim": 1,
 	"HopHopQuest/Core/Engine.lua::Engine.Prev::view": 1,

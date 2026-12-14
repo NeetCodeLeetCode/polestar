@@ -219,6 +219,7 @@ test('Lite Mode keeps Guides, Dungeons and Attunements in Picker rail while hidi
 test('first-launch Install offers Full vs Lite Mode and trims install pages live when Lite Mode is chosen', () => {
 	const [out] = run(`
 		local Wel = HopHopQuest.UI.Welcome
+		HopHopQuest.Set("fork.setupPage", false) -- the maintainer's mode page shows only without the fork's setup page
 		Wel.Show("mode")
 		local keyFull, atFull, countFull = Wel.Page()
 		local picker = Wel.frame.ModePicker
@@ -267,6 +268,22 @@ test('first-launch Install offers Full vs Lite Mode and trims install pages live
 	assert.equal(out.guideShown, true, 'Auto-load guide kept in Lite Mode');
 	assert.equal(out.afterGuidesKey, 'route', 'Targeting and Groups pages skipped in Lite Mode');
 	assert.equal(out.countRestored, out.countFull, 'Switching back to Full Mode restores full install steps');
+});
+
+test('the fork setup page replaces the Full vs Lite Mode page in Install, and Lite Mode stays in Settings', () => {
+	const [out] = run(`
+		local Wel = HopHopQuest.UI.Welcome
+		Wel.Show("mode")
+		local withSetup = Wel.Page()
+		Wel.Hide()
+		HopHopQuest.Set("fork.setupPage", false)
+		Wel.Show("mode")
+		local without = Wel.Page()
+		Wel.Hide()
+		emit({ withSetup = withSetup, without = without })
+	`);
+	assert.notEqual(out.withSetup, 'mode', 'two mode choices on one first launch: the setup page holds the choice');
+	assert.equal(out.without, 'mode', 'with the setup page switched off, the maintainer\'s mode page is back');
 });
 
 test('Settings exposes Mode on Setup > General, trims non-Lite pages/sections in Lite Mode, and restores them in Full Mode', () => {

@@ -302,6 +302,12 @@ local function lastNumber(...)
 	return id
 end
 
+-- Run fn after the engine's waiting evaluation (Engine.WhenSettled): the facts of an accept read the guide after it.
+function PL.Settled(fn)
+	local E = ns.Engine
+	if E and E.WhenSettled then E.WhenSettled(fn) else fn() end
+end
+
 -- What the guide says about quest q taken now: the facts PlayerLog.Verdict("accept", ...) reads.
 function PL.AcceptFacts(q)
 	local E = ns.Engine
@@ -315,7 +321,7 @@ PL.LastNumber = lastNumber -- an event's quest id (QUEST_ACCEPTED sends the id l
 ns.RegisterEvent("QUEST_ACCEPTED", function(...)
 	local q = lastNumber(...)
 	if not (q and PL.On()) or PL.ByHopHopQuest(q) then return end
-	PL.Note("accept", PL.AcceptFacts(q), { who = "click" })
+	PL.Settled(function() PL.Note("accept", PL.AcceptFacts(q), { who = "click" }) end)
 end)
 
 -- QUEST_TURNED_IN sends (event, id, xp, money).

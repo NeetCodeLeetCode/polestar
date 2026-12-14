@@ -15311,11 +15311,27 @@ end
 -- the watch below, arms another. Each arm is its generation's function, so a
 -- lost one that runs after all does nothing. One table: the main chunk is at
 -- its limit of locals (tests/addontest/syntax.rs).
-local Flush = { LATE = 1, due = false, gen = 0 }
+local Flush = { LATE = 1, due = false, gen = 0, after = {} }
 local function flush()
 	Flush.due = false
 	Flush.watch:Hide()
 	evaluate(nil, true)
+	local after = Flush.after
+	if #after > 0 then
+		Flush.after = {}
+		for i = 1, #after do after[i]() end
+	end
+end
+
+-- Run fn once the waiting evaluation has run, or now when none waits. A reader that only notes what happened
+-- (a log line of an accept) waits for it, instead of running it early: the While-here candidates are built
+-- once for one quest log change, not once for the early run and once more for the change after it.
+function Engine.WhenSettled(fn)
+	if Flush.due then
+		Flush.after[#Flush.after + 1] = fn
+	else
+		fn()
+	end
 end
 
 function Flush.arm(wait)

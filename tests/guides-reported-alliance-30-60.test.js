@@ -16,6 +16,7 @@ const { DATA } = require('../tools/lib/paths');
 const { runAddon } = require('./helpers/lua');
 const { writeTestPack } = require('./helpers/dsl');
 const { buildSimPack, playGuide, SIMULATE } = require('../tools/lib/playtest');
+const { playedStep } = require('./helpers/played-step');
 const {
 	skip,
 	DWARF_DUN_MOROGH,
@@ -476,7 +477,7 @@ test('Alliance Booty Bay: pay a carried Hostile Takeover at the first visit only
 	try {
 		const g = pack.guides[0];
 		const step = (verb, quest) => 1 + g.steps.findIndex(s => s.goals.some(x => x.t === verb && x.quest === quest));
-		const first = step('accept', 209), early = step('turnin', 213), lake = step('collect', 213), last = step('turnin', 209) + 1;
+		const first = step('accept', 209), early = step('turnin', 213), lake = playedStep(file, step('collect', 213)), last = step('turnin', 209) + 1;
 		assert.equal(early, first + 1);
 		assert.ok(early < lake && lake < last);
 		const tracked = SIMULATE.replace('local function act(i, g, r)', `local function act(i, g, r)

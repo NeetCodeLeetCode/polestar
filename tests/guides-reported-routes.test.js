@@ -12,6 +12,7 @@ const { loadData } = require('../tools/lib/dsl/data');
 const { parseGuide } = require('../tools/lib/dsl/parse');
 const { Diagnostics } = require('../tools/lib/dsl/diag');
 const { loadCorrections } = require('../tools/lib/data/corrections');
+const { playedStep } = require('./helpers/played-step');
 const { DATA, SOURCES } = require('../tools/lib/paths');
 const { loadWeb } = require('../tools/lib/codex/web');
 const { buildSimPack, playGuide, SIMULATE } = require('../tools/lib/playtest');
@@ -3512,15 +3513,17 @@ for (const { guide, quest, faction, complete } of OOX_STEPS) {
 		const who = faction === 'Alliance'
 			? { race: 'Human', raceName: 'Human', faction, cls: 'WARRIOR', className: 'Warrior', level: 50 }
 			: { race: 'Orc', raceName: 'Orc', faction, cls: 'WARRIOR', className: 'Warrior', level: 50 };
+		// The Plus guide can move the written step inside its run: the engine plays it at its moved place.
+		const played = playedStep(guide, hand.s, who.race);
 		const live = (held) => engineRun(guide, who, {
 			before: held ? `w.onQuest(${quest}, {})${complete ? `; w.finish(${quest})` : ''}` : '',
-			script: `E.SkipUpTo(${hand.s}); stub.advance(1)
+			script: `E.SkipUpTo(${played}); stub.advance(1)
 				local s = E.GetLiveStep(); local v = s and E.GetStepView(s); local g = v and v.current and v.goals[v.current]
 				emit({ s = s or 0, t = g and g.t or "", q = g and g.quest or 0 })`,
 		});
-		assert.deepEqual(live(true), { s: hand.s, t: 'turnin', q: quest }, `with ${quest} in the log: its hand-in at step ${hand.s} is the live goal`);
+		assert.deepEqual(live(true), { s: played, t: 'turnin', q: quest }, `with ${quest} in the log: its hand-in at step ${played} is the live goal`);
 		const off = live(false);
-		assert.ok(off.s === 0 || off.s > hand.s, `without it: the step is passed (0: the guide is done) (${JSON.stringify(off)})`);
+		assert.ok(off.s === 0 || off.s > played, `without it: the step is passed (0: the guide is done) (${JSON.stringify(off)})`);
 	});
 }
 

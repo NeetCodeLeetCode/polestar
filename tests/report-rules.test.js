@@ -197,16 +197,18 @@ test("the Nogg report of 2026-12-04 parses, and a pick-up row whose own facts sa
 });
 
 test('the arrow taking Collect Bloodbelly Fish for a quest on no guide with Autopilot on breaks autopilot-ignores-unplanned-picks', () => {
-	// The user's report of 2026-12-05 (build 00b0031f5, Desolace, level 33): quest 5386, taken by hand, is on no Horde guide.
-	const faults = lintReport(read('desolace-hand-picked-quest.txt')).filter((f) => f.rule === 'autopilot-ignores-unplanned-picks');
+	// The user's report of 2026-12-05 (build 00b0031f5, Desolace, level 33): quest 5386, taken by hand, was on no Horde guide.
+	// The 0.5 guides plan it in Dustwallow Marsh, so the report's quest is renamed to 9386, which no guide names.
+	const text = read('desolace-hand-picked-quest.txt').replace(/\b5386(?=\d\d\b|\b)/g, '9386');
+	const faults = lintReport(text).filter((f) => f.rule === 'autopilot-ignores-unplanned-picks');
 	assert.equal(faults.length, 1, JSON.stringify(faults));
-	assert.match(faults[0].msg, /quest 5386 with Autopilot on, and no guide names that quest/);
+	assert.match(faults[0].msg, /quest 9386 with Autopilot on, and no guide names that quest/);
 });
 
 test('the same line for a quest a guide names, or with Autopilot off, breaks no rule', () => {
-	const text = read('desolace-hand-picked-quest.txt');
+	const text = read('desolace-hand-picked-quest.txt').replace(/\b5386(?=\d\d\b|\b)/g, '9386');
 	// 6143 is on the Desolace guide's route (worked at step 56): a quest a guide names.
-	assert.deepEqual(lintReport(text.replace('goal 538601', 'goal 614301')).filter((f) => f.rule === 'autopilot-ignores-unplanned-picks'), []);
+	assert.deepEqual(lintReport(text.replace('goal 938601', 'goal 614301')).filter((f) => f.rule === 'autopilot-ignores-unplanned-picks'), []);
 	assert.deepEqual(lintReport(text.replace('Autopilot: on', 'Autopilot: off')).filter((f) => f.rule === 'autopilot-ignores-unplanned-picks'), []);
 });
 

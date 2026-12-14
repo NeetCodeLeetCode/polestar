@@ -115,6 +115,7 @@ const CP1252 = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–
 // A symbol the source spells for a reason: the file and the code points it may hold, with the reason.
 const KNOWN = {
 	'addon/HopHopQuest/Theme/Theme.lua': { cps: [0x2248, 0x2192, 0x2194, 0x2713, 0x221e], why: '"≈" is chosen per face by Theme.Approx; the arrows, tick and infinity are the table Theme.GlyphText reads' },
+	'addon/HopHopQuest/Core/NodeData.lua': { cps: [0x2055], why: 'packed binary node data in a Lua string, decoded byte by byte and never drawn' },
 	'addon/HopHopQuest/UI/UI.lua': { cps: [0x202f], why: 'a list of spaces to match around a quote, never drawn' },
 	'addon/HopHopQuest/UI/WhatsNew.lua': { cps: [0x221e], why: 'the "∞" of the Forever mark in a What\'s new line: drawn by a Theme.Font string, so a face without it shows "inf"' },
 };

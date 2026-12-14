@@ -280,7 +280,7 @@ test('the guide window\'s menu has a Clear routing report row next to Copy routi
 		local kept = #AL.Entries()
 		emit({ copy = copy, clear = clear, enabled = clear and got[clear].disabled ~= true, tip = clear and got[clear].tip ~= nil,
 			danger = clear and got[clear].color == "danger", asked = asked, had = had, kept = kept })`);
-	assert.equal(out.clear, out.copy + 1);
+	assert.equal(Math.abs(out.clear - out.copy), 1, 'the two rows stand together (the menu sorts its rows by name)');
 	assert.equal(out.danger, true, 'the row reads as one that removes something, as the resets do');
 	assert.equal(out.asked, true, 'the row asks first');
 	assert.ok(out.had >= 1 && out.kept === out.had, 'Keep it clears nothing');

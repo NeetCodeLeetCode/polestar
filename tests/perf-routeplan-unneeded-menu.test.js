@@ -136,6 +136,7 @@ end
 
 local W = HopHopQuest.Widgets
 local lastMenuItems
+P.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps the cleanup row under Tools
 W.ShowMenu = function(_, items) lastMenuItems = items end
 W.MenuShown = function() return false end
 local btn = CreateFrame("Button", nil, UIParent)

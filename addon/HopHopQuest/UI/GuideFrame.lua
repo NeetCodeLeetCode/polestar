@@ -4932,7 +4932,8 @@ GF.Part(function(GF)
 		mini:Hide()
 		GF.mini = mini
 		chrome[#chrome + 1] = mini
-		if GF.live then
+		-- The window is already a drag zone (GF.DragZone above), which moves it in Super compact.
+		if GF.live and not F.psDragZone then
 			ns.DragWindow(F, F, { locked = function() return ns.Get("ui.locked") or not minimal() end,
 				onStart = function() GF.DragStart() end, onStop = function() GF.DragStop() end })
 		end

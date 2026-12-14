@@ -79,8 +79,10 @@ ns.RegisterEvent("QUEST_ACCEPTED", function(...)
 		note(q, "accepted", ("quest %d accepted by auto-accept"):format(q))
 		return
 	end
-	local class = PL.Verdict("accept", PL.AcceptFacts(q))
-	note(q, "accepted", ("quest %d accepted by hand, or started by an item or the game · %s"):format(q, LABELS[class] or class), class, true)
+	PL.Settled(function()
+		local class = PL.Verdict("accept", PL.AcceptFacts(q))
+		note(q, "accepted", ("quest %d accepted by hand, or started by an item or the game · %s"):format(q, LABELS[class] or class), class, true)
+	end)
 end)
 
 -- QUEST_TURNED_IN sends (event, id, xp, money).
