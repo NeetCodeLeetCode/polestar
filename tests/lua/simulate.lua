@@ -90,6 +90,12 @@ local function act(i, g, r)
 		end
 	elseif t == "goto" then
 		w.moveTo(g.map, g.x, g.y, g.z)
+		-- A way in whose goal asks for the instance's map (Dalaran's sewer, #6137): the player zones in.
+		if r.enterMap then
+			GetInstanceInfo = function() return "", "party", 1, "", 5, 0, false, r.enterMap, 5 end
+			w.inInstance = true
+			stub.fire("PLAYER_ENTERING_WORLD", false, false)
+		end
 	elseif t == "talk" then
 		w.gossip(g.npc); w.close()
 	elseif t == "train" then
