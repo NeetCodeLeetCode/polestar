@@ -59,6 +59,7 @@ test('protected names stay, and their neighbours change', () => {
 		'Polestar-0.2.0.zip and Polestar.Client_0.1.5_amd64.deb',
 		'Polestar_Nav and the Polestar folder name PolestarDB',
 		'Tracked as polestar#6 and Polestar #6',
+		'Copyright (c) 2026 The Polestar authors, and Polestar',
 	].join('\n');
 	const out = rules.transformText(loaded, text, 'a.md').text.split('\n');
 	assert.equal(out[0], 'see https://github.com/fitzforge/polestar/issues and HopHopQuest');
@@ -69,6 +70,7 @@ test('protected names stay, and their neighbours change', () => {
 	assert.equal(out[5], 'Polestar-0.2.0.zip and Polestar.Client_0.1.5_amd64.deb');
 	assert.equal(out[6], 'HopHopQuest_Nav and the HopHopQuest folder name HopHopQuestDB');
 	assert.equal(out[7], 'Tracked as polestar#6 and HopHopQuest #6');
+	assert.equal(out[8], 'Copyright (c) 2026 The Polestar authors, and HopHopQuest');
 });
 
 test('protected names also stay when a regular expression writes them with backslashes', () => {

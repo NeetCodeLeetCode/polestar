@@ -67,6 +67,11 @@
       "note": "names of release files the maintainer already published"
     },
     {
+      "id": "upstream-copyright",
+      "pattern": "The Polestar authors",
+      "note": "the original copyright holders named in LICENSE; the GPL keeps their notice, so a mirror of the maintainer's LICENSE keeps it too"
+    },
+    {
       "id": "founder-names",
       "pattern": "Fitz(?: \\| | )Polestar|\"Fitz\", \"Polestar\"|surname = (?:o\\.surname == nil and )?\"Polestar\"|name = \"Polestar\", surname = \"Fitz\"",
       "note": "the maintainer's game character (first name and surname), which the founder alert looks for by name, and the same name in the credits exclude list: names in the game world, not this project's name"
