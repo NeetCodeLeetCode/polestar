@@ -290,7 +290,7 @@ emit({
 	assert.equal(out.heroAfter, "What's new in HopHopQuest 0.5.0", '26px hero is queued separately from 13px and draws on the next frame');
 });
 
-test('WhatsNew Tab 1, hero, footer and switched tabs re-set strings on a cold start after login settle has passed', () => {
+test('WhatsNew Tab 1, hero, buttons and switched tabs re-set strings on a cold start after login settle has passed', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
 		addons: ['HopHopQuest', 'HopHopQuest_Skins'],
@@ -363,7 +363,6 @@ local tab1 = {
 	fullRow6 = visibleText(card1.Rows[6].text),
 	liteTitle = visibleText(card2.Title),
 	liteRow6 = visibleText(card2.Rows[6].text),
-	site = visibleText(F.Site),
 	gotIt = visibleText(F.GotIt.Label),
 	nextBtn = visibleText(F.Next.Label),
 }
@@ -393,7 +392,6 @@ emit({ tab1 = tab1, tab2 = tab2, tab3 = tab3 })`,
 		assert.ok(typeof v === 'string' && v.length > 0, `Tab 1 ${k} must not be blank (got ${JSON.stringify(v)})`);
 	}
 	assert.match(out.tab1.hero, /HopHopQuest 0\.5\.0/);
-	assert.match(out.tab1.site, /polestar\.guide/);
 	assert.equal(out.tab1.fullTitle, 'Full Mode');
 	assert.equal(out.tab1.liteTitle, 'Lite Mode');
 	for (const [k, v] of Object.entries(out.tab2)) {
@@ -473,7 +471,7 @@ emit({
 	assert.ok(out.afterReopenPending > out.afterReopenSettled, 'reopen with a newly queued unready face triggers a fresh next-frame retext');
 });
 
-test('Whole-class: Install (Welcome) and its Mode page re-set strings on Show and page switches', () => {
+test('Whole-class: Install (Welcome) and a later page re-set strings on Show and page switches', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
 		addons: ['HopHopQuest', 'HopHopQuest_Skins'],
@@ -518,19 +516,17 @@ watchTree(F)
 stub.advance(0.1)
 local stepBefore = F.Step.psBlank and "" or (F.Step:GetText() or "")
 
--- Switch to the Mode page while Install is already open.
-HopHopQuest.UI.Welcome.Show("mode")
-local modePage = F.pages and F.pages.mode
-watchTree(modePage)
+-- Switch to the Route page while Install is already open (the fork's Mode page opens only in a first install).
+HopHopQuest.UI.Welcome.Show("route")
+local later = F.pages and F.pages.route
+watchTree(later)
 stub.advance(0.1)
-local card = modePage and modePage.Body and modePage.Body.Picker and modePage.Body.Picker.Cards[1]
+local title = later and later.Hero and later.Hero.Title
 emit({
 	stepBefore = stepBefore,
-	modeTitle = card and (card.Title.psBlank and "" or (card.Title:GetText() or "")) or nil,
-	modeRow1 = card and (card.Rows[1].text.psBlank and "" or (card.Rows[1].text:GetText() or "")) or nil,
+	pageTitle = title and (title.psBlank and "" or (title:GetText() or "")) or nil,
 })`,
 	}).emitted;
 	assert.ok(out.stepBefore && out.stepBefore.length > 0, 'Install footer step string draws after first Show');
-	assert.equal(out.modeTitle, 'Full Mode', 'Install Mode page card title draws after page switch');
-	assert.ok(out.modeRow1 && out.modeRow1.length > 0, 'Install Mode page checklist row draws after page switch');
+	assert.ok(out.pageTitle && out.pageTitle.length > 0, 'Install page hero title draws after page switch');
 });

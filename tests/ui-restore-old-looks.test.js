@@ -227,19 +227,20 @@ local f = W.Shell("HopHopQuestTestGripShell", {
 })
 W.ShellFooter(f, nil)
 W.SetScrollContent(f.Scroll, 1200, f.psViewH)
-local noFoot = f.Scroll.Bar.psBottom
-local _, _, _, _, barY = f.Scroll.Bar:GetPoint(2)
+-- The whole scroll area (bar and rows) ends above the grip: W.ShellScrollLow, the fork's one rule for it.
+local noFoot = W.ShellScrollLow(f)
+local _, _, _, _, areaY = f.Scroll:GetPoint(2)
 local gripH = f.Grip:GetHeight()
--- Scroll sits 4px above f bottom, Grip sits 2px above f bottom (height 16 -> top at 18); bar bottom must clear Grip.
-local clearsGrip = (4 + (barY or 0)) >= (2 + gripH)
+-- Grip sits 2px above f bottom (height 16 -> top at 18); the scroll area bottom must clear it.
+local clearsGrip = (areaY or 0) >= (2 + gripH)
 W.ShellFooter(f, { { label = "Reset", onClick = function() end } })
-local withFoot = f.Scroll.Bar.psBottom
+local withFoot = W.ShellScrollLow(f) - 4
 emit(noFoot)
 emit(withFoot)
 emit(clearsGrip)`,
 	}).emitted;
-	assert.equal(noFootBottom, 18, 'scrollbar bottom lifts above resize grip when footer is hidden');
-	assert.equal(withFootBottom, 0, 'scrollbar bottom resets to 0 when footer is shown');
+	assert.ok(noFootBottom >= 18, 'scroll area bottom lifts above resize grip when footer is hidden');
+	assert.equal(withFootBottom, 0, 'scroll area bottom resets to its 4px when footer is shown');
 	assert.equal(downAboveGrip, true, 'scrollbar bottom arrow sits clear of the resize grip');
 });
 

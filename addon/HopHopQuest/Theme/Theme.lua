@@ -2258,7 +2258,7 @@ local fonted = setmetatable({}, { __mode = "k" }) -- fontString -> role
 -- The client's own fonts are always loaded and are left alone.
 Fonts.SETTLE = { 0, 1, 3, 10, 30 }
 Fonts.faced = setmetatable({}, { __mode = "k" }) -- fontString -> true: it draws in an addon's face
-Fonts.seen = {} -- addon font file -> true: a string took it this session
+Fonts.seen = {} -- addon font file, size and flags -> true: a visible string took it this session
 Fonts.at = nil -- index in Fonts.SETTLE of the pass due next, nil while none is
 Fonts.listeners = {} -- fn() after each pass (Theme.OnFontsLoaded)
 Fonts.stale = setmetatable({}, { __mode = "k" }) -- fontString -> true: hidden at a pass, set again at its next SetText
@@ -2318,11 +2318,15 @@ function Fonts.settle()
 end
 
 -- A string took `path` (Theme.SetFace): kept while the face is an addon's.
-function Fonts.took(fs, path)
+-- A face is new to the client per file, size and flags (a 26px hero after a 13px heading of the same file draws blank on
+-- its first frame too), and a string on a hidden window does not make it known: nothing drew it.
+function Fonts.took(fs, path, size, flags)
 	local addon = type(path) == "string" and path:find("^Interface\\AddOns\\") ~= nil
 	Fonts.faced[fs] = addon or nil
-	if not addon or Fonts.seen[path] then return end
-	Fonts.seen[path] = true
+	if not addon then return end
+	local key = path .. "\0" .. tostring(size) .. "\0" .. (flags or "")
+	if Fonts.seen[key] or (fs.IsVisible and not fs:IsVisible()) then return end
+	Fonts.seen[key] = true
 	Fonts.settle()
 end
 if ns.RegisterEvent then ns.RegisterEvent("LOADING_SCREEN_DISABLED", Fonts.settle) end
@@ -2335,7 +2339,7 @@ function Theme.SetFace(fs, path, size, flags, force)
 	if not force then
 		local current, height, outline = fs:GetFont()
 		if current == path and height == size and (outline or "") == (flags or "") then
-			Fonts.took(fs, path)
+			Fonts.took(fs, path, size, flags)
 			return false
 		end
 	end
@@ -2343,7 +2347,7 @@ function Theme.SetFace(fs, path, size, flags, force)
 	if path ~= fallback then
 		local ok, loaded = pcall(fs.SetFont, fs, path, size, flags)
 		if ok and loaded then
-			Fonts.took(fs, path)
+			Fonts.took(fs, path, size, flags)
 			return true
 		end
 	end
@@ -3469,6 +3473,7 @@ function Theme.Skin(frame, kind)
 	kind = kind or "panel"
 	skinned[frame] = kind
 	paint(frame, kind)
+	if kind == "window" then Fonts.watchWindow(frame) end
 	return frame
 end
 
@@ -3876,6 +3881,15 @@ function Theme.RetextOnce(frame)
 	if type(frame) ~= "table" or retextedAt[frame] == Fonts.gen then return end
 	retextedAt[frame] = Fonts.gen
 	Theme.RetextLater(frame)
+end
+-- A skinned window's strings are set again once per loading screen, a frame after it first shows (a window built
+-- hidden and shown after the passes of Fonts.settle, #6380). Hooked, so a later SetScript("OnShow") keeps it.
+local watched = setmetatable({}, { __mode = "k" })
+function Fonts.watchWindow(frame)
+	if watched[frame] or not (hooksecurefunc and frame.Show) then return end
+	watched[frame] = true
+	if frame.IsShown and frame:IsShown() then Theme.RetextOnce(frame) end
+	hooksecurefunc(frame, "Show", function(self) Theme.RetextOnce(self) end)
 end
 
 local LOOKS = {

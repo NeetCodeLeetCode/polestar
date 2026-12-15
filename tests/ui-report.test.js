@@ -39,7 +39,9 @@ test('a service waypoint reports its trip NPC id without attributing it to a pla
 		emit({ text = UI.Report.Text("Wrong stop", UI.Report.Details()) })`);
 	const arrow = lineWith(manual.text, 'Arrow:');
 	assert.match(arrow, /your own waypoint map 1431/);
-	assert.equal(lineWith(service.text, 'Arrow:'), arrow + ' · npc 12345');
+	// The fork names a trip as a trip, which is no plain waypoint of the player's own (UI/Report.lua arrowLine).
+	assert.equal(lineWith(service.text, 'Arrow:'), 'Arrow: Stable master · 42 yd · a trip: ? to ? map 1431 @46.69,86.93 live · npc 12345');
+	assert.doesNotMatch(lineWith(service.text, 'Arrow:'), /your own waypoint/);
 });
 
 test('the bug in the navigator reports the step on screen: the player\'s words, then the guide, the step, each goal\'s state, ids and position, the arrow and the versions', () => {

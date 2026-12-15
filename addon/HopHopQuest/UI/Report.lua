@@ -295,7 +295,6 @@ local function arrowLine()
 		end
 		local pos = where(t.map, t.x, t.y, t.f)
 		if pos then line = line .. (own and " " or SEP) .. pos end
-		local trip = own and N.Trip and N.Trip()
 		if trip and trip.npc and trip.npc.id then line = line .. SEP .. "npc " .. tostring(trip.npc.id) end
 	end
 	return cut(line)
