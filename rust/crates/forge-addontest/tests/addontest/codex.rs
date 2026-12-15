@@ -481,7 +481,10 @@ emit({ missing = table.concat(missing, ","), stale = table.concat(stale, ","), f
 	assert_eq!(out["stale"], "");
 	assert_eq!(out["folded"], json!(["HopHopQuest_Experimental", "HopHopQuest_GroupFinder", "HopHopQuest_Guides_Orc", "HopHopQuest_Looks", "HopHopQuest_Skin_Vellum"]));
 	assert_eq!(out["said"].as_array().unwrap().len(), 1);
-	assert!(out["said"][0].as_str().unwrap().contains("(HopHopQuest_Experimental, HopHopQuest_GroupFinder, HopHopQuest_Guides_Orc, HopHopQuest_Looks, HopHopQuest_Skin_Vellum): they are now inside HopHopQuest"));
+	assert!(out["said"][0]
+		.as_str()
+		.unwrap()
+		.contains("(HopHopQuest_Experimental, HopHopQuest_GroupFinder, HopHopQuest_Guides_Orc, HopHopQuest_Looks, HopHopQuest_Skin_Vellum): they are now inside HopHopQuest"));
 	assert_eq!(
 		(out["vellum"].as_bool(), out["groupFinder"].as_bool(), out["example"].as_bool(), out["joes"].as_bool()),
 		(Some(true), Some(true), Some(false), Some(false)),

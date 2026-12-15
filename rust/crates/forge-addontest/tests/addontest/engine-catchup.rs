@@ -771,7 +771,11 @@ w.onQuest(676, { { required = 2, fulfilled = 0 } })
 	let in_session = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		saved: vec![(
 			"HopHopQuest".into(),
 			r#"HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true, groupQuests = "do", whileHere = true, whileHereTurnins = true } } }
@@ -821,7 +825,11 @@ HopHopQuestCharDB = { schema = 1, tabs = { "forever/horde/30-40/01-hillsbrad-foo
 	let reload = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{before}\nw.onQuest(97985, {{ {{ required = 1, fulfilled = 0 }} }})\n"),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		saved: vec![(
 			"HopHopQuest".into(),
 			r#"HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true, groupQuests = "do" } } }

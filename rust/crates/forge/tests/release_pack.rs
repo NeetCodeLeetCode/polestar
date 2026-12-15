@@ -271,7 +271,10 @@ fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built(
 	);
 	// The language folders last; the folders they replaced are named, never shipped, and so are the ones 0.4.3
 	// folded into others (#3507).
-	fake_addons(&root.join("addon"), &["HopHopQuest_frFR", "HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE", "HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum", "HopHopQuest_GroupFinder"]);
+	fake_addons(
+		&root.join("addon"),
+		&["HopHopQuest_frFR", "HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE", "HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum", "HopHopQuest_GroupFinder"],
+	);
 	let r = pack_ours(&root, &dist);
 	assert_eq!(r.status, 0, "{}", r.out());
 	assert_eq!(
