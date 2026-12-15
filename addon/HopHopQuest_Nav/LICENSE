@@ -6,7 +6,7 @@ Routing/PathGrid.lua, Routing/Path.lua and Routing/PathJobs.lua began as his
 files (commit b1ad5bd) and keep his copyright, with HopHopQuest's changes since:
 Copyright (C) 2026 Cillian Berragan (cjber),
 https://github.com/cjber/shortest-path-forever;
-HopHopQuest's changes Copyright (c) 2026 The HopHopQuest authors.
+HopHopQuest's changes Copyright (c) 2026 The Polestar authors.
 Routing/Costs.lua, the walking maps of Eastern Kingdoms, Kalimdor and
 Zephras Isle (Nav/Nav0*.lua, Nav/Nav1*.lua, Nav/Nav2991*.lua), the
 chokepoints (Nav/Chokepoints.lua),
