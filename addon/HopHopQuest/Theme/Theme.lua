@@ -3849,7 +3849,8 @@ end
 -- rail labels and a guide's faction chip in EllesmereUI's font), and kept
 -- them blank: setting the same text again changes nothing, so only new text
 -- brought them back. The set in a later frame does (as the hand-over's above).
-local retextFrames = {}
+-- RetextOnce: once per loading screen (Fonts.gen), for a window shown again and again.
+local retextFrames, retextedAt = {}, setmetatable({}, { __mode = "k" })
 local function within(region, frame)
 	local p = region:GetParent()
 	while p do
@@ -3870,6 +3871,11 @@ function Theme.RetextLater(frame)
 			if fs:GetObjectType() == "FontString" and fs:IsVisible() and within(fs, frame) then textAgain(fs) end
 		end
 	end)
+end
+function Theme.RetextOnce(frame)
+	if type(frame) ~= "table" or retextedAt[frame] == Fonts.gen then return end
+	retextedAt[frame] = Fonts.gen
+	Theme.RetextLater(frame)
 end
 
 local LOOKS = {

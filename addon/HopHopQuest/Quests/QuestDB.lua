@@ -666,11 +666,11 @@ end
 -- Highest quest level that is grey (trivial) at a player level (Classic).
 Q.GreyLevel = ns.GreyLevel
 
--- Faction, race, class and holiday: what never changes for a character.
+-- Candidate filters. A faction-specific quest waits for a known side.
 function Q.IsEligible(r, ctx)
 	if r[QUEST_HOLIDAY] then return false end
 	local f = r[QUEST_FACTION]
-	if f and ctx.faction and f ~= ctx.faction then return false end
+	if (f == 1 or f == 2) and f ~= ctx.faction then return false end
 	local races = r[QUEST_RACES]
 	if races and ctx.raceBit and band and band(races, ctx.raceBit) == 0 then return false end
 	-- Skyborne: the mask's high bits (raceHigh 1 = 2^32, 2 = 2^33). Data built

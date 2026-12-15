@@ -276,9 +276,9 @@ end
 -- inside the dungeon and to put its way in before them.
 local function entranceOf(key, wing)
 	local inst = key and Dungeons.Get(key)
-	local e = inst and Dungeons.EntranceFor(key, wing)
+	local e = inst and Dungeons.EntranceFor(key, wing, true)
 	if not located(e) then return nil end
-	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name, key = key }
+	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name, key = key, kind = inst.kind, instanceMap = inst.map }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object
@@ -307,7 +307,9 @@ end
 
 -- A quest's giver or turn-in as a point: its nearest spawn, else inside.
 local function questPoint(ends, from, inside)
-	local p = endPoint(LK().QuestEnd(ends, from))
+	local endpoint = LK().QuestEnd(ends, from)
+	if endpoint and endpoint.hostile then return nil end
+	local p = endPoint(endpoint)
 	if p or type(ends) ~= "table" then return p end
 	for _, kind in ipairs({ "npc", "object" }) do
 		for _, id in ipairs(ends[kind] or {}) do
@@ -324,7 +326,7 @@ local function itemPoint(s, inside)
 	local who = s.npc or s.object
 	local inst = s.instance and Dungeons.Get(s.instance)
 	if located(who) then return who, inst and inst.name end
-	local e = inst and Dungeons.EntranceFor(s.instance, who and Dungeons.WingOf(s.npc and "npc" or "object", who.id))
+	local e = inst and Dungeons.EntranceFor(s.instance, who and Dungeons.WingOf(s.npc and "npc" or "object", who.id), true)
 	if located(e) then return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name }, inst.name end
 	local p = who and inside(s.npc and "npc" or "object", who.id)
 	if p then return p, p.name end
@@ -346,6 +348,7 @@ local function itemStep(s, inside)
 	local goal = at({ t = "collect", item = s.item.id, itemName = s.item.name, count = 1 }, p)
 	if s.npc then goal.npc, goal.npcName = s.npc.id, s.npc.name end
 	if s.object then goal.object, goal.objName = s.object.id, s.object.name end
+	if instName then goal.inside = true end
 	local step = { title = s.item.name or L["Item"], goals = { goal } }
 	if instName then
 		-- A chest the Codex names no object for (the Black Tome's table in Shadowfang Keep) is the item itself.
@@ -511,7 +514,7 @@ function Dungeons.AttuneGuide(key, id)
 	extras(#st.steps)
 	if #steps == 0 then return nil, "nothing" end
 	local d = Dungeons.Get(key)
-	local last = { title = d and d.name or a.name, goals = {} }
+	local last = { title = d and d.name or a.name, note = d and d.entranceNote, goals = {} }
 	if a.note then last.goals[#last.goals + 1] = { t = "note", text = L[a.note] } end
 	-- A raid Forever has not opened yet (#3695): the chain can be done, the door stays shut.
 	if a.open == false then last.goals[#last.goals + 1] = { t = "note", text = L["Not open on Forever yet: the attunement is ready for when it opens."] } end
@@ -523,7 +526,8 @@ function Dungeons.AttuneGuide(key, id)
 	end
 	local e = d and d.entrance
 	if located(e) and not led then
-		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, entrance = true }
+		last.goals[#last.goals + 1] = { t = "goto", text = d.name, map = e.map, x = e.x, y = e.y, f = e.f == "e" and "e" or nil, entrance = true,
+			enterMap = key == "city-of-dalaran" and d.map or nil }
 	end
 	if #last.goals > 0 then
 		if led then

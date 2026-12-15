@@ -212,6 +212,7 @@ function QG.For(q)
 	q = readable(q)
 	if type(q) ~= "number" then return nil end
 	if not index then
+		redrawWanted = true
 		if not building then QG.Rebuild() end
 		return nil
 	end
@@ -718,6 +719,12 @@ local function sync()
 	if on == enabled then return end
 	enabled = on
 	if on then
+		if not ns.GamepadUI() and not installReady() then ns.RegisterEvent("ADDON_LOADED", onAddonLoaded) end
+		if not index then
+			redrawWanted = true
+			if not building then QG.Rebuild() end
+		end
+		onLogUpdate()
 		for obj in pairs(questOf) do apply(obj) end
 	else
 		for obj in pairs(ourText) do restore(obj) end

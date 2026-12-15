@@ -1129,6 +1129,7 @@ render = function(keepScroll)
 	if sw > 0 then fit = min(fit, (sw - MARGIN * 2) / K.WIDTH) end
 	F:SetScale(max(0.5, fit))
 	if F.Rim and W.LayoutRim then W.LayoutRim(F) end
+	if F:IsShown() and Theme.RetextLater then Theme.RetextLater(F) end
 end
 
 -- Laid out again (the layout section's buttons changed their words).

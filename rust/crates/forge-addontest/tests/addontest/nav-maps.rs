@@ -49,7 +49,7 @@ fn the_walking_router_is_hophopquests_started_from_his_his_three_files_keep_his_
 		);
 		assert!(!text.contains("ShortestPathForeverPathData"), "{name}: reads only HopHopQuestPathData");
 	}
-	assert!(Regex::new(r"(?m)^-- Copyright \(c\) 2026 The HopHopQuest authors\. GPL-3\.0-or-later").unwrap().is_match(&read(&nav().join("Routing/Costs.lua"))));
+	assert!(Regex::new(r"(?m)^-- Copyright \(c\) 2026 The Polestar authors\. GPL-3\.0-or-later").unwrap().is_match(&read(&nav().join("Routing/Costs.lua"))));
 	let license = ws(&read(&nav().join("LICENSE")));
 	assert!(license.contains("HopHopQuest's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; HopHopQuest maintains it since 2026-10-16"));
 	assert!(Regex::new(r"Routing/PathGrid\.lua, Routing/Path\.lua and Routing/PathJobs\.lua .*Copyright \(C\) 2026 Cillian Berragan").unwrap().is_match(&license));
