@@ -7195,7 +7195,6 @@ L["Upgrades on your route (%d)"] = "路线上的装备提升（%d）"
 -- L["Party sync with friends on the old addon name"] = ""
 -- L["In a camp step, the nearest work first"] = ""
 -- L["In a step with several goals at one camp, the arrow leads to the nearest goal, single items and mobs included. Off: it leads to each single item or mob first, then the kills."] = ""
--- L["Party sync also talks to party members who still run Polestar, the addon's old name. You see their progress, they see yours, and the group waits for them as for anyone. Off: only party members on HopHopQuest."] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7532,7 +7531,6 @@ L["Upgrades on your route (%d)"] = "路线上的装备提升（%d）"
 
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
--- L["%s runs Polestar, not HopHopQuest: your guides can differ."] = ""
 
 -- UI/Mode.lua
 L["Full Mode"] = "完整模式"
