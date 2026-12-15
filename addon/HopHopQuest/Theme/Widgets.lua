@@ -889,6 +889,7 @@ function W.Button(parent, text, onClick, opts)
 		if bliz and not self.psGhost then
 			-- The game's red button, as the others: an edge of its own would read
 			-- as the gamepad's selection.
+			self.psLabelColor = nil
 			W.Color(self.Label, "buttonText")
 			if self.psBorder then for i = 1, 4 do self.psBorder[i]:Hide() end end
 			if icon then icon:SetVertexColor(Theme.Color("buttonText")) end
@@ -902,6 +903,7 @@ function W.Button(parent, text, onClick, opts)
 			local r, g, bb = Theme.Accent()
 			if d and d.bg then d.bg:SetVertexColor(r, g, bb, 1) end
 			if self.psBorder then for i = 1, 4 do self.psBorder[i]:SetVertexColor(r, g, bb, 1) end end
+			self.psLabelColor = nil
 			W.Uncolor(self.Label)
 			self.Label:SetTextColor(Theme.Color("onAccent"))
 			if icon then icon:SetVertexColor(Theme.Color("onAccent")) end
@@ -922,7 +924,12 @@ function W.Button(parent, text, onClick, opts)
 			end
 		else
 			if hi then hi:Hide() end
-			W.Color(self.Label, self.psDanger and "danger" or "buttonText")
+			-- The label's colour follows the theme once set (W.Color files it); set again only when the branch above had it.
+			local want = self.psDanger and "danger" or "buttonText"
+			if self.psLabelColor ~= want then
+				self.psLabelColor = want
+				W.Color(self.Label, want)
+			end
 			-- The house danger button: red text over a red hairline and the
 			-- faintest red ground.
 			if self.psDanger and not self.psGhost and Theme.SkinKey() == "hophopquest" then
@@ -5794,7 +5801,8 @@ function W.ShellTitle(f, title, subtitle)
 	end
 	-- A longer title may take room from the header's search.
 	if rawget(f, "psSearchW") and rawget(f, "HeaderTools") then f.HeaderTools.Place() end
-	if pageChanged and f:IsShown() and Theme.RetextLater then Theme.RetextLater(f) end
+	-- Once for each loading screen: every string of the window set again costs a frame on every page change.
+	if pageChanged and f:IsShown() and Theme.RetextOnce then Theme.RetextOnce(f) end
 end
 
 -- Lay the body out for `height` px of content (the scroll range).
