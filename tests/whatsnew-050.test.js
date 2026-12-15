@@ -107,7 +107,6 @@ test('0.5.0 What\'s New renders 3-step tabs: Mode, Looks, and six highlights', (
 	assert.equal(out.tab3.gotItShown, true);
 	assert.equal(out.tab3.listShown, true);
 	assert.deepEqual(out.tab3.heads, [
-		'Rebuilt 1-60 leveling routes',
 		'Refreshed Settings & Guide Menu',
 		'Super compact window (alpha)',
 		'Faster, lighter, smaller',

@@ -52,9 +52,8 @@ local NOTES = {
 		version = "0.5.0",
 		interactive = true,
 		notes = {
-			{ glyph = "guides", color = "accent", head = L["Rebuilt 1-60 leveling routes"], text = function()
-				return L["Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing."]
-			end },
+			-- The maintainer's note on rebuilt 1-60 leveling routes is left out: the fork keeps its own routes, which
+			-- reach level 60 11 to 15% sooner in the sims.
 			{ glyph = "sliders", color = "accent", head = L["Refreshed Settings & Guide Menu"], text = function()
 				return L["Reorganised Settings tabs, sharper Guide Menu cards, and native floating tabs in WoW Forever, Blizzard, and Classic."]
 			end },
@@ -62,7 +61,7 @@ local NOTES = {
 				return L["One slim bar with your current goals and While you're here. Turn it on in Settings > Guide window > Layout."]
 			end },
 			{ glyph = "bolt", color = "accent", head = L["Faster, lighter, smaller"], text = function()
-				return L["Lower pathfinder and menu overhead, faster skin switches, and a ~66 MB smaller install (HopHopQuest Arcade is now optional)."]
+				return L["Lower pathfinder and menu overhead, and faster skin switches."]
 			end },
 			{ glyph = "icon-group", color = "accent", head = L["Quality-of-life upgrades"], setting = "groupFinder.enabled", text = function()
 				return L["Group Finder works before escorts, a keybind opens Free mode > Your quests, and Tooltip toggles hide extras."]

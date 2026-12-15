@@ -243,7 +243,7 @@ fn open_the_guide_list_keeps_whats_new_open_and_opens_the_guide_list_on_its_home
 }
 
 #[test]
-fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_screen() {
+fn it_says_what_changed_in_five_notes_in_order_and_keeps_the_window_within_one_screen() {
 	let out = run_with(
 		r#"
 		WN.Show()
@@ -265,11 +265,12 @@ fn it_says_what_changed_in_six_notes_in_order_and_keeps_the_window_within_one_sc
 	let heads: Vec<&str> = out["notes"].as_array().unwrap().iter().map(|n| n["head"].as_str().unwrap()).collect();
 	assert_eq!(
 		heads,
-		["Rebuilt 1-60 leveling routes", "Refreshed Settings & Guide Menu", "Super compact window (alpha)", "Faster, lighter, smaller", "Quality-of-life upgrades", "Fixes from your reports",],
-		"0.5.0's six notes, in order"
+		["Refreshed Settings & Guide Menu", "Super compact window (alpha)", "Faster, lighter, smaller", "Quality-of-life upgrades", "Fixes from your reports",],
+		"0.5.0's five notes, in order (the fork keeps its own leveling routes)"
 	);
-	assert_eq!(out["notes"][0]["text"], "Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing.");
-	assert_eq!(out["notes"][5]["text"], "Routes, steps, trainers, flights and UI fixes. Found something off? Type /hophopquest report.");
+	assert_eq!(out["notes"][0]["text"], "Reorganised Settings tabs, sharper Guide Menu cards, and native floating tabs in WoW Forever, Blizzard, and Classic.");
+	assert_eq!(out["notes"][2]["text"], "Lower pathfinder and menu overhead, and faster skin switches.");
+	assert_eq!(out["notes"][4]["text"], "Routes, steps, trainers, flights and UI fixes. Found something off? Type /hophopquest report.");
 	assert_eq!(out["escape"], true, "Escape closes it");
 	let h = out["height"].as_f64().unwrap();
 	assert!(h > 300.0 && h <= 636.0, "the window keeps within one screen: {h}");
@@ -305,7 +306,7 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 		"",
 	);
 	assert_eq!(out["linked"], json!(["Super compact window (alpha)", "Quality-of-life upgrades"]), "the notes linked to settings");
-	assert_eq!(out["plain"].as_array().unwrap().len(), 4, "the other four stay text");
+	assert_eq!(out["plain"].as_array().unwrap().len(), 3, "the other three stay text");
 	assert_eq!(out["chevron"], json!([true, true]), "a chevron, the text clear of it");
 	assert_eq!(out["stillOpen"], true, "What's new stays open until Got it or X");
 	assert_eq!(out["settings"], true, "the settings open");

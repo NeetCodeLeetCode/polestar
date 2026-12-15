@@ -4154,14 +4154,11 @@ L["Size buttons, text from 50 % to 150 %, a switch for every sound; right-click 
 L["HopHopQuest in Turkish"] = "HopHopQuest artık Türkçe"
 L["Choose Türkçe in Settings > Setup > General > Language, or type %s, then %s."] = "Ayarlar > Yapılandırma > Genel > Dil bölümünden Türkçe'yi seç ya da %s, ardından %s yaz."
 L["Steps, floors, cave mouths, flights and hand-ins fixed. Found something off? Type %s."] = "Adımlar, katlar, mağara girişleri, uçuşlar ve teslimler düzeltildi. Tuhaf bir şey mi buldun? %s yaz."
-L["Rebuilt 1-60 leveling routes"] = "Yenilenen 1-60 seviye rotaları"
-L["Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing."] = "Tüm İttifak ve Orda 1-60 seviye rehberleri daha akıcı gidişat ve güvenli yaratık seviyeleri için yeniden kuruldu."
 L["Refreshed Settings & Guide Menu"] = "Yenilenen Ayarlar ve Rehber Menüsü"
 L["Reorganised Settings tabs, sharper Guide Menu cards, and native floating tabs in WoW Forever, Blizzard, and Classic."] = "Düzenlenen Ayarlar sekmeleri, daha net Rehber Menüsü kartları ve WoW Forever, Blizzard ile Classic sekmeleri."
 L["Super compact window (alpha)"] = "Süper kompakt pencere (alfa)"
 L["One slim bar with your current goals and While you're here. Turn it on in Settings > Guide window > Layout."] = "Yalnızca mevcut hedeflerin ve Hazır buradayken satırı. Ayarlar > Rehber penceresi > Düzen altından açabilirsin."
 L["Faster, lighter, smaller"] = "Daha hızlı, hafif ve küçük"
-L["Lower pathfinder and menu overhead, faster skin switches, and a ~66 MB smaller install (HopHopQuest Arcade is now optional)."] = "Daha az yol bulma ve menü yükü, hızlı görünüm geçişleri ve ~66 MB daha küçük kurulum (HopHopQuest Arcade artık isteğe bağlı)."
 L["Quality-of-life upgrades"] = "Kullanım kolaylığı yenilikleri"
 L["Group Finder works before escorts, a keybind opens Free mode > Your quests, and Tooltip toggles hide extras."] = "Eşlik öncesi Grup Bulucu, Serbest mod > Görevlerin tuş ataması ve ipucu fazlalıklarını gizleyen yeni anahtarlar."
 L["Routes, steps, trainers, flights and UI fixes. Found something off? Type %s."] = "Rotalar, adımlar, eğitmenler, uçuşlar ve arayüz düzeltildi. Tuhaf bir şey mi buldun? %s yaz."
@@ -4173,6 +4170,7 @@ L["See more"] = "Daha fazla"
 L["18 new looks and matching 3D arrows. Click any card to wear it now, or browse all 21 (including 9 Class looks) in Settings."] = "18 yeni görünüm ve uyumlu 3B oklar. Hemen denemek için bir karta tıkla veya Ayarlar'da 21 görünümün tamamını (9 sınıf dahil) gör."
 L["Existing HopHopQuest, Halo, and Hearth setups upgrade smoothly to Celestial, Halo, and Folio."] = "Mevcut HopHopQuest, Halo ve Hearth kurulumları sorunsuzca Celestial, Halo ve Folio görünümlerine geçer."
 L["Also in 0.5.0"] = "0.5.0 sürümündeki diğer yenilikler"
+-- L["Lower pathfinder and menu overhead, and faster skin switches."] = ""
 
 -- QoL/ClassQuests.lua
 L["Long chain: %d quests across %d zones on %d continents"] = "Uzun zincir: %d görev, %d bölge, %d kıta"
@@ -6517,6 +6515,8 @@ L["Dungeons, Attunements and guide map pins"] = "Zindanlar, Attunement'lar ve re
 -- L["Party keeps one route"] = ""
 -- L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."] = ""
 -- L["Party sync with friends on the old addon name"] = ""
+-- L["In a camp step, the nearest work first"] = ""
+-- L["In a step with several goals at one camp, the arrow leads to the nearest goal, single items and mobs included. Off: it leads to each single item or mob first, then the kills."] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -7179,3 +7179,6 @@ L["Dungeons, Attunements and guide map pins"] = "Zindanlar, Attunement'lar ve re
 -- L["How the guide window lays out the step. More in Settings, Guide window, Presets."] = "Rehber penceresinin adımı nasıl yerleştirdiği. Daha fazlası Ayarlar, Rehber penceresi, Hazır ayarlar altında."
 -- L["From players' recordings: most start around %s and finish around %s."] = "Oyuncuların kayıtlarına göre: çoğu %s civarında başlayıp %s civarında bitiriyor."
 -- L["The language HopHopQuest shows."] = "HopHopQuest'ın gösterdiği dil."
+-- L["Rebuilt 1-60 leveling routes"] = "Yenilenen 1-60 seviye rotaları"
+-- L["Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing."] = "Tüm İttifak ve Orda 1-60 seviye rehberleri daha akıcı gidişat ve güvenli yaratık seviyeleri için yeniden kuruldu."
+-- L["Lower pathfinder and menu overhead, faster skin switches, and a ~66 MB smaller install (HopHopQuest Arcade is now optional)."] = "Daha az yol bulma ve menü yükü, hızlı görünüm geçişleri ve ~66 MB daha küçük kurulum (HopHopQuest Arcade artık isteğe bağlı)."
