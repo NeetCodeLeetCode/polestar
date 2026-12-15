@@ -607,7 +607,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 	const cases = [
 		...DUN_MOROGHS.map((guide) => [guide, 'Frostmane Headhunter (Frostmane Hold)', (g) => g.t === 'kill' && g.npc === 1123 && g.quest === 287, [20, 27, 49, 56]]),
 		['forever/alliance/03-darkshore-return.guide', 'Grizzled Scalp', (g) => g.t === 'collect' && g.item === 5414, [37, 46, 69, 83], true],
-		['forever/alliance/50-60/04-western-plaguelands.guide', 'Jadefire Hellcaller (Jadefire Run)', (g) => g.t === 'kill' && g.npc === 7111, [38, 44, 13, 23]],
+		['forever/alliance/50-60/02-felwood.guide', 'Jadefire Hellcaller (Jadefire Run)', (g) => g.t === 'kill' && g.npc === 7111, [38, 44, 13, 23]],
 		['forever/horde/04-the-barrens.guide', 'Stonetalon Sap', (g) => g.t === 'collect' && g.item === 5582, [32, 41, 9, 21]],
 		['forever/horde/50-60/01-un-goro-crater.guide', 'Bloodpetal Lasher (east side)', (g) => g.t === 'kill' && g.npc === 6509, [55, 77, 20, 50]],
 		['forever/horde/50-60/01-un-goro-crater.guide', 'Bloodpetal Thresher (east side)', (g) => g.t === 'kill' && g.npc === 6511, [55, 77, 20, 50]],
@@ -628,7 +628,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 	// over a zone (Scourgestones, the OOX beacon) and a target with six spawns or fewer (Pristine Black
 	// Diamond). The walk still starts at the spawn nearest the previous goal, a spot the arrow searches.
 	const kept = [
-		['forever/alliance/50-60/03-winterspring.guide', 7972],
+		['forever/alliance/50-60/01-burning-steppes.guide', 7972],
 		['forever/class/priest/blood-of-morphaz.guide', 7972],
 		// (forever/alliance/50-60/03-winterspring.guide's Scourgestones went with Corin's Crossing, left out at 55 in the
 		// level tidy 0.4.0: its Scourge are 57-60.)
@@ -642,7 +642,7 @@ test('Phear\'s report: a kill or collect leads to the camp that holds its mobs, 
 		const first = goal.spots[0];
 		assert.ok(!first.alt && first.n === 1 && Math.hypot(first.x - goal.x, first.y - goal.y) <= 0.1, `${guide}: collect ${item}: the walk starts at the point ${goal.x},${goal.y}: ${JSON.stringify(first)}`);
 	}
-	const ichor = goals('forever/alliance/50-60/03-winterspring.guide').find(({ goal }) => goal.item === 7972).goal;
+	const ichor = goals('forever/alliance/50-60/01-burning-steppes.guide').find(({ goal }) => goal.item === 7972).goal;
 	const trail = ichor.spots.filter((s) => s.x >= 34 && s.x <= 41 && s.y >= 45 && s.y <= 62);
 	assert.equal(trail.length, 6, JSON.stringify(ichor.spots));
 	assert.ok(trail.every((s) => !s.alt), 'every spot of the Highborne trail is searched');
@@ -1354,7 +1354,7 @@ test('forever/class/druid/bear-form.guide: a Horde Skyborne druid on Zephras Isl
 // outside the house; the steps said only where the figurine lies. Since the tip-only actions sweep the throw is the
 // Burning Torch's use, a row of its own in the figurine's step, and the tip names the cart.
 test('What Is Love?: the figurine steps say to throw the lit torch onto the cart (#3346)', { skip }, () => {
-	for (const file of ['forever/class/warlock/incubus-alliance.guide', 'forever/alliance/30-40/02-desolace.guide']) {
+	for (const file of ['forever/class/warlock/incubus-alliance.guide', 'forever/alliance/30-40/04-stranglethorn-vale.guide']) {
 		const st = compiled(file).steps.find((s) => s.goals.some((g) => g.t === 'collect' && g.item === 190309));
 		assert.ok(st.goals.some((g) => g.t === 'use' && g.item === 190308), `${file}: the Burning Torch's use is a row`);
 		assert.match([st.note, st.tip].flat().filter(Boolean).join(' '), /archaeologist's cart/i, file);
