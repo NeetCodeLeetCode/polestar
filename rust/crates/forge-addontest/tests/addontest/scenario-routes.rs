@@ -352,6 +352,16 @@ mod rules {
 		assert_eq!(check(&frame("{}"), "{}"), Vec::<String>::new());
 	}
 
+	// An accept a group question holds is refused with the question named (the Razorfen Downs report of 2026-12-15).
+	#[test]
+	fn an_accept_held_by_a_question_refused_for_another_reason_breaks_accept_names_held_question() {
+		let frame = |blamed: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, heldBlamed = {blamed} }}) }}");
+		let out = check(&frame("{ \"6626 (no accept here after step 2)\" }"), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("accept-names-held-question: auto-accept left an accept held by a question and gave another reason: 6626"), "{out:?}");
+		assert_eq!(check(&frame("{}"), "{}"), Vec::<String>::new());
+	}
+
 	#[test]
 	fn a_held_line_the_list_calls_off_the_route_breaks_on_the_way_agrees() {
 		let frame = |way: &str| format!("{{ fr(0, {{ held = {{ quest = 7, key = \"q7\", secs = 30, way = {way} }}, arrow = {{ key = \"5:1\", x = 50, y = 50 }}, strip = true, uiStrip = true }}) }}");

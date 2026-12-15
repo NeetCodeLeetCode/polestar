@@ -282,6 +282,27 @@ const RULES = {
 		return out;
 	},
 
+	// Auto-accept left a quest whose accept the live step lists, and blamed "another giver or before this step". The
+	// guide window asks a group question the player has not answered, and auto-accept waits for it (Own.stepHolds): a
+	// build that knows says "held at step N" (the report of 2026-12-15: A Host of Evil in Razorfen Downs' pick-up guide).
+	// The player log names the step the guide lists the accept at, so a refusal "after step N" for the same N is wrong.
+	'auto-accept-names-held-question': (r) => {
+		const listed = new Map();
+		for (const l of r.lines || []) {
+			const m = /quest (\d+) entered the log and .*lists it at guide step (\d+)/.exec(l);
+			if (m) listed.set(Number(m[1]), Number(m[2]));
+		}
+		const seen = new Set();
+		const out = [];
+		for (const l of r.log || []) {
+			const m = /^auto-accept left (\d+) \(\w+ \d+\): no accept here after step (\d+) \(the guide's accept of it is at another giver or before this step\)/.exec(l.text);
+			if (!m || seen.has(m[1]) || listed.get(Number(m[1])) !== Number(m[2])) continue;
+			seen.add(m[1]);
+			out.push({ at: l.time, msg: `auto-accept left quest ${m[1]} blaming "another giver or before this step", while the live step ${m[2]} lists its accept: the guide waits for the player's answer to a question (Own.stepHolds)` });
+		}
+		return out;
+	},
+
 	// A quest offered to take while a prerequisite of it is still in the log, not handed in: the user's report of
 	// 2026-12-04, Hearts of Zeal offered at Master Apothecary Faranell with Going, Going, Guano! in the log. The game gives
 	// a follow-up only after the hand-in (scenario rule no-offer-before-prerequisite).

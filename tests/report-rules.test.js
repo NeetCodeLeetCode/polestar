@@ -180,6 +180,16 @@ test('auto-accept leaving Rig Wars at Nogg while a Next stop trip led the arrow 
 	assert.match(faults[0].msg, /quest 2841 at Nogg \(npc 3412\) while the Next stop trip led the arrow there/);
 });
 
+test('auto-accept blaming another giver for the accept the live step lists breaks auto-accept-names-held-question', () => {
+	// The user's report of 2026-12-15 (build ab780e08f8, Razorfen Downs pick-up guide): A Host of Evil (6626) sat behind an
+	// unanswered group question; the old refusal said "another giver or before this step" for the step that listed it.
+	const faults = lintReport(read('auto-accept-held-group-question.txt')).filter((f) => f.rule === 'auto-accept-names-held-question');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /quest 6626 .* live step 2 lists its accept/);
+	const fixed = read('auto-accept-held-group-question.txt').split("no accept here after step 2 (the guide's accept of it is at another giver or before this step)").join('held at step 2: the guide waits for your answer to its group question about this quest. Answer it in the guide window');
+	assert.deepEqual(lintReport(fixed).filter((f) => f.rule === 'auto-accept-names-held-question'), []);
+});
+
 test('the same refusals with no trip to that giver break no rule', () => {
 	const text = read('auto-accept-trip-quest.txt').replace('a trip: Next stop to Nogg', 'a trip: Next stop to Borstan');
 	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'auto-accept-takes-trip-quest'), []);
