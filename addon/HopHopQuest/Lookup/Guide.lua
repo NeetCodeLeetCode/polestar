@@ -984,7 +984,8 @@ local function questStep(q, from, isTarget, opts)
 			local friendly = summon and npc and type(npc.faction) == "string" and npc.faction ~= ""
 				and Lookup.SideOK(npc.faction, Lookup.PlayerInfo())
 			if friendly then
-				goals[#goals + 1] = inDungeon(at({ t = "talk", npc = o.id, npcName = target, quest = q.id, oi = oi, title = q.title }, s), ip, true)
+				goals[#goals + 1] = inDungeon(at({ t = "talk", npc = o.id, npcName = target, quest = q.id, oi = oi, title = q.title,
+					group = sInside and insideGroup(s) or nil }, s), ip, true)
 				talks[#talks + 1] = target
 			else
 				-- `useItem`: the item this kill is really a use of (Codex, from a
@@ -1050,7 +1051,8 @@ local function questStep(q, from, isTarget, opts)
 					made[#made + 1] = madeLine(o.id, name)
 				end
 				goals[#goals + 1] = inDungeon(spawnSpots(at(itemFrom({ t = "collect", item = o.id, itemName = name,
-					quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title, group = eliteGroup(dropper) or eliteMark(o) }, o.id), s), spawns), source and s, true)
+					quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title,
+					group = eliteGroup(dropper) or eliteMark(o) or (source and insideGroup(s)) or nil }, o.id), s), spawns), source and s, true)
 			end
 		elseif o.type == "talk" and o.id then
 			-- Speak to an NPC (Hidden Enemies: Neeru Fireblade): the engine counts it by the
@@ -1064,7 +1066,8 @@ local function questStep(q, from, isTarget, opts)
 				s = inside("npc", o.id)
 				if s then sInside = true; mark(s, who) end
 			end
-			goals[#goals + 1] = inDungeon(at({ t = "talk", npc = not credit and o.id or nil, npcName = who, logLine = credit or nil, quest = q.id, oi = oi, title = q.title }, s),
+			goals[#goals + 1] = inDungeon(at({ t = "talk", npc = not credit and o.id or nil, npcName = who, logLine = credit or nil, quest = q.id, oi = oi, title = q.title,
+				group = sInside and insideGroup(s) or nil }, s),
 				inside and inside("npc", o.id), true)
 			if not credit then talks[#talks + 1] = who end
 		elseif o.type == "object" and o.id then
@@ -1077,7 +1080,8 @@ local function questStep(q, from, isTarget, opts)
 				if s then sInside = true; mark(s, objName) end
 			end
 			goals[#goals + 1] = inDungeon(spawnSpots(at({ t = "interact", object = o.id, objName = objName,
-				quest = q.id, oi = oi, count = count, title = q.title, group = eliteMark(o) }, s), obj and obj.spawns),
+				quest = q.id, oi = oi, count = count, title = q.title,
+				group = eliteMark(o) or (sInside and insideGroup(s)) or nil }, s), obj and obj.spawns),
 				inside and inside("object", o.id), true)
 		elseif placedEvents >= 2 and o.map and o.x and o.y then
 			-- `useItem`: the item the event is done with (Codex, from our public

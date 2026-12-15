@@ -421,7 +421,11 @@ emit(r)`);
 test('a quiet pass reads the quest log entries once, for the active guide and the tabs behind together', () => {
 	const out = run(`
 local reads, info = 0, C_QuestLog.GetInfo
-C_QuestLog.GetInfo = function(...) reads = reads + 1 return info(...) end
+-- The fork's quest timeline (Core/QuestTimeline.lua) reads the log once for each burst, for its own diff: not the pass.
+C_QuestLog.GetInfo = function(...)
+	if not debug.traceback():find("QuestTimeline", 1, true) then reads = reads + 1 end
+	return info(...)
+end
 local entries = C_QuestLog.GetNumQuestLogEntries()
 w.progress(7777, 1, 4)
 stub.fire("QUEST_WATCH_UPDATE", 7777)

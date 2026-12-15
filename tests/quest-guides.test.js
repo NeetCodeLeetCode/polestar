@@ -384,6 +384,8 @@ ql.quests[100] = { title = "Pre-quest", level = 10 }
 ql.log = { 100 }`,
 		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `${GUIDES}
+-- The fork's route icons (Quests/QuestPathMarks.lua) stand in for the book mark; this test is about the book mark.
+HopHopQuest.Set("fork.questPath", false)
 stub.login()
 local ql = stub.questlog
 -- Quest log rendered while qol.questGuides was off at login.

@@ -22468,6 +22468,7 @@ function Own.hereAimAt(cur)
 	-- (Spots.byHand), so side work on the walk is done at the camps the walk passes.
 	if not cur.seenAt and cur.spot and cur.goal.spots then
 		Spots.chosen[cur.goal], Spots.pinned[cur.goal], Spots.byHand[cur.goal] = cur.spot, cur.spot, cur.spot
+		Spots.rev = Spots.rev + 1
 	end
 	if not waypointOf(cur.g, cur.goal, cur.seenAt, cur.s) then return false end
 	aim, cur.since = cur.goal, GetTime()
