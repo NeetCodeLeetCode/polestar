@@ -191,7 +191,7 @@
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/engine-upgrade.rs", "test": "changed_steps_after_the_last_kept_one_that_no_release_lists_never_pass_mining_0431" }
 		] },
 		"4875": { "tests": [
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/engine-upgrade.rs", "test": "mining_keeps_the_matching_rank_after_an_update_and_migrates_an_unchanged_save_in_place" }
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/engine-upgrade.rs", "test": "a_save_with_the_named_train_keys_pairs_each_training_step_with_its_own_after_an_update" }
 		] },
 		"5106": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/lookup-guides.rs", "test": "held_ankh_lookup_waits_for_a_purchase_at_keldric_boucher" }
