@@ -91,6 +91,11 @@ local UNKNOWN_TEXT = "the route cannot say whether it plans it (no guide is open
 local function acceptVerdict(f)
 	local head = ("quest %s entered the log and HopHopQuest's auto-accept did not take it (you took it by hand, or an item or the game started it)"):format(tostring(f.quest))
 	if f.wanted then return "plan", head .. ". The guide takes this quest now." end
+	-- The live step lists the accept and waits for the player's answer (a group or dungeon question): the quest is due, and held.
+	if f.held then
+		return "choice", ("%s. The guide's live step %s lists it, and waits for your answer to its %s question: auto-accept holds the quest until you answer. Taking it first is your choice, and the route keeps it."):format(
+			head, tostring(f.heldStep), f.held)
+	end
 	if f.listed then return "choice", ("%s. It is not due yet: %s. Taking it early is your choice, and the route keeps it."):format(head, listedText(f.listed)) end
 	local word = plannedWord(f)
 	if word == "planned" then return "choice", ("%s. Not due yet: %s."):format(head, PLANNED_TEXT) end
@@ -312,7 +317,9 @@ end
 function PL.AcceptFacts(q)
 	local E = ns.Engine
 	local wanted = E.WantsQuest and E.WantsQuest("accept", q) or false
-	return { quest = q, wanted = wanted, listed = not wanted and listedFor(q) or nil, planned = not wanted and plannedFor(q) or nil,
+	local held, heldStep
+	if not wanted and E.AcceptHeld then held, heldStep = E.AcceptHeld(q, 120) end
+	return { quest = q, wanted = wanted, held = held, heldStep = heldStep, listed = not wanted and listedFor(q) or nil, planned = not wanted and plannedFor(q) or nil,
 		why = not wanted and E.AcceptRefusal and E.AcceptRefusal(q) or nil }
 end
 

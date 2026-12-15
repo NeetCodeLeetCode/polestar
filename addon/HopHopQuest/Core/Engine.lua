@@ -27965,6 +27965,16 @@ function Own.matchesVerb(goal, verb)
 	return goal.t == verb
 end
 
+-- Why a step holds quest q back until the player answers: "group" (the step waits on the question for q: `when group`,
+-- Own.groupPending), "dungeon" (the step asks about its dungeon, so every quest of it waits: Own.dungeonPending) or nil.
+-- The one rule for "an unanswered question holds this quest": what Automation takes or hands in (Own.wantsFrom), the
+-- While-you're-here lines (Own.hereWants) and the words of a refusal (Engine.AcceptHeld) all ask it.
+function Own.stepHolds(step, q)
+	if Own.dungeonPending(step) then return "dungeon" end
+	if q ~= nil and Own.groupPending(step) == q then return "group" end
+	return nil
+end
+
 -- True when an applicable `verb` goal ("accept"/"turnin"/"direct") for questID
 -- sits in the live step (or the next `span` applicable steps after it, 0 by
 -- default) of any open tab. Automation's gate (Fitz): it acts on the live
@@ -27978,11 +27988,9 @@ function Own.wantsFrom(from, verb, questID, span)
 		local step = steps[s]
 		if stepApplies(step) then
 			-- A group quest or dungeon the player has not answered for yet is not taken or handed in for
-			-- them; nor is a quest handed in while the group waits on a member (Party.HoldsQuest).
-			local waits = Own.groupPending(step)
-			if Own.dungeonPending(step) then waits = questID end
+			-- them (Own.stepHolds); nor is a quest handed in while the group waits on a member (Party.HoldsQuest).
 			for g, goal in ipairs(step.goals) do
-				if Own.matchesVerb(goal, verb) and goal.quest == questID and questID ~= waits and goalApplies(goal)
+				if Own.matchesVerb(goal, verb) and goal.quest == questID and not Own.stepHolds(step, questID) and goalApplies(goal)
 					and not Own.questSkipped(questID)
 					and not (verb == "direct" and (goalDone(s, g, goal) or unavailableFor(goal)))
 					and not (verb == "accept" and goal.either and goalDone(s, g, goal))
@@ -28051,7 +28059,7 @@ function Own.hereWants(questID, kind)
 		if e.kind == kind and goal.quest == questID
 			and (e.s == Own.NEXT_STEP or e.s == Own.DUNGEON_STEP
 				or e.s < 1 and (Own.openGuidesHandIn(questID) or Own.laterRouteHandsIn(questID))
-				or e.s >= 1 and Own.groupPending(guide.steps[e.s]) ~= questID and not Own.dungeonPending(guide.steps[e.s]))
+				or e.s >= 1 and not Own.stepHolds(guide.steps[e.s], questID))
 			and (kind ~= "take" or goal.npc == npc or goal.object == npc) then return true end
 	end
 	return false
@@ -28091,12 +28099,50 @@ ns.AcceptAllow.Gate(function(q)
 	if C.GetLogCap() - #C.GetLogQuests() < 1 then return "the quest log is full" end
 end)
 
+-- The question that holds the accept of quest q in the live step of an open guide: "group" or "dungeon"
+-- (Own.stepHolds), and the step's number, or nil. The live step lists the accept, and the player's answer is what
+-- auto-accept waits for: not a grey quest, not another giver (the report of 2026-12-15: A Host of Evil, an elite
+-- group quest in Razorfen Downs' pick-up guide, left at its giver with the guide window asking).
+Own.heldSeen = {} -- [quest] = { kind, step, at }: the last hold Engine.AcceptHeld saw
+
+function Engine.AcceptHeld(q, recent)
+	if not q then return nil end
+	-- The player took the quest by hand and the step moved on: the hold seen at the window a moment ago still tells why.
+	local seen = Own.heldSeen[q]
+	if recent and seen and GetTime() - seen.at <= recent and not Engine.AcceptHeld(q) then return seen.kind, seen.step end
+	if not player then refreshPlayer() end
+	if Flush.due then flush() end
+	local held, at
+	for i = 1, #tabs do
+		use(tabs[i])
+		local step = guide and computed and guide.steps[computed]
+		if step and stepApplies(step) then
+			for _, goal in ipairs(step.goals) do
+				if goal.t == "accept" and goal.quest == q and goalApplies(goal) then
+					held = Own.stepHolds(step, q)
+					if held then at = computed end
+					break
+				end
+			end
+		end
+		if held then break end
+	end
+	useActive()
+	if held then Own.heldSeen[q] = { kind = held, step = at, at = GetTime() } end
+	return held, at
+end
+
 -- Why auto-accept leaves quest q, offered by the NPC whose window is open
 -- (Automation's debug log): nil when Engine.WantsQuest("accept", q) holds.
 -- The live step's own accepts aside, Own.aheadWants' reason.
 function Engine.AcceptRefusal(questID)
 	if not questID or questID == 0 then return "no quest id" end
 	if Engine.WantsQuest("accept", questID) then return nil end
+	local held, step = Engine.AcceptHeld(questID)
+	if held then
+		return ("held at step %d: the guide waits for your answer to its %s question about this quest. Answer it in the guide window"):format(
+			step, held)
+	end
 	local _, why = ns.AcceptAllow.Wants(questID)
 	return why or "not wanted"
 end

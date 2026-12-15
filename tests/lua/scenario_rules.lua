@@ -583,6 +583,14 @@ SCN.rule("trip-quests-accepted",
 		end
 	end)
 
+SCN.rule("accept-names-held-question",
+	"an accept the live step lists that auto-accept leaves while the step waits for the player's answer to a group or dungeon question is refused with the words \"held at step N\", never another giver",
+	function(f)
+		if f.heldBlamed and #f.heldBlamed > 0 then
+			return ("auto-accept left an accept held by a question and gave another reason: %s"):format(table.concat(f.heldBlamed, ", "))
+		end
+	end)
+
 SCN.rule("near-accept-not-level-capped",
 	"an accept the loaded guide lists in its next five steps is never left at its giver for its quest level: the guide takes it there in a moment, at the same level",
 	function(f)

@@ -1,0 +1,17 @@
+HopHopQuest routing report
+Format: tagged blocks, each from [begin <tag>] to [end <tag>]
+[begin player]
+Player actions vs plan: 3 in the last 3 · 1 your choice · 2 look only
+Last player actions, oldest first (the last 12 shown):
+  02:58:15 (101 s ago) · step · look only · you pressed Next: guide step 2 to guide step 3, 1 step ahead of the live step 2. Looking changes nothing: the guide's plan stays at step 2, and nothing between is skipped. · you (a click)
+  02:58:16 (100 s ago) · step · on the plan · you pressed Back: guide step 3 to guide step 2, the live step. The guide's plan is unchanged. · you (a click)
+  02:59:33 (24 s ago) · accept · your choice · quest 6626 entered the log and HopHopQuest's auto-accept did not take it (you took it by hand, or an item or the game started it). It is not due yet: lookup/pickup/razorfen-downs lists it at guide step 2. Taking it early is your choice, and the route keeps it. · you (a click)
+[end player]
+[begin arrow]
+Guide window banner: group
+[end arrow]
+[begin log]
+Log: the last 40 debug lines, oldest first, each with its clock time
+> 02:59:29 auto-accept left 6626 (gossip 12866): no accept here after step 2 (the guide's accept of it is at another giver or before this step) · quest 6626: not taken · level 35 from 28, you are 42 · prerequisites: none · the rule: open
+> 02:59:30 auto-accept left 6626 (detail 12866): no accept here after step 2 (the guide's accept of it is at another giver or before this step) · quest 6626: not taken · level 35 from 28, you are 42 · prerequisites: none · the rule: open
+[end log]

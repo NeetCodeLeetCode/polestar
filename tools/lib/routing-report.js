@@ -299,7 +299,8 @@ function parseErrors(lines) {
 }
 
 function parseLog(lines) {
-	const i = lines.findIndex((l) => l === 'Log:');
+	// The tagged report's header reads "Log: the last 40 debug lines, ..."; older reports "Log:".
+	const i = lines.findIndex((l) => l === 'Log:' || l.startsWith('Log: the last '));
 	if (i < 0) return [];
 	const out = [];
 	for (let j = i + 1; j < lines.length && lines[j].startsWith('>'); j++) {

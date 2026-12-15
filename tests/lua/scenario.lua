@@ -351,6 +351,22 @@ local function sample(S)
 		end
 		w.units.npc = was
 	end
+	-- Every accept of the live step that auto-accept leaves at its giver while the step waits for the player's answer to a
+	-- question (Engine.AcceptHeld), with the refusal it gives: "quest (why)". The reason must name the question.
+	f.heldBlamed = {}
+	if ng and live and ng.steps and ng.steps[live] then
+		local was = w.units.npc
+		for _, a in ipairs(ng.steps[live].goals or {}) do
+			if a.t == "accept" and a.quest and a.npc and E.AcceptHeld and E.AcceptHeld(a.quest) then
+				w.units.npc = w.npcGUID(a.npc)
+				local why = tostring(E.AcceptRefusal(a.quest))
+				if not E.WantsQuest("accept", a.quest) and not why:find("held at step", 1, true) then
+					f.heldBlamed[#f.heldBlamed + 1] = ("%s (%s)"):format(tostring(a.quest), why)
+				end
+			end
+		end
+		w.units.npc = was
+	end
 	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
 	-- way ("now", "later", "off" or "none") and leg, which row is the held line, and what the row tells the player to do
 	-- (Core/WayVerdict.lua: "now", "pass", "later", "off" or "none").
