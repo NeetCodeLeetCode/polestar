@@ -336,7 +336,7 @@ jobs all run on GitHub's hosted runners so Rust suites, MSRV, wasm32 and
 the three addon-test shards run in parallel on `next` as well as on pull
 requests and merge groups; when a merge group or `train/` pre-test already
 passed on the exact tree pushed to `next`, `forge.yml` skips re-running the
-test suites and only saves the addon test binaries cache. In a fork, the jobs that need the data runners (`Release data`, the post-merge gates, the weekly route health) are skipped, and `forge.yml`'s `Codex and data tests` job runs the addon tests that need the Codex pack or the reference data on GitHub's runners: it takes the public data `ci-data.yml` saves and the data packs of the addon's release (`tools/fork/release-packs.sh`), and fails when one of those tests still skips. Only code from
+test suites and only saves the addon test binaries cache. In a fork, the jobs that need the data runners (`Release data`, the post-merge gates, the weekly route health) are skipped, and `forge.yml`'s `Codex and data tests` job runs the addon tests that need the Codex pack or the reference data on GitHub's runners: it takes the public data `ci-data.yml` saves and the data packs of the addon's release (`tools/fork/release-packs.sh`, which checks the release zip against the SHA-256 in `tools/fork/release-packs.sha256`; a new release version needs its own line there), and fails when one of those tests still skips. Only code from
 this repository's own branches runs there: the `Release data` job runs for
 a pull request whose head branch is in this repository and that changes
 the data (`data/`, `forever-db/`) once it is not a draft (marking a draft

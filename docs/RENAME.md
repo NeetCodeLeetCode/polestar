@@ -110,6 +110,8 @@ The test `tests/rename-mirror.test.js` proves the sequence on a small repository
 ## The play zip
 
 `tools/fork/build-zip.sh` adds the maintainer's two data packs from the official release zip. Those packs keep the maintainer's names there.
+
+The script checks the release zip against `tools/fork/release-packs.sha256`. After a sync that raises the addon version, check the new zip against the official release page and add its line: `sha256sum Polestar-<version>.zip`. The script prints the hash it found when the line is missing.
 When the addon folders carry the new name, the script runs `rename apply` and `rename check` on the packs before it zips them.
 Set `HHQ_RELEASE_ZIP=<file>` to use a local copy of the release zip.
 

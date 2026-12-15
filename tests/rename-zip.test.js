@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 
 const TOOLS = path.join(__dirname, '..', 'tools');
@@ -20,7 +21,8 @@ const put = (root, rel, text) => {
 };
 const g = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8' }).trim();
 
-function build(number) {
+// pin: 'good' pins the fake zip's real hash, 'none' leaves the pin file without a line, 'wrong' pins another hash.
+function build(number, pin = 'good') {
 	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rename-zip-'));
 		const repo = path.join(tmp, 'repo');
 	fs.mkdirSync(repo);
@@ -37,8 +39,11 @@ function build(number) {
 	}
 	const zip = path.join(tmp, 'release.zip');
 	execFileSync('zip', ['-qr', zip, '.'], { cwd: release });
+	const hash = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
+	const pins = path.join(tmp, 'pins.sha256');
+	fs.writeFileSync(pins, pin === 'none' ? '' : `${pin === 'wrong' ? '0'.repeat(64) : hash}  Polestar-1.2.3.zip\n`);
 	const out = path.join(tmp, 'out');
-	execFileSync('bash', [SCRIPT, 'HEAD', out], { cwd: repo, env: { ...process.env, HHQ_RELEASE_ZIP: zip, HHQ_BUILD_NUMBER: number || '' }, encoding: 'utf8' });
+	execFileSync('bash', [SCRIPT, 'HEAD', out], { cwd: repo, env: { ...process.env, HHQ_RELEASE_ZIP: zip, HHQ_RELEASE_SHA256_FILE: pins, HHQ_BUILD_NUMBER: number || '' }, encoding: 'utf8', stdio: 'pipe' });
 	const [file] = fs.readdirSync(out);
 	const unpacked = path.join(tmp, 'unpacked');
 	execFileSync('unzip', ['-q', path.join(out, file), '-d', unpacked]);
@@ -62,4 +67,17 @@ test('build-zip: a build number goes into the TOC and the zip name, and none lea
 	assert.match(plain.file, /^HopHopQuest-AddOns-next-[0-9a-f]{7,}\.zip$/);
 	assert.match(fs.readFileSync(path.join(plain.unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /^## X-Build-Number: dev$/m);
 	assert.throws(() => build('2x4'));
+});
+
+test('build-zip: a release zip without a pinned checksum or with another one stops the build', { skip }, () => {
+	assert.throws(() => build('', 'none'), /no pinned checksum for Polestar-1\.2\.3\.zip/);
+	assert.throws(() => build('', 'wrong'), /The release file changed/);
+});
+
+test('the pin file holds one sha256sum line per release zip, and one for the addon version', () => {
+	const pins = fs.readFileSync(path.join(TOOLS, 'fork', 'release-packs.sha256'), 'utf8').trim().split('\n');
+	for (const line of pins) assert.match(line, /^[0-9a-f]{64} {2}Polestar-\d+(\.\d+)+\.zip$/);
+	const toc = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'HopHopQuest.toc'), 'utf8');
+	const version = /^## Version:\s*(\S+)/m.exec(toc)[1];
+	assert.ok(pins.some((line) => line.endsWith(`  Polestar-${version}.zip`)), `no pin for release ${version}`);
 });
