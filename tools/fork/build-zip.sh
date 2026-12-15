@@ -29,6 +29,10 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/tree"
 git archive "$REF:addon" | tar -x -C "$WORK/tree"
 rm -rf "$WORK/tree/HopHopQuest_Skin_Example" "$WORK/tree/README.md"
+# The GPL text and the additional permissions go into the addon folder, as the official release zip does with LICENSE.
+for licence in LICENSE LICENSE-EXCEPTION.md; do
+	git show "$REF:$licence" > "$WORK/tree/HopHopQuest/$licence" || die "no $licence at $REF"
+done
 VERSION="$(version_of "$WORK/tree/HopHopQuest/HopHopQuest.toc")"
 [ -n "$VERSION" ] || die "no '## Version:' line in HopHopQuest.toc at $REF"
 sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"

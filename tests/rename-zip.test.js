@@ -29,6 +29,8 @@ function build(number, pin = 'good') {
 	g(repo, 'init', '-q', '-b', 'next');
 	put(repo, 'addon/HopHopQuest/HopHopQuest.toc', '## Version: 1.2.3\n## X-Build: dev\n## X-Build-Number: dev\nCore.lua\n');
 	put(repo, 'addon/HopHopQuest/Core.lua', 'x = 1\n');
+	put(repo, 'LICENSE', 'the licence\n');
+	put(repo, 'LICENSE-EXCEPTION.md', 'the permissions\n');
 	g(repo, 'add', '-A');
 	g(repo, 'commit', '-q', '-m', 'one');
 	const release = path.join(tmp, 'release');
@@ -56,6 +58,8 @@ test('build-zip: once the addon carries the new name, the packs are renamed with
 	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest_Codex/HopHopQuest_Codex.toc'), 'utf8'), '## Title: HopHopQuest_Codex\n## Version: 1.2.3\n## Dependencies: HopHopQuest\nData.lua\n');
 	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest_QuestDB/Data.lua'), 'utf8'), 'HopHopQuest.QuestDB = {}\n');
 	assert.ok(fs.existsSync(path.join(unpacked, 'HopHopQuest_Codex/LICENSE-DATA.txt')));
+	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest/LICENSE'), 'utf8'), 'the licence\n');
+	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest/LICENSE-EXCEPTION.md'), 'utf8'), 'the permissions\n');
 	assert.match(fs.readFileSync(path.join(unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /X-Build: [0-9a-f]{7,}/);
 });
 
