@@ -4989,7 +4989,6 @@ L["Fixes from your reports"] = "Исправления по вашим отче�
 L["Got it"] = "Понятно"
 L["Open the guide list"] = "Открыть список гайдов"
 L["What's new in HopHopQuest %s"] = "Что нового в HopHopQuest %s"
-L["Full notes: %s"] = "Полный список изменений: %s"
 L["Every route reviewed"] = "Все маршруты пересмотрены"
 L["The arrow finds your targets"] = "Стрелка находит ваши цели"
 L["More quests and shorter grinds at 40-60, fewer walk-backs, no pointless travel steps."] = "Больше заданий и меньше гринда на 40–60, меньше возвратов, без лишних переходов."
@@ -6355,6 +6354,9 @@ L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
+-- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] = ""
+-- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] = ""
+-- L["Tetris needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] = ""
 
 -- QoL/QuestXP.lua
 L["+1 level"] = "+1 уровень"
@@ -8531,3 +8533,4 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for HopHopQuest."
 -- L["Rebuilt 1-60 leveling routes"] = "Новые маршруты прокачки 1-60"
 -- L["Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing."] = "Все гайды 1-60 для Альянса и Орды пересобраны: плавный темп, безопасный уровень врагов и меньше лишней беготни."
 -- L["Lower pathfinder and menu overhead, faster skin switches, and a ~66 MB smaller install (HopHopQuest Arcade is now optional)."] = "Меньше нагрузка на поиск пути и меню, быстрая смена тем и на ~66 МБ меньше размер (HopHopQuest Arcade теперь отдельно)."
+-- L["Full notes: %s"] = "Полный список изменений: %s"

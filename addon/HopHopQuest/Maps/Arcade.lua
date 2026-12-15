@@ -78,7 +78,7 @@ ns.Arcade = Arcade
 local GAMES = {
 	{
 		id = "freedoom", command = "arcade", name = L["Freedoom Arcade"], credit = L["Freedoom Arcade by petllama"], play = L["Play Freedoom Arcade"],
-		missing = L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."],
+		missing = L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."],
 		disabled = L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Freedoom Arcade opens after the fight."],
 		fight = L["Freedoom Arcade is saved and paused for the fight: type %s to continue."],
@@ -88,7 +88,7 @@ local GAMES = {
 	},
 	{
 		id = "skyjewels", command = "jewels", name = L["Sky Jewels"], credit = L["Sky Jewels by RikyZ90"], play = L["Play Sky Jewels"],
-		missing = L["Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."],
+		missing = L["Sky Jewels needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."],
 		disabled = L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Sky Jewels opens after the fight."],
 		fight = L["Sky Jewels is saved and paused for the fight: type %s to continue."],
@@ -98,7 +98,7 @@ local GAMES = {
 	{
 		id = "tetris", command = "tetris", name = L["Tetris"], credit = L["Tetris by beemerwt"], play = L["Play Tetris"],
 		pad = true, -- has gamepad controls (HopHopQuest.Gamepad): offered with the gamepad interface too
-		missing = L["Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."],
+		missing = L["Tetris needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."],
 		disabled = L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Tetris opens after the fight."],
 		fight = L["Tetris is saved and paused for the fight: type %s to continue."],

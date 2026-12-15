@@ -4052,7 +4052,6 @@ L["Fixes from your reports"] = "Bildirimlerinden gelen düzeltmeler"
 L["Got it"] = "Anladım"
 L["Open the guide list"] = "Rehber listesini aç"
 L["What's new in HopHopQuest %s"] = "HopHopQuest %s sürümünde yenilikler"
-L["Full notes: %s"] = "Tüm notlar: %s"
 L["Every route reviewed"] = "Tüm rotalar gözden geçirildi"
 L["The arrow finds your targets"] = "Ok hedeflerini bulur"
 L["More quests and shorter grinds at 40-60, fewer walk-backs, no pointless travel steps."] = "40-60 arasında daha çok görev ve daha kısa yaratık kesme adımları, daha az geri dönüş, gereksiz yolculuk adımı yok."
@@ -5443,6 +5442,9 @@ L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris
 -- L["Freedoom Arcade needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 -- L["Sky Jewels needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
 -- L["Tetris needs HopHopQuest Arcade: turn it on in the AddOns list at character select."] = ""
+-- L["Freedoom Arcade needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] = ""
+-- L["Sky Jewels needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] = ""
+-- L["Tetris needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] = ""
 
 -- QoL/QuestXP.lua
 L["+1 level"] = "+1 seviye"
@@ -7182,3 +7184,4 @@ L["Dungeons, Attunements and guide map pins"] = "Zindanlar, Attunement'lar ve re
 -- L["Rebuilt 1-60 leveling routes"] = "Yenilenen 1-60 seviye rotaları"
 -- L["Every Alliance and Horde 1-60 leveling guide rebuilt for smoother flow, safer mob levels, and cleaner pacing."] = "Tüm İttifak ve Orda 1-60 seviye rehberleri daha akıcı gidişat ve güvenli yaratık seviyeleri için yeniden kuruldu."
 -- L["Lower pathfinder and menu overhead, faster skin switches, and a ~66 MB smaller install (HopHopQuest Arcade is now optional)."] = "Daha az yol bulma ve menü yükü, hızlı görünüm geçişleri ve ~66 MB daha küçük kurulum (HopHopQuest Arcade artık isteğe bağlı)."
+-- L["Full notes: %s"] = "Tüm notlar: %s"

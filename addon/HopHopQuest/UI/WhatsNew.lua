@@ -4,8 +4,8 @@
 -- haze, the Dipper and the emblem on the right) with "What's new in
 -- HopHopQuest <version>" in Hero; the release's notes under hairlines, each a
 -- glyph, a heading and its line, in a list that scrolls once it would make
--- the window taller than MAX_H; a footer with "Full notes: polestar.guide"
--- (text only) on the left, "Open the guide list" and "Got it" on the right.
+-- the window taller than MAX_H; a footer with "Open the guide list" and "Got it"
+-- on the right (the fork has no release notes site: the left side stays empty).
 --
 -- NOTES holds the releases' notes, newest first: a release with something to
 -- tell adds an entry, and the window shows the newest.
@@ -281,7 +281,6 @@ local TAB_BAR_TOP = 6
 local TAB_BODY_GAP = 14
 local MIN_VIEW_H = 372 -- keeps window height steady as the player steps through 1 -> 2 -> 3
 local NOTES_WITH_SECTION = 200 -- the notes' view at most under the layout section (UI/LayoutCard.lua)
-local SITE = "polestar.guide"
 
 local TABS = {
 	{ key = "mode", label = function() return "1. " .. L["Mode"] end },
@@ -1122,7 +1121,8 @@ render = function(keepScroll)
 		S:Show()
 	end
 	layoutFooter(K, interactive, S and true or false)
-	F.Site:SetText(L["Full notes: %s"]:format(SITE))
+	-- The fork has no release notes site, so the maintainer's site line stays empty.
+	F.Site:SetText("")
 	F:SetHeight(math.ceil(fixed + viewH + sectionH))
 	local fit = 1
 	if sh > 0 then fit = min(fit, (sh - MARGIN * 2) / F:GetHeight()) end

@@ -228,9 +228,9 @@ fn with_no_copy_of_the_game_nothing_is_offered() {
 			"available": false,
 			"seen": false,
 			"chat": [
-				"HopHopQuest: Freedoom Arcade needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge.",
-				"HopHopQuest: Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge.",
-				"HopHopQuest: Tetris needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge.",
+				"HopHopQuest: Freedoom Arcade needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too.",
+				"HopHopQuest: Sky Jewels needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too.",
+				"HopHopQuest: Tetris needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too.",
 			]
 		})
 	);
@@ -958,7 +958,7 @@ fn with_the_standalone_addon_only_freedoom_arcade_is_offered() {
 	assert_eq!(
 		out,
 		json!({ "offered": ["freedoom"], "choice": "freedoom", "ours": false,
-			"said": ["HopHopQuest: Sky Jewels needs HopHopQuest Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get HopHopQuest Arcade on CurseForge."] })
+			"said": ["HopHopQuest: Sky Jewels needs HopHopQuest Arcade, a separate addon. It comes in the HopHopQuest zip: copy its HopHopQuest_Arcade folder into Interface/AddOns too."] })
 	);
 }
 
