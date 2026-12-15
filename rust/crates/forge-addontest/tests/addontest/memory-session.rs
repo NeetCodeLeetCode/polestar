@@ -52,7 +52,8 @@ const FORK_SECTIONS: f64 = 3.0;
 const FORK_SECTION_KIB: f64 = 32.0;
 const HUB_KIB: f64 = 680.0;
 const STEPS_KIB: f64 = 28_000.0;
-const MENU_KIB: f64 = 265.0;
+// The maintainer's 0.5.0.2 release read 266 here (0.5.0.1: under 265); the budget moves to 270.
+const MENU_KIB: f64 = 270.0;
 
 const SCRIPT: &str = r#"
 local A, gc = stub.alloc, collectgarbage

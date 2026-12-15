@@ -3884,10 +3884,10 @@ function Theme.RetextOnce(frame)
 end
 -- A skinned window's strings are set again once per loading screen, a frame after it first shows (a window built
 -- hidden and shown after the passes of Fonts.settle, #6380). Hooked, so a later SetScript("OnShow") keeps it.
-local watched = setmetatable({}, { __mode = "k" })
+Fonts.watched = setmetatable({}, { __mode = "k" }) -- window -> true: its Show is hooked
 function Fonts.watchWindow(frame)
-	if watched[frame] or not (hooksecurefunc and frame.Show) then return end
-	watched[frame] = true
+	if Fonts.watched[frame] or not (hooksecurefunc and frame.Show) then return end
+	Fonts.watched[frame] = true
 	if frame.IsShown and frame:IsShown() then Theme.RetextOnce(frame) end
 	hooksecurefunc(frame, "Show", function(self) Theme.RetextOnce(self) end)
 end
