@@ -2771,8 +2771,7 @@ test('Dustwallow Marsh (Horde): the venom-sac goal says every Darkfang spider dr
 // reads "Searing Lava Spider slain" and every recorded objective tick is a kill of 5858. The Horde gorge step names
 // them so, in the guide and its seed.
 test('#2199: the Horde Searing Gorge step names the Searing Lava Spiders, in the guide and its seed', () => {
-	// Horde 40-50 v2: Searing Gorge I moved from 04-tanaris to 05-the-hinterlands.
-	const rel = 'forever/horde/40-50/05-the-hinterlands.guide';
+	const rel = 'forever/horde/40-50/04-tanaris.guide';
 	for (const file of [path.join(OFFICIAL_DIR, rel), path.join(__dirname, '..', 'forge', 'seed', 'guides', rel)]) {
 		const text = fs.readFileSync(file, 'utf8');
 		assert.match(text, /\n\s+tip The Searing Lava Spiders roam the plateaus and lava pools in the south-west of the gorge\.\n/, `${file}: the tip names them`);

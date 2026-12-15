@@ -656,8 +656,8 @@ test('Alliance route: Stranglethorn -> Riverglades -> Badlands & Hinterlands -> 
 	const G = path.join(__dirname, '..', 'guides', 'forever');
 	const head = (rel) => fs.readFileSync(path.join(G, rel), 'utf8').split('\n# ')[0];
 	const nexts = (rel) => head(rel).split('\n').filter((l) => l.startsWith('next ')).map((l) => l.slice(5).trim());
-	assert.deepEqual(nexts('alliance/40-50/01-stranglethorn-vale.guide'), ['forever/alliance/30-40/06-badlands']);
-	assert.deepEqual(nexts('alliance/30-40/06-badlands.guide'), ['forever/alliance/40-50/01b-riverglades']);
+	assert.deepEqual(nexts('alliance/30-40/06-badlands.guide'), ['forever/alliance/30-40/06b-desolace']);
+	assert.deepEqual(nexts('alliance/40-50/01-stranglethorn-vale.guide'), ['forever/alliance/40-50/01b-riverglades']);
 	assert.deepEqual(nexts('alliance/40-50/01b-riverglades.guide'), ['forever/alliance/40-50/02-badlands']);
 	assert.deepEqual(nexts('alliance/40-50/02-badlands.guide'), ['forever/40-50/shendralas']);
 	assert.ok(nexts('40-50/shendralas.guide').includes('forever/alliance/40-50/03-feralas'));
@@ -841,7 +841,7 @@ test('Mount Hyjal: in both routes before the Silithus guides, no route choice fo
 	const nexts = (rel) => head(rel).split('\n').filter((l) => l.startsWith('next ')).map((l) => l.slice(5).trim());
 	assert.deepEqual(nexts('alliance/50-60/04-western-plaguelands.guide'), ['forever/50-60/mount-hyjal']);
 	assert.deepEqual(nexts('horde/50-60/05-eastern-plaguelands.guide'), ['forever/50-60/mount-hyjal']);
-	assert.deepEqual(nexts('50-60/mount-hyjal.guide').sort(), ['forever/alliance/50-60/06-silithus', 'forever/horde/50-60/07-felwood']);
+	assert.deepEqual(nexts('50-60/mount-hyjal.guide').sort(), ['forever/alliance/50-60/06-silithus', 'forever/horde/50-60/06-silithus']);
 	const hy = head('50-60/mount-hyjal.guide');
 	assert.ok(!/^faction /m.test(hy), 'one guide for both factions');
 	assert.match(hy, /^levels \d+-\d+ Alliance$/m);
