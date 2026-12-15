@@ -189,6 +189,9 @@ Fork.Add({ id = "campRelease", group = "routing", order = 23, label = L["Leave a
 Fork.Add({ id = "campPick", group = "routing", order = 23, label = L["Go to the camp that finishes the work soonest"],
 	help = L["For kill and loot goals, the arrow weighs how many mobs each camp holds against the walk there, so it skips a small camp for a larger one a little farther away. A camp you pass on the way still comes first. Off: the nearest camp."],
 	search = "camp, spot, spawn, mobs, dense, small camp, nearest, kill, drop, arrow, autopilot" })
+Fork.Add({ id = "campNearestFirst", group = "routing", order = 23, label = L["In a camp step, the nearest work first"],
+	help = L["In a step with several goals at one camp, the arrow leads to the nearest goal, single items and mobs included. Off: it leads to each single item or mob first, then the kills."],
+	search = "camp, named, unique, item, kill, trash, nearest, order, arrow, step" })
 Fork.Add({ id = "holdOnFlights", group = "fixes", order = 28, label = L["Hold route suggestions during a flight"],
 	help = L["While you ride a flight master's taxi, the Next stop card, Route advice and the toast for work on the way wait. A look from where you land decides if they still apply. Off: they can show in flight."],
 	search = "flight, taxi, gryphon, wind rider, fly, land, suggestion, card, toast, next stop, route advice, hold" })

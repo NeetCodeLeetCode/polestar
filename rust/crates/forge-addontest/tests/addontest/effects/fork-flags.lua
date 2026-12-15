@@ -48,6 +48,7 @@ return {
 		["fork.betterWay"] = { probe = on("betterWay") },
 		["fork.campRelease"] = { probe = on("campRelease") },
 		["fork.campPick"] = { probe = on("campPick") },
+		["fork.campNearestFirst"] = { probe = on("campNearestFirst") },
 		["fork.landSpeed"] = { probe = on("landSpeed") },
 		["fork.liveOrder"] = { probe = on("liveOrder") },
 		["fork.partyOneRoute"] = { probe = on("partyOneRoute") },

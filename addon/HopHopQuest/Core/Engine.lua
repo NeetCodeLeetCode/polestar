@@ -10044,6 +10044,9 @@ function Own.pointFields(s, fields)
 		Own.meetKills[step] = kills
 		return points
 	end
+	-- The fork's camp order (fork.campNearestFirst): the step's goals keep their nearest-first lead. The named rule
+	-- below walked more in the bench (Autopilot up to 4.6% slower to level 10, never faster).
+	if ns.Fork.On("campNearestFirst") then return nil end
 	local top = player and player.level and player.level + Spots.ABOVE
 	local named, namedLow, mass, kills, killsLow, minN, minNL, minM, minML
 	for _, g in ipairs(fields) do

@@ -158,6 +158,7 @@ fn thunder_axe_fortress_named_objective_leads_before_trash_and_lists_kills_under
 		THUNDER_AXE,
 		"w.level = 32; w.onQuest(97284, { 4 }); w.onQuest(1435, { 15 }); w.onQuest(1480, { 1 }); w.onQuest(5741, { 1 }); w.moveTo(1429, 50, 50)",
 		r#"
+			HopHopQuest.Set("fork.campNearestFirst", false) -- the maintainer's named rule (the fork's switch off)
 			E.SetGuide("test/thunder-axe"); flush()
 			local r = { first = at(50), note = label() }
 			w.progress(5741, 1, 1); flush()
@@ -173,6 +174,23 @@ fn thunder_axe_fortress_named_objective_leads_before_trash_and_lists_kills_under
 	assert_ne!(out["after"][0], 4, "once Sceptre of Light is done, remaining trash leads: {out}");
 	assert_eq!(out["after"][1], 50, "remaining trash is at x = 50: {out}");
 	assert!(!out["afterNote"].as_str().unwrap().contains("as you meet them"), "no meetKills suffix after named is done: {out}");
+}
+
+// The fork's camp order (fork.campNearestFirst, on by default): in the same camp the nearest goal leads, and no
+// kill is named under the arrow, as before #5933.
+#[test]
+fn thunder_axe_fortress_with_the_fork_camp_order_leads_to_the_nearest_goal() {
+	let out = run(
+		THUNDER_AXE,
+		"w.level = 32; w.onQuest(97284, { 4 }); w.onQuest(1435, { 15 }); w.onQuest(1480, { 1 }); w.onQuest(5741, { 1 }); w.moveTo(1429, 50, 50)",
+		r#"
+			E.SetGuide("test/thunder-axe"); flush()
+			emit({ on = HopHopQuest.Fork.On("campNearestFirst"), first = at(50), note = label() })
+		"#,
+	);
+	assert_eq!(out["on"], json!(true), "the switch is on by default: {out}");
+	assert_eq!(out["first"][1], json!(50), "the trash around the player leads, not the Sceptre 300 yd east: {out}");
+	assert!(!out["note"].as_str().unwrap().contains("as you meet them"), "no kills named under the arrow: {out}");
 }
 
 // #5933: A named objective farther than 500 yd past the nearest trash belongs to another camp and does not pull the
@@ -193,6 +211,7 @@ fn named_beyond_500_yards_or_left_after_dwell_gives_way_to_trash_5933() {
 		RANGE_AND_DWELL,
 		"w.level = 20; w.onQuest(901, { 8 }); w.onQuest(902, { 1 }); w.moveTo(1429, 50, 50)",
 		r#"
+			HopHopQuest.Set("fork.campNearestFirst", false) -- the maintainer's named rule (the fork's switch off)
 			E.SetGuide("test/named-range"); flush()
 			local r = { far = at(50), farNote = label() }
 			-- Move to x = 56: trash is 150 yd west, Warlord Karg is 420 yd east (diff 270 <= 500).

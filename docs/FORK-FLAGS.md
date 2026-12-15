@@ -87,4 +87,5 @@ and the page row to `settings-controls.json`.
 | bestSettings | The Best settings row on the page: Autopilot on and every lever of `FX.LEVERS` in force, in one click (`docs/FASTEST-XP.md`) | `FX.Best` (Core/FastestXP.lua), the row in `HopHopQuest_Options/UI/ForkFeatures.lua` |
 | worthIt | Each Still to do row says if the trip back pays more than the route ahead; a row not worth the trip stays hidden until it pays | `Own.tripWorth`, `UI.StillVerdict`, `UI.StillHush.Shows` |
 | campPick | The arrow weighs the mobs each camp holds against the walk there, so it takes a larger camp a little farther away over a small near one | `Spots.campUnits` in `Engine.lua` |
+| campNearestFirst | In a step with several goals at one camp, the arrow leads to the nearest goal; off takes the maintainer's rule that leads to single items and mobs first (#5933) | `Own.pointFields` in `Engine.lua` |
 | dungeonOffer | The dungeon card keeps your answer per dungeon (Pick up the quests, Not this one, Ask me later); Install asks whether to offer dungeons at all | `UI.DungeonOffer.On` in `UI/DungeonOffer.lua`, the Next stop card |

@@ -68,6 +68,8 @@ FX.LEVERS = {
 	{ key = "fork.landSpeed", value = true, group = "travel", label = L["Count your speed on land in walk times"] },
 	-- The camp weight of the spot pick (Spots.campYards): the 2 hour bench 3 to 11 percent more XP a minute in Autopilot.
 	{ key = "fork.campPick", value = true, group = "camps", label = L["Go to the camp that finishes the work soonest"] },
+	-- The nearest goal first in a camp step (fork.campNearestFirst): the bench up to 4.6 percent faster in Autopilot.
+	{ key = "fork.campNearestFirst", value = true, group = "camps", label = L["In a camp step, the nearest work first"] },
 	-- The quest skulls on nameplates (Quests/Tooltips.lua, PlateLoud.lua, PlateRange.lua): the data they read, the
 	-- icon, its loud look and enemy plates at full range. The marker's own look (shape, colour, frame, glow, pulse) is the
 -- player's choice and no lever: Autopilot never resets it; the Best settings button sets it to the defaults once
