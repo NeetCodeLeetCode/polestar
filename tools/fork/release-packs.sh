@@ -10,7 +10,11 @@
 #   - the release does not exist (for example the addon is newer than the last release),
 #   - a data pack is missing from the release zip, or
 #   - a data pack's own "## Version:" differs from the addon's.
+# The release zip must match the SHA-256 pinned for its name in tools/fork/release-packs.sha256 (sha256sum format), so a
+# changed or swapped file at the download address stops the build. A version without a pin stops it too; the error shows
+# the hash that was found. Check it against the official release page, then add the line to the file.
 # Each data pack keeps its LICENSE-DATA.txt. HHQ_RELEASE_ZIP names a local copy of the release zip (no network, tests).
+# HHQ_RELEASE_SHA256_FILE names another pin file (tests).
 set -euo pipefail
 
 ADDON="${1:?usage: release-packs.sh ADDON-DIR OUT-DIR}"
@@ -21,9 +25,11 @@ PACKS=(Polestar_Codex Polestar_QuestDB)
 RELEASE_NAME=Polestar
 # rename:keep-end
 RELEASE_ZIP="${HHQ_RELEASE_ZIP:-}"
+PIN_FILE="${HHQ_RELEASE_SHA256_FILE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/release-packs.sha256}"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 die() { echo "release-packs: $*" >&2; exit 1; }
+sha256_of() { if command -v sha256sum > /dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 version_of() { sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$1" | head -n 1; }
 
 VERSION="$(version_of "$ADDON/HopHopQuest/HopHopQuest.toc")"
@@ -41,6 +47,14 @@ else
 	curl -fsSL --retry 3 -o "$WORK/release.zip" "$URL" \
 		|| die "no release zip for version $VERSION ($URL). The addon is probably newer than the last official release, so no matching data packs exist."
 fi
+
+# 1b. The zip must be the one pinned for this version.
+ZIP_NAME="$RELEASE_NAME-$VERSION.zip"
+FOUND="$(sha256_of "$WORK/release.zip")"
+PINNED="$(awk -v n="$ZIP_NAME" '$2 == n || $2 == "*" n { print $1 }' "$PIN_FILE" 2> /dev/null | head -n 1)"
+[ -n "$PINNED" ] || die "no pinned checksum for $ZIP_NAME in $PIN_FILE. The file found has SHA-256 $FOUND. Check it against the official release page, then add the line '$FOUND  $ZIP_NAME'."
+[ "$FOUND" = "$PINNED" ] || die "$ZIP_NAME has SHA-256 $FOUND but $PIN_FILE pins $PINNED. The release file changed. Stop and check it before you build."
+
 mkdir "$WORK/release" "$WORK/packs"
 unzip -q "$WORK/release.zip" -d "$WORK/release"
 
