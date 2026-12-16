@@ -112,6 +112,8 @@ mod engine_carried_work;
 mod engine_cast;
 #[path = "engine-catchup.rs"]
 mod engine_catchup;
+#[path = "engine-group-said-yes.rs"]
+mod engine_group_said_yes;
 #[path = "engine-chain-value.rs"]
 mod engine_chain_value;
 #[path = "engine-course.rs"]
