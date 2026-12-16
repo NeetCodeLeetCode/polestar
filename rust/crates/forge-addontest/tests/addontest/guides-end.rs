@@ -56,13 +56,15 @@ local function forSome(s, v)
 	end
 	return any
 end
--- forAll: the last step for everyone.
+-- forAll: the last step for everyone. Work carried to a later guide (its compiled `carriedTo`, accepts too since the
+-- compiler marks them) is no work here, as for the engine's end (Own.lastWork with `uncarried`): a closing pickup for
+-- the next guide (Zor Lonetree at the end of Silverpine Forest) is not the end, the step before it is.
 local function lastWork(below, forAll)
 	for s = (below or #g.steps + 1) - 1, 1, -1 do
 		local v = E.GetStepView(s)
 		if v and v.status ~= "na" and not g.steps[s].along and not (forAll and forSome(s, v)) then
 			for gi, goal in ipairs(g.steps[s].goals) do
-				if goal.t ~= "note" and not goal.optional and v.goals[gi] and v.goals[gi].status ~= "na" then return s end
+				if goal.t ~= "note" and not goal.optional and not goal.carriedTo and v.goals[gi] and v.goals[gi].status ~= "na" then return s end
 			end
 		end
 	end
