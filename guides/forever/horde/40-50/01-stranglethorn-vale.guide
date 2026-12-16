@@ -120,7 +120,7 @@ step Drizzlik
 step Booty Bay
   zone Stranglethorn Vale
   tip Gringer, the flight master, waits on Booty Bay's upper deck. The quest givers stand on the boardwalks around the harbour and in the inn.
-  accept 628                          -- Drizzlik: the Elder Saltwater Crocolisk suns on the coast between Zul'Kunda and Grom'gol, later on this loop
+  accept 628 optional                 -- Drizzlik: the Elder Saltwater Crocolisk suns on the coast between Zul'Kunda and Grom'gol, later on this loop
 
 step Kebok
   zone Stranglethorn Vale

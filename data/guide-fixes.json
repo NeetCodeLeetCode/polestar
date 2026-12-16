@@ -24819,6 +24819,76 @@
 				}
 			],
 			"issue": 6585
+		},
+		{
+			"id": "0503-excelsior-accept-optional",
+			"faction": "Horde",
+			"at": {
+				"quest": 628,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "Excelsior: the Elder Saltwater Crocolisk's skin. The guide marks this quest's work and turn-in optional, so a mandatory accept left it stuck in the log of a player who skipped them (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 628: one named crocolisk drops the skin; the guide's collect 4105 and turnin 628 are optional"
+			}
+		},
+		{
+			"id": "0503-oox-22-fe-accept-optional",
+			"faction": "Horde",
+			"at": {
+				"quest": 2767,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "Rescue OOX-22/FE!: the escort after Find OOX-22/FE! (2766). The guide marks this quest's work and turn-in optional, so a mandatory accept left it stuck in the log of a player who skipped them (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 2767 follows 2766, which starts from a distress beacon drop; the guide's turnin 2767 in Booty Bay is optional"
+			}
+		},
+		{
+			"id": "0503-oox-17-tn-accept-optional",
+			"faction": "Horde",
+			"at": {
+				"quest": 648,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "Rescue OOX-17/TN!: the escort after Find OOX-17/TN! (351). The guide marks this quest's work and turn-in optional, so a mandatory accept left it stuck in the log of a player who skipped them (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 648 follows 351, which starts from a distress beacon drop; the guide's turnin 648 in Booty Bay is optional"
+			}
+		},
+		{
+			"id": "0503-oox-09-hl-accept-optional",
+			"faction": "Horde",
+			"at": {
+				"quest": 836,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "Rescue OOX-09/HL!: the escort after Find OOX-09/HL! (485). The guide marks this quest's work and turn-in optional, so a mandatory accept left it stuck in the log of a player who skipped them (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 836 follows 485, which starts from a distress beacon drop; the guide's turnin 836 in Booty Bay is optional"
+			}
+		},
+		{
+			"id": "0503-karnitol-accept-optional",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1456,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "The Karnitol Shipwreck: the satchel lies underwater off Desolace's north-west coast. The guide marks this quest's work and turn-in optional, so a mandatory accept left it stuck in the log of a player who skipped them (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 1456: the satchel is underwater; the guide's collect 6245 and turnin 1456 are optional"
+			}
 		}
 	]
 }

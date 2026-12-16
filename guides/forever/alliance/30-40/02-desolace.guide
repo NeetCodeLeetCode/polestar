@@ -173,7 +173,7 @@ step Nijel's Point
   turnin 93224                        -- Captain Pentigast
   turnin 1459                         -- Kreldig Ungor
   turnin 1455
-  accept 1456                         -- Kreldig Ungor: the satchel lies off the north-west coast, on Desolace's south loop at the end of 30-40: keep it
+  accept 1456 optional                -- Kreldig Ungor: the satchel lies off the north-west coast, on Desolace's south loop at the end of 30-40: keep it
 
 # ---------------------------------------------------------------- To Stormwind
 
