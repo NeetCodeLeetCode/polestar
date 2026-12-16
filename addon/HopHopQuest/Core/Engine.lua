@@ -1367,6 +1367,15 @@ function Own.groupAnswer(q)
 	return nil
 end
 
+-- Whether the player said yes to group quest q themselves (Engine.AnswerGroup "do", per character). Such a quest
+-- is the player's choice, as a step they skip by hand is: placement never passes it as skipped earlier
+-- (Own.earlierBefore, Own.applyEarlier), however far on their quest log reads. The answer for every group quest
+-- (behavior.groupQuests "do") is no such choice: it holds no single quest, so a far-past character's old group
+-- quests still pass.
+function Own.groupSaidYes(q)
+	return q ~= nil and ns.CharState().groupQuests[q] == "do"
+end
+
 -- The quest of the first unanswered `group` predicate of a step, or nil. Such
 -- a step applies but is not done (stepDone), so the route waits there until
 -- the player answers; an along step never waits (the route passes over it).
@@ -7688,7 +7697,7 @@ function Own.earlierBefore(mark, gated)
 						total, kept = total + 1, kept + 1
 					elseif not gated(goal) then
 						total = total + 1
-						if not (asking or needed[q]) then open[#open + 1] = goal end
+						if not (asking or needed[q] or Own.groupSaidYes(q)) then open[#open + 1] = goal end
 					end
 				end
 			end
@@ -7720,6 +7729,10 @@ function Own.applyEarlier(id)
 	local out = Own.leftOut[id] or {}
 	Own.leftOut[id] = out
 	for q, state in pairs(mine) do
+		-- A group quest the player said yes to is taken back (a save from before Own.groupSaidYes listed it).
+		if state ~= "taken" and Own.groupSaidYes(q) then
+			mine[q], state = "taken", "taken"
+		end
 		if state ~= "taken" and out[q] == nil and not questDone(q) then out[q] = true end
 	end
 end
@@ -16855,6 +16868,8 @@ function Engine.AnswerGroup(q, answer)
 	-- passing its steps needs no notice (Own.queueGroupSkips).
 	if Engine.GroupQuestion() == q then Own.groupAsked[q] = true end
 	ns.CharState().groupQuests[q] = answer
+	-- Yes to a quest placement passed as skipped earlier takes it back into the route (Own.groupSaidYes).
+	if answer == "do" and Own.earlierState(q) == true then Own.setEarlier(q, "taken") end
 	Own.hereDirty = true
 	-- The level sums leave a skipped escort out (Engine.EscortSkipped).
 	if ns.Levels and ns.Levels.Invalidate then ns.Levels.Invalidate() end
