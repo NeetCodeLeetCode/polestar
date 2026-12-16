@@ -1399,12 +1399,14 @@ impl Kb<'_> {
 					&& c.value.num() < 0.97 * ours
 					&& !valid.iter().enumerate().any(|(j, o)| {
 						j != i
-							&& !o.project && o.source != "page"
+							&& !o.project
+							&& o.source != "page"
 							&& o.source != "factoruide"
 							&& o.source != "factoruide.web"
 							&& !check_only(&o.source)
 							&& same_xp(&o.value, &c.value, captured(&o.source), false)
-					}) && !backs(&c.value)
+					})
+					&& !backs(&c.value)
 					&& (server.is_none() || backs(&cands[0].value))
 			};
 			let kept = ranked.iter().copied().find(|&i| !lone(i)).unwrap_or(win);
@@ -2434,7 +2436,8 @@ pub fn build_kb(inp: &KbInputs, log: &dyn Fn(&str)) -> Result<KbOut, String> {
 						bump(&eg_report, "ratesFilled", 1.0);
 					} else if it.get("questItem").truthy()
 						&& has_spawn(if *kind == "npc" { npcs } else { objects }, &ek)
-						&& rate >= 1.0 && !drop_removed(&inp.corrections, &item_id.to_string(), kind, &ek)
+						&& rate >= 1.0
+						&& !drop_removed(&inp.corrections, &item_id.to_string(), kind, &ek)
 					{
 						let recs = drops.as_obj().unwrap().spread();
 						recs.set(&ek, rate);
