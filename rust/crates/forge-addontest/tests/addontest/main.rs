@@ -112,8 +112,6 @@ mod engine_carried_work;
 mod engine_cast;
 #[path = "engine-catchup.rs"]
 mod engine_catchup;
-#[path = "engine-group-said-yes.rs"]
-mod engine_group_said_yes;
 #[path = "engine-chain-value.rs"]
 mod engine_chain_value;
 #[path = "engine-course.rs"]
@@ -170,6 +168,8 @@ mod engine_gather_spots;
 mod engine_grind;
 #[path = "engine-group-default.rs"]
 mod engine_group_default;
+#[path = "engine-group-said-yes.rs"]
+mod engine_group_said_yes;
 #[path = "engine-guide-end.rs"]
 mod engine_guide_end;
 #[path = "engine-guide-order.rs"]
