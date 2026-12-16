@@ -83,16 +83,16 @@ P.Guides.List = function() return { guideA, guideB } end
 P.Engine.GetGuide = function() return guideA end
 P.Engine.GetLiveStep = function() return 1 end
 P.Engine.GetStepIndex = function() return 1 end
-local answer = false
-P.Engine.DungeonAnswer = function(map) if map == 43 then return answer end return nil end
+P.dungeonRoute = true
+P.CharState().dungeons[43] = false
 w.onQuest(959, {}, "Trouble at the Docks")
 R.Invalidate()
-local skippedTurnIn = R.GetTurnIn(959).status
+local skippedTurnIn = R.GetTurnIn(959, R.Holds).status
 local skippedOff = #R.OffRoute()
 local skippedUnneeded = #(R.Unneeded() or {})
-answer = true
+P.CharState().dungeons[43] = true
 P.Fire("DUNGEON_ANSWERED")
-local runTurnIn = R.GetTurnIn(959).status
+local runTurnIn = R.GetTurnIn(959, R.Holds).status
 local runOff = #R.OffRoute()
 local runUnneeded = #(R.Unneeded() or {})
 emit({ skippedTurnIn = skippedTurnIn, skippedOff = skippedOff, skippedUnneeded = skippedUnneeded,
@@ -100,7 +100,9 @@ emit({ skippedTurnIn = skippedTurnIn, skippedOff = skippedOff, skippedUnneeded =
 
 	assert.equal(out.skippedTurnIn, 'unplanned', 'skipped dungeon step must not promise later turn-in');
 	assert.equal(out.skippedOff, 1, 'OffRoute agrees quest is off-route when dungeon is skipped');
-	assert.equal(out.skippedUnneeded, 1, 'Unneeded agrees quest has no planned turn-in when dungeon is skipped');
+	// Fork: a hand-in held back by a skipped dungeon reads "dungeon held" in the quest log (Quests/QuestPath.lua), and
+	// the Quest Room never offers it to abandon (tests/quest-path.test.js). The end card (OffRoute) still lists it.
+	assert.equal(out.skippedUnneeded, 0, 'Unneeded keeps a held dungeon hand-in out of the Quest Room');
 	assert.equal(out.runTurnIn, 'later', 'when dungeon is run, GetTurnIn promises later turn-in');
 	assert.equal(out.runOff, 0);
 	assert.equal(out.runUnneeded, 0);
@@ -228,15 +230,15 @@ P.Engine.GetGuide = function() return guideA end
 local live = 1
 P.Engine.GetLiveStep = function() return live end
 P.Engine.GetStepIndex = function() return live end
-local answer = true
-P.Engine.DungeonAnswer = function(map) if map == 36 then return answer end return nil end
+P.dungeonRoute = true
+P.CharState().dungeons[36] = true
 w.onQuest(155, {}, "The Defias Brotherhood")
 w.onQuest(8470, {}, "Deadwood Ritual Totem")
 R.Invalidate()
-local negWhileRun = R.GetTurnIn(155).status
-answer = false
+local negWhileRun = R.GetTurnIn(155, R.Holds).status
+P.CharState().dungeons[36] = false
 P.Fire("DUNGEON_ANSWERED")
-local negWhileSkip = R.GetTurnIn(155).status
+local negWhileSkip = R.GetTurnIn(155, R.Holds).status
 
 -- Step 3 (rep-gated) was auto-passed while Unfriendly: status must be "passed" both below and at Neutral.
 live = 4
