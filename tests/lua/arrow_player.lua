@@ -526,6 +526,22 @@ function ARROW.run(o)
 		return secs
 	end
 
+	-- Items in the bags count for every quest in the log that collects them, as the game's quest log counts them: a
+	-- collect of the loaded guide names the item, its quest and objective line. Without this a shared item (the
+	-- Blasted Lands bloodmages' parts, five quests) filled only the line the arrow led to, and the other quests read
+	-- unready until the hand-in finished them.
+	local function creditItem(item)
+		local g = E.GetGuide()
+		local have = w.items[item] or 0
+		for _, step in ipairs(g and g.steps or {}) do
+			for _, c in ipairs(step.goals) do
+				local entry = c.t == "collect" and c.item == item and c.quest and c.oi and w.log[c.quest]
+				local o = entry and entry.objectives[c.oi]
+				if o and not o.finished then w.progress(c.quest, c.oi, math.min(have, o.numRequired)) end
+			end
+		end
+	end
+
 	-- What a goal does where it is. -> seconds of work, and the bucket they go to. Accepting, handing in and the field work are played here (they
 	-- carry the clock, the XP and the checks); the rest is the simulated player's own act (tests/lua/simulate.lua).
 	-- `view` is the goal as the step's view gives it (the NPC the engine picked), `i` its step.
@@ -553,6 +569,13 @@ function ARROW.run(o)
 			-- A quest that is offered and taken back in one talk was never in the log.
 			if not w.completed[q] then
 				local xp = math.floor(reward(qlvl[q] or w.level) * LV.Share(w.level, qlvl[q] or w.level))
+				-- A hand-in the game would refuse (a line still open) is counted: the sim finishes the quest anyway, so a
+				-- route that reaches the NPC early is not charged for the work it skipped.
+				if w.log[q] and not C_QuestLog.ReadyForTurnIn(q) then
+					m.forcedTurnins = (m.forcedTurnins or 0) + 1
+					m.forced = m.forced or {}
+					m.forced[#m.forced + 1] = q
+				end
 				if w.log[q] then w.finish(q) end
 				w.turnIn(q, xp)
 				m.handins = m.handins + 1
@@ -583,7 +606,7 @@ function ARROW.run(o)
 			if why == "slow-respawn" or why == "low-drop" then spend(secs * (SLOW_TIMES - 1), "work", "work.slow") end
 			m.kills = m.kills + kills
 			owed = (owed or 0) + mobXp(tonumber(goal.lvl) or mobLv, kills)
-			if goal.item and t == "collect" then w.addItem(goal.item, n) end
+			if goal.item and t == "collect" then w.addItem(goal.item, n); creditItem(goal.item) end
 			if q then
 				if goal.oi and w.log[q].objectives[goal.oi] then w.progress(q, goal.oi, w.log[q].objectives[goal.oi].numRequired) else w.finish(q) end
 			end

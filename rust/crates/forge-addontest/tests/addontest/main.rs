@@ -638,6 +638,8 @@ mod settings_roundtrip;
 mod settings_session;
 #[path = "settings-smoke.rs"]
 mod settings_smoke;
+#[path = "sim-shared-items.rs"]
+mod sim_shared_items;
 #[path = "sim-travel.rs"]
 mod sim_travel;
 #[path = "skins-bundled.rs"]
