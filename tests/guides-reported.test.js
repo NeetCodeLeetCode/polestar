@@ -20018,3 +20018,34 @@ test('the White Kitten guide stays at an out-of-stock vendor and finishes on acq
 		assert.equal(known.live, false, `${faction}: a player who already knows the pet`);
 	}
 });
+
+// Upstream 0.5.0.3: the Feast of Winter Veil event guide (moved here with the other non-leveling checks).
+test('the shared Winter Veil route picks up both nearby chains for the character’s faction before the lore trip', () => {
+	const file = path.join(OFFICIAL_DIR, 'forever/events/winter-veil/feast-of-winter-veil.guide');
+	const diag = new Diagnostics();
+	const { steps } = parseGuide(fs.readFileSync(file, 'utf8'), file, diag);
+	assert.deepEqual(diag.errors, []);
+	const accepts = steps.flatMap((step) => step.goals.filter((goal) => goal.verb === 'accept').map((goal) => ({ step, goal })));
+	const quests = new Set([7025, 7042, 8762, 7062, 6962, 6963, 8746, 6964]);
+	for (const [faction, cookies, greench, metzen, reason] of [
+		['Alliance', 7025, 7042, 8762, 7062],
+		['Horde', 6962, 6963, 8746, 6964],
+	]) {
+		const own = accepts.filter(({ goal }) => quests.has(goal.quest) && goal.only.factions.includes(faction));
+		assert.deepEqual(own.map(({ goal }) => goal.quest), [cookies, greench, metzen, reason], faction);
+		for (const [quest, level] of [[greench, 30], [metzen, 40]]) {
+			const { step } = own.find(({ goal }) => goal.quest === quest);
+			assert.ok(step.when.some((condition) => condition.k === 'level' && condition.op === '>=' && condition.n === level), `${faction}: ${quest} requires level ${level}`);
+		}
+	}
+});
+
+test('Ashenvale (#6497): data/places.json pins Alliance Ruuzel (1009.1) to the northern Zoram Strand islet', () => {
+	const places = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'places.json'), 'utf8')).places;
+	const rec = places.find((p) => p.faction === 'Alliance' && p.quest === 1009 && p.objective === 1);
+	assert.ok(rec && rec.at && rec.at.map === 1440 && Math.abs(rec.at.x - 7.98) < 0.01 && Math.abs(rec.at.y - 14.07) < 0.01 && rec.at.frame === 'live');
+	assert.equal(rec.issue, 6497);
+	const text = fs.readFileSync(path.join(OFFICIAL_DIR, ASHENVALE), 'utf8');
+	assert.match(text, /small islet just off the northern tip/);
+	assert.match(text, /collect 5445 quest 1009\b/);
+});

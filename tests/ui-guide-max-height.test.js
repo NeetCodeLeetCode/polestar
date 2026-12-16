@@ -613,3 +613,39 @@ test('Atlas: Follows the step takes the same grip drag, and the window grows to 
 	assert.ok(after.h > before.h + 100, 'the Atlas window grew with the drag: ' + JSON.stringify([before, after]));
 	assert.ok(after.max > 0.4);
 });
+
+// #6569: super compact hides the goals and body scroll bars (even when capped or after scrolling) and leaves no
+// scrollbar click strip over the goal pills; sub-0.5 px differences do not surface bodyView's bar either.
+test('super compact hides the scroll bars and clears the bar strip (#6569)', () => {
+	const [before, mini, wheeled, restored] = run(`
+		local view, W = GF.parts.view, HopHopQuest.Widgets
+		HopHopQuest.Set("ui.maxHeight", 0.2)
+		uistub.setGuide("test/durotar", 1)
+		stub.advance(0.1)
+		local function bars()
+			return {
+				gOver = goals.psOver or false, gShown = goals.Bar:IsShown(), gAlpha = goals.Bar:GetAlpha(),
+				bOver = view.psOver or false, bShown = view.Bar:IsShown(),
+				strip = (GF.CardItems()[1].psBarStrip or 0),
+			}
+		end
+		emit(bars())
+		HopHopQuest.Set("ui.minimal", true)
+		stub.advance(0.1)
+		emit(bars())
+		stub.RunScript(goals, "OnMouseWheel", -1)
+		W.SetScrollContent(view, (view.psView or view:GetHeight()) + 40, view.psView or view:GetHeight())
+		GF.BarWake()
+		stub.advance(0.1)
+		emit(bars())
+		HopHopQuest.Set("ui.minimal", false)
+		GF.Layout()
+		GF.BarWake()
+		stub.advance(0.1)
+		emit(bars())`);
+	assert.deepEqual([before.gOver, before.gShown, before.bShown], [true, true, false], 'full mode: goals bar shows, body bar stays hidden');
+	assert.ok(before.strip > 0, 'full mode keeps a scrollbar click strip');
+	assert.deepEqual([mini.gShown, mini.gAlpha, mini.bShown, mini.strip], [false, 0, false, 0], 'super compact hides bars and clears click strip');
+	assert.deepEqual([wheeled.gShown, wheeled.gAlpha, wheeled.bShown], [false, 0, false], 'wheel scroll and SetScrollContent keep bars hidden in super compact');
+	assert.equal(restored.gShown, true, 'leaving super compact restores the goals bar');
+});

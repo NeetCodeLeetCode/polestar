@@ -95,6 +95,7 @@ local function registerSettingsCategory()
 	local emblem = W.Tex(canvas, "ARTWORK", "emblem", "accent")
 	emblem:SetSize(48, 48)
 	emblem:SetPoint("TOPLEFT", canvas, "TOPLEFT", 16 - 7, -16)
+	if W.SeasonalHat then emblem.Hat = W.SeasonalHat(canvas, emblem, 48) end
 	local word = W.Wordmark(canvas, "hero", 256, 32)
 	word:SetPoint("TOPLEFT", canvas, "TOPLEFT", 66 - 3, -14)
 	local tag = W.Text(canvas, "note", "textDim")

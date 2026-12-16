@@ -90,8 +90,55 @@ function Plan.NeedsOf(goal)
 	return out
 end
 
+-- A step of a dungeon the character skips (`when dungeon`, Engine.DungeonAnswer
+-- false) or an alternate skipped when running it (`when !dungeon`, answer true):
+-- its quests are not the route's. One still to ask about is.
+local function dungeonSkipped(step, E)
+	for _, p in ipairs(step.when or NONE) do
+		if p.k == "dungeon" and E and E.DungeonAnswer then
+			local ans = E.DungeonAnswer(p.map)
+			if (not p.neg and ans == false) or (p.neg and ans == true) then return true end
+		end
+	end
+	return false
+end
+
+-- Any `when rep` predicates on a step, cached on its plan entries so standing
+-- is checked lazily (never setting Compat.reads.faction for guides without it).
+local function stepRep(step)
+	local out
+	for _, p in ipairs(step.when or NONE) do
+		if p.k == "rep" then
+			if not out then out = {} end
+			out[#out + 1] = p
+		end
+	end
+	return out
+end
+
+local function standingAtLeast(faction, standing, points)
+	local C = ns.Compat
+	local fn = C and C.GetFactionStanding
+	if not fn then return false end
+	local now, value, barMin = fn(faction)
+	if not now then return false end
+	if now ~= standing then return now > standing end
+	return not points or ((value or 0) - (barMin or 0)) >= points
+end
+
+local function repUnmet(reps)
+	if not reps then return false end
+	for i = 1, #reps do
+		local p = reps[i]
+		local ok = standingAtLeast(p.faction, p.standing, p.points)
+		if p.neg then ok = not ok end
+		if not ok then return true end
+	end
+	return false
+end
+
 local function build(active)
-	local G, player = ns.Guides, ns.Compat.GetPlayerInfo() or {}
+	local G, E, player = ns.Guides, ns.Engine, ns.Compat.GetPlayerInfo() or {}
 	local route, seen = {}, {}
 	-- Include unambiguous predecessors to identify an already-passed hand-in.
 	local current, pending, missing = firstOf(active, player), false, false
@@ -106,30 +153,31 @@ local function build(active)
 	-- carried: quest -> the later guide that hands it in, from the compiled
 	-- `carriedTo` on the route's quest work: known even where the plan
 	-- cannot reach that guide (not loaded, a choice to make, another race's).
-	-- opens: quest -> the accepts of the route that need it first (Plan.NeedsOf), as { chapter, step }.
+	-- opens: quest -> the accepts of the route that need it first (Plan.NeedsOf), as { chapter, step, rep }.
 	-- used: quest -> non-turnin goals of the route that work on it
-	-- (`goal.quest`), as { chapter, step, goal, guide }.
+	-- (`goal.quest`), as { chapter, step, goal, guide, rep }.
 	local index, carried, opens, used = {}, {}, {}, {}
 	for chapter, g in ipairs(route) do
 		for si, step in ipairs(G.ReadSteps(g, BUILD_MARKS) or NONE) do
-			if G.Matches(step.only, player) then
+			if G.Matches(step.only, player) and not dungeonSkipped(step, E) then
+				local reps = stepRep(step)
 				for gi, goal in ipairs(step.goals or NONE) do
 					if goal.t == "turnin" and goal.quest and G.Matches(goal.only, player) then
 						local entries = index[goal.quest] or {}
 						index[goal.quest] = entries
 						entries[#entries + 1] = { guide = g.id, title = g.title, step = si, goal = gi,
-							chapter = chapter, optional = goal.optional or step.optional or false }
+							chapter = chapter, optional = goal.optional or step.optional or false, rep = reps }
 					elseif goal.quest and G.Matches(goal.only, player) then
 						if goal.carriedTo and not carried[goal.quest] then carried[goal.quest] = goal.carriedTo end
 						local entries = used[goal.quest] or {}
 						used[goal.quest] = entries
-						entries[#entries + 1] = { guide = g.id, chapter = chapter, step = si, goal = gi }
+						entries[#entries + 1] = { guide = g.id, chapter = chapter, step = si, goal = gi, rep = reps }
 					end
 					if goal.t == "accept" and G.Matches(goal.only, player) then
 						for _, q in ipairs(Plan.NeedsOf(goal)) do
 							local entries = opens[q] or {}
 							opens[q] = entries
-							entries[#entries + 1] = { chapter = chapter, step = si }
+							entries[#entries + 1] = { chapter = chapter, step = si, rep = reps }
 						end
 					end
 				end
@@ -165,27 +213,36 @@ end
 -- chapter is complete).
 local function turnIn(plan, questId, step, holds)
 	step = step or math.huge
-	local past, skipped
-	local flags = ns.CharState().skipped or {}
-	for _, entry in ipairs(plan.index[questId] or {}) do
+	local past, passed, skipped
+	local cs = ns.CharState()
+	local flags = cs.skipped or NONE
+	local passedFlags = cs.whenPassed or NONE
+	for _, entry in ipairs(plan.index[questId] or NONE) do
 		-- holds(entry) false: the route does not do that step for this character now (Plan.Holds): no entry.
 		if not holds or holds(entry) then
-			local s = flags[entry.guide] or {}
-			local isSkipped = s[entry.step] or s[entry.step .. ":" .. entry.goal]
-			local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
-			if isSkipped then skipped = entry
-			elseif behind then past = entry
-			else
-				return copy(entry, entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future"))
+			local s = flags[entry.guide] or NONE
+			local wp = passedFlags[entry.guide] or NONE
+			local goalSkipped = s[entry.step .. ":" .. entry.goal]
+			local stepSkipped = s[entry.step]
+			local isWhenPassed = not goalSkipped and stepSkipped == true and wp[entry.step] == true
+			local isSkipped = not isWhenPassed and (stepSkipped or goalSkipped)
+			if isWhenPassed then passed = entry
+			elseif isSkipped then skipped = entry
+			elseif not repUnmet(entry.rep) then
+				local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
+				if behind then past = entry
+				else
+					return copy(entry, entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future"))
+				end
 			end
 		end
 	end
-	local entry = past or skipped
-	if entry then return copy(entry, past and "missed" or "skipped") end
+	local entry = past or passed or skipped
+	if entry then return copy(entry, past and "missed" or (passed and "passed" or "skipped")) end
 	-- Handed in by a later guide the plan does not reach: said as such, never
 	-- as "no turn-in" (prefer keeping a quest to calling it unneeded).
 	local to = plan.carried[questId]
-	if to then
+	if to and not plan.seen[to] then
 		local later = ns.Guides.Get(to)
 		return { status = "later", guide = to, title = later and later.title or nil, carried = true }
 	end
@@ -202,25 +259,36 @@ end
 -- Allocation-free status check matching turnIn for CheckCarried signatures.
 local function turnInStatus(plan, questId, step)
 	step = step or math.huge
-	local past, skipped
-	local flags = ns.CharState().skipped
+	local past, passed, skipped
+	local cs = ns.CharState()
+	local flags = cs.skipped
+	local passedFlags = cs.whenPassed
 	local entries = plan.index[questId]
 	if entries then
 		for i = 1, #entries do
 			local entry = entries[i]
 			local s = flags and flags[entry.guide]
-			local isSkipped = s and (s[entry.step] or s[entry.step .. ":" .. entry.goal])
-			local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
-			if isSkipped then skipped = true
-			elseif behind then past = true
-			else
-				return entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future")
+			local wp = passedFlags and passedFlags[entry.guide]
+			local goalSkipped = s and s[entry.step .. ":" .. entry.goal]
+			local stepSkipped = s and s[entry.step]
+			local isWhenPassed = not goalSkipped and stepSkipped == true and wp and wp[entry.step] == true
+			local isSkipped = not isWhenPassed and (stepSkipped or goalSkipped)
+			if isWhenPassed then passed = true
+			elseif isSkipped then skipped = true
+			elseif not repUnmet(entry.rep) then
+				local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
+				if behind then past = true
+				else
+					return entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future")
+				end
 			end
 		end
 	end
 	if past then return "missed" end
+	if passed then return "passed" end
 	if skipped then return "skipped" end
-	if plan.carried[questId] then return "later" end
+	local to = plan.carried[questId]
+	if to and not plan.seen[to] then return "later" end
 	if plan.pending and not plan.missing then
 		local all = chainQuests(plan.active)
 		if all and not all[questId] then return "unplanned" end
@@ -497,7 +565,7 @@ function Plan.Describe(result)
 	-- in; the dungeon's hand-in guide (r.title) is the one that would.
 	elseif r.pickupOnly then text = L["%s · %s"]:format(L["No turn-in in this route"], where)
 	elseif r.status == "future" or r.status == "later" or r.status == "other" then text = L["Turn in at %s"]:format(where)
-	elseif r.status == "missed" then text = L["Earlier turn-in · %s — check"]:format(where)
+	elseif r.status == "missed" or r.status == "passed" then text = L["Earlier turn-in · %s — check"]:format(where)
 	elseif r.status == "skipped" then text = L["Skipped turn-in · %s — check"]:format(where)
 	elseif r.status == "choice" then text = L["Turn-in plan depends on your next route choice"]
 	elseif r.status == "unloaded" then text = L["Next guide is not loaded; turn-in plan unavailable"]
@@ -512,7 +580,7 @@ end
 -- step would push past the log's cap. Nothing here abandons anything.
 ---------------------------------------------------------------------------
 
-local NEVER = { missed = true, skipped = true, unplanned = true }
+local NEVER = { missed = true, passed = true, skipped = true, unplanned = true }
 
 -- Grey for the character now: no experience any more (Compat.IsQuestTrivial,
 -- as Skip grey quests reads it).
@@ -545,7 +613,7 @@ function Plan.LeftOut(q, r, level)
 end
 
 -- The quests in the log no open route needs: { { quest, title, status
--- = "missed" | "skipped" | "unplanned" | "grey" }, ... } in log order; nil
+-- = "missed" | "passed" | "skipped" | "unplanned" | "grey" }, ... } in log order; nil
 -- while the plan cannot say (no guide, a log quest used by an unchosen
 -- route option, or a guide not loaded). Quests no option uses can be listed
 -- while a choice is ahead. Those it never hands in, and the grey ones it doesn't hand in
@@ -558,7 +626,7 @@ end
 -- ("other", GetTurnIn) is never listed, but for a grey one that route hands
 -- in in a later chapter which leaves it out too, as above. Nor is one an
 -- accept still ahead on the active route needs first (its `pre` or
--- `preAny`, Plan.OpensAhead): abandoning it would close that accept and send
+-- `preAll`, Plan.OpensAhead): abandoning it would close that accept and send
 -- the player back for it (#3132: the Azshara guide's Feralas lead-ins).
 -- Whether a guide the player previously visited and left (closedTabs, recent,
 -- manual or skipped progress, outside the active route) takes or hands in
@@ -636,7 +704,7 @@ local function usedInPlan(plan, q, step, isGrey, level)
 	local flags = ns.CharState().skipped or {}
 	local E = ns.Engine
 	for _, at in ipairs(plan.used and plan.used[q] or {}) do
-		if at.chapter > plan.chapter or (at.chapter == plan.chapter and at.step >= step) then
+		if (at.chapter > plan.chapter or (at.chapter == plan.chapter and at.step >= step)) and not repUnmet(at.rep) then
 			local s = flags[at.guide] or {}
 			if not (s[at.step] or s[at.step .. ":" .. at.goal]) then
 				if not (isGrey and at.chapter > plan.chapter and E and E.GreyLeftOut and E.GreyLeftOut(at.guide, q, level)) then
@@ -772,7 +840,7 @@ function Plan.OpensAhead(q)
 	if E.GetLiveStep then step = E.GetLiveStep() else step = E.GetStepIndex() end
 	step = step or math.huge
 	for _, at in ipairs(plan.opens[q] or {}) do
-		if at.chapter > plan.chapter or (at.chapter == plan.chapter and at.step >= step) then return true end
+		if (at.chapter > plan.chapter or (at.chapter == plan.chapter and at.step >= step)) and not repUnmet(at.rep) then return true end
 	end
 	return false
 end
@@ -1186,15 +1254,6 @@ end
 -- Nothing here abandons anything.
 ---------------------------------------------------------------------------
 
--- A step of a dungeon the character skips (`when dungeon`, Engine.DungeonAnswer
--- false): its quests are not the route's. One still to ask about is.
-local function dungeonSkipped(step, E)
-	for _, p in ipairs(step.when or {}) do
-		if p.k == "dungeon" and not p.neg and E and E.DungeonAnswer and E.DungeonAnswer(p.map) == false then return true end
-	end
-	return false
-end
-
 local function addQuests(set, list)
 	if type(list) == "number" then set[list] = true
 	elseif type(list) == "table" then
@@ -1390,7 +1449,7 @@ local function queueCarried()
 	ns.After(1, Plan.CheckCarried)
 end
 ns.On("QUEST_LOG_REFRESH", function() logReady = true; queueCarried() end)
-for _, event in ipairs({ "QUEST_TURNED_IN", "QUEST_REMOVED" }) do
+for _, event in ipairs({ "QUEST_TURNED_IN", "QUEST_REMOVED", "UPDATE_FACTION", "CHAT_MSG_COMBAT_FACTION_CHANGE" }) do
 	ns.RegisterEvent(event, queueCarried)
 end
 for _, event in ipairs({ "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "CODEX_LOADED", "DUNGEON_ANSWERED" }) do
