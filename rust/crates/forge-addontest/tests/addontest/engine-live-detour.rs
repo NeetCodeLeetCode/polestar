@@ -1194,7 +1194,7 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 const HAND_INS: &str = r#"{ title = "Hand in", goals = { { t = "turnin", quest = 33, title = "Q33", npc = 533, map = 1429, x = 47.6, y = 85 }, { t = "turnin", quest = 60, title = "Q60", npc = 560, map = 1429, x = 47.6, y = 85 } } },"#;
 // The player skipped the wolves, the stops and the vermin by hand: the live step is the hand-ins, so the vermin are
 // behind it (Own.behindList leaves out work of a step still ahead of the live one).
-const BEHIND: &str = r#"HopHopQuest.CharState().skipped = { ["test/detour"] = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true } }
+const BEHIND: &str = r#"HopHopQuest.Engine.SkipUpTo(6)
 flush()
 HopHopQuest.CharState().behind = { ["test/detour"] = { [7] = true } }
 local out = {}
@@ -1205,8 +1205,9 @@ emit(out)"#;
 fn a_still_to_do_row_says_if_the_trip_back_pays_more_than_the_route() {
 	let g = guide("", OFF_THE_WAY, HAND_INS);
 	let xp = format!("{XP}; XP[33], XP[60] = 10, 10");
-	// Worth 10 percent of a level for about four minutes there and back: far more than the route's own pace.
-	let rich = run(&g, &format!("{xp}; XP[7] = 40"), BEHIND);
+	// Worth 40 percent of a level for about four minutes there and back: far more than the route's own pace (the route
+	// left is the two hand-ins, a short walk, so its pace is high).
+	let rich = run(&g, &format!("{xp}; XP[7] = 160"), BEHIND);
 	assert!(rich[0][0][1].as_f64().is_some_and(|r| r >= 1.5), "{rich:?}");
 	// Worth a quarter of a percent: under the route's own pace.
 	let poor = run(&g, &format!("{xp}; XP[7] = 1"), BEHIND);
