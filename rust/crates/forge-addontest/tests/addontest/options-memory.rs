@@ -73,7 +73,9 @@ const LOGIN_BASE: f64 = 11003.0;
 // The maintainer's 0.5.0.2 release (46 painted zone banners' loader, Group Finder channels, the performance indexes and the
 // arrow still poll) takes the login to 19,174 at one local path, with the fork's own Core/LegacySteps.lua (the maintainer's
 // 0.5.0.2 copy maps their rebuilt guides, not the kept ones). The budget moves to 19,270, a margin of the same size.
-const LOGIN: f64 = 19270.0;
+// The maintainer's 0.5.0.3 release (the reworked-guide anchor, prior-work holds, the seasonal hat and the Turkish
+// tooltip font) takes the login to 19,328 at one local path. The budget moves to 19,420, a margin of the same size.
+const LOGIN: f64 = 19420.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger

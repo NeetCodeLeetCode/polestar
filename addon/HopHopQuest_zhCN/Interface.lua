@@ -5591,7 +5591,6 @@ L["Arctic slate"] = "极地灰蓝"
 L["Class looks"] = "职业皮肤"
 L["Pick a theme for every HopHopQuest window: HopHopQuest looks, Class looks, or the game's own WoW Forever, Blizzard and Classic art. Style, compact mode and background colours work across all of them."] = "为所有 HopHopQuest 窗口选择主题。可选 HopHopQuest 皮肤、职业皮肤，或游戏自带的无限服、暴雪和经典旧世美术风格。所有主题均支持调整样式、紧凑模式和背景颜色。"
 L["Pick a clean background tint for every HopHopQuest window, or leave it on Skin default to match your chosen theme. Use the colour swatch beside Background to pick any custom colour."] = "为所有 HopHopQuest 窗口选择纯色背景，或保留“皮肤默认”以匹配当前主题。点击“背景”旁的色块可自定义颜色。"
-L["Muted text"] = "淡色文字"
 L["Old looks"] = "旧版皮肤"
 L["Older HopHopQuest looks and skins from other addons. A click puts one on; right-click goes back to the default look."] = "可选用 HopHopQuest 的旧版外观或其他插件提供的皮肤。点击应用，右键点击恢复默认外观。"
 

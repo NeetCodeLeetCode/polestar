@@ -565,6 +565,8 @@ fn a_quest_an_accept_ahead_needs_first_is_not_unneeded_3132() {
 	assert_eq!(out["past"], json!(["One", "Three"]), "past Starter's step 3: One is needed no more (Three's hand-in passed too); Westfall still needs Stray");
 }
 
+// The fork keeps a skipped dungeon's hand-in step in the route's index and reads it through Plan.Holds (the quest log's
+// "dungeon" mark, tests/quest-path.test.js): the hold rule answers "unplanned" for it, the plain read still "later".
 #[test]
 fn skipped_dungeon_and_unmet_rep_steps_are_not_promised_as_future_hand_ins() {
 	let out = run(
@@ -577,16 +579,16 @@ fn skipped_dungeon_and_unmet_rep_steps_are_not_promised_as_future_hand_ins() {
       { when = { { k="dungeon", map=43, name="Wailing Caverns" } }, goals = { { t="turnin", quest=50 } } },
       { when = { { k="rep", faction=576, standing=4 } }, goals = { { t="turnin", quest=60 } } },
     }
-    local dng = false
-    P.Engine.DungeonAnswer = function(map) if map == 43 then return dng end return nil end
+    P.dungeonRoute = true
+    P.CharState().dungeons[43] = false
     w.setRep(576, "Timbermaw Hold", 3, -500, -3000, 0)
     R.Invalidate()
-    local skippedDng = R.GetTurnIn(50).status
+    local skippedDng = R.GetTurnIn(50, R.Holds).status
     local lowRep = R.GetTurnIn(60).status
-    dng = true
+    P.CharState().dungeons[43] = true
     P.Fire("DUNGEON_ANSWERED")
     w.setRep(576, "Timbermaw Hold", 4, 100, 0, 3000)
-    emit({ skippedDng = skippedDng, runDng = R.GetTurnIn(50).status, lowRep = lowRep, okRep = R.GetTurnIn(60).status })
+    emit({ skippedDng = skippedDng, runDng = R.GetTurnIn(50, R.Holds).status, lowRep = lowRep, okRep = R.GetTurnIn(60).status })
   "#,
 		false,
 	);

@@ -1640,11 +1640,12 @@ test('Return to Rageroar (86797) requires both Master Feardred (86777) and Thinn
 
 // #6560: Challenge of the Desert Wolf (95753) is a Shaman-only class quest (classes mask 64 in forever-db);
 // it must not be forced into the general Alliance Tanaris leveling route.
-test('Challenge of the Desert Wolf (95753) is skipped rather than included in route-fixes (#6560)', () => {
+test('Challenge of the Desert Wolf (95753) is never in the Alliance leveling route (#6560)', () => {
+	// The fork keeps its own leveling guides and route records: they never took the quest, so no skip record is needed.
 	const rf = require('../data/route-fixes.json');
-	assert.ok(!rf.overrides.include.some((e) => e.q === 95753), '95753 removed from overrides.include');
-	const skipped = rf.overrides.skip.find((e) => e.q === 95753);
-	assert.ok(skipped, '95753 added to overrides.skip');
-	assert.equal(skipped.faction, 'Alliance');
-	assert.equal(skipped.issue, '#6560');
+	assert.ok(!rf.overrides.include.some((e) => e.q === 95753), '95753 is not forced in by overrides.include');
+	const dir = path.join(__dirname, '..', 'guides', 'forever', 'alliance');
+	const files = fs.readdirSync(dir, { recursive: true }).filter((f) => String(f).endsWith('.guide'));
+	assert.ok(files.length > 30, 'the Alliance leveling guides are there');
+	for (const f of files) assert.doesNotMatch(fs.readFileSync(path.join(dir, String(f)), 'utf8'), /\b95753\b/, String(f));
 });

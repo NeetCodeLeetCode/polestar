@@ -1192,7 +1192,11 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 // the guide's next steps hand in over the minutes of their walk and work). Here the route hands in two quests at the
 // wolves, and the vermin of quest 7, left behind, are about 520 yd away.
 const HAND_INS: &str = r#"{ title = "Hand in", goals = { { t = "turnin", quest = 33, title = "Q33", npc = 533, map = 1429, x = 47.6, y = 85 }, { t = "turnin", quest = 60, title = "Q60", npc = 560, map = 1429, x = 47.6, y = 85 } } },"#;
-const BEHIND: &str = r#"HopHopQuest.CharState().behind = { ["test/detour"] = { [7] = true } }
+// The player skipped the wolves, the stops and the vermin by hand: the live step is the hand-ins, so the vermin are
+// behind it (Own.behindList leaves out work of a step still ahead of the live one).
+const BEHIND: &str = r#"HopHopQuest.CharState().skipped = { ["test/detour"] = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true } }
+flush()
+HopHopQuest.CharState().behind = { ["test/detour"] = { [7] = true } }
 local out = {}
 for _, b in ipairs(E.GetBehind()) do out[#out + 1] = { b.quest, b.worth and math.floor(b.worth * 10 + 0.5) / 10 or false } end
 emit(out)"#;

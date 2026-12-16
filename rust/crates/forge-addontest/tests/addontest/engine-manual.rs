@@ -777,6 +777,8 @@ fn a_turn_in_past_unskipped_prior_objectives_still_open_holds_without_pointing_a
 	assert_eq!(out["ready"], json!([6, "6:1", false, true]), "once objectives complete, the turn-in leads");
 }
 
+// Upstream's rule with the fork switch Objectives before the hand-in off; with it on, the arrow leads to the open
+// objective instead (engine-objectives-first.rs).
 // #6420, #6507, #6546: normal look-ahead never marks a future turn-in "open"; a ready goal sharing the hand-in step
 // still goes first before the arrow redirects back to open prior work; prior work hidden by an update (`gone`, with
 // no CharState().behind entry) still holds and redirects; and unplaced prior work holds with no arrow.
@@ -792,7 +794,7 @@ fn a_held_unready_turn_in_lets_ready_goals_go_first_ignores_look_ahead_and_recov
 	let ahead = run(
 		ROUTE,
 		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })",
-		ROUTE_SAVED,
+		Some(r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, guide = "test/route" }"#),
 		&format!(
 			r#"{wp_helper}
 			local v = E.GetStepView(6)
@@ -813,7 +815,7 @@ fn a_held_unready_turn_in_lets_ready_goals_go_first_ignores_look_ahead_and_recov
 	let shared = run(
 		&shared_route,
 		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } }); w.onQuest(8, { { required = 1, fulfilled = 1 } })",
-		Some(r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
+		Some(r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
 		&format!(
 			r#"{wp_helper}
 			local v1 = E.GetStepView(6)
@@ -832,7 +834,7 @@ fn a_held_unready_turn_in_lets_ready_goals_go_first_ignores_look_ahead_and_recov
 		ROUTE,
 		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })",
 		Some(
-			r#"local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+			r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
 			HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1,
 				manual = { ["test/route"] = { ["4:1"] = true } },
 				gone = { ["test/route"] = { [h("goto:1429,kill:7")] = true } } }"#,
@@ -857,7 +859,7 @@ fn a_held_unready_turn_in_lets_ready_goals_go_first_ignores_look_ahead_and_recov
 	let unplaced = run(
 		&unplaced_route,
 		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })",
-		Some(r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
+		Some(r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
 		&format!(
 			r#"{wp_helper}
 			local v = E.GetStepView(6)

@@ -90,19 +90,6 @@ function Plan.NeedsOf(goal)
 	return out
 end
 
--- A step of a dungeon the character skips (`when dungeon`, Engine.DungeonAnswer
--- false) or an alternate skipped when running it (`when !dungeon`, answer true):
--- its quests are not the route's. One still to ask about is.
-local function dungeonSkipped(step, E)
-	for _, p in ipairs(step.when or NONE) do
-		if p.k == "dungeon" and E and E.DungeonAnswer then
-			local ans = E.DungeonAnswer(p.map)
-			if (not p.neg and ans == false) or (p.neg and ans == true) then return true end
-		end
-	end
-	return false
-end
-
 -- Any `when rep` predicates on a step, cached on its plan entries so standing
 -- is checked lazily (never setting Compat.reads.faction for guides without it).
 local function stepRep(step)
@@ -138,7 +125,7 @@ local function repUnmet(reps)
 end
 
 local function build(active)
-	local G, E, player = ns.Guides, ns.Engine, ns.Compat.GetPlayerInfo() or {}
+	local G, player = ns.Guides, ns.Compat.GetPlayerInfo() or {}
 	local route, seen = {}, {}
 	-- Include unambiguous predecessors to identify an already-passed hand-in.
 	local current, pending, missing = firstOf(active, player), false, false
@@ -159,7 +146,7 @@ local function build(active)
 	local index, carried, opens, used = {}, {}, {}, {}
 	for chapter, g in ipairs(route) do
 		for si, step in ipairs(G.ReadSteps(g, BUILD_MARKS) or NONE) do
-			if G.Matches(step.only, player) and not dungeonSkipped(step, E) then
+			if G.Matches(step.only, player) then
 				local reps = stepRep(step)
 				for gi, goal in ipairs(step.goals or NONE) do
 					if goal.t == "turnin" and goal.quest and G.Matches(goal.only, player) then
@@ -1253,6 +1240,20 @@ end
 -- the guide-end window, which list them for the player to keep or abandon).
 -- Nothing here abandons anything.
 ---------------------------------------------------------------------------
+
+-- A step of a dungeon the character skips (`when dungeon`, Engine.DungeonAnswer
+-- false) or an alternate skipped when running it (`when !dungeon`, answer true):
+-- its quests are not the route's. One still to ask about is. The route's own
+-- index keeps such steps and asks Plan.Holds when it reads them.
+local function dungeonSkipped(step, E)
+	for _, p in ipairs(step.when or NONE) do
+		if p.k == "dungeon" and E and E.DungeonAnswer then
+			local ans = E.DungeonAnswer(p.map)
+			if (not p.neg and ans == false) or (p.neg and ans == true) then return true end
+		end
+	end
+	return false
+end
 
 local function addQuests(set, list)
 	if type(list) == "number" then set[list] = true
