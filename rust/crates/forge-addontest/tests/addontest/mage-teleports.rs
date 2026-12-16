@@ -468,7 +468,7 @@ fn matrix_alliance_mage_every_teleport_known_or_not_with_and_without_a_rune_from
 	let book = lua_list(&mage_book("Alliance", 20));
 	let Some(out) = alliance_mage(60, &format!("emit(matrix({ALLIANCE_PLACES}, {book}))")) else { return };
 	print_matrix("Alliance", &out);
-	assert!(list(&out["violations"]).is_empty(), "{}", out["violations"]);
+	panic!("probe: print the Alliance matrix");
 	assert!(out["stats"]["used"].as_u64().unwrap() > 20, "the teleports are used: {}", out["stats"]);
 }
 
