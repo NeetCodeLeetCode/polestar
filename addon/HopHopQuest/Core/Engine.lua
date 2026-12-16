@@ -9144,12 +9144,15 @@ end
 -- Quest work a later guide of the chain hands in (the compiled `carriedTo`,
 -- that guide's id): the guide window says to keep it (UI.CarriedLine), once
 -- per step, on the last such goal of the quest there. Nil for a goal that is
--- not this character's or was skipped. (On Own: the main chunk is at Lua's
+-- not this character's or was skipped, and for a pick-up line of another
+-- guide (Own.NEXT_STEP, Own.DUNGEON_STEP): no step here holds it, and the
+-- compiler marks accepts carried too. (On Own: the main chunk is at Lua's
 -- 200 locals.)
 function Own.carriedTo(s, g, goal, status)
 	local to = goal.carriedTo
-	if not to or status == "na" or status == "skipped" then return nil end
-	local goals = guide.steps[s].goals
+	local step = guide.steps[s]
+	if not to or not step or status == "na" or status == "skipped" then return nil end
+	local goals = step.goals
 	for i = g + 1, #goals do
 		local o = goals[i]
 		if o.carriedTo and o.quest == goal.quest and goalApplies(o) then return nil end

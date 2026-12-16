@@ -124,6 +124,29 @@ fn walking_past_that_giver_shows_the_next_guides_quest_as_a_pick_up_line_naming_
 // The one offer rule (Lookup.OfferBlock): where the Codex says a quest is shut (here a prerequisite, quest 77, not handed
 // in), a pick-up of HopHopQuest's own is not offered, and a guide's own accept stays the guide's word. Both are told to the
 // routing report (Engine.OfferDisagreements). The user's report of 2026-12-04 offered Hearts of Zeal this way.
+// The compiler marks an accept a later guide hands in with `carriedTo` too. Its pick-up line (step Own.NEXT_STEP) has
+// no step in the loaded guide: the line reads as any other and no error is raised (Own.carriedTo).
+#[test]
+fn a_later_guides_pick_up_line_whose_accept_is_carried_on_reads_as_any_other() {
+	let carried = GUIDES.replace(r#"{ t = "accept", quest = 9, title"#, r#"{ t = "accept", quest = 9, carriedTo = "test/redridge", title"#);
+	assert_ne!(carried, GUIDES);
+	let out = run_with(
+		&carried,
+		r#"
+		HopHopQuest.Set("behavior.autoAccept", false)
+		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
+		emit(lines())
+	"#,
+	);
+	assert_eq!(
+		out,
+		json!([
+			"2:1 Take “Kobold Camp Cleanup” from Marshal Dughan: saves a trip back | nil",
+			"-3:9 Take “The Killing Fields” from Marshal Dughan: saves a trip back | For Westfall, later on your route.",
+		])
+	);
+}
+
 #[test]
 fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_stays_and_is_reported() {
 	let out = run_files(
