@@ -815,7 +815,9 @@ fn a_held_unready_turn_in_lets_ready_goals_go_first_ignores_look_ahead_and_recov
 	let shared = run(
 		&shared_route,
 		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } }); w.onQuest(8, { { required = 1, fulfilled = 1 } })",
-		Some(r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
+		Some(
+			r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#,
+		),
 		&format!(
 			r#"{wp_helper}
 			local v1 = E.GetStepView(6)
@@ -859,7 +861,9 @@ fn a_held_unready_turn_in_lets_ready_goals_go_first_ignores_look_ahead_and_recov
 	let unplaced = run(
 		&unplaced_route,
 		"w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })",
-		Some(r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#),
+		Some(
+			r#"HopHopQuestDB = { schema = 1, settings = { fork = { objectivesFirst = false } } }; HopHopQuestCharDB = { schema = 1, tabs = { "test/route" }, activeTab = 1, manual = { ["test/route"] = { ["3:2"] = true, ["4:1"] = true } } }"#,
+		),
 		&format!(
 			r#"{wp_helper}
 			local v = E.GetStepView(6)
