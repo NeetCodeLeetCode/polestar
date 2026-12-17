@@ -124,7 +124,6 @@ step Layo Starstrike
 
 step Cenarion Hold
   tip Ride west from Valor's Rest to the walled hold in the middle of the desert. Beetix Ficklespragg stands upstairs in his building: go up inside, the arrow cannot tell the floors apart.
-  sethome "Cenarion Hold"
   accept 8277                         -- Beetix Ficklespragg
   turnin 8276                         -- Windcaller Proudhorn
   accept 8280

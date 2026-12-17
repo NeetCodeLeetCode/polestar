@@ -166,7 +166,6 @@ step Farholde Keep
   accept 94881                          -- Ashe Amberhall: Curious Trinkets, for later in this guide
   accept 94879                          -- Scraps of Knowledge, for later in this guide
   accept 95330                          -- Cassandra Wheeler, by the inn: Love Thy Neighbor, for Turner's Logging Camp later in this guide
-  sethome "Farholde Keep" npc 257595   -- Barracks Master Harlan, at the inn
 
 step The cathedral
   tip Sister Rowland keeps the old cathedral at the south-west corner of Farholde Keep. The bats roost in its upper floor; Marla Bell sells the holy candles beside it; the graves are in the chapel graveyard.

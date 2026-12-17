@@ -97,7 +97,6 @@ step Rog'mar
   accept 93786                          -- A Message in Blood
   accept 93787                          -- Food for the Taking
   getfp "Rog'mar" npc 255993            -- Grakna, in the middle of the fort
-  sethome "Rog'mar" npc 256675         -- Innkeeper Toka
   accept 95951                          -- Tan'jani: Fetch 'n' Fletch
   accept 95033                          -- Tan'jani: On the Other Side, for Witch Doctor Uzer'i at Camp Mojache in the Feralas guide
 

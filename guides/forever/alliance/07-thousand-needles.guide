@@ -23,7 +23,6 @@ step Duskwood
 
 step Darkshire
   zone Duskwood
-  sethome "Darkshire" npc 6790            -- Innkeeper Trelayne, Scarlet Raven Tavern
   turnin 1243                             -- Watcher Backus, at the north entrance of town; walks around Darkshire: look inside the circle on the map
   accept 1244
 

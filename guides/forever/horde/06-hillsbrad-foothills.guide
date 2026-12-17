@@ -72,7 +72,6 @@ step Tarren Mill
   accept 527                          -- High Executor Darthalia
   accept 549                          -- The WANTED poster by the inn
   accept 498                          -- Krusk, inside
-  sethome "Tarren Mill" npc 2388      -- Innkeeper Shay
 
 step Serge Hinott
   only Rogue
