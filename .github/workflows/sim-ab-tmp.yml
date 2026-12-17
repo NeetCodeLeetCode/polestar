@@ -1,0 +1,156 @@
+name: Sim A/B (temporary)
+
+# Plays next and this branch on guides compiled from the same public data, so the two sides differ only in the guide
+# sources. Not for next: this file leaves with the branch.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/sim-ab-tmp.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sim-ab-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  prep:
+    name: Compile both sides on public data
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: .ondemand
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: head/rust
+          shared-key: ondemand-forge
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      - name: Build forge
+        working-directory: head/rust
+        run: cargo build --profile quick --locked -p forge
+
+      - name: Public data (head)
+        uses: ./.ondemand/.github/actions/public-data
+        with:
+          forge: ${{ github.workspace }}/head/rust/target/quick/forge
+          root: head
+
+      - name: Public data (base)
+        uses: ./.ondemand/.github/actions/public-data
+        with:
+          forge: ${{ github.workspace }}/head/rust/target/quick/forge
+          root: base
+
+      - name: Compile both sides
+        env:
+          FORGE: ${{ github.workspace }}/head/rust/target/quick/forge
+        run: |
+          for side in base head; do
+            (cd "$side" && "$FORGE" guide compile --root . --force --format github) > "$RUNNER_TEMP/compile-$side.log" 2>&1 || true
+            echo "$side: $(grep -c '^::error' "$RUNNER_TEMP/compile-$side.log" || true) errors, $(grep -c '^::warning' "$RUNNER_TEMP/compile-$side.log" || true) warnings"
+            tail -n 3 "$RUNNER_TEMP/compile-$side.log"
+          done
+          cd "$GITHUB_WORKSPACE"
+          git -C head status --short | head -20
+          git -C base status --short | head -20
+
+      - name: Test binary
+        working-directory: head/rust
+        run: |
+          cargo test --profile quick --locked -p forge-addontest --no-run --message-format=json \
+            | jq -r 'select(.reason == "compiler-artifact" and .executable != null) | "\(.target.name)\t\(.executable)"' > "$RUNNER_TEMP/bins.tsv"
+          mkdir -p target/addontest-bin
+          while IFS=$'\t' read -r name exe; do cp "$exe" "target/addontest-bin/$name"; done < "$RUNNER_TEMP/bins.tsv"
+          test -x target/addontest-bin/addontest
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            head/addon
+            base/addon
+            head/rust/target/addontest-bin
+          key: simab-${{ github.run_id }}-${{ github.run_attempt }}
+
+  play:
+    name: Play ${{ matrix.start }}
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [orc-warrior-1, dwarf-hunter-1, human-paladin-1, undead-mage-1]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            head/addon
+            base/addon
+            head/rust/target/addontest-bin
+          key: simab-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      - name: Play both sides, level 1 to 60, modes D and F
+        env:
+          START: ${{ matrix.start }}
+        run: |
+          bin="$GITHUB_WORKSPACE/head/rust/target/addontest-bin/addontest"
+          cp -r head/tests/lua/. base/tests/lua/
+          for side in base head; do
+            (cd "$side" && SCENARIO_ONLY="$START" SCENARIO_SEEDS=1-1 SCENARIO_LEVEL=60 SCENARIO_SECONDS=1500000 SCENARIO_ARMS=D,F \
+              SCENARIO_OUT="$RUNNER_TEMP/$side.jsonl" "$bin" engine_scenarios::campaign --ignored --exact --nocapture) > "$RUNNER_TEMP/$side.log" 2>&1 || true
+            tail -n 4 "$RUNNER_TEMP/$side.log"
+          done
+          echo "RESULT start arm base_h head_h change level_base level_head"
+          jq -rs --slurpfile h "$RUNNER_TEMP/head.jsonl" '.[] as $b | ($h | map(select(.arm == $b.arm)) | .[0]) as $x | "RESULT \($b.name) \($b.arm) \($b.seconds/3600*100|round/100) \($x.seconds/3600*100|round/100) \((($x.seconds-$b.seconds)/$b.seconds*10000|round)/100)% \($b.level) \($x.level)"' "$RUNNER_TEMP/base.jsonl"
