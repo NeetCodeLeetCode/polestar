@@ -1541,7 +1541,8 @@ function Party.MoveTo(at, who, name)
 	end
 	local t = Party.StepFor(E.GetGuide(), at)
 	-- The steps they do not have (your class's own) stay yours.
-	if t then E.SkipUpTo(t, function(step) return E.StepHiddenFor(step, who) end) end
+	-- The steps it passes are the route's, for the party (fork): never the player's own skips.
+	if t then E.SkipUpTo(t, function(step) return E.StepHiddenFor(step, who) end, "party") end
 	return true, "y"
 end
 

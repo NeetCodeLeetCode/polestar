@@ -171,7 +171,11 @@ fn follow_guide() -> String {
 		r#"{}
 HopHopQuest.RegisterGuide({{
 	id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10,
-	steps = {{ {{ title = "Far", goals = {{ {{ t = "goto", map = 1429, x = 20, y = 20, r = 10 }} }} }} }},
+	steps = {{
+		{{ title = "Far", goals = {{ {{ t = "goto", map = 1429, x = 20, y = 20, r = 10 }} }} }},
+		{{ title = "Farther", goals = {{ {{ t = "goto", map = 1429, x = 80, y = 20, r = 10 }} }} }},
+		{{ title = "Farthest", goals = {{ {{ t = "goto", map = 1429, x = 80, y = 80, r = 10 }} }} }},
+	}},
 }})
 function ANA_AT(id, i)
 	stub.party.receive("Ana-TestRealm", "2P|" .. HopHopQuest.Party.StepKey(HopHopQuest.Guides.Get(id), i) .. "|" .. id)
@@ -210,4 +214,30 @@ fn party_follow_waits_breaks_when_the_guide_switches_in_a_fight() {
 	let setup = format!("{FOLLOW_SETUP}; HopHopQuest.PartyLink.Busy = function() return nil end");
 	let p = played(&follow_guide(), &setup, FOLLOW, 60);
 	assert!(p.broke.iter().any(|b| b.contains("party-follow-waits")), "{:?}", p.broke);
+}
+
+// Ana is two steps into her other guide: following her passes the steps before hers. They are the route's, passed for the
+// party, never the player's own skips (the rule only-hand-skips-ignore), so their work can come back on the way.
+const FOLLOW_AHEAD: &str = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", text = "1Y|0.3.6" },
+	{ at = 0.5, kind = "call", fn = function() ANA_AT("test/way", 1) end },
+	{ at = 1, kind = "call", fn = function() HopHopQuest.CharState().partyFollow = HopHopQuest.Party.Members()[1].key end },
+	{ at = 5, kind = "call", fn = function() ANA_AT("test/other", 3) end },
+}"#;
+
+#[test]
+fn following_a_member_two_steps_into_her_guide_passes_the_steps_for_the_party_not_as_your_skips() {
+	let p = played(&follow_guide(), FOLLOW_SETUP, FOLLOW_AHEAD, 40);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["followed"].as_u64().unwrap_or(0) > 40, "never on her guide: {}", p.stats);
+}
+
+// The rule finds the fault it is for: the same jump stored as the player's skips (Engine.SkipUpTo without "party").
+#[test]
+fn only_hand_skips_ignore_breaks_when_a_jump_stores_the_player_s_skips() {
+	let events = r#"events = {
+	{ at = 5, kind = "call", fn = function() HopHopQuest.Engine.SetGuide("test/other"); HopHopQuest.Engine.SkipUpTo(3) end },
+}"#;
+	let p = played(&follow_guide(), FOLLOW_SETUP, events, 20);
+	assert!(p.broke.iter().any(|b| b.contains("only-hand-skips-ignore")), "{:?}", p.broke);
 }

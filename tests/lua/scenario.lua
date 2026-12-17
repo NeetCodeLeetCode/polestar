@@ -108,6 +108,8 @@ local function sample(S)
 		-- The active guide, and the guide of the party member it follows (Quests/PartyLink.lua; false: none heard).
 		guide = E.GetGuide() and E.GetGuide().id or false,
 		followGuide = SCN.followGuide(),
+		-- How many steps of the active guide are stored as the player's own skips (Engine.SkippedSteps).
+		handSkips = E.SkippedSteps and #E.SkippedSteps() or 0,
 		autopilot = HopHopQuest.Hands and HopHopQuest.Hands.On() or false,
 		strip = D and D.Line() ~= nil or false,
 	}

@@ -35,6 +35,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `party-line-holds` | A line the arrow took with a party member nearby, done for the player, holds the group (`Own.partyLineWaits`) while that member still needs its quest, until they are done, the quest is handed in or the player goes on without them (`S.goneOn`). |
 | `party-rows-say-the-party` | A row of the On the way list whose quest a party member nearby has carries the party's counts under it (`UI.HereParty`). |
 | `party-follow-waits` | While the player's guide follows a party member's (`PartyLink.Follows`, `fork.partyLink`), the member's guide never opens in theirs while the player fights, is dead or flies. A guide the player opens by hand (the `guide` event) holds until the member's guide changes. |
+| `only-hand-skips-ignore` | No step becomes the player's own skip (`Engine.SkippedSteps`) unless the player just acted. The party's sync and follow pass steps for the route (`Engine.SkipUpTo` with `"party"`), so their work comes back on the way. |
 | `no-planner-move-in-combat` | No planner moves the arrow, the step on screen or a trip while the player is in a fight. |
 | `no-card-over-card` | A card on the guide window never replaces another card that is still up. |
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |

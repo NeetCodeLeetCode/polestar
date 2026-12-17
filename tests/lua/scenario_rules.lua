@@ -516,6 +516,22 @@ SCN.rule("party-follow-waits",
 		end
 	end)
 
+-- Only a hand skip ignores a step (the player's rule, 2026-12-03): no step becomes the player's own skip
+-- (Engine.SkippedSteps) unless the player just acted (a `call` with `acts`, a setting). The party's sync and the party
+-- link's follow passed steps as hand skips before (Engine.SkipUpTo), so their quests' work was ignored for good.
+SCN.rule("only-hand-skips-ignore",
+	"no step is stored as the player's own skip without the player's own act",
+	function(f, h, S)
+		-- The count of each guide as last seen: a guide opened in play starts from none of the player's skips.
+		local seen = S.handSkipsSeen or {}
+		S.handSkipsSeen = seen
+		local n, was = f.handSkips or 0, seen[f.guide or "-"]
+		if was == nil then was = #h == 1 and n or 0 end
+		seen[f.guide or "-"] = n
+		if n <= was or (S.settingAt and f.t - S.settingAt <= 1.5) then return end
+		return ("%d step(s) of %s became the player's own skips with no act of the player's"):format(n - was, tostring(f.guide))
+	end)
+
 -- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
 -- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
 SCN.rule("no-card-over-card",

@@ -2079,9 +2079,12 @@ end
 -- Mark step s of guide id as one the route passed, not the player (on), or
 -- drop the mark (#4158): CharState().whenPassed[guideId][s] = true beside
 -- its `skipped` mark. Own.latchWhen and Own.settlePending set it; a skip or
--- an unskip by the player drops it (Own.passedBy).
-function Own.markPassed(id, s, on)
-	local all = ns.CharState().whenPassed
+-- an unskip by the player drops it (Own.passedBy). `why` "party" (fork): the
+-- party's sync passed it (Engine.SkipUpTo), kept in CharState().partyPassed
+-- for its words (Own.passedLine); the mark goes with it.
+function Own.markPassed(id, s, on, why)
+	local st = ns.CharState()
+	local all = st.whenPassed
 	local t = all[id]
 	if on then
 		if not t then
@@ -2093,6 +2096,25 @@ function Own.markPassed(id, s, on)
 		t[s] = nil
 		if not next(t) then all[id] = nil end
 	end
+	local pp = type(st.partyPassed) == "table" and st.partyPassed or nil
+	if on and why == "party" then
+		if not pp then
+			pp = {}
+			st.partyPassed = pp
+		end
+		pp[id] = pp[id] or {}
+		pp[id][s] = true
+	elseif pp and pp[id] then
+		pp[id][s] = nil
+		if not next(pp[id]) then pp[id] = nil end
+		if not next(pp) then st.partyPassed = nil end
+	end
+end
+
+-- Whether the party's sync passed step s of the loaded guide (Own.markPassed's "party", fork), not a `when`.
+function Own.partyPassed(s)
+	local pp = guide and ns.CharState().partyPassed
+	return pp ~= nil and pp[guide.id] ~= nil and pp[guide.id][s] == true and Own.passedBy(s)
 end
 
 -- `along` steps (format 4; docs/GUIDE_FORMAT.md, "Along the way"): the route
@@ -2481,7 +2503,8 @@ function Own.skipRoot(p, depth)
 	local l = layoutOf(guide)
 	for _, list in ipairs({ l.turnins[p] or NONE, l.accepts[p] or NONE }) do
 		for _, t in ipairs(list) do
-			local stepSkip = skipped and skipped[t.s] == true and t.step.when == nil
+			-- A step the party's sync passed is the route's, not the player's (Own.passedBy, fork).
+			local stepSkip = skipped and skipped[t.s] == true and t.step.when == nil and not Own.passedBy(t.s)
 			local goalSkip = skipped and skipped[t.key]
 			if (stepSkip or goalSkip) and stepApplies(t.step) and Guides.Matches(t.goal.only, player) then
 				if stepSkip then return p, t.s end
@@ -18725,7 +18748,9 @@ end
 -- else that the guide passed it before its condition held (it holds now, or
 -- fails only on quest work under way), which the player may bring back
 -- (Unskip). -> text, whether it holds now
-function Own.passedLine(step)
+function Own.passedLine(step, s)
+	-- The party's sync passed it (fork): no condition of its own.
+	if s and Own.partyPassed(s) then return L["Passed to join your party's step"], true end
 	local p = Own.whenFails(step)
 	if p and not Own.failsForNow(step) then
 		local reason = Own.passedReason(p)
@@ -18761,7 +18786,7 @@ function Engine.WhenPassed()
 		return true
 	end
 	for s, step in ipairs(guide.steps) do
-		if wp[s] == true and sk[s] == true and step.when and Guides.Matches(step.only, player)
+		if wp[s] == true and sk[s] == true and step.when and Guides.Matches(step.only, player) and not Own.partyPassed(s)
 			and not (Own.gone(step) or Own.hiddenStep(step) or Own.dungeonHidden(step)) then
 			local p = Own.whenFails(step)
 			local q = p and Own.chainQuest(p)
@@ -19282,7 +19307,7 @@ function Own.stepView(i, skipPurpose)
 	-- to its work reads "<title> · <zone>", with that way as its `travel`
 	-- line (Own.carriedWhere, #4467).
 	local passed, held
-	if Own.passedBy(i) then passed, held = Own.passedLine(step) end
+	if Own.passedBy(i) then passed, held = Own.passedLine(step, i) end
 	local title, travel = step.title, nil
 	if status == "current" then
 		local where = not Own.writtenTravel(step) and Own.carriedWhere(i)
@@ -26824,7 +26849,8 @@ function Own.feedSkip(s, feed)
 	end
 end
 
--- Party "sync to my guide", accepted (Party.AcceptSync): skip every step
+-- Party "sync to my guide", accepted (Party.AcceptSync; fork: also the party
+-- link's join and follow, Party.MoveTo): skip every step
 -- from the live step up to step t of the loaded guide that applies, is open,
 -- is not skipped yet and that keep(step) does not keep (the steps the
 -- member who asked does not have: your class's own steps stay yours), so
@@ -26832,8 +26858,11 @@ end
 -- earlier skips stay as they are; nothing moves back (a live step at or past
 -- t stays). The skips are stored with the first one's (Own.skipStore), so
 -- the window's undo of it (PLAYER_SKIPPED_STEP) brings them all back.
--- Returns how many steps it skipped.
-function Engine.SkipUpTo(t, keep)
+-- Returns how many steps it skipped. `why` "party" (fork, Party.MoveTo): the
+-- steps are the route's, passed for the party (Own.markPassed), not skips of
+-- the player's: only a hand skip ignores a step, so their work in the log
+-- comes back on the way (Own.passedWork) and no quest reads as skipped.
+function Engine.SkipUpTo(t, keep, why)
 	if not (guide and computed) or type(t) ~= "number" or not guide.steps[t] or t <= computed then return 0 end
 	refreshPlayer()
 	placing = nil
@@ -26848,7 +26877,7 @@ function Engine.SkipUpTo(t, keep)
 		for s = computed, t - 1 do
 			if not sk[s] and stepApplies(guide.steps[s]) and not stepDone(s) and not (keep and keep(guide.steps[s])) then
 				sk[s] = true
-				Own.markPassed(id, s, false)
+				Own.markPassed(id, s, why == "party", why)
 				first, n, more = math.min(first or s, s), n + 1, true
 				Own.feedSkip(s, feed)
 			end
@@ -28239,7 +28268,7 @@ function Engine.ResetProgress(everything)
 	state.whenPassed[id] = nil
 	if type(state.skipStored) == "table" then state.skipStored[id] = nil end
 	-- What an update passed or left behind (Own.passAdded), and the pick-ups a profession opened (Own.noteOpened), come back too.
-	for _, f in ipairs({ "added", "gone", "behind", "passedBefore", "opened", "earlier", "placementUndo" }) do
+	for _, f in ipairs({ "added", "gone", "behind", "passedBefore", "opened", "earlier", "placementUndo", "partyPassed" }) do
 		if type(state[f]) == "table" then state[f][id] = nil end
 	end
 	Own.goneGen = Own.goneGen + 1

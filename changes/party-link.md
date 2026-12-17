@@ -10,3 +10,5 @@ section: players
   when someone is on another guide or 3 steps apart. To stop following, press
   Sync to my guide or type /hophopquest party unfollow. Turn it off in My
   features with "Party plays one guide".
+- A sync to a party member's step no longer counts the steps it passes as
+  your own skips. Work of their quests in your log comes back on the way.

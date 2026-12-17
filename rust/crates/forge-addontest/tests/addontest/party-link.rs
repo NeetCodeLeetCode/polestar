@@ -197,3 +197,26 @@ emit({ linked = text:find("Accepting also", 1, true) ~= nil, follows = HopHopQue
 	);
 	assert_eq!(out[0], json!({ "linked": false, "follows": false, "prompts": 1, "action": false }));
 }
+
+// Only a hand skip ignores a step: the steps a sync passes are the route's, passed for the party. None is the player's
+// own skip, the step list says why it was passed, and one undo still takes the sync back.
+#[test]
+fn link_the_steps_a_sync_passes_are_passed_for_the_party_not_the_player_s_skips() {
+	let out = link(
+		r#"
+w.accept(783, {}, "A Threat Within")
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", required = 10 } }, "Kobold Camp Cleanup")
+stub.advance(1)
+p.receive("Ana-TestRealm", "2G|" .. at(6))
+local pr = prompt()
+dialog().OnAccept(nil, pr.args[3])
+stub.advance(0.5)
+local view = E.GetStepView(4, true)
+emit({ skipped = skipped(), hand = #E.SkippedSteps(), passed = view and view.passed or false })
+E.Unskip(2)
+stub.advance(0.5)
+emit({ skipped = #skipped(), passedMarks = HopHopQuest.CharState().partyPassed or false })"#,
+	);
+	assert_eq!(out[0], json!({ "skipped": [2, 4, 5], "hand": 0, "passed": "Passed to join your party's step" }));
+	assert_eq!(out[1], json!({ "skipped": 0, "passedMarks": false }), "the undo takes the steps and their marks back");
+}
