@@ -1,0 +1,87 @@
+name: i18n sync (temporary)
+
+# Writes the guide texts of the changed guides on public data and prints the patch. Not for next: this file leaves with the branch.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/i18n-sync-tmp.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  sync:
+    name: Sync guide texts
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          path: .ondemand
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: head/rust
+          shared-key: ondemand-forge
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      - name: Build forge
+        working-directory: head/rust
+        run: cargo build --profile quick --locked -p forge
+
+      - name: Public data (head)
+        uses: ./.ondemand/.github/actions/public-data
+        with:
+          forge: ${{ github.workspace }}/head/rust/target/quick/forge
+          root: head
+
+      - name: Sync and print the patch
+        env:
+          FORGE: ${{ github.workspace }}/head/rust/target/quick/forge
+        run: |
+          set -u
+          cd head
+          only=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" -- 'guides/forever/*.guide' | sed 's#^guides/##' | paste -sd, -)
+          echo "only: $only"
+          "$FORGE" i18n guides check --root . --data "$PWD/data/forever" > "$RUNNER_TEMP/check-before.txt" 2>&1 || true
+          grep -c '^error: ' "$RUNNER_TEMP/check-before.txt" || true
+          "$FORGE" i18n guides sync --root . --data "$PWD/data/forever" --only "$only"
+          "$FORGE" i18n guides check --root . --data "$PWD/data/forever" > "$RUNNER_TEMP/check-after.txt" 2>&1 || true
+          grep -c '^error: ' "$RUNNER_TEMP/check-after.txt" || true
+          git status --short | head -40
+          git diff --stat -- guides/locales | tail -n 15
+          git diff -- guides/locales | gzip -9 | base64 -w 180 > "$RUNNER_TEMP/patch.b64"
+          wc -l "$RUNNER_TEMP/patch.b64"
+          echo "PATCH-BEGIN"
+          cat "$RUNNER_TEMP/patch.b64"
+          echo "PATCH-END"
