@@ -514,6 +514,8 @@ mod party_card;
 mod party_chat;
 #[path = "party-group.rs"]
 mod party_group;
+#[path = "party-link.rs"]
+mod party_link;
 #[path = "party-pair.rs"]
 mod party_pair;
 #[path = "party-sync.rs"]

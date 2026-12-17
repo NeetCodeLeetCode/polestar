@@ -294,6 +294,9 @@ Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about 
 Fork.Add({ id = "partyOneRoute", group = "routing", order = 24, label = L["Party keeps one route"],
 	help = L["With a party member nearby whose progress you see, the route keeps to what the party shares. The steps stay in the guide's order, the arrow takes only work of quests a member nearby has too, and Next stop asks before a trip or a guide switch, even with Autopilot. Off: the route plans for you alone."],
 	search = "party, group, friend, together, one route, same step, sync, shared, autopilot, next stop, reorder" })
+Fork.Add({ id = "partyLink", group = "routing", order = 25, label = L["Party plays one guide"],
+	help = L["Say yes to a party member's Sync to my guide once, or press Join on the party line, and your guide follows theirs while you play together. When they switch guides, yours switches too, at their step, never in a fight, dead or on a flight. A guide you pick by hand stays yours until theirs changes again. The party line offers Sync party, Join or Catch up when someone is on another guide or 3 steps apart. Off: every Sync to my guide asks, and the party line offers nothing."],
+	search = "party, group, friend, duo, sync, share, follow, join, catch up, same guide, leader, together, remember" })
 -- rename:keep-start (the help names the addon's old name, which players know)
 Fork.Add({ id = "partyOldName", group = "window", order = 49, label = L["Party sync with friends on the old addon name"],
 	help = L["Party sync also talks to party members who still run Polestar, the addon's old name. You see their progress, they see yours, and the group waits for them as for anyone. Off: only party members on HopHopQuest."],

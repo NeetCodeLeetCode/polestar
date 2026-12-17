@@ -189,6 +189,8 @@ function PP.RowText(e)
 	elseif e.otherGuide then
 		parts[#parts + 1] = L["Other guide"]
 	end
+	-- The member your guide follows (Quests/PartyLink.lua, fork).
+	if e.lead then parts[#parts + 1] = L["Your guide follows theirs"] end
 	-- Another HopHopQuest release (Party.Roster's version): guides can differ.
 	if e.version then parts[#parts + 1] = L["HopHopQuest %s"]:format(e.version) end
 	if e.offline then parts[#parts + 1] = L["Offline"] end
@@ -240,10 +242,20 @@ end
 
 -- Repaint the rows from Party.Roster (`list`: one just read); without a row,
 -- the panel hides.
+-- The Sync button's tip: with the party link on (Quests/PartyLink.lua, fork), what a yes means now.
+local function syncTip(p)
+	local linked = ns.PartyLink ~= nil and ns.Fork ~= nil and ns.Fork.On("partyLink")
+	p.Sync.psTipLines = linked and {
+		L["Asks your party to move to your step. A member who said yes before moves at once; the others get a prompt."],
+		L["Pressing it also stops your guide following anyone's."],
+	} or { L["Asks your party to move to your step. Each of them gets a prompt; nothing changes for anyone who declines."] }
+end
+
 local function refresh(list)
 	if not (F and F:IsShown()) then return end
 	list = list or ns.Party.Roster()
 	if #list == 0 then return F:Hide() end
+	syncTip(F)
 	PP.FillRows(F, list)
 end
 -- The ticker and STEP_CHANGED pass arguments of their own: never a list.
@@ -296,6 +308,8 @@ function PP.Toggle(arg)
 		return
 	end
 	if type(arg) == "string" and arg:lower() == "sync" then return ns.Party.RequestSync() end
+	-- The party link (Quests/PartyLink.lua, fork): stop following a member's guide.
+	if type(arg) == "string" and arg:lower() == "unfollow" and ns.PartyLink then return ns.PartyLink.Unfollow() end
 	if F and F:IsShown() then return ns.Set("party.panel", false) end
 	ns.Set("party.panel", true)
 	if not (F and F:IsShown()) then

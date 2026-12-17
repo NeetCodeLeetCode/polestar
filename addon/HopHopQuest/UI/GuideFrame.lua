@@ -4802,6 +4802,12 @@ GF.Part(function(GF)
 		party.GoOn.psTip = L["The step stops waiting for the party and moves on as usual."]
 		party.GoOn:SetPoint("RIGHT", party, "RIGHT", -PAD, -1)
 		party.GoOn:Hide()
+		-- Sync party, Join or Catch up (Quests/PartyLink.lua, fork): GF.UpdateParty sets its words and job.
+		party.Act = W.Link(party, "", function(self)
+			if self.psRun then self.psRun() end
+		end, { role = "small" })
+		party.Act:SetPoint("RIGHT", party, "RIGHT", -PAD, -1)
+		party.Act:Hide()
 		party.Text = T(party, "small", "textDim")
 		party.Text:SetPoint("LEFT", party.Icon, "RIGHT", 7, 0)
 		party.Text:SetPoint("RIGHT", party, "RIGHT", -PAD, 0)

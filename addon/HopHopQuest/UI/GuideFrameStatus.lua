@@ -237,12 +237,21 @@ ns.UI.GuideFrame.Part(function(GF)
 		local panel = UI.PartyPanel and UI.PartyPanel.Frame and UI.PartyPanel.Frame()
 		local text, holding, state
 		if P and P.StepLine then text, holding, state = P.StepLine(panel ~= nil and panel:IsShown()) end
+		-- The party link's one action (fork, Quests/PartyLink.lua), when the group does not wait: it brings the line
+		-- with what it is about when the line has nothing else (the party panel open).
+		local PL = not holding and ns.PartyLink
+		local act = PL and PL.Action() or nil
+		if act and not text then text = act.line end
 		local was, wasHolding = GF.party.psText, GF.party.psHolding
 		GF.party.psText, GF.party.psHolding, GF.party.psState = text, holding and true or false, state
 		if text then GF.party.Text:SetText(text) end
-		local goOn = GF.party.GoOn
+		local goOn, link = GF.party.GoOn, GF.party.Act
 		goOn:SetShown(holding and true or false)
-		GF.party.Text:SetPoint("RIGHT", holding and goOn or GF.party, holding and "LEFT" or "RIGHT", holding and -8 or -PAD, 0)
+		link.psRun, link.psTip = act and act.run or nil, act and act.tip or nil
+		if act then W.SetLinkText(link, act.label) end
+		link:SetShown(act ~= nil)
+		local right = (holding and goOn) or (act and link) or nil
+		GF.party.Text:SetPoint("RIGHT", right or GF.party, right and "LEFT" or "RIGHT", right and -8 or -PAD, 0)
 		-- A new line may also bring a closed card back (Atlas), so it lays out too.
 		if was ~= text or wasHolding ~= GF.party.psHolding then GF.Layout() end
 	end
