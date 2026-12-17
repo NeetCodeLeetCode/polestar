@@ -70,7 +70,7 @@ jobs:
           FORGE: ${{ github.workspace }}/head/rust/target/quick/forge
         run: |
           set -u
-          only=$(diff -rq base/guides/forever head/guides/forever | grep '^Files' | awk '{print $4}' | sed 's#^head/guides/##' | paste -sd, -)
+          only=$( { diff -rq base/guides/forever head/guides/forever || true; } | grep '^Files' | awk '{print $4}' | sed 's#^head/guides/##' | paste -sd, -)
           cd head
           echo "only: $only"
           "$FORGE" i18n guides check --root . --data "$PWD/data/forever" > "$RUNNER_TEMP/check-before.txt" 2>&1 || true
