@@ -12,7 +12,8 @@
 --       speed    yards a second on foot (default 7)
 --       quest    { ["step:goal"] = quest }: the quest whose work is done at that goal
 --       work     seconds the work at a goal takes (default 4); the player stands there meanwhile
---       events   { { at = seconds, kind = ..., ... } }, see EVENTS below (`party`: a member of the party)
+--       events   { { at = seconds, kind = ..., ... } }, see EVENTS below (`party`: a member of the party, `guide`: a
+--                guide opened by hand)
 --       rules    names of the rules to check (default all)
 --   result = { violations = { { rule, t, msg } ... }, frames = n, trace = function(from, to) -> text }
 --   SCN.fuzz(seed, o) -> events     a random but repeatable list of events (o.count, o.seconds, o.kinds)
@@ -76,6 +77,14 @@ local function cardHides()
 	return hides
 end
 
+-- The guide of the party member the player's guide follows (Quests/PartyLink.lua), or false.
+function SCN.followGuide()
+	local PL, P = HopHopQuest.PartyLink, HopHopQuest.Party
+	local key = PL and PL.Follows()
+	local where = key and P.Where(key)
+	return where and where.guide or false
+end
+
 -- What the player and the route show now.
 local function sample(S)
 	local wp = E.GetWaypoint()
@@ -96,6 +105,9 @@ local function sample(S)
 		partyRoute = false,
 		step = E.GetStepIndex(),
 		live = E.GetLiveStep and E.GetLiveStep() or nil,
+		-- The active guide, and the guide of the party member it follows (Quests/PartyLink.lua; false: none heard).
+		guide = E.GetGuide() and E.GetGuide().id or false,
+		followGuide = SCN.followGuide(),
 		autopilot = HopHopQuest.Hands and HopHopQuest.Hands.On() or false,
 		strip = D and D.Line() ~= nil or false,
 	}
@@ -641,6 +653,15 @@ function EVENTS.party(S, e)
 	if e.text then p.receive(e.name .. "-TestRealm", e.text) end
 end
 
+-- { kind = "guide", id = "test/way" }: the player opens a guide by hand. While their guide follows a party member's
+-- (Quests/PartyLink.lua), the pick holds until that member's guide changes (the rule party-follow-waits).
+function EVENTS.guide(S, e)
+	S.settingAt, S.picked = S.now, nil
+	E.SetGuide(e.id)
+	S.handGuide = { id = e.id, lead = SCN.followGuide() }
+	stub.advance(0.05)
+end
+
 function EVENTS.call(S, e)
 	if e.acts then S.settingAt, S.picked = S.now, nil end
 	e.fn(S)
@@ -798,6 +819,7 @@ function SCN.play(o)
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.groupWait then stats.groupWait = (stats.groupWait or 0) + 1 end
 		if f.partyRoute then stats.partyRoute = (stats.partyRoute or 0) + 1 end
+		if f.followGuide and f.guide == f.followGuide then stats.followed = (stats.followed or 0) + 1 end
 		for _, r in ipairs(f.rows or {}) do
 			if r.party then stats.partyRows = (stats.partyRows or 0) + 1 end
 		end

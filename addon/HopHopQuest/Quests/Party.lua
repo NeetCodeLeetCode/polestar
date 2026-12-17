@@ -1394,6 +1394,9 @@ end
 function Party.SyncPrompt(name, offer)
 	local L, E = ns.L, ns.Engine
 	local lines = { L["%s asks you to sync to their guide."]:format(name) }
+	-- What accepting also does with the party link on (Quests/PartyLink.lua, fork).
+	local link = ns.PartyLink and ns.PartyLink.PromptLine(name)
+	if link then lines[#lines + 1] = link end
 	if offer.switch then lines[#lines + 1] = L["You'll switch to %s."]:format(offer.guide.title or offer.guide.id) end
 	local step = offer.guide.steps[offer.step]
 	local title = step and step.title
@@ -1495,6 +1498,8 @@ local function onSyncRequest(key, name, at)
 	if offer.same then return answer("=") end
 	local req = { key = key, name = name, at = at, who = who }
 	sync.pending = req
+	-- From the member you follow: no prompt, you said yes once (Quests/PartyLink.lua, fork).
+	if ns.PartyLink and ns.PartyLink.Takes(req) then return end
 	if not showPrompt(Party.SyncPrompt(name, offer), req) then
 		sync.pending = nil
 		answer("n")
@@ -1511,23 +1516,33 @@ function Party.AcceptSync(req)
 	req = req or sync.pending
 	if not req or req ~= sync.pending then return false end
 	sync.pending = nil
+	local ok, code, why = Party.MoveTo(req.at, req.who, req.name)
+	answer(code, why)
+	-- Accepted: the party link (Quests/PartyLink.lua, fork) remembers whom you follow.
+	if ok and ns.PartyLink then ns.PartyLink.Accepted(req.key, req.name) end
+	return ok
+end
+
+-- Your guide moved to a member's place `at` ({ key, guide }, Party.DecodeAt): its
+-- guide active (opened in another tab when needed), then the steps up to
+-- theirs skipped (Engine.SkipUpTo; your ticks and skips stay). `who`: the
+-- member as Engine.StepHiddenFor takes them; `name`: theirs, for chat.
+-- -> true, "y" when it moved; false, "x", why when you cannot follow it
+-- (Party.SyncOffer's why); false, "n" with every tab taken. Sync to my
+-- guide's accept and the party link's join and follow (fork) share it.
+function Party.MoveTo(at, who, name)
 	local E = ns.Engine
-	local offer, why = Party.SyncOffer(req.at, req.who)
-	if not offer then
-		answer("x", why)
-		return false
-	end
+	local offer, why = Party.SyncOffer(at, who)
+	if not offer then return false, "x", why end
 	local cur = E.GetGuide()
 	if not (cur and cur.id == offer.guide.id) and not E.OpenTab(offer.guide.id) then
-		ns.Print(ns.L["No room for another guide tab: close one, then ask %s again."]:format(req.name))
-		answer("n")
-		return false
+		ns.Print(ns.L["No room for another guide tab: close one, then ask %s again."]:format(name))
+		return false, "n"
 	end
-	local t = Party.StepFor(E.GetGuide(), req.at)
+	local t = Party.StepFor(E.GetGuide(), at)
 	-- The steps they do not have (your class's own) stay yours.
-	if t then E.SkipUpTo(t, function(step) return E.StepHiddenFor(step, req.who) end) end
-	answer("y")
-	return true
+	if t then E.SkipUpTo(t, function(step) return E.StepHiddenFor(step, who) end) end
+	return true, "y"
 end
 
 -- The request on the prompt (or `req`), declined: nothing changes; "n".
@@ -1593,8 +1608,7 @@ function Party.RequestSync()
 		return false
 	end
 	local pos = Party.MyPos()
-	local Lk = ns.Lookup
-	if pos and Lk and Lk.ParseGuideId and Lk.ParseGuideId(pos.guide) then
+	if pos and not Party.Shareable(pos.guide) then
 		ns.Print(L["Your guide is built for your character (a dungeon's pick-up run, a Lookup guide or Free mode), so your party can't sync to it: each of them opens their own."])
 		return false
 	end
@@ -1617,7 +1631,17 @@ function Party.RequestSync()
 	sync.askedAt = now
 	for key in pairs(spoken) do sync.asked[key] = now end
 	ns.Print(L["Asked your party to sync to your step. Each of them chooses."])
+	-- You lead now: a party member you followed is followed no more (Quests/PartyLink.lua, fork).
+	if ns.PartyLink then ns.PartyLink.Leading() end
 	return true
+end
+
+-- Whether the party can sync to guide `id`: false for a guide HopHopQuest
+-- builds for one character ("lookup/<kind>/<id>": a dungeon's pick-up run,
+-- a Lookup guide, Free mode), which the others' copies lack (#4787).
+function Party.Shareable(id)
+	local Lk = ns.Lookup
+	return type(id) == "string" and not (Lk and Lk.ParseGuideId and Lk.ParseGuideId(id)) or false
 end
 
 local function onAddonMessage(_, prefix, text, channel, sender)
@@ -2229,6 +2253,8 @@ function Party.Debug()
 		end
 		add(line)
 	end
+	-- Whom your guide follows (Quests/PartyLink.lua, fork).
+	if ns.PartyLink then add(ns.PartyLink.Debug()) end
 	return out
 end
 
@@ -2479,6 +2505,30 @@ function Party.StepLine(paneled)
 	return concat(parts, DOT), holding, state
 end
 
+-- Where the member under roster key `key` is, for the party link
+-- (Quests/PartyLink.lua, fork): { name, at (their place, Party.DecodeAt's),
+-- guide (its id), other (on another guide than your active one), steps (the
+-- steps you both have from your live step to theirs: > 0 ahead, < 0 behind;
+-- nil on another guide or with no live step) }; nil before their place is
+-- heard, or with showing off. `mine`: Party.MyPos() when the caller has it.
+function Party.Where(key, mine)
+	local m = members[key]
+	local at = m and m.at
+	if not at then return nil end
+	mine = mine or Party.MyPos()
+	local E = ns.Engine
+	local g = mine and E.GetGuide and E.GetGuide()
+	local same = g ~= nil and (at.guide == g.id or Party.SameGuide(g, at.guide, at.key))
+	local out = { name = m.name, at = at, guide = at.guide, other = not same }
+	local theirs = same and mine.step and theirStep(m, g, mine)
+	if theirs then out.steps = Party.SharedSteps(g, mine.step, theirs, whoOf(m)) end
+	return out
+end
+
+-- The member under roster key `key` as Engine.StepHiddenFor takes them
+-- (Party.MoveTo's `who`).
+function Party.Who(key) return memberWho(key) end
+
 ---------------------------------------------------------------------------
 -- The party panel's rows (UI/PartyPanel.lua)
 ---------------------------------------------------------------------------
@@ -2522,6 +2572,8 @@ function Party.Roster()
 				dead = (UnitIsDeadOrGhost and UnitIsDeadOrGhost(unit)) and true or false,
 				far = farAway(unit),
 			}
+			-- The member whose guide yours follows (Quests/PartyLink.lua, fork).
+			row.lead = ns.PartyLink ~= nil and ns.PartyLink.Follows() == key or nil
 			-- Another release than yours: their copies of your guides can differ.
 			local v = peerVersion[key]
 			if v and release(ns.version) and v ~= ns.version then row.version = v end

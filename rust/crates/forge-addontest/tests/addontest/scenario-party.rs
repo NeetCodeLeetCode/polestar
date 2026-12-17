@@ -162,3 +162,52 @@ fn the_on_the_way_rows_say_what_the_party_says() {
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 	assert!(p.stats["partyRows"].as_u64().unwrap_or(0) > 0, "no row ever carried the party's counts: {}", p.stats);
 }
+
+// The party link (Quests/PartyLink.lua, fork.partyLink): the player's guide follows Ana's. Another guide of hers comes
+// in the middle of a fight, so it opens only once the fight is over; the player then opens the way guide by hand, and
+// Ana saying her place again does not take that pick away. The rule party-follow-waits checks it on every frame.
+fn follow_guide() -> String {
+	format!(
+		r#"{}
+HopHopQuest.RegisterGuide({{
+	id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10,
+	steps = {{ {{ title = "Far", goals = {{ {{ t = "goto", map = 1429, x = 20, y = 20, r = 10 }} }} }} }},
+}})
+function ANA_AT(id, i)
+	stub.party.receive("Ana-TestRealm", "2P|" .. HopHopQuest.Party.StepKey(HopHopQuest.Guides.Get(id), i) .. "|" .. id)
+end
+"#,
+		party_guide()
+	)
+}
+
+const FOLLOW: &str = r#"events = {
+	{ at = 0, kind = "party", name = "Ana", text = "1Y|0.3.6" },
+	{ at = 0.5, kind = "call", fn = function() ANA_AT("test/way", 1) end },
+	{ at = 1, kind = "call", fn = function() HopHopQuest.CharState().partyFollow = HopHopQuest.Party.Members()[1].key end },
+	{ at = 10, kind = "fight", secs = 30 },
+	{ at = 12, kind = "call", fn = function() ANA_AT("test/other", 1) end },
+	{ at = 70, kind = "guide", id = "test/way" },
+	{ at = 80, kind = "call", fn = function() ANA_AT("test/other", 1) end },
+}"#;
+
+// Only the guide matters here: no wait and no one route, so the arrow's own lines play as solo.
+const FOLLOW_SETUP: &str = r#"HopHopQuest.Set("party.waitForGroup", false); HopHopQuest.Set("fork.partyOneRoute", false); stub.advance(0.6)"#;
+
+#[test]
+fn a_followed_member_s_guide_opens_after_the_fight_and_the_player_s_own_pick_holds() {
+	let p = played(&follow_guide(), FOLLOW_SETUP, FOLLOW, 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	// Not an empty play: the guide was hers from the link (1 s) to her switch in the fight (12 s), and again from the
+	// fight's end (40 s) to the pick (70 s). Without the switch after the fight it would be about 20 frames.
+	let followed = p.stats["followed"].as_u64().unwrap_or(0);
+	assert!((70..=85).contains(&followed), "followed for {followed} frames: {}", p.stats);
+}
+
+// The rule finds the fault it is for: a link that does not wait for the fight switches the guide in it.
+#[test]
+fn party_follow_waits_breaks_when_the_guide_switches_in_a_fight() {
+	let setup = format!("{FOLLOW_SETUP}; HopHopQuest.PartyLink.Busy = function() return nil end");
+	let p = played(&follow_guide(), &setup, FOLLOW, 60);
+	assert!(p.broke.iter().any(|b| b.contains("party-follow-waits")), "{:?}", p.broke);
+}

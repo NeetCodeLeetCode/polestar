@@ -131,7 +131,7 @@ w.accept(7, { { text = "Kobold Vermin slain: 0/10", required = 10 } }, "Kobold C
 stub.advance(1)
 "#;
 
-fn run(before: &str, ana: (&str, u32), script: &str) -> Vec<Value> {
+pub(crate) fn run(before: &str, ana: (&str, u32), script: &str) -> Vec<Value> {
 	run_stubs(before, ana, script, vec!["stub_world.lua", "stub_party.lua"])
 }
 
@@ -147,7 +147,7 @@ fn run_stubs(before: &str, ana: (&str, u32), script: &str, stubs: Vec<&'static s
 	emitted(&RunAddon { stubs, before: format!("{WORLD}\n{before}"), addons: vec![Addon::name("HopHopQuest")], script: format!("{loads}\n{setup}\n{script}"), ..Default::default() })
 }
 
-const MAGE_ANA: (&str, u32) = ("MAGE", 8);
+pub(crate) const MAGE_ANA: (&str, u32) = ("MAGE", 8);
 const WARRIOR_ANA: (&str, u32) = ("WARRIOR", 1);
 
 #[test]

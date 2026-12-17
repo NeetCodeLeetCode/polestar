@@ -22,6 +22,7 @@
 	<Script file="QuestDone.lua"/>
 	<Script file="Party.lua"/>
 	<Script file="PartyRoute.lua"/>
+	<Script file="PartyLink.lua"/>
 	<Script file="PartyChat.lua"/>
 	<Script file="GroupFinder.lua"/>
 	<Script file="QuestLogLink.lua"/>

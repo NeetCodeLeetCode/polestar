@@ -498,6 +498,24 @@ SCN.rule("party-rows-say-the-party",
 		end
 	end)
 
+-- The party link (Quests/PartyLink.lua, fork.partyLink): a player whose guide follows a party member's never has it
+-- switched in a fight, dead or on a flight, and a guide the player opens by hand holds until that member's guide
+-- changes. A switch to the member's guide while busy, or away from the player's pick while the member's stayed, breaks.
+SCN.rule("party-follow-waits",
+	"a followed party member's guide opens in yours only when you are free, and your own pick holds until theirs changes",
+	function(f, h, S)
+		local p = prev(h)
+		if not (p and f.guide ~= p.guide) then return end
+		local busy = function(x) return x.combat or x.dead or x.taxi end
+		if f.followGuide and f.guide == f.followGuide and busy(f) and busy(p) then
+			return ("the guide switched to the party member's %s while the player was busy"):format(tostring(f.guide))
+		end
+		local pick = S.handGuide
+		if pick and p.guide == pick.id and f.followGuide and f.followGuide == pick.lead then
+			return ("the guide left the player's pick %s for %s while the party member's guide stayed"):format(pick.id, tostring(f.guide))
+		end
+	end)
+
 -- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
 -- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
 SCN.rule("no-card-over-card",
