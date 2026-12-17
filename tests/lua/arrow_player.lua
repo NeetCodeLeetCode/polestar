@@ -959,6 +959,13 @@ function ARROW.run(o)
 		end
 		return x
 	end
+	-- o.dropQuests = { quest, ... }: quests the route never does, for every player (done in the world before the play): the sim's
+	-- stand-in for a guide change that drops them (the Skip slow quests list, a Plus guide change).
+	if o.dropQuests then
+		for _, q in ipairs(o.dropQuests) do w.completed[q] = true end
+		stub.fire("QUEST_LOG_UPDATE")
+		tick(0.6, "event.other")
+	end
 	local bank0 = banked()
 	while now < limit do
 		if o.snapAt and not m.snap and w.level >= o.snapAt then m.snap = snap() end
