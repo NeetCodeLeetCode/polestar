@@ -971,6 +971,12 @@ function ARROW.run(o)
 			EVENTS[ev.kind](ev)
 		end
 		if looked then before, last, looked = nil, nil, false end
+		-- o.replaceEvery = seconds: a zone event that often (the placement in play, Own.placeIfMoved, as reopening a guide's tab does).
+		if o.replaceEvery and now >= (m.nextReplace or o.replaceEvery) then
+			m.nextReplace = now + o.replaceEvery
+			stub.fire("ZONE_CHANGED_NEW_AREA")
+			m.replaces = (m.replaces or 0) + 1
+		end
 		-- Probe (o.probePlace = seconds): the loaded guide placed again from the quest log, as the player's Sync does, to see
 		-- whether the live step and the arrow are where a fresh placement puts them. Each difference is one line of m.probes.
 		if o.probePlace and now >= (m.nextProbe or o.probePlace) then
