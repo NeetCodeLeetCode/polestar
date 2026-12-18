@@ -39,7 +39,7 @@ separate class guides; group content is not planned into the solo route.
 ## The workspace
 
 `rust/` is a Cargo workspace (`rust/Cargo.toml`, members `crates/*`, GPL-3.0-only, edition 2021,
-Rust 1.87 or newer). Each crate does one job; a crate never reaches into another's files.
+Rust 1.89 or newer). Each crate does one job; a crate never reaches into another's files.
 
 | Crate | Holds | Native-only parts | WebAssembly |
 |---|---|---|---|
