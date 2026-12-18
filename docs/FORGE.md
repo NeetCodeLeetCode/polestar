@@ -121,7 +121,7 @@ Then clone the repository (with submodules, so `addon/HopHopQuest_Arcade` is pre
 git clone --recurse-submodules https://github.com/fitzforge/polestar.git
 ```
 
-**From source.** With Rust 1.87 or newer:
+**From source.** With Rust 1.89 or newer:
 
 ```sh
 git clone --recurse-submodules https://github.com/fitzforge/polestar.git

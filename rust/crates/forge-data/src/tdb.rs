@@ -92,7 +92,7 @@ impl Row {
 
 fn all(db: &rusqlite::Connection, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Result<Vec<Row>, String> {
 	let mut st = db.prepare(sql).map_err(|e| format!("{sql}: {e}"))?;
-	let names: Vec<String> = st.column_names().iter().map(|s| s.to_string()).collect();
+	let names: Vec<String> = st.column_names().map(|s| s.to_string()).collect();
 	let rows = st.query_map(params, |r| Ok(Row((0..names.len()).map(|i| (names[i].clone(), r.get::<_, Sq>(i).unwrap_or(Sq::Null))).collect()))).map_err(|e| format!("{sql}: {e}"))?;
 	rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())
 }

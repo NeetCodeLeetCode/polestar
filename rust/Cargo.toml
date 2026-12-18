@@ -25,7 +25,7 @@ resolver = "2"
 version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-only"
-rust-version = "1.87"
+rust-version = "1.89"
 repository = "https://github.com/fitzforge/polestar"
 homepage = "https://github.com/fitzforge/polestar"
 
@@ -48,6 +48,9 @@ needless_range_loop = "allow"
 nonminimal_bool = "allow"
 # `(a..=b).contains(&x)` is not `x < a || x > b` negated when x is NaN.
 manual_range_contains = "allow"
+# `as_chunks::<N>()` (Rust 1.88) over `chunks_exact(N)` in dozens of byte-layout readers of the nav, gamedata and
+# sim crates: the same bytes, so not worth touching the code that builds the navigation packs.
+chunks_exact_to_as_chunks = "allow"
 
 [profile.release]
 opt-level = 3

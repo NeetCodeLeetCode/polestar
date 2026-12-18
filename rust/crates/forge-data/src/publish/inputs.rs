@@ -41,7 +41,7 @@ fn text(v: rusqlite::types::Value) -> String {
 /// Rows of `sql` as column-name -> value maps.
 fn rows(db: &Connection, p: &Path, sql: &str) -> Result<Vec<FxHashMap<String, rusqlite::types::Value>>, String> {
 	let mut st = db.prepare(sql).map_err(e(p))?;
-	let names: Vec<String> = st.column_names().iter().map(|s| s.to_string()).collect();
+	let names: Vec<String> = st.column_names().map(|s| s.to_string()).collect();
 	let it = st
 		.query_map([], |r| {
 			let mut m = FxHashMap::default();

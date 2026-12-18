@@ -15,7 +15,7 @@ serde.workspace = true
 blake3 = "1"
 sha2 = "0.10"
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 tar = "0.4"
 ureq = "3"
 rayon = "1"
