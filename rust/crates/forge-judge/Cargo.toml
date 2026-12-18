@@ -19,7 +19,7 @@ forge-world = { path = "../forge-world", default-features = false }
 forge-guide = { path = "../forge-guide", default-features = false }
 forge-nav = { path = "../forge-nav" }
 forge-sim = { path = "../forge-sim", default-features = false }
-rusqlite = { version = "0.37", features = ["bundled"], optional = true }
+rusqlite = { version = "0.41", features = ["bundled"], optional = true }
 rayon = { version = "1", optional = true }
 
 [features]
