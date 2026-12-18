@@ -7,7 +7,7 @@ improves each start's route, writes it into the guides and reports the result.
 How to install and use it: [docs/FORGE.md](../docs/FORGE.md). How the code is laid out:
 [docs/forge/internals.md](../docs/forge/internals.md).
 
-Build it with Rust 1.87 or newer:
+Build it with Rust 1.89 or newer:
 
 ```sh
 cargo build --release -p forge        # the program is target/release/forge

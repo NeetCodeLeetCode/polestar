@@ -25,7 +25,7 @@ resolver = "2"
 version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-only"
-rust-version = "1.87"
+rust-version = "1.89"
 repository = "https://github.com/fitzforge/polestar"
 homepage = "https://github.com/fitzforge/polestar"
 
