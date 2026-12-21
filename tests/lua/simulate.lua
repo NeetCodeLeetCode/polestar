@@ -228,6 +228,16 @@ while guard < 4000 do
 		end
 		if same then
 			stuck = { step = i, title = view.title, goal = open.index, t = open.t, text = open.text, status = after.goals[open.index].status }
+			-- DEBUG (temporary)
+			local g0 = G.steps[i].goals[open.index]
+			local C = HopHopQuest.Compat
+			local okp, px, py, pz, pmap = pcall(C.GetPlayerUnitPosition)
+			local okw, wc, wx, wy = pcall(C.GetPlayerWorldPosition)
+			local okn, allow = pcall(function() return HopHopQuest.Nav.AllowGuideArrival(g0.map and select(1, C.MapToWorld(g0.map, g0.x, g0.y, g0.f)), select(2, C.MapToWorld(g0.map, g0.x, g0.y, g0.f)), select(3, C.MapToWorld(g0.map, g0.x, g0.y, g0.f)), g0.z, g0.r or 5) end)
+			stuck.dbg = { map = g0.map, x = g0.x, y = g0.y, z = g0.z, r = g0.r, f = g0.f, enterMap = g0.enterMap, area = g0.area and true or false, spots = g0.spots and #g0.spots or false,
+				candidates = g0.candidates and true or false, text = g0.text, applies = open.applies, unavailable = open.unavailable, manual = open.manual,
+				unitpos = okp and { px, py, pz, pmap } or tostring(px), world = okw and { wc, wx, wy } or tostring(wc), mode = C.PlayerHeight and C.PlayerHeight() or "?",
+				allow = okn and tostring(allow) or tostring(allow), inInstance = tostring(C.IsInInstance and C.IsInInstance()), enterstub = tostring(w.inInstance) }
 			break
 		end
 	end
