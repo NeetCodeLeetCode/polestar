@@ -186,6 +186,10 @@ r.now = E.GetLiveStep() or false
 r.after = statuses(r.last)
 -- The step that was live stays open in the step list.
 r.leftOpen = false
+r.liveStatuses = statuses(live) -- (diagnostic)
+r.liveTitle = g.steps[live].title
+r.lastTitle = g.steps[r.last].title
+r.levelAt = w.level
 for _, gv in ipairs(E.GetStepView(live).goals) do
 	if gv.status ~= "done" and gv.status ~= "skipped" and gv.status ~= "na" then r.leftOpen = true end
 end
