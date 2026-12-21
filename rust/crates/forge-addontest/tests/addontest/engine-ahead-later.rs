@@ -222,6 +222,8 @@ fn a_pick_up_line_whose_quest_a_third_guide_hands_in_shows_without_an_error_6647
 		HopHopQuest.Compat.InCombat = function() return true end
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
 		HopHopQuest.Compat.InCombat = combat
+		-- The fork's While-here list waits out a fight (Busy rule): it is built on the first poll after it.
+		stub.advance(0.6)
 		for i = 1, 2 do
 			HopHopQuest.Fire("ROUTE_CHANGED")
 			assert(#HopHopQuest.Pins.GetLayer("nav.here") == 2)

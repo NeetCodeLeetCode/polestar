@@ -3407,15 +3407,40 @@ local function kitTintArt(f, o)
 	if d.kitFill and d.bg then each(d.bg, 0) end
 end
 
+
+local KIT = {
+	fill = fill, hoverWash = hoverWash, hideBorder = hideBorder, store = skinStore,
+	-- (frame, from, to, layer, sub, orient): from is the top (vertical) or the left ("HORIZONTAL").
+	gradient = gradientFill,
+	border = function(f, r, g, b, a, layer, size) return Theme.Border(f, r, g, b, a, layer, size) end,
+	bare = function(f)
+		bare(f)
+		hideAll(skinStore(f))
+	end,
+	glow = kitGlow, gameArt = kitGameArt, crossfade = kitCrossfade, tintArt = kitTintArt,
+	color = kitColor,
+	-- kit.progressBar: a layout's thin progress bar (hooks.guideBar's info: track, fill, icon) as the skin's own
+	-- progress: the track in opts.groove ({ r, g, b, a }), the fill opts.fill's art (untinted), the glyph opts.glyph.
+	progressBar = function(info, o)
+		if info.track and o.groove then info.track:SetVertexColor(o.groove[1], o.groove[2], o.groove[3], o.groove[4] or 1) end
+		if info.fill and o.fill then
+			info.fill:SetTexture(o.fill)
+			info.fill:SetVertexColor(1, 1, 1, 1)
+		end
+		if info.icon and o.glyph then info.icon:SetVertexColor(o.glyph[1], o.glyph[2], o.glyph[3], 1) end
+	end,
+}
+
 -- kit.pillFrame: a skin's guidePill answer from its window frame's art (hooks.guidePill, UI/GuideFramePill.lua).
 -- The rim and the star's badge ring 2 px of opts.metal ({ r, g, b }). Off the Pill bar (info.round false) a pill
 -- 26 px or taller (a thin edge below, as the skins' window rule) wears opts.corner's corners (opts.cornerSize, 12)
 -- and opts.edgeH / opts.edgeV rails (opts.edge thick, 3), slim, on opts.grain tiled at opts.grainAlpha (0.30), in
 -- place of the rim; lit at full strength. -> the hook's answer: true while it draws the frame.
 -- PILL.tc: each corner's texcoords (the art is the top-left corner); PILL.sides: the rails.
+do
 local PILL = { tc = { TOPLEFT = { 0, 1, 0, 1 }, TOPRIGHT = { 1, 0, 0, 1 }, BOTTOMLEFT = { 0, 1, 1, 0 }, BOTTOMRIGHT = { 1, 0, 1, 0 } },
 	sides = { "top", "bot", "left", "right" } }
-local function kitPillFrame(frame, info, o)
+function KIT.pillFrame(frame, info, o)
 	local own = skinStore(frame)
 	local set = own.pillFrame
 	info.edge, info.wide = o.metal, true
@@ -3488,29 +3513,7 @@ local function kitPillFrame(frame, info, o)
 	g:SetShown(o.grain ~= nil)
 	return true
 end
-
-local KIT = {
-	fill = fill, hoverWash = hoverWash, hideBorder = hideBorder, store = skinStore,
-	-- (frame, from, to, layer, sub, orient): from is the top (vertical) or the left ("HORIZONTAL").
-	gradient = gradientFill,
-	border = function(f, r, g, b, a, layer, size) return Theme.Border(f, r, g, b, a, layer, size) end,
-	bare = function(f)
-		bare(f)
-		hideAll(skinStore(f))
-	end,
-	glow = kitGlow, gameArt = kitGameArt, crossfade = kitCrossfade, tintArt = kitTintArt,
-	color = kitColor, pillFrame = kitPillFrame,
-	-- kit.progressBar: a layout's thin progress bar (hooks.guideBar's info: track, fill, icon) as the skin's own
-	-- progress: the track in opts.groove ({ r, g, b, a }), the fill opts.fill's art (untinted), the glyph opts.glyph.
-	progressBar = function(info, o)
-		if info.track and o.groove then info.track:SetVertexColor(o.groove[1], o.groove[2], o.groove[3], o.groove[4] or 1) end
-		if info.fill and o.fill then
-			info.fill:SetTexture(o.fill)
-			info.fill:SetVertexColor(1, 1, 1, 1)
-		end
-		if info.icon and o.glyph then info.icon:SetVertexColor(o.glyph[1], o.glyph[2], o.glyph[3], 1) end
-	end,
-}
+end -- (PILL stays out of the main chunk's locals)
 Theme.SkinKit = KIT
 
 -- A registered skin's own painter for a frame of `kind`: the guide window

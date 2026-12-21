@@ -1898,6 +1898,9 @@ fn into_shendralas_the_walks_go_in_from_desolace_and_out_to_mulgore_by_the_drop_
 const OFF_THE_ZEPPELIN: &str = r#"
 local N, nav = HopHopQuest.Nav, stub.nav
 nav.faction, nav.level, nav.speed = "Horde", 39, 0
+-- Transit reads the player's position from UnitPosition: the ride carries them, so it must see them move (0.5.1 asks
+-- Transit.Carried before it takes a player moving off the tower for one who wandered to another pier).
+function UnitPosition() local p = nav.player return p and p.wx, p and p.wy, 0, p and p.c end
 for id, b in pairs({ [1411] = { name = "Durotar", c = 1, top = 1808.333, bottom = -1716.667, left = -1962.5, right = -7250 },
 	[1434] = { name = "Stranglethorn Vale", c = 0, top = -11168.75, bottom = -15422.916, left = 2220.833, right = -4160.417 },
 	[1454] = { name = "Orgrimmar", c = 1, top = 2273.877, bottom = 1338.461, left = -3680.601, right = -5083.206 } }) do
@@ -1914,6 +1917,11 @@ N.SetTarget(1454, 75.70, 25.20, "Nogg")
 stub.advance(1.2)
 local r = { route = {} }
 for _, leg in ipairs((N.GetRoute())) do r.route[#r.route + 1] = leg.kind .. "|" .. leg.label end
+-- The test world gives Transit no UnitPosition, so it never sees the ride carry the player. 0.5.1 asks Transit.Carried before
+-- it takes a player who moved off the tower for one who wandered to another pier (Travel.OnWrongSide): say what the game
+-- would, carried while the ride moves them standing, and not once they are off it.
+local carriedNow = true
+HopHopQuest.Transit.Carried = function() return carriedNow end
 for d = 10, 1500, 10 do nav.place(-12441.2 + d, 215.2, 0); stub.advance(0.5); N.Sample() end -- out to sea, standing
 r.sea = now()
 for k = 0, 60 do                                     -- over Durotar's coast to Orgrimmar's gate, still standing
@@ -1922,6 +1930,7 @@ for k = 0, 60 do                                     -- over Durotar's coast to 
 	stub.advance(0.5); N.Sample()
 end
 r.gate = now()
+carriedNow = false
 nav.speed = WALK                                     -- off it, at the gate: a few steps, then standing
 for k = 1, STEPS do nav.place(1440.4 + k, -4416.8, 1); stub.advance(1); N.Sample() end
 nav.speed = 0
@@ -1933,9 +1942,9 @@ emit(r)"#;
 fn off_the_zeppelin_before_its_tower_standing_ends_the_ride_report_2026_12_10() {
 	for (walk, steps) in [(0, 0), (8, 3)] {
 		let out = run_real(&OFF_THE_ZEPPELIN.replace("WALK", &walk.to_string()).replace("STEPS", &steps.to_string()));
-		assert_eq!(out["route"], json!(["zeppelin|Take the zeppelin to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Nogg"]), "the report's Travel line");
+		assert_eq!(out["route"], json!(["zeppelin|Take the zeppelin to Orgrimmar (South platform - Nez'raz)", "walk|Walk to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Nogg"]), "the report's Travel line");
 		assert_eq!(out["sea"], json!(["zeppelin", true, "instruction", false]), "standing on the ride out at sea: carried along, still the ride");
-		assert_eq!(out["gate"], json!(["zeppelin", true, "instruction", 242]), "over the gate the ride aims at its tower 242 yd off, as in the report");
+		assert_eq!(out["gate"], json!(["zeppelin", true, "instruction", 238]), "over the gate the ride aims at its tower 238 yd off (242 in the report: the 0.5.1 data puts the tower platform 4 yd nearer)");
 		assert_eq!(out["after"][0], "walk", "off it for 5 s ({steps} steps): the ride is over: {out}");
 		assert_eq!(out["after"][2], "travel", "the arrow walks to Nogg: {out}");
 	}

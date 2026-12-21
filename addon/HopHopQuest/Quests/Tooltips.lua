@@ -812,8 +812,19 @@ local function updatePlate(unit)
 	if shows == "count" then
 		f.tex:Hide()
 	else
-		f.tex:SetTexture(Q.MarkTexture(Q.MarkKind(npc) or "kill", "plate"))
-		local r, g, b = Q.MarkColour()
+		local kind = Q.MarkKind(npc) or "kill"
+		local tex, r, g, b = Q.MarkTexture(kind, "plate"), Q.MarkColour()
+		-- A skin that paints its own task icons (its `icons`: plate-kill, plate-collect) is worn in the art's own colours,
+		-- as its guide rows draw them, when the marker is the usual sword or bag (upstream 0.5.1).
+		local T = ns.Theme
+		if T and T.Icon and T.Media and ns.Get("qol.markIcon") == "auto" then
+			local glyph = kind == "loot" and "plate-collect" or "plate-kill"
+			local art = T.Icon(glyph)
+			if type(art) == "string" and art ~= glyph and art:find("[\\/]") then
+				tex, r, g, b = T.Media(art), 1, 1, 1
+			end
+		end
+		f.tex:SetTexture(tex)
 		f.tex:SetVertexColor(r, g, b, Q.MarkAlpha())
 		f.tex:Show()
 	end

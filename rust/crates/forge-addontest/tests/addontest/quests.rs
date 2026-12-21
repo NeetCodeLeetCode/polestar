@@ -2360,7 +2360,7 @@ local function seen()
 	local f = Q.NameplateIcon("nameplate1")
 	return { (f.tex:GetTexture() or "?"):match("([^\\]+)$"), rgb(f.tex:GetVertexColor()) }
 end
-emit(rgb(T.Color("danger")))
+emit(rgb(HopHopQuest.QuestDB.MarkColour()))
 emit(seen())
 HopHopQuest.Set("ui.skin", "painted")
 stub.advance(0.2)

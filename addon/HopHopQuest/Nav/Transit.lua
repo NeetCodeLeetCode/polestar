@@ -899,10 +899,6 @@ function Transit.TrackRide(now)
 	local id = active.id
 	local route = id and routes[id]
 	if not route then return nil end
-	-- Off it: the record waits RIDE_GAP for its timing, but every reader asks "aboard now" (the travel planner's
-	-- early disembark, the walk's floor reads, the arrival alert, the On the way lines). It said yes for 30 s
-	-- after a jump off the zeppelin over Orgrimmar's gate, and the route stayed on the ride (report 2026-12-10).
-	if Transit.Now() * 1000 - ride.last > ABOARD_GAP and not Transit.Carried() then return nil end
 	now = now or Transit.Now()
 	local anchor = anchorOf(id, now)
 	local phase = anchor and ((now * 1000 - anchor.epoch) % route.period) or active.phase
@@ -942,6 +938,10 @@ end
 function Transit.Riding(now)
 	local id = ride and ride.announced
 	local route = id and routes[id]
+	-- Off it: the record waits RIDE_GAP for its timing, but every reader asks "aboard now" (the travel planner's
+	-- early disembark, the walk's floor reads, the arrival alert, the On the way lines). It said yes for 30 s
+	-- after a jump off the zeppelin over Orgrimmar's gate, and the route stayed on the ride (report 2026-12-10).
+	if route and Transit.Now() * 1000 - ride.last > ABOARD_GAP and not Transit.Carried() then route = nil end
 	if route then
 		now = now or Transit.Now()
 		local anchor = anchorOf(id, now)

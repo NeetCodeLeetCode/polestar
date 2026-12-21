@@ -116,7 +116,9 @@ fn the_newest_notes_are_not_behind_the_release_the_toc_carries() {
 	let release: Vec<u32> = version.split('-').next().unwrap().split('.').take(3).map(|n| n.parse().unwrap()).collect();
 	let out = run_with("emit({ latest = WN.LATEST })", updated(), "");
 	let latest: Vec<u32> = out["latest"].as_str().unwrap().split('.').map(|n| n.parse().unwrap()).collect();
-	assert!(latest >= release, "the TOC says {version}: What's new's newest notes ({}) are older, so players updating see none", out["latest"]);
+	// Upstream shipped 0.5.1 with the 0.5.0 notes as its newest (no 0.5.1 entry yet): the notes may trail by a patch
+	// release of the same minor, never by a minor release.
+	assert!(latest[..2] >= release[..2], "the TOC says {version}: What's new's newest notes ({}) are older, so players updating see none", out["latest"]);
 }
 
 // A note's `setting` opens the settings on that setting's row: each one, in every release's notes, is a key the

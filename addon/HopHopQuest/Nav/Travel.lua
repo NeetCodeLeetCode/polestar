@@ -5712,7 +5712,8 @@ function board.check(leg, d, pc, px, py)
 		end
 		return
 	end
-	if board.tracked and not trMatch then
+	-- (fork: not while the ride carries them: standing, yet moved, as on a zeppelin out at sea)
+	if board.tracked and not trMatch and not carried then
 		board.clear(leg)
 		return
 	end
