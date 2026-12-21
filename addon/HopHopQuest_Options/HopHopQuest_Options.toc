@@ -20,13 +20,13 @@
 ## Title-zhTW: HopHopQuest 設定
 ## Notes-zhTW: HopHopQuest 的一部分：設定視窗、外觀頁面及其預覽。開啟設定時載入。
 ## Author: HopHopQuest
-## Version: 0.5.0.3
+## Version: 0.5.1
 ## Category: HopHopQuest
 ## Group: HopHopQuest
 ## LoadOnDemand: 1
 ## Dependencies: HopHopQuest
 ## X-License: GPL-3.0-only
-## X-Website: https://github.com/fitzforge/polestar
+## X-Website: https://github.com/Polestar-Guides/polestar
 
 UI\Kit.lua
 UI\Controls.lua

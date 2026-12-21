@@ -21,8 +21,8 @@
 ## Notes-zhTW: World of Warcraft: Forever 的升級指南。
 ## Author: HopHopQuest
 ## X-License: GPL-3.0-only
-## X-Website: https://github.com/fitzforge/polestar
-## Version: 0.5.0.3
+## X-Website: https://github.com/Polestar-Guides/polestar
+## Version: 0.5.1
 ## Category: HopHopQuest
 ## IconTexture: Interface\AddOns\HopHopQuest\Media\UI\logo
 ## AddonCompartmentFunc: HopHopQuest_OnAddonCompartmentClick
