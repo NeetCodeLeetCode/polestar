@@ -354,6 +354,7 @@ L["%s, %s or %d more"] = "%s, %s veya %d tane daha"
 -- L["Only if you do not pick %s"] = ""
 -- L["Only if you pick %s"] = ""
 -- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
+-- L["Passed to join your party's step"] = ""
 
 -- Core/Guides.lua
 L["Needs HopHopQuest %s or newer."] = "HopHopQuest %s veya daha yeni bir sürüm gerekir."
@@ -4063,6 +4064,8 @@ L["Asks your party to move to your step. Each of them gets a prompt; nothing cha
 L["Boosted Rest"] = "Boosted Rest"
 L["Boosted Rest %dm"] = "Boosted Rest %d dk"
 L["The party panel is hidden inside instances: Settings > Trackers > Party panel."] = "Grup paneli zindanlarda gizlenir: Ayarlar > Takipçiler > Grup paneli."
+-- L["Your guide follows theirs"] = ""
+-- L["Pressing it also stops your guide following anyone's."] = ""
 
 -- UI/DungeonToast.lua
 L["LEVEL %d · DUNGEON"] = "SEVİYE %d · ZİNDAN"
@@ -4980,8 +4983,6 @@ L["A goal to collect a quest item says how often the item drops, on the line und
 L["Finished goals fold into one \"N done\" line, as in compact mode, instead of staying in place."] = "Tamamlanan hedefler yerinde kalmak yerine, kompakt moddaki gibi tek bir \"N tamamlandı\" satırında toplanır."
 L["In pixels and as a share of the screen: click the number to type the pixels, or drag the grip at the window's corner. Changing it under Automatic switches to Fixed. The whole window stays within it: a longer step scrolls."] = "Piksel olarak ve ekranın oranı olarak: pikseli yazmak için sayıya tıkla ya da pencerenin köşesindeki tutamağı sürükle. Otomatik seçiliyken değiştirmek Sabit'e geçirir. Pencerenin tamamı bu sınırda kalır: daha uzun bir adım kaydırılır."
 -- L["If passing"] = ""
--- L["Super compact window"] = ""
--- L["Only what to do now: the goal in front of you on a bar of its own, with While you're here and the notices as plain text by it; no tabs, step bar or progress bar. HopHopQuest's star on the bar opens the window's menu; drag the bar to move it."] = ""
 -- L["Pill bar"] = ""
 -- L["In super compact the goal's bar is rounded into a pill; off, its corners are square."] = ""
 -- L["Hide details"] = ""
@@ -6515,6 +6516,8 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- L["Party sync with friends on the old addon name"] = ""
 -- L["In a camp step, the nearest work first"] = ""
 -- L["In a step with several goals at one camp, the arrow leads to the nearest goal, single items and mobs included. Off: it leads to each single item or mob first, then the kills."] = ""
+-- L["Party plays one guide"] = ""
+-- L["Say yes to a party member's Sync to my guide once, or press Join on the party line, and your guide follows theirs while you play together. When they switch guides, yours switches too, at their step, never in a fight, dead or on a flight. A guide you pick by hand stays yours until theirs changes again. The party line offers Sync party, Join or Catch up when someone is on another guide or 3 steps apart. Off: every Sync to my guide asks, and the party line offers nothing."] = ""
 
 -- Core/WayVerdict.lua
 -- L["Clear it now"] = ""
@@ -6852,9 +6855,6 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- Quests/PartyWire.lua
 -- L["%s runs another HopHopQuest build (%s; yours is %s): your guides can differ."] = ""
 
--- Gear/Weights.lua
--- L["Feral (Bear)"] = ""
-
 -- QoL/Rewards.lua
 -- L["Click: open Gear advice settings"] = ""
 
@@ -6899,6 +6899,68 @@ L["Dynamic Questing, Dungeons and Attunements"] = "Dinamik görev yapma, Zindanl
 -- L["The group finder could not join its channel %s: all %d chat channels are full. Leave one custom channel, then try Find a group or Test again."] = ""
 -- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. HopHopQuest can't lift this; whisper replies still work."] = ""
 -- L["the game does not allow it"] = ""
+
+-- Quests/PartyLink.lua
+-- L["Your guide now follows %s's while you play together. Sync to my guide or /hophopquest party unfollow stops it."] = ""
+-- L["You lead now: your guide no longer follows a party member's."] = ""
+-- L["Your guide follows nobody's."] = ""
+-- L["Your guide no longer follows a party member's."] = ""
+-- L["Accepting also keeps your guide on %s's while you play together, with no more prompts."] = ""
+-- L["Can't follow %s's guide: it isn't for your character."] = ""
+-- L["Can't follow %s's guide: your copy of it lacks their step."] = ""
+-- L["Can't follow %s's guide: you don't have it, or its guide pack is off."] = ""
+-- L["Following %s: your guide is on theirs now, at their step."] = ""
+-- L["You're in a fight: try again after it."] = ""
+-- L["Sync party"] = ""
+-- L["Asks your party to move to your step. A member who said yes before moves at once; the others get a prompt."] = ""
+-- L["Join %s"] = ""
+-- L["Catch up"] = ""
+-- L["Moves your guide to %s's step, opening their guide when needed. Your guide then follows theirs while you play together."] = ""
+
+-- games/skyjewels/SkyJewels.lua
+-- L["Nightbloom Glade"] = ""
+-- L["Sunstone Canyon"] = ""
+-- L["Frostglass Peaks"] = ""
+-- L["Emberforge"] = ""
+-- L["Stormspire Isles"] = ""
+-- L["Astral Sanctum"] = ""
+-- L["Row sweep"] = ""
+-- L["Column sweep"] = ""
+-- L["Burst"] = ""
+-- L["Level %d / %d"] = ""
+-- L["Objectives complete"] = ""
+-- L["Moves left: %d"] = ""
+-- L["Collect %d / %d"] = ""
+-- L["Bonuses fired: %d / %d"] = ""
+-- L["Out of moves"] = ""
+-- L["Congratulations!\nAll %d levels complete!\nThanks for playing!"] = ""
+-- L["Level %d complete!"] = ""
+-- L["Play again"] = ""
+-- L["Next level"] = ""
+-- L["Retry level"] = ""
+-- L["Line up at least three matching relics."] = ""
+-- L["%s activated!"] = ""
+-- L["%s created. Swap the marked relic to activate it."] = ""
+-- L["Cascade x%d   +%d"] = ""
+-- L["No moves left on the board. Relics reshuffled."] = ""
+-- L["Sky Jewels paused for combat. Type %s to continue."] = ""
+-- L["Swap adjacent relics to line up three."] = ""
+-- L["Sound off"] = ""
+-- L["Sound on"] = ""
+-- L["Score"] = ""
+-- L["4 in a line: sweep\n5, T or L: burst\nSwap a bonus to fire it."] = ""
+
+-- games/tetris/Window.lua
+-- L["Score %d\nLines %d\nLevel %d\nBest %d"] = ""
+-- L["Game over — New game"] = ""
+-- L["Paused — press P or Start"] = ""
+-- L["New game"] = ""
+-- L["Resume"] = ""
+-- L["HopHopQuest Tetris"] = ""
+-- L["Hold"] = ""
+-- L["Arrows move\nX/Z rotate  |  C hold\nSpace hard drop\nP pause  |  N new game"] = ""
+-- L["D-pad move\nA/B rotate  |  Y hold\nX hard drop  |  Start pause"] = ""
+-- L["RB close"] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["The guides window only. Click to pick a size; right-click to reset."] = "Yalnızca rehberler penceresi. Boyut seçmek için tıkla; sıfırlamak için sağ tıkla."

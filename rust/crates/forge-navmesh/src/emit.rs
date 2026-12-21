@@ -437,7 +437,8 @@ pub fn emit_addon_pack(continents: &[CompiledContinent], opts: &crate::PackMeshO
 	// Write Nav/Nav.xml and load-on-demand part TOCs; record loader hashes.
 	let mut loaders_json = Map::new();
 	let nav_scripts: Vec<String> = all_files.iter().filter_map(|(k, _)| k.strip_prefix("Nav/").map(str::to_string)).collect();
-	let mut xml_lines = vec!["<Ui xmlns=\"http://www.blizzard.com/wow/ui/\">".to_string(), format!("\t<!-- Written by {generator}: HopHopQuest's 3D walking maps (PACK.json), then the chokepoints. -->")];
+	let mut xml_lines =
+		vec!["<Ui xmlns=\"http://www.blizzard.com/wow/ui/\">".to_string(), format!("\t<!-- Written by {generator}: HopHopQuest's 3D walking maps (PACK.json), then the chokepoints. -->")];
 	for n in nav_scripts.iter().filter(|n| *n != "Chokepoints.lua").chain(nav_scripts.iter().filter(|n| *n == "Chokepoints.lua")) {
 		xml_lines.push(format!("\t<Script file=\"{n}\"/>"));
 	}
