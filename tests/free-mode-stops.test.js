@@ -76,7 +76,8 @@ test('two quests at one den are one stop, named by the den, each quest\'s object
 	const [o] = run(`emit({ titles = titles(), goals = goals(1), live = E.GetStepView(E.GetStepIndex()).title, quests = E.GetStepView(1).quests })`);
 	assert.equal(o.titles[0], 'Roguefeather Den', o.titles.join(' | '));
 	assert.equal(o.quests, 2, '"2 quests" under the title');
-	assert.deepEqual(o.goals, ['note Test of Endurance', 'kill 7301', 'note Stop the Screeching', 'kill 7302', 'kill 7302']);
+	// Nearest is strictly by travel since 0.5.1 (no bonus for a hand-in or for other quests nearby): the nearer quest leads.
+	assert.deepEqual(o.goals, ['note Stop the Screeching', 'kill 7302', 'kill 7302', 'note Test of Endurance', 'kill 7301']);
 	assert.equal(o.live, o.titles[0]);
 	assert.ok(o.titles.includes('Lurkers in the Marsh'), 'the marsh, far off, is its own stop');
 });

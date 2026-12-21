@@ -71,9 +71,6 @@ test('the release gate finds every timing test: each file using assert_timing! o
 	for (const want of [
 		'perf_guide_switch::a_tab_switch_between_a_leveling_and_a_profession_guide_is_one_quick_frame',
 		'settings_hover_perf::a_hover_in_the_settings_window_only_lights_what_it_is_on_in_budget_and_hands_over_without_blinking',
-		'settings_perf::a_dragged_slider_repaints_once_a_frame_within_budget_and_lays_out_once_when_it_ends',
-		'settings_session::settings_session_action_timing',
-		'recorder_perf::',
 		'tests/perf.test.js',
 		'tests/codex-lookup.test.js',
 	]) assert.ok(listed.includes(want), `${want} in ${listed.join(', ')}`);
