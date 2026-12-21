@@ -25,6 +25,13 @@ const SETUP = `
 	-- 750 and 772 are quest items of quest 33 and 34, 800 a quest item of 35 that begins it.
 	local tied = { [750] = { 33 }, [772] = { 34 }, [800] = { 35 } }
 	Q.ItemQuests = function(id) return tied[id] end
+	-- Upstream's stricter rule (#6988) fails closed without loaded, poor or common item data and no use spell.
+	local C = HopHopQuest.QoL.Client
+	C.QUALITY_POOR, C.QUALITY_COMMON, C.QUALITY_UNCOMMON = 0, 1, 2
+	C.ItemQuality = function() return 1 end
+	C.ItemSpell = function() return nil end
+	C.ItemSpellSupported = function() return true end
+	C.ItemInfoLoaded = function() return true end
 	q.items[750] = { name = "Murloc Eye", classID = 12, icon = 111 }
 	q.items[772] = { name = "Bent Spear", classID = 12, icon = 222 }
 	q.items[800] = { name = "Old Letter", classID = 12, icon = 333, questID = 35 }
@@ -45,7 +52,7 @@ function run(script) {
 }
 
 test('the list holds the bags\' leftover quest items by the red border\'s rule, and never an item that begins a quest', () => {
-	// Quests 33 and 34 in the log: their items are needed (a quest item no quest took is a leftover since #4272).
+	// Quests 33 and 34 in the log: their items are needed (an item of a quest not handed in is kept since #6988).
 	const out = run(`
 		state.log[33], state.log[34] = true, true
 		emit(names())
@@ -104,11 +111,12 @@ test('with the switch off a press deletes nothing', () => {
 // quest database says of the items the quests ask for.
 test('an item a quest in the log hands over is never a leftover or deletable', () => {
 	const out = run(`
+		state.done[33] = true
 		emit(names())
 		Q.LogHandsOver = function(id) return id == 750 end
 		emit(names())
 		emit(Q.LeftoverQuests(750) ~= nil)`);
 	assert.ok(out[0].includes('Murloc Eye:3'), 'without the hand-over it is a leftover');
-	assert.ok(!out[1].includes('Murloc Eye:3'), 'a quest in the log hands it over: no leftover');
+	assert.ok(!Object.values(out[1]).includes('Murloc Eye:3'), 'a quest in the log hands it over: no leftover');
 	assert.equal(out[2], false);
 });

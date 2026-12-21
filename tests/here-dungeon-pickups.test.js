@@ -202,6 +202,7 @@ test('building a nearby quest list does one cold route inline and drains the res
 		addons: ['HopHopQuest'],
 		login: true,
 		script: `
+stub.world.setLevel(20) -- the offer rule (Lookup.OfferBlock) reads the player's own level
 local D, ns = HopHopQuest.Dungeons
 for i = 1, 20 do
 	local name, v = debug.getupvalue(D.WithKept, i)
@@ -219,7 +220,7 @@ D.PickupPlan = function()
 	for x = 1, 6 do
 		total = total + (ns.TravelCost(nil, { map = 1429, x = x, y = 40 }) or 0)
 	end
-	return { take = { { quest = { id = 70, minLevel = 18 },
+	return { take = { { quest = { id = 70, minLevel = 18 }, rec = { id = 70, title = "Into the Hall", minLevel = 18 },
 		giver = { kind = "npc", map = 1429, x = total, y = 40 } } } }
 end
 for i = 1, 5 do
