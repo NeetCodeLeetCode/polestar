@@ -1011,3 +1011,5 @@ ns.On("QUEST_MARK_CHANGED", function()
 	for unit in pairs(plateUnits) do updatePlate(unit) end
 	replaceIcons()
 end)
+-- A new skin or colour scheme repaints the glyphs already on plates.
+if ns.Theme and ns.Theme.OnChanged then ns.Theme.OnChanged(refreshPlates, true) end

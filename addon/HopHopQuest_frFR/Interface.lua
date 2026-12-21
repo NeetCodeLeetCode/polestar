@@ -1218,6 +1218,9 @@ L["Back into"] = "Retourner dans"
 -- L["Placed you: %s."] = ""
 -- L["The quest log has not loaded yet. The guide places you when it has."] = ""
 -- L["Already in sync: your quests need no change in this guide."] = ""
+-- L["Only if you do not pick %s"] = ""
+-- L["Only if you pick %s"] = ""
+-- L["Handed in at one talk, never in your quest log: you carry what it asks for."] = ""
 
 -- Core/Automation.lua
 L["Choose a reward to finish the turn-in."] = "Choisissez une récompense pour rendre la quête."
@@ -1529,6 +1532,12 @@ L["Riding the tram to %s"] = "En tram vers %s"
 L["Wait %s for your Hearthstone, then hearth to %s"] = "Attendez %s votre pierre de foyer, puis pierre de foyer vers %s"
 L["Wait %s, then cast %s"] = "Attendez %s, puis lancez %s"
 L["%s ready in %s"] = "%s prêt dans %s"
+-- L["Walk to the %s boat pier"] = ""
+-- L["Walk to the %s zeppelin platform"] = ""
+-- L["Walk to the %s airship dock"] = ""
+-- L["Ride to the %s boat pier"] = ""
+-- L["Ride to the %s zeppelin platform"] = ""
+-- L["Ride to the %s airship dock"] = ""
 
 -- Nav/Journey.lua
 L["%s %d, %d"] = "%s %d, %d"
@@ -1905,6 +1914,7 @@ L["Connects to ForeverLevelingBiS for gear upgrade advice and names the best que
 -- L["With ForeverLevelingBiS installed, show a green arrow on each item in your bags that is an upgrade, in the game's bags and in Baganator."] = ""
 -- L["Under a turn-in step, name the reward to take: an upgrade from ForeverLevelingBiS when installed, else the one that sells for the most. The marks on the game's reward panel are under Quest rewards."] = ""
 -- L["With ForeverLevelingBiS installed, say on a quest reward's tooltip whether it is the upgrade to take."] = ""
+-- L["ForeverLevelingBiS is detected. Full gear comparisons are unavailable. Quest rewards can still be ranked by sell price."] = ""
 
 -- Maps/Maps.lua
 L["Dungeons and travel"] = "Donjons et voyages"
@@ -2390,6 +2400,7 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["The White Punch Card drops from the mobs in Gnomeregan's outer halls, outside the instance. Use it at Matrix Punchograph 3005-A, in the hall outside the instance, for the Yellow Punch Card. Inside Gnomeregan, the Yellow card at Punchograph 3005-B gives the Blue one, the Blue at 3005-C the Red, and the Red at 3005-D, before Mekgineer Thermaplugg, the Prismatic Punch Card."] = ""
 -- L["Dorius Stonetender at the Grimesilt Dig Site gives the quest, and the escort starts as soon as you take it."] = ""
 -- L["Keep Dorius alive while he walks north-east to Dustfire Valley. When it is over, read the Singed Letter he leaves on the road."] = ""
+-- L["Kill a Vale Screecher in Feralas and use Yeh'kinya's Bramble on its corpse to summon a Screecher Spirit. Rogue Vale Screechers in Feralas summon a Screecher Spirit with Yeh'kinya's Bramble too. Talk to each Screecher Spirit to free it (objective 1)."] = ""
 -- L["Stand in the First Tide Pool, on Southridge Beach, and use Empty Vial Labeled #1 (from the Box of Empty Vials): the vial fills; the pool itself cannot be clicked. Stand in the Second Tide Pool, north along the shore, and use Empty Vial Labeled #2 (from the Box of Empty Vials): the vial fills; the pool itself cannot be clicked. Stand in the Third Tide Pool and use Empty Vial Labeled #3 (from the Box of Empty Vials): the vial fills; the pool itself cannot be clicked. Stand in the Fourth Tide Pool, the northernmost, and use Empty Vial Labeled #4 (from the Box of Empty Vials): the vial fills; the pool itself cannot be clicked."] = ""
 -- L["Franclorn Forgewright is a ghost only a dead character can see: die near his tomb in Blackrock Mountain and walk to him as a spirit to talk to him."] = ""
 -- L["Fineous Darkvire carries Ironfel inside Blackrock Depths. Take it to the Shrine of Thaurissan and place it on Franclorn Forgewright's statue: that ends the quest and gives the Shadowforge Key."] = ""
@@ -2413,6 +2424,8 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["Bring the Skeleton Key Mold and 2 Thorium Bars to the top of Fire Plume Ridge in Un'Goro Crater and use the mold by the lava lake: it forges the Unfinished Skeleton Key. The quest does not give the 2 Thorium Bars: smelt them or buy them before you go."] = ""
 -- L["The Symbol of Lost Honor is not dropped by anything: it lies on the floor of the lake by Northdale. Swim down and click it to pick it up, and watch for the trolls around the village on the shore."] = ""
 -- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion."] = ""
+-- L["Talk to Myranda the Hag and choose the gossip option to apply the Scarlet Illusion before entering Hearthglen. Scarlet NPCs stay hostile without the disguise (avoid mounting or dropping the buff; return to Myranda to reapply it if it breaks)."] = ""
+-- L["Escort quest that starts immediately on accept: fight through Hearthglen elites on the way out to the tower. Bring a group or be ready for heavy elite pulls; if Taelan dies and the quest fails, abandon it and re-accept from him."] = ""
 -- L["Use the Gem of the Serpent on the Serpent Statue on Ranazjar Isle, off Desolace's northern tip: Lord Kragaru rises. Kill Lord Kragaru (level 38) for the Book of the Ancients."] = ""
 -- L["Open Giant Softshell Clams on the sea floor north of Shadowprey for Soft-shelled Clams; Enraged Reef Crawlers drop some too. Open each Soft-shelled Clam in your bags for its meat."] = ""
 -- L["At the gates of Stormwind, speak with Squire Rowe so he tells Reginald Windsor you are there; Windsor then comes to the gates, and you hand the quest in to him."] = ""
@@ -2439,6 +2452,15 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["Goblin Lockpicks never goes into the quest log: Pick Pocket the Venture Co. Work Order first, then hand it to Veenix at one talk. He takes it only while The Horn of Xelthos is in your quest log: take that from C's Dead Drop by Pyrewood Village first."] = ""
 -- L["Kill a Slack-Jawed Ghoul near the Undercroft in south-western Eastern Plaguelands to make Orthas appear and offer the quest."] = ""
 -- L["Kill a Slack-Jawed Ghoul near the Undercroft in south-western Eastern Plaguelands to make Orthas appear (or summon him with Orthas' Favorite Gold Tooth from earlier in his chain)."] = ""
+-- L["Open the Smokywood Satchel from your bags to get the Pouch of Reindeer Dust. Keep the pouch in your bags and talk to Metzen to free him."] = ""
+-- L["Goblin Lockpicks never goes into the quest log: Pick Pocket the Venture Co. Work Order first, then hand it to Veenix at one talk. He takes it only while The Horn of Xelthos is in your quest log: take that from C's Dead Drop by Pyrewood Village first."] = ""
+-- L["Capture a level 1 critter with the cage before heading to Gharrik in the Badlands; the Badlands has no suitable level 1 critters nearby."] = ""
+-- L["Kill a Slack-Jawed Ghoul near the Undercroft in south-western Eastern Plaguelands to make Orthas appear and offer the quest."] = ""
+-- L["At Corin's Crossing in Eastern Plaguelands, use Orthas' Favorite Gold Tooth to summon Orthas, recover his Ornate Warhammer on the upper floor of the eastern building, and turn the quest in to him."] = ""
+-- L["Use Orthas' Favorite Gold Tooth from your bags to summon Orthas whenever you need to take or turn in Oh No Ye Don't! after looting his Partially-Digested Plate Armor in the Plaguewood."] = ""
+-- L["Kill a Slack-Jawed Ghoul near the Undercroft in south-western Eastern Plaguelands to make Orthas appear (or summon him with Orthas' Favorite Gold Tooth from earlier in his chain)."] = ""
+-- L["Bring the Necrotic Runestone to the Rotting Dwarf Corpse west of Darrowshire in Eastern Plaguelands to turn in the quest and pick up Send Me On Me Way."] = ""
+-- L["Complete the spirit ritual at the Rotting Dwarf Corpse west of Darrowshire to send Orthas' spirit on his way, then interact with his remains to turn in the quest and take A Thane's Gratitude."] = ""
 -- L["Get four Shiny Red Apples: Homer Stonefield sells them, and Elwynn's kobolds and crates drop them too. Click the Applejack Still north of the Westbrook Garrison with the four apples in your bags: it takes them and gives you a Thunder Applejack on the spot. The quest has no accept and never shows in your quest log."] = ""
 -- L["Sergeant De Vries has An Apple Treat only while you carry the Thunder Applejack from the Applejack Still. Without it he opens only his shop; with it, talking to him goes straight to the hand-in."] = ""
 -- L["Rathiril Sunlance asks you to sit with him: sit down (/sit) beside him, then talk to him."] = ""
@@ -2446,6 +2468,7 @@ L["Only visible while dead: die nearby and talk to them as a ghost."] = "Visible
 -- L["The Vial of Earth Song Water is inside Maraudon, the five-player dungeon in Desolace: this quest needs a Maraudon run. Then use the Vial of Earth Song Water on Woodwyrd: the quest log's \"Woodwyrd extinguished\" ticks on that use, not on a kill."] = ""
 -- L["Feed the Rog'mar Trainees at the training grounds with Gorg's Hearty Stew: use it on each trainee, don't kill them."] = ""
 -- L["Twilight Champions in the cult's camps drop the Twilight Key: with one in your bags, free a captive Rog'mar Scout (the key unlocks his chains)."] = ""
+-- L["Board each of the three Eastsea ships and plant a Remote Explosive Charge at its marked spot."] = ""
 -- L["Use the SI:7 Disguise Kit before you go up to the Theramore Mage Tower. In disguise, talk to the Theramore Guard at the tower's door to take his place and listen in on Jaina and her inner circle."] = ""
 -- L["Sit down (/sit) by Sam's Basic Campfire and stay seated until the Boosted Rest buff appears."] = ""
 -- L["Walk through the blue sparks that spawn from Unstable Mana Rifts to collect Coalesced Mana Crystals. Keep the Mana Sieve in your bags. The rifts are along the road north. Gather four before each pylon repair. At each pylon, use the Pile of Pylon Parts the quest hands over: its Repair and Recharge Pylon takes four Coalesced Mana Crystals. The Decrepit Pylon Protectors guard the pylons; most players pull one away first, but no kill is needed."] = ""
@@ -2506,6 +2529,13 @@ L["Speak with %s"] = "Parler à %s"
 L["Dungeons are turned off (Settings > Discovery > Lookup)."] = "Les donjons sont désactivés (Réglages > Découverte > Recherche)."
 -- L["Open the Sewer Grate with the Dalaran Sewer Key, then follow the pipe to the portal. One key opens it for the group."] = ""
 -- L["Go down to the Underbelly and follow the sewer pipe in Cantrips & Crows to the portal."] = ""
+-- L["East"] = ""
+-- L["West"] = ""
+-- L["North"] = ""
+-- L["Graveyard"] = ""
+-- L["Library"] = ""
+-- L["Armory"] = ""
+-- L["Cathedral"] = ""
 
 -- Dungeons/Pickup.lua
 L["Quest giver"] = "Donneur de quête"
@@ -2672,6 +2702,11 @@ L["Expected from our route model: start around %s, finish around %s."] = "Prévu
 -- L["Gathering"] = ""
 -- L["Crafting"] = ""
 -- L["Paired guides"] = ""
+-- L["Imported guide"] = ""
+-- L["Imported guide — not an official HopHopQuest route."] = ""
+-- L["Community"] = ""
+-- L["Community pack: %s"] = ""
+-- L["Community guide pack — not an official HopHopQuest route. Report guide issues to its author."] = ""
 
 -- UI/GuideFrame.lua
 L["Location"] = "Lieu"
@@ -2963,6 +2998,9 @@ L["Opens the group finder and searches for players on this quest."] = "Ouvre la 
 -- L["Click to browse the steps. Scroll to move through them."] = ""
 L["You skipped its objectives, and they are still open: finish them first, or skip this too."] = "Vous avez passé ses objectifs et ils restent à accomplir. Terminez-les d’abord ou passez aussi cette étape."
 L["Hides this line until another finished quest is off your route."] = "Masque cette ligne jusqu’à ce qu’une autre quête terminée sorte de votre itinéraire."
+-- L["You skipped %s, and the steps after it wait on that choice. Undo the skip to pick a way."] = ""
+-- L["Find a group for %s"] = ""
+-- L["Find a group in WoW"] = ""
 
 -- UI/JourneyPanel.lua
 L["Lift to %s"] = "Ascenseur vers %s"
@@ -3108,6 +3146,7 @@ L["%d of %d quests done"] = "%d sur %d quêtes terminées"
 -- L["about %s"] = ""
 -- L["about %s (%d of %d priced)"] = ""
 L["Materials"] = "Matériaux"
+-- L["Events"] = ""
 
 -- UI/Lookup.lua
 L["Companion"] = "Mascotte"
@@ -3573,6 +3612,9 @@ L["Left out here: %s"] = "Laissée de côté ici : %s"
 -- L["switch off"] = ""
 -- L["Plates: enemies %s, %s yd (%s), %s, %d icons, marker %s %s %s"] = ""
 -- L["no plates"] = ""
+-- L["This guide is from community pack \"%s\" by %s (not an official HopHopQuest guide). Report guide or step issues to its author — only report HopHopQuest addon bugs here."] = ""
+-- L["This guide is from community pack \"%s\" (not an official HopHopQuest guide). Report guide or step issues to its author — only report HopHopQuest addon bugs here."] = ""
+-- L["This is an imported guide, not an official HopHopQuest guide. Only report HopHopQuest addon bugs here."] = ""
 
 -- UI/Packs.lua
 L["turned off in the AddOns list"] = "désactivé dans la liste des addons"
@@ -4026,6 +4068,8 @@ L["Small conveniences: vendors, travel, leveling, tooltips, social and game opti
 -- L["Switch between Full Mode (all features and quality-of-life helpers) and Lite Mode (routes, guide window, pathing, Dungeons and Attunements). Switching back keeps your previous settings intact."] = ""
 -- L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on. Switch back to Full Mode anytime; your previous settings are kept intact."] = ""
 -- L["Lite Mode is active: routes, the guide window, pathing, Dungeons and Attunements are on."] = ""
+-- L["Auto-resume when leaving a dungeon"] = ""
+-- L["Resumes HopHopQuest by itself when you leave a dungeon, raid, battleground or arena alive. Turn off to stay paused after leaving an instance."] = ""
 -- L["Suggest using the Hearthstone item when it saves travel time. Astral Recall follows Class teleports."] = ""
 
 -- Rares/Rares.lua
@@ -4705,6 +4749,7 @@ L["Shows the enabled NPC service categories on the minimap as well."] = "Affiche
 L["Shows trainers for your character's class."] = "Affiche les maîtres de la classe de votre personnage."
 L["Shows this service category on the map."] = "Affiche cette catégorie de service sur la carte."
 L["Transmogrifiers"] = "Transmogrificateurs"
+-- L["Only learned professions"] = ""
 
 -- UI/GearScales.lua
 L["Save"] = "Enregistrer"
@@ -5702,7 +5747,6 @@ L["Stars in the band"] = "Étoiles de la bande"
 L["Boosted Rest timer"] = "Minuteur du Repos amplifié"
 L["Suggestion stays for"] = "Durée de la suggestion"
 L["Check my party's HopHopQuest version"] = "Vérifier la version de HopHopQuest de mon groupe"
-L["Compact window"] = "Fenêtre compacte"
 L["Compact card"] = "Carte compacte"
 L["Skipped quests line"] = "Ligne des quêtes passées"
 L["Whole window opacity"] = "Opacité de toute la fenêtre"
@@ -5824,11 +5868,12 @@ L["Northshire Vineyards"] = "Vignoble de Comté-du-Nord"
 L["Brother Paxton"] = "Frère Paxton"
 L["Goldshire"] = "Comté-de-l’Or"
 L["Tab style"] = "Style des onglets"
-L["How the tabs of the open guides show: a strip above the step bar, a menu on the guide's title, small tabs on the window's top edge, or a column down its left side. Default follows the layout."] = "Comment s'affichent les onglets des guides ouverts : une bande au-dessus de la barre d'étape, un menu sur le titre du guide, de petits onglets sur le bord supérieur de la fenêtre ou une colonne sur son côté gauche. Par défaut suit la disposition."
+L["How the tabs of the open guides show: a strip above the step bar, a menu on the guide's title, small tabs on the window's top edge, or a column down its left or right side. Default follows the layout."] = "Comment s'affichent les onglets des guides ouverts : une bande au-dessus de la barre d'étape, un menu sur le titre du guide, de petits onglets sur le bord supérieur de la fenêtre ou une colonne sur son côté gauche ou droit. Par défaut suit la disposition."
 L["Above the step bar"] = "Au-dessus de la barre d'étape"
 L["Title menu"] = "Menu du titre"
 L["On the top edge"] = "Sur le bord supérieur"
 L["Down the left side"] = "Sur le côté gauche"
+L["Down the right side"] = "Sur le côté droit"
 L["Default (%s)"] = "Par défaut (%s)"
 L["Steps before"] = "Étapes précédentes"
 L["How many of the steps before this one show over it, one dimmed line each, done or skipped; 0 turns them off. Click one to go back to it."] = "Combien des étapes précédant celle-ci s'affichent au-dessus, une ligne estompée chacune, faites ou passées ; 0 les masque. Cliquez sur l'une d'elles pour y revenir."
@@ -5904,6 +5949,10 @@ L["Layout"] = "Disposition"
 -- L["How much of the window shows, in any layout. Right-click goes back to Full."] = ""
 -- L["Atlas"] = ""
 -- L["Step & journey"] = ""
+-- L["All objectives"] = ""
+-- L["In super compact every objective you can work on now shows, together on the goal's bar, for example both mobs of a quest that needs two kinds killed. Off, only the one in front of you."] = ""
+-- L["Journey and While you're here on a bar"] = ""
+-- L["In super compact the Journey and While you're here get the goal's background in your theme, so they read over the world. Off, they are plain text. The Transparent style draws no background."] = ""
 
 -- UI/Looks/Toasts.lua
 L["Alert line"] = "File d'alertes"
@@ -6119,6 +6168,7 @@ L["Open tabs (%d)"] = "Onglets ouverts (%d)"
 -- L["Forgets the arrow's recent changes, Next stop's looks and the Recalibrate count in the routing report. The arrow, the guide and your settings stay as they are."] = ""
 -- L["Reset from here"] = ""
 L["Super compact"] = "Ultracompact"
+L["Both modes"] = "Les deux modes"
 
 -- UI/QuickSettings.lua
 L["Accepts the guide's quests when you talk to their givers."] = "Accepte les quêtes du guide quand vous parlez à leurs donneurs de quête."
@@ -6127,8 +6177,13 @@ L["The way to the goal on the world map and the minimap."] = "Le chemin vers l'o
 L["All settings…"] = "Tous les réglages…"
 L["Auto-accept guide quests"] = "Acceptation auto des quêtes du guide"
 L["Auto turn-in guide quests"] = "Rendu auto des quêtes du guide"
--- L["Party line in compact mode"] = ""
--- L["In compact mode the party line stays under the step. Off, it shows only while your group holds the step."] = ""
+L["In compact mode"] = "En mode compact"
+L["Journey in compact mode"] = "Trajet en mode compact"
+L["Compact mode leaves this part out; on, it shows there too."] = "Le mode compact omet cette partie ; activé, elle s'y affiche aussi."
+L["Then: line"] = "Ligne Ensuite :"
+L["In compact mode the line naming who comes next (Then:) stays under the step."] = "En mode compact, la ligne qui nomme la suite (Ensuite :) reste sous l'étape."
+-- L["Party line"] = ""
+-- L["In compact and super compact the party line stays under the step. Off, it shows only while your group holds the step."] = ""
 
 -- UI/OptionsLoader.lua
 L["HopHopQuest's settings open when combat ends."] = "Les réglages de HopHopQuest s'ouvriront à la fin du combat."
@@ -6147,6 +6202,7 @@ L["Flight arcade"] = "Arcade en vol"
 L["Game on flights"] = "Jeu pendant les vols"
 L["None: don't offer a game"] = "Aucun : ne pas proposer de jeu"
 L["On a flight with a minute or more to go, HopHopQuest offers a game to play while you wait: Freedoom Arcade by petllama (three levels of Freedoom, or the whole game when the Freedoom Arcade addon is installed), Sky Jewels by RikyZ90, a match-three game, or Tetris by beemerwt. The card under the flight timer plays the one you pick. 10 seconds before you land, the game is saved, paused and closed. /hophopquest arcade, /hophopquest jewels and /hophopquest tetris open them any time. With the game's gamepad interface on, only Tetris is offered, because it plays with the gamepad: Freedoom Arcade and Sky Jewels need the keyboard and mouse. There, slash commands are off: open Tetris from the guide window's menu or the Run a command box."] = "Sur un vol d'une minute ou plus, HopHopQuest propose un jeu pour patienter : Freedoom Arcade de petllama (trois niveaux de Freedoom, ou le jeu complet si l'addon Freedoom Arcade est installé), Sky Jewels de RikyZ90, un jeu de type trois à la suite, ou Tetris de beemerwt. La carte sous le minuteur de vol lance celui que vous choisissez. 10 secondes avant l'atterrissage, le jeu est sauvegardé, mis en pause et fermé. /hophopquest arcade, /hophopquest jewels et /hophopquest tetris les ouvrent à tout moment. Avec l'interface manette du jeu, seul Tetris est proposé, car il se joue à la manette : Freedoom Arcade et Sky Jewels demandent le clavier et la souris. Les commandes slash y sont désactivées : ouvrez Tetris depuis le menu de la fenêtre du guide ou la fenêtre « Exécuter une commande »."
+-- L["Shows profession trainers only for professions this character has learned."] = ""
 
 -- Dungeons/Options.lua
 L["As for all dungeons"] = "Comme pour tous les donjons"
@@ -6274,6 +6330,7 @@ L["Resume a paused guide"] = "Reprendre un guide en pause"
 -- L["4 hours"] = ""
 -- L["8 hours"] = ""
 -- L["Paused for %s without a dungeon: HopHopQuest resumed."] = ""
+-- L["HopHopQuest is paused: the arrow and the guide window step aside."] = ""
 
 -- UI/StepList.lua
 L["Skipped for you"] = "Passées pour vous"
@@ -6324,6 +6381,7 @@ L["Estimated total for remaining quest items: %s"] = "Total estimé des objets d
 -- L["Forever Price Broker estimate: %s"] = ""
 -- L["Forever Profiteer estimate: %s"] = ""
 -- L["TSM estimate: %s"] = ""
+-- L["No known source. Auction price available."] = ""
 
 -- UI/Materials.lua
 L["Open %s"] = "Ouvrir %s"
@@ -6422,6 +6480,8 @@ L["Resume earlier steps"] = "Reprendre les étapes précédentes"
 L["Next in your route · your level %d"] = "Suivant sur votre itinéraire · votre niveau %d"
 L["Next in your route"] = "Suivant sur votre itinéraire"
 L["A later guide"] = "Un guide suivant"
+-- L["Play next · Imported"] = ""
+-- L["Play next · %s"] = ""
 
 -- UI/GuideFrameWindow.lua
 L["The guide window hides in dungeons and battlegrounds. %s Change it in Settings > Guide window."] = "La fenêtre du guide se cache dans les donjons et les champs de bataille. %s Modifiez-le dans Réglages > Fenêtre du guide."
@@ -6609,6 +6669,7 @@ L["Leaves you with no guide open: pick one under Guides."] = "Ne laisse aucun gu
 -- L["Order: best rewards first"] = ""
 -- L["in your party too"] = ""
 -- L["waits for a group"] = ""
+-- L["In your bank"] = ""
 
 -- Page.lua
 L["Hand in finished quests"] = "Rendre les quêtes terminées"
@@ -7150,6 +7211,7 @@ L["Same zone only"] = "Même zone uniquement"
 -- L["Search channel in use: %s."] = ""
 -- L["No channel answered. Only whisper replies will work."] = ""
 -- L["all 10 chat channels are full"] = ""
+-- L["all %d chat channels are full"] = ""
 
 -- Comm.lua
 -- L["Searching is off inside an instance."] = ""
@@ -7786,6 +7848,8 @@ L["Keyboard shortcuts, action keybindings and gamepad controls for HopHopQuest."
 -- L["Arrows move\nX/Z rotate  |  C hold\nSpace hard drop\nP pause  |  N new game"] = ""
 -- L["D-pad move\nA/B rotate  |  Y hold\nX hard drop  |  Start pause"] = ""
 -- L["RB close"] = ""
+-- L["The game does not allow the group finder's channel %s for this character, so searches can't go out. HopHopQuest can't lift this; whisper replies still work."] = ""
+-- L["the game does not allow it"] = ""
 
 -- No longer in the code (its English changed or it went away): reuse or delete.
 -- L["Back to %s"] = "Retour à %s"
