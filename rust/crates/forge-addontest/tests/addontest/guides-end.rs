@@ -186,10 +186,9 @@ r.now = E.GetLiveStep() or false
 r.after = statuses(r.last)
 -- The step that was live stays open in the step list.
 r.leftOpen = false
-r.liveStatuses = statuses(live) -- (diagnostic)
-r.liveTitle = g.steps[live].title
-r.lastTitle = g.steps[r.last].title
-r.levelAt = w.level
+-- A live step that is the last step again (Alliance 40-50 Feralas starts and ends on the Thalanaar flight master, same
+-- point, same node) is done by the player's own walk to the last: there is nothing of it left to stay open.
+r.sameStep = g.steps[live].title == g.steps[r.last].title
 for _, gv in ipairs(E.GetStepView(live).goals) do
 	if gv.status ~= "done" and gv.status ~= "skipped" and gv.status ~= "na" then r.leftOpen = true end
 end
@@ -332,7 +331,7 @@ fn every_leveling_guide_ends_when_its_last_step_is_done_ahead_of_the_live_step()
 				} else {
 					format!("place {who}: [{}] (where the player stands is no end ahead: it ends on screen)", kinds.join(", "))
 				}
-			} else if r["ended"] == true && r["stays"] == true && r["now"] == false && r["leftOpen"] == true {
+			} else if r["ended"] == true && r["stays"] == true && r["now"] == false && (r["leftOpen"] == true || r["sameStep"] == true) {
 				format!("pass  {who}: [{}]{own} (ended, step {} left open)", kinds.join(", "), r["live"])
 			} else if r["required"].as_str().is_some_and(|b| b.split(',').all(|x| x == "done" || x == "skipped")) {
 				format!("ready {who}: [{}] (reads done from the start, {}: ends when the rest is done)", kinds.join(", "), r["before"])
