@@ -1942,9 +1942,17 @@ emit(r)"#;
 fn off_the_zeppelin_before_its_tower_standing_ends_the_ride_report_2026_12_10() {
 	for (walk, steps) in [(0, 0), (8, 3)] {
 		let out = run_real(&OFF_THE_ZEPPELIN.replace("WALK", &walk.to_string()).replace("STEPS", &steps.to_string()));
-		assert_eq!(out["route"], json!(["zeppelin|Take the zeppelin to Orgrimmar (South platform - Nez'raz)", "walk|Walk to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Nogg"]), "the report's Travel line");
+		assert_eq!(
+			out["route"],
+			json!(["zeppelin|Take the zeppelin to Orgrimmar (South platform - Nez'raz)", "walk|Walk to Orgrimmar", "walk|Walk to Orgrimmar", "walk|Nogg"]),
+			"the report's Travel line"
+		);
 		assert_eq!(out["sea"], json!(["zeppelin", true, "instruction", false]), "standing on the ride out at sea: carried along, still the ride");
-		assert_eq!(out["gate"], json!(["zeppelin", true, "instruction", 238]), "over the gate the ride aims at its tower 238 yd off (242 in the report: the 0.5.1 data puts the tower platform 4 yd nearer)");
+		assert_eq!(
+			out["gate"],
+			json!(["zeppelin", true, "instruction", 238]),
+			"over the gate the ride aims at its tower 238 yd off (242 in the report: the 0.5.1 data puts the tower platform 4 yd nearer)"
+		);
 		assert_eq!(out["after"][0], "walk", "off it for 5 s ({steps} steps): the ride is over: {out}");
 		assert_eq!(out["after"][2], "travel", "the arrow walks to Nogg: {out}");
 	}
