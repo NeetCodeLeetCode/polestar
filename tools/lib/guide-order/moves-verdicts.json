@@ -158,6 +158,37 @@
 				}
 			]
 		},
+		"forever/alliance/30-40/03-ashenvale": {
+			"replace": false,
+			"sim": {
+				"mean": -39,
+				"worst": -39
+			},
+			"runs": [
+				{
+					"from": 15,
+					"order": [
+						15,
+						17,
+						16,
+						18,
+						20,
+						21,
+						19,
+						22,
+						23
+					],
+					"races": [
+						"Dwarf",
+						"Gnome",
+						"Human",
+						"NightElf",
+						"Skyborne"
+					],
+					"seconds": 38
+				}
+			]
+		},
 		"forever/alliance/30-40/05-arathi-highlands": {
 			"replace": false,
 			"sim": {

@@ -33,7 +33,7 @@ ns.GuideOrderData = {
 	["forever/alliance/30-40/03-ashenvale"] = { n = 28, runs = {
 		{ from = 15, seconds = 38, races = { "Dwarf", "Gnome", "Human", "NightElf", "Skyborne" },
 			order = { 15, 17, 16, 18, 20, 21, 19, 22, 23 },
-			sig = 1239811074 },
+			sig = 2068900327 },
 	} },
 	["forever/alliance/30-40/04-stranglethorn-vale"] = { n = 31, runs = {
 		{ from = 3, seconds = 52, races = { "Dwarf", "Gnome", "Human", "NightElf", "Skyborne" },
@@ -114,7 +114,7 @@ ns.GuideOrderData = {
 	["forever/horde/02-the-barrens"] = { n = 164, runs = {
 		{ from = 40, seconds = 50, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 40 },
-			sig = 1299501750 },
+			sig = 640671581 },
 	} },
 	["forever/horde/03-silverpine-forest"] = { n = 72, runs = {
 		{ from = 19, seconds = 69, races = { "Tauren" },
