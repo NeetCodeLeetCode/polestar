@@ -48,16 +48,18 @@ jobs:
         run: |
           forge="$GITHUB_WORKSPACE/rust/target/quick/forge"
           git fetch -q --depth 1 origin 8b258a84df6869747de7a6242bed0a8c36768cc7 || true
+          set +o pipefail
           for side in new old; do
             if [ "$side" = old ]; then
               while read -r _ guide; do git show "8b258a84df6869747de7a6242bed0a8c36768cc7:guides/$guide" > "guides/$guide"; done < .github/changed-guides.txt
             fi
             "$forge" guide compile --root . --force --format github > "$RUNNER_TEMP/$side.log" 2>&1 || true
             echo "== $side: $(grep -c '^::error' "$RUNNER_TEMP/$side.log") errors"
-            grep '^::error' "$RUNNER_TEMP/$side.log" | sed 's/^::/  /' | head -20
+            grep '^::error' "$RUNNER_TEMP/$side.log" | grep -v 'professions.json' | sed 's/^::/  /; 40q' 
             tail -n 5 "$RUNNER_TEMP/$side.log"
             python3 .github/blocks.py addon .github/changed-guides.txt "$RUNNER_TEMP/blocks/$side"
           done
+          set +e
           diff -rq "$RUNNER_TEMP/blocks/old" "$RUNNER_TEMP/blocks/new" | wc -l
           tar -C "$RUNNER_TEMP/blocks" -c old new | xz -9e > "$RUNNER_TEMP/blocks.txz"
           ls -l "$RUNNER_TEMP/blocks.txz"; sha256sum "$RUNNER_TEMP/blocks.txz"
