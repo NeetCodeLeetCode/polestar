@@ -18,3 +18,4 @@ HopHopQuest_Guides_Horde forever/horde/50-60/01-un-goro-crater.guide
 HopHopQuest_Guides_Horde forever/horde/50-60/03-winterspring.guide
 HopHopQuest_Guides_Horde forever/horde/50-60/05-eastern-plaguelands.guide
 HopHopQuest_Guides_Horde forever/horde/50-60/07-felwood.guide
+HopHopQuest_Guides_Alliance forever/alliance/30-40/01-hillsbrad-foothills.guide
