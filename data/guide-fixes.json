@@ -25055,6 +25055,20 @@
 			"issue": 6585
 		},
 		{
+			"id": "1078-retrieval-for-mauren-accept-optional",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1078,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "Retrieval for Mauren: the Saltstone Basilisks' Crystalized Scales. The guides mark this quest's work optional and hand it in only when it is complete, so a mandatory accept left it stuck in the log of a player who skipped the scales (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 1078: the guide's collect 5675 is optional and turnin 1078 waits for `when complete 1078`"
+			}
+		},
+		{
 			"id": "0503-excelsior-accept-optional",
 			"faction": "Horde",
 			"at": {
