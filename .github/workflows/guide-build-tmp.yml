@@ -21,18 +21,23 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: rust
-          shared-key: ondemand-forge
-          save-if: "false"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
+      - name: Forge cache key
+        id: forgekey
+        run: |
+          rust=$(git ls-tree -r --full-tree HEAD rust | grep -vF rust/crates/forge-addontest/tests/ | git hash-object --stdin)
+          stub=$(git rev-parse HEAD:tests/lua/simulate.lua)
+          echo "key=forge-quick-${{ runner.os }}-$rust-$stub" >> "$GITHUB_OUTPUT"
+      - name: Forge (cache)
+        id: forgecache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: rust/target/quick/forge
+          key: ${{ steps.forgekey.outputs.key }}
       - name: Build forge
+        if: steps.forgecache.outputs.cache-hit != 'true'
         working-directory: rust
         run: cargo build --profile quick --locked -p forge
       - name: Public data
