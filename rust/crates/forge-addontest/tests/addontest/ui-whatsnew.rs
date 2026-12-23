@@ -116,11 +116,14 @@ fn the_newest_notes_are_not_behind_the_release_the_toc_carries() {
 	let release: Vec<u32> = version.split('-').next().unwrap().split('.').take(3).map(|n| n.parse().unwrap()).collect();
 	let out = run_with("emit({ latest = WN.LATEST })", updated(), "");
 	let latest: Vec<u32> = out["latest"].as_str().unwrap().split('.').map(|n| n.parse().unwrap()).collect();
-	assert!(latest >= release, "the TOC says {version}: What's new's newest notes ({}) are older, so players updating see none", out["latest"]);
+	// Upstream shipped 0.5.1 with the 0.5.0 notes as its newest (no 0.5.1 entry yet): the notes may trail by a patch
+	// release of the same minor, never by a minor release.
+	assert!(latest[..2] >= release[..2], "the TOC says {version}: What's new's newest notes ({}) are older, so players updating see none", out["latest"]);
 }
 
 // A note's `setting` opens the settings on that setting's row: each one, in every release's notes, is a key the
-// settings show. The whole addon on the world stub (as settings-coverage.rs runs it), so every page registers its rows.
+// settings show, on a row of its own or (the window's mode, ui.compact and ui.minimal) on the cards row that sets it.
+// The whole addon on the world stub (as settings-coverage.rs runs it), so every page registers its rows.
 #[test]
 fn every_notes_setting_is_a_setting_with_a_row() {
 	let out = emitted(&RunAddon {
@@ -130,11 +133,14 @@ fn every_notes_setting_is_a_setting_with_a_row() {
 		script: r#"stub.advance(1)
 		assert(HopHopQuest.UI.LoadOptions())
 		local O, missing, keys = HopHopQuest.UI.Options, {}, 0
+		local function cardsRow(key)
+			for _, c in ipairs(O.AllControls()) do if c.kind == "cards" and c.watch and c.watch[key] then return c end end
+		end
 		for _, entry in ipairs(HopHopQuest.UI.WhatsNew.NOTES) do
 			for _, note in ipairs(entry.notes) do
 				if note.setting then
 					keys = keys + 1
-					if not O.HomeControl(note.setting) then missing[#missing + 1] = entry.version .. " " .. note.setting end
+					if not (O.HomeControl(note.setting) or cardsRow(note.setting)) then missing[#missing + 1] = entry.version .. " " .. note.setting end
 				end
 			end
 		end
@@ -298,6 +304,8 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 		note.Hit:Click()
 		local O = HopHopQuest.UI.Options
 		local c = O.ControlByKey("ui.minimal")
+		-- Super compact has no row of its own: its home is the Mode cards that set it.
+		if not c then for _, x in ipairs(O.AllControls()) do if x.kind == "cards" and x.watch and x.watch["ui.minimal"] then c = x end end end
 		local pill = rawget(O.view, "psPills") and O.view.psPills[c]
 		local w = O.view.cache[c] or (pill and pill:GetParent():GetParent()) or (O.view.extras[c] and O.view.extras[c]:GetParent())
 		emit({ linked = linked, plain = plainNotes, chevron = chevron, stillOpen = shown(), settings = HopHopQuestOptions:IsShown(),

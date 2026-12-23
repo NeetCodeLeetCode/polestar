@@ -20049,3 +20049,72 @@ test('Ashenvale (#6497): data/places.json pins Alliance Ruuzel (1009.1) to the n
 	assert.match(text, /small islet just off the northern tip/);
 	assert.match(text, /collect 5445 quest 1009\b/);
 });
+
+
+// #6517 (BigEasy, 0.5.0 Beta): Supplies and Studies (97663) pointed at the Dustbelcher camp in the east of the
+// Badlands (62.0,70.2), which has the ogres but neither Etched Stone. The quest asks for ogres in the Dustbowl,
+// where both stones stand beside the ogre camp (data/recorded/quests.json: 30.21,58.25, 31.68,60.9, 28.85,60.4).
+test('Badlands (#6517): data/places.json and data/guide-fixes.json send Supplies and Studies (97663) to the Dustbowl', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 97663 && p.objective === 1);
+	assert.ok(place && place.at, 'the place record exists');
+	assert.equal(place.at.map, 1418);
+	assert.ok(place.at.x >= 28 && place.at.x <= 32 && place.at.y >= 56 && place.at.y <= 61, `in the Dustbowl (${place.at.x},${place.at.y})`);
+	assert.equal(place.issue, 6517);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.at && f.at.quest === 97663 && f.at.goal === 'complete' && f.tip);
+	assert.match((tip && tip.tip) || '', /Dustbowl.*Etched Stones/);
+});
+
+// #6748 (jvlar, 0.5.0.3 Beta): The Black Shield's venom-sac step (1322.1) looped over one spot, the Darkfang Spider
+// (4413) by Brackenwall, which has two spawns in the zone, and the player found nothing to kill there. Every Darkfang
+// kind drops the sacs; the loop now also passes the two nearest Darkfang Lurker camps in the same woods, where players
+// looted them (data/recorded/quests.json: 40.9,18.71 and 43.67,22.46), and the tip names the Lurkers too.
+test('Dustwallow Marsh (#6748): data/places.json and data/guide-fixes.json loop The Black Shield venom sacs over the Lurker camps by Brackenwall', () => {
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', file), 'utf8'));
+	const place = read('places.json').places.find((p) => p.quest === 1322 && p.objective === 1 && p.issue === 6748);
+	assert.ok(place && place.path, 'the place record exists');
+	assert.equal(place.faction, 'Horde');
+	assert.equal(place.path.map, 1445);
+	assert.ok(place.path.points.length >= 3, 'more than the one Darkfang Spider spot');
+	for (const [x, y] of place.path.points) assert.ok(x >= 38 && x <= 46 && y >= 12 && y <= 25, `in the northern woods by Brackenwall (${x},${y})`);
+	const tip = read('guide-fixes.json').fixes.find((f) => f.issue === 6748 && f.at && f.at.quest === 1322 && f.tip);
+	assert.match((tip && tip.tip) || '', /Darkfang Spiders.*Darkfang Lurkers/);
+});
+
+// #6558 (lordp, Gnome Rogue 48): Searing Gorge (Alliance 40-50) sent the player alone to the Weathered Etching for
+// The Burning Beast (81900), "on the western slope" with the Twilight elites "just north-east of the etching". The
+// etching lies inside the Firewatch Ridge cave: a Twilight Geomancer (49-50, rank 1) spawns 8 yards from it and
+// Highlord Mastrogonde (51, rank 2) 12 yards, on the cave's floor, about 145 yards from the cave mouth. The guide
+// recommends four for similar elites elsewhere on the ridge (#2300). The quest is a group quest of 4 on both routes (Horde
+// 50-60/04-azshara takes it from the same etching) and its step's tip names the cave. Generated guides take both
+// records at the next build.
+test('#6558: The Burning Beast waits for a group, its Weathered Etching inside the Firewatch Ridge cave among elites', () => {
+	const root = path.join(__dirname, '..');
+	const rows = (file) => fs.readFileSync(path.join(root, 'forever-db', 'data', file), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+	if (fs.existsSync(path.join(root, 'forever-db', 'data', 'spawn.jsonl'))) {
+	const spawns = rows('spawn.jsonl');
+	const etching = spawns.find((s) => s.kind === 'object' && s.id === 441061);
+	assert.ok(etching, 'the Weathered Etching has a spawn');
+	const rank = new Map(rows('npc.jsonl').map((n) => [n.id, n.rank]));
+	const nearest = (id) => Math.min(...spawns.filter((s) => s.kind === 'npc' && s.id === id && s.map === etching.map).map((s) => Math.hypot(s.x - etching.x, s.y - etching.y)));
+	assert.equal(rank.get(5862), 1, 'Twilight Geomancers are elite');
+	assert.equal(rank.get(8282), 2, 'Highlord Mastrogonde is a rare elite');
+	assert.ok(nearest(5862) < 10, `a Twilight Geomancer within 10 yards of the etching (${nearest(5862).toFixed(1)})`);
+	assert.ok(nearest(8282) < 15, `Highlord Mastrogonde within 15 yards of the etching (${nearest(8282).toFixed(1)})`);
+	}
+
+	const group = JSON.parse(fs.readFileSync(path.join(root, 'data', 'route-fixes.json'), 'utf8')).deliberate.group.find((g) => g.q === 81900);
+	assert.ok(group, 'a deliberate group record for The Burning Beast');
+	assert.equal(group.size, 4, 'a group of 4 for the elite cave');
+
+	const recs = JSON.parse(fs.readFileSync(path.join(root, 'data', 'guide-fixes.json'), 'utf8')).fixes.filter((f) => f.at && f.at.quest === 81900 && f.at.goal === 'accept' && f.tip);
+	assert.equal(recs.length, 1, 'one tip record on the accept');
+	const [rec] = recs;
+	assert.equal(rec.faction, undefined, 'for both factions: both routes take it from the same etching');
+	assert.equal(rec.at.guide, undefined, 'in every guide that takes it');
+	assert.equal(rec.issue, 6558);
+	assert.match(rec.tip, /inside the cave at Firewatch Ridge/, 'the tip names the cave');
+	assert.match(rec.tip, /elite/, 'the tip names the elites');
+	assert.match(rec.tip, /group of 4/, 'the tip names the group');
+	assert.doesNotMatch(rec.tip, /western (slope|ridge)|lava slope|north-east of the etching/, 'not the open slope the old tips described');
+});

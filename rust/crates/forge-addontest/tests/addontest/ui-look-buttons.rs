@@ -510,3 +510,32 @@ fn who_it_targets_on_the_buttons_page_follows_the_target_button_and_simple_targe
 	assert_eq!(out["simple"], json!([true, true, true]), "Simple target button: {out}");
 	assert_eq!(out["off"], json!([false, false, false]), "the target button off: {out}");
 }
+
+#[test]
+fn minimap_and_launcher_buttons_use_sharp_disc_media_6478() {
+	let out = run_ui(
+		r#"
+		local m = HopHopQuestMinimapButton
+		HopHopQuest.Set("ui.launcher", true)
+		local l = HopHopQuestLauncher
+		local function take()
+			return {
+				mBack = m.Back:GetTexture():gsub("\\", "/"),
+				mHover = m.Hover:GetTexture():gsub("\\", "/"),
+				lBack = l.Back:GetTexture():gsub("\\", "/"),
+				lHover = l.Hover:GetTexture():gsub("\\", "/"),
+			}
+		end
+		local at32 = take()
+		HopHopQuest.Set("maps.minimapButtonSize", 48)
+		HopHopQuest.Set("ui.launcherSize", 64)
+		local larger = take()
+		emit({ at32 = at32, larger = larger })"#,
+	);
+	for (key, want) in [("at32", "disc-32"), ("larger", "disc-64")] {
+		for field in ["mBack", "mHover", "lBack", "lHover"] {
+			let tex = out[key][field].as_str().unwrap();
+			assert!(tex.ends_with(want), "{key}.{field}: expected {want}, got {tex}");
+		}
+	}
+}

@@ -2993,3 +2993,29 @@ HopHopQuest.RegisterGuide({
 	assert_eq!(out[1], json!(format!("2:1 Collect Vulture Gizzard, 9 more | {lung}")), "five in the bags: nine more");
 	assert_eq!(out[2], json!(format!("2:1 Collect Vulture Gizzard, 7 more | {lung}")), "a skipped quest no longer wants its share");
 }
+
+#[test]
+fn engine_applies_nil_goal_and_secret_here_unit_dead_do_not_error() {
+	let out = run(r#"
+		at(30.0, 60.0)
+		local SECRET = {}
+		local origSecret = issecretvalue
+		local origDead = UnitIsDead
+		issecretvalue = function(v) return rawequal(v, SECRET) or (origSecret and origSecret(v)) end
+		w.units.nameplate3 = "Creature-0-1-0-1-42-0000AAAA"
+		UnitIsDead = function(u) return u == "nameplate3" and true or (origDead and origDead(u)) end
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3"); stub.advance(0.6)
+		local whenDead = here()
+		w.units.nameplate3 = nil
+		stub.fire("NAME_PLATE_UNIT_REMOVED", "nameplate3"); stub.advance(0.6)
+		w.units.nameplate3 = "Creature-0-1-0-1-42-0000AAAA"
+		UnitIsDead = function(u) return u == "nameplate3" and SECRET or (origDead and origDead(u)) end
+		stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate3"); stub.advance(0.6)
+		local whenSecretDead = here()
+		UnitIsDead = origDead
+		issecretvalue = origSecret
+		local nilGoalApplies = E.Applies(1, 999)
+		emit({ whenDead = whenDead, whenSecretDead = whenSecretDead, nilGoalApplies = nilGoalApplies, errors = #HopHopQuest.Errors() })
+	"#);
+	assert_eq!(out, vec![json!({ "whenDead": "none", "whenSecretDead": "10:1 Kill Spider, 1 more 30", "nilGoalApplies": false, "errors": 0 })]);
+}

@@ -1067,6 +1067,11 @@
 		"data/route-fixes.json overrides.skip q=98240 Alliance": "no guide has quest 98240 (2026-11-23, #3782: Crimson Crate Delivery left out, Halloran stops offering it once Razormaw Needling is done; the skip keeps a build from taking it back)",
 		"data/route-fixes.json overrides.skip q=98297": "no guide has quest 98297 (0.4.0)",
 		"data/route-fixes.json overrides.skip q=98298": "no guide has quest 98298 (0.4.0)",
-		"data/route-fixes.json overrides.skip q=98300": "no guide has quest 98300 (0.4.0)"
+		"data/route-fixes.json overrides.skip q=98300": "no guide has quest 98300 (0.4.0)",
+		"data/guide-fixes.json fixes 6517-supplies-and-studies-accept-note": "no guide has quest 97663 (0.5.1: upstream Badlands fix; our guides lack it)",
+		"data/guide-fixes.json fixes 6517-supplies-and-studies-dustbowl-tip": "no guide has quest 97663 (0.5.1: upstream Badlands fix; our guides lack it)",
+		"data/guide-fixes.json fixes 6558-weathered-etching-firewatch-cave": "no guide has quest 81900 (0.5.1: upstream fix; our guides lack it)",
+		"data/places.json places 6517-supplies-and-studies-dustbowl": "no guide has quest 97663 (0.5.1: upstream Badlands fix; our guides lack it)",
+		"data/route-fixes.json deliberate.group q=81900": "no guide has quest 81900 (0.5.1: upstream fix; our guides lack it)"
 	}
 }

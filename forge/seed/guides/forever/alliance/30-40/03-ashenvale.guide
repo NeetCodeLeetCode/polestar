@@ -142,7 +142,8 @@ step Highperch
 
 step Falfindel Waywarder
   zone Feralas
-  tip Falfindel camps north of Highperch, just over the border into Feralas on the path up to Thalanaar: hand him the journal. His next quest is inside Razorfen Kraul: leave it.
+  tip Falfindel camps north of Highperch, just over the border into Feralas on the path up to Thalanaar: learn the flight path from Thyssiana, the hippogryph master there, and hand Falfindel the journal. His next quest is inside Razorfen Kraul: leave it.
+  getfp "Thalanaar"
   turnin 1100                         -- Falfindel Waywarder
 
 step Thousand Needles
