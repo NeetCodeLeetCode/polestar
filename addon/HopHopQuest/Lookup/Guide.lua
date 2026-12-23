@@ -349,7 +349,7 @@ local function itemSpot(itemId, from, inside, direct, need)
 	need = math.max(1, tonumber(need) or 1)
 	local pLevel = Lookup.PlayerInfo and Lookup.PlayerInfo().level or 1
 	-- best[1]: the best placed source that needs no group; best[2]: the best of all.
-	local best, placed, placedChance, placedName = {}, nil, nil, nil
+	local best, placed, placedChance, placedName, placedId, placedKind = {}, nil, nil, nil, nil, nil
 	local noRare = rareGivesWay(item)
 	for _, src in ipairs(item.sources or {}) do
 		local rec, kind, id
@@ -376,7 +376,7 @@ local function itemSpot(itemId, from, inside, direct, need)
 			end
 		elseif kind and inside and not best[2] and (src.chance == nil or chance >= INSIDE_CHANCE) and (not placed or chance > placedChance) then
 			local p = inside(kind, id)
-			if p then placed, placedChance, placedName = p, chance, (rec and rec.name) or (C.Name(kind, id)) end
+			if p then placed, placedChance, placedName, placedId, placedKind = p, chance, (rec and rec.name) or (C.Name(kind, id)), id, kind end
 		end
 	end
 	local b = best[1] or best[2]
@@ -384,7 +384,8 @@ local function itemSpot(itemId, from, inside, direct, need)
 		local s = direct and b.spawn or Lookup.Nearest(b.rec.spawns, from, direct)
 		return s, nil, b.rec.spawns, b.kind == "npc" and b.rec or nil, b.id, b.kind
 	end
-	return placed, placedName
+	if placed then return placed, placedName, nil, nil, placedId, placedKind end
+	return nil
 end
 
 -- The nearest seller of an item, of those this character may deal with
@@ -445,6 +446,16 @@ local function itemFrom(goal, itemId, chosenId, chosenKind)
 		end
 	end
 	if #solo > 0 then located = solo end
+	-- An item dropped only inside an instance has no outdoor spawns, so keep the
+	-- instance dropper or object chosen by itemSpot (#5764).
+	if #located == 0 and chosenId and chosenKind then
+		local r = chosenKind == "npc" and C.Npc(chosenId) or chosenKind == "object" and C.Object(chosenId)
+		local name = (r and r.name) or (C.Name and C.Name(chosenKind, chosenId))
+		if name then
+			local rec = r and r.name and r or { name = name, rare = r and r.rare, elite = r and r.elite, boss = r and r.boss, faction = r and r.faction }
+			located[1] = { kind = chosenKind, id = chosenId, rec = rec, chance = 0 }
+		end
+	end
 	if #located == 0 then return goal end
 	table.sort(located, function(a, b)
 		if a.chance ~= b.chance then return a.chance > b.chance end
@@ -882,11 +893,13 @@ local function questStep(q, from, isTarget, opts)
 	local within, order = {}, {}
 	local function mark(p, name)
 		if not (p and p.name and name) then return end
-		local list = within[p.name]
+		-- The wing its door leads into, where the instance has one per wing (#6628: Dire Maul's three).
+		local where = p.wingName and format(L["%s (%s)"], p.name, p.wingName) or p.name
+		local list = within[where]
 		if not list then
 			list = {}
-			within[p.name] = list
-			order[#order + 1] = p.name
+			within[where] = list
+			order[#order + 1] = where
 		end
 		for _, n in ipairs(list) do
 			if n == name then return end
@@ -896,7 +909,7 @@ local function questStep(q, from, isTarget, opts)
 	-- The group finder mark of a goal inside an instance (p: the instance's entrance, as `inside` gives it).
 	local function insideGroup(p)
 		if not (p and p.name) then return nil end
-		local g = { kind = p.kind or "dungeon", name = p.name, finder = true }
+		local g = { kind = p.kind or "dungeon", name = p.name, finder = true, wing = p.wing }
 		if type(p.instanceMap) == "number" then g.map = p.instanceMap end
 		return g
 	end
@@ -1672,7 +1685,7 @@ builders.drop = function(ctx, row)
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	if inst then
 		if located(row) then
-			steps[#steps + 1] = { title = inst.name, goals = { at({ t = "goto", text = inst.name, entrance = true }, row) } }
+			steps[#steps + 1] = { title = inst.name, goals = { at({ t = "goto", text = inst.name, entrance = true, instance = row.instance, wing = npc.wing }, row) } }
 		end
 		step.goals[1], step.goals[2] = kill, collect
 	else
@@ -1690,11 +1703,13 @@ builders.object = function(ctx, row)
 	if not (obj and located(row)) then return nil, "nolocation" end
 	local steps, err = dropSteps(ctx, row)
 	if not steps then return nil, err end
-	local step = { title = obj.name, goals = {
-		at({ t = "goto" }, row),
-		at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row),
-		at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row),
-	} }
+	local interact = spawnSpots(at({ t = "interact", object = obj.id, objName = obj.name, optional = true }, row), obj.spawns)
+	local collect = spawnSpots(at({ t = "collect", item = ctx.id, itemName = ctx.name, count = 1 }, row), obj.spawns)
+	local goals = {}
+	if not interact.spots then goals[#goals + 1] = at({ t = "goto" }, row) end
+	goals[#goals + 1] = interact
+	goals[#goals + 1] = collect
+	local step = { title = obj.name, goals = goals }
 	if row.chance then step.note = L["Drop chance"] .. " " .. percent(row.chance) end
 	steps[#steps + 1] = step
 	return steps
@@ -1794,7 +1809,7 @@ end
 builders.spawn = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
 	if row.instance then
-		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+		return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true, instance = row.instance, wing = ctx.entity.wing }, row) } } }
 	end
 	local goals = { at({ t = "goto", text = ctx.name }, row) }
 	local e = ctx.entity
@@ -1816,7 +1831,7 @@ builders["end"] = builders.start
 
 builders.entrance = function(ctx, row)
 	if not located(row) then return nil, "nolocation" end
-	return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true }, row) } } }
+	return { { title = ctx.name, goals = { at({ t = "goto", text = ctx.name, entrance = true, instance = ctx.id }, row) } } }
 end
 
 -- A zone's flight master, inn or middle (Sources' zone rows, #1743): one

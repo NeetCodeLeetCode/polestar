@@ -8,8 +8,10 @@ const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
 // opts: on (the setting), level, floor (the dungeon's), minLevel (the quest's),
-// pre (a prerequisite before it), done (that prerequisite done), held (the prerequisite is in the log),
-// needs (the quest's own record names quest 71 as its prerequisite), faction (the quest's side), holiday.
+// pre (a prerequisite before it), done (that prerequisite done), inLog (that prerequisite in the log: true, or
+// 'ready' to hand in), held (the prerequisite is in the log), needs (the quest's own record names quest 71 as its
+// prerequisite), faction (the quest's side), holiday, direct (the quest is handed in at one talk for 5 of item 900),
+// carry (how many of item 900 the bags hold), turnins (hand-in lines on; default on).
 const script = (o) => `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
@@ -25,7 +27,8 @@ D.List = function()
 	return { { key = "hall", name = "The Hall", kind = "dungeon", minLevel = ${o.floor}, maxLevel = ${o.floor + 8}, floor = ${o.floor}, quests = { A = 1, H = 0 } } }
 end
 D.EnemyCapital = function() return nil end
-local quest = { id = 70, title = "Into the Hall", minLevel = ${o.minLevel}${o.needs ? ', pre = { 71 }' : ''}${o.faction ? `, faction = "${o.faction}"` : ''}${o.holiday ? ', holiday = true' : ''} }
+local quest = { id = 70, title = "Into the Hall", minLevel = ${o.minLevel}${o.needs ? ', pre = { 71 }' : ''}${o.faction ? `, faction = "${o.faction}"` : ''}${o.holiday ? ', holiday = true' : ''}${o.direct ? ', direct = true, objectives = { { type = "item", id = 900, count = 5 } }' : ''} }
+w.items[900] = ${o.carry || 0}
 local giver = { kind = "npc", id = 240, name = "Marshal Dughan", map = 1429, x = 42.0, y = 35.1 }
 local pre = ${o.pre ? `{ { id = 71, title = "Word from the Hall", minLevel = 5 } }` : '{}'}
 D.PickupPlan = function(key)
@@ -37,22 +40,24 @@ ${o.inLog ? `w.onQuest(71, { { required = 1, fulfilled = ${o.inLog === 'ready' ?
 D.Giver = function(pq) if pq.id == 71 then return { kind = "npc", id = 241, name = "Brother Anton", map = 1429, x = 42.2, y = 35.4 } end end
 ${o.held ? 'w.onQuest(71, {})' : ''}
 stub.login()
-HopHopQuest.Set("behavior.whileHereDungeons", ${o.on ? 'true' : 'false'}); HopHopQuest.Set("behavior.whileHereTurnins", true); HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("behavior.whileHereDungeons", ${o.on ? 'true' : 'false'}); HopHopQuest.Set("behavior.whileHereTurnins", ${o.turnins === false ? 'false' : 'true'}); HopHopQuest.Set("ui.shown", true)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 local E = HopHopQuest.Engine
 E.OpenTab("test/lvl", true)
 stub.advance(0.6); stub.advance(0.6)
-local here = {}
+local here, handin = {}, {}
 for _, v in ipairs(E.GetWhileHereList()) do
 	if v.here == "take" then here[#here + 1] = { quest = v.index, text = v.hereText, sub = v.hereSub } end
+	if v.here == "turnin" then handin[#handin + 1] = { quest = v.index, text = v.hereText, sub = v.hereSub } end
 end
 HopHopQuest.Codex = HopHopQuest.Codex or {}
 HopHopQuest.Codex.Quest = function(id) if id == 70 then return quest end end
-emit({ here = here, facts = HopHopQuest.Lookup.OfferFacts(70) })`;
+emit({ here = here, handin = handin, facts = HopHopQuest.Lookup.OfferFacts(70) })`;
 
+const list = (x) => (Array.isArray(x) ? x : Object.values(x || {}));
 const run = (o) => {
 	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: script(o) }).emitted[0];
-	return { here: Array.isArray(out.here) ? out.here : Object.values(out.here || {}), facts: out.facts };
+	return { here: list(out.here), handin: list(out.handin), facts: out.facts };
 };
 
 test("a dungeon quest you can take now shows as a pick-up line at its giver, naming the dungeon", () => {
@@ -102,6 +107,26 @@ test('the report says why a quest is shut: its chain, the log and the rule (Look
 	assert.match(shut, /the rule: shut, pre/);
 	const open = run({ on: true, level: 20, floor: 28, minLevel: 18 }).facts;
 	assert.match(open, /prerequisites: none · the rule: open/);
+});
+
+// #6897 (MagmaKing): the second Blackmaw Pouches (96246) is handed in to Ekkal at one talk for 5 Blackmaw Pouches
+// and never enters the log, yet While you're here told a level 60 with no pouches to take it (here a level 20 at The Hall), as if it had an
+// accept. A quest handed in at one talk is no pick-up: it shows only while the bags hold what it asks for, as a
+// hand-in at its giver, and only with hand-in lines on.
+test('a quest handed in at one talk is never a pick-up line, only a hand-in while the bags hold its items (#6897)', () => {
+	const none = run({ on: true, level: 20, floor: 28, minLevel: 18, direct: true, carry: 0 });
+	assert.equal(none.here.length, 0, 'no pouches: nothing to take: ' + JSON.stringify(none));
+	assert.equal(none.handin.length, 0, 'no pouches: nothing to hand in: ' + JSON.stringify(none));
+	const four = run({ on: true, level: 20, floor: 28, minLevel: 18, direct: true, carry: 4 });
+	assert.equal(four.here.length + four.handin.length, 0, '4 of 5: nothing yet: ' + JSON.stringify(four));
+	const five = run({ on: true, level: 20, floor: 28, minLevel: 18, direct: true, carry: 5 });
+	assert.equal(five.here.length, 0, 'never a pick-up: ' + JSON.stringify(five));
+	assert.equal(five.handin.length, 1, JSON.stringify(five));
+	assert.equal(five.handin[0].quest, 70);
+	assert.match(five.handin[0].text, /^Hand in .*Into the Hall.* to Marshal Dughan/);
+	assert.equal(five.handin[0].sub, 'For The Hall');
+	const off = run({ on: true, level: 20, floor: 28, minLevel: 18, direct: true, carry: 5, turnins: false });
+	assert.equal(off.here.length + off.handin.length, 0, 'hand-in lines off: ' + JSON.stringify(off));
 });
 
 // #5045 (dasmines): with the setting on, every accept and hand-in made the next poll plan every dungeon in
@@ -169,4 +194,40 @@ emit(r)`,
 test('a quest whose prerequisite is still in the log is no pick-up line, ready or not (#5403, the fork\'s offer rule)', () => {
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: true }).here.length, 0, 'prerequisite under way');
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, inLog: 'ready' }).here.length, 0, 'ready, not handed in');
+});
+
+test('building a nearby quest list does one cold route inline and drains the rest in batches (#5237)', () => {
+	const results = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['HopHopQuest'],
+		login: true,
+		script: `
+stub.world.setLevel(20) -- the offer rule (Lookup.OfferBlock) reads the player's own level
+local D, ns = HopHopQuest.Dungeons
+for i = 1, 20 do
+	local name, v = debug.getupvalue(D.WithKept, i)
+	if name == "ns" then ns = v; break end
+end
+local made = 0
+ns.Nav.EstimateKnown = function() return false end
+ns.TravelCost = function(_, to) made = made + 1; return to.x end
+D.List = function()
+	return { { key = "hall", kind = "dungeon", minLevel = 18, quests = { A = 1, H = 1 } } }
+end
+D.EnemyCapital = function() return false end
+D.PickupPlan = function()
+	local total = 0
+	for x = 1, 6 do
+		total = total + (ns.TravelCost(nil, { map = 1429, x = x, y = 40 }) or 0)
+	end
+	return { take = { { quest = { id = 70, minLevel = 18 }, rec = { id = 70, title = "Into the Hall", minLevel = 18 },
+		giver = { kind = "npc", map = 1429, x = total, y = 40 } } } }
+end
+for i = 1, 5 do
+	made = 0
+	local list = D.TakeNow(20)
+	emit({ made, list[1] and list[1].giver.x or false })
+end`,
+	}).emitted;
+	assert.deepEqual(results, [[1, false], [4, false], [1, false], [0, 21], [0, 21]]);
 });

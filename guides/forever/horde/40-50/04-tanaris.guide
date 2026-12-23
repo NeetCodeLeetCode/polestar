@@ -163,7 +163,7 @@ step Marvon Rivetseeker
 
 step Gahz'ridian ornaments
   zone Tanaris
-  tip Dig up the Gahz'ridian ornaments around the Broken Pillar and north of the Dunemaul Compound.
+  tip Gahz'ridian mounds lie around the Broken Pillar and north of the Dunemaul Compound: when one mound is dug, the next appears nearby, with Quinn's Desert Debris along the desert floor to the west.
   collect 8443 quest 3161.1 @52.3,45.3 map 1446
 
 step The Noxious Lair

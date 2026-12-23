@@ -269,16 +269,18 @@ local function endPoint(e)
 end
 
 -- The entrance of the instance instance key `key` names, as a point
--- { map, x, y, f, name = instance name, key = the instance's key } | nil;
--- `wing`: the door of that wing where the instance has one per wing
--- (Dungeons.EntranceFor: Dire Maul's, #5460). `key` marks the point as an
+-- { map, x, y, f, z?, name = instance name, key = the instance's key } | nil (`z`: the door's floor, where
+-- floors stack there, #6492); `wing`: the door of that wing
+-- where the instance has one per wing (Dungeons.EntranceFor: Dire Maul's, #5460). `key` marks the point as an
 -- instance's way in: Lookup's quest step reads it to say which goals are
 -- inside the dungeon and to put its way in before them.
 local function entranceOf(key, wing)
 	local inst = key and Dungeons.Get(key)
 	local e = inst and Dungeons.EntranceFor(key, wing, true)
 	if not located(e) then return nil end
-	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name, key = key, kind = inst.kind, instanceMap = inst.map }
+	-- `wingName`: the wing that door leads into, for the step's note (#6628: "inside Dire Maul" did not say which).
+	return { map = e.map, x = e.x, y = e.y, f = e.f, z = e.z, name = inst.name, key = key, kind = inst.kind, instanceMap = inst.map,
+		wing = wing, wingName = wing ~= nil and e.wing == wing and Dungeons.WingLabel(wing) or nil }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object

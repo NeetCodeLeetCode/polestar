@@ -554,7 +554,7 @@ local function report(extra)
 		defaultEnabled = HopHopQuest.GetDefault("groupFinder.enabled"),
 		defaultAutoReply = HopHopQuest.GetDefault("groupFinder.autoReply"),
 		loaded = HopHopQuest.GroupFinder.loaded == true,
-		joined = stub.groupfinder.channels.PSGroupFinder ~= nil,
+		joined = HopHopQuest.GroupFinder.Private.Channels.ChannelId() ~= nil,
 		sent = #stub.party.sent,
 		marked = HopHopQuestDB.migrations and HopHopQuestDB.migrations.groupFinderOn or false,
 		storedEnabled = stored(HopHopQuestDB.settings, "enabled") == nil and "none" or stored(HopHopQuestDB.settings, "enabled"),
@@ -614,7 +614,7 @@ fn an_account_saved_before_0_4_6_keeps_group_finder_as_it_had_it_in_every_profil
 		Some(saved),
 		&format!(
 			r#"{GF_REPORT}
-			local joinedAtLogin = stub.groupfinder.channels.PSGroupFinder ~= nil
+			local joinedAtLogin = HopHopQuest.GroupFinder.Private.Channels.ChannelId() ~= nil
 			local kept = {{}}
 			for _, name in ipairs({{ "Untouched", "EnabledOnly", "BothOn", "ExplicitOff" }}) do
 				assert(P.Switch(name))

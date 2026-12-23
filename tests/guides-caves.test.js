@@ -104,6 +104,8 @@ const CASES = [
 		mouth: { map: 1424, x: 27.6, y: 59.6 }, // the mine's south-west mouth
 		tip: /inside the Azurelode Mine, below the hill: go in at its mouth/,
 	},
+	// (Upstream's #6813 and #6837 Deadwood Den case waits for the follow-up that takes their Hyjal guide: ours has no
+	// Barkskin Breakout step.)
 ];
 
 let data;

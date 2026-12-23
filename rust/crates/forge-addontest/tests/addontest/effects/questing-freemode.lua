@@ -87,13 +87,14 @@ return {
 			return log() - before
 		end,
 		-- Boar Hunt as a dungeon's quest (its Dungeons mark, stubbed here), the player at the boars (30,50) and the
-		-- nearest first (which puts it first): alone, Only first in a group puts it after the others; Order normally
-		-- leaves it first. (Fork: the most XP a minute looks ahead, Tour.lua, and takes the gnolls first here.)
+		-- balanced order (which puts it first): alone, Only first in a group puts it after the others; Order normally
+		-- leaves it first. (Fork: the most XP a minute looks ahead, Tour.lua, and takes the gnolls first here; since 0.5.1
+		-- the nearest order has no group tier.)
 		["free.group"] = { prepare = function()
 			dungeons = HopHopQuest.Dungeons
 			HopHopQuest.Dungeons = setmetatable({ QuestMark = function(q) if q == 7002 then return { key = "wailing-caverns" } end end,
 				Get = function(key) return { key = key, name = "Wailing Caverns", kind = "dungeon" } end }, { __index = dungeons })
-			HopHopQuest.Set("free.pick", "near")
+			HopHopQuest.Set("free.pick", "balanced")
 			w.moveTo(9001, 30, 50)
 			on()
 		end, cleanup = function()

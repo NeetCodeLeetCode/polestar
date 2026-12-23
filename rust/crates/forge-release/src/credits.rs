@@ -694,7 +694,7 @@ mod tests {
 		// CDVolvik's target portraits #1012 (0.3.6), IgorMagals's #724 (0.3.7), Caliber's sell and repair
 		// reminders #2344 (0.4.0), petllama's Freedoom Arcade on flights #2228 (0.4.1); HumiD's quest log notices switch
 		// #4112, Swiftfyre's Dungeon Set 2 guides #4248, uNBEx's right-click ping #4503 and AreChen's Free mode prototype
-		// #4104 (0.4.4).
+		// #4104 (0.4.4); hgiacoman's #6888 (0.5.1).
 		let src = read_source(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(SOURCE)).unwrap();
 		let want = [
 			("PRDesrochers", 293),
@@ -707,6 +707,7 @@ mod tests {
 			("Swiftfyre", 4248),
 			("uNBEx", 4503),
 			("AreChen", 4104),
+			("hgiacoman", 6888),
 		]
 		.map(|(n, r)| (n.to_string(), r));
 		assert_eq!(ideas(&src), want, "{:?}", src.ideas);

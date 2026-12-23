@@ -366,3 +366,21 @@ fn every_creature_a_kill_line_counts_gets_its_spawns_marked_1614() {
 	assert_eq!(credited(true), vec![json!([1, 5, 5, [1, 2]])], "the wolves' two spawns and the bears' three");
 	assert_eq!(credited(false), vec![json!([1, 2, 2, [1]])], "a line with no credit list is its target alone");
 }
+
+#[test]
+fn preview_quests_ignores_secret_unit_faction_group() {
+	let out = run(r#"
+		local SECRET, asked = {}, false
+		local origSecret, origFaction = issecretvalue, UnitFactionGroup
+		issecretvalue = function(v)
+			if rawequal(v, SECRET) then asked = true return true end
+			return origSecret and origSecret(v) or false
+		end
+		UnitFactionGroup = function() return SECRET end
+		HopHopQuest.Set("mobMarkers.preview", true)
+		local ok = pcall(open, 1429)
+		UnitFactionGroup = origFaction
+		issecretvalue = origSecret
+		emit({ ok = ok, asked = asked })"#);
+	assert_eq!(out[0], json!({ "ok": true, "asked": true }));
+}

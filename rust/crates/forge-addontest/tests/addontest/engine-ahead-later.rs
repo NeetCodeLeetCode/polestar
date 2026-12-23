@@ -69,14 +69,10 @@ end
 "#;
 
 fn run(script: &str) -> Value {
-	run_with(GUIDES, script)
+	run_with(GUIDES, &["Core/Core.xml"], script)
 }
 
-fn run_with(guides: &str, script: &str) -> Value {
-	run_files(guides, script, &["Core/Core.xml"])
-}
-
-fn run_files(guides: &str, script: &str, files: &[&str]) -> Value {
+fn run_with(guides: &str, files: &[&str], script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
@@ -132,6 +128,7 @@ fn a_later_guides_pick_up_line_whose_accept_is_carried_on_reads_as_any_other() {
 	assert_ne!(carried, GUIDES);
 	let out = run_with(
 		&carried,
+		&["Core/Core.xml"],
 		r#"
 		HopHopQuest.Set("behavior.autoAccept", false)
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
@@ -149,8 +146,9 @@ fn a_later_guides_pick_up_line_whose_accept_is_carried_on_reads_as_any_other() {
 
 #[test]
 fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_stays_and_is_reported() {
-	let out = run_files(
+	let out = run_with(
 		GUIDES,
+		&["Core/Core.xml", "Lookup/Lookup.xml"],
 		r#"
 		HopHopQuest.Set("behavior.autoAccept", false)
 		HopHopQuest.Codex = HopHopQuest.Codex or {}
@@ -167,7 +165,6 @@ fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_sta
 		for _, o in ipairs(E.OfferDisagreements()) do said[#said + 1] = o.quest .. " " .. o.why .. " " .. o.who end
 		emit({ lines = lines(), said = said })
 	"#,
-		&["Core/Core.xml", "Lookup/Lookup.xml"],
 	);
 	assert_eq!(out, json!({ "lines": ["2:1 Take “Kobold Camp Cleanup” from Marshal Dughan: saves a trip back | nil"], "said": ["7 pre guide", "9 pre later guide"] }));
 }
@@ -179,6 +176,7 @@ fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_sta
 fn a_pick_up_the_route_takes_right_there_next_claims_no_trip_saved_3652() {
 	let out = run_with(
 		&GUIDES.replace("map = 1429, x = 60, y = 60", "map = 1429, x = 48.0, y = 42.6"),
+		&["Core/Core.xml"],
 		r#"
 		HopHopQuest.Set("behavior.autoAccept", false)
 		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
@@ -188,6 +186,63 @@ fn a_pick_up_the_route_takes_right_there_next_claims_no_trip_saved_3652() {
 	let lines: Vec<String> = serde_json::from_value(out).unwrap();
 	let take = lines.iter().find(|l| l.starts_with("2:1 ")).expect("Kobold Camp Cleanup's pick-up line");
 	assert!(take.contains("Kobold Camp Cleanup") && !take.contains("saves a trip back"), "{lines:?}");
+}
+
+// FuriousFrank (#6647): walking past a giver, While you're here raised "attempt to index field '?' (a nil value)"
+// in Own.carriedTo. The pick-up line holds the later guide's compiled accept at step Own.NEXT_STEP, a step the
+// loaded guide does not have, and an accept a third guide hands in carries `carriedTo`. The line shows, its keep
+// note (once per step of the loaded guide) left out.
+#[test]
+fn a_pick_up_line_whose_quest_a_third_guide_hands_in_shows_without_an_error_6647() {
+	// Westfall's accept of 9 carried to Redridge, which now hands it in: as the compiler writes it (`carriedTo`).
+	let saldean = r#"{ title = "Saldean", goals = { { t = "turnin", quest = 9, title = "The Killing Fields", npc = 233, npcName = "Farmer Saldean", map = 1436, x = 50, y = 50 } } },"#;
+	let edits = [
+		(
+			r#"map = 1429, x = 48.5, y = 42 },
+			{ t = "accept", quest = 61,"#,
+			r#"map = 1429, x = 48.5, y = 42, carriedTo = "test/redridge" },
+			{ t = "accept", quest = 61,"#
+				.to_string(),
+		),
+		(saldean, String::new()),
+		(r#"steps = { { title = "Dughan", goals = { { t = "accept", quest = 106,"#, format!(r#"steps = {{ {saldean} {{ title = "Dughan", goals = {{ {{ t = "accept", quest = 106,"#)),
+	];
+	let mut guides = GUIDES.to_string();
+	for (from, to) in edits {
+		assert_eq!(guides.matches(from).count(), 1, "{from}");
+		guides = guides.replace(from, &to);
+	}
+	let out = run_with(
+		&guides,
+		&["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"],
+		r#"
+		HopHopQuest.Set("behavior.autoAccept", false)
+		-- Defer the map layers so ROUTE_CHANGED draws the pick-up first (#6810).
+		local combat = HopHopQuest.Compat.InCombat
+		HopHopQuest.Compat.InCombat = function() return true end
+		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
+		HopHopQuest.Compat.InCombat = combat
+		-- The fork's While-here list waits out a fight (Busy rule): it is built on the first poll after it.
+		stub.advance(0.6)
+		for i = 1, 2 do
+			HopHopQuest.Fire("ROUTE_CHANGED")
+			assert(#HopHopQuest.Pins.GetLayer("nav.here") == 2)
+		end
+		local carried = {}
+		for _, v in ipairs(E.GetWhileHereList()) do carried[#carried + 1] = tostring(v.carriedTo) end
+		emit({ lines = lines(), carried = table.concat(carried, " ") })
+	"#,
+	);
+	assert_eq!(
+		out,
+		json!({
+			"lines": [
+				"2:1 Take “Kobold Camp Cleanup” from Marshal Dughan: saves a trip back | nil",
+				"-3:9 Take “The Killing Fields” from Marshal Dughan: saves a trip back | For Westfall, later on your route.",
+			],
+			"carried": "nil nil",
+		})
+	);
 }
 
 // The horizon: a guide starting more than HERE_ABOVE levels over the player is out of reach, said in the debug log

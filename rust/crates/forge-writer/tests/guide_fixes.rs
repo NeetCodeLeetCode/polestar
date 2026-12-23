@@ -204,3 +204,8 @@ fn northshire_abbey_takes_mcbrides_follow_ups_before_brother_paxton() {
 	assert_eq!(first_two(after), first_two(&before), "the two earlier Abbey hand-ins stay where they are");
 	assert_eq!(after.lines().count(), before.lines().count(), "lines move, none is added or dropped");
 }
+
+// Upstream's 0.5.1 tests of the records for #6517 (Supplies and Studies), the Desolace Barrow Den entrance, #6475
+// (Searing Gorge opening walk) and #6748 (Black Shield venom sacs) run on upstream's own leveling seed. Our seed keeps
+// its own leveling guides, which have none of those lines, so the records stay in the data files and their tests wait
+// for the follow-up that takes those guide changes with sim proof.

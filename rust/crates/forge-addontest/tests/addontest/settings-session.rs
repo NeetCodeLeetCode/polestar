@@ -105,7 +105,7 @@ fn num(v: &Value) -> f64 {
 }
 
 #[test]
-fn a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_round_keeps_nothing_more() {
+fn settings_session_action_timing() {
 	let time = run(false);
 	let report = format!("measured {time}");
 	// An empty Lua list reaches JSON as [] or {}.
@@ -117,7 +117,10 @@ fn a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_roun
 		assert!(m <= *ms, "{action}: {m:.3} ms (budget {ms}): {report}");
 	}
 	println!("{report}");
+}
 
+#[test]
+fn settings_session_action_allocations_and_round_growth() {
 	let alloc = run(true);
 	let report = format!("allocated {alloc}");
 	for (action, _, kib) in BUDGETS {

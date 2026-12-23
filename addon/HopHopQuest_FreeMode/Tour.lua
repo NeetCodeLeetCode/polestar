@@ -95,7 +95,7 @@ end
 -- quest stays first. Free.lua calls it for the most XP a minute order only.
 function Tour.Sort(rows, from, last, pin)
 	local top = rows[1]
-	if not (top and top.tier and top.tier < 2) then return rows end
+	if not (top and top.tier == 0) then return rows end -- Order.tierOf: 0 is a quest placed on this continent (upstream 0.5.1 has no level tier)
 	local group, rest = {}, {}
 	for _, r in ipairs(rows) do
 		if r.tier == top.tier then group[#group + 1] = r else rest[#rest + 1] = r end

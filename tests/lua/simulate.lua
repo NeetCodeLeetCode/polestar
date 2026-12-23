@@ -226,6 +226,16 @@ while guard < 4000 do
 			if left() then break end
 			same = E.GetStepIndex() == i and E.GetStepView(i).goals[open.index].status ~= "done"
 		end
+		-- A goto with a height is reached on its floor (Nav.AllowGuideArrival): the floor check waits for the nav
+		-- pack's page of the place (0.5.1), which the client loads over a few frames. The player stands there and polls on.
+		if same and open.t == "goto" and G.steps[i].goals[open.index].z then
+			for _ = 1, 20 do
+				stub.advance(0.6)
+				if left() then break end
+				same = E.GetStepIndex() == i and E.GetStepView(i).goals[open.index].status ~= "done"
+				if not same then break end
+			end
+		end
 		if same then
 			stuck = { step = i, title = view.title, goal = open.index, t = open.t, text = open.text, status = after.goals[open.index].status }
 			break

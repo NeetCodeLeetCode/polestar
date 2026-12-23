@@ -206,7 +206,7 @@ step The central hills
   collect 4589 x10 "Long Elegant Feather"
 
 step Skulk Rock
-  tip The crates of Hinterlands Honey Ripple lie around the abandoned Horde camp at Skulk Rock, among the oozes.
+  tip The crates of Hinterlands Honey Ripple lie around the abandoned Horde camp at Skulk Rock and inside the cave behind it, among the oozes.
   collect 8684 quest 77.1
 
 step OOX-09/HL
