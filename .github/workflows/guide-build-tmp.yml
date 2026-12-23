@@ -1,0 +1,59 @@
+name: Guide build A/B (temporary)
+
+# Compiles the guides twice on the same public data: once with the guide sources the shipped pack was built from,
+# once with next's. The two outputs differ only by the source edits. Not for next: this file leaves with the branch.
+on:
+  push:
+    branches: [hhq-guide-build-tmp]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+          shared-key: ondemand-forge
+          save-if: "false"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: Build forge
+        working-directory: rust
+        run: cargo build --profile quick --locked -p forge
+      - name: Public data
+        uses: ./.github/actions/public-data
+        with:
+          forge: ${{ github.workspace }}/rust/target/quick/forge
+      - name: Compile both sides
+        run: |
+          forge="$GITHUB_WORKSPACE/rust/target/quick/forge"
+          git fetch -q --depth 1 origin 8b258a84df6869747de7a6242bed0a8c36768cc7 || true
+          for side in new old; do
+            if [ "$side" = old ]; then
+              while read -r _ guide; do git show "8b258a84df6869747de7a6242bed0a8c36768cc7:guides/$guide" > "guides/$guide"; done < .github/changed-guides.txt
+            fi
+            "$forge" guide compile --root . --force --format github > "$RUNNER_TEMP/$side.log" 2>&1 || true
+            echo "== $side: $(grep -c '^::error' "$RUNNER_TEMP/$side.log") errors"
+            grep '^::error' "$RUNNER_TEMP/$side.log" | sed 's/^::/  /' | head -20
+            tail -n 5 "$RUNNER_TEMP/$side.log"
+            python3 .github/blocks.py addon .github/changed-guides.txt "$RUNNER_TEMP/blocks/$side"
+          done
+          diff -rq "$RUNNER_TEMP/blocks/old" "$RUNNER_TEMP/blocks/new" | wc -l
+          tar -C "$RUNNER_TEMP/blocks" -c old new | xz -9e > "$RUNNER_TEMP/blocks.txz"
+          ls -l "$RUNNER_TEMP/blocks.txz"; sha256sum "$RUNNER_TEMP/blocks.txz"
+          base64 -w 3000 "$RUNNER_TEMP/blocks.txz" | sed 's/^/B64:/'
