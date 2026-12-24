@@ -7551,7 +7551,7 @@
 				"goal": "objective",
 				"objective": 1
 			},
-			"tip": "Use Smeed's Kodo Kombobulator on an Aged, Dying or Ancient Kodo in the graveyard and walk the tamed kodo back to Smeed. At his camp, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time. Careful: leave the kodo skulls on the ground alone: opening one raises a Kodo Apparition (37-38) that hits hard.",
+			"tip": "Tame an Aged, Dying or Ancient Kodo along the graveyard's northern edge (away from the level 35-37 Carrion Horrors further south) with Smeed's Kodo Kombobulator and walk the tamed kodo back to Smeed. At his camp, talk to the kodo: that counts it and lets you tame the next. Five kodos, one at a time. Careful: leave the kodo skulls on the ground alone: opening one raises a Kodo Apparition (37-38) that hits hard.",
 			"note": "Kodo Roundup: each tamed kodo counts once you talk to it at Smeed's camp; until then the Kombobulator can't tame another (a 5 minute debuff), so the five are one at a time. The tip said only 'five times'. #1458 (Fyurie): the objective is written as the Kombobulator use plus a talk to the tamed kodo at Smeed's camp (5561.1), not a kill, and the tip sits on that goal.",
 			"source": [
 				{
@@ -25053,6 +25053,20 @@
 				}
 			],
 			"issue": 6585
+		},
+		{
+			"id": "1078-retrieval-for-mauren-accept-optional",
+			"faction": "Alliance",
+			"at": {
+				"quest": 1078,
+				"goal": "accept"
+			},
+			"optional": true,
+			"note": "Retrieval for Mauren: the Saltstone Basilisks' Crystalized Scales. The guides mark this quest's work optional and hand it in only when it is complete, so a mandatory accept left it stuck in the log of a player who skipped the scales (upstream 0.5.0.3 lint: a mandatory accept needs a mandatory close).",
+			"source": {
+				"kind": "questie",
+				"ref": "quest 1078: the guide's collect 5675 is optional and turnin 1078 waits for `when complete 1078`"
+			}
 		},
 		{
 			"id": "0503-excelsior-accept-optional",
