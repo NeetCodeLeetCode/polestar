@@ -26,6 +26,10 @@ SCN.rule("no-release-at-target",
 		local p = prev(h)
 		if not (p and p.held and p.arrow and not f.held) then return end
 		if p.step ~= f.step then return end -- the guide moved on
+		-- A line of the step on screen is the guide's own stop, not a line the arrow took (Own.hereFill). The guide reaches
+		-- that step while the poll sleeps (a fight: the held line's step done before it), and the first poll after hands the
+		-- line to the guide, whose arrow leads to the same place.
+		if p.held.step == f.step then return end
 		if f.groupWait then return end -- the group waits on the live step: the arrow goes to what a member needs (group-wait-holds)
 		local q = p.held.quest
 		local ended = q and (S.closed[q] or S.skipped[q] or (S.pressed and S.pressed[q]))

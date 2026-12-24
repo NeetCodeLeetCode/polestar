@@ -63,6 +63,31 @@ fn random_evenings_with_step_looks_and_new_zones_break_no_rule() {
 	hunt.finish();
 }
 
+// A Next click and a new zone in the same poll. The zone's placement kept the step the reorder's record said it showed and
+// dropped the step the player had just looked at (the record learns of a look at its next poll): the look was lost and the
+// reorder's step came on screen. The placement keeps the step on screen, the player's own look first (Own.resetView). This
+// is the start of seed 28 of the long set (SCENARIO_SCALE 3).
+#[test]
+fn a_next_and_a_new_zone_in_the_same_poll_keep_the_players_look() {
+	let events = r#"{
+		{ at = 2, kind = "zone" },
+		{ at = 48, kind = "next" },
+		{ at = 48, kind = "zone" },
+	}"#;
+	let p = played(&reorder_line_guide(), REORDER_AND_LINES, &format!("events = {events}, seed = 28"), 80);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
+// The arrow holds a work line, a fight stops its polls, and the guide reaches the line's step in that time. The first poll
+// after the fight hands the line to the guide, whose arrow leads to the same place: that is no release the rule
+// no-release-at-target counts (the line is a stop of the step on screen). This is seed 755 of the long set (SCENARIO_SCALE 3).
+#[test]
+fn a_held_line_whose_step_the_guide_reaches_in_a_fight_goes_to_the_guide_quietly() {
+	let kinds = r#"{ "next", "prev", "zone", "zone", "stand", "fight", "skip" }"#;
+	let p = played(&reorder_line_guide(), REORDER_AND_LINES, &format!("events = SCN.fuzz(755, {{ count = 30, seconds = 720, kinds = {kinds} }}), seed = 755"), 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
 // The arrow holds a work line, then the guide's next stops come to include that same line (the reorder shows its step). A
 // stop the guide owns never starts a path, so it has no score; that was read as a detour over the seconds limit and the
 // arrow let go 53 yd from the camp while the player fought in it. The line stays while its leg fits. This is seed 514 of

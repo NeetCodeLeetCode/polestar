@@ -27655,8 +27655,9 @@ end
 -- evaluation drops it if it is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
 function Own.resetView(keepHeld)
 	local st = guide and Own.orderStates[guide]
-	-- The step on screen stays whoever chose it: the reorder's (its record) or the player's own look (Next, Prev, Goto).
-	local held = keepHeld and ((st and st.pin) or pin)
+	-- The step on screen stays whoever chose it: the reorder's (its record) or the player's own look (Next, Prev, Goto). The
+	-- view is the fact: a look the player just pressed is in it, and the record learns of it at its next poll.
+	local held = keepHeld and (pin or (st and st.pin))
 	if held then
 		Own.view(held)
 	else
