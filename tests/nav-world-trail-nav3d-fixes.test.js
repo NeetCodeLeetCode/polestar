@@ -10,12 +10,13 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const { runAddon, tocFiles, ROOT } = require('./helpers/lua');
+const { runAddon, tocFiles } = require('./helpers/lua');
+const { needs, readData } = require('./helpers/data');
 
-const frames = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/forever/map-frames.json'), 'utf8'));
-const zones = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/forever/zones.json'), 'utf8'));
+const skip = needs('map-frames.json', 'zones.json');
+const frames = readData('map-frames.json');
+const zones = readData('zones.json');
 
 function toLua(v) {
 	if (v == null) return 'nil';
@@ -174,7 +175,7 @@ ${script}`,
 	}).emitted;
 }
 
-test('1 & 3 & 6 (EK format-6): long walk Chaikin progress mapping, Wetlands parallel steering, and Booty Bay docks', () => {
+test('1 & 3 & 6 (EK format-6): long walk Chaikin progress mapping, Wetlands parallel steering, and Booty Bay docks', { skip }, () => {
 	const [res1, res3, res6] = runFullTrail(['HopHopQuest_Nav_EK'], `
 		-- === Case 1: Dun Morogh long winding walk (Chaikin shortening > 15 yd) ===
 		N.Unhold(); N.ClearTarget(); stub.advance(1)
@@ -324,7 +325,7 @@ test('1 & 3 & 6 (EK format-6): long walk Chaikin progress mapping, Wetlands para
 	assert.ok(typeof res6.swimStaleZ === 'number' && res6.swimStaleZ < 1, `swimmer with stale dry seed should find water (~ -0.95), got ${res6.swimStaleZ}`);
 });
 
-test('2 & 4 (Kalimdor format-6): Thunder Bluff spiral ramp floor anchor and Valley of Bones cliff drop', () => {
+test('2 & 4 (Kalimdor format-6): Thunder Bluff spiral ramp floor anchor and Valley of Bones cliff drop', { skip }, () => {
 	const [res2, res4] = runFullTrail(['HopHopQuest_Nav_Kalimdor'], `
 		-- === Case 2: Thunder Bluff descending spiral ramp ===
 		N.Unhold(); N.ClearTarget(); stub.advance(1)
@@ -424,7 +425,7 @@ test('2 & 4 (Kalimdor format-6): Thunder Bluff spiral ramp floor anchor and Vall
 	assert.equal(res4.floatingCount, 0, `found ${res4.floatingCount} beads floating >12 yd above cliff drop ground: ${JSON.stringify(res4.worstFloat)}`);
 });
 
-test('5. Active lift legs are excluded from GroundTrail geometry so no flat line paints across Undercity shaft', () => {
+test('5. Active lift legs are excluded from GroundTrail geometry so no flat line paints across Undercity shaft', { skip }, () => {
 	const [out] = runSmall(`
 		HopHopQuest.Set("nav.worldTrail", true)
 		HopHopQuest.Set("nav.worldTrailIndoors", true)
@@ -454,7 +455,7 @@ test('5. Active lift legs are excluded from GroundTrail geometry so no flat line
 	assert.equal(out.wholeCount, 2, `wholeRoute should keep approach and departure walks while skipping the lift, got ${out.wholeCount}`);
 });
 
-test('7. Render.Probe guards nil player position without throwing arithmetic error', () => {
+test('7. Render.Probe guards nil player position without throwing arithmetic error', { skip }, () => {
 	const [out] = runSmall(`
 		W.pin = { uiMapID = 1, position = { x = 0.5, y = 1.0 } }
 		W.marker = true
@@ -476,7 +477,7 @@ test('7. Render.Probe guards nil player position without throwing arithmetic err
 	assert.equal(out.ok, true, `Render.Probe threw on nil player position: ${out.err}`);
 });
 
-test('8. Drop boundaries survive Chaikin smoothing and ribbon/chevron styles render without crossing drop gaps', () => {
+test('8. Drop boundaries survive Chaikin smoothing and ribbon/chevron styles render without crossing drop gaps', { skip }, () => {
 	const [out] = runSmall(`
 		local geom = {
 			legs = {

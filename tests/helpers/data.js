@@ -14,4 +14,10 @@ function needs(...files) {
 	return missing.length ? `reference data not built: data/forever has no ${missing.join(', ')} (forge data build)` : false;
 }
 
-module.exports = { DATA, needs };
+// The parsed data/forever file, or {} when it is not built: a test file that reads
+// it while it loads still loads, and its tests skip with needs().
+function readData(file) {
+	return needs(file) ? {} : JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
+}
+
+module.exports = { DATA, needs, readData };
