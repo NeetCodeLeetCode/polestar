@@ -22,13 +22,16 @@ const put = (root, rel, text) => {
 const g = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8' }).trim();
 
 // pin: 'good' pins the fake zip's real hash, 'none' leaves the pin file without a line, 'wrong' pins another hash.
-function build(number, pin = 'good') {
+// credit: a name the fixture's credits page lists beside "Ana" ("Ben" is on its exclude list).
+function build(number, pin = 'good', credit = 'Cy') {
 	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rename-zip-'));
 		const repo = path.join(tmp, 'repo');
 	fs.mkdirSync(repo);
 	g(repo, 'init', '-q', '-b', 'next');
 	put(repo, 'addon/HopHopQuest/HopHopQuest.toc', '## Version: 1.2.3\n## X-Build: dev\n## X-Build-Number: dev\nCore.lua\n');
 	put(repo, 'addon/HopHopQuest/Core.lua', 'x = 1\n');
+	put(repo, 'addon/HopHopQuest/Core/Credits.lua', `supporters = { "Ana", "${credit}" }\n`);
+	put(repo, 'data/credits.json', '{ "exclude": ["Ben"] }\n');
 	put(repo, 'LICENSE', 'the licence\n');
 	put(repo, 'LICENSE-EXCEPTION.md', 'the permissions\n');
 	g(repo, 'add', '-A');
@@ -71,6 +74,10 @@ test('build-zip: a build number goes into the TOC and the zip name, and none lea
 	assert.match(plain.file, /^HopHopQuest-AddOns-next-[0-9a-f]{7,}\.zip$/);
 	assert.match(fs.readFileSync(path.join(plain.unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /^## X-Build-Number: dev$/m);
 	assert.throws(() => build('2x4'));
+});
+
+test('build-zip: a credits page that lists a name of the exclude list stops the build', { skip }, () => {
+	assert.throws(() => build('', 'good', 'Ben'), /the credits page lists an excluded name/);
 });
 
 test('build-zip: a release zip without a pinned checksum or with another one stops the build', { skip }, () => {

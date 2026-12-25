@@ -33,6 +33,9 @@ rm -rf "$WORK/tree/HopHopQuest_Skin_Example" "$WORK/tree/README.md"
 for licence in LICENSE LICENSE-EXCEPTION.md; do
 	git show "$REF:$licence" > "$WORK/tree/HopHopQuest/$licence" || die "no $licence at $REF"
 done
+# The credits page lists nobody of the exclude list (data/credits.json): an upstream merge can bring a name back.
+git show "$REF:data/credits.json" > "$WORK/credits.json" || die "no data/credits.json at $REF"
+node "$TOOLS_DIR/fork/credits-exclude.js" "$WORK/tree/HopHopQuest/Core/Credits.lua" "$WORK/credits.json" || die "the credits page lists an excluded name at $REF"
 VERSION="$(version_of "$WORK/tree/HopHopQuest/HopHopQuest.toc")"
 [ -n "$VERSION" ] || die "no '## Version:' line in HopHopQuest.toc at $REF"
 sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"

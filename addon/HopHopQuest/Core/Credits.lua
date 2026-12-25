@@ -156,7 +156,6 @@ ns.Credits = {
 		{ name = "AlverezYari", prs = 4 },
 		{ name = "shatteredeagle", prs = 4 },
 		{ name = "JohnCBurden", prs = 4 },
-		{ name = "NeetCodeLeetCode", prs = 4 },
 		{ name = "julen92", prs = 3 },
 		{ name = "stroexd", prs = 3 },
 		{ name = "codyharris91", prs = 3 },
