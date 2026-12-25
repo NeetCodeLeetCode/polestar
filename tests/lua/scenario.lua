@@ -126,6 +126,20 @@ local function sample(S)
 			end
 		end
 	end
+	-- The On the way lines the group waits for (Engine.PartyLineGoals): who the wait names for each with their count,
+	-- and whether the party panel's row of that member says it (Party.Roster's needs).
+	for _, goal in ipairs(E.PartyLineGoals and E.PartyLineGoals() or {}) do
+		local P, rows = HopHopQuest.Party, {}
+		for _, row in ipairs(P.Roster()) do rows[row.name] = row end
+		for _, who in ipairs(P.Waiting(goal) or {}) do
+			local said = false
+			for _, n in ipairs(rows[who.name] and rows[who.name].needs or {}) do
+				if n.cur == who.cur and n.max == who.max then said = true end
+			end
+			f.lineWaits = f.lineWaits or {}
+			f.lineWaits[#f.lineWaits + 1] = { name = who.name, quest = goal.quest, said = said }
+		end
+	end
 	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
 	-- "reroute"), the On the way toast, the trip the arrow leads, and who started the newest trip (the Course's log:
 	-- "trip" is a trip by itself, "player" one the player chose).
@@ -821,6 +835,7 @@ function SCN.play(o)
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.groupWait then stats.groupWait = (stats.groupWait or 0) + 1 end
 		if f.partyRoute then stats.partyRoute = (stats.partyRoute or 0) + 1 end
+		if f.lineWaits then stats.lineNeeds = (stats.lineNeeds or 0) + 1 end
 		if f.followGuide and f.guide == f.followGuide then stats.followed = (stats.followed or 0) + 1 end
 		for _, r in ipairs(f.rows or {}) do
 			if r.party then stats.partyRows = (stats.partyRows or 0) + 1 end

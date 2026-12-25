@@ -11197,6 +11197,22 @@ function Engine.PartyLineGoals()
 	for i, w in ipairs(Own.partyLineWaits() or NONE) do out[i] = w.goal end
 	return out
 end
+
+-- The same lines as the goals of their steps' views (Engine.GetStepView's), for the party panel to say what a member
+-- still needs of them (Party.Roster). `but`: a step to leave out, the one whose view the caller reads already.
+function Engine.PartyLineViews(but)
+	local out = {}
+	for _, w in ipairs(Own.partyLineWaits() or NONE) do
+		local view = w.s ~= but and Engine.GetStepView(w.s, true)
+		for _, goal in ipairs(view and view.goals or NONE) do
+			if goal.index == w.g then
+				out[#out + 1] = goal
+				break
+			end
+		end
+	end
+	return out
+end
 Own.PARTY_ROUTE = "the party keeps one route: a party member is nearby" -- Quests/PartyRoute.lua, the planners' reason
 
 -- The arrow while the group waits: once every goal of step s is done for the

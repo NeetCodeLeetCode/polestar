@@ -163,6 +163,17 @@ fn the_on_the_way_rows_say_what_the_party_says() {
 	assert!(p.stats["partyRows"].as_u64().unwrap_or(0) > 0, "no row ever carried the party's counts: {}", p.stats);
 }
 
+// The party panel says what the wait is for (rule `party-panel-says-the-wait`). The group waits for Ana on the wolves, a
+// line of a later step, and the party line says "Waiting on Ana". Before, her row read only the live step's goals, so it
+// said nothing of the wolves. Now her row says the count of every line the group waits for (Engine.PartyLineViews).
+#[test]
+fn the_party_panel_says_what_a_member_needs_of_the_work_the_arrow_took() {
+	let p = played(&party_guide(), AUTOPILOT_ON, ANA_WOLVES, 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	let said = p.stats["lineNeeds"].as_u64().unwrap_or(0);
+	assert!(said > 50, "the group never waited for Ana on the wolves: {said} frames, {}", p.stats);
+}
+
 // The party link (Quests/PartyLink.lua, fork.partyLink): the player's guide follows Ana's. Another guide of hers comes
 // in the middle of a fight, so it opens only once the fight is over; the player then opens the way guide by hand, and
 // Ana saying her place again does not take that pick away. The rule party-follow-waits checks it on every frame.

@@ -2558,9 +2558,9 @@ function Party.Who(key) return memberWho(key) end
 ---------------------------------------------------------------------------
 
 -- What member m still needs of step view `view`'s objectives:
--- { { what, cur, max }, ... } in the step's order.
-local function stepNeeds(m, view)
-	local out = {}
+-- { { what, cur, max }, ... } in the step's order, added to `out` when given.
+local function stepNeeds(m, view, out)
+	out = out or {}
 	for _, goal in ipairs(view and view.goals or {}) do
 		local counts = goal.quest and goal.oi and goal.status ~= "skipped" and m.quests[goal.quest]
 		local line = counts and ns.Engine.ObjectiveLine(goal)
@@ -2573,8 +2573,9 @@ end
 -- One row per party member who has spoken HopHopQuest, in party order: { name,
 -- unit, class (file), level, xp (percent), hophopquest (true), offline, dead,
 -- far, step (their step's title on your guide), otherGuide, needs
--- (stepNeeds of your live step), rest (Boosted Rest: seconds left, true on
--- without an end, nil off or not sent) }. Empty without one.
+-- (stepNeeds of your live step, then of the On the way lines the group
+-- waits for: Engine.PartyLineViews), rest (Boosted Rest: seconds left, true
+-- on without an end, nil off or not sent) }. Empty without one.
 function Party.Roster()
 	local out = {}
 	if not grouped() then return out end
@@ -2582,6 +2583,8 @@ function Party.Roster()
 	local g = E and E.GetGuide and E.GetGuide()
 	local live = E and E.GetLiveStep and E.GetLiveStep()
 	local view = live and E.GetStepView(live, true)
+	-- The On the way lines the group waits for: the wait names the member ("Waiting on Ana"), so their row says what of.
+	local lines = { goals = E and E.PartyLineViews and E.PartyLineViews(live) or {} }
 	local mine = Party.MyPos() or {}
 	local n = subgroupCount()
 	for i = 1, n do
@@ -2610,7 +2613,7 @@ function Party.Roster()
 				elseif p then
 					row.otherGuide = true
 				end
-				row.needs = stepNeeds(m, view)
+				row.needs = stepNeeds(m, lines, stepNeeds(m, view))
 				-- Boosted Rest: seconds left now, or true (on, no end given).
 				local r = m.rest
 				if r and r.left == true then
