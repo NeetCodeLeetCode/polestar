@@ -502,6 +502,18 @@ SCN.rule("party-rows-say-the-party",
 		end
 	end)
 
+-- The party panel says what the wait is for: a member the group waits for on a line the arrow took has that count in
+-- their row (Party.Roster's needs read Engine.PartyLineViews), as a member the live step waits for has.
+SCN.rule("party-panel-says-the-wait",
+	"a party member the group waits for on an On the way line has that line's count in their row of the party panel",
+	function(f)
+		for _, w in ipairs(f.lineWaits or {}) do
+			if not w.said then
+				return ("the group waits for %s on quest %s, a line the arrow took, and their row of the party panel does not say what they need"):format(w.name, tostring(w.quest))
+			end
+		end
+	end)
+
 -- The party link (Quests/PartyLink.lua, fork.partyLink): a player whose guide follows a party member's never has it
 -- switched in a fight, dead or on a flight, and a guide the player opens by hand holds until that member's guide
 -- changes. A switch to the member's guide while busy, or away from the player's pick while the member's stayed, breaks.
