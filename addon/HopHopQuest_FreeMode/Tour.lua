@@ -6,11 +6,12 @@
 -- MARGIN seconds. Walking is the straight-line estimate Free.lua ranks with (ns.DirectTravelCost); the real
 -- route to the first quest is the Engine's.
 --
---   Tour.Order(rows, from, last, handSeconds) -> rows in the order that plays out | nil
+--   Tour.Order(rows, from, last, handSeconds, bar) -> rows in the order that plays out | nil
 --     rows: the quests of one tier, the rate's order, each { quest, xp, effort, ready, place, endp }
 --           (place: its next stop; endp: where it is handed in, nil when ready or unknown)
 --     from: the player's point; last: the quest that was first in the last plan (it keeps its place unless
---     another saves more than HOLD seconds); handSeconds: the work of a hand-in.
+--     another saves more than HOLD seconds); handSeconds: the work of a hand-in; bar: the quests that do not
+--     come first now (Turn.lua), a set by quest.
 
 local ns = HopHopQuest
 
@@ -76,13 +77,16 @@ local function playOut(rows, first, from, hand, memo)
 	return cost, seq
 end
 
-function Tour.Order(rows, from, last, hand)
+function Tour.Order(rows, from, last, hand, bar)
 	if not from or #rows < 2 then return nil end
 	local memo, costs, seqs, bestRow, best = {}, {}, {}, nil, nil
 	for i = 1, min(#rows, CANDIDATES) do
-		local c, seq = playOut(rows, rows[i], from, hand, memo)
-		costs[rows[i]], seqs[rows[i]] = c, seq
-		if not best or c < best then bestRow, best = rows[i], c end
+		-- A barred quest is no candidate for first (the rate's own first quest always is: Order.Sort put it there).
+		if i == 1 or not (bar and bar[rows[i].quest]) then
+			local c, seq = playOut(rows, rows[i], from, hand, memo)
+			costs[rows[i]], seqs[rows[i]] = c, seq
+			if not best or c < best then bestRow, best = rows[i], c end
+		end
 	end
 	if costs[rows[1]] - best <= MARGIN then bestRow, best = rows[1], costs[rows[1]] end
 	for r, c in pairs(costs) do
@@ -93,14 +97,14 @@ end
 
 -- The rows Order.Sort ordered, with the first tier's quests in the order that plays out (Tour.Order); the pinned
 -- quest stays first. Free.lua calls it for the most XP a minute order only.
-function Tour.Sort(rows, from, last, pin)
+function Tour.Sort(rows, from, last, pin, bar)
 	local top = rows[1]
 	if not (top and top.tier == 0) then return rows end -- Order.tierOf: 0 is a quest placed on this continent (upstream 0.5.1 has no level tier)
 	local group, rest = {}, {}
 	for _, r in ipairs(rows) do
 		if r.tier == top.tier then group[#group + 1] = r else rest[#rest + 1] = r end
 	end
-	local looked = Tour.Order(group, from, last, ns.FreeOrder.EFFORT.ready)
+	local looked = Tour.Order(group, from, last, ns.FreeOrder.EFFORT.ready, bar)
 	if not looked then return rows end
 	for _, r in ipairs(rest) do looked[#looked + 1] = r end
 	if pin then

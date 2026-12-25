@@ -127,6 +127,12 @@ fn run(script: &str) -> Vec<Value> {
 	run_with(script, &Opts::default())
 }
 
+// With every file of the addon: the walks are the walking planner's seconds, as in a player's client and in the
+// scenarios (the Lookup files alone measure straight lines).
+fn run_whole(script: &str) -> Vec<Value> {
+	run_with(script, &Opts { files: None, ..Opts::default() })
+}
+
 fn strs(v: &Value) -> Vec<String> {
 	v.as_array().unwrap().iter().map(|s| text(s).to_string()).collect()
 }
@@ -909,6 +915,129 @@ emit({{ first = first, after = live() }})
 		&Opts::default(),
 	);
 	assert_eq!(text(&out[0]["after"]), text(&out[0]["first"]));
+}
+
+// Balanced's cost for leaving quests behind (Order.BALANCED `leave`) is for a quest the trip really leaves. From
+// 41.2,42.7 Marshal Hale (Lurkers in the Marsh, finished) is 46 s away and the Field Rats (Rat Problem, open) 31 s, 14 s
+// short of Hale on the same walk: the rats are beside the stop, so the hand-in costs nothing more and stays first.
+// Counted as left (`beside` below zero, as it was), the hand-in cost four times its walk on this stretch only, and the
+// arrow went hand-in, rats, hand-in within 12 s (scenario_free seeds 71, 124, 629, 633, 636).
+// The Hill Boars 400 yd west of Hale are not beside him: from 33,47 the hand-in still pays for leaving Boar Hunt.
+#[test]
+fn balanced_charges_no_leaving_for_a_quest_right_beside_the_stop() {
+	let script = |at: &str, other: u32, set: &str| {
+		run_whole(&format!(
+			r#"
+w.moveTo(9001, {at})
+HopHopQuest.Set("free.pick", "balanced")
+take(7003, {other})
+w.finish(7003)
+stub.advance(1)
+assert(F.Start())
+stub.advance(1)
+{set}
+F.Plan(true)
+stub.advance(1)
+local rows, leave = F.Route(), {{}}
+for _, r in ipairs(rows) do leave[r.title] = r.bal.leave end
+emit({{ first = rows[1].title, leave = leave }})
+"#
+		))
+	};
+	let was = script("41.2, 42.7", 7006, "HopHopQuest.FreeOrder.BALANCED.beside = -1");
+	assert_eq!(text(&was[0]["first"]), "Rat Problem", "the case: counted as left, the hand-in waited");
+	assert!(was[0]["leave"]["Lurkers in the Marsh"].as_f64().unwrap() > 0.0, "{was:?}");
+	let now = script("41.2, 42.7", 7006, "");
+	assert_eq!(text(&now[0]["first"]), "Lurkers in the Marsh", "{now:?}");
+	assert_eq!(now[0]["leave"]["Lurkers in the Marsh"].as_f64(), Some(0.0), "{now:?}");
+	let left = script("33, 47", 7002, "");
+	assert!(left[0]["leave"]["Lurkers in the Marsh"].as_f64().unwrap() > 0.0, "a quest 400 yd from the stop is left: {left:?}");
+}
+
+// The turn rule (HopHopQuest_FreeMode/Turn.lua): on one walk the arrow does not go back to a quest it turned away
+// from. The walk of the test above, with the old cost back so the score steps twice: at 38.3,39.6 the hand-in is
+// first; 85 yd on the rats come within 45 s and take the arrow; 84 yd on the hand-in is within 45 s too and scores
+// 60% higher. The rule keeps the rats first; without it the arrow went back to the hand-in.
+const TURN_WALK: &str = r#"
+w.moveTo(9001, 38.3, 39.6)
+HopHopQuest.Set("free.pick", "balanced")
+take(7003, 7006)
+w.finish(7003)
+stub.advance(1)
+assert(F.Start())
+stub.advance(1)
+HopHopQuest.FreeOrder.BALANCED.beside = -1
+local function barred()
+	local out = {}
+	for q in pairs(HopHopQuest.FreeTurn.Barred() or {}) do out[#out + 1] = q end
+	return out
+end
+local seen = { F.Route()[1].title }
+local function walk(x, y)
+	w.moveTo(9001, x, y)
+	stub.advance(3)
+	seen[#seen + 1] = F.Route()[1].title
+end
+"#;
+
+#[test]
+fn the_arrow_does_not_go_back_to_a_quest_it_turned_away_from_on_one_walk() {
+	let script = |set: &str| run_whole(&format!("{TURN_WALK}{set}\nwalk(41.2, 42.7)\nwalk(43.5, 46.2)\nemit({{ seen = seen, barred = barred(), why = F.Why() }})"));
+	let was = script("HopHopQuest.FreeTurn.Barred = function() end");
+	assert_eq!(strs(&was[0]["seen"]), ["Lurkers in the Marsh", "Rat Problem", "Lurkers in the Marsh"], "the case: A, B, A on one walk");
+	let now = script("");
+	assert_eq!(strs(&now[0]["seen"]), ["Lurkers in the Marsh", "Rat Problem", "Rat Problem"]);
+	assert_eq!(now[0]["barred"], json!([7003]));
+	// The why line gives a reason that holds for the quest kept: it is the nearer one (alone, "kept while you walk").
+	assert_eq!(text(&now[0]["why"]), "Why Rat Problem first: nearest");
+}
+
+// What ends a turn's hold: the player walks away from the quest the arrow leads to (Course.Reach.DEVIATE yards past
+// the nearest they came), the quest log changes, or the player plans by hand (a pin, Recalibrate, a setting).
+#[test]
+fn a_turn_is_held_until_the_player_walks_away_the_log_changes_or_the_player_chooses() {
+	let script =
+		|then: &str| run_whole(&format!("{TURN_WALK}walk(41.2, 42.7)\nwalk(43.5, 46.2)\nlocal held = #barred()\n{then}\nemit({{ held = held, after = #barred(), first = F.Route()[1].title }})"));
+	// 91 yd from the rats at the nearest; back at 38,40 the player is 256 yd from them.
+	let away = script("walk(40.7, 43)\nwalk(38, 40)");
+	assert_eq!((away[0]["held"].as_u64(), away[0]["after"].as_u64()), (Some(1), Some(0)), "{away:?}");
+	// On toward the rats nothing ends it.
+	let on = script("walk(44.7, 48.1)");
+	assert_eq!((on[0]["after"].as_u64(), text(&on[0]["first"])), (Some(1), "Rat Problem"), "{on:?}");
+	let log = script("w.progress(7006, 1, 5)\nstub.advance(1)");
+	assert_eq!(log[0]["after"].as_u64(), Some(0), "{log:?}");
+	let chosen = script("F.Plan(true)\nstub.advance(1)");
+	assert_eq!((chosen[0]["after"].as_u64(), text(&chosen[0]["first"])), (Some(0), "Lurkers in the Marsh"), "{chosen:?}");
+}
+
+// A barred quest is no first quest for the pick (Order.Sort) nor for the look-ahead (Tour.Order). The orders of
+// the look-ahead test above: the rate alone puts Eastern Order first, the look-ahead the western pair.
+#[test]
+fn a_barred_quest_comes_first_in_neither_the_pick_nor_the_look_ahead() {
+	let pack = TOUR_PACK.with(|p| p.stub_lua.clone());
+	let out = run_pack(
+		&pack,
+		&format!(
+			r#"{TOUR_HELPERS}
+takeOrders()
+HopHopQuest.Set("free.pick", "xp")
+assert(F.Start())
+stub.advance(1)
+local Order, Tour, direct, from = HopHopQuest.FreeOrder, HopHopQuest.FreeTour, HopHopQuest.DirectTravelCost, HopHopQuest.PlayerPoint()
+local function rows() local out = {{}} for i, r in ipairs(F.Route()) do out[i] = r end return out end
+local rate = Order.Sort(rows(), "xp", nil, nil, direct)[1].title
+local rateBarred = Order.Sort(rows(), "xp", nil, nil, direct, {{ [7201] = true }})[1].title
+local ahead = Tour.Sort(Order.Sort(rows(), "xp", nil, nil, direct), from)[1].title
+local aheadBarred = Tour.Sort(Order.Sort(rows(), "xp", nil, nil, direct), from, nil, nil, {{ [7202] = true, [7203] = true }})[1].title
+emit({{ rate = rate, rateBarred = rateBarred, ahead = ahead, aheadBarred = aheadBarred }})
+"#
+		),
+		&Opts::default(),
+	);
+	assert_eq!(text(&out[0]["rate"]), "Eastern Order");
+	assert_ne!(text(&out[0]["rateBarred"]), "Eastern Order");
+	assert_ne!(text(&out[0]["ahead"]), "Eastern Order");
+	assert_eq!(text(&out[0]["aheadBarred"]), "Eastern Order");
 }
 
 #[test]

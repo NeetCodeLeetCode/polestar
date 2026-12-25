@@ -69,6 +69,42 @@ fn a_pin_on_a_quest_at_the_same_place_moves_the_arrows_quest_and_the_arrow_log()
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 }
 
+// The walk of the random evenings 71, 124, 629, 633 and 636 (balanced): Lurkers in the Marsh is finished and first, its
+// hand-in at Marshal Hale; Rat Problem comes into the log, its rats 14 s short of Hale on the way. Balanced charged the
+// hand-in for leaving the rats while only they were within 45 s of the player, and nothing once Hale was too, so the
+// arrow went hand-in, rats, hand-in in 12 s (no-flip-flop). The rats are beside the stop, not left (Order.lua `beside`).
+const PAST_THE_RATS: &str = r#"HopHopQuest.Set("free.pick", "balanced")
+HopHopQuest.Set("free.hints", false)
+stub.world.moveTo(9001, 33, 34)
+take(7003)
+stub.world.finish(7003)
+stub.fire("QUEST_LOG_UPDATE")
+assert(F.Start())
+stub.advance(1)
+take(7006)
+"#;
+
+#[test]
+fn a_hand_in_just_past_an_open_quest_keeps_the_arrow_on_the_way_there() {
+	let p = played_in(&Scene::free(), PAST_THE_RATS, "events = {}, byQuest = true", 400);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["closed"].as_array().map(|a| a.len()), Some(2), "both quests were handed in: {}", p.stats);
+	assert_eq!(p.stats["closed"].as_array().unwrap().first(), Some(&json!(7003)), "the hand-in the arrow set out for came first: {}", p.stats);
+}
+
+// The same walk with the old cost back (`beside` below zero), so the score steps twice within 12 s. The turn rule
+// (Turn.lua) keeps the one turn: the arrow goes to the rats and stays there until their work is done.
+#[test]
+fn a_score_that_steps_twice_on_one_walk_turns_the_arrow_once() {
+	let setup = format!("{PAST_THE_RATS}HopHopQuest.FreeOrder.BALANCED.beside = -1\n");
+	let p = played_in(&Scene::free(), &setup, "events = {}, byQuest = true", 400);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["closed"].as_array().unwrap().first(), Some(&json!(7006)), "the rats the arrow turned to came first: {}", p.stats);
+	let off = format!("{setup}HopHopQuest.FreeTurn.Barred = function() end\n");
+	let was = played_in(&Scene::free(), &off, "events = {}, byQuest = true", 400);
+	assert!(was.broke.iter().any(|b| b.starts_with("no-flip-flop")), "the case: without the rule the arrow went A, B, A: {:?}", was.broke);
+}
+
 // Random evenings: pins, left out quests, new quests from the board, a switch of the order, fights and walks, in each order.
 #[test]
 fn random_evenings_in_free_mode_break_no_rule() {

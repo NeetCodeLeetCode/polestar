@@ -876,9 +876,11 @@ function Free.Steps(from)
 	end
 	fillWorth(rows, skipped)
 	local rule = pick()
-	rows = Order.Sort(rows, rule, f.pin, lastFirst, direct)
+	-- The fork's turn rule (Turn.lua): a quest the arrow turned away from on this walk does not come first again.
+	local bar = ns.FreeTurn and ns.FreeTurn.Barred()
+	rows = Order.Sort(rows, rule, f.pin, lastFirst, direct, bar)
 	-- The fork's look-ahead (Tour.lua) weighs XP: at the level cap the order is the rewards' (Free.Maxed), so it stays out.
-	if rule == "xp" and ns.FreeTour and not Free.Maxed() then rows = ns.FreeTour.Sort(rows, from, lastFirst, f.pin) end
+	if rule == "xp" and ns.FreeTour and not Free.Maxed() then rows = ns.FreeTour.Sort(rows, from, lastFirst, f.pin, bar) end
 	-- Quests done at one place, one stop (#5078); the first quest stays first.
 	local stops
 	rows, stops = Order.Stops(rows, direct)
@@ -981,9 +983,12 @@ end
 function Free.Build()
 	local C = Codex()
 	if not (C and C.Load()) then return nil, "missing" end
+	local Turn = ns.FreeTurn -- the fork's turn rule: told what each plan reads and which quest it puts first
+	if Turn then Turn.Before(Free.Reads(), lastRows) end
 	local steps, info = Free.Steps()
 	lastFirst, lastWhy = info.first, info.why
 	lastRows, lastInfo = info.rows, info
+	if Turn then Turn.After(lastRows) end
 	plannedAt = playerWorld()
 	-- `reorders`: each plan orders the steps anew and says which are skipped (Engine checkShape).
 	local def = { title = L["Free mode"], steps = steps, category = "Lookup", reorders = true, followsLog = true, skipped = info.skipped }
@@ -1042,6 +1047,7 @@ local function signature()
 	end
 	return concat(parts, ",")
 end
+Free.Reads = signature -- for the fork's turn rule (Turn.lua, asked by Free.Build)
 
 -- The quests in Free mode's order for the page. While it is on, the plan the
 -- arrow follows; else the plan Start would make, kept while what a plan
@@ -1160,6 +1166,7 @@ function Free.Plan(force)
 		if not force then return end
 	end
 	if not force and planned == signature() and not movedFar() then return end
+	if force and ns.FreeTurn then ns.FreeTurn.Reset() end -- the player's own choice: every quest may come first again
 	rebuild()
 end
 

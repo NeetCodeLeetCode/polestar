@@ -350,6 +350,8 @@ mod fork_flags;
 mod free_mode;
 #[path = "free-mode-menu.rs"]
 mod free_mode_menu;
+#[path = "free-pick-sim.rs"]
+mod free_pick_sim;
 mod gamepad;
 #[path = "gamepad-ui.rs"]
 mod gamepad_ui;

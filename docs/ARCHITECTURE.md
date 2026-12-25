@@ -10607,7 +10607,10 @@ HopHopQuest.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) 
   made and 0.25 for an NPC on the way that takes 2+ finished quests; a
   finished quest's stop counts every finished quest that NPC takes; while
   another open quest is within 45 s, a stop further than that also costs 4
-  times its walk (the way back); and while open quests remain within 150 s,
+  times its walk (the way back), unless every such quest is within 45 s of
+  the stop itself (`beside`: the trip ends beside it, so it is not left; the
+  fork's, for a hand-in 14 s past an open quest that took the arrow, lost it
+  and took it again on one walk); and while open quests remain within 150 s,
   a stop further than 45 s from each of them also costs the way from it back
   to the nearest of them, at 0.4 of a walk's weight (`area`, `back`;
   #b41c680e: A New Ore Sample's hand-in a flight away came before Steelsnap
@@ -10623,6 +10626,13 @@ HopHopQuest.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) 
   whose log pays its XP soonest (the XP-weighted mean second of the hand-ins). The rate's own
   first quest stays unless another saves 30 s; the last plan's first quest stays unless
   another saves more than 10 s; a pinned quest stays first.
+  In every order the fork keeps a turn (`HopHopQuest_FreeMode/Turn.lua`, told of each plan by
+  `Free.Build`): when a plan that reads what the last one read (`Free.Reads`: only the
+  player's place differs) puts another quest first, the quest left is barred. A barred quest
+  does not come first (`Order.Sort` and `Tour.Order` take the set). The bars end when a plan
+  reads something new, when the player walks `Course.Reach.DEVIATE` yards away from the
+  first quest, or when the player chooses (a forced plan, a skip). So the arrow never goes
+  A, B, A on one walk, whatever makes a score step.
   **Nearest first**: the travel less 10 s for each other quest's place within
   150 yd (at most 3) and 6 s for a hand-in; after the first, each next quest
   is the nearest to the last one's place, tier by tier. **Most XP a minute**:

@@ -2,7 +2,7 @@
 -- them, and why the first is first. Pure: rows in, rows out, no client calls,
 -- so Free.lua plans with it and the same code can be replayed outside the game.
 --
---   Order.Sort(rows, rule, pin, last, dist) -> rows   -- rule "balanced" | "near" | "xp"
+--   Order.Sort(rows, rule, pin, last, dist, bar) -> rows   -- rule "balanced" | "near" | "xp"
 --   Order.Why(rows, rule) -> { { key, n? }, ... }      -- the 1-3 strongest reasons for rows[1]
 --   Order.Stops(rows, dist) -> rows, stops             -- quests done at one place, one stop (#5078)
 --   Order.Effort(lines, ready) -> seconds              -- the work left in a quest
@@ -82,9 +82,11 @@ Order.BALANCED = {
 	walk = 2,
 	-- Leaving open quests behind: while another open quest is within `here`
 	-- seconds, a stop further than that also costs `leave` times its walk
-	-- (the way back for the ones left).
+	-- (the way back for the ones left). One within `beside` seconds of the
+	-- stop is not left: the stop's trip ends beside it.
 	here = 45,
 	leave = 4,
+	beside = 45,
 	-- The trip back (#b41c680e: from Freewind Post, A New Ore Sample's
 	-- hand-in a flight away at Camp Taurajo came before Steelsnap and the
 	-- agave in Thousand Needles, and the way back after it): while open
@@ -162,6 +164,23 @@ local function shares(a, b, yards, dist)
 	return false
 end
 
+-- Whether a trip to r's stop leaves an open quest here behind: one within
+-- `here` seconds of the player and further than `beside` from the stop. One
+-- beside the stop is done from there (as the trip back below has it): counted
+-- as left, a hand-in 14 s past an open quest cost four times its walk while
+-- only the quest was within `here`, and nothing once both were, so the arrow
+-- went hand-in, quest, hand-in within 12 s of one walk.
+local function leaves(r, rows, dist)
+	local B = Order.BALANCED
+	for _, o in ipairs(rows) do
+		if o ~= r and not o.ready and o.travel and o.travel <= B.here then
+			local d = r.place and o.place and dist(r.place, o.place)
+			if not d or d > B.beside then return true end
+		end
+	end
+	return false
+end
+
 -- Balanced's parts of each row: its gain, its work, the quests its stop
 -- shares, a finished-quest stop on the way, progress made, and what leaving
 -- the quests here would cost.
@@ -185,10 +204,6 @@ local function balanced(rows, dist)
 			s.n, s.xp = s.n + 1, s.xp + (r.gain or fill)
 			if r.travel and (not s.row.travel or r.travel < s.row.travel) then s.row = r end
 		end
-	end
-	local here = 0
-	for _, o in ipairs(rows) do
-		if not o.ready and o.travel and o.travel <= B.here then here = here + 1 end
 	end
 	for _, r in ipairs(rows) do
 		local b = { gain = r.gain or fill, work = r.effort or 0, share = 0, way = false, stop = 1, leave = 0 }
@@ -219,8 +234,7 @@ local function balanced(rows, dist)
 		end
 		b.mult = 1 + B.share * b.share + (b.started and B.started or 0) + (b.way and B.way or 0)
 		local t = r.travel
-		local others = here - ((not r.ready and t and t <= B.here) and 1 or 0)
-		if t and t > B.here and others > 0 then b.leave = t * B.leave end
+		if t and t > B.here and leaves(r, rows, dist) then b.leave = t * B.leave end
 		if t and t > B.here and r.place and B.back > 0 then
 			local ret
 			for _, o in ipairs(rows) do
@@ -279,8 +293,9 @@ end
 -- minute: XP over the walk and the work left. Balanced: Order.BALANCED's score;
 -- after the first, each next one scored from the last one's place. A pinned
 -- quest first; the first of the last plan stays first unless another beats it
--- clearly (`last`).
-function Order.Sort(rows, rule, pin, last, dist)
+-- clearly (`last`), and never for a quest of `bar` (a set by quest: those
+-- the arrow turned away from on this walk, Turn.lua).
+function Order.Sort(rows, rule, pin, last, dist, bar)
 	if rule == "balanced" then balanced(rows, dist) end
 	local minTravel = {}
 	for _, r in ipairs(rows) do
@@ -300,9 +315,22 @@ function Order.Sort(rows, rule, pin, last, dist)
 	end
 	if rule == "balanced" then lookahead(rows, dist) end
 	sort(rows, before)
+	-- A quest the arrow turned away from on this walk (`bar`, Turn.lua) waits
+	-- behind the best of its tier that is not one.
+	local barred = false
+	if bar and rows[1] and bar[rows[1].quest] then
+		for i = 2, #rows do
+			if rows[i].tier ~= rows[1].tier then break end
+			if not bar[rows[i].quest] then
+				insert(rows, 1, remove(rows, i))
+				barred = true
+				break
+			end
+		end
+	end
 	local best = rows[1]
 	if best then
-		best.held = nil
+		best.held = barred and best.quest == last or nil -- kept ahead of a barred quest: "kept while you walk"
 		best.nearest = (best.travel or CROSS) <= minTravel[best.tier] + 5
 	end
 	if best and last and best.quest ~= last then
