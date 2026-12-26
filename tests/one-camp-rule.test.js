@@ -75,6 +75,8 @@ test('the camp release and the worn camp hop through one limit, Spots.hopsTo', (
 	const src = fs.readFileSync(ENGINE, 'utf8');
 	assert.match(src, /moveOn == "dry" and not Spots\.hopsTo\(stale, bestD\)/);
 	assert.match(src, /curWorn and \(spread or stale or nearer or Spots\.hopsTo\(stale, bestD\)\)/);
+	// A first pick walks past ground worked lately only as far as that limit (the Gorilla Fang report, zip 43).
+	assert.match(src, /ground and not moveOn and not Spots\.hopsTo\(stale, bestD\) and Spots\.hopsTo\(false, groundD\)/);
 	// No other reader compares a distance with the hop limit itself.
 	const bare = src.split('\n').filter((l) => /Spots\.RELEASE\b/.test(l) && !/^\s*--/.test(l) && !/key <= Spots\.RELEASE/.test(l));
 	assert.deepEqual(bare, [], `Spots.RELEASE read outside Spots.hopsTo:\n${bare.join('\n')}`);

@@ -5377,11 +5377,12 @@ function Spots.repick(goal, c, px, py, moveOn)
 	end
 	-- Not visited lately; the spot the player stands in counts as fresh too
 	-- (search it now), unless moving on or it is a point (checked already).
-	local function fresh(s)
+	-- `ground`: the ground worked lately counts for nothing (the pick asks which spots only that ground leaves out).
+	local function fresh(s, ground)
 		if Spots.isLeft(goal, s, now) then return false end
 		-- Ground worked lately (a camp cleared) counts as visited unless the
 		-- player is on it, where it holds; moving on after a dwell, always.
-		if not exact and Own.workedNear(goal, s, now) then
+		if not ground and not exact and Own.workedNear(goal, s, now) then
 			local d = not moveOn and c and Spots.edge(goal, s, c, px, py)
 			if not (d and d <= reach + Spots.SWITCH) then return false end
 		end
@@ -5397,7 +5398,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 	for i, s in ipairs(spots) do
 		if s == cur then at = i end
 	end
-	local best, bestKey, bestD, near, nearD, old, oldT
+	local best, bestKey, bestD, near, nearD, old, oldT, ground, groundKey, groundD
 	-- A move by hand walks the player's own circuit, nearest first, and a spot picked by hand holds once reached: no
 	-- camp weight for either.
 	local units = (manual or (cur and Spots.byHand[goal] == cur)) and 0 or Spots.campUnits(goal)
@@ -5411,6 +5412,10 @@ function Spots.repick(goal, c, px, py, moveOn)
 			else
 				local t = Spots.seen[s] or (not exact and Own.workedNear(goal, s, now)) or 0
 				if not oldT or t < oldT then old, oldT = s, t end
+				-- Left out by worked ground alone: the nearest of these may stand in for a fresh spot too far to walk to.
+				local d = c and fresh(s, true) and Spots.edge(goal, s, c, px, py)
+				local key = d and d + Spots.campYards(goal, s, units)
+				if key and (not groundKey or key < groundKey) then ground, groundKey, groundD = s, key, d end
 			end
 		end
 	end
@@ -5421,6 +5426,15 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- "attempt to compare nil with number" on every poll (#1753).
 	local stale = best == nil
 	if moveOn == "dry" and not Spots.hopsTo(stale, bestD) then return false, stale end
+	-- A first pick, or the pick of a spot too far to be on the way, walks past ground worked lately only to a fresh spot
+	-- within Spots.RELEASE yards (Spots.hopsTo, as a camp left on its own): else the nearest worked ground within it
+	-- comes first. Where the player stood fighting at one camp, the others around it were left out as visited, and
+	-- the arrow sent the player 1,000 yd to the one fresh spot (the Gorilla Fang report, zip 43: 47.9,37.6 against
+	-- 37.8,61.3, 190 yd off), then back as the player came near.
+	if ground and not moveOn and not Spots.hopsTo(stale, bestD) and Spots.hopsTo(false, groundD)
+		and (not cur or (curD and not Spots.hopsTo(false, curD) and fresh(cur))) then
+		best, bestKey, bestD = ground, groundKey, groundD
+	end
 	best = best or old
 	local new = cur
 	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
